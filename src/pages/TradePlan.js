@@ -22,7 +22,7 @@ import { TradePlanStatusBadge, isStartTradeEligible } from "./TradePlans";
 import { StandingAlert } from "../components/ui/StandingAlert";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { regimeStatusOf } from "../lib/regime";
+import { regimeLabel, regimeStatusOf } from "../lib/regime";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -395,12 +395,26 @@ export default function TradePlan() {
   const [abandonReasonTouched, setAbandonReasonTouched] = useState(false);
   const abandonTriggerRef = useRef(null);
 
-  const { data: healthData } = useQuery({
+  const { data: healthData, isError: healthError } = useQuery({
     queryKey: ["market-status"],
     queryFn: () =>
       apiFetch(`${API_BASE}/market/status`).then((r) => r.json()),
     staleTime: 60000,
   });
+
+  // ST-05 (BLG-FE-310, v9.19; review fixes): the regime shown, and the market it
+  // was measured for. A stored value keeps the saved plan's market even if the
+  // Market select changes; today's value is measured for the selected market.
+  // While an edited plan loads, today's regime is not shown in its place.
+  const regimeShownFor = (fromHealth) => {
+    const stored = form.regime_context_at_entry;
+    if (stored) {
+      const fromSaved = existingPlan && existingPlan.regime_context_at_entry === stored;
+      return [stored, fromSaved ? existingPlan.market || form.market : form.market];
+    }
+    if (editId && loadingExisting) return ["", form.market];
+    return [fromHealth, form.market];
+  };
 
   const regimeFromHealth = (() => {
     if (healthData?.data?.regime_status) return healthData.data.regime_status;
@@ -417,6 +431,7 @@ export default function TradePlan() {
       apiFetch(`${API_BASE}/trade-plans/${editId}`).then((r) => r.json()).then((res) => res.data),
     enabled: !!editId,
   });
+  const [regimeShown, regimeMarket] = regimeShownFor(regimeFromHealth);
 
   // ST-05 (BLG-FEAT-91): defaultRiskPercent for WhatIfSizingPreview — same
   // settings source as PositionSizingWidget (TradeEntry.js).
@@ -989,7 +1004,12 @@ export default function TradePlan() {
           </Field>
           <Field label="Regime at Entry">
             <div className="px-3 py-2 text-sm bg-app-raised border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 min-h-[38px] flex items-center">
-              {form.regime_context_at_entry || regimeFromHealth || <span className="text-slate-600 dark:text-slate-400 italic">loading…</span>}
+              {/* ST-05 (BLG-FE-310, v9.19): a label, not the stored code (trade_plan.md §Regime at Entry Display). */}
+              {regimeShown
+                ? regimeLabel(regimeShown, regimeMarket)
+                : (editId && loadingExisting) || !(healthData || healthError)
+                  ? <span className="text-slate-600 dark:text-slate-400 italic">loading…</span>
+                  : "—"}
             </div>
           </Field>
         </div>

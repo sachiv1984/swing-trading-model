@@ -61,7 +61,7 @@ export function generatePerformancePrintReport(metrics, periodLabel, tradeCount)
         <div class="subtitle">Generated ${new Date().toLocaleDateString()} • Period: ${periodLabel} • ${tradeCount ?? 0} Trades</div>
 
         <div class="section">
-          <div class="section-title">Executive Summary</div>
+          <div class="section-title">Summary</div>
           <div class="metric-grid">
             <div class="metric-card">
               <div class="metric-label">Sharpe Ratio</div>
@@ -94,7 +94,7 @@ export function generatePerformancePrintReport(metrics, periodLabel, tradeCount)
         </div>
 
         <div class="section">
-          <div class="section-title">Key Insights</div>
+          <div class="section-title">What stands out</div>
           <ul class="insight-list">
             ${metrics.sharpeRatio == null ? '' : metrics.sharpeRatio > 2 ? `<li class="insight-item">Excellent risk-adjusted returns with a Sharpe ratio of ${fx(metrics.sharpeRatio, 2)}</li>` :
               metrics.sharpeRatio > 1 ? `<li class="insight-item">Strong risk-adjusted returns with a Sharpe ratio of ${fx(metrics.sharpeRatio, 2)}</li>` :

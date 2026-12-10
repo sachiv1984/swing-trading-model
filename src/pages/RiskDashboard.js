@@ -101,7 +101,7 @@ export default function RiskDashboard() {
           </div>
 
           {usingEntityFallback && (
-            <p className="text-xs text-app-warning">Live heat unavailable — showing entity data fallback.</p>
+            <p className="text-xs text-app-warning">Live heat unavailable — showing the last saved figures.</p>
           )}
 
           {/* Grace Period Panel */}

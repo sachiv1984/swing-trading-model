@@ -515,7 +515,7 @@ function SI02GateStatusSection() {
         onClick={() => setCollapsed(!collapsed)}
         className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-slate-200/60 dark:hover:bg-slate-700/20 transition-colors"
       >
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">SI-02 Gate Status</h3>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Trades needed to judge results</h3>
         {collapsed ? <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400" /> : <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400" />}
       </button>
 

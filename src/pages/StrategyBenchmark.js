@@ -977,7 +977,7 @@ export default function StrategyVsBacktestSection({ onSettled } = {}) {
   return (
     <div className="space-y-6" data-testid="strategy-vs-backtest-content">
       <div className="space-y-1">
-        <p className="text-sm text-app-muted" data-testid="benchmark-intro">Compare live trading vs backtest</p>
+        <p className="text-sm text-app-muted" data-testid="benchmark-intro">How your live trades compare with the backtest of the same rules</p>
         {summary?.last_imported_at && (
           <p className="text-xs text-app-muted" data-testid="benchmark-last-imported">
             Benchmark data as of {fmtDateLong(summary.last_imported_at)}

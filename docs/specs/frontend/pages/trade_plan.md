@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.33
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5"); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: Regime at Entry shows a label, not the raw stored value); prior — 2026-11-26 (ST-12, EPIC-02, v9.18, BLG-UX-19 — §6 built; §6.5 judgement-only checklist_skipped ruling; build notes); prior history retained — see prior entries in version control
+**Version:** 1.34
+**Last Updated:** 2026-12-10 (ST-05, EPIC-01, v9.19, BLG-FE-310 — §Regime at Entry Display: `unknown` → "Unknown" by ruling; loading and failed-status states); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5"); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: Regime at Entry shows a label, not the raw stored value); prior history retained — see prior entries in version control
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -791,13 +791,17 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 | `risk_on` (any case) | US | Risk-on (US) |
 | `risk_off` (any case) | UK | Risk-off (UK) |
 | `risk_on` | null | Risk-on |
+| `unknown` (any case) *(v1.34)* | UK | Unknown (UK) |
 | `""` or null | any | — |
 | any other text | any | the text as stored |
+
+*(v1.34, ST-05, EPIC-01, v9.19)* `unknown` gets a label too: the page itself produces and saves it when index data is unavailable (`regimeStatusOf`), so as stored text it would show the raw code. Ruling: Frontend Specifications & UX Documentation Owner (the user in session), 2026-12-10. The value is trimmed and matched in any case. While `GET /market/status` loads and nothing is stored, the field shows "loading…"; once it has answered (or failed) with no value, it shows "—".
 
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.34 | 2026-12-10 | ST-05 (EPIC-01, v9.19, BLG-FE-310): §Regime at Entry Display gains the `unknown` row ("Unknown", ruling 2026-12-10) and the loading and failed-status states. Built in `src/lib/regime.js` `regimeLabel`. |
 | 1.33 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 1.32 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): new §Regime at Entry Display: `risk_on`/`risk_off` show as "Risk-on"/"Risk-off" with the plan's market, case-insensitive; other values as stored; empty shows "—". Stored value unchanged. Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 5, §4.3 |
 | 1.31 | 2026-11-26 | ST-12 (EPIC-02, v9.18, BLG-UX-19): §6 built. §6.5: `checklist_skipped` counts judgement items only (`ESC-EXEC-20261126-01`); `checklist_completed` = both judgement items ticked; build notes. Strategy Rules & System Intent Owner confirmation of the §6 §13-note amendment recorded 2026-11-24 (`ESC-EXEC-20261124-02`). |

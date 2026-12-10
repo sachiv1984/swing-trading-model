@@ -84,7 +84,8 @@ function ResearchLanding() {
   };
   return (
     <div className="space-y-6">
-      <PageHeader title={PAGE_LABELS.Research} />
+      {/* ST-05 (BLG-FE-310, v9.19): description on the landing page (ruling 2026-12-10). */}
+      <PageHeader title={PAGE_LABELS.Research} description="Everything about one ticker in one place, before you plan a trade" />
       <form onSubmit={onSubmit} className="flex gap-2 max-w-md" data-testid="research-landing-form">
         <label htmlFor="research-ticker" className="sr-only">Ticker</label>
         <Input
@@ -177,7 +178,6 @@ export default function Research() {
         <PageHeader
           title={ticker ? `${stripUkSuffix(ticker)} — ${PAGE_LABELS.Research}` : PAGE_LABELS.Research}
           parent={{ label: PAGE_LABELS.Research, to: "/Research" }}
-          description="Pre-trade research"
           actions={
             <Button
               variant="ghost"

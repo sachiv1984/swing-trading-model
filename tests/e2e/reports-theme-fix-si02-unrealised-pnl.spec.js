@@ -9,10 +9,10 @@
  * heading-light-theme-contrast.spec.js.
  *
  * Covers observable AC:
- *   SC-TF-01  SI-02 Gate Status heading — dark theme: white (unchanged)
- *   SC-TF-02  SI-02 Gate Status heading — light theme: slate-900 (fixed)
- *   SC-TF-03  SI-02 Gate Status container — dark theme: slate-800/50 (unchanged)
- *   SC-TF-04  SI-02 Gate Status container — light theme: slate-100, not slate-800 (fixed)
+ *   SC-TF-01  Gate status heading ("Trades needed to judge results", was "SI-02 Gate Status") — dark theme: white (unchanged)
+ *   SC-TF-02  gate status heading — light theme: slate-900 (fixed)
+ *   SC-TF-03  gate status container — dark theme: slate-800/50 (unchanged)
+ *   SC-TF-04  gate status container — light theme: slate-100, not slate-800 (fixed)
  *   SC-TF-05  Unrealised P&L card (Tax Year tab) — dark theme: slate-800/30 container (unchanged)
  *   SC-TF-06  Unrealised P&L card (Tax Year tab) — light theme: white container, not slate-800 (fixed)
  *
@@ -121,8 +121,9 @@ test.describe('SI-02 Gate Status theme fix (SC-TF-01..04)', () => {
     await mockAll(page, 'dark');
     await gotoTaxYearTab(page);
 
-    const heading = page.getByRole('heading', { name: 'SI-02 Gate Status' });
+    const heading = page.getByRole('heading', { name: 'Trades needed to judge results' });
     await expect(heading).toBeVisible();
+    await expect(page.getByText('SI-02 Gate Status')).toHaveCount(0); // ST-05: old heading gone
     expect(await heading.evaluate((el) => getComputedStyle(el).color)).toBe(WHITE_RGB);
 
     const container = page.getByTestId('si02-gate-status-section');
@@ -134,7 +135,7 @@ test.describe('SI-02 Gate Status theme fix (SC-TF-01..04)', () => {
     await mockAll(page, 'light');
     await gotoTaxYearTab(page);
 
-    const heading = page.getByRole('heading', { name: 'SI-02 Gate Status' });
+    const heading = page.getByRole('heading', { name: 'Trades needed to judge results' });
     await expect(heading).toBeVisible();
     const color = await heading.evaluate((el) => getComputedStyle(el).color);
     expect(color).toBe(SLATE_900_RGB);

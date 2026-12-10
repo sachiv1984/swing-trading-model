@@ -167,7 +167,7 @@ export default function Settings() {
       <PageHeader
         title={PAGE_LABELS.Settings}
         onward={{ label: PAGE_LABELS.NotificationPreferences, to: "/notifications/preferences" }}
-        description="Configure your strategy parameters and preferences"
+        description="Set fees, risk limits and preferences. Strategy parameters are shown for reference."
         actions={
           <div className="flex flex-wrap items-center justify-end gap-3 w-full sm:w-auto">
             {/* ST-26 (BLG-SEC-41, v9.12): last-change line, from the refetched settings (settings.md §Last Change Line) */}

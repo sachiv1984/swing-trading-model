@@ -216,7 +216,11 @@ test('SC-PERF-06b: Sharpe shows N/A when the server reports insufficient data (p
   await expect(card).not.toContainText('Needs Improvement');
   await expect(page.locator('section#summary')).not.toContainText('Sharpe: 0.00');
   const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Export PDF' }).click()]);
-  await expect.poll(async () => (await popup.content()).includes('Key Insights')).toBe(true);
+  await expect.poll(async () => (await popup.content()).includes('What stands out')).toBe(true);
+  const exported = await popup.content();
+  expect(exported).toContain('>Summary<');
+  expect(exported).not.toContain('Executive Summary');
+  expect(exported).not.toContain('Key Insights');
   expect(await popup.content()).not.toContain('need improvement (Sharpe');
   await popup.close();
 });

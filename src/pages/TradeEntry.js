@@ -484,7 +484,7 @@ export default function TradeEntry() {
     <div className="space-y-6 max-w-2xl mx-auto">
       <PageHeader
         title={PAGE_LABELS.TradeEntry}
-        description="Add a new trade to your portfolio"
+        description="Record a new position"
         actions={
           <Link to={createPageUrl("Positions")}>
             <Button variant="ghost" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">

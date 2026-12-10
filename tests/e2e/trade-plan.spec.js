@@ -4,7 +4,8 @@
  * Covers observable AC for the Trade Plan creation/edit form:
  *   SC-TP-01  Form renders with all required fields
  *   SC-TP-02  Ticker/market pre-populated from query params
- *   SC-TP-03  Regime context auto-populated from GET /market/status
+ *   SC-TP-03  Regime context auto-populated from GET /market/status, shown as a label (ST-05, v9.19)
+ *   SC-TP-03b/c/d  Unknown regime label; failed market status shows "—"; stored value on edit (ST-05)
  *   SC-TP-04  Save button disabled when ticker is empty
  *   SC-TP-05  Existing plan banner shown when position already has a plan
  *   SC-TP-06  Success banner shown after saving
@@ -228,7 +229,25 @@ test('SC-TP-03: Regime context input auto-populated from market status API', asy
   // Regime at Entry is now a read-only display div (not an input) — auto-populated
   // from the market status API and not editable by the user to prevent bypass.
   const regimeField = page.locator('label').filter({ hasText: /regime at entry/i }).locator('xpath=../div');
-  await expect(regimeField).toContainText('risk_off', { timeout: 5000 });
+  // ST-05 (BLG-FE-310): a label, not the stored code.
+  await expect(regimeField).toHaveText('Risk-off (US)', { timeout: 5000 });
+});
+
+const regimeFieldOf = (page) => page.locator('label').filter({ hasText: /regime at entry/i }).locator('xpath=../div');
+
+test('SC-TP-03b: an unknown regime shows "Unknown (UK)", not the stored code', async ({ page }) => {
+  await mockFallback(page);
+  await mockMarketStatus(page, { status: 'ok', data: { spy: { regime_status: 'unknown' }, ftse: { regime_status: 'unknown' } } });
+  await gotoTradePlan(page, { ticker: 'VOD.L', market: 'UK' });
+  await expect(regimeFieldOf(page)).toHaveText('Unknown (UK)', { timeout: 5000 });
+});
+
+test('SC-TP-03c: a failed market status shows "—", not a loading state that never ends', async ({ page }) => {
+  await mockFallback(page);
+  await page.route(`${API}/market/status`, (route) =>
+    route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ status: 'error' }) }));
+  await gotoTradePlan(page, { ticker: 'AAPL', market: 'US' });
+  await expect(regimeFieldOf(page)).toHaveText('—', { timeout: 10000 });
 });
 
 // ---------------------------------------------------------------------------
@@ -347,6 +366,22 @@ test('SC-TP-08: Edit mode pre-populates form fields from GET /trade-plans/{id}',
   await expect(page.getByPlaceholder(/describe the setup/i)).toHaveValue('Breakout above 50d MA on volume', { timeout: 5000 });
   await expect(page.getByPlaceholder(/why enter now/i)).toHaveValue('Confirmed with signal');
   await expect(page.getByPlaceholder(/e\.g\. 2\.5/i)).toHaveValue('2');
+});
+
+test('SC-TP-03d: an edited plan shows its stored regime as a label, not today\'s regime', async ({ page }) => {
+  await mockFallback(page);
+  await mockMarketStatus(page, { status: 'ok', data: { regime_status: 'risk_off' } });
+  await page.route(new RegExp(`${API}/trade-plans/${PLAN_ID}$`), (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(EXISTING_PLAN_DETAIL) })
+  );
+  const qs = new URLSearchParams({ edit: PLAN_ID, ticker: 'AAPL', market: 'US' }).toString();
+  await page.goto(`/#/TradePlan?${qs}`);
+  await expect(page.getByPlaceholder(/describe the setup/i)).toHaveValue('Breakout above 50d MA on volume', { timeout: 10000 });
+  // Stored risk_on (EXISTING_PLAN_DETAIL), market US; today's status is risk_off.
+  await expect(page.locator('label').filter({ hasText: /regime at entry/i }).locator('xpath=../div')).toHaveText('Risk-on (US)');
+  // Review fix: switching Market keeps the market the stored value was measured for.
+  await page.locator('select').filter({ has: page.locator('option[value="UK"]') }).first().selectOption('UK');
+  await expect(page.locator('label').filter({ hasText: /regime at entry/i }).locator('xpath=../div')).toHaveText('Risk-on (US)');
 });
 
 // ---------------------------------------------------------------------------

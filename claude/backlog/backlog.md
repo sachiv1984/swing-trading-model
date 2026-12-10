@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-04, EPIC-01 — progress notes on BLG-UX-06 and BLG-UX-09: copy parts done); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-06, EPIC-01 — 1 new item added: BLG-FE-342); prior — 2026-12-10 (Sprint Planning `2026-12-10__release-v9.19` — 3 new item(s) added: BLG-BE-240, BLG-FE-340, BLG-FE-341; design gate observations, Product Owner authorised); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-05, EPIC-01 — 1 new item added: BLG-FE-343); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-04, EPIC-01 — progress notes on BLG-UX-06 and BLG-UX-09: copy parts done); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-06, EPIC-01 — 1 new item added: BLG-FE-342); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8273,5 +8273,26 @@ Nine primitives in `src/components/ui/` (`button.js`, `input.js`, `textarea.js`,
 **Acceptance Criteria**
 - Each listed form meets §Error Messages 1–4 (Playwright per form: a blocked submit shows the summary, focus moves to it, each summary link focuses its field, and the field has `aria-invalid="true"`)
 - §Error Messages 5 lists no form
+
+---
+
+### BLG-FE-343 — Decide whether editing a trade plan may fill an empty "Regime at Entry" with today's regime
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Strategy Rules & System Intent Owner
+**Source:** v9.19 ST-05 (EPIC-01, BLG-FE-310) code review, pre-existing; filed by user choice 2026-12-10 — 2026-12-10
+**Effort:** S (~0.5 day, ruling plus a small change)
+**Provisional-Target:** TBD
+
+**Problem**
+When a saved plan has an empty `regime_context_at_entry` (an older plan, or one the AI fill left empty), the edit form shows today's market regime in "Regime at Entry", and Save writes today's regime into the plan (`TradePlan.js` save payload: `form.regime_context_at_entry || regimeFromHealth`). For a plan whose trade was already entered, that records a regime that was not the one at entry. For a draft not yet entered, today's regime is arguably right. No spec says which applies.
+
+**Scope**
+- Rule on whether an edit may fill an empty regime, and whether the answer depends on plan status (draft vs entered)
+- Implement the ruling in the display and the save payload together, so the field always shows what Save writes; record it in `trade_plan.md` §Regime at Entry Display
+
+**Acceptance Criteria**
+- A dated ruling is recorded in `trade_plan.md`
+- Playwright: editing a plan with an empty regime shows and saves exactly what the ruling says, for a draft and for an entered plan
 
 ---

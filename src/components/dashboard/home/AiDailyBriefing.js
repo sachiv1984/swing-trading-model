@@ -180,7 +180,7 @@ export default function AiDailyBriefing() {
             empty
             emptyIcon={<MessageSquare className="w-8 h-8 text-slate-600 dark:text-slate-400" />}
             emptyHeading="No briefing for today"
-            emptyBody="Click Regenerate to generate your daily summary."
+            emptyBody="Regenerate to get today's summary."
           />
         </div>
       )}
