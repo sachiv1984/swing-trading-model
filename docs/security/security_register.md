@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-11-02 (Remediation 003 added and signed off — npm rescan triage, issue #2136); prior — 2026-10-06 (Remediation 002 added — npm rescan triage, issue #1885); prior — 2026-06-08
+**Version:** 1.5
+**Last Updated:** 2026-12-10 (Remediation 004 added — npm rescan triage, issue #2315); prior — 2026-11-02 (Remediation 003 added and signed off — npm rescan triage, issue #2136); prior — 2026-10-06 (Remediation 002 added — npm rescan triage, issue #1885); prior history retained — see prior entries in version control
 **Cycle:** 2026-06-08__release-v5.2 (ST-10/ST-11 — BLG-GOV-98/BLG-GOV-99)
 
 ---
@@ -344,3 +344,34 @@ Build, `serve`, full backend suite and full Playwright E2E verified on PR #1893.
 | Production runtime impact | None | None |
 
 **Cybersecurity & Trust Lead sign-off:** Approved with conditions — Sprint Execution Engine (agent-mediated, Cybersecurity & Trust Lead role), 2026-11-02; conditions and evidence in `docs/security/npm_audit_rescan_triage_2026-11-02.md` §6
+
+---
+
+### Remediation 004 — npm Rescan HIGH/CRITICAL Remediation (issue #2315)
+
+**Date:** 2026-12-10
+**Cycle:** Out-of-cycle `[GOVERNANCE]` hotfix (`2026-11-18__release-v9.18` Sprint_Complete, post-ship closure complete)
+**Conducted by:** Sprint Execution Engine, acting for the Cybersecurity & Trust Lead
+**Action:** Triage of `dependency-vuln-rescan.yml` findings (`shared_standards.md` §20, Tier 3)
+
+---
+
+#### Remediation Steps
+
+1. **Initial state:** 56 vulnerabilities (2 critical, 12 high, 38 moderate, 4 low) — 5 packages with advisory IDs not in `docs/security/dependency_vuln_baseline.json`
+2. **Step 1 — `package.json`:** `react-router-dom` `^7.18.4` → `^7.18.7` (the only fixed package that ships to the browser); override `"websocket-driver": ">=0.8.3"` (no non-breaking fix offered by `npm audit`; `sockjs` accepts it)
+3. **Step 2 — `npm audit fix --legacy-peer-deps`:** lockfile-only; fixed `cross-spawn` (7.1.2), `http-proxy-middleware` (2.0.12) and `ws` (7.5.15 / 8.23.2)
+4. **Step 3 — baseline:** `_comment`/`note` updated; no IDs added or removed. Recorded in `docs/security/npm_audit_rescan_triage_2026-12-10.md`
+
+---
+
+#### Result
+
+| Check | Before | After |
+|-------|--------|-------|
+| Critical vulnerabilities | 2 | **0** |
+| HIGH vulnerabilities | 12 | 7 (4 accept-risk toolchain packages, plus `@svgr/plugin-svgo`, `@svgr/webpack` and `react-scripts` inheriting from them) |
+| New-vs-baseline findings (rescan script) | 5 | **0** |
+| Production runtime impact | `react-router` (server-side/framework-mode advisories, not exercised by this SPA) | None |
+
+**Cybersecurity & Trust Lead sign-off:** Pending — follows PR CI; conditions in `docs/security/npm_audit_rescan_triage_2026-12-10.md` §7
