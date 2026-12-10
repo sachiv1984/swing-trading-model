@@ -156,23 +156,23 @@
         "ST-06": {
           "title": "Adopt one written standard for error messages",
           "classification": "delegated_decision",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2323,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "c047de7a9ba66407e1fb433651f9450a341b8d79",
           "delegation_record_id": null,
           "blocked_since_utc": "2026-12-10T16:15:30Z",
           "unblock_criteria": "Dated Head of UX & Design approval of design_system.md §Error Messages (ESC-EXEC-20261210-01)",
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-10T16:22:14Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/frontend/design_system.md#Error Messages"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.D.done",
           "sign_off_record": {
             "status": "cleared",
             "role": "Head of UX & Design",
@@ -181,7 +181,7 @@
             "date": "2026-12-10",
             "evidence": "docs/specs/frontend/design_system.md#Error Messages"
           },
-          "notes": "Section drafted by the engine (Case B: the section is the governing artefact). Escalation ESC-EXEC-20261210-01 raised for the approval. | Resolved 2026-12-10T16:22:07Z: Head of UX & Design approval, option (a) (ESC-EXEC-20261210-01)."
+          "notes": "Section drafted by the engine (Case B: the section is the governing artefact). Escalation ESC-EXEC-20261210-01 raised for the approval. | Resolved 2026-12-10T16:22:07Z: Head of UX & Design approval, option (a) (ESC-EXEC-20261210-01). | AC met: section with dated Head of UX & Design approval, and the 12 non-conforming forms listed (§Error Messages 5). Follow-up tracker BLG-FE-342 filed. Deviation check: none (the section is the spec). No CI-relevant code."
         },
         "ST-07": {
           "title": "Mark up the Dashboard's section titles as headings",
@@ -1007,7 +1007,8 @@
   "completed_items": [
     "ST-01",
     "ST-02",
-    "ST-03"
+    "ST-03",
+    "ST-06"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {

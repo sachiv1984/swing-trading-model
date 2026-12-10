@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-10 (Sprint Planning `2026-12-10__release-v9.19` — 3 new item(s) added: BLG-BE-240, BLG-FE-340, BLG-FE-341; design gate observations, Product Owner authorised); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 12, `GROOM-20261210-01` — 46 ✅ COMPLETE items archived to `backlog_archive.md`; 372 open); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 3 and STEP 8 — 37 shipped source items bannered ✅ COMPLETE; BLG-GOV-421 kept open for AC 3 with a remainder estimate; 2 new items added: BLG-GOV-432, BLG-GOV-433; BLG-GOV-430 and BLG-QA-279 Source gain their `LL-*` IDs); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-06, EPIC-01 — 1 new item added: BLG-FE-342); prior — 2026-12-10 (Sprint Planning `2026-12-10__release-v9.19` — 3 new item(s) added: BLG-BE-240, BLG-FE-340, BLG-FE-341; design gate observations, Product Owner authorised); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 12, `GROOM-20261210-01` — 46 ✅ COMPLETE items archived to `backlog_archive.md`; 372 open); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8249,5 +8249,27 @@ Nine primitives in `src/components/ui/` (`button.js`, `input.js`, `textarea.js`,
 **Acceptance Criteria**
 - None of the nine primitives uses `ring-1` for focus (grep), and each shows the shared focus ring when focused by keyboard (Playwright class or screenshot assertion)
 - Visual baselines updated; the axe scans pass
+
+---
+
+### BLG-FE-342 — Bring the 12 forms listed in the error-message standard into line with it
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Head of Engineering
+**Source:** ST-06 (EPIC-01, v9.19, `BLG-SPEC-240`) — `design_system.md` v1.30 §Error Messages, approved by the Head of UX & Design 2026-12-10 (`ESC-EXEC-20261210-01`, option (a)) — 2026-12-10
+**Effort:** L (~3–4 days; can be split per form)
+**Provisional-Target:** TBD
+
+**Problem**
+`design_system.md` v1.30 §Error Messages sets one error standard (an inline message per field with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, plain wording with no "invalid" or "please", form errors not only in toasts, and a submit that is not disabled to signal invalid input). Its §5 lists 12 forms that do not meet it: Settings, Exit dialog, Trade Plan, Trade Entry, Alert thresholds, Custom price alerts, Cash Management, Ticker Universe add, Watchlist entry, Saved filters, Split confirmation and Trade reflection. Until they are fixed, the app keeps the mixed error handling the re-review found (§9.1, §13.2), and screen-reader users are not told which field failed or why.
+
+**Scope**
+- For each listed form: inline messages with `aria-invalid` and `aria-describedby`; an error summary with focus move for multi-field forms; an enabled submit; wording per §Error Messages 3; whole-form failures shown in the form, not only in a toast
+- Cross-reference `BLG-UX-06` (one Settings save-time case) and fold it in if it is still open
+- Remove each form's row from §Error Messages 5 as it is fixed
+
+**Acceptance Criteria**
+- Each listed form meets §Error Messages 1–4 (Playwright per form: a blocked submit shows the summary, focus moves to it, each summary link focuses its field, and the field has `aria-invalid="true"`)
+- §Error Messages 5 lists no form
 
 ---

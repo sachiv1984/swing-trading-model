@@ -548,7 +548,7 @@ Design source: `docs/design/2026-08-05__release-v8.3/form-validation-error-messa
 
 #### 5. Forms that do not yet meet this standard
 
-Inventory of `src/` on 2026-12-10 (branch `exec/2026-12-10__release-v9.19/EPIC-01`), every component with form inputs that the user submits. "Summary" applies only where §2 requires one. Later stories bring each form into line; this table is the list they work from.
+Inventory of `src/` on 2026-12-10 (branch `exec/2026-12-10__release-v9.19/EPIC-01`), every component with form inputs that the user submits. "Summary" applies only where §2 requires one. Later stories bring each form into line (tracked by `BLG-FE-342`); this table is the list they work from.
 
 | Form (file) | Gaps against this standard |
 |-------------|----------------------------|
