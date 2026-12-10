@@ -675,7 +675,7 @@ export default function TradeEntry() {
                 <>
                   <p className="text-sm font-semibold text-rose-700 dark:text-rose-400" data-testid="system-initial-stop-value">No valid stop</p>
                   <p data-testid="initial-stop-invalid" role="status" className="text-xs text-rose-700 dark:text-rose-400">
-                    {INITIAL_ATR_MULTIPLIER}× the fetched {ATR_PERIOD_DAYS}-day ATR ({formatCurrency(costs.previewAtr, { currency: currencyForMarket(formData.market) })}) is at or above the entry price, so the stop would be at or below zero. §5 cannot set a stop for this entry.
+                    {INITIAL_ATR_MULTIPLIER}× the fetched {ATR_PERIOD_DAYS}-day ATR ({formatCurrency(costs.previewAtr, { currency: currencyForMarket(formData.market) })}) is at or above the entry price, so the stop would be at or below zero. Check the entry price; if it is right, the strategy has no stop for this trade, so skip it.
                   </p>
                 </>
               ) : costs.stopAtOrBelowZero ? (
@@ -687,8 +687,8 @@ export default function TradeEntry() {
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
                     {costs.stopFromPreview
-                      ? `Entry − ${INITIAL_ATR_MULTIPLIER}× ATR (§5), using the fetched ${ATR_PERIOD_DAYS}-day ATR. The stop is recalculated at save and may differ slightly if prices update before then.`
-                      : `Entry − ${INITIAL_ATR_MULTIPLIER}× ATR (§5). This is the stop that will be stored.`}
+                      ? `Entry − ${INITIAL_ATR_MULTIPLIER}× ATR, using the fetched ${ATR_PERIOD_DAYS}-day ATR. The stop is recalculated at save and may differ slightly if prices update before then.`
+                      : `Entry − ${INITIAL_ATR_MULTIPLIER}× ATR. This is the stop that will be stored.`}
                   </p>
                 </>
               ) : parseFloat(formData.entry_price) > 0 && atrBlank && atrPreview.status === "loading" ? (

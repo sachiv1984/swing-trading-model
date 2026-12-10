@@ -237,7 +237,7 @@ function PlanStoredStopNote({ entryPrice, stopPrice, atrValue, market }) {
   return (
     <p data-testid="plan-stored-stop-note" className="text-sm text-app-warning">
       Trade Entry will store a stop of about {formatCurrency(sectionFiveStop, { currency })} (entry − {INITIAL_ATR_MULTIPLIER}×ATR,
-      using the signal&apos;s ATR of {formatCurrency(atr, { currency })}; §5).
+      using the signal&apos;s ATR of {formatCurrency(atr, { currency })}).
       {" "}The suggested size above uses your stop of {formatCurrency(stop, { currency })}.
     </p>
   );

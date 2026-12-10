@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-06, EPIC-01 — 1 new item added: BLG-FE-342); prior — 2026-12-10 (Sprint Planning `2026-12-10__release-v9.19` — 3 new item(s) added: BLG-BE-240, BLG-FE-340, BLG-FE-341; design gate observations, Product Owner authorised); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 12, `GROOM-20261210-01` — 46 ✅ COMPLETE items archived to `backlog_archive.md`; 372 open); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-04, EPIC-01 — progress notes on BLG-UX-06 and BLG-UX-09: copy parts done); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-06, EPIC-01 — 1 new item added: BLG-FE-342); prior — 2026-12-10 (Sprint Planning `2026-12-10__release-v9.19` — 3 new item(s) added: BLG-BE-240, BLG-FE-340, BLG-FE-341; design gate observations, Product Owner authorised); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -3346,6 +3346,7 @@ Since v9.13 ST-09, `get_monthly_pnl_report` leaves out all four restatement fiel
 **Source:** PR #2073 agent-mediated reviews (Product Owner and Director of Quality roles), ST-06 and ST-08 / EPIC-02, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
 **Effort:** S (~0.5d)
 **Provisional-Target:** v9.15 (retargeted 2026-11-03 from v9.14, PMO Lead with the item owners, user-directed; post-ship closure `2026-10-29__release-v9.14` §6 row 5)
+**Progress (2026-12-10, v9.19 ST-04, EPIC-01):** copy part done — the `initial-stop-invalid` caption and the fetched-ATR 400 are plain words with a next step and no rule reference, the 400 is built from `ATR_PERIOD_DAYS` (a test patches it), and `position_form.md` v1.16 / `portfolio_endpoints.md` v2.15.1 / SC-TAP-06 and SC-TAP-08 match. Still open: whether the save-time rejection stays visible on the form (now governed by `design_system.md` v1.30 §Error Messages; see BLG-FE-342) and the Strategy Rules & System Intent Owner confirmation that the reject behaviour is unchanged (status and rule unchanged; wording only).
 
 **Problem**
 ST-06's "No valid stop" caption on Trade Entry explains why there is no stop but cites "§5" and gives no next step (for example, that the instrument is too volatile for the strategy). When the fetched ATR is rejected at save, the trader sees the backend 400 only in a toast that disappears, and it cites "strategy_rules.md §5"; the ST-08 settings 400 similarly cites §11/§12.3, with precedent at `main.py` and `pre_entry_validation.py`. The fetched-ATR 400 in `position_service.add_position` also hard-codes "14-day" instead of `ATR_PERIOD_DAYS`, unlike the caption and the settings 400. The current wording was set by `ESC-EXEC-20261017-02` condition 2, so a change needs a recorded decision.
@@ -5113,6 +5114,7 @@ New signal cards now carry three buttons (Add to Watchlist, Plan this, Dismiss) 
 **Source:** Product Owner findings 3 and 5, PR #2228 agent-mediated review (EPIC-02, `2026-11-06__release-v9.16`) — 2026-11-09
 **Effort:** XS (<1h)
 **Provisional-Target:** v9.17
+**Progress (2026-12-10, v9.19 ST-04, EPIC-01):** copy part done — the suggested-size line reads "Suggested size: {N} shares ({risk}% risk)" (no "§4.1"; `trade_plan.md` v1.33). Still open: the "Plan this" placement decision.
 
 **Problem**
 On watchlisted Signals cards "Plan this" sits alone on a row under the watchlist banner (`SignalCard.js`), which looks detached. The Trade Plan line "Suggested size: N shares (§4.1, R% risk)" (`PlanSuggestedSize.js`) puts an internal section reference in user copy. Both follow the `signal-to-plan-flow` decision record.

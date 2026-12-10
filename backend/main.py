@@ -2224,7 +2224,7 @@ def get_position_gap_risk_endpoint(position_id: str):
 
 SPLIT_PENDING_TRAIL_ERROR = (
     "A stock split on this position is waiting for confirmation; the trail is shown "
-    "after it is confirmed (strategy_rules.md §9.1)."
+    "after it is confirmed."
 )
 
 

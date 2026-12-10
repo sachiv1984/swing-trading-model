@@ -89,7 +89,7 @@ test('SC-TES-01: the shown stop is Entry − 5×ATR and the risk is computed fro
 
   await expect(page.getByTestId('system-initial-stop')).toContainText('Initial Stop (set by system)');
   await expect(page.getByTestId('system-initial-stop-value')).toHaveText('£90.00'); // 100 − 5 × 2
-  await expect(page.getByTestId('system-initial-stop')).toContainText('Entry − 5× ATR (§5). This is the stop that will be stored.');
+  await expect(page.getByTestId('system-initial-stop')).toContainText('Entry − 5× ATR. This is the stop that will be stored.');
   await expect(page.getByTestId('risk-to-stop')).toHaveText('£100.00'); // (100 − 90) × 10
 });
 

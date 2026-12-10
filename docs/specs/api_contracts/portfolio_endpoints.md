@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.15.0
-**Last Updated:** 2026-11-04 (ST-01/ST-05, EPIC-01, v9.15, BLG-FE-244/BLG-FE-222 — POST /portfolio/position gains optional `pre_entry_override_acknowledged`; request ticker trimmed and upper-cased); prior — 2026-10-30 (ST-09, EPIC-02, v9.14, BLG-BE-190 — POST /portfolio/size examples recomputed with the corrected US formula `RiskAmount × FX / StopDistance`); prior — 2026-10-29 (ST-04/ST-05, EPIC-01, v9.14, BLG-BE-194/BLG-BE-169 — GET /portfolio gains fx_rate_source and fx_rate_as_of; live_fx_rate falls back to the last good rate before the 1.27 constant); prior history retained — see prior entries in version control
+**Version:** 2.15.1
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — fetched-ATR no-stop 400: plain words, next step, period from ATR_PERIOD_DAYS); prior — 2026-11-04 (ST-01/ST-05, EPIC-01, v9.15, BLG-FE-244/BLG-FE-222 — POST /portfolio/position gains optional `pre_entry_override_acknowledged`; request ticker trimmed and upper-cased); prior — 2026-10-30 (ST-09, EPIC-02, v9.14, BLG-BE-190 — POST /portfolio/size examples recomputed with the corrected US formula `RiskAmount × FX / StopDistance`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -260,7 +260,7 @@ Errors use the standard error envelope from **conventions.md**.
 
 - `400` `stop_price` supplied: "stop_price is not accepted. The initial stop is set by the system at entry price − 5 × ATR (strategy_rules.md §5, §11)." The multiplier is read from the §11 constant (`backend/strategy_parameters.py` `INITIAL_ATR_MULTIPLIER`).
 - `400` implausible typed ATR: "atr_value {atr} puts the initial stop at or below zero: 5 × ATR must be less than the entry price ({entry}). ATR is in £, not pence or cents." (`$` for a US position). The multiplier is read from the §11 constant.
-- `400` fetched ATR gives no stop: "The fetched 14-day ATR ({atr}) is too large for this entry: 5 × ATR is at or above the entry price ({entry}), so the stop would be at or below zero and strategy_rules.md §5 gives no stop. The position was not recorded." (`fallback` in place of `fetched` for the fallback ATR). The multiplier is read from the §11 constant.
+- `400` fetched ATR gives no stop: "The fetched {ATR_PERIOD_DAYS}-day ATR ({atr}) is too large for this entry: 5 × ATR is at or above the entry price ({entry}), so the stop would be at or below zero. The position was not recorded. Check the entry price; if it is right, the strategy has no stop for this trade, so skip it." (`fallback` in place of `fetched` for the fallback ATR). The multiplier is read from the §11 constant.
 - `400` Insufficient funds
 - `400` Invalid ticker format
 - `400` Invalid date (future date)
@@ -683,6 +683,7 @@ Errors use the standard error envelope from **conventions.md**.
 | 2.14.0 | 2026-10-29 | ST-04/ST-05 (EPIC-01, v9.14, BLG-BE-194/BLG-BE-169): `GET /portfolio` gains `fx_rate_source` (`live` / `last_known` / `constant`) and `fx_rate_as_of`. On an FX fetch failure `live_fx_rate` is the last good rate (`data_model.md` DS-37) before the 1.27 constant. |
 | 2.14.1 | 2026-10-30 | ST-09 (EPIC-02, v9.14, BLG-BE-190): `POST /portfolio/size` examples recomputed. `strategy_rules.md` v1.21 §4.1.3 states the US share formula `RiskAmount × FX / StopDistance` (FX is USD per £1); the old examples' 17.8571 shares matched no formula. The three examples now show 2.4360 shares (1.2180 after the 50% concentration reduction, and `max_affordable_shares` 1.6025 against £1,000 cash), with fees and heat impact computed by `size_position()`. No shape change. |
 | 2.15.0 | 2026-11-04 | ST-01/ST-05 (EPIC-01, v9.15, BLG-FE-244/BLG-FE-222): `POST /portfolio/position` gains the optional `pre_entry_override_acknowledged` boolean. When `true`, one `pre_entry_override` red-flag event is written with `context.source: "trade_entry"`. The request `ticker` is trimmed and upper-cased before use. Response unchanged. |
+| 2.15.1 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14; BLG-UX-06 copy part): `POST /portfolio/position` fetched-ATR no-stop `400` drops "strategy_rules.md §5 gives no stop", ends with a next step and names the ATR period from `ATR_PERIOD_DAYS`. Wording only; the reject rule is unchanged. |
 
 ---
 

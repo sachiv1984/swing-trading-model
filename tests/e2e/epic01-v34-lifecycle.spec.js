@@ -319,7 +319,7 @@ test.describe('ST-03 — Trail Stop modal', () => {
   test('SC-TS-05: negative difference shows the no-raise note and never offers a lower stop', async ({ page }) => {
     const dialog = await openTrailModal(page, { current_stop: 760.00, atr_trail_stop: 740.25, trail_difference: -19.75, trail_r_terms: -0.5 });
     await expect(dialog.getByTestId('trail-stop-no-raise-note')).toHaveText(
-      'The ATR trail stop is at or below your current stop. Stops never move down (§7.3), so there is nothing to apply.'
+      'The ATR trail stop is at or below your current stop. Stops never move down, so there is nothing to apply.'
     );
     await expect(dialog.getByText(/lower stop/i)).toHaveCount(0);
     await expect(dialog.getByRole('button', { name: /raise stop|update stop|lower stop/i })).toHaveCount(0);

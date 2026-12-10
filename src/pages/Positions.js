@@ -248,11 +248,11 @@ function TrailStopModal({ position, onClose }) {
           <div className="space-y-2">
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {/* ST-06 (BLG-BE-173, v9.15): no literal multiplier; the value is the §7.2 stop with the breakeven floor */}
-              ATR trail stop = current price − (profit multiplier × {ATR_PERIOD_DAYS}-day ATR), never below your entry price. This is the strategy's profitable-position stop (§7.2).
+              ATR trail stop = current price − (profit multiplier × {ATR_PERIOD_DAYS}-day ATR), never below your entry price. This is the strategy's stop for a profitable position.
             </p>
             {noRaise && (
               <p data-testid="trail-stop-no-raise-note" className="text-xs text-slate-600 dark:text-slate-400">
-                The ATR trail stop is at or below your current stop. Stops never move down (§7.3), so there is nothing to apply.
+                The ATR trail stop is at or below your current stop. Stops never move down, so there is nothing to apply.
               </p>
             )}
             <p data-testid="trail-stop-readonly-note" className="text-xs text-slate-600 dark:text-slate-400">

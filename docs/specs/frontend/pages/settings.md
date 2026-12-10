@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.12
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: page description matches the read-only strategy block); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: Screener universe row links to Ticker Universe); prior — 2026-11-10 (ST-23, EPIC-05, v9.16, BLG-SPEC-201 — §1 names the moved display mirror `src/constants/strategy.js`); prior history retained — see prior entries in version control
+**Version:** 1.13
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Strategy Parameters caption and helper text drop the § references); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: page description matches the read-only strategy block); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: Screener universe row links to Ticker Universe); prior history retained — see prior entries in version control
 **Design Source (§1 Strategy Parameter Editability):** docs/design/2026-10-06__release-v9.10/stop-parameter-settings-presentation/decision_record.md
 **Design Source (§6a AI Spend Trend Chart):** docs/design/2026-07-24__release-v7.8/ai-spend-trend-chart/ux_spec.md
 **Design Source (§6 AI Usage & Costs):** docs/design/2026-07-20__release-v7.6/consolidated-ai-cost-view/ux_spec.md (v1.1 addendum)
@@ -82,24 +82,24 @@ These values define the core risk model, stop logic, and position sizing default
 - **Minimum Hold Days**
   - Type: number
   - Default: `10`
-  - Helper text: "Grace period in calendar days. Stops are not enforced or recalculated during grace (§6)." *(v1.9, ST-20: was "Days before stop can trail")*
+  - Helper text: "Grace period in calendar days. Stops are not enforced or recalculated during grace." *(v1.9, ST-20: was "Days before stop can trail")*
   - Used as the *grace period* before trailing stops become active. With the default of `10`, grace covers days 0–9 inclusive; day 10 is the first day stop logic is active. In general, grace covers days `0` through `min_hold_days − 1`.
 
 - **ATR Period**
   - Type: number
   - Default: `14`
-  - Helper text: "Lookback for the ATR calculation, in days (§7.1)." *(v1.9, ST-20)*
+  - Helper text: "Lookback for the ATR calculation, in days." *(v1.9, ST-20)*
 
 - **Initial Stop (ATR Multiple)**
   - Type: number, step `0.1`
   - Default: `5.0`
-  - Helper text: "Stop = price − 5×ATR for new and losing positions (§5, §7.2)." *(v1.9, ST-20: was "e.g., 5 = Entry − 5×ATR …"; after entry the losing stop uses current price)*
+  - Helper text: "Stop = price − 5×ATR for new and losing positions." *(v1.9, ST-20: was "e.g., 5 = Entry − 5×ATR …"; after entry the losing stop uses current price)*
   - Applied to positions that are at a loss to give room to recover.
 
 - **Trailing Stop (ATR Multiple)**
   - Type: number, step `0.1`
   - Default: `2.0`
-  - Helper text: "Stop = price − 2×ATR for profitable positions, never below entry (§7.2)." *(v1.9, ST-20: was "e.g., 2 = High − 2×ATR …"; the code uses current price, with the §7.2 entry floor)*
+  - Helper text: "Stop = price − 2×ATR for profitable positions, never below entry." *(v1.9, ST-20: was "e.g., 2 = High − 2×ATR …"; the code uses current price, with the §7.2 entry floor)*
   - Applied to positions that are profitable to protect gains.
 
 - **Default Risk %**
@@ -117,7 +117,7 @@ Introduced by ST-01 (`BLG-BE-138`) under parameter-authority ruling (a).
 
 
 - The four Strategy Parameters (Minimum Hold Days `10`, ATR Period `14`, Initial Stop `5.0`, Trailing Stop `2.0`) render as **read-only values, not disabled inputs**, with their existing labels and helper text (`data-testid="strategy-param-{min-hold-days|atr-period|atr-multiplier-initial|atr-multiplier-trailing}"`).
-- Caption under the section header (`data-testid="strategy-params-fixed-caption"`): "These parameters are fixed by the strategy rules (§11) and are shown for reference."
+- Caption under the section header (`data-testid="strategy-params-fixed-caption"`): "These parameters are fixed by the strategy rules and are shown for reference."
 - The displayed values come from `src/constants/strategy.js`, the display mirror of the backend source `backend/strategy_parameters.py`; `tests/test_strategy_parameter_parity.py` fails if the two drift. The values no longer come from the settings row, so a stored row cannot show a different number.
 - Save omits these four fields. Any values still stored in the `settings` row are ignored by every stop path (`settings_endpoints.md`).
 - Default Risk % stays editable.
@@ -329,6 +329,7 @@ Every settings write appends a change-log row (field, old value, new value, time
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.13 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Strategy Parameters caption and helper text drop the § references. Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 1.12 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): page description "Set fees, risk limits and preferences. Strategy parameters are shown for reference." (was "Configure your strategy parameters and preferences", which contradicted the read-only strategy block). Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 8 |
 | 1.11 | 2026-11-18 | v9.18 design gate (ST-08, BLG-FE-323): §3 Preferences gains the "Screener universe" row linking to Ticker Universe, now a Settings detail page. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.10 | 2026-11-10 | ST-23 (EPIC-05, v9.16, BLG-SPEC-201): §1 names the Strategy Parameter display mirror at its current path, `src/constants/strategy.js`; it still named the module's old `src/lib/` location, from before the v9.12 move (ST-21, BLG-GOV-369). Documentation only. |

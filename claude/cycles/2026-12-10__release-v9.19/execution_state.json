@@ -114,7 +114,7 @@
         "ST-04": {
           "title": "Decide one rule for strategy-rule references (§) in user-visible copy",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2321,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -130,7 +130,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-10 pass A — rule already decided (addendum: plain words in visible text, § only in a tooltip; Product Owner 2026-12-10), ST-04 records it. Inventory by parser (scratch sect_scan.js, strings/template/JSX text, not comments): 27 visible § strings in 13 src files; 4 are tooltips (Positions lifecycle tips, PositionRiskTable title, StopProvenance tooltip) and stay; SECTION_8_* values are internal keys mapped to stop_loss/risk_off/manual, never shown, not stored → unchanged. Backend messages the UI shows with §: fetched-ATR 400 (BLG-UX-06 copy part, + build from ATR_PERIOD_DAYS), split pending exit 409 and trail error, split shares 400, pre-entry sizing_validity detail → swept too (AC quantifier 'user-visible'); API-only messages (stop_price 400, Settings fixed-field 400, stop_reason not rendered) out of scope, listed in the rule. 7 done (stored exit_reason values have no §: EXIT_REASON_* labels); 6 done (tests asserting old text: 19 lines in 12 specs + pytest grep); 20 done (each new string read: next step added to the no-valid-stop caption and 400); 2 done (no-stop text on Trade Entry caption and the 400 agree); 5 medium; 1,3,4,8,11,17,18,19,21,23,24 N/A (copy only, no logic). | First-time-right: 2026-12-10 pass B — 9 done (6 medium-review findings fixed in-commit: stray space in suggested-size line; 6 E2E specs still asserting old § text (my old-text grep was too narrow: it matched only some assertion forms); stop_reason and rebalance messages swept; StopProvenance allowance narrowed to StopDetailsContent; next-step coupling test); 3 done (guard fails on 5 bad forms + StopProvenance visible-cell sample, passes comments/title); 10 done (9 specs + api_changelog v1.40.0 in commit); 13 done (new changelog rows read back; pre-existing malformed rows unchanged); 12,14,15,16 N/A (stored exit_reason values have no §, test). Local: 160 E2E passed, 436 unit, 24 pytest."
         },
         "ST-05": {
           "title": "Plain-language copy fixes found by the content review",

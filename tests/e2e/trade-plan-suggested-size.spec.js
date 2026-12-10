@@ -70,7 +70,7 @@ for (const theme of ['dark', 'light']) {
     // §5f field order: Entry | Stop above the suggested line, which is above Planned Shares.
     await entry(page).fill('150');
     await stop(page).fill('140');
-    await expect(line(page)).toHaveText('Suggested size: 10 shares (§4.1, 1% risk)', { timeout: 5000 });
+    await expect(line(page)).toHaveText('Suggested size: 10 shares (1% risk)', { timeout: 5000 });
     await expect(shares(page)).toHaveValue('10');
     const tops = await Promise.all([entry(page), line(page), shares(page)].map((l) => l.evaluate((e) => e.getBoundingClientRect().top)));
     expect(tops[0]).toBeLessThan(tops[1]);
@@ -102,7 +102,7 @@ test('SC-TPSZ-03: a typed shares value is not overwritten, and "Use suggested si
   await shares(page).fill('25');
   await entry(page).fill('150');
   await stop(page).fill('140');
-  await expect(line(page)).toHaveText('Suggested size: 12 shares (§4.1, 1% risk)', { timeout: 5000 });
+  await expect(line(page)).toHaveText('Suggested size: 12 shares (1% risk)', { timeout: 5000 });
   await expect(shares(page)).toHaveValue('25');
   const use = page.getByTestId('plan-use-suggested-size');
   await expect(use).toBeVisible();
@@ -120,7 +120,7 @@ test('SC-TPSZ-04: after the user edits a pre-filled value, a new suggestion does
   await expect(shares(page)).toHaveValue('10', { timeout: 5000 });
   await shares(page).fill('7');
   await stop(page).fill('145');
-  await expect(line(page)).toHaveText('Suggested size: 20 shares (§4.1, 1% risk)', { timeout: 5000 });
+  await expect(line(page)).toHaveText('Suggested size: 20 shares (1% risk)', { timeout: 5000 });
   await expect(shares(page)).toHaveValue('7');
 });
 
@@ -150,7 +150,7 @@ test('SC-TPSZ-06: in edit mode a stored planned_quantity counts as typed', async
   await page.route(`${API}/trade-plans/${plan.id}`, (r) => r.fulfill(ok({ status: 'ok', data: plan })));
   await mockSize(page, VALID(10));
   await page.goto(`/#/TradePlan?edit=${plan.id}`);
-  await expect(line(page)).toHaveText('Suggested size: 10 shares (§4.1, 1% risk)', { timeout: 10000 });
+  await expect(line(page)).toHaveText('Suggested size: 10 shares (1% risk)', { timeout: 10000 });
   await expect(shares(page)).toHaveValue('30');
   await expect(page.getByTestId('plan-use-suggested-size')).toBeVisible();
 });

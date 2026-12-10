@@ -310,7 +310,7 @@ export default function TodayList() {
                 <div data-testid="today-group-exits" className="space-y-1">
                   <GroupHeader name={GROUP_NAMES.exits} count={exits.length} />
                   <p className={`text-sm ${MUTED}`}>
-                    These positions meet a strategy exit condition (§8). Nothing is exited automatically.
+                    These positions meet a strategy exit condition. Nothing is exited automatically.
                   </p>
                   <ul className="space-y-1">
                     {shown.map(({ position, condition }) => (

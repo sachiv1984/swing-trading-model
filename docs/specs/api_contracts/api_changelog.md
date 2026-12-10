@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.39.0
-**Last Updated:** 2026-11-27 (ST-14/ST-16/ST-17, EPIC-03, v9.18 — digest_endpoints.md v0.6–v0.8: `GET /digest/weekly` journal completion, red_flags_7d and loop; new `POST /digest/events`); prior — 2026-11-26 (ST-13, EPIC-02, v9.18 — trade_endpoints.md v2.7.0: `GET /trades` rules_followed / rules_broken); prior — 2026-11-24 (EPIC-06, v9.18, pre-PR review follow-ups — earnings_endpoints.md v0.4.1 (BLG-BE-235) and watchlist_endpoints.md v1.5.1 (BLG-BE-234/236)); prior history retained — see prior entries in version control
+**Version:** 1.40.0
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — v9.19.0 entry: portfolio_endpoints.md v2.15.1, position_endpoints.md v2.24.1, wording only); prior — 2026-11-27 (ST-14/ST-16/ST-17, EPIC-03, v9.18 — digest_endpoints.md v0.6–v0.8: `GET /digest/weekly` journal completion, red_flags_7d and loop; new `POST /digest/events`); prior — 2026-11-26 (ST-13, EPIC-02, v9.18 — trade_endpoints.md v2.7.0: `GET /trades` rules_followed / rules_broken); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -37,6 +37,27 @@ Rules:
 **Sign-off:** Head of Specs Team — Approved. Formalising an already-consistently-used structure (rather than introducing a new one requiring migration) is the right scope for this story — the conformance check confirms there was nothing to migrate. Sprint Execution Engine (agent-mediated, Head of Specs Team role — §5.3), 2026-09-08.
 
 ---
+
+## v9.19.0 (2026-12-10 — Release v9.19)
+
+### portfolio_endpoints.md — v2.15.1 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-04
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /portfolio/position | The fetched-ATR no-stop `400` message is plain words with a next step and names the ATR period from `ATR_PERIOD_DAYS`; no rule reference (BLG-UX-14, BLG-UX-06). Status code and reject rule unchanged. |
+
+### position_endpoints.md — v2.24.1 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-04
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /positions/{position_id}/exit | The split-pending `409` message drops "(strategy_rules.md §9.1)" (BLG-UX-14). Wording only. |
+| Updated endpoint: POST /positions/{position_id}/split-adjustment/confirm | The non-whole share count `400` message drops "(strategy_rules.md §9.1)" (BLG-UX-14). Wording only. |
 
 ## v9.18.0 (2026-11-19 — Release v9.18)
 

@@ -61,7 +61,7 @@ test('SC-SPF-02: fixed caption present; no input for the four parameters', async
   await stubSettings(page, []);
   await page.goto('/#/Settings');
   await expect(page.getByTestId('strategy-params-fixed-caption')).toHaveText(
-    'These parameters are fixed by the strategy rules (§11) and are shown for reference.'
+    'These parameters are fixed by the strategy rules and are shown for reference.'
   );
   for (const id of ['settings-min-hold-days', 'settings-atr-period', 'settings-atr-multiplier-initial', 'settings-atr-multiplier-trailing']) {
     await expect(page.locator(`#${id}`)).toHaveCount(0);
@@ -104,17 +104,17 @@ test('SC-SPF-05: Trade Entry system stop is entry − 5×ATR even when a stored 
   await page.getByPlaceholder('Fetched automatically if blank').fill('4');
   // ST-07 (BLG-FE-197): the suggestion hint became the read-only system stop panel.
   const panel = page.getByTestId('system-initial-stop');
-  await expect(panel).toContainText('Entry − 5× ATR (§5)');
+  await expect(panel).toContainText('Entry − 5× ATR. This is the stop');
   await expect(page.getByTestId('system-initial-stop-value')).toContainText('80.00'); // 100 − 5 × 4
 });
 
 // v9.12 ST-20 (BLG-FE-201): helper text matches strategy_rules.md §5, §6, §7.1, §7.2.
 // Design source: docs/design/2026-10-12__release-v9.12/settings-copy-and-last-change/decision_record.md §2.1
 const HELPER_TEXT = {
-  'min-hold-days': 'Grace period in calendar days. Stops are not enforced or recalculated during grace (§6).',
-  'atr-period': 'Lookback for the ATR calculation, in days (§7.1).',
-  'atr-multiplier-initial': 'Stop = price − 5×ATR for new and losing positions (§5, §7.2).',
-  'atr-multiplier-trailing': 'Stop = price − 2×ATR for profitable positions, never below entry (§7.2).',
+  'min-hold-days': 'Grace period in calendar days. Stops are not enforced or recalculated during grace.',
+  'atr-period': 'Lookback for the ATR calculation, in days.',
+  'atr-multiplier-initial': 'Stop = price − 5×ATR for new and losing positions.',
+  'atr-multiplier-trailing': 'Stop = price − 2×ATR for profitable positions, never below entry.',
 };
 
 test('SC-SPF-06: each helper line states the rule in force', async ({ page }) => {

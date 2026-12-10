@@ -35,6 +35,7 @@ _spec.loader.exec_module(real_calcs)
 
 import services.position_service as position_service  # noqa: E402
 from strategy_parameters import INITIAL_ATR_MULTIPLIER  # noqa: E402
+from services.position_service import NO_STOP_NEXT_STEP  # noqa: E402
 
 
 def _settings():
@@ -214,13 +215,15 @@ class TestFetchedAtrRejected:
         detail = response.json()["detail"]
         assert f"The fetched 14-day ATR ({fetched_atr:g})" in detail
         assert f"{INITIAL_ATR_MULTIPLIER:g} × ATR is at or above the entry price (10)" in detail
-        assert "strategy_rules.md §5 gives no stop" in detail
+        assert "so the stop would be at or below zero. The position was not recorded." in detail
+        assert detail.endswith(NO_STOP_NEXT_STEP)
+        assert "§" not in detail
         assert "pence or cents" not in detail
         mock_create.assert_not_called()
         mock_cash.assert_not_called()
 
     def test_service_never_stores_a_stop_at_or_below_zero(self):
-        with pytest.raises(ValueError, match="gives no stop"):
+        with pytest.raises(ValueError, match="the strategy has no stop for this trade"):
             TestAddPositionStopHandling()._add_with_cleanup(entry_price=10.0, atr_value=None, fetched_atr=2.5)
 
     def test_fallback_atr_cannot_trigger_it(self):
@@ -229,3 +232,18 @@ class TestFetchedAtrRejected:
         assert data["atr_source"] == "fallback"
         assert response["initial_stop"] == pytest.approx(9.0)
 
+
+
+class TestFetchedAtrMessageWording:
+    """ST-04 (EPIC-01, v9.19, BLG-UX-06 copy part): the no-stop 400 names the ATR
+    period from the constant, carries no rule reference and ends with a next step."""
+
+    def test_period_comes_from_the_constant(self):
+        with patch.object(position_service, "ATR_PERIOD_DAYS", 21):
+            with pytest.raises(ValueError) as exc:
+                TestAddPositionStopHandling()._add_with_cleanup(entry_price=10.0, atr_value=None, fetched_atr=2.5)
+        msg = str(exc.value)
+        assert msg.startswith("The fetched 21-day ATR (2.5) is too large for this entry: ")
+        assert "14-day" not in msg
+        assert "§" not in msg and "strategy_rules" not in msg
+        assert msg.endswith(NO_STOP_NEXT_STEP)

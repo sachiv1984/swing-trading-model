@@ -5,8 +5,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 0.31
-**Last Updated:** 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — §AI Summary: the AI data note under the badge line); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: SI-02 Gate Status heading becomes "Trades needed to judge results"); prior — 2026-11-23 (ST-30, EPIC-05, v9.18, BLG-SPEC-203 — live unrealised basis shipped; stale-price line; Tax Year card reads summary; DEV-REPORTS-ST06-01 resolved); prior history retained — see prior entries in version control
+**Version:** 0.32
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)"); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — §AI Summary: the AI data note under the badge line); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: SI-02 Gate Status heading becomes "Trades needed to judge results"); prior history retained — see prior entries in version control
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md
 **Design Source (v0.20 restated-notice year-scoped link):** docs/design/2026-09-28__release-v9.8/tax-year-restated-notice-year-scoped-link/decision_record.md
@@ -437,16 +437,16 @@ A card, "Realised P&L by exit condition" (`data-testid="monthly-exit-condition-c
 | Column | Content |
 |--------|---------|
 | Month | Full month name and year |
-| Stop-loss (§8.1) | P&L, then a muted "{n} trade(s)" line |
-| Risk-off (§8.2) | Same |
-| Manual (§8.3) | Same |
+| Stop-loss | P&L, then a muted "{n} trade(s)" line |
+| Risk-off | Same |
+| Manual | Same |
 | Total | The month's `realised_pnl_gbp` and `trade_count` (the Monthly Financial Table's figures) |
 
 - One row per month, in the Monthly Financial Table's order. A footer row, "Tax year total", sums each column.
 - A category with no trades shows "—" and no trade line.
 - P&L tone and format as the Monthly Financial Table. Light+dark pairs from §Light Theme.
 - Categories are `metrics_definitions.md` §Exit Condition Category, computed on the backend (`by_exit_condition` per month on `GET /reports/monthly-pnl`). Each month's categories sum to its Total.
-- Caption: "Month-end rebalance exits (§8.4) are recorded as Manual Exit and counted under Manual until a separate exit reason exists." Removed when a §8.4 exit reason is added (BLG-SPEC-206).
+- Caption: "Month-end rebalance exits are recorded as Manual Exit and counted under Manual until a separate exit reason exists." Removed when a §8.4 exit reason is added (BLG-SPEC-206).
 - **Unavailable** (field absent or failed): "Exit-condition breakdown unavailable." (`monthly-exit-condition-unavailable`). The Monthly Financial Table is unaffected.
 - **Narrow viewports:** horizontal scroll inside the card with a sticky Month column.
 - Exports, the AI summary's inputs and `monthly_pnl_snapshots` are unchanged.
@@ -616,6 +616,7 @@ A new **"Reconciliation"** tab (4th tab in the page's tab navigation, alongside 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.32 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 0.31 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18): §AI Summary gains the AI data note from the shared `AiDisclaimer` badge variant (`dashboard.md` v4.9 already names this card); hidden while the first summary is generated. Spec sync for the build. |
 | 0.30 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): §SI-02 Gate Status's visible section header becomes "Trades needed to judge results" (was "SI-02 Gate Status", an internal ID). The section's spec heading and code names are unchanged. Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 6 |
 | 0.29 | 2026-11-23 | ST-30 (EPIC-05, v9.18, BLG-SPEC-203): live basis shipped (`reports_endpoints.md` v0.21). Stale-price line on both cards from `unrealised_price_stale_count`; card hidden when the live path fails. Tax Year card now reads the unrealised fields from `summary`, where the API returns them; before, it read `data` and never rendered. v0.10 snapshot bullet removed; `DEV-REPORTS-ST06-01` resolved. |
