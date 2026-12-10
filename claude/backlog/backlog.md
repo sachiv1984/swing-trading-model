@@ -933,7 +933,7 @@ GET /analytics/arc5-compliance (shipped v4.0) and future Arc 6 analytics endpoin
 **Effort:** S (~1 day)
 **Provisional-Target:** Unscheduled
 
-**Gate criteria:** red_flag_events table 6+ months old (post 2026-11-22).
+**Gate cleared (2026-12-10):** (Release Planning `2026-12-10__release-v9.19`, §1.3a date-lapsed disposition (a), within the `ESC-CLOSE-20261007-01` bounds) Former gate: "red_flag_events table 6+ months old (post 2026-11-22)." Met: `red_flag_events` was created by commit `59a28c4b` (2026-05-22, Arc 5 Red Flag Journal) and was in production by v4.0 (✅ Shipped 2026-05-25, `current_roadmap.md` §8), so the table is over 6 months old as of 2026-12-10. AC 3 ("Gate condition (table 6+ months old) verified before commencing") names this gate; it is not edited, and is restated in the release slice when seated. Companion item: `BLG-OPS-41` (same gate, cleared the same run).
 
 **Problem**
 The red_flag_events table has no defined data retention policy. As override events accumulate over months, query performance may degrade without indexes and archiving strategy. Defining a retention policy before the table requires unplanned maintenance is standard operational hygiene.
@@ -1169,7 +1169,7 @@ BLG-OPS-13 adds research endpoints to the API performance baseline, but ongoing 
 **Effort:** S (~1 day)
 **Provisional-Target:** Unscheduled
 
-**Gate criteria:** red_flag_events table 6+ months old (post 2026-11-22).
+**Gate cleared (2026-12-10):** (Release Planning `2026-12-10__release-v9.19`, §1.3a date-lapsed disposition (a), within the `ESC-CLOSE-20261007-01` bounds) Former gate: "red_flag_events table 6+ months old (post 2026-11-22)." Met: `red_flag_events` was created by commit `59a28c4b` (2026-05-22, Arc 5 Red Flag Journal) and was in production by v4.0 (✅ Shipped 2026-05-25, `current_roadmap.md` §8), so the table is over 6 months old as of 2026-12-10. AC 3 ("Gate condition (table 6+ months old) verified before commencing") names this gate; it is not edited, and is restated in the release slice when seated. Companion item: `BLG-BE-24` (same gate, cleared the same run).
 
 **Problem**
 The red_flag_events table has no defined retention or archiving strategy. As override events accumulate, the table will grow. Without an archiving policy, the table may require unplanned manual intervention. Defining the strategy before the table reaches significant size is operationally prudent.
@@ -1452,7 +1452,7 @@ Governance engine prompts have grown complex over 33 cycles. Without periodic co
 **Effort:** S (~1 day)
 **Provisional-Target:** Unscheduled
 
-**Gate criteria:** claude_audit_log table 6+ months old — clears 2026-11-22 (6 months after the v4.0 ship). BLG-OPS-31 (Render log retention policy) shipped v4.7; this extends scope to Supabase query logs and claude_audit_log.
+**Gate cleared (2026-12-10):** (Release Planning `2026-12-10__release-v9.19`, §1.3a date-lapsed disposition (a), within the `ESC-CLOSE-20261007-01` bounds) Former gate: "claude_audit_log table 6+ months old — clears 2026-11-22 (6 months after the v4.0 ship). BLG-OPS-31 (Render log retention policy) shipped v4.7; this extends scope to Supabase query logs and claude_audit_log." Met: `claude_audit_log` was introduced by commit `1381d82d` (2026-05-28, v4.2 EPIC-03 ST-07, merged in PR #521 on 2026-05-28) and v4.2 ✅ Shipped 2026-05-29 (`current_roadmap.md` §8), so the table is over 6 months old as of 2026-12-10 (the 2026-11-22 date counted from v4.0, but the table shipped in v4.2; 6 months from 2026-05-29 is 2026-11-29, also passed). `BLG-OPS-31` is shipped (v4.7). AC 3 ("Gate condition (6+ months of audit log data) verified before sprint planning") names this gate; it is not edited, and is restated in the release slice when seated.
 **Gate note (2026-10-08):** (Release Planning `2026-10-08__release-v9.11`, §1.3a date-lapsed disposition, within the ESC-CLOSE-20261007-01 bounds) Re-gated (b) on the same condition. The embedded date (2026-05-22) was the start of the 6-month count, so the scan reported a false-positive lapse; the concrete clearance date is now stated. AC 3 ("6+ months of audit log data") restates the same condition and is listed here, not edited.
 
 > ⚠️ **Partially pre-met (backlog audit 2026-08-13):** `docs/governance/ai_audit_log_retention_policy.md` already defines a 12-month rolling retention period with an automated purge function — satisfying the `claude_audit_log` half of this item's scope verbatim (the item's own example: "12 months rolling"). The Supabase-query-log retention definition and archiving-trigger scope remain open. Recommend Product Owner narrow this item to the Supabase-log sub-scope at next `groom backlog`/`plan release`.
