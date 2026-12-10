@@ -264,8 +264,11 @@ No schema exists for user-authored free-text annotations on individual trades, d
 **Owner:** Head of Engineering; Head of UX & Design
 **Source:** Feature-gap review (current_roadmap.md Arc 5 status table cross-referenced with BLG-GOV-107, BLG-BE-46, BLG-BE-52) — 2026-07-10
 **Effort:** M (~2 days)
-**Provisional-Target:** Unscheduled — do not re-check before 2026-11-09 or 10 new linked trade_plans, whichever first (PO disposition 2026-08-17, see below); `[gate status unverified/unmet]` — BLG-GOV-107 gate conditions last confirmed NOT MET 2026-07-21 (9th consecutive identical reading); not independently reconfirmed since; may not enter sprint planning until independently reconfirmed met
+**Provisional-Target:** Unscheduled — parked by the Product Owner, 2026-12-10, option (b); see the note below
+**Gate criteria:** All three drift-feature activation conditions met (SI-02's original activation gate; listed in full under Acceptance Criteria): (1) ≥ 20 closed trades with a linked trade plan (`trade_plans.position_id` populated); (2) `GET /analytics/behavioural-drift` p99 < 2s, stable over a 7-day window; (3) drift scores vary non-trivially across trades (not all 0 or 1.0). Condition (1) needs trade plans to be created in the app before entry.
 **Depends on:** BLG-FE-56, BLG-FE-57, BLG-FE-58, BLG-FE-59 (UI extension specs); BLG-BE-27, BLG-BE-29 (perf baseline, index review) — all currently gate-conditional on this item entering sprint planning
+
+> ⚠️ **PO disposition — parked, option (b) (2026-12-10, Product Owner, user-directed, in session after `plan release v9.19`):** The 2026-08-17 re-check trigger fired (date passed). Production read by the user, 2026-12-10: 0 `trade_plans` rows created since 2026-08-11 (0 linked), while 5 positions were opened in the same period. Linkage is not broken; no plans are being created, so condition (1) cannot clear by accrual. Decision: remove from the horizon (`release_planning_prompt.md` §1.4a option (b)) and stop the per-release re-check. The old `Provisional-Target` ("Unscheduled — do not re-check before 2026-11-09 or 10 new linked trade_plans, whichever first … may not enter sprint planning until independently reconfirmed met") is replaced by the formal `Gate criteria` above, so the gate scan lists this item as gated rather than as a data-quality warning. Revisit when trade plans are being created again. The same plan count gates `BLG-FEAT-33`, `34`, `35`, `BLG-BE-27`, `29`, `BLG-FE-58`, `59`, `62`, `BLG-QA-42`, `BLG-SPEC-44` and the SI-02/PO-04 roadmap gates; flagged for the next roadmap rebalance to decide whether that branch is retired.
 
 > ⚠️ **PO disposition — re-check cadence reset (2026-08-17, ad hoc session, acting Product Owner per explicit user direction):** Reviewed without a fresh live query (this session has no production DB/API credentials — dev-only `.env`, consistent with every prior in-session attempt, e.g. `2026-07-24__release-v7.8` run_manifest's 401). Decision: remain excluded from firm scope, **and** stop the every-cycle identical-reading re-check pattern (9 consecutive NOT MET readings 2026-07-12→2026-07-21, zero movement, each one a wasted live-query cycle). Rationale for the reset: gate Condition 1's root cause (0/11 linked `trade_plans`) was structurally fixed by `BLG-BE-91` (enforce trade-plan linkage at position entry — shipped v8.6, 2026-08-11), so the blocker is no longer "nothing is being linked," it's "not enough time/volume has passed since the fix went live" — only 6 days as of this session, nowhere near enough for ≥20 *new* closed, linked trades to accrue. Re-checking every cycle in the meantime cannot produce a different reading and has already cost 9 cycles of live-query overhead. New re-check trigger: **no earlier than 2026-11-09** (90 days post-`BLG-BE-91` ship, a realistic accrual window at this system's trade volume) **or** when a cheap milestone check (10 new `trade_plans` rows created with `position_id` populated post-2026-08-11) is hit, whichever comes first — PMO Lead to action per its existing gate-recheck ownership (`current_roadmap.md` SI-02 entry). This item remains Arc 5's flagship "tell me when I'm deviating from my own rules" feature (backend live since v4.6, zero UI) — once the gate clears this should be a near-immediate sprint-planning candidate, not re-litigated from scratch.
 
@@ -291,7 +294,9 @@ The behavioural drift detection backend service shipped in v4.6 and computes dri
 **Owner:** Head of Engineering; Head of UX & Design
 **Source:** Feature-gap review (current_roadmap.md Arc 5 status table cross-referenced with BLG-FE-69, BLG-FE-71, BLG-GOV-121 — prep-only, no primary Phase 2 item existed) — 2026-07-10
 **Effort:** M (~2 days)
-**Provisional-Target:** Unscheduled (gated)
+**Provisional-Target:** Unscheduled
+**Gate criteria:** `BLG-FEAT-73` (SI-02 frontend) and `BLG-FEAT-75` (SI-04) shipped.
+**Gate note:** formalised from the `Depends on` field on the day `BLG-FEAT-73` was parked (Product Owner, option (b), see that item); previous Provisional-Target "Unscheduled (gated)".
 **Depends on:** BLG-FEAT-73 (SI-02 frontend) and BLG-FEAT-75 (SI-04) — hard-blocked on both shipping first; BLG-FE-69, BLG-FE-71, BLG-GOV-121 are prep items for this build
 
 **Problem**
@@ -933,7 +938,7 @@ GET /analytics/arc5-compliance (shipped v4.0) and future Arc 6 analytics endpoin
 **Effort:** S (~1 day)
 **Provisional-Target:** Unscheduled
 
-**Gate criteria:** red_flag_events table 6+ months old (post 2026-11-22).
+**Gate cleared (2026-12-10):** (Release Planning `2026-12-10__release-v9.19`, §1.3a date-lapsed disposition (a), within the `ESC-CLOSE-20261007-01` bounds) Former gate: "red_flag_events table 6+ months old (post 2026-11-22)." Met: `red_flag_events` was created by commit `59a28c4b` (2026-05-22, Arc 5 Red Flag Journal) and was in production by v4.0 (✅ Shipped 2026-05-25, `current_roadmap.md` §8), so the table is over 6 months old as of 2026-12-10. AC 3 ("Gate condition (table 6+ months old) verified before commencing") names this gate; it is not edited, and is restated in the release slice when seated. Companion item: `BLG-OPS-41` (same gate, cleared the same run).
 
 **Problem**
 The red_flag_events table has no defined data retention policy. As override events accumulate over months, query performance may degrade without indexes and archiving strategy. Defining a retention policy before the table requires unplanned maintenance is standard operational hygiene.
@@ -1169,7 +1174,7 @@ BLG-OPS-13 adds research endpoints to the API performance baseline, but ongoing 
 **Effort:** S (~1 day)
 **Provisional-Target:** Unscheduled
 
-**Gate criteria:** red_flag_events table 6+ months old (post 2026-11-22).
+**Gate cleared (2026-12-10):** (Release Planning `2026-12-10__release-v9.19`, §1.3a date-lapsed disposition (a), within the `ESC-CLOSE-20261007-01` bounds) Former gate: "red_flag_events table 6+ months old (post 2026-11-22)." Met: `red_flag_events` was created by commit `59a28c4b` (2026-05-22, Arc 5 Red Flag Journal) and was in production by v4.0 (✅ Shipped 2026-05-25, `current_roadmap.md` §8), so the table is over 6 months old as of 2026-12-10. AC 3 ("Gate condition (table 6+ months old) verified before commencing") names this gate; it is not edited, and is restated in the release slice when seated. Companion item: `BLG-BE-24` (same gate, cleared the same run).
 
 **Problem**
 The red_flag_events table has no defined retention or archiving strategy. As override events accumulate, the table will grow. Without an archiving policy, the table may require unplanned manual intervention. Defining the strategy before the table reaches significant size is operationally prudent.
@@ -1452,7 +1457,7 @@ Governance engine prompts have grown complex over 33 cycles. Without periodic co
 **Effort:** S (~1 day)
 **Provisional-Target:** Unscheduled
 
-**Gate criteria:** claude_audit_log table 6+ months old — clears 2026-11-22 (6 months after the v4.0 ship). BLG-OPS-31 (Render log retention policy) shipped v4.7; this extends scope to Supabase query logs and claude_audit_log.
+**Gate cleared (2026-12-10):** (Release Planning `2026-12-10__release-v9.19`, §1.3a date-lapsed disposition (a), within the `ESC-CLOSE-20261007-01` bounds) Former gate: "claude_audit_log table 6+ months old — clears 2026-11-22 (6 months after the v4.0 ship). BLG-OPS-31 (Render log retention policy) shipped v4.7; this extends scope to Supabase query logs and claude_audit_log." Met: `claude_audit_log` was introduced by commit `1381d82d` (2026-05-28, v4.2 EPIC-03 ST-07, merged in PR #521 on 2026-05-28) and v4.2 ✅ Shipped 2026-05-29 (`current_roadmap.md` §8), so the table is over 6 months old as of 2026-12-10 (the 2026-11-22 date counted from v4.0, but the table shipped in v4.2; 6 months from 2026-05-29 is 2026-11-29, also passed). `BLG-OPS-31` is shipped (v4.7). AC 3 ("Gate condition (6+ months of audit log data) verified before sprint planning") names this gate; it is not edited, and is restated in the release slice when seated.
 **Gate note (2026-10-08):** (Release Planning `2026-10-08__release-v9.11`, §1.3a date-lapsed disposition, within the ESC-CLOSE-20261007-01 bounds) Re-gated (b) on the same condition. The embedded date (2026-05-22) was the start of the 6-month count, so the scan reported a false-positive lapse; the concrete clearance date is now stated. AC 3 ("6+ months of audit log data") restates the same condition and is listed here, not edited.
 
 > ⚠️ **Partially pre-met (backlog audit 2026-08-13):** `docs/governance/ai_audit_log_retention_policy.md` already defines a 12-month rolling retention period with an automated purge function — satisfying the `claude_audit_log` half of this item's scope verbatim (the item's own example: "12 months rolling"). The Supabase-query-log retention definition and archiving-trigger scope remain open. Recommend Product Owner narrow this item to the Supabase-log sub-scope at next `groom backlog`/`plan release`.

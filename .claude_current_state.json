@@ -1,17 +1,17 @@
 {
-  "active_cycle": "2026-11-18__release-v9.18",
-  "cycle_name": "v9.18 — Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right",
-  "status": "Closed",
-  "prior_status": "Verified",
-  "engine": "Post-Ship Closure",
-  "last_updated_utc": "2026-12-10T12:10:13Z",
-  "execution_state_path": "claude/cycles/2026-11-18__release-v9.18/execution_state.json",
-  "backlog_slice_path": "claude/cycles/2026-11-18__release-v9.18/stage4_backlog_slice.md",
+  "active_cycle": "2026-12-10__release-v9.19",
+  "cycle_name": "v9.19 — Site Structure & Usability, Phase 4 (stages 3–4) and v9.18 follow-ups",
+  "status": "Design_Gate_Passed",
+  "prior_status": "Closed",
+  "engine": "Release Planning",
+  "last_updated_utc": "2026-12-10T12:25:47Z",
+  "execution_state_path": "claude/cycles/2026-12-10__release-v9.19/execution_state.json",
+  "backlog_slice_path": "claude/cycles/2026-12-10__release-v9.19/stage4_backlog_slice.md",
   "design_gate_required": true,
   "design_gate_status": "Passed",
-  "design_gate_record": "claude/cycles/2026-11-18__release-v9.18/design_gate.md",
-  "design_gate_completed_utc": "2026-11-18T10:14:32Z",
-  "sprint_sealed": true,
+  "design_gate_record": "claude/cycles/2026-12-10__release-v9.19/design_gate.md",
+  "design_gate_completed_utc": "2026-12-10T13:51:51Z",
+  "sprint_sealed": false,
   "_sprint_sealed_note": "Set true at Sprint Planning STEP 7 for 2026-11-18__release-v9.18. Sign-off gate (STEP 6.2) passed: no [AWAITING SIGN-OFF], [AC REQUIRED] or [ESTIMATE REQUIRED] placeholders, no Blocker? Yes outstanding actions, check_sprint_backlog_owners.py exits 0, every staging-only and post-merge AC is marked, post-merge ACs tracked by BLG-OPS-217, BLG-GOV-421 and BLG-GOV-378. RISK-05 resolved by the Strategy Rules & System Intent Owner on 2026-11-18: new strategy_rules.md §9.1 split rule, odd lots handled manually; named-file write confirmed. Product Owner confirmed the sprint goal as drafted, accepted 40 stories at 27.95/28.00 (99.8%) above the 95% buffer floor, single sprint, ST-32 conditional (gate 2026-11-20). Pre-seal filings BLG-UX-22, BLG-SPEC-241, BLG-BE-224, BLG-QA-274. Capacity check outcome pass, so capacity_warn_acknowledged is false.",
   "sprint_goal_path": "claude/cycles/2026-11-18__release-v9.18/sprint_goal.md",
   "sprint_backlog_path": "claude/cycles/2026-11-18__release-v9.18/sprint_backlog.md",
@@ -38,7 +38,7 @@
   "sprint2_gate_confirmed_utc": "2026-08-18T00:00:00Z",
   "sprint2_close_utc": "2026-08-20T11:58:57Z",
   "verification_utc": "2026-12-10T11:24:08Z",
-  "last_sync_utc": "2026-12-10T11:39:38Z",
+  "last_sync_utc": "2026-12-10T12:25:47Z",
   "blocked_sla_breached": false,
   "last_deviation_consolidation_review_utc": "2026-11-11T17:00:35Z",
   "deviation_consolidation_review_cycle_count": 2,
@@ -882,31 +882,30 @@
     }
   },
   "release_plan": {
-    "release_plan_path": "claude/cycles/2026-11-18__release-v9.18/release_plan.md",
-    "cycle_id": "2026-11-18__release-v9.18",
-    "published_utc": "2026-11-18T09:38:33Z",
+    "release_plan_path": "claude/cycles/2026-12-10__release-v9.19/release_plan.md",
+    "cycle_id": "2026-12-10__release-v9.19",
+    "published_utc": "2026-12-10T12:25:47Z",
     "epics": [
       "EPIC-01",
       "EPIC-02",
       "EPIC-03",
       "EPIC-04",
       "EPIC-05",
-      "EPIC-06",
-      "EPIC-07"
+      "EPIC-06"
     ],
-    "story_items": 40,
-    "story_items_firm": 39,
-    "story_items_conditional": 1,
-    "scope_items": 40,
+    "story_items": 42,
+    "story_items_firm": 42,
+    "story_items_conditional": 0,
+    "scope_items": 42,
     "capacity_check": "pass",
     "design_gate_required": true,
-    "state_json": "claude/cycles/2026-11-18__release-v9.18/state.json",
-    "scope_doc": "docs/product/scope/scope--2026-11-18__release-v9.18-site-structure-phase-4.md"
+    "state_json": "claude/cycles/2026-12-10__release-v9.19/state.json",
+    "scope_doc": "docs/product/scope/scope--2026-12-10__release-v9.19-site-structure-phase-4-stages-3-4.md"
   },
   "prior_release_plan": {
     "release_plan_path": "claude/cycles/2026-11-06__release-v9.16/release_plan.md",
     "cycle_id": "2026-11-06__release-v9.16",
     "published_utc": "2026-11-06T17:18:06Z"
   },
-  "_next_release_note": "Set 2026-12-10 by explicit Product Owner direction (user, in session) after post-ship closure 2026-11-18__release-v9.18. Owner per state_field_owners.json is release_planning_prompt.md STEP 9, which re-stamps it from --version at `plan release v9.19`."
+  "_next_release_note": "Set 2026-12-10 by release_planning_prompt.md STEP 9 from --version at `plan release v9.19` (cycle 2026-12-10__release-v9.19). Prior: named v9.19 by explicit Product Owner direction (user, in session) after post-ship closure 2026-11-18__release-v9.18."
 }

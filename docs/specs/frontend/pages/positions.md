@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.31
-**Last Updated:** 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — two Known Deviations from Product Owner rulings: a failed earnings lookup is held 60 s; the expanded row shows "Unknown"); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — §Split Detected State shipped: odd-lot share count input, Grid view, focus return, exit refused while pending); prior — 2026-11-18 (v9.18 design gate — ST-27/BLG-BE-223 Split Detected State (tier 0); ST-33/BLG-FE-294 Earnings Unknown); prior history retained — see prior entries in version control
+**Version:** 2.32
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-03: chat widget renamed Ask the AI, AI data note; ST-32: §Split Deep Link; ST-19: §Stop Direction decided, not built); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — two Known Deviations from Product Owner rulings: a failed earnings lookup is held 60 s; the expanded row shows "Unknown"); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — §Split Detected State shipped: odd-lot share count input, Grid view, focus return, exit refused while pending); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
 **Design Source (v9.11 additions):** docs/design/2026-10-08__release-v9.11/grace-alert-calendar-days/decision_record.md
@@ -29,6 +29,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.32 | 2026-12-10 | v9.19 design gate. (ST-03, BLG-UX-18) §AI Trade Advisor Widget renamed §Ask the AI Widget: launcher and header "Ask the AI" (Product Owner and AI Compliance & Governance Officer decision 2026-12-10); footer gains the AI data note. (ST-32, BLG-BE-231) new §Split Deep Link `?split={position_id}`. (ST-19, BLG-UX-20) new §Stop Direction (decided, not built; Product Owner decision 2026-12-10). Design sources: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5, `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §2, §3.4 |
 | 2.31 | 2026-11-23 | (ST-27, EPIC-05, v9.18, BLG-BE-223) §Split Detected State shipped: non-whole share count input and cost line (Strategy Rules & System Intent Owner ruling 2026-11-23, `strategy_rules.md` §9.1), Grid view line, focus return, exit refused while pending, implementation and test pointers. |
 | 2.30 | 2026-11-18 | v9.18 design gate. (ST-27, BLG-BE-223) new urgency tier 0 "Split to confirm" and §Split Detected State: Action needed line, paused stop cells, expanded-row line, confirmation dialog with Before → After, worked example. (ST-33, BLG-FE-294) new §Earnings Unknown: muted "Earnings: unknown" for `data_status: unavailable`, no GAP RISK badge on missing data, not cached. Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 2.29 | 2026-11-17 | ST-08 (EPIC-03, v9.17, BLG-FE-265), semantic colour token sweep: §Review Cadence "Flagged display" `text-amber-600` → `text-amber-700 dark:text-amber-400` (amber-600 is 3.19:1 on white; the table moved in v9.16 ST-09, and the Grid View card is now themed, so both use it). No behaviour change. |
@@ -136,7 +137,32 @@ Within a tier: stop distance % ascending, then ticker A–Z; a null distance sor
 - **Focus (v2.31):** closing the dialog (Cancel, Escape or after a confirmation that keeps the row) returns focus to the button that opened it.
 - **Exit while pending (v2.31):** `POST /positions/{position_id}/exit` returns `409` until the split is confirmed (`position_endpoints.md` v2.23.0), and the exit dialog shows that message. Monitor and Dashboard exit suggestions leave the position out (`getExitCondition` returns no condition while a split is pending).
 - **Implementation (v2.31):** `src/components/positions/SplitConfirmDialog.js` (dialog, `SplitDetectedButton`, `splitPausedLine`), tier 0 `URGENCY_TIER.SPLIT_TO_CONFIRM` in `src/lib/positionUrgency.js`, `isSplitPending` in `src/lib/exitCondition.js`. Data: `GET /positions` `split_pending` (dialog figures, native) and `split_adjustments`. Tests: `tests/e2e/positions-split-detected.spec.js` (SC-SPL-01..09), `src/lib/positionUrgency.split.test.js`.
+- **Notice (v2.32, ST-32):** a newly detected split also writes one `split_to_confirm` notification (`notifications.md` §Split to Confirm Row) and appears in the Dashboard Today list's Split to confirm group (`dashboard.md` §1B). Both link to §Split Deep Link.
 - **Worked example:** 10 shares at 200.00 USD, stop 180.00, 2:1 split on day D, price 104.00. Before confirm: tier 0, stop cell paused, no breach. After: 20 shares at 100.00 (cost 2,000.00 unchanged), stop 90.00, tier 4 (13.5% to stop). Without this state, 104.00 < 180.00 would read as STOP REACHED.
+
+### Split Deep Link
+
+*Added v2.32 (ST-32, BLG-BE-231).*
+
+**Design source:** `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.4.
+
+`/Positions?split={position_id}`, handled with the existing `?exit=` and `?position=` parameters once positions have loaded, then removed (replace navigation):
+
+| The position | Result |
+|--------------|--------|
+| Open, `split_pending` set | `SplitConfirmDialog` opens for it; on close, focus returns to the row's "Split detected — confirm adjustment" button |
+| Open, split already confirmed | Acts as `?position={position_id}` (row scrolled to and highlighted) |
+| Unknown id or closed | Parameter ignored |
+
+### Stop Direction — Decided, Not Built
+
+*Added v2.32 (ST-19, BLG-UX-20).*
+
+**Design source:** `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §2. **Product Owner decision, 2026-12-10:** record the indicator and its data need; do not build in v9.19.
+
+- **Data source (why not built):** `GET /positions` returns today's price and stop, and `previous_stop` (written only when the stop moves). No earlier price or distance to stop is stored per position, so a direction since the last run cannot be computed.
+- **Indicator, when built:** in the To stop cell, under the value, `text-xs`: "▼ {n} pts closer since last run" (`text-app-negative`), "▲ {n} pts further since last run" (`text-app-muted`), or "No change since last run" within ±0.25 points. The measure is the To stop % (§Stop Distance), compared with the value stored at the last nightly run. The arrow is `aria-hidden`; no composite score. Not shown in grace, while a split is pending, or before a run value exists.
+- **Data the build needs:** `positions.stop_distance_pct_at_run` and `stop_distance_run_date`, written by `run_nightly_trailing_stop_update()` for each open position it processes (a new DS migration). Filed for a later release at Sprint Planning.
 
 ### Stop Distance
 
@@ -804,7 +830,9 @@ If the position is not in the list (closed, unknown, or filtered out), the param
 
 ---
 
-## AI Trade Advisor Widget (v6.2 — ST-09)
+## Ask the AI Widget
+
+*Added v6.2 (ST-09) as the AI Trade Advisor Widget; renamed v2.32 (ST-03, BLG-UX-18).*
 
 **Design source:** docs/design/2026-06-24__release-v6.2/ai-chat-widget/ux_spec.md
 
@@ -812,7 +840,7 @@ If the position is not in the list (closed, unknown, or filtered out), the param
 
 ### Collapsed State
 
-Rounded pill button: chat icon + "Ask Advisor" text (white on `#1D4ED8` blue-700). Hover: `#1E3A8A`.
+Rounded pill button: chat icon + "Ask the AI" text *(v2.32: was "Ask Advisor")* (white on `#1D4ED8` blue-700). Hover: `#1E3A8A`.
 
 ### Expanded State
 
@@ -820,10 +848,10 @@ Rounded pill button: chat icon + "Ask Advisor" text (white on `#1D4ED8` blue-700
 
 | Element | Spec |
 |---------|------|
-| Header | "AI Trade Advisor" + amber "Advisory" badge (`bg-amber-700`, white text, fixed in both themes — v2.16, ST-24, BLG-FE-210: was `bg-amber-600`, 3.19:1) + ✕ close button |
+| Header | "Ask the AI" *(v2.32: was "AI Trade Advisor"; close button `aria-label="Close Ask the AI"`)* + amber "Advisory" badge (`bg-amber-700`, white text, fixed in both themes — v2.16, ST-24, BLG-FE-210: was `bg-amber-600`, 3.19:1) + ✕ close button |
 | Messages area | Scrollable; user bubbles right-aligned (blue); AI bubbles left-aligned (grey) |
 | Input row | Text field ("Ask about your portfolio…") + "Ask" button |
-| Footer | Static advisory text: "AI responses are advisory only. All trade decisions require human confirmation." (`text-slate-600 dark:text-slate-400` italic, 11px, non-dismissible — contrast ≥4.5:1 on both `bg-slate-800` (dark) and `bg-slate-100` (light); was bare `text-slate-400` (dark-only, no light companion) prior to v2.0/BLG-FE-88, and `text-slate-600` (dark-only) prior to v1.9/BLG-UX-02); `data-testid="ai-chat-advisory-footer"` on footer container |
+| Footer | Static advisory text: "AI responses are advisory only. All trade decisions require human confirmation.", then *(v2.32, ST-03)* the AI data note "Uses Anthropic: your question and portfolio details are sent to answer it. Where your data goes" (link → `/Help#data`, `text-xs text-app-muted`, `data-testid="ai-data-note"`). (`text-slate-600 dark:text-slate-400` italic, 11px, non-dismissible — contrast ≥4.5:1 on both `bg-slate-800` (dark) and `bg-slate-100` (light); was bare `text-slate-400` (dark-only, no light companion) prior to v2.0/BLG-FE-88, and `text-slate-600` (dark-only) prior to v1.9/BLG-UX-02); `data-testid="ai-chat-advisory-footer"` on footer container |
 
 ### States
 
@@ -908,7 +936,7 @@ Shown when no open positions exist (Table / Grid views):
 | `GET /positions` (extended) | *(v6.2 — ST-02/ST-05)* Now returns two new fields per position: `current_trailing_stop` (number \| null) for Trail Stop column; `risk_off_exit` (boolean) for Alerts column. |
 | `GET /positions` (extended, v7.0 — ST-15) | Now also returns `last_reviewed_at` (ISO timestamp \| null) for Last Reviewed column. |
 | `PATCH /positions/{id}/mark-reviewed` (v7.0 — ST-15) | New endpoint — sets `last_reviewed_at = now()` for the given position. |
-| `POST /ai/chat` | *(v6.2 — ST-09)* AI Trade Advisor widget. Accepts `{ question: string, context?: { ticker?, position_id? } }`. Returns AI response grounded in live portfolio state. |
+| `POST /ai/chat` | *(v6.2 — ST-09)* Ask the AI widget (named AI Trade Advisor until v2.32). Accepts `{ question: string, context?: { ticker?, position_id? } }`. Returns AI response grounded in live portfolio state. |
 
 > For full dependency behaviour rules, see `patterns/api_dependencies.md`.
 

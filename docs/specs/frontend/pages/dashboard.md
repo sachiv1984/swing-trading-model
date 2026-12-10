@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.8
-**Last Updated:** 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — §1B item links record a Due today action; TL-31); prior — 2026-11-24 (ST-11, EPIC-02, v9.18, BLG-UX-13 — §1B "Plan this" built); prior — 2026-11-24 (ST-10, EPIC-02, v9.18, BLG-FE-308 — §4B built; build notes); prior history retained — see prior entries in version control
+**Version:** 4.9
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-32: §1B new Split to confirm group; ST-05: subtitle, AI briefing empty text and Gate Progress copy; ST-03: AI data note); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — §1B item links record a Due today action; TL-31); prior — 2026-11-24 (ST-11, EPIC-02, v9.18, BLG-UX-13 — §1B "Plan this" built); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -56,17 +56,19 @@ The first thing on the page, directly under the page title: what needs the user'
 
 ### Groups and order
 
-The list has five groups, always in this order. Within a group, the item order is fixed by the rule in the table. The rules are mechanical (strategy reason, alphabet, screener order); none ranks or scores an item.
+The list has six groups, always in this order *(v4.9: Split to confirm added as group 2, ST-32)*. Within a group, the item order is fixed by the rule in the table. The rules are mechanical (strategy reason, alphabet, screener order); none ranks or scores an item.
 
 | Order | Group | Data source | Item | Item order | Link |
 |-------|-------|-------------|------|------------|------|
 | 1 | **Market regime** | `GET /market/status` (as Card 4 today) | One row per market: "US (SPY)" and "UK (FTSE)", with the regime badge RISK-ON ✓, RISK-OFF ✗ or UNKNOWN ? (the v3.10 unknown state, its accessible description and tooltip unchanged) | US, then UK | Row links to `/Signals` |
-| 2 | **Exits due** | `GET /positions`, filtered by the shared `getExitCondition` predicate (`positions.md` §Exit Dialog Pre-Selection and Deep Link): a post-grace stop breach or `risk_off_exit` | Ticker · reason pill ("RISK OFF" `#1E40AF` or "STOP REACHED" `#EA580C`, existing pills) · "Review exit" link | Risk-off first, then stop reached (the predicate's own precedence); A–Z by ticker within each | "Review exit" → `/Positions?exit={position_id}`, `aria-label="Review exit for {TICKER}"` |
-| 3 | **Grace ends today** | `GET /positions`: open positions in grace with `grace_days_remaining = 1` (Day 10 of 10, `positions.md` §Grace Period Alert Zone day convention) | Ticker · "Grace ends today — the trailing stop applies from the next session" | A–Z by ticker | Row links to `/Positions?position={position_id}` |
-| 4 | **Stops moved** | `GET /positions` field `stop_last_moved_date` and `previous_stop` (new, read-only; see Data dependency) | Ticker · "Stop moved from {previous} to {current}" in the position's native currency | A–Z by ticker | Row links to `/Positions?position={position_id}` |
-| 5 | **New signals** | `GET /signals`, today's rows by the same filter Card 4 uses today: `signal_date` equals the user's local date, or `created_date` starts with it (`SignalStatusCard.js`). Every status counts, as in Card 4's count | Ticker · market · "Research" link · "Plan this" link (v4.4, `new` and `watchlisted` only) | The order the screener produced them (`signal_date DESC, rank ASC`, the API's order). The rank number is not shown | "Research" → `/research/{ticker}`, `aria-label="Research {TICKER}"`. "Plan this" → `/TradePlan?ticker={ticker}&market={market}&entry_price={current_price}&signal_id={id}` (`entry_price` omitted when null), `aria-label="Plan this: {TICKER}"`, `data-testid="today-plan-{ticker}"` — the `signals.md` §"Plan this" Action route |
+| 2 | **Split to confirm** *(v4.9, ST-32, BLG-BE-231)* | `GET /positions`: open positions with `split_pending` not null (the shared `isSplitPending`, `src/lib/exitCondition.js`) | Ticker · "{ratio_label} split on {effective_date} — stop paused" · "Review split" link | A–Z by ticker | "Review split" → `/Positions?split={position_id}` (`positions.md` §Split Deep Link), `aria-label="Review split for {TICKER}"`, `data-testid="today-split-{ticker}"` |
+| 3 | **Exits due** | `GET /positions`, filtered by the shared `getExitCondition` predicate (`positions.md` §Exit Dialog Pre-Selection and Deep Link): a post-grace stop breach or `risk_off_exit` | Ticker · reason pill ("RISK OFF" `#1E40AF` or "STOP REACHED" `#EA580C`, existing pills) · "Review exit" link | Risk-off first, then stop reached (the predicate's own precedence); A–Z by ticker within each | "Review exit" → `/Positions?exit={position_id}`, `aria-label="Review exit for {TICKER}"` |
+| 4 | **Grace ends today** | `GET /positions`: open positions in grace with `grace_days_remaining = 1` (Day 10 of 10, `positions.md` §Grace Period Alert Zone day convention) | Ticker · "Grace ends today — the trailing stop applies from the next session" | A–Z by ticker | Row links to `/Positions?position={position_id}` |
+| 5 | **Stops moved** | `GET /positions` field `stop_last_moved_date` and `previous_stop` (new, read-only; see Data dependency) | Ticker · "Stop moved from {previous} to {current}" in the position's native currency | A–Z by ticker | Row links to `/Positions?position={position_id}` |
+| 6 | **New signals** | `GET /signals`, today's rows by the same filter Card 4 uses today: `signal_date` equals the user's local date, or `created_date` starts with it (`SignalStatusCard.js`). Every status counts, as in Card 4's count | Ticker · market · "Research" link · "Plan this" link (v4.4, `new` and `watchlisted` only) | The order the screener produced them (`signal_date DESC, rank ASC`, the API's order). The rank number is not shown | "Research" → `/research/{ticker}`, `aria-label="Research {TICKER}"`. "Plan this" → `/TradePlan?ticker={ticker}&market={market}&entry_price={current_price}&signal_id={id}` (`entry_price` omitted when null), `aria-label="Plan this: {TICKER}"`, `data-testid="today-plan-{ticker}"` — the `signals.md` §"Plan this" Action route |
 
-- **Caps:** groups 2–5 show at most 5 items. Overflow shows a "+N more" link: Exits due, Grace ends today and Stops moved → `/Positions`; New signals → `/Signals`.
+- **Caps:** groups 2–6 show at most 5 items. Overflow shows a "+N more" link: Split to confirm, Exits due, Grace ends today and Stops moved → `/Positions`; New signals → `/Signals`.
+- **Split to confirm (v4.9, ST-32):** design source `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.3. A position with a pending split never appears in Exits due: `getExitCondition` returns no condition while a split is pending. The group shows the detected split and that the stop is paused; it recommends no action (§13.1, §13.2; no §13 clause names stock splits).
 - **Exits due sub-line:** under the Exits due group header, the v9.10 muted sub-line stays: "These positions meet a strategy exit condition (§8). Nothing is exited automatically."
 - **Links are router-relative:** routes in this section omit the HashRouter `/#` prefix (`/Positions?exit={id}` is `/#/Positions?exit={id}` in the address bar), as in §8.
 - **Group headers:** the group name and its count, e.g. "Exits due · 2". The Market regime header shows its name only, "Market regime", with no count: its rows are the two markets, not items due. A group with no items is not shown, except Market regime, which always shows.
@@ -76,7 +78,7 @@ The list has five groups, always in this order. Within a group, the item order i
 
 ### Quiet day
 
-When groups 2–5 are all empty, the list collapses to one line under its title:
+When groups 2–6 are all empty, the list collapses to one line under its title:
 
 "Nothing due today · US {RISK-ON ✓ | RISK-OFF ✗ | UNKNOWN ?} · UK {…}"
 
@@ -88,12 +90,12 @@ The regime badges keep their colours and the unknown badge keeps its accessible 
 |-------|-----------|
 | Loading | Each group shows one single-line skeleton row until its own source resolves; groups whose source has resolved render at once. No spinner. Before any source resolves, that is one skeleton row per group. |
 | Ready | Groups per the table above, or the quiet-day line |
-| One source fails | That group shows one muted line, "Couldn't load {group name}." with a "Retry" text button that refetches that source only. Other groups render normally. A failed `GET /positions` affects Exits due, Grace ends today and Stops moved; a failed `GET /signals` affects New signals; a failed `GET /market/status` shows the Market regime group's error line. The quiet-day line is never shown while any source has failed. |
+| One source fails | That group shows one muted line, "Couldn't load {group name}." with a "Retry" text button that refetches that source only. Other groups render normally. A failed `GET /positions` affects Split to confirm, Exits due, Grace ends today and Stops moved; a failed `GET /signals` affects New signals; a failed `GET /market/status` shows the Market regime group's error line. The quiet-day line is never shown while any source has failed. |
 | All sources fail | One line, "Today's list is unavailable." with "Retry" (refetches all three) |
 
 ### Container and placement
 
-- Full-width `DashboardCard` styling, title "Due today" (`text-sm font-semibold`), `data-testid="today-list"`. The title is not "Today", because that is the name of the navigation area the Dashboard sits in (`glossary.md` §UI Labels). Each group `data-testid="today-group-{regime|exits|grace|stops|signals}"`; each item row `data-testid="today-item-{group}-{ticker or market}"`; the quiet line `data-testid="today-quiet"`.
+- Full-width `DashboardCard` styling, title "Due today" (`text-sm font-semibold`), `data-testid="today-list"`. The title is not "Today", because that is the name of the navigation area the Dashboard sits in (`glossary.md` §UI Labels). Each group `data-testid="today-group-{regime|splits|exits|grace|stops|signals}"`; each item row `data-testid="today-item-{group}-{ticker or market}"`; the quiet line `data-testid="today-quiet"`.
 - Placed directly below the page title and above everything else (§3 Layout).
 - On mobile the groups stack in the same order, full width.
 
@@ -304,6 +306,8 @@ Below the Today list, an element whose data has loaded and is empty **folds**: i
 
 ### Page Title (v7.0 — ST-08)
 
+**Subtitle (v4.9, ST-05, BLG-FE-310):** "What the strategy says to do today" (was "Session summary — live data"; `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 1).
+
 `<h1>` "Dashboard" — `text-slate-900 dark:text-white` (was bare `text-white`, invisible on light theme, ~1.1:1 contrast). Reuses the app's existing primary-text pairing (`Layout.js`, dark-mode toggle), no new colour token introduced. Light: `text-slate-900` on `bg-slate-100` ≈17.9:1 (AAA). Dark: `text-white` unchanged, no regression. Sizing/weight unchanged. Design source: `docs/design/2026-07-12__release-v7.0/heading-light-theme-contrast/decision_record.md`.
 
 ---
@@ -451,6 +455,7 @@ Below header bar, above body — this is the first applied instance of the share
 - Amber badge "AI Advisory" (`#B45309` background — `bg-amber-700`, white text; darkened from `#D97706`/`bg-amber-600` v9.1 design gate, WCAG AA colour-contrast fix — see §9 v3.4)
 - Inline static text: "All actions require your confirmation" (`text-slate-700 dark:text-slate-300` italic, 12px — contrast ≥4.5:1 on both `bg-slate-800` (dark) and `bg-slate-100` (light); dark value unchanged since v2.5/BLG-UX-01, light companion added v2.6/BLG-FE-88; was bare `text-slate-500` prior to v2.5/BLG-UX-01)
 - **Non-dismissible**
+- **AI data note (v4.9, ST-03, BLG-UX-18):** under the badge line, "Uses Anthropic: portfolio details are sent to generate this. Where your data goes" (`text-xs text-app-muted`, not italic, `data-testid="ai-data-note"`; the link goes to `/Help#data`, `data-testid="ai-data-note-link"`). It comes from the shared `AiDisclaimer` badge variant, so the Monthly P&L AI summary shows it too. It is shown in the card's ready, empty and error states, but not while loading. Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2.
 
 ### Card Body
 
@@ -472,7 +477,7 @@ Below header bar, above body — this is the first applied instance of the share
 
 | State | Behaviour |
 |-------|-----------|
-| No briefing yet | "No briefing for today. Click Regenerate to generate your daily summary." + Regenerate button enabled |
+| No briefing yet | "No briefing for today. Regenerate to get today's summary." + Regenerate button enabled *(v4.9, ST-05: was "…Click Regenerate to generate your daily summary.")* |
 | Loading | Skeleton body (2-line summary, 3-row actions); Regenerate disabled |
 | Normal | Summary + action list |
 | Empty actions | Summary shown; "No specific actions required today." (muted) |
@@ -570,8 +575,8 @@ A compact full-width strip placed below the 5 session-summary cards. Does not re
 
 | State | Format |
 |-------|--------|
-| Gate not met | `{closed_trades}/{threshold} closed trades · {remaining} more to unlock quality insights` muted sub-label + progress percentage + blue progress bar |
-| Gate met | `Quality insights unlocked ✓` in green + `{closed_trades} closed trades` muted sub-label |
+| Gate not met | `{closed_trades}/{threshold} closed trades · {remaining} more before there are enough to judge results` muted sub-label + progress percentage + blue progress bar *(v4.9, ST-05: was "…more to unlock quality insights")* |
+| Gate met | `Enough closed trades to judge results ✓` in green + `{closed_trades} closed trades` muted sub-label *(v4.9, ST-05: was "Quality insights unlocked ✓")* |
 | Loading | Single-line skeleton placeholder |
 | Error | Strip hidden silently — gate-metrics failure must not affect Dashboard primary content |
 
@@ -581,7 +586,7 @@ A compact full-width strip placed below the 5 session-summary cards. Does not re
 
 **Interaction:** Display-only. No click, no navigation. Refreshes on page load (no polling).
 
-**Wording rationale (ST-10, BLG-SPEC-73 resolution):** The copy intentionally avoids surfacing internal story/gate code names (`PT-04`/`SI-02`) to end users, using a benefit-oriented "quality insights" framing instead. This table now documents the shipped copy verbatim as canonical — see Change Log v2.9.
+**Wording rationale (ST-10, BLG-SPEC-73 resolution):** The copy intentionally avoids surfacing internal story/gate code names (`PT-04`/`SI-02`) to end users, using a benefit-oriented "quality insights" framing instead. This table now documents the shipped copy verbatim as canonical — see Change Log v2.9. *(v4.9, ST-05: the copy now states what the gate measures, a sufficiency bar of closed trades, rather than naming "quality insights", which no page defines.)*
 
 ---
 
@@ -642,6 +647,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.9 | 2026-12-10 | v9.19 design gate. (ST-32, BLG-BE-231) §1B new group 2 "Split to confirm" (`GET /positions` `split_pending`; link `/Positions?split={id}`); later groups renumber; quiet day is groups 2–6 empty. (ST-05, BLG-FE-310) §Page Title subtitle "What the strategy says to do today"; §5 States no-briefing text "Regenerate to get today's summary."; §6 Gate Progress copy states what the gate measures. (ST-03, BLG-UX-18) §5 Advisory Label gains the AI data note. Design sources: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.3, `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 rows 1–3, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2 |
 | 4.8 | 2026-11-27 | ST-17 (EPIC-03, v9.18, BLG-FEAT-103): §1B item links (Review exit, Grace ends today and Stops moved rows, Research, Plan this) record one `due_today_action` event per click through `POST /digest/events`, fire-and-forget; regime rows and overflow links record nothing (TL-31). The event is recorded for analysis and not shown anywhere (Metrics Definitions & Analytics Owner ruling 2026-11-27). |
 | 4.7 | 2026-11-24 | ST-11 (EPIC-02, v9.18, BLG-UX-13): §1B "Plan this" built on `new` and `watchlisted` New signals rows with the shared `planThisUrl` and `PLAN_THIS_SIGNAL_STATUSES` (`src/lib/planThis.js`), the same route and parameters as the Signals card; `data-testid="today-plan-{ticker}"`. TL-30: `dashboard-today-list.spec.js` SC-TL-30. No behaviour change to the spec. |
 | 4.6 | 2026-11-24 | ST-10 (EPIC-02, v9.18, BLG-FE-308): §4B built; build notes added (helpers in `positionUrgency.js`, shared `nextEndsText`, `status` vs `position_state`, the grace-period-alerts query dropped). No behaviour change to the spec. |

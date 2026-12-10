@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.19
-**Last Updated:** 2026-11-26 (ST-13, EPIC-02, v9.18, BLG-FE-320 — §Rules Filter built; build notes); prior — 2026-11-18 (v9.18 design gate — ST-13/BLG-FE-320: Rules filter (followed, broken, not known)); prior — 2026-11-04 (ST-15, EPIC-03, v9.15, BLG-FE-239 — §Summary Stats and §Filters state the pnl > 0 win test; break-even trades are neither wins nor losses); prior history retained — see prior entries in version control
+**Version:** 1.20
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: §Price and Currency Effect block in the expanded row; ST-03: AI data note on the journal summary and debrief); prior — 2026-11-26 (ST-13, EPIC-02, v9.18, BLG-FE-320 — §Rules Filter built; build notes); prior — 2026-11-18 (v9.18 design gate — ST-13/BLG-FE-320: Rules filter (followed, broken, not known)); prior history retained — see prior entries in version control
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.15 Debrief Regenerate):** docs/design/2026-10-08__release-v9.11/debrief-regenerate-feedback/decision_record.md
@@ -338,6 +338,8 @@ Contains up to four color‑accented sections (five for closed trades with a tra
    Shows the exit note.  
    Displays “No exit note” if empty.
 
+2a. **Price and currency** *(v1.20 — ST-18; US trades only, see §Price and Currency Effect)*
+
 3. **Strategy Tags**  
    Tags displayed as colored pills.
 
@@ -437,6 +439,28 @@ The whole section uses the `design_system.md` §Light-Theme Colour Tokens pairs,
 | `POST /trades/{id}/debrief` | Generates (or regenerates, overwriting) the debrief on demand. |
 
 ---
+
+## Price and Currency Effect
+
+*Added v1.20 (ST-18, BLG-FEAT-102).*
+
+**Design source:** `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md` (definition §2, to be stated in `metrics_definitions.md` before the build).
+
+In the expanded row, after Exit Reflection, US trades only (`market === 'US'`):
+
+| Line | Value |
+|------|-------|
+| Heading | "Price and currency", with help text "Currency move is the effect of the pound–dollar rate changing between entry and exit." |
+| Price move | `price_effect_gbp`, signed, semantic positive/negative token |
+| Currency move | `fx_effect_gbp`, signed, semantic token |
+| Fees | `entry_fees + exit_fees`, shown negative, `text-app-muted` |
+| P&L | the trade's `pnl` (matches the table row) |
+
+- All values `tabular-nums`. `data-testid="trade-fx-split"`; rows `trade-fx-split-{price|currency|fees|pnl}`.
+- **Not available** (`price_effect_gbp` null on a US trade): "Price and currency: not available — this trade has no entry exchange rate." Never shown as £0.00.
+- **API dependency:** `GET /trades` gains `price_effect_gbp` and `fx_effect_gbp` per trade (ST-18, with contract and `openapi.yaml` in the same commit).
+- **Reconciliation:** price move + currency move − fees = P&L (unit test, worked example in the design record §2.1).
+- **AI data note (v1.20, ST-03):** the AI Journal Summary and the Post-Trade Debrief show the line "Uses Anthropic: portfolio details are sent to generate this. Where your data goes" (`AiDataNote`, link → `/Help#data`) under their existing advisory text.
 
 ## Exit Reason Labels and Badges (v1.16 — ST-03, BLG-FE-227)
 
@@ -615,6 +639,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.20 | 2026-12-10 | v9.19 design gate. (ST-18, BLG-FEAT-102) new §Price and Currency Effect: US trades' expanded row shows price move, currency move, fees and P&L from `GET /trades` `price_effect_gbp`/`fx_effect_gbp`; "not available" without an entry rate. (ST-03, BLG-UX-18) the AI Journal Summary and Post-Trade Debrief show the AI data note. Design sources: `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md`, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2 |
 | 1.19 | 2026-11-26 | ST-13 (EPIC-02, v9.18, BLG-FE-320): §Rules Filter built; build notes (field reading, test ids, `?rules=` and preset behaviour, filtered empty state). No behaviour change to the spec. |
 | 1.18 | 2026-11-18 | v9.18 design gate (ST-13, BLG-FE-320): new §Rules Filter — All / Followed / Broken / Not known, summary counts, expanded-row Rules line, from new `GET /trades` fields `rules_followed`/`rules_broken` (the definition is written in ST-13). RF-01, RF-02. Design source: `docs/design/2026-11-18__release-v9.18/rules-followed-filter/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.17 | 2026-11-04 | ST-15 (EPIC-03, v9.15, `BLG-FE-239`): §Summary Stats and §Filters state the win test, `pnl > 0` per `metrics_definitions.md` §Win Rate. A break-even trade is in Total trades but in neither the W/L counts, the averages nor the Win/Loss filters. Implementation-only fix to match the canonical metric; Design Pre-Approved (`sprint_backlog.md` ST-15). |

@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.15
-**Last Updated:** 2026-11-19 (ST-04, EPIC-01, v9.18 — §Alert History Values staging check updated: real BARC.L/LGEN.L rows render in pounds); prior — 2026-11-19 (ST-04, EPIC-01, v9.18, BLG-FE-228 — §Alert History Values currency bullet records the trace: `.L` symbol → GBP, UK values in pounds; staging check result); prior — 2026-11-19 (ST-03, EPIC-01, v9.18 — Feed delivery line text chosen by the new derived `delivery_reason`; pre-v9.18 unconfigured rows report `sent`; rulings 2026-11-19); prior history retained — see prior entries in version control
+**Version:** 0.16
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-32/BLG-BE-231: new split_to_confirm type, feed row and preference row (Telegram default On)); prior — 2026-11-19 (ST-04, EPIC-01, v9.18 — §Alert History Values staging check updated: real BARC.L/LGEN.L rows render in pounds); prior — 2026-11-19 (ST-04, EPIC-01, v9.18, BLG-FE-228 — §Alert History Values currency bullet records the trace: `.L` symbol → GBP, UK values in pounds; staging check result); prior history retained — see prior entries in version control
 **Design Source (v0.9 reflection reminder):** docs/design/2026-09-21__release-v9.6/reflection-reminder/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-18__release-v2.1/notification-feed/ux_spec.md | docs/design/2026-03-18__release-v2.1/notification-preferences/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-threshold-customisation/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-history-table/ux_spec.md | docs/design/2026-03-24__release-v2.3/alert-nav-badge/ux_spec.md | docs/design/2026-07-17__release-v7.5/custom-price-alerts/ux_spec.md | docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md | docs/design/2026-07-24__release-v7.8/notification-accessibility-audit/decision_record.md
@@ -116,6 +116,26 @@ A new alert type, **`reflection_reminder`**, produces an ordinary feed row using
 
 **Rules:** created for a closed trade with no saved reflection once ≥ 48 h have passed, on the first evaluation run at or after that mark (no minute-level promise); **at most one per trade, ever** (never re-created after read, dismissal or completion). A reflection saved before the mark → no reminder; saved after the reminder exists → the reminder is auto-marked read. **"Mark as read"** is the dismiss action. A prompt only — nothing is created or submitted automatically (`strategy_rules.md` §3).
 
+### Split to Confirm Row
+
+*Added v0.16 (ST-32, BLG-BE-231).*
+
+**Design source:** `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.1–§3.2.
+
+A new alert type, **`split_to_confirm`** (a preference type like `reflection_reminder`: no rule or threshold), produces an ordinary feed row with an inline text link beneath the message:
+
+| Element | Content |
+|---------|---------|
+| Title | `"Split to confirm — {TICKER}"` |
+| Message | `"{TICKER}: a {ratio_label} split effective {effective_date} was detected. The stop is paused until the split is confirmed on Positions."` |
+| Action link | **"Review on Positions"** → `/Positions?split={position_id}` (`positions.md` §Split Deep Link) |
+
+**Rules:** written by `detect_position_splits()` when it inserts a new pending split, so exactly one row per split whichever path detects it (nightly run, analyze, alerts, risk-off update). A failed write is logged and does not undo the split record.
+
+**Telegram default On:** unlike Reflection Reminder, this type defaults On, because it exists for a user who is not opening the app while a stop is paused (`strategy_rules.md` §9.1).
+
+**§13:** states the detected split and that the stop is paused; recommends no action.
+
 ### Mark as Read Behaviour
 - Per-item: optimistic update (remove indicator immediately); revert on API error + inline message `"Failed to mark as read."` below the item.
 - Mark all: optimistic update (remove all indicators); revert all on API error + toast `"Failed to mark all as read. Please try again."`
@@ -166,6 +186,7 @@ A list of alert types with a per-type "Send to Telegram" toggle. No Save button 
 | Market Regime Change | Notify when market regime transitions to risk-off | On / Off |
 | Daily Portfolio Summary | Receive a daily digest of portfolio status | On / Off |
 | Reflection Reminder | Send to Telegram when a closed trade has no reflection after 48 hours | On / Off (**default Off**, v0.9) |
+| Split to Confirm | Notify when a stock split is detected on a held position and its stop is paused | On / Off (**default On**, v0.16, ST-32) |
 
 **Reflection Reminder scope (v0.9):** like every type here, the toggle governs **Telegram delivery only**; the in-app feed row (§Reflection Reminder Row) is always created. It defaults to Off so a newly introduced type does not start messaging the operator unasked.
 
@@ -500,6 +521,7 @@ When the System nav group is collapsed, the badge count propagates to the group 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.16 | 2026-12-10 | v9.19 design gate. (ST-32, BLG-BE-231) new alert type `split_to_confirm`: §Split to Confirm Row (title, message with ticker, ratio and date, "Review on Positions" link to `/Positions?split={position_id}`), written once per split where the pending split is recorded; preference row "Split to Confirm", Telegram default On (Product Owner approval at the design gate). Design source: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.1–§3.2 |
 | 0.15 | 2026-11-19 | (ST-04, BLG-FE-228) §Alert History Values staging-check result updated after the ST-35 data correction: real BARC.L/LGEN.L rows render in pounds. |
 | 0.14 | 2026-11-19 | (ST-04, EPIC-01, v9.18, BLG-FE-228) §Alert History Values: the currency bullet records the writer trace (`symbol` is the position ticker, `.L` kept for UK; prices native, UK pounds; rule `.L` → GBP else USD, `src/lib/alertHistoryValues.js`) and the 2026-11-19 staging check (no `.L` row yet; two UK seed positions lack the suffix, ST-35). |
 | 0.13 | 2026-11-19 | (ST-03, EPIC-01, v9.18, BLG-FE-318) Feed delivery line: the text comes from a new derived `delivery_reason`; pre-v9.18 unconfigured rows report `sent` (no line); a failed row that will not be retried (read, or preference now off) is `not_sent`. Rulings: API Contracts & Documentation Owner and Head of UX & Design (the user, in session), 2026-11-19. |

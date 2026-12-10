@@ -1,0 +1,101 @@
+# help.md
+
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Class:** Supporting Document (Class 2)
+**Status:** Active
+**Version:** 0.1
+**Last Updated:** 2026-12-10 (v9.19 design gate — new spec for the "How this works" view, ST-01/BLG-UX-16, and its "Where your data goes" section, ST-03/BLG-UX-18)
+**Design Source (v0.1):** docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md
+**Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
+
+---
+
+## 1. Purpose and User Goals
+
+A short in-app page that says what the app is for, the daily routine, the strategy's core terms, and where the user's data goes. Before it existed, nothing in the app said what it was for, and the core terms were explained only piecemeal (`docs/ux/site_structure_rereview_2026-11-17.md` §8.1, §12.1).
+
+Users should be able to:
+- Learn in one place what the app does and what it does not do (it never places a trade or decides)
+- Follow the daily routine in the same order as the Dashboard Today list
+- Look up R, ATR, grace period, market regime and portfolio heat in plain words
+- See which outside services receive their data, and when
+
+## 2. Route and Entry Points
+
+- **Route:** `/Help`. **Page label:** "How this works" (`glossary.md` §UI Labels). Tab title: "How this works · Momentum Trading Assistant" (`navigation.md` §Browser Tab Title).
+- **Entry points:** the sidebar footer link "How this works" (`navigation.md` §Sidebar Footer and Height), the command palette, and the AI data note's "Where your data goes" link (`/Help#data`).
+- **Header:** the shared `PageHeader`, with title "How this works" and description "What this app does, the daily routine and the terms it uses." No parent link.
+
+## 3. Layout
+
+One column, `max-w-3xl`, four sections in this order, each an `h2` under the page's single `h1`. `data-testid="help-page"`; sections `data-testid="help-section-{what|routine|terms|data}"`.
+
+### 3.1 What this app does
+
+"This app runs one rules-based momentum strategy with you. Each day it tells you what the rules say to do: check the market regime, exit positions that meet an exit rule, follow the stops, and consider new signals. It computes and checks; it never places a trade or decides for you. Every trade is your decision."
+
+### 3.2 The daily routine
+
+An ordered list in the Dashboard Today list's order, with one link per step:
+
+1. "Check the market regime for the US and UK." → `/`
+2. "Review any exits due." → `/Positions`
+3. "Note stops that moved and grace periods that end." → `/Positions`
+4. "Look at today's new signals, and plan any trade before you enter it." → `/Signals`
+
+Then: "Signals are generated daily at 4 PM UTC on weekdays. Stops are recalculated by the nightly run."
+
+### 3.3 Core terms
+
+A definition list (`<dl>`). Each term is `data-testid="help-term-{r|atr|grace|regime|heat}"`. Numbers are read from `src/constants/strategy.js`, not typed as literals.
+
+| Term | Definition |
+|------|-----------|
+| R | "The amount you risk on a trade: the distance from your entry to your initial stop, times the shares. A result of 2R means you made twice what you risked." |
+| ATR (Average True Range) | "How much a share price typically moves in a day, averaged over {ATR_PERIOD_DAYS} days. Stops are set a number of ATRs below the price: {INITIAL_ATR_MULTIPLIER}× for new and losing positions, {PROFIT_ATR_MULTIPLIER}× for profitable ones." |
+| Grace period | "The first {GRACE_PERIOD_DAYS} calendar days after entry. The stop is calculated but not enforced, so normal early swings do not stop you out." |
+| Market regime | "Whether the market's index is above its 200-day moving average (risk-on) or below it (risk-off): the S&P 500 (SPY) for the US and the FTSE 100 for the UK. New entries are not made in a risk-off market, and open positions in it meet an exit rule." |
+| Portfolio heat | "The total you would lose if every open position hit its stop, as a percentage of the portfolio." |
+
+Each term may carry its strategy-rule § reference in a tooltip, under the ST-04 rule (`docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §2). No § appears in the visible text.
+
+### 3.4 Where your data goes
+
+Anchor `id="data"`. The intro reads "Your data is stored and processed by these services. Nothing is sold or shared for advertising.", followed by a table (`data-testid="help-data-table"`):
+
+| Service | What it receives | When |
+|---------|------------------|------|
+| Anthropic (AI provider) | Your question, and portfolio details the AI needs: positions, cash, P&L and journal notes | Only when you use an AI feature: the daily briefing, Ask the AI, a trade debrief, the monthly summary or the journal summary |
+| Telegram | Alert messages and the weekly digest, including P&L and compliance figures | When an alert fires or the digest is sent, for the alert types you turn on in Notification Preferences (link → `/notifications/preferences`) |
+| Supabase (database) | All your data: positions, trades, plans, journal, settings | Always: it is where the data is stored |
+| Render (app server) | Every request the app makes | Always: it runs the app's server |
+| GitHub Pages | Nothing of yours; it serves the app's files to your browser | When the app loads |
+| Yahoo Finance | Ticker symbols the app looks up | When prices, history, earnings or splits are fetched |
+
+If a service is added or removed, this table changes in the same story.
+
+## 4. States
+
+Static content only: no API call, so no loading, empty or error state. Any number in it comes from constants.
+
+## 5. Strategy Constraints (§13)
+
+Factual description only, with no recommendation (§13.1, §13.2). "It never places a trade or decides for you" restates the decision-support boundary. All copy must pass `scripts/check_ui_copy_forbidden_phrases.py`.
+
+## 6. Acceptance Criteria
+
+*From ST-01 (BLG-UX-16) and ST-03 (BLG-UX-18).*
+
+| ID | Criterion | Evidence |
+|----|-----------|----------|
+| HW-01 | `/Help` renders the four sections, with one `h1` and four `h2`s | Playwright |
+| HW-02 | The terms R, ATR, grace period, market regime and portfolio heat are each defined; the grace period shows `GRACE_PERIOD_DAYS` | Playwright |
+| HW-03 | The sidebar footer link "How this works" opens `/Help`; no sidebar link has `href="#"` | Playwright |
+| HW-04 | The data table lists Anthropic, Telegram, Supabase, Render, GitHub Pages and Yahoo Finance | Playwright |
+| HW-05 | The AI data note's link opens `/Help#data` with the data section in view | Playwright |
+
+## 7. Changelog
+
+| Version | Date | Change |
+|---------|------|--------|
+| 0.1 | 2026-12-10 | v9.19 design gate. New spec: the "How this works" view (ST-01, BLG-UX-16) and its "Where your data goes" section (ST-03, BLG-UX-18). Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` |

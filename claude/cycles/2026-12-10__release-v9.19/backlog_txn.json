@@ -1,0 +1,11 @@
+{
+  "cycle_id": "2026-12-10__release-v9.19",
+  "release": "v9.19",
+  "txn_id": "BLTX-20261210-01",
+  "state": "committed",
+  "prepared_utc": "2026-12-10T12:20:39Z",
+  "marker": "RP:v9.19:2026-12-10__release-v9.19",
+  "target_file": "claude/backlog/backlog.md",
+  "committed_utc": "2026-12-10T12:21:04Z",
+  "notes": "Idempotency search: marker RP:v9.19:2026-12-10__release-v9.19 not present in claude/backlog/backlog.md (0 matches). Release slice written to stage4_backlog_slice.md, which carries the marker (v9.8-v9.18 practice). No global reprioritisation. backlog.md edits this run: the \u00a71.3a gate-field carve-out only - BLG-BE-24, BLG-OPS-41 and BLG-OPS-53 date-lapsed gates cleared (disposition (a)), each with one dated note; no other field edited."
+}

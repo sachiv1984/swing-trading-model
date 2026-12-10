@@ -1,0 +1,632 @@
+[
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-01",
+  "s2_id": "S2-01",
+  "source": "BLG-UX-16",
+  "title": "Say in the app what it is for, explain its core terms, and use one product name",
+  "priority": "P3",
+  "effort": "M (~1-2 days)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-02",
+  "s2_id": "S2-02",
+  "source": "BLG-FE-309",
+  "title": "Fix or remove the sidebar \"Docs\" link that points nowhere",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-03",
+  "s2_id": "S2-03",
+  "source": "BLG-UX-18",
+  "title": "Tell the user where their data goes, and fix two misleading labels",
+  "priority": "P3",
+  "effort": "S (~0.5 day)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-04",
+  "s2_id": "S2-04",
+  "source": "BLG-UX-14",
+  "title": "Decide one rule for strategy-rule references (§) in user-visible copy",
+  "priority": "P3",
+  "effort": "M (~1-2 days: decision, then a copy sweep)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-05",
+  "s2_id": "S2-05",
+  "source": "BLG-FE-310",
+  "title": "Plain-language copy fixes found by the content review",
+  "priority": "P3",
+  "effort": "S (~0.5 day)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-06",
+  "s2_id": "S2-06",
+  "source": "BLG-SPEC-240",
+  "title": "Adopt one written standard for error messages",
+  "priority": "P3",
+  "effort": "S (~0.5 day)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-07",
+  "s2_id": "S2-07",
+  "source": "BLG-FE-313",
+  "title": "Mark up the Dashboard's section titles as headings",
+  "priority": "P3",
+  "effort": "XS (<1h, plus visual baseline check)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-08",
+  "s2_id": "S2-08",
+  "source": "BLG-FE-314",
+  "title": "Give custom controls a visible focus ring and respect reduced motion",
+  "priority": "P3",
+  "effort": "S (~0.5 day)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-09",
+  "s2_id": "S2-09",
+  "source": "BLG-FE-321",
+  "title": "Replace the decorative gradient buttons with one solid primary button",
+  "priority": "P3",
+  "effort": "M (~1-2 days)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-10",
+  "s2_id": "S2-10",
+  "source": "BLG-FE-322",
+  "title": "Use tabular (fixed-width) numerals for every price, P&L, R and % figure",
+  "priority": "P3",
+  "effort": "S (~0.5-1 day)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-11",
+  "s2_id": "S2-11",
+  "source": "BLG-QA-269",
+  "title": "Widen the CI accessibility scan to WCAG 2.2 rules, dialogs and transient states",
+  "priority": "P3",
+  "effort": "S (~0.5-1 day)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-01",
+  "story_id": "ST-12",
+  "s2_id": "S2-12",
+  "source": "BLG-QA-270",
+  "title": "Run one manual keyboard, screen-reader and reflow pass against WCAG 2.2 AA",
+  "priority": "P3",
+  "effort": "M (~1-2 days)",
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-02",
+  "story_id": "ST-13",
+  "s2_id": "S2-13",
+  "source": "BLG-FE-315",
+  "title": "Split the JavaScript bundle by route and drop duplicate libraries to meet the performance budget",
+  "priority": "P3",
+  "effort": "M (~1-2 days)",
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-02",
+  "story_id": "ST-14",
+  "s2_id": "S2-14",
+  "source": "BLG-FE-316",
+  "title": "Stop the Dashboard fetching the same data several times on load",
+  "priority": "P3",
+  "effort": "S (~0.5-1 day)",
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-02",
+  "story_id": "ST-15",
+  "s2_id": "S2-15",
+  "source": "BLG-FE-317",
+  "title": "Stop page headers starting invisible, so they do not delay the largest paint",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-02",
+  "story_id": "ST-16",
+  "s2_id": "S2-16",
+  "source": "BLG-OPS-221",
+  "title": "Stop publishing the front-end source map on GitHub Pages",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-02",
+  "story_id": "ST-17",
+  "s2_id": "S2-17",
+  "source": "BLG-FE-319",
+  "title": "Remove the legacy placeholder data written to localStorage on every load",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-02",
+  "story_id": "ST-18",
+  "s2_id": "S2-18",
+  "source": "BLG-FEAT-102",
+  "title": "Separate price movement from currency movement in US trade P&L",
+  "priority": "P3",
+  "effort": "M (~1-2 days)",
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-02",
+  "story_id": "ST-19",
+  "s2_id": "S2-19",
+  "source": "BLG-UX-20",
+  "title": "Show on Positions whether each position is getting closer to its stop",
+  "priority": "P3",
+  "effort": "S (~1 day design + build, if data allows)",
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-02",
+  "story_id": "ST-20",
+  "s2_id": "S2-20",
+  "source": "BLG-QA-272",
+  "title": "Test the phone path: 320 px reflow on every route, and the Telegram-link → Dashboard journey on a mobile profile",
+  "priority": "P3",
+  "effort": "M (~1-1.5 days)",
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-03",
+  "story_id": "ST-21",
+  "s2_id": "S2-21",
+  "source": "BLG-BE-228",
+  "title": "INTC 2026-09-08 trade appears twice in trade history",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-03",
+  "story_id": "ST-22",
+  "s2_id": "S2-22",
+  "source": "BLG-BE-226",
+  "title": "Debrief \"R achieved\" uses the position's starting stop but is compared with the plan's R target",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-03",
+  "story_id": "ST-23",
+  "s2_id": "S2-23",
+  "source": "BLG-AI-35",
+  "title": "Debrief number check leaves out the focus sentence on every trade that went to plan",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-03",
+  "story_id": "ST-24",
+  "s2_id": "S2-24",
+  "source": "BLG-FE-328",
+  "title": "Dashboard briefing \"Ask the AI\" sends the summary as a string, so every question is rejected",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-03",
+  "story_id": "ST-25",
+  "s2_id": "S2-25",
+  "source": "BLG-GOV-431",
+  "title": "Review a sample of real output soon after any change to AI-generated text ships",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-04",
+  "story_id": "ST-26",
+  "s2_id": "S2-26",
+  "source": "BLG-SEC-49",
+  "title": "Add noindex and a disallow-all robots.txt to the front end",
+  "priority": "P2",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-04",
+  "story_id": "ST-27",
+  "s2_id": "S2-27",
+  "source": "BLG-BE-24",
+  "title": "Red flag events retention policy",
+  "priority": "P2",
+  "effort": "S (~1 day)",
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-04",
+  "story_id": "ST-28",
+  "s2_id": "S2-28",
+  "source": "BLG-OPS-41",
+  "title": "Red flag events table archiving strategy",
+  "priority": "P2",
+  "effort": "S (~1 day)",
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-04",
+  "story_id": "ST-29",
+  "s2_id": "S2-29",
+  "source": "BLG-OPS-223",
+  "title": "Stop the weekly market-data volume check timing out on the production report",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-04",
+  "story_id": "ST-30",
+  "s2_id": "S2-30",
+  "source": "BLG-OPS-224",
+  "title": "Confirm the v9.18 tables exist on production after deploy",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-04",
+  "story_id": "ST-31",
+  "s2_id": "S2-31",
+  "source": "BLG-OPS-201",
+  "title": "Populate the cost-by-feature-area report with a full month of production data",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-05",
+  "story_id": "ST-32",
+  "s2_id": "S2-32",
+  "source": "BLG-BE-231",
+  "title": "Tell the user when a stock split is detected on a held position",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-05",
+  "story_id": "ST-33",
+  "s2_id": "S2-33",
+  "source": "BLG-FE-339",
+  "title": "Make Trade History restore the stored rules option every time",
+  "priority": "P2",
+  "effort": "S (~0.5 day)",
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-05",
+  "story_id": "ST-34",
+  "s2_id": "S2-34",
+  "source": "BLG-QA-281",
+  "title": "Triage page-content incomplete colour-contrast on the non-strict axe scans and widen the strict set",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-05",
+  "story_id": "ST-35",
+  "s2_id": "S2-35",
+  "source": "BLG-QA-229",
+  "title": "Repeat the Stop Freshness manual check with stamped positions",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-05",
+  "story_id": "ST-36",
+  "s2_id": "S2-36",
+  "source": "BLG-SPEC-205",
+  "title": "\"Alerts Dismissed (7d)\" computation differs from its definition",
+  "priority": "P3",
+  "effort": "XS (~0.5 day)",
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-05",
+  "story_id": "ST-37",
+  "s2_id": "S2-37",
+  "source": "BLG-TECH-24",
+  "title": "numpy 2.5 needs Python 3.12; check pinned bumps resolve on the pinned Python before they land",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-06",
+  "story_id": "ST-38",
+  "s2_id": "S2-38",
+  "source": "BLG-GOV-430",
+  "title": "Commit execution_state.json to main with the Executing status at sprint start",
+  "priority": "P2",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-06",
+  "story_id": "ST-39",
+  "s2_id": "S2-39",
+  "source": "BLG-GOV-432",
+  "title": "Fail future-dated and round-number timestamps in the execution state consistency check",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-06",
+  "story_id": "ST-40",
+  "s2_id": "S2-40",
+  "source": "BLG-GOV-433",
+  "title": "Give Release Planning a seating tier for items a rebalance commits outside a programme phase",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-06",
+  "story_id": "ST-41",
+  "s2_id": "S2-41",
+  "source": "BLG-QA-279",
+  "title": "Check at commit time that every backlog ID the diff mentions exists",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ },
+ {
+  "cycle": "2026-12-10__release-v9.19",
+  "epic": "EPIC-06",
+  "story_id": "ST-42",
+  "s2_id": "S2-42",
+  "source": "BLG-GOV-389",
+  "title": "Decide whether the strategy-copy lint should fail CI, and whether the 200-day MA belongs in the constants module",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-10__release-v9.19"
+  ]
+ }
+]

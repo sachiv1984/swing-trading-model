@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: route moves under Settings); prior — 2026-08-14 (v8.8 design gate — §10 Filtering); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-03/BLG-UX-18: §7 deactivate confirmation wording; §7 corrected to the shipped soft delete); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: route moves under Settings); prior — 2026-08-14 (v8.8 design gate — §10 Filtering); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.2):** docs/design/2026-08-14__release-v8.8/ticker-universe-search-sector-industry-filters/decision_record.md
 **Design Source (v1.0):** docs/design/2026-05-21__release-v3.9/ticker-universe-enhancements/ux_spec.md
@@ -85,13 +85,15 @@ Applies to all columns where the ticker symbol appears as a human-readable label
 
 ---
 
-## 7. Delete Action
+## 7. Deactivate Action
+
+*(v1.4, ST-03, BLG-UX-18; corrected to the shipped behaviour.)*
 
 - Each row has a delete button (trash icon or "Remove" label)
-- Clicking shows inline confirmation: "Remove {TICKER} from the universe? This cannot be undone."
-- On confirm: calls `DELETE /ticker-universe/{ticker}` (`.L` included for LSE)
-- On success: row removed from list
-- On error: inline error; row not removed
+- Clicking shows a browser confirmation (`window.confirm`): "Deactivate {TICKER}? You can re-add it later."
+- On confirm: calls `DELETE /ticker-universe/{ticker}` (`.L` included for LSE), which soft-deletes the ticker (`active = FALSE`; `backend/routers/ticker_universe.py` `delete_ticker`). It can be reactivated later.
+- On success: the list refetches
+- On error: inline error; row unchanged
 
 ---
 
@@ -138,6 +140,7 @@ Design source: `docs/design/2026-08-14__release-v8.8/ticker-universe-search-sect
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.4 | 2026-12-10 | v9.19 design gate (ST-03, BLG-UX-18): §7 retitled Deactivate Action; confirmation "Deactivate {TICKER}? You can re-add it later." (was "Permanently deactivate {TICKER}? (It can be re-added later.)"). §7 also corrected to the shipped behaviour: `window.confirm`, and `DELETE /ticker-universe/{ticker}` is a soft delete (`active = FALSE`), so "This cannot be undone" was untrue. Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.4 |
 | 1.3 | 2026-11-18 | v9.18 design gate (ST-08, BLG-FE-323): §2 route moves under Settings (`/settings/ticker-universe`), parent link Settings, `/TickerUniverse` redirect; no content change. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.2 | 2026-08-14 | v8.8 design gate — §10 Filtering added (ST-15, EPIC-03, BLG-FE-163): search/sector/industry filter controls extend the existing Market/Active pill filter bar, AND-combined; "Clear filters" reset control implemented as `Badge variant="secondary"` — first live call site for that shadcn variant (see also `BLG-FE-160`/ST-17). Design source: `docs/design/2026-08-14__release-v8.8/ticker-universe-search-sector-industry-filters/decision_record.md`. Head of UX & Design + Product Owner confirmed 2026-08-14. |
 | 1.1 | 2026-05-23 | v4.0 design gate (ST-05, EPIC-02): §8 Add Ticker — validation error message specified: ticker-not-found 400/422 displays backend error message verbatim; other errors show generic fallback. Design Pre-Approved (extends existing inline-error pattern). Head of UX & Design + Product Owner 2026-05-23. |

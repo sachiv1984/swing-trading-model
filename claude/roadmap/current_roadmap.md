@@ -1,7 +1,7 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-10 (Product Owner, user-directed — Next planned release named v9.19; scope set at `plan release v9.19`); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 11 manage roadmap — §3 v9.18 section and the DL-088 programme plan retired to `roadmap_archive.md`; Phase 4 programme plan carried forward (BLG-GOV-406); 0 RA pointers pruned); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 2 — v9.18 ✅ Complete; Next planned release → [TBD]; Phase 4 stages 1–2 marked shipped and the access-remedy row filled in; RA:v9.18 closure status added; §8 row added); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (Release Planning `2026-12-10__release-v9.19` STEP 5 — execution notes added under the §1 Next planned release line, `RA:v9.19`); prior — 2026-12-10 (Product Owner, user-directed — Next planned release named v9.19; scope set at `plan release v9.19`); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 11 manage roadmap — §3 v9.18 section and the DL-088 programme plan retired to `roadmap_archive.md`; Phase 4 programme plan carried forward (BLG-GOV-406); 0 RA pointers pruned); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-11-18 (cycle 2026-11-18__scheduled — Standard tier, CPS=N/A (0 active initiatives, 20th consecutive cycle); STEP -1.5 clean (all 5 deferred patches from 2026-11-03 applied); full-roster intake IW-20261118-01 (27 ideas → 15 backlog items, 2 rejected); PO adopted the 2026-11-17 re-review §14 as the Site Structure & Usability Phase 4 brief (BLG-UX-21) and killed the 4 initiatives the ST-45 sunset review flagged; PVR 0.355 (Advisory, 2nd reading); Skill-Silo 60.2% pooled (above ceiling, sustained-failure clause applies); STEP 8.1 Option (a), v9.18 section added; DL-089, DL-090)
 
 > ⚠️ **Standing Notice:** This document records product intent and prioritisation thinking. All implementation detail (formulas, schemas, endpoint paths) is illustrative and indicative only. Before any feature moves to implementation, the relevant canonical specifications must be authored or updated by the appropriate domain owner. This document must not be cited as canonical intent.
@@ -12,6 +12,16 @@
 
 **v9.18** — Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right — ✅ Complete — Shipped 2026-12-10 — cycle: 2026-11-18__release-v9.18
 **Next planned release:** v9.19 (named by the Product Owner 2026-12-10, user-directed, after post-ship closure `2026-11-18__release-v9.18`; theme and scope not yet set — the §3 Phase 4 programme plan (DL-089) provisionally places stages 3–4, Clarity and Speed and polish, at v9.19; scope is set at `plan release v9.19`)
+
+<!-- roadmap-annotation-marker: RA:v9.19:2026-12-10__release-v9.19 -->
+
+**Execution notes (added by Release Planning Engine):**
+- Cycle: 2026-12-10__release-v9.19
+- Plan published: 2026-12-10
+- Cycle folder: claude/cycles/2026-12-10__release-v9.19/
+- Backlog slice: claude/cycles/2026-12-10__release-v9.19/stage4_backlog_slice.md
+- Status at annotation: Committed
+- Theme: Site Structure & Usability, Phase 4 (stages 3–4) and v9.18 follow-ups. All 20 Phase 4 stage 3–4 items are seated (§1.4c step 1b), plus `BLG-SEC-49`; 42 stories, 27.95 days, 6 EPICs. `BLG-SEC-48` stays at v9.20
 
 *Previous release:* **v9.17** — Site Structure & Usability, Phase 3 — ✅ Complete — Shipped 2026-11-17 — cycle: 2026-11-11__release-v9.17
 
