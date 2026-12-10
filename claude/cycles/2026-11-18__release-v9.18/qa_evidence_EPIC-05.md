@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-11-23
+Last Updated: 2026-12-10
 
 # QA Evidence — EPIC-05 Position Data Correctness
 
@@ -59,3 +59,21 @@ Last Updated: 2026-11-23
   - **BLG-BE-229** (stop-trail compared a US position's GBP entry with its USD price) — **accepted as fixed.** Pre-existing; fixed on this branch in `bcb13736` with US and UK tests, and bannered complete.
   - **BLG-BE-231** (no notification or Dashboard item when a split is detected) — **accepted as a follow-up, target TBD.** Not a defect in ST-27's ACs, which the PR meets; it is a product gap the PO review raised. Risk while open: a detected split pauses that position's stop until the user opens Positions. Detection is new with this PR, so no existing position is affected until a split occurs; the agent-mediated PO review recommends doing it next.
 - **P3 items, for the record:** BLG-QA-276 (ST-30 staging check, post-merge by plan), BLG-FE-329, BLG-BE-230, BLG-BE-232, BLG-QA-277, BLG-FE-330, BLG-FE-331, BLG-SPEC-243 (open).
+
+## Post-Merge Staging Check — ST-30 AC 1 (BLG-QA-276)
+
+- **Date:** 2026-12-10, 10:17:56Z and 10:18:07Z (clock reads), LSE open.
+- **Build:** staging frontend and backend on `43d01fc4`, which contains EPIC-05 (`97cdd2de`) and ST-30 (`729a9f62`). None of ST-30's code files (`backend/services/reports_service.py`, `backend/main.py`, `src/components/performance/ReportViews.js`) has changed on `main` since.
+- **Method:** the engine called `GET /positions`, `GET /reports/tax-year?year=2026` and `GET /reports/monthly-pnl?year=2026` on the staging API in parallel, twice, at the user's direction. Read-only, using the frontend's own API key. It compared the sum of the per-position GBP `pnl` with `estimated_unrealised_pnl` on both reports. Staging holds 2 open positions (BARC, LGEN).
+
+| Run | Positions sum | Tax Year card | Monthly card | Stale |
+|-----|---------------|---------------|--------------|-------|
+| 1 (10:17:56Z) | £3,009.60 (BARC 2,439.60 + LGEN 570.00) | £3,009.60 | £3,009.60 | 0 on all three |
+| 2 (10:18:07Z) | £3,012.00 (BARC 2,442.00 + LGEN 570.00) | £3,011.40 | £3,011.40 | 0 on all three |
+
+- **Result: Pass.**
+  - Run 1 matches to the penny on all three.
+  - Run 2 differs by 60p, all of it in BARC, whose live price moved between the requests. Positions returned in 5.7 s and the reports in about 10 s, each fetching live prices separately. Tax Year and Monthly agree with each other.
+  - This is the AC's allowed case: "differ only because prices refreshed between the two requests (shown by reloading both)".
+- **Earlier manual check:** the user's own reading earlier that day (Positions £3,028, Tax Year £3,024.20, with Monthly loading later) fits the same cause. Each page and tab fetches live prices when it loads, and the reads were seconds apart while LSE was trading.
+- **Stale-price case:** none occurred (no position was `price_is_stale`, and both cards reported a stale count of 0).

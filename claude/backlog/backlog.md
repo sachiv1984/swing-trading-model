@@ -8397,6 +8397,7 @@ The debrief summary and its number check are tested with made-up trades and sent
 
 
 ### BLG-QA-276 — Verify on staging that the Reports and Positions unrealised P&L match at the same moment
+**✅ COMPLETE — 2026-12-10, `2026-11-18__release-v9.18`: post-merge staging check for ST-30 AC 1 run on staging build `43d01fc4`, recorded in `qa_evidence_EPIC-05.md` §Post-Merge Staging Check. Run 1: Positions, Tax Year and Monthly all £3,009.60. Run 2: 60p apart from a BARC price tick between requests (the AC's allowed case). No stale prices. All ACs met.**
 **Priority:** P3 (Low)
 **Type:** QA / Test Automation
 **Owner:** QA & Testing Owner; Frontend Specifications & UX Documentation Owner
