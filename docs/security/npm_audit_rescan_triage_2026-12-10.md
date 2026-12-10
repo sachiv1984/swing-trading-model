@@ -1,7 +1,7 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Last Updated:** 2026-12-10 (triage record created)
+**Last Updated:** 2026-12-10 (Cybersecurity & Trust Lead sign-off recorded); prior — 2026-12-10 (triage record created)
 **Source:** GitHub issue #2315 (`dependency-vuln-rescan.yml`, 2026-12-02 scheduled run) — `[GOVERNANCE]` hotfix, out-of-cycle (`2026-11-18__release-v9.18` Sprint_Complete, post-ship closure complete)
 
 # Monthly Rescan npm audit Findings — Triage (December 2026)
@@ -65,7 +65,11 @@ The October sign-off's condition (3) requires escalation to the Head of Engineer
 - [x] All 5 newly-reported packages (and the 5 advisories disclosed since the scheduled run) individually assessed
 - [x] All 5 fixed — one `package.json` bump, one override, three lockfile bumps — verified via install, build, serve, Jest, dev server and sockjs
 - [x] Rescan analysis script reports `new_finding_count=0` post-fix
-- [ ] Full PR CI passes, including Playwright E2E
-- [ ] After merge: `dependency-vuln-rescan.yml` run by `workflow_dispatch` finishes green without filing an issue; then close #2315
-- Signed off by: Cybersecurity & Trust Lead — **Pending** (triage prepared agent-mediated, acting in role at the Product Owner's request; sign-off follows PR CI)
-- Date: —
+- [x] Full PR CI passes, including Playwright E2E (PR #2316, 41 checks passed and 1 skipped at `32e8c0ee`; all 8 Playwright E2E shards passed)
+- [x] After merge: `dependency-vuln-rescan.yml` run by `workflow_dispatch` on `main` at `8bc64e3a` (run 48532828321) finished green, `0 new finding(s)`, no issue filed; #2315 closed 2026-12-10 when PR #2316 merged
+- Signed off by: Cybersecurity & Trust Lead — **Approved** (agent-mediated, acting in role at the Product Owner's request)
+- Date: 2026-12-10
+
+**Independence.** The same agent session prepared this triage and recorded this sign-off; it is not a review by a separate person. The Product Owner accepted and merged PR #2316 separately.
+
+**Conditions carried forward:** (1) review-by 2027-02-16 stands for the remaining accept-risk findings (§3.2), and this approval does not extend it; (2) a new rescan finding that can be fixed only through BLG-TECH-21 before that date triggers the escalation to the Head of Engineering (§6).

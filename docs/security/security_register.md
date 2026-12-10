@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Version:** 1.5
-**Last Updated:** 2026-12-10 (Remediation 004 added — npm rescan triage, issue #2315); prior — 2026-11-02 (Remediation 003 added and signed off — npm rescan triage, issue #2136); prior — 2026-10-06 (Remediation 002 added — npm rescan triage, issue #1885); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-10 (Remediation 004 signed off — npm rescan triage, issue #2315); prior — 2026-12-10 (Remediation 004 added — npm rescan triage, issue #2315); prior — 2026-11-02 (Remediation 003 added and signed off — npm rescan triage, issue #2136); prior history retained — see prior entries in version control
 **Cycle:** 2026-06-08__release-v5.2 (ST-10/ST-11 — BLG-GOV-98/BLG-GOV-99)
 
 ---
@@ -374,4 +374,4 @@ Build, `serve`, full backend suite and full Playwright E2E verified on PR #1893.
 | New-vs-baseline findings (rescan script) | 5 | **0** |
 | Production runtime impact | `react-router` (server-side/framework-mode advisories, not exercised by this SPA) | None |
 
-**Cybersecurity & Trust Lead sign-off:** Pending — follows PR CI; conditions in `docs/security/npm_audit_rescan_triage_2026-12-10.md` §7
+**Cybersecurity & Trust Lead sign-off:** Approved — Sprint Execution Engine (agent-mediated, Cybersecurity & Trust Lead role), 2026-12-10; PR #2316 CI green, post-merge rescan (run 48532828321) reported 0 new findings; conditions and evidence in `docs/security/npm_audit_rescan_triage_2026-12-10.md` §7
