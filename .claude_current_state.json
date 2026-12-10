@@ -65,21 +65,8 @@
       "disposition": "Resolved",
       "resolved_utc": "2026-09-22T12:27:08Z",
       "resolved_by": "Infrastructure & Operations Owner (triggered health-check-alert.yml directly via the GitHub Actions UI)",
-      "resolution_summary": "Opportunistic in-session correction (sprint close, LL-v7.10-P4-01-adjacent) -- this disposition was already Resolved per execution_state.json process_notes and DEL-20260921-02, but the open_escalations dict itself was never updated to reflect it. 3/3 real HTTP 500s confirmed, real Telegram receipt independently confirmed by the user. See docs/ops/synthetic_uptime_monitor_confirmation_2026-09-16.md SS7.",
-    "ESC-EXEC-20261210-01": {
-      "cycle": "2026-12-10__release-v9.19",
-      "summary": "ST-06/EPIC-01 — dated Head of UX & Design approval of the design_system.md §Error Messages standard, incl. whether submits may still be disabled to signal invalid input",
-      "trigger_type": "Lifecycle",
-      "owning_authority": "Head of UX & Design",
-      "raised_utc": "2026-12-10T16:15:30Z",
-      "sla_due_utc": "2026-12-11T16:15:30Z",
-      "blocks_execution": false,
-      "disposition": "Resolved",
-      "resolved_utc": "2026-12-10T16:22:07Z",
-      "resolved_by": "Head of UX & Design (the user, in session)",
-      "resolution_summary": "Option (a): §Error Messages approved as written; §Disabled States amended (no disabled submit to signal invalid input). design_system.md v1.30."
-    }
-  },
+      "resolution_summary": "Opportunistic in-session correction (sprint close, LL-v7.10-P4-01-adjacent) -- this disposition was already Resolved per execution_state.json process_notes and DEL-20260921-02, but the open_escalations dict itself was never updated to reflect it. 3/3 real HTTP 500s confirmed, real Telegram receipt independently confirmed by the user. See docs/ops/synthetic_uptime_monitor_confirmation_2026-09-16.md SS7."
+    },
     "ESC-EXEC-20260921-03": {
       "cycle": "2026-09-21__release-v9.6",
       "summary": "ST-18/EPIC-05 - live staging environment + fresh seed needed for first quarterly Playwright run",
@@ -846,6 +833,19 @@
       "resolved_utc": "2026-11-27T15:44:13Z",
       "resolved_by": "Metrics Definitions & Analytics Owner (the user, in session)",
       "resolution_summary": "Definitions approved as drafted (metrics_definitions.md §Core Loop Metrics); ST-17 reclassified autonomous."
+    },
+    "ESC-EXEC-20261210-01": {
+      "cycle": "2026-12-10__release-v9.19",
+      "summary": "ST-06/EPIC-01 — dated Head of UX & Design approval of the design_system.md §Error Messages standard, incl. whether submits may still be disabled to signal invalid input",
+      "trigger_type": "Lifecycle",
+      "owning_authority": "Head of UX & Design",
+      "raised_utc": "2026-12-10T16:15:30Z",
+      "sla_due_utc": "2026-12-11T16:15:30Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-10T16:22:07Z",
+      "resolved_by": "Head of UX & Design (the user, in session)",
+      "resolution_summary": "Option (a): §Error Messages approved as written; §Disabled States amended (no disabled submit to signal invalid input). design_system.md v1.30."
     }
   },
   "deferred_escalations": {
