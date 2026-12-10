@@ -19,4 +19,5 @@ Last Updated: 2026-12-10
 - **Unblock criteria:** a dated approval (with option a or b, or the requested changes) recorded in `design_system.md` §Error Messages.
 - **SLA due-by:** 2026-12-11T16:15:30Z (24h — Lifecycle)
 - **Blocks execution:** No
-- **Disposition:** Open
+- **Disposition:** Resolved
+- **Resolution summary (2026-12-10T16:22:07Z):** Head of UX & Design approval, given by the user in session (holds the role), 2026-12-10: **option (a)**. The §Error Messages standard is approved as written, including the rule that a submit is not disabled to signal invalid input; §Disabled States amended to match (disable only while a request is in flight, or when an action is unavailable and the reason is shown). Recorded in `design_system.md` v1.30 §Error Messages and §Disabled States. ST-06 done.

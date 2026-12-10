@@ -489,8 +489,10 @@ All follow shared validation rules defined in the system.
 
 ### Disabled States
 Used when:
-- Required fields are incomplete (e.g., Exit Price, FX Rate)  
-- Validation rules fail (e.g., insufficient funds, invalid date)  
+- A request is in flight (to stop a double submit)
+- An action is not available in the current state, and the reason is shown next to it
+
+*(v1.30, ST-06: a form submit is no longer disabled because required fields are incomplete or a validation rule fails. It stays enabled, and pressing it shows the error summary and inline messages (§Error Messages 2). Head of UX & Design approval 2026-12-10. The forms that still disable their submit are listed in §Error Messages 5.)*
 
 ### Loading States
 Used during:
@@ -515,7 +517,7 @@ Design source: `docs/design/2026-08-05__release-v8.3/form-validation-error-messa
 
 *Added v1.30 (ST-06, EPIC-01, v9.19, BLG-SPEC-240). Adapts the GOV.UK Design System error pattern (`docs/ux/site_structure_rereview_2026-11-17.md` §13.2, §9.1 "Error handling"). It builds on the canonical form-validation pattern above, which still governs when an inline error shows, where it sits and its colour. This section adds the summary, the wording rules, the markup and when a toast is acceptable.*
 
-**Approval:** *pending — Head of UX & Design (ST-06 AC).*
+**Approval:** Head of UX & Design, 2026-12-10 (the user in session, holding the role; `ESC-EXEC-20261210-01`, option (a)): approved as written, including §2's rule that a submit is not disabled to signal invalid input. §Disabled States is amended to match.
 
 #### 1. Inline message
 

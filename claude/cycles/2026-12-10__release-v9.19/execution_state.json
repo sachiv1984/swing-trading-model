@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-10T16:15:30Z",
+  "last_updated_utc": "2026-12-10T16:22:07Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -156,7 +156,7 @@
         "ST-06": {
           "title": "Adopt one written standard for error messages",
           "classification": "delegated_decision",
-          "status": "blocked_decision",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2323,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -173,8 +173,15 @@
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
-          "sign_off_record": null,
-          "notes": "Section drafted by the engine (Case B: the section is the governing artefact). Escalation ESC-EXEC-20261210-01 raised for the approval."
+          "sign_off_record": {
+            "status": "cleared",
+            "role": "Head of UX & Design",
+            "method": "human",
+            "signed_by": "Head of UX & Design (the user, in session)",
+            "date": "2026-12-10",
+            "evidence": "docs/specs/frontend/design_system.md#Error Messages"
+          },
+          "notes": "Section drafted by the engine (Case B: the section is the governing artefact). Escalation ESC-EXEC-20261210-01 raised for the approval. | Resolved 2026-12-10T16:22:07Z: Head of UX & Design approval, option (a) (ESC-EXEC-20261210-01)."
         },
         "ST-07": {
           "title": "Mark up the Dashboard's section titles as headings",
@@ -995,9 +1002,7 @@
       }
     }
   },
-  "blocked_items": [
-    "ST-06"
-  ],
+  "blocked_items": [],
   "delegated_items": [],
   "completed_items": [
     "ST-01",
@@ -1013,7 +1018,10 @@
       "raised_utc": "2026-12-10T16:15:30Z",
       "sla_due_utc": "2026-12-11T16:15:30Z",
       "blocks_execution": false,
-      "disposition": "Open"
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-10T16:22:07Z",
+      "resolved_by": "Head of UX & Design (the user, in session)",
+      "resolution_summary": "Option (a): §Error Messages approved as written; §Disabled States amended (no disabled submit to signal invalid input). design_system.md v1.30."
     }
   },
   "merge_gate": {
