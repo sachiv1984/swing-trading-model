@@ -1,7 +1,7 @@
 Owner: PMO Lead
 Class: Operational Record (Class 3)
 Status: Active
-Last Updated: 2026-11-27
+Last Updated: 2026-12-10
 Cycle: 2026-11-18__release-v9.18
 
 ---
@@ -62,3 +62,37 @@ Items: 4
 | 2 | Post-merge trackers still open: `BLG-GOV-421` (ST-23 AC 3, met only if the next post-ship closure raises no prompt size baseline in a later PR) and `BLG-QA-276` (ST-30 AC 1 staging P&L match) | Record each when met and banner it then. Do not re-grade ST-23 or ST-30 | Post-Ship Closure; Delivery Verification |
 | 3 | Shipped source items are not bannered yet, including `BLG-GOV-422`, `BLG-QA-262`, `BLG-QA-260` (ST-18 to ST-20) and `BLG-BE-208`, `BLG-BE-213`, `BLG-BE-223` (EPIC-05) | Banner them at post-ship closure STEP 3.1, and leave them out of v9.19 candidate selection | Post-Ship Closure |
 | 4 | Production deploy of EPIC-03: `loop_events` is created by the first `POST /digest/events`; the planned production migration (Human-Delegation, Infrastructure & Operations Owner) is needed only if the production role cannot create tables | Confirm the table exists on production after deploy; until then Reviews reads "Not available" | Delivery Verification |
+
+## Phase 4
+
+**Phase:** Delivery Verification
+**Cycle:** 2026-11-18__release-v9.18
+**Section anchor:** `## Phase 4` (stable — cycle_id in field above, not in header)
+**Filed:** 2026-12-10
+**Reviewed by:** PMO Lead
+**Invocation context:** invoking_routine `delivery_verification_prompt.md` (STEP 8.5); cycle_id `2026-11-18__release-v9.18`; phase Phase 4; prior_cycle_id `2026-11-11__release-v9.17`.
+**Prior cycle checked:** 2026-11-11__release-v9.17 (`lessons_learnt_cycle.md` `## Phase 4`). It filed 1 friction item. It was re-checked by patch ID against `prompt_change_log.md` and the named target file as of this run (BLG-GOV-312, LL-v9.1-Closure-01):
+1. **`LL-v9.17-P4-01`: System Status Report spec cells were written by hand.** **Applied:** `execution_prompt.md` v3.94→v3.95 (`prompt_change_log.md` 2026-11-17). STEP 5.3A now derives the cell from `spec_references`. It held this cycle: STEP 6 found no spec cell to correct. **Resolved; not a recurrence.**
+
+| friction_item | phase | type | classification | action | owner | target_date |
+|---------------|-------|------|----------------|--------|-------|-------------|
+| **Planned production migrations at deploy were never tracked.** The sealed plan's Human-Delegation row named "ST-17 and ST-27 production migrations at deploy" (`sprint_backlog.md` line 840), but neither became a `delegation_log.md` entry or a backlog item. Sprint close STEP 5.0 checks only logged delegations, so the planned ones fell through. Phase 3 Carry-Forward #4 then handed the `loop_events` check to Delivery Verification, which has no production access. This run filed `BLG-OPS-224`. **Blast radius:** two production tables (`loop_events`, `position_split_adjustments`) unconfirmed. Both self-create on first use, so the user-facing risk is low ("Not available" on the digest loop, or a split not recorded, only if production's role cannot create tables). Recovery cost: one read-only production query, under 1 h. Propagation path: post-ship closure and the v9.19 release plan would not see the open check. | Phase 4 | C | defer | **Deferred patch.** File: `claude/system/execution_prompt.md`. Section: STEP 5.0 Delegation Log Outcome Check. Change: also read the sealed `sprint_backlog.md` sign-off table's planned Human-Delegation rows, and confirm each has a terminal `delegation_log.md` outcome or a named backlog tracker before `Sprint_Complete`. Any without either gets a backlog item filed at close. | Head of Specs Team | `2026-11-18__release-v9.18` post-ship closure STEP 8 |
+| **STEP 3's P3 rule has no path for a deviation accepted as-is.** STEP 3 says a P3 deviation must "confirm backlog item exists (add if missing)". `DEV-EPIC06-ST33-01`/`-02` were accepted as-is by Product Owner ruling, with no remainder to build. The no-remainder variant (LL-v9.9-P4-01) is written only under STEP 2.1 for `Pass_with_deviation` grades, so the engine had to apply it to the `DEV-*` records by analogy and ask the user to confirm. **Blast radius:** one judgement call per accepted-as-is deviation. No outcome changed. Recovery cost: one user question, about 5 minutes. Propagation path: a later run might file an empty backlog item, or skip one that is needed, without a stated rule. | Phase 4 | E | defer | **Deferred patch.** File: `claude/system/delivery_verification_prompt.md`. Section: STEP 3 item 3, P3 bullet. Change: a `DEV-*` record whose Known Deviations entry cites an Owner ruling accepting the shipped behaviour as-is, with no remainder, needs no backlog item. Confirm the ruling exists and covers that deviation, as for LL-v9.9-P4-01. Any spec-wording fold left over is carried by the entry's own Target field. | Head of Specs Team | `2026-11-18__release-v9.18` post-ship closure STEP 8 |
+
+**What worked well:**
+- Every preflight gate passed on the first invocation, for the seventh cycle running. All seven QA evidence logs were signed, dated and carried Merge Gate Confirmations, and GitHub confirmed all seven PRs `MERGED` at their recorded times.
+- The LL-v9.17-P4-01 patch held: every System Status Report spec cell matched `spec_references`. The only corrections were the status line and two Deviations cells.
+- Every P2 found defect (eleven, plus `BLG-GOV-431`) had a dated PO + DoQ acceptance with a rationale before its merge, so the §4 register was a transcription of `sprint_close.md`.
+- The ST-30 post-merge staging check was done and bannered before this run, so LL-v9.16-P4-01's `Resolved post-merge` path was used as written.
+- All 63 `test_scenarios` references resolved on disk and were cited in the QA evidence. There were no TSG rows.
+
+**Recurrence Notes:**
+- The single v9.17 Phase 4 row is dispositioned **Applied** above (AUD-2026-10-08-004 row-completeness).
+- Scope-gap check (AUD-2026-11-03-004): both items are new. In the last 3 cycles no patch targeted `execution_prompt.md` STEP 5.0. The last patch to `delivery_verification_prompt.md` (v3.17→v3.18, LL-v9.16-P4-01) targeted STEP 2.1, not STEP 3's P3 bullet. Friction item 1 is related to Phase 3 friction item 2 (sprint-start state file) only in being a STEP 0/STEP 5 bookkeeping gap. The mechanism differs, so it is not a recurrence.
+- Observation, not a friction item: `.claude_current_state.json` keeps the prior cycle's `verification_status`, `closure_status` and `post_ship_complete` until this run overwrites them. That is by design (Release Planning's preflight reads `post_ship_complete` as the prior-cycle gate), but the session-start summary shows them for the active cycle. The engine confirmed there was no v9.18 report before treating this as a first run.
+
+Severity calls were not contested. The DoQ sign-offs, `sprint_close.md` and this run agree on P3 for both `DEV-*` records and P2 for every found defect. The user, acting as Director of Quality and Product Owner, gave the §9 sign-off in one step (2026-12-10), with both judgement calls (ST-33 no-remainder, `BLG-OPS-224`) put to them first. The pre-seal gate (LL-v2.4-DV-01) held.
+
+### Phase 4 Recurrence Escalations
+
+None.

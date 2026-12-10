@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-11-27 (session — 1 new item added: BLG-FE-339; EPIC-03 v9.18 CI, SC-RF-08 restore race); prior — 2026-11-27 (session — 1 new item added: BLG-BE-239; EPIC-03 v9.18 ST-16 review); prior — 2026-11-27 (session — 1 new item added: BLG-BE-238; EPIC-03 v9.18 ST-14 first-time-right check 8); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (session — 1 new item added: BLG-OPS-224; delivery verification v9.18 STEP 4.1, production table confirmation); prior — 2026-11-27 (session — 1 new item added: BLG-FE-339; EPIC-03 v9.18 CI, SC-RF-08 restore race); prior — 2026-11-27 (session — 1 new item added: BLG-BE-239; EPIC-03 v9.18 ST-16 review); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9115,5 +9115,26 @@ Trade History restores the stored rules option once on arrival: a mount effect c
 **Acceptance Criteria**
 - SC-RF-08 passes 20 consecutive local runs (`--repeat-each=20`)
 - A unit or Playwright case shows the stored option survives arrival with no `?rules=` and is not overwritten with All
+
+---
+
+### BLG-OPS-224 — Confirm the v9.18 tables exist on production after deploy
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner
+**Source:** Delivery verification `2026-11-18__release-v9.18` STEP 4.1 (ST-17/EPIC-03, ST-27/EPIC-05; `lessons_learnt_cycle.md` Phase 3 Carry-Forward #4) — 2026-12-10
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.19
+
+**Problem**
+The sealed sprint plan named two production migrations at deploy as Human-Delegations for the Infrastructure & Operations Owner: `loop_events` (ST-17, `data_model.md` DS-43) and `position_split_adjustments` (ST-27, DS-42). No record shows either ran or was confirmed, and nothing in the backlog tracked them. Both tables are created by `CREATE TABLE IF NOT EXISTS` on first use (`backend/database.py`), so they should exist once the code is used, but only if production's database role can create tables. If it cannot, the Weekly Digest's loop reads "Not available" and split detection cannot record a split. Delivery verification has no production access, so it could not close this.
+
+**Scope**
+- Read production (read-only) to confirm both tables exist, with their DS-42/DS-43 columns
+- If either is missing, run the DS-42/DS-43 migration block from `data_model.md` on production and record it
+
+**Acceptance Criteria**
+- A dated production read records that `loop_events` and `position_split_adjustments` exist (or the migration is run and recorded)
+- The result is recorded in `claude/cycles/2026-11-18__release-v9.18/delegation_log.md` or the relevant QA evidence log, and this item is bannered ✅ COMPLETE
 
 ---
