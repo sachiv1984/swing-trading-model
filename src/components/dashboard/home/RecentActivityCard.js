@@ -35,6 +35,7 @@ export default function RecentActivityCard() {
   return (
     <DashboardCard
       foldKey="recent-activity"
+      headingLevel={2}
       title="Recent Activity"
       to="/TradeHistory"
       isLoading={isLoading}

@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.10
-**Last Updated:** 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — briefing AI data note uses the question wording; PO and AI Compliance ruling); prior — 2026-12-10 (v9.19 design gate — ST-32: §1B new Split to confirm group; ST-05: subtitle, AI briefing empty text and Gate Progress copy; ST-03: AI data note); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — §1B item links record a Due today action; TL-31); prior history retained — see prior entries in version control
+**Version:** 4.11
+**Last Updated:** 2026-12-10 (ST-07, EPIC-01, v9.19, BLG-FE-313 — new §3 Heading Outline: section titles are h2/h3; top-level cards h2 by ruling); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — briefing AI data note uses the question wording; PO and AI Compliance ruling); prior — 2026-12-10 (v9.19 design gate — ST-32: §1B new Split to confirm group; ST-05: subtitle, AI briefing empty text and Gate Progress copy; ST-03: AI data note); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -310,6 +310,18 @@ Below the Today list, an element whose data has loaded and is empty **folds**: i
 
 `<h1>` "Dashboard" — `text-slate-900 dark:text-white` (was bare `text-white`, invisible on light theme, ~1.1:1 contrast). Reuses the app's existing primary-text pairing (`Layout.js`, dark-mode toggle), no new colour token introduced. Light: `text-slate-900` on `bg-slate-100` ≈17.9:1 (AAA). Dark: `text-white` unchanged, no regression. Sizing/weight unchanged. Design source: `docs/design/2026-07-12__release-v7.0/heading-light-theme-contrast/decision_record.md`.
 
+
+### Heading Outline
+
+*Added v4.11 (ST-07, EPIC-01, v9.19, BLG-FE-313).* Every visible section title is a heading, so screen-reader users can move between sections by heading (WCAG 2.2 1.3.1). Styles are unchanged (Tailwind's preflight resets heading size, weight and margin, so each element keeps the classes it had as a `<p>` or `<span>`).
+
+| Level | Titles |
+|-------|--------|
+| `h1` | Page title |
+| `h2` | "Due today" (§1B); "Morning Briefing" (§1A); Open Positions, Portfolio Heat, In Grace Today and Recent Activity (§4, `DashboardCard` `headingLevel={2}`); "What's New" (§6A) |
+| `h3` | Each Due today group label (§1B, `today-header`); the five Morning Briefing cards (§1A, `DashboardCard` default); "Today's Briefing" (§5, in the same panel as Morning Briefing; `h2` when Morning Briefing is hidden, see below) |
+
+**Ruling (2026-12-10, Frontend Specifications & UX Documentation Owner, the user in session):** the four top-level cards are `h2`, not `h3` as the backlog scope wrote, because they sit outside Morning Briefing and as `h3` a heading list would show them as part of it. Empty-state headings inside cards stay `<p>` (`DataState`), so they add no level. When all five briefing cards fold (§3A) the Morning Briefing `h2` is hidden, so "Today's Briefing" becomes an `h2`; as an `h3` it would be listed under "Due today". `DashboardCard` takes `headingLevel` 2 or 3 only (another value renders `h3` with a development warning).
 ---
 
 ## 4. Card Specifications
@@ -647,6 +659,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.11 | 2026-12-10 | ST-07 (EPIC-01, v9.19, BLG-FE-313): new §3 Heading Outline. Morning Briefing and the four top-level cards are `h2` (ruling 2026-12-10: the scope said `h3` for every card); briefing cards, Today's Briefing and Due today group labels are `h3`. Styles unchanged. |
 | 4.10 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18) build ruling: the AI Daily Briefing card's data note says "Uses Anthropic: your question and portfolio details are sent to answer it.", because the card's chat box sends a typed question. The Monthly P&L AI summary keeps "…portfolio details are sent to generate this." Product Owner and AI Compliance & Governance Officer ruling (the user in session), 2026-12-10, raised by the pre-commit code review. |
 | 4.9 | 2026-12-10 | v9.19 design gate. (ST-32, BLG-BE-231) §1B new group 2 "Split to confirm" (`GET /positions` `split_pending`; link `/Positions?split={id}`); later groups renumber; quiet day is groups 2–6 empty. (ST-05, BLG-FE-310) §Page Title subtitle "What the strategy says to do today"; §5 States no-briefing text "Regenerate to get today's summary."; §6 Gate Progress copy states what the gate measures. (ST-03, BLG-UX-18) §5 Advisory Label gains the AI data note. Design sources: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.3, `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 rows 1–3, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2 |
 | 4.8 | 2026-11-27 | ST-17 (EPIC-03, v9.18, BLG-FEAT-103): §1B item links (Review exit, Grace ends today and Stops moved rows, Research, Plan this) record one `due_today_action` event per click through `POST /digest/events`, fire-and-forget; regime rows and overflow links record nothing (TL-31). The event is recorded for analysis and not shown anywhere (Metrics Definitions & Analytics Owner ruling 2026-11-27). |

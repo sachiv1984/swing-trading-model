@@ -37,6 +37,7 @@ export default function PortfolioHeatCard() {
   return (
     <DashboardCard
       foldKey="portfolio-heat"
+      headingLevel={2}
       title="Portfolio Heat"
       to="/RiskDashboard"
       isLoading={isLoading}

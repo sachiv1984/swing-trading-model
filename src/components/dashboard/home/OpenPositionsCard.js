@@ -23,6 +23,7 @@ export default function OpenPositionsCard() {
   return (
     <DashboardCard
       foldKey="open-positions"
+      headingLevel={2}
       title="Open Positions"
       to="/Positions"
       isLoading={isLoading}

@@ -78,9 +78,10 @@ function RegimeBadge({ market, status, descriptionId }) {
 
 function GroupHeader({ name, count }) {
   return (
-    <p className={`text-xs font-medium uppercase tracking-wider ${MUTED}`} data-testid="today-header">
+    // ST-07 (BLG-FE-313, v9.19): each group label is an h3 under the "Due today" h2.
+    <h3 className={`text-xs font-medium uppercase tracking-wider ${MUTED}`} data-testid="today-header">
       {count == null ? name : `${name} · ${count}`}
-    </p>
+    </h3>
   );
 }
 

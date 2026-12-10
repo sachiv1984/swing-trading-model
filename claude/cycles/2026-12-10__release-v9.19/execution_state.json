@@ -186,7 +186,7 @@
         "ST-07": {
           "title": "Mark up the Dashboard's section titles as headings",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2324,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -202,7 +202,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-10 pass A — 7 raised (scope 'card titles as h3' would nest Open Positions/Portfolio Heat/In Grace Today/Recent Activity under Morning Briefing → Frontend Specs & UX Documentation Owner (the user) ruled 2026-12-10: those four h2, briefing cards and Today's Briefing h3, Due today group labels h3); 4 done (quiet-day folds: Morning Briefing hidden when all five fold, Today's Briefing then follows Due today, still no skipped level); 6 done (grep tests for p/span title locators); 21 done (styles kept: preflight resets heading size/weight/margin); 5 medium; 1,2,3,8,11,17,18,19,20,23,24 N/A (markup only, no data/logic). | First-time-right: 2026-12-10 pass B — 9 done (4 medium-review findings fixed in-commit: Today's Briefing h2 when Morning Briefing folds + SC-DHO-04; race in the test's reveal step; heading without IDs; headingLevel guard); 10 done (dashboard.md v4.11 in commit); 13 done (outline table read back, 4 pipes each row); 22 done (page-wide axe heading-order SC-DHO-03/04); 12,14,15,16 N/A. Visual baselines: the 4 DashboardHome baselines pass (first local run failed all 4, the next three runs passed 4/4). SC-RF-08 (rules-filter) failing in CI at ce5bc56c is the pre-existing race BLG-FE-339 (ST-33): 20x repeats fail at the same rate on main (10/40) as on this branch (~9/40)."
         },
         "ST-08": {
           "title": "Give custom controls a visible focus ring and respect reduced motion",
