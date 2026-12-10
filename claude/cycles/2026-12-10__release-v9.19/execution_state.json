@@ -135,23 +135,23 @@
         "ST-05": {
           "title": "Plain-language copy fixes found by the content review",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2322,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "c69c4f7e2c4018957ee49145254a8d8f0670dd67",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-10T19:38:55Z",
+          "acceptance_verified": true,
           "spec_references": [],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.4e",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-10 pass A — 1/18 done (regime_context_at_entry writer: TradePlan.js:784 saves form value || regimeFromHealth (risk_on/risk_off/unknown from /market/status), gemini_service may write a sentence; TEXT column); 2/20 raised (spec table showed the page's own 'unknown' raw → Frontend Specs & UX Documentation Owner (the user) ruled 2026-12-10: 'Unknown' label, with market like the others); 3 done (regimeLabel in src/lib/regime.js with table-driven tests: risk_on/RISK_ON/risk_off/unknown × US/UK/null, '', null, undefined, free text, whitespace); 19 done (health query loading → 'loading…' kept; loaded and empty → '—'; edit of a stored plan shows stored value); 6 done (grep tests for each old fragment itself, per the ST-04 lesson); 21 N/A; 5 medium; 4,7,8,11,17,23,24 N/A (copy and one display label). | First-time-right: 2026-12-10 pass B — 9 done (medium review, 6 findings: stored regime keeps the saved plan's market on a Market switch (SC-TP-03d), edited plan no longer shows today's regime while loading, prototype-key lookup in regimeLabel (tests), trade_plan.md v1.34 staged, stale test headers + old-string absence checks; Research description moved to the landing page by ruling 2026-12-10 (Head of UX/Frontend Specs owner, the user); pre-existing edit-mode regime fill filed BLG-FE-343 by user choice); 10 done (trade_plan.md v1.34); 13 done (table read back, 5 cols); 22 N/A. Local: 107+6 E2E passed, regime/focusRing unit 27."
+          "notes": "First-time-right: 2026-12-10 pass A — 1/18 done (regime_context_at_entry writer: TradePlan.js:784 saves form value || regimeFromHealth (risk_on/risk_off/unknown from /market/status), gemini_service may write a sentence; TEXT column); 2/20 raised (spec table showed the page's own 'unknown' raw → Frontend Specs & UX Documentation Owner (the user) ruled 2026-12-10: 'Unknown' label, with market like the others); 3 done (regimeLabel in src/lib/regime.js with table-driven tests: risk_on/RISK_ON/risk_off/unknown × US/UK/null, '', null, undefined, free text, whitespace); 19 done (health query loading → 'loading…' kept; loaded and empty → '—'; edit of a stored plan shows stored value); 6 done (grep tests for each old fragment itself, per the ST-04 lesson); 21 N/A; 5 medium; 4,7,8,11,17,23,24 N/A (copy and one display label). | First-time-right: 2026-12-10 pass B — 9 done (medium review, 6 findings: stored regime keeps the saved plan's market on a Market switch (SC-TP-03d), edited plan no longer shows today's regime while loading, prototype-key lookup in regimeLabel (tests), trade_plan.md v1.34 staged, stale test headers + old-string absence checks; Research description moved to the landing page by ruling 2026-12-10 (Head of UX/Frontend Specs owner, the user); pre-existing edit-mode regime fill filed BLG-FE-343 by user choice); 10 done (trade_plan.md v1.34); 13 done (table read back, 5 cols); 22 N/A. Local: 107+6 E2E passed, regime/focusRing unit 27. | Done at c69c4f7e. AC: none of the old strings renders (SC-PLC-01..06 absence checks, gate/report/benchmark/export specs); regime shows as a label. Deviation check: row 10 placement changed by ruling (recorded in commit and here; no spec quotes it). BLG-FE-343 filed. ci_pending."
         },
         "ST-06": {
           "title": "Adopt one written standard for error messages",
@@ -207,7 +207,7 @@
         "ST-08": {
           "title": "Give custom controls a visible focus ring and respect reduced motion",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2325,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -223,7 +223,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-10 pass A — 6/4 done: grep finds exactly the 16 custom controls with focus:outline-none and no ring (Signals ×2, Screener, AiChatWidget, TickerUniverse ×4 incl. inputCls used by the add form, StrategyBenchmark ×4, PageNotFound, AiDailyBriefing chat input, RedFlagsSection ×2); Arc5 h2 tabIndex=-1 is a script-focused heading, not a control; conditional ones (chat open, briefing loaded, add form open) get a fixture state each; 7 done (record premise 'only Positions.js reads prefers-reduced-motion' re-grepped: true); 3 done (src/lib/focusRing.js + unit test); 5 HIGH (shared module ST-11/BLG-FE-341 build on); 23 done (FOCUS_RING is the one shared string, not 16 copies; reduced-motion both directions: hover:scale needs motion-reduce:hover:transform-none — a bare motion-reduce:transform-none loses to :hover specificity); spinners keep animate-spin (state, record §3); 1,2,8,11,17,18,19,20,21,24 N/A."
         },
         "ST-09": {
           "title": "Replace the decorative gradient buttons with one solid primary button",
@@ -1009,6 +1009,7 @@
     "ST-02",
     "ST-03",
     "ST-04",
+    "ST-05",
     "ST-06",
     "ST-07"
   ],
