@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.31
-**Last Updated:** 2026-11-26 (ST-12, EPIC-02, v9.18, BLG-UX-19 — §6 built; §6.5 judgement-only checklist_skipped ruling; build notes); prior — 2026-11-18 (v9.18 design gate — ST-12/BLG-UX-19: §6 checklist split into system status and judgement ticks); prior — 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — abandoned list rows no longer faded (opacity 0.7 failed AA in light); stale-plan marker moves to `text-amber-700 dark:text-amber-400`); prior history retained — see prior entries in version control
+**Version:** 1.32
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: Regime at Entry shows a label, not the raw stored value); prior — 2026-11-26 (ST-12, EPIC-02, v9.18, BLG-UX-19 — §6 built; §6.5 judgement-only checklist_skipped ruling; build notes); prior — 2026-11-18 (v9.18 design gate — ST-12/BLG-UX-19: §6 checklist split into system status and judgement ticks); prior history retained — see prior entries in version control
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -778,10 +778,27 @@ User-initiated batch of the same manual mutations already available one plan at 
 
 ---
 
+## Regime at Entry Display
+
+*Added v1.32 (ST-05, BLG-FE-310).*
+
+**Design source:** `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 5, §4.3.
+
+The stored `regime_context_at_entry` value is unchanged; only its display changes. One label function in `src/lib/regime.js`:
+
+| Stored value | Plan market | Shows |
+|--------------|-------------|-------|
+| `risk_on` (any case) | US | Risk-on (US) |
+| `risk_off` (any case) | UK | Risk-off (UK) |
+| `risk_on` | null | Risk-on |
+| `""` or null | any | — |
+| any other text | any | the text as stored |
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.32 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): new §Regime at Entry Display: `risk_on`/`risk_off` show as "Risk-on"/"Risk-off" with the plan's market, case-insensitive; other values as stored; empty shows "—". Stored value unchanged. Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 5, §4.3 |
 | 1.31 | 2026-11-26 | ST-12 (EPIC-02, v9.18, BLG-UX-19): §6 built. §6.5: `checklist_skipped` counts judgement items only (`ESC-EXEC-20261126-01`); `checklist_completed` = both judgement items ticked; build notes. Strategy Rules & System Intent Owner confirmation of the §6 §13-note amendment recorded 2026-11-24 (`ESC-EXEC-20261124-02`). |
 | 1.30 | 2026-11-18 | v9.18 design gate. (ST-12, BLG-UX-19) §6 split into "Checked by the system" (CHK-02 renamed "Position size checks", from the cash, sector and sizing pre-entry checks — Product Owner decision, since no heat limit exists; CHK-03 from the Stop Level field) and "Your judgement" (CHK-01, CHK-04, ticks). Counter over judgement items; §6.4 detail view status from the stored snapshot; §6.5 storage keeps four entries with `auto`; §13 note amended (owner confirmation in ST-12). CL-10, CL-11. Design source: `docs/design/2026-11-18__release-v9.18/trade-plan-checklist-status/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.29 | 2026-11-17 | ST-08 (EPIC-03, v9.17, BLG-FE-265), semantic colour token sweep: §List View and §Abandon: abandoned rows are no longer shown at opacity 0.7, which put row text at 3.6:1 and the white-on-red "Abandoned" badge at 3.2:1 in the light theme; the badge marks the state (Head of UX & Design and Product Owner ruling in session, 2026-11-17). Stale-plan marker style `text-amber-600` → `text-amber-700 dark:text-amber-400` (amber-600 is 3.19:1 on white, design_system.md §Light-Theme Colour Tokens rule 3). |

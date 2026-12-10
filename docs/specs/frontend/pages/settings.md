@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.11
-**Last Updated:** 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: Screener universe row links to Ticker Universe); prior — 2026-11-10 (ST-23, EPIC-05, v9.16, BLG-SPEC-201 — §1 names the moved display mirror `src/constants/strategy.js`); prior — 2026-10-12 (v9.12 design gate — ST-20/BLG-FE-201: Strategy Parameter helper text restated to §5–§7.2; ST-26/BLG-SEC-41: new §Last Change Line); prior history retained — see prior entries in version control
+**Version:** 1.12
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: page description matches the read-only strategy block); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: Screener universe row links to Ticker Universe); prior — 2026-11-10 (ST-23, EPIC-05, v9.16, BLG-SPEC-201 — §1 names the moved display mirror `src/constants/strategy.js`); prior history retained — see prior entries in version control
 **Design Source (§1 Strategy Parameter Editability):** docs/design/2026-10-06__release-v9.10/stop-parameter-settings-presentation/decision_record.md
 **Design Source (§6a AI Spend Trend Chart):** docs/design/2026-07-24__release-v7.8/ai-spend-trend-chart/ux_spec.md
 **Design Source (§6 AI Usage & Costs):** docs/design/2026-07-20__release-v7.6/consolidated-ai-cost-view/ux_spec.md (v1.1 addendum)
@@ -29,7 +29,7 @@ Users should be able to:
 
 ### Page Header
 - **Title:** `Settings`
-- **Description:** "Configure your strategy parameters and preferences"
+- **Description:** "Set fees, risk limits and preferences. Strategy parameters are shown for reference." *(v1.12, ST-05: was "Configure your strategy parameters and preferences")*
 - **Primary action:** `Save Settings` button, with dynamic label:
   - `Save Settings` (idle)
   - `Saving...` (while mutation is in progress)
@@ -329,6 +329,7 @@ Every settings write appends a change-log row (field, old value, new value, time
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.12 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): page description "Set fees, risk limits and preferences. Strategy parameters are shown for reference." (was "Configure your strategy parameters and preferences", which contradicted the read-only strategy block). Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 8 |
 | 1.11 | 2026-11-18 | v9.18 design gate (ST-08, BLG-FE-323): §3 Preferences gains the "Screener universe" row linking to Ticker Universe, now a Settings detail page. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.10 | 2026-11-10 | ST-23 (EPIC-05, v9.16, BLG-SPEC-201): §1 names the Strategy Parameter display mirror at its current path, `src/constants/strategy.js`; it still named the module's old `src/lib/` location, from before the v9.12 move (ST-21, BLG-GOV-369). Documentation only. |
 | 1.9 | 2026-10-12 | v9.12 design gate. (ST-20, BLG-FE-201) §1 helper text for the four fixed Strategy Parameters restated to the rules in force (`strategy_rules.md` §5, §6, §7.1, §7.2), "e.g." framing dropped. (ST-26, BLG-SEC-41) New §Last Change Line in the save bar from `GET /settings` `last_change`. Design source: `docs/design/2026-10-12__release-v9.12/settings-copy-and-last-change/decision_record.md`. Head of UX & Design sign-off: 2026-10-12. Product Owner approved: 2026-10-12. Head of Specs Team confirmed. |

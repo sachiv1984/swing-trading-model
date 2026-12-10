@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Built (`BLG-FE-259`, ST-06, v9.17)
-**Version:** 1.3
-**Last Updated:** 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: new Strategy vs backtest section; /StrategyBenchmark redirect); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-300 — v1.2: Total P&L, Win Rate and Total Trades always show; only the statistical KPIs wait for enough trades); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-259 — v1.1: the Monthly "Strategy Compliance" block moves to Compliance as "Last 30 days" without its breach tile, ruling at build time); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: US price and currency effect period group; ST-05: print export headings); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: new Strategy vs backtest section; /StrategyBenchmark redirect); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-300 — v1.2: Total P&L, Win Rate and Total Trades always show; only the statistical KPIs wait for enough trades); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-11-11__release-v9.17/performance-page-brief/decision_record.md §2
 **Builds on:** `reports.md` v0.26, `analytics.md` v2.3, `navigation.md` v2.3, `glossary.md` v1.4, `docs/specs/metrics_definitions.md` v1.35.0, the shared `SectionIndex` (`long-page-section-index` decision record §2; `trade_plan.md` §5g)
@@ -46,7 +46,7 @@ Metrics staleness indicator
 
 - **Section index:** the shared `SectionIndex` with ids `summary`, `reports`, `analytics`, `compliance`, `strategy-vs-backtest` (v1.3, ST-08), in that order. Same behaviour as `trade_plan.md` §5g (instant jump, focus to the section `<h2>`, `?section=` by replace, honoured on load once the page's data is ready, `aria-current`). Each section is a `<section>` with a visible `<h2>`: "Summary", "Reports", "Analytics", "Compliance", "Strategy vs backtest".
 - **Period selector** (header): one selector, the Analytics options and keys (`last_7_days`, `last_month` default, `last_quarter`, `last_year`, `ytd`, `all_time`), held in `?period=` (replace). It drives Summary and Analytics, and the Discipline & Compliance component refetches when it changes (that component's endpoint takes no period today, as before; `BLG-FE-299`). The Reports section keeps its own tax-year and month selectors and ignores it.
-- **Exports** (header): Reports' **Export** (the existing `ExportModal`, period-filtered) and Analytics' **Export PDF** (the existing print report). Both unchanged.
+- **Exports** (header): Reports' **Export** (the existing `ExportModal`, period-filtered) and Analytics' **Export PDF** (the existing print report). *(v1.4, ST-05: the print report's section headings "Executive Summary" and "Key Insights" become "Summary" and "What stands out"; the in-app Key Insights card is unchanged. ST-01: the `ExportModal` header reads "Momentum Trading Assistant — Performance Report".)*
 - **Reports sub-views:** inside the Reports section, a tablist **Tax year · Monthly · Reconciliation** (the existing three tabs, unchanged content), held in `?report=tax-year|monthly|reconciliation` (replace; default `tax-year`). The tablist scrolls sideways inside itself at narrow widths (§9).
 - **Markup:** new markup (page shell, section headings, the period bar, the Reports tablist) uses the `app-*` tokens (`design_system.md` §Semantic Colour Tokens, brief §2.10). Moved components keep their markup; ST-08 sweeps them.
 
@@ -102,12 +102,24 @@ The section ignores the page's period selector (it has its own filters), and it 
 | Trade Frequency | Analytics | — | §Trade Frequency | `advanced_metrics.trade_frequency` |
 | Capital Efficiency | Analytics | — | §Capital Efficiency | `advanced_metrics.capital_efficiency` |
 | Gross Profit, Gross Loss, Average Win, Average Loss, Total Fees, Net P&L | Analytics (Performance Summary) | — | §Profit Factor (gross terms), §Fee Drag (fees) | as today (`trades_for_charts` of the same response) |
+| US price move, currency move, fees *(v1.4, ST-18)* | Analytics (Performance Summary, "US trades: price and currency") | — | `metrics_definitions.md` §Price and Currency Effect (written in ST-18) | `summary.us_price_effect_gbp`, `us_fx_effect_gbp`, `us_fees_gbp`, `us_split_trade_count`, `us_split_excluded_count` (new) |
 | Best / Worst Trade | Analytics (Best / Worst Trades) | Reports Performance Summary | — (a trade record, not a metric) | as today |
 | Consistency (months profitable, P&L volatility, win-rate consistency) | Analytics | — | §Consistency Metrics | `consistency_metrics.consecutive_profitable_months`, `current_streak`, `pnl_std_dev`, `win_rate_std_dev` (a top-level object, not inside `advanced_metrics`) |
 | Override Rate, Red Flag Events/Week, Top Rule Breach, Trade Plan Adherence | Compliance (Arc 5 Signal Compliance) | Most Frequent Breach (Reports Monthly "Strategy Compliance") — a duplicate of Top Rule Breach | §Arc 5 Compliance Metrics | `GET /analytics/arc5-compliance` |
 | Validation Pass Rate, Override Count, Red Flag Events (last 30 days) | Compliance (Last 30 days) | Reports Monthly (moved) | §Arc 5 Compliance Metrics (30-day counts; a different scope from the per-week and rate figures above) | `GET /reports/monthly-pnl` `compliance_summary` |
 | Compliance metrics (§17) | Compliance | — | `metrics_definitions.md` v1.7.0 compliance set (analytics.md §17) | `GET /analytics/compliance-metrics` |
 | Trade Plan Completion Rate | Compliance | — | analytics.md §21 | `GET /analytics/trade-plan-completion-rate` |
+
+### 5.1a US Price and Currency Effect
+
+*Added v1.4 (ST-18, BLG-FEAT-102).*
+
+**Design source:** `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md` §4.2. A narrower-scope figure (one market), so it stays with its breakdown, not in Summary.
+
+- In the Analytics section's Performance Summary block, a line group **"US trades: price and currency"**: "Price move {±£x} · Currency move {±£y} · Fees {£z} · {n} US trades", `tabular-nums`, `data-testid="perf-us-fx-split"`.
+- When `us_split_excluded_count > 0`: a muted second line, "{m} US trade(s) without an entry exchange rate are left out." When `us_split_trade_count = 0` but some are excluded, only that line renders.
+- No US trades in the period: the group is not rendered.
+- Same period filter as `summary.total_pnl` (exit date), so a boundary-date trade is in or out exactly as its Total P&L is.
 
 ### 5.2 KPIs the two pages compute differently today
 
@@ -174,6 +186,7 @@ At 390 px the page has no page-level horizontal scroll. The section index is the
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.4 | 2026-12-10 | v9.19 design gate. (ST-18, BLG-FEAT-102) §5.1 new row and §5.3 US Price and Currency Effect: a period group in the Analytics Performance Summary from `GET /analytics/metrics` `summary.us_*`. (ST-05, BLG-FE-310) the Export PDF headings become "Summary" and "What stands out". Design sources: `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md` §4.2, `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 11 |
 | 1.3 | 2026-11-18 | v9.18 design gate. (ST-08, BLG-FE-323) new fifth section "Strategy vs backtest" (§4.1) holding the Strategy Benchmark page body; filter bar not sticky, its own section index retired; `/StrategyBenchmark` redirect (§7); PF-20–PF-22. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.2 | 2026-11-16 | BLG-FE-300 (ST-06, EPIC-02, v9.17), Product Owner decision 2026-11-16 (the user, in session, after the agent-mediated PR #2261 review): §6 — with too few trades, Summary still shows Total P&L, Win Rate and Total Trades; only Profit Factor, Expectancy, the growth chart, Key Insights and Analytics wait for enough trades. Zero trades: Summary shows only the empty state. The empty state's wording depends on whether the period has any trades; Win Rate's subtitle counts break-even trades. PF-09 updated. The server now returns the real `win_rate` and `total_pnl` below the minimum (`analytics_endpoints.md` v2.5.2; they were 0.0, so the old Reports tab showed £0.00 and 0.0% in a quiet month). Summary cards now render in the §4 order. |
 | 1.1 | 2026-11-16 | ST-06 build-time ruling (first-time-right check 7: the v1.0 premise that the Monthly "Strategy Compliance" block only duplicated Arc 5 was false — Arc 5 shows no Validation Pass Rate and no 30-day counts). Ruling by the user as Head of UX & Design / Metrics Definitions & Analytics Canonical Owner, 2026-11-16: move the block into Compliance as "Last 30 days" (Validation Pass Rate, Override Count, Red Flag Events) and drop Most Frequent Breach, whose one home is Arc 5's Top Rule Breach. §4 and §5.1 updated. |

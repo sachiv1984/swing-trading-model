@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 2.7
-**Last Updated:** 2026-11-27 (ST-16, EPIC-03, v9.18, BLG-UX-12 — Weekly Digest onward links built; realised P&L opens Performance on Last 7 Days); prior — 2026-11-24 (ST-08, EPIC-02, v9.18, BLG-FE-323 — the two moves built; §Onward Links Settings row and §Implementation Status updated); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323 Strategy Benchmark into Performance, Ticker Universe under Settings; ST-16/BLG-UX-12 Weekly Digest onward links); prior history retained — see prior entries in version control
+**Version:** 2.8
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-01/ST-02/ST-13: product name in tab titles; sidebar footer "How this works" link; new §How This Works Route; new §Route Loading); prior — 2026-11-27 (ST-16, EPIC-03, v9.18, BLG-UX-12 — Weekly Digest onward links built; realised P&L opens Performance on Last 7 Days); prior — 2026-11-24 (ST-08, EPIC-02, v9.18, BLG-FE-323 — the two moves built; §Onward Links Settings row and §Implementation Status updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-24__release-v2.3/sidebar-nav-groups/ux_spec.md
 **Design Source (v1.3 command palette):** docs/design/2026-07-17__release-v7.5/command-palette/ux_spec.md
@@ -177,6 +177,25 @@ The status column's v2.0 values came from a scan of in-page links in `src/pages/
 
 - **Version label:** the footer shows `v{X.Y}`, the latest release from the same source as the Dashboard What's New panel (`api.changelog.latest()`, `dashboard.md` §6A). While loading, or when the source has no version, no version text is shown. No hard-coded version (the former "v1.0.0" is removed).
 - **Height:** the desktop sidebar's background spans the full page height at every scroll position and page length.
+- **Help link (v2.8, ST-02, BLG-FE-309):** the former "Docs" link (`href="#"`, external-link icon) is replaced by an internal router link, "How this works" → `/Help`, with no external-link icon, `data-testid="sidebar-footer-help"`, same muted `text-xs` styling, and the shared focus ring (ST-08). No element in the sidebar has `href="#"`.
+
+## How This Works Route
+
+*Added v2.8 (ST-01, BLG-UX-16). Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §3.*
+
+- **Route:** `/Help`, page label "How this works" (added to `glossary.md` §UI Labels in-story). Content and states: `help.md`.
+- **Entry points:** the sidebar footer link (§Sidebar Footer and Height) and a command palette entry with the same label. It is not a sidebar area item: it is reference, not a job.
+- **No parent link.** The `/Help#data` anchor is the target of the AI data note's "Where your data goes" link (`help.md` §4).
+
+## Route Loading
+
+*Added v2.8 (ST-13, BLG-FE-315). Design source: `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §7, §9.3.*
+
+- Every routed page is loaded with `React.lazy`, inside **one** `Suspense` boundary around the routed content area. The sidebar and header are never suspended.
+- **Navigation between routes** runs as a React transition (React Router v7 default), so the previous page stays on screen until the next one renders. ST-13 must not opt out of transitions.
+- **Where the fallback would show** (first load of a lazy route, including a deep link): nothing for the first 200 ms, then `RouteFallback`, a page-shell skeleton (title bar, description line, three content blocks) with `role="status"`, `aria-busy="true"`, `aria-label="Loading page"`, `data-testid="route-fallback"`. Its pulse does not run under reduced motion.
+- **Chunk load failure:** the content area shows "This page couldn't load." with a "Reload" button (`data-testid="route-load-error"`); the sidebar stays usable.
+- Worked timings: the design record §9.3.
 
 ## Legacy Dashboard Route
 
@@ -190,16 +209,17 @@ The pre-v7.3 widget dashboard (`src/pages/Dashboard.js`, route `/Dashboard`) is 
 
 | Page | `document.title` |
 |------|------------------|
-| Any routed page | `{page label} · Position Manager` |
-| Research landing (`/Research`) | `Research · Position Manager` |
-| Research page (`/research/:ticker`) | `{TICKER} · Research · Position Manager` |
-| Other detail views (trade plan, replayed trade) | `{page label} · Position Manager` |
-| Unknown route | `Page not found · Position Manager` |
+| Any routed page | `{page label} · Momentum Trading Assistant` |
+| Research landing (`/Research`) | `Research · Momentum Trading Assistant` |
+| Research page (`/research/:ticker`) | `{TICKER} · Research · Momentum Trading Assistant` |
+| Other detail views (trade plan, replayed trade) | `{page label} · Momentum Trading Assistant` |
+| How this works (`/Help`) | `How this works · Momentum Trading Assistant` |
+| Unknown route | `Page not found · Momentum Trading Assistant` |
 
 - `{page label}` is the glossary §UI Labels canonical label. Until ST-11 applies those labels, the page's current heading label is used.
 - The separator is a middle dot with a space on each side.
 - Set once by `Layout.js` on route change from the same label source the sidebar, page heading and command palette use (ST-11's single source). No page sets `document.title` itself.
-- `public/index.html` keeps "Position Manager" as the pre-render title.
+- `public/index.html` uses "Momentum Trading Assistant" as the pre-render title. *(v2.8, ST-01: the product name, Product Owner decision 2026-12-10; was "Position Manager". The sidebar and mobile header brand, the `index.html` meta description and the PDF export header use the same name: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §2.)*
 - Playwright checks three pages, one of them a Research page.
 
 ---
@@ -332,6 +352,7 @@ First-session-only dismissible tooltip on the nav-bar search affordance. No moda
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.8 | 2026-12-10 | v9.19 design gate. (ST-01, BLG-UX-16) §Browser Tab Title uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10); new §How This Works Route (`/Help`, `help.md`). (ST-02, BLG-FE-309) §Sidebar Footer: the dead "Docs" link becomes "How this works" → `/Help`. (ST-13, BLG-FE-315) new §Route Loading: lazy routes, one `Suspense` boundary, 200 ms delay before the skeleton, chunk-failure line. Design sources: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md`, `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §7 |
 | 2.7 | 2026-11-27 | ST-16 (EPIC-03, v9.18, BLG-UX-12) built the Weekly Digest onward links. The realised P&L link adds `period=last_7_days`, because Performance opens on Last Month and would show a different realised P&L (Head of UX & Design ruling, the user in session, 2026-11-27). |
 | 2.6 | 2026-11-24 | ST-08 (EPIC-02, v9.18, BLG-FE-323) built the two v2.5 moves as specified: Strategy Benchmark is Performance's "Strategy vs backtest" section (`/StrategyBenchmark` redirects, keeping `?tab=`); Ticker Universe is at `/settings/ticker-universe` with parent Settings and the Settings "Screener universe" row (`/TickerUniverse` redirects, query kept); sidebar 17 entries; palette "Strategy vs backtest" with the alias "Strategy Benchmark". §Onward Links Settings row marked built. No rule change. |
 | 2.5 | 2026-11-18 | v9.18 design gate, adopting re-review §14.2 (DL-089). (ST-08, BLG-FE-323) Strategy Benchmark becomes Performance's "Strategy vs backtest" section; `/StrategyBenchmark` redirects. Ticker Universe moves to `/settings/ticker-universe`, a Settings detail page with a parent link; `/TickerUniverse` redirects. Sidebar 19 → 17; Review renumbered. (ST-16, BLG-UX-12) Weekly Digest onward links. ST-07 keeps the `design_system.md` §14.5 half and dates the approval of both. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |

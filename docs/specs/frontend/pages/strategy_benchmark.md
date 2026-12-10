@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.12
-**Last Updated:** 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: becomes Performance's Strategy vs backtest section; §3a retired); prior — 2026-11-16 (ST-07, EPIC-02, v9.17, BLG-FE-263 — §3a Section Index built; build notes); prior — 2026-11-11 (v9.17 design gate — ST-07/BLG-FE-263: new §3a Section Index on the Benchmark tab); prior history retained — see prior entries in version control
+**Version:** 0.13
+**Last Updated:** 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: description says what the section shows); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: becomes Performance's Strategy vs backtest section; §3a retired); prior — 2026-11-16 (ST-07, EPIC-02, v9.17, BLG-FE-263 — §3a Section Index built; build notes); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v7.7
 **EPIC:** EPIC-01
@@ -40,7 +40,7 @@ Users should be able to:
 | Element | Spec |
 |---------|------|
 | Title | "Strategy Benchmark" |
-| Description | "Compare live trading vs backtest" |
+| Description | "How your live trades compare with the backtest of the same rules" *(v0.13, ST-05: was "Compare live trading vs backtest")* |
 | Component | `PageHeader` |
 | Last updated line | `"Benchmark data as of DD Mon YYYY"` — muted, small; sourced from most recent import; absent when no data |
 
@@ -388,6 +388,7 @@ All endpoints must be documented in `docs/reference/openapi.yaml` and `docs/spec
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.13 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): description "How your live trades compare with the backtest of the same rules" (was "Compare live trading vs backtest"). Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 9 |
 | 0.12 | 2026-11-18 | v9.18 design gate (ST-08, BLG-FE-323): the page becomes Performance's "Strategy vs backtest" section. §2 header replaced by the section heading and intro; §3 filter bar not sticky; §3a section index retired; content otherwise unchanged. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 0.11 | 2026-11-16 | ST-07 (EPIC-02, v9.17, BLG-FE-263): §3a built. Build notes added: only rendered panels are listed, the jumped-to section stays current near the end of the page, the load-time jump waits for data, sticky offset under the mobile header. No change to the section list or labels. |
 | 0.10 | 2026-11-11 | v9.17 design gate. (ST-07, BLG-FE-263) new §3a Section Index on the Benchmark tab (Open positions, Performance parity, Yearly breakdown, Trade log), the shared `SectionIndex`; `?section=` combines with `?tab=`. The Version Comparison and Backtest Rule Change tabs are unchanged. Design source: `docs/design/2026-11-11__release-v9.17/long-page-section-index/decision_record.md`. Approved: Head of UX & Design and Product Owner, 2026-11-11. |
