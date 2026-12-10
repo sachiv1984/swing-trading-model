@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 12, `GROOM-20261210-01` — 46 ✅ COMPLETE items archived to `backlog_archive.md`; 372 open); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 3 and STEP 8 — 37 shipped source items bannered ✅ COMPLETE; BLG-GOV-421 kept open for AC 3 with a remainder estimate; 2 new items added: BLG-GOV-432, BLG-GOV-433; BLG-GOV-430 and BLG-QA-279 Source gain their `LL-*` IDs); prior — 2026-12-10 (session — 1 new item added: BLG-OPS-224; delivery verification v9.18 STEP 4.1, production table confirmation); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (Sprint Planning `2026-12-10__release-v9.19` — 3 new item(s) added: BLG-BE-240, BLG-FE-340, BLG-FE-341; design gate observations, Product Owner authorised); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 12, `GROOM-20261210-01` — 46 ✅ COMPLETE items archived to `backlog_archive.md`; 372 open); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 3 and STEP 8 — 37 shipped source items bannered ✅ COMPLETE; BLG-GOV-421 kept open for AC 3 with a remainder estimate; 2 new items added: BLG-GOV-432, BLG-GOV-433; BLG-GOV-430 and BLG-QA-279 Source gain their `LL-*` IDs); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8182,5 +8182,72 @@ The sealed sprint plan named two production migrations at deploy as Human-Delega
 **Acceptance Criteria**
 - The chosen option is recorded with its date and deciding roles
 - A P3 item committed in a rebalance's §3 section is seated at the next `plan release` without an override
+
+---
+
+### BLG-BE-240 — Store each position's distance to stop at the nightly run, and show on Positions whether it moved closer
+**Priority:** P3 (Low)
+**Type:** Backend Engineering / Frontend
+**Owner:** Backend Engineering Patterns Owner; Data Model & Domain Schema Owner; Frontend Specifications & UX Documentation Owner
+**Source:** Sprint Planning `2026-12-10__release-v9.19` — design gate observation for filing (ST-19, `BLG-UX-20`; `design_gate.md` §Observations for filing), Product Owner authorised — 2026-12-10
+**Effort:** M (~1 day)
+**Provisional-Target:** v9.20
+**Depends on:** BLG-UX-20 (decision recorded in `positions.md` v2.32 §Stop Direction, v9.19 ST-19)
+
+**Problem**
+The Product Owner decided on 2026-12-10 to record the Positions stop-direction indicator without building it, because `GET /positions` stores no earlier price or distance to stop per position (`previous_stop` is written only when the stop moves). Without a stored run value the user cannot see whether a position is getting closer to its stop since the last nightly run.
+
+**Scope**
+- Add `positions.stop_distance_pct_at_run` and `stop_distance_run_date` (a new DS migration in `data_model.md`), written by `run_nightly_trailing_stop_update()` for each open position it processes
+- Return both from `GET /positions` (contract and `openapi.yaml` in the same commit)
+- Build the To stop cell cue exactly as `positions.md` §Stop Direction specifies (closer / further / no change within ±0.25 points; not shown in grace, while a split is pending, or before a run value exists)
+
+**Acceptance Criteria**
+- A pytest shows the nightly run writes both columns for each open position it processes
+- With a fixture where one position moved closer to its stop and one moved away, each shows the right direction, and a position with no run value shows no cue (Playwright)
+
+---
+
+### BLG-FE-340 — Add the price and currency effect columns to the trade CSV exports
+**Priority:** P3 (Low)
+**Type:** Frontend / Backend
+**Owner:** Frontend Specifications & UX Documentation Owner; Backend Engineering Patterns Owner
+**Source:** Sprint Planning `2026-12-10__release-v9.19` — design gate observation for filing (ST-18, `BLG-FEAT-102`; `design_gate.md` §Observations for filing), Product Owner authorised — 2026-12-10
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+**Depends on:** BLG-FEAT-102 (v9.19 ST-18 adds `price_effect_gbp` and `fx_effect_gbp` to `GET /trades`)
+
+**Problem**
+v9.19 ST-18 splits US trade P&L into a price effect and a currency effect on Trade History and Performance. The client CSV export (`src/utils/csvExport.js`) and `GET /trades/export/csv` (`backend/routers/trades_export.py`) do not carry the split, so an exported trade history disagrees with what the app shows.
+
+**Scope**
+- Add `price_effect_gbp` and `fx_effect_gbp` columns to both exports (blank for non-US trades and trades the split excludes)
+- Update the export contract and `openapi.yaml` description in the same commit
+
+**Acceptance Criteria**
+- Both exports include the two columns, and for a closed US trade fixture their values match `GET /trades` (unit test and pytest)
+- A non-US trade has both columns blank
+
+---
+
+### BLG-FE-341 — Raise the shared UI primitives' focus ring to the design system's focus appearance
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Head of UX & Design
+**Source:** Sprint Planning `2026-12-10__release-v9.19` — design gate observation for filing (ST-08, `BLG-FE-314`; `design_system.md` design direction; `design_gate.md` §Observations for filing), Product Owner authorised — 2026-12-10
+**Effort:** S (~0.5 day, plus visual baselines)
+**Provisional-Target:** v9.20
+**Depends on:** BLG-FE-314 (v9.19 ST-08 adds the shared `FOCUS_RING` and records the focus-appearance rule)
+
+**Problem**
+Nine primitives in `src/components/ui/` (`button.js`, `input.js`, `textarea.js`, `select.js`, `checkbox.js`, `radio-group.js`, `slider.js`, `toggle.js`, `resizable.js`) use a 1 px `focus-visible:ring-1`. That meets WCAG 1.4.11 but not 2.4.13 Focus Appearance, which the design direction adopts. v9.19 ST-08 covers only the 16 custom controls, so keyboard focus still looks different across the app.
+
+**Scope**
+- Replace the primitives' 1 px ring with the shared `FOCUS_RING` from ST-08
+- Regenerate the visual baselines the change touches
+
+**Acceptance Criteria**
+- None of the nine primitives uses `ring-1` for focus (grep), and each shows the shared focus ring when focused by keyboard (Playwright class or screenshot assertion)
+- Visual baselines updated; the axe scans pass
 
 ---
