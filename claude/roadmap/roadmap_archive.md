@@ -1,13 +1,113 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-11-06 (post-ship closure 2026-11-03__release-v9.15, manage roadmap STEP 11 — "v9.15 — Committed items" Now-horizon section retired: all ten DL-088 items shipped; programme plan carried forward in current_roadmap.md §3); prior — 2026-10-29 (post-ship closure 2026-10-16__release-v9.13, manage roadmap STEP 11 — "v9.13 — Committed items" Now-horizon section retired: BLG-FE-226, BLG-FE-227 and BLG-BE-182 shipped v9.13); prior — 2026-10-15 (post-ship closure 2026-10-12__release-v9.12, manage roadmap STEP 11 — "v9.12 — Committed items" Now-horizon section retired: BLG-BE-162 shipped v9.12); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (post-ship closure 2026-11-18__release-v9.18, manage roadmap STEP 11 — v9.18 Now-horizon section and the DL-088 programme plan retired; Phase 4 programme plan carried forward); prior — 2026-11-06 (post-ship closure 2026-11-03__release-v9.15, manage roadmap STEP 11 — "v9.15 — Committed items" Now-horizon section retired: all ten DL-088 items shipped; programme plan carried forward in current_roadmap.md §3); prior — 2026-10-29 (post-ship closure 2026-10-16__release-v9.13, manage roadmap STEP 11 — "v9.13 — Committed items" Now-horizon section retired: BLG-FE-226, BLG-FE-227 and BLG-BE-182 shipped v9.13); prior history retained — see prior entries in version control
 
 # Roadmap Archive — Momentum Trading Assistant
 
 This document is the permanent record of completed and killed roadmap items retired from `claude/roadmap/current_roadmap.md`. Items are listed in retirement order, most recent first.
 
 Entries are append-only. Do not edit existing entries.
+
+---
+
+## v9.18 — Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right (Now horizon)
+
+**Original roadmap location:** §3 Delivery Plan — Horizon: Now
+**Status at retirement:** ✅ Complete
+**Retired from active roadmap:** 2026-12-10
+**Shipped version:** v9.18
+**Cycle reference:** 2026-11-18__release-v9.18
+**Verification report:** claude/cycles/2026-11-18__release-v9.18/verification_report.md
+**Decision log reference:** DL-089 (roadmap rebalance `2026-11-18__scheduled` — Phase 4 brief adopted; committed 19 items to v9.18; not a kill/defer decision)
+**Retirement confirmed by:** Product Owner (acceptance recorded in `verification_report.md` §9, the user in session, 2026-12-10)
+
+*Carry-forward note:* the section's Programme plan table was not retired. It moved to `current_roadmap.md` §3 `### Programme plan — Site Structure & Usability, Phase 4 (DL-089)` (BLG-GOV-406), because stages 3–4 and the conditional access remedy have not shipped.
+
+### Original Roadmap Entry
+
+### v9.18 — Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right (roadmap rebalance `2026-11-18__scheduled`, DL-089)
+
+*Added by the rebalance, not by Release Planning: the release's full scope, capacity fit and story breakdown are set at `plan release v9.18`. The items below are committed to it.*
+
+**Release focus:** the Product Owner adopted the 2026-11-17 re-review's target state (`docs/ux/site_structure_rereview_2026-11-17.md` §14) in whole as the brief for a **Site Structure & Usability, Phase 4** programme (`BLG-UX-21`, DL-089). The re-review's verdict: the app is "well organised but unexplained, unmeasured, over-featured where it matters least, and exposed". v9.18 takes its first two stages — **correct and safe** (access re-review, Level A accessibility failures, truthful alert copy, measurement before change) and **home page and review loop** (calm quiet day, one grace definition, a readable and linked weekly review, checks the system knows shown as status, rules-followed filtering, the two §14.2 navigation moves) — plus the core-loop measurement the Challenger asked for, and the first-time-right items the Product Owner directed on 2026-11-12.
+
+| Item | Why it is here | Priority | Effort |
+|------|----------------|----------|--------|
+| `BLG-GOV-422` — design gate data-source and worked-example checks | PO direction 2026-11-12; widen scope per the v9.17 `execution_state.json` process_note (`a207af77`) | P2 | S (~0.5d) |
+| `BLG-QA-262` — unit-test pure frontend logic in CI | PO direction 2026-11-12 | P2 | M (~1–2d) |
+| `BLG-QA-260` — axe "incomplete" contrast results fail the scan | PO direction 2026-11-12 (P3; committed here, so no separate override is needed for seating) | P3 | XS (<1h) |
+| `BLG-FE-294` — "earnings unknown" instead of nothing | Accepted P2 found defect from v9.17 (closure Carry-Forward #2) | P2 | S (~0.5d) |
+| `BLG-SEC-46` — re-review the accepted open-access risk | Phase 4 stage 1; its remedy decides whether Phase 4 needs a third release | P2 | S (~0.5d review) |
+| `BLG-FE-311` — four mouse-only controls keyboard-operable | Phase 4 stage 1; Level A failure | P2 | S (~0.5-1 day) |
+| `BLG-FE-312` — Exit dialog labels linked to inputs | Phase 4 stage 1; Level A failure on the most safety-critical form | P2 | XS (<1h) |
+| `BLG-FE-318` — say Telegram, not email; show when an alert was not sent | Phase 4 stage 1; the one false statement on screen | P3 | S (~0.5 day) |
+| `BLG-QA-271` — measure Core Web Vitals; update the performance budget | Phase 4 stage 1; measure before stage 4 changes | P3 | M (~1-2 days) |
+| `BLG-UX-21` — `navigation.md` and `design_system.md` revisions | Phase 4 brief adopted (DL-089); the remaining scope, sequenced before `BLG-FE-323` | P3 | S (~0.5 day) |
+| `BLG-UX-11` — quiet-day Dashboard as one line | Phase 4 stage 2 | P3 | M (~1-2 days) |
+| `BLG-FE-308` — one grace definition across the Dashboard | Phase 4 stage 2 | P3 | S (~0.5 day) |
+| `BLG-UX-15` — Weekly Digest as a readable weekly summary | Phase 4 stage 2 | P3 | S (~0.5-1 day) |
+| `BLG-UX-12` — link the Weekly Digest figures to their pages | Phase 4 stage 2 | P3 | S (~0.5 day) |
+| `BLG-UX-13` — "Plan this" on Today list New signals rows | Phase 4 stage 2 | P3 | XS (<1h) |
+| `BLG-UX-19` — machine-checkable checklist items as automatic status | Phase 4 stage 2 | P3 | S (~0.5-1 day) |
+| `BLG-FE-320` — filter Trade History and Journal by rules followed or broken | Phase 4 stage 2 | P3 | M (~1-2 days) |
+| `BLG-FE-323` — Strategy Benchmark into Performance; Ticker Universe into Settings | Phase 4 stage 2 (filed this run); depends on `BLG-UX-21` | P3 | M (~1-1.5 days) |
+| `BLG-FEAT-103` — measure the core loop; show this week's loop on the Weekly Digest | Filed this run (4 ideas, incl. the Challenger's "measure first"); measures Phase 4 as it ships | P3 | M (~2-3 days) |
+
+Committed ≈ 12-20 days of the ~24–28-day band. Build-and-ship U-items for the §7.1 sustained-failure clause: `BLG-FE-311`, `BLG-FE-312`, `BLG-FE-318`, `BLG-FE-294`, `BLG-UX-11`, `BLG-FE-320`, `BLG-FE-323` (≥ 2 required). The rest of v9.18 is set by `plan release v9.18`; P2 work outside this section (for example `BLG-BE-223`, stock splits) is seated by the P1-then-P2 rule as usual.
+
+<!-- roadmap-annotation-marker: RA:v9.18:2026-11-18__release-v9.18 -->
+
+**Execution notes (added by Release Planning Engine):**
+- Cycle: 2026-11-18__release-v9.18
+- Plan published: 2026-11-18
+- Cycle folder: claude/cycles/2026-11-18__release-v9.18/
+- Backlog slice: claude/cycles/2026-11-18__release-v9.18/stage4_backlog_slice.md
+- Status at annotation: Committed
+- All 19 committed items above are seated (40 stories, 27.95 days, 7 EPICs); `BLG-QA-260` by recorded Product Owner override
+- Status at closure: ✅ Complete — all 40 stories merged across 7 EPICs (PRs #2307, #2309–#2314); all 19 committed items shipped, so Phase 4 stages 1 and 2 are done; first-time-right checks in place (`BLG-GOV-421` AC 3 open until after this closure); stock splits, live FX and one native-entry path (`BLG-BE-223`, `BLG-BE-213`, `BLG-BE-208`). Verified_with_deviations (12 accepted P2 follow-ups, incl. `BLG-SEC-48`/`BLG-SEC-49` from the `BLG-SEC-46` re-review; 2 P3 `DEV-*` accepted as-is). Shipped 2026-12-10 (post-ship closure `2026-11-18__release-v9.18`)
+
+**Programme plan — Site Structure & Usability, Phase 4 (provisional — later stages are not committed by this section; each is seated by its own `plan release`, and a rebalance may revise it):**
+
+| Stage | Provisional release | Items |
+|-------|--------------------|-------|
+| 1 — Correct and safe | ✅ v9.18 — shipped 2026-12-10 (`2026-11-18__release-v9.18`) | `BLG-SEC-46`, `BLG-FE-311`, `BLG-FE-312`, `BLG-FE-318`, `BLG-QA-271` |
+| 2 — Home page and review loop | ✅ v9.18 — shipped 2026-12-10 (`2026-11-18__release-v9.18`) | `BLG-UX-21`, `BLG-UX-11`, `BLG-FE-308`, `BLG-UX-15`, `BLG-UX-12`, `BLG-UX-13`, `BLG-UX-19`, `BLG-FE-320`, `BLG-FE-323`; measured by `BLG-FEAT-103` |
+| 3 — Clarity | v9.19 | `BLG-UX-14`, `BLG-UX-16`, `BLG-UX-18`, `BLG-FE-310`, `BLG-SPEC-240`, `BLG-FE-313`, `BLG-FE-314`, `BLG-QA-269`, `BLG-QA-270`, `BLG-FE-309`, `BLG-FE-321`, `BLG-FE-322` (≈ 7-11 days) |
+| 4 — Speed and polish | v9.19 | `BLG-FE-315`, `BLG-FE-316`, `BLG-FE-317`, `BLG-OPS-221`, `BLG-FE-319`, `BLG-FEAT-102`, `BLG-UX-20`, `BLG-QA-272` (≈ 5-8 days) |
+| Conditional — access remedy | v9.20 | `BLG-SEC-46` decided (ST-05, `credential_policy.md` §1.1): `BLG-SEC-48` access control in front of the site and API (v9.20); `BLG-SEC-49` `noindex` and robots.txt (v9.19) |
+
+`BLG-UX-17` (chat opened from a trade) waits on the 2027-01-03 AI usage review (`BLG-GOV-382`), which decides whether chat is kept. When this section retires at v9.18 closure, `manage roadmap` STEP 5.2 carries the programme-plan table forward (BLG-GOV-406).
+
+---
+
+## Programme plan — Site Structure & Usability (DL-088)
+
+**Original roadmap location:** §3 Delivery Plan — Horizon: Now (subsection carried forward from the v9.15 section)
+**Status at retirement:** ✅ Complete
+**Retired from active roadmap:** 2026-12-10
+**Shipped version:** v9.15–v9.17 (Phases 1–3); close-out re-review done 2026-11-17, out of sprint
+**Cycle reference:** 2026-11-03__release-v9.15, 2026-11-06__release-v9.16, 2026-11-11__release-v9.17
+**Verification report:** the three cycles' `verification_report.md`; close-out `docs/ux/site_structure_rereview_2026-11-17.md`
+**Decision log reference:** DL-088 (programme adopted); DL-089 (the close-out re-review's §14 adopted as the Phase 4 brief)
+**Retirement confirmed by:** Product Owner (v9.17 acceptance, 2026-11-17; DL-089 adoption of the close-out, 2026-11-18)
+
+### Original Roadmap Entry
+
+### Programme plan — Site Structure & Usability (DL-088)
+
+*Carried forward from the retired v9.15 Now-horizon section by `manage roadmap` (post-ship closure `2026-11-03__release-v9.15`, `roadmap_management_prompt.md` STEP 5.2, BLG-GOV-406). Retire this subsection to `roadmap_archive.md` when its last phase ships.*
+
+**Programme plan (provisional — later phases are not committed by this section; each is seated by its own `plan release`, and a rebalance may revise it):**
+
+| Phase | Provisional release | Items |
+|-------|--------------------|-------|
+| 1 — Integrity, vocabulary, specs | ✅ v9.15 — shipped 2026-11-06 (`2026-11-03__release-v9.15`) | `BLG-FE-244`–`249`, `BLG-FE-266`, `BLG-SPEC-214`–`216` (archived with the v9.15 section, `roadmap_archive.md` 2026-11-06) |
+| 2 — Navigation, home page, entry flow, colour tokens | ✅ v9.16 — shipped 2026-11-11 (`2026-11-06__release-v9.16`) | `BLG-FE-250`, `251`, `252`, `253`, `254`, `255`, `256`, `264` (≈15.5 days); `BLG-FE-254`'s Stops moved group (TL-09/TL-10) waits on `BLG-BE-205` |
+| 3 — Consolidation, Positions redesign, token sweep | ✅ v9.17 — shipped 2026-11-17 (`2026-11-11__release-v9.17`) | `BLG-FE-257`, `258`, `259`, `260`, `261`, `262`, `263`, `265` (≈20.5 days) |
+| Close-out — first-principles UX re-review | ✅ done 2026-11-17, out of sprint (`docs/ux/site_structure_rereview_2026-11-17.md`; verdict confirmed; follow-ups `BLG-UX-11`, `BLG-FE-308`, `BLG-UX-12`, `BLG-UX-13`) | `BLG-UX-08` (gated on every other programme item; Head of UX & Design confirms or revises the 2026-11-03 verdict against its baseline metrics) |
+
+`BLG-FE-54` (Arc 5 unified pre-entry gateway) keeps its Arc 5 gate; `BLG-FE-244` and `BLG-FE-255` deliver the ungated slices now (PO decision, DL-088). `BLG-FE-224`/`BLG-FE-242` are superseded by `BLG-FE-265` on completion unless shipped earlier.
 
 ---
 

@@ -4,7 +4,7 @@
 **Purpose:** Single map of canonical product truth
 **Audience:** Product, Engineering, Analytics, Strategy
 **Status:** Authoritative
-**Last Updated:** 2026-11-17 (Head of Specs Team, BLG-SPEC-221 — `journal.md` and `performance.md` registered in §8b; placeholder QA-evidence filename mentions rewritten; freshness check exits 0); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 STEP 7 — §57 Test Coverage Gaps (v9.17) added; STEP 7.3 sweep: 5 Open TSG entries checked, 0 resolved); prior — 2026-11-11 (post-ship closure 2026-11-06__release-v9.16 STEP 7 — §56 Test Coverage Gaps (v9.16) added; STEP 7.3 sweep: 5 Open TSG entries checked, 0 resolved); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 STEP 7 — §58 Test Coverage Gaps (v9.18) added; STEP 7.3 sweep: 5 Open TSG entries checked, 1 resolved (TSG-v9.12-02)); prior — 2026-11-17 (Head of Specs Team, BLG-SPEC-221 — `journal.md` and `performance.md` registered in §8b; placeholder QA-evidence filename mentions rewritten; freshness check exits 0); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 STEP 7 — §57 Test Coverage Gaps (v9.17) added; STEP 7.3 sweep: 5 Open TSG entries checked, 0 resolved); prior history retained — see prior entries in version control
 
 ---
 
@@ -1362,7 +1362,7 @@ Identified during delivery verification (`verification_report.md §6`): **2 test
 ### 52.2 TSG-v9.12-02 — EPIC-04: Settings change-log SQL not exercised against real Postgres
 
 **Identified:** 2026-10-15 (delivery verification 2026-10-12__release-v9.12; first raised at PR #2027 review)
-**Status:** Open
+**Status:** RESOLVED — 2026-12-10, `2026-11-18__release-v9.18` (ST-38, EPIC-06: `tests/test_settings_change_log_postgres.py` runs the change-log SQL against real Postgres in CI; `BLG-QA-226` ✅ COMPLETE; post-ship closure STEP 7.3)
 **Owner:** QA & Testing Owner
 **Gap:** The `settings_change_log` insert and last-change read (DS-33) are tested only against a stubbed database. Qualifying reason: Spec section partly uncovered: `data_model.md#DS-33`.
 **Backlog item:** BLG-QA-226
@@ -1519,6 +1519,22 @@ Identified during delivery verification (`verification_report.md §6`): **0 new 
 
 ---
 
+## 58. Test Coverage Gaps — v9.18 (2026-11-18__release-v9.18)
+
+Identified during delivery verification (`verification_report.md §6`): **0 new test coverage gaps.** All 63 referenced `test_scenarios` files across the 7 EPICs exist on disk and are cited in their EPIC's QA evidence log. The known remainders already have their own backlog items, so they are not new gaps: `BLG-QA-281` (non-strict axe contrast), `BLG-FE-339` (SC-RF-08 flake), `BLG-QA-280` (ESLint Jest override) and `BLG-QA-282` (mutmut pilot failure).
+
+| gap_id | EPIC | Description | Disposition |
+|--------|------|-------------|-------------|
+| — | — | No gaps identified this cycle | not_applicable |
+
+**Spec registry check (STEP 7.2):** `scripts/check_specs_index_freshness.py` PASSED — no live `docs/specs/` file is missing from this index.
+
+**Endpoint coverage drift check (STEP 6 advisory):** PASSED, no drift (`scripts/check_api_performance_baseline_drift.py` PASSED). The new routes (`POST /digest/events`, `POST /positions/{position_id}/split-adjustment/confirm`) fall under existing `categorizeEndpoint()` prefixes.
+
+**TSG backlog reconciliation (§7.3 — full-document sweep):** Scanned every `### N.N TSG-*` entry for `**Status:** Open` before adding §58. 5 Open entries found (TSG-v9.12-02, TSG-v9.13-01..03, TSG-v9.14-01). `BLG-QA-226` shipped this cycle (ST-38), so TSG-v9.12-02 is marked RESOLVED; the other four (`BLG-QA-229`, `BLG-QA-232`, `BLG-QA-230`, `BLG-QA-239`) are still open. 1 resolved.
+
+---
+
 ## 12. Guiding Principle
 
 > Specs explain decisions.
@@ -1532,6 +1548,7 @@ Identified during delivery verification (`verification_report.md §6`): **0 new 
 
 | Date | Change |
 |------|--------|
+| 2026-12-10 | Post-ship closure `2026-11-18__release-v9.18` STEP 7: §58 Test Coverage Gaps (v9.18) added (0 new gaps); TSG-v9.12-02 marked RESOLVED (`BLG-QA-226`, ST-38); freshness check PASSED. |
 | 2026-11-17 | Head of Specs Team (`BLG-SPEC-221`, user-directed after post-ship closure `2026-11-11__release-v9.17`): §8b Frontend — Pages registers `journal.md` and `performance.md`; 11 placeholder QA-evidence filename mentions (EPIC-xx) rewritten as `qa_evidence_EPIC-<nn>.md` so the freshness check no longer reads them as a missing file; §57 registry gap marked resolved. `check_specs_index_freshness.py` exits 0. |
 | 2026-11-17 | Post-ship closure `2026-11-11__release-v9.17` — §57 Test Coverage Gaps (v9.17) added: 0 new gaps (remainders tracked by `BLG-QA-263`, `264`, `266`, `267` and `BLG-TECH-35`); spec registry gap recorded (`journal.md`, `performance.md` not yet in §8b, Head of Specs Team review); endpoint coverage drift check PASSED, no new routes; full-document TSG sweep: 5 Open entries checked, 0 resolved; §6/§7: no items resolved by this delivery. |
 | 2026-11-11 | Post-ship closure `2026-11-06__release-v9.16` — §56 Test Coverage Gaps (v9.16) added: 0 new gaps (remainders tracked by `BLG-BE-211`, `BLG-BE-205` and `BLG-QA-254`–`260`); endpoint coverage drift check PASSED, 0 gaps, no new routes; full-document TSG sweep: 5 Open entries checked, 0 resolved; §6/§7: no items resolved by this delivery. |

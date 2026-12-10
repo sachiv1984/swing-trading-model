@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.18
-**Last Updated:** 2026-11-11 (post-ship closure `2026-11-06__release-v9.16` STEP 8 — STEP 2.1: a `Pass_with_deviation` gap met before this run is registered `Resolved post-merge` (LL-v9.16-P4-01)); prior — 2026-11-06 (post-ship closure `2026-11-03__release-v9.15` STEP 8 — STEP 1 accepts `deferred_at_planning` as an outcome, with the same backlog check as `returned_to_backlog` (LL-v9.15-P4-01)); prior — 2026-10-29 (post-ship closure `2026-10-16__release-v9.13` STEP 8, immediate lessons-learnt actions — STEP 2.1 found-defect severity applies to any grade, including `Pass with notes` (LL-v9.13-P4-01); seal-marked `post-merge` ACs are a planned remainder, not a deviation (LL-v9.13-P3-03)); prior history retained — see prior entries in version control
+**Version:** 3.19
+**Last Updated:** 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 3 item 3: a P3 `DEV-*` accepted as-is by Owner ruling, with no remainder, needs no backlog item (LL-v9.18-P4-02)); prior — 2026-11-11 (post-ship closure `2026-11-06__release-v9.16` STEP 8 — STEP 2.1: a `Pass_with_deviation` gap met before this run is registered `Resolved post-merge` (LL-v9.16-P4-01)); prior — 2026-11-06 (post-ship closure `2026-11-03__release-v9.15` STEP 8 — STEP 1 accepts `deferred_at_planning` as an outcome, with the same backlog check as `returned_to_backlog` (LL-v9.15-P4-01)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -294,7 +294,7 @@ For each deviation:
    - **P0:** Hard block. Set `verification_status = Not_Verified`. File an escalation record in `verification_escalations.md` (ESC-VER subroutine). Do not proceed to STEP 8 signing until resolved. No acceptance path exists.
    - **P1:** Hard block. Require documented acceptance from Product Owner AND Director of Quality in `verification_report.md` §4 to proceed.
    - **P2:** Hard block. Require documented acceptance with confirmed backlog item. If backlog item is missing: add it now (permitted write).
-   - **P3:** Record in report. Confirm backlog item exists (add if missing). Verification proceeds as `Verified_with_deviations`.
+   - **P3:** Record in report. Confirm backlog item exists (add if missing). Verification proceeds as `Verified_with_deviations`. **Accepted as-is (LL-v9.18-P4-02):** a `DEV-*` record whose Known Deviations entry cites an Owner ruling accepting the shipped behaviour as-is, with no remainder, needs no backlog item. Confirm the ruling exists and covers that deviation (as for LL-v9.9-P4-01); any spec-wording fold is carried by the entry's own Target field.
 4. For any item where `deviations_filed = false` in `execution_state.json` (deviation check was not completed): flag as traceability gap. Surface to Director of Quality.
 
 **Output — Deviation register** (in `verification_report.md` §4):

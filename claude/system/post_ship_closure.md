@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.50
-**Last Updated:** 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 8 size budget check before committing an immediate prompt change); prior — 2026-11-17 (AUD-2026-11-17-001/-004, Head of Specs Team ruling, user-directed — Carry-Forward age limit; STEP 0 cadence advisories also recorded in `closure_record.md` §1; four history passages moved to the changelog); prior — 2026-11-17 (post-ship closure `2026-11-11__release-v9.17` STEP 8 — STEP 2 item 5a programme phase rows with an open remainder (LL-v9.17-Release-01); STEP 3.1 case (i) remainder estimate note (LL-v9.17-Release-02); STEP 7.2 spec registry check (LL-v9.17-Closure-01)); prior history retained — see prior entries in version control
+**Version:** 2.51
+**Last Updated:** 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 8 existing tracking item gets the action's target and `LL-*` Source (LL-v9.18-Release-02); STEP 12.6 keyword rationale moved to the changelog); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 8 size budget check before committing an immediate prompt change); prior — 2026-11-17 (AUD-2026-11-17-001/-004, Head of Specs Team ruling, user-directed — Carry-Forward age limit; STEP 0 cadence advisories also recorded in `closure_record.md` §1; four history passages moved to the changelog); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Process Reference:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); this prompt is the sole authority for the Post-Ship Closure Engine.
@@ -102,7 +102,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 → Apply `claude/system/shared/governance_preamble.md §Write-Scope`. Phase-specific permitted paths:
 - `docs/product/changelog.md` (append new version entry)
 - `claude/roadmap/current_roadmap.md` (status update, version headers, ✅ Complete annotation with ship date and `cycle_id`, release summary table update — all per STEP 2)
-- `claude/backlog/backlog.md` (mark shipped items complete; add missing Phase 4 items; no other changes)
+- `claude/backlog/backlog.md` (mark shipped items complete; add missing Phase 4 items; STEP 8 existing-item targets; no other changes)
 - Scope document at `docs/product/scope/scope--{id}-{slug}.md` (status → Superseded only)
 - Decisions record at `docs/product/decisions/{id}-{slug}.md` (status → Superseded only)
 - Canonical spec files (deviation note compliance fixes only — missing required fields per §3 Known Deviation Standard, including a wholly missing Known Deviations entry/section routed from Delivery Verification STEP 3 (ESC-CLOSE-20260930-03); no other spec edits permitted; `claude/strategy/strategy_rules.md` is excluded and follows the STEP 5 owner route instead; the document owner must be notified of any fields added to their spec by this routine — record in closure record §6)
@@ -570,6 +570,8 @@ For each action item in all records, classify it:
 
 **Size budget (ST-23, BLG-GOV-421, v9.18):** stage an immediate change to a `claude/system/` prompt and run `python3 scripts/check_prompt_size_budget.py --staged` before committing it. If it fails, apply `shared_standards.md` §11's headroom rule in the same commit (move an equal amount of rationale or history to the file's changelog or appendix), so no later PR raises the baseline. `.githooks/pre-commit` and a CI run on pushes to `main` repeat the check.
 
+**Existing tracking item (LL-v9.18-Release-02):** when a deferred action is assigned to an existing backlog item, set that item's `Provisional-Target` to the action's target and append the `LL-*` ID to its `**Source:**`, as for a new item, so Release Planning §1.4c step 1a reaches it.
+
 **Filing without reviewing is equivalent to skipping.** Every action item must have a recorded disposition (`immediate`, `deferred`, or `decision_required`) in the closure record. Blank or unreviewed items are non-compliant.
 
 **Same-cycle application pattern (v2.32):** When a Phase 3 or Phase 4 friction item's recommended fix is unambiguous once read closely, apply it at *this* — the immediately-following — Post-Ship Closure's own STEP 8, rather than deferring it to a later cycle. This is the expected default, not an exception requiring special justification. Defer only when the fix genuinely requires design input, a named-authority decision, or context only the next cycle will have — not merely because the friction item's own record frames itself as "needs Head of Specs Team design input" when that input is in fact already implicit in the item's own recommendation text.
@@ -743,7 +745,7 @@ On completion: record subroutine outcome (rows archived, revival advisory, pipel
 **This step is the trigger mechanism only — it does not conduct the review itself** (real adoption/cost data analysis is a separate, larger body of work, out of scope for this check). Pass through `--dry-run` if `run post-ship` was invoked with `--dry-run` — the scan (steps 1-2) and Advisory Summary line always run, but step 4's backlog-item filing is skipped in dry-run mode (report what would be filed instead).
 
 1. Run `python3 scripts/scan_backlog_gate_conditions.py` (the same script `roadmap_prompt.md` §1.3a already uses for its own date-lapse scan — do not hand-roll a second parser).
-2. From its `DATE-LAPSED` output, filter for entries whose `Gate criteria` text matches an AI-feature-usage-review pattern (case-insensitive): contains `AI feature usage review`, `AI adoption`, `AI cost review`, or `90` combined with both `day` and `ship` appearing anywhere in the same entry. This keyword set was verified live against all 8 known cluster items' actual gate text (`BLG-FEAT-59/60/63`, `BLG-FE-84`, `BLG-OPS-88`, `BLG-GOV-140/141/142`, confirmed `2026-09-28__release-v9.8` — a narrower first-draft pattern requiring the literal substring `90 days post-...ship` missed `BLG-GOV-141`'s "90 days **of** v6.2 ship" and `BLG-OPS-88`'s "90-day AI cost review", both real, differently-worded phrasings of the same gate) and is intentionally broad enough to also catch a future, differently-worded review gate rather than hardcoding this one cluster's specific item IDs.
+2. From its `DATE-LAPSED` output, filter for entries whose `Gate criteria` text matches an AI-feature-usage-review pattern (case-insensitive): contains `AI feature usage review`, `AI adoption`, `AI cost review`, or `90` combined with both `day` and `ship` appearing anywhere in the same entry. It is deliberately broad, not a list of item IDs.
 3. If zero matches: record "no AI feature usage review currently due" in the Advisory Summary (§ below) and continue — this is the expected steady state between review windows.
 4. If one or more matches: this review is due/overdue.
    - Surface a prominent line in the Advisory Summary naming every matched backlog item ID and its gate date.

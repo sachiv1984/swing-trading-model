@@ -1,7 +1,7 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-11-18 (Release Planning `2026-11-18__release-v9.18` STEP 5 — execution notes added under the §3 v9.18 section, `RA:v9.18`); prior — 2026-11-18 (roadmap rebalance `2026-11-18__scheduled` STEP 9 — §1 Next planned release → v9.18; §3 v9.18 section added with the Site Structure & Usability Phase 4 programme plan (DL-089); §5 Full Compliance Scoring and Customisable Dashboard Layout marked killed (DL-090); Last rebalance refreshed); prior — 2026-11-17 (session, user-directed — programme plan close-out row marked done: `BLG-UX-08` re-review complete; the subsection retires at the next `manage roadmap`); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 11 manage roadmap — §3 v9.18 section and the DL-088 programme plan retired to `roadmap_archive.md`; Phase 4 programme plan carried forward (BLG-GOV-406); 0 RA pointers pruned); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 2 — v9.18 ✅ Complete; Next planned release → [TBD]; Phase 4 stages 1–2 marked shipped and the access-remedy row filled in; RA:v9.18 closure status added; §8 row added); prior — 2026-11-18 (Release Planning `2026-11-18__release-v9.18` STEP 5 — execution notes added under the §3 v9.18 section, `RA:v9.18`); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-11-18 (cycle 2026-11-18__scheduled — Standard tier, CPS=N/A (0 active initiatives, 20th consecutive cycle); STEP -1.5 clean (all 5 deferred patches from 2026-11-03 applied); full-roster intake IW-20261118-01 (27 ideas → 15 backlog items, 2 rejected); PO adopted the 2026-11-17 re-review §14 as the Site Structure & Usability Phase 4 brief (BLG-UX-21) and killed the 4 initiatives the ST-45 sunset review flagged; PVR 0.355 (Advisory, 2nd reading); Skill-Silo 60.2% pooled (above ceiling, sustained-failure clause applies); STEP 8.1 Option (a), v9.18 section added; DL-089, DL-090)
 
 > ⚠️ **Standing Notice:** This document records product intent and prioritisation thinking. All implementation detail (formulas, schemas, endpoint paths) is illustrative and indicative only. Before any feature moves to implementation, the relevant canonical specifications must be authored or updated by the appropriate domain owner. This document must not be cited as canonical intent.
@@ -10,8 +10,10 @@
 
 ## 1. Current Version
 
-**v9.17** — Site Structure & Usability, Phase 3 — ✅ Complete — Shipped 2026-11-17 — cycle: 2026-11-11__release-v9.17
-**Next planned release:** v9.18 — Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right — committed items in §3 (roadmap rebalance `2026-11-18__scheduled`, DL-089); scope is completed at `plan release v9.18`
+**v9.18** — Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right — ✅ Complete — Shipped 2026-12-10 — cycle: 2026-11-18__release-v9.18
+**Next planned release:** [TBD] (not yet named. The §3 Phase 4 programme plan (DL-089) provisionally places stages 3–4, Clarity and Speed and polish, at v9.19, and the conditional access remedy (`BLG-SEC-48`) at v9.20. Scope is set at `plan release`)
+
+*Previous release:* **v9.17** — Site Structure & Usability, Phase 3 — ✅ Complete — Shipped 2026-11-17 — cycle: 2026-11-11__release-v9.17
 
 <!-- roadmap-annotation-marker: RA:v9.17:2026-11-11__release-v9.17 -->
 
@@ -23,7 +25,7 @@
 - Status at annotation: Committed (20 stories, 7 EPICs, 27.95d; all 8 Site Structure & Usability Phase 3 items seated, `BLG-FE-260` (P2) by the P2 tier and the 7 P3s by §1.4c step 1b (first use, no override needed); Phase 2 finished by `BLG-BE-205` and `BLG-FE-254`'s TL-09/TL-10 remainder; the five accepted v9.16 P2 found defects seated). Annotated on the §1 line because v9.17 has no §3 section (STEP 5 no-section rule).
 - Status at closure: ✅ Complete — all 20 stories merged across 7 EPICs (PRs #2256–#2262); all 8 Site Structure & Usability Phase 3 items shipped (`BLG-FE-257`–`263`, `BLG-FE-265`); Phase 2 finished (`BLG-BE-205`, `BLG-FE-254` TL-09/TL-10); the v9.16 P2 found defects `BLG-BE-211`, `BLG-FE-278`, `BLG-FE-281`, `BLG-FE-282` closed, and `BLG-OPS-217`'s causes fixed (post-fix weekly report pending). Verified_with_deviations (accepted P2 `BLG-FE-294`; 2 P3 `DEV-*`). Shipped 2026-11-17 (post-ship closure `2026-11-11__release-v9.17`)
 
-*Previous release:* **v9.16** — Site Structure & Usability, Phase 2 — ✅ Complete — Shipped 2026-11-11 — cycle: 2026-11-06__release-v9.16
+*Earlier release:* **v9.16** — Site Structure & Usability, Phase 2 — ✅ Complete — Shipped 2026-11-11 — cycle: 2026-11-06__release-v9.16
 
 <!-- roadmap-annotation-marker: RA:v9.16:2026-11-06__release-v9.16 -->
 
@@ -534,72 +536,23 @@ Today you find stocks through external research and add them to the watchlist ma
 
 ## 3. Delivery Plan — Horizon: Now
 
-### v9.18 — Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right (roadmap rebalance `2026-11-18__scheduled`, DL-089)
+### Programme plan — Site Structure & Usability, Phase 4 (DL-089)
 
-*Added by the rebalance, not by Release Planning: the release's full scope, capacity fit and story breakdown are set at `plan release v9.18`. The items below are committed to it.*
-
-**Release focus:** the Product Owner adopted the 2026-11-17 re-review's target state (`docs/ux/site_structure_rereview_2026-11-17.md` §14) in whole as the brief for a **Site Structure & Usability, Phase 4** programme (`BLG-UX-21`, DL-089). The re-review's verdict: the app is "well organised but unexplained, unmeasured, over-featured where it matters least, and exposed". v9.18 takes its first two stages — **correct and safe** (access re-review, Level A accessibility failures, truthful alert copy, measurement before change) and **home page and review loop** (calm quiet day, one grace definition, a readable and linked weekly review, checks the system knows shown as status, rules-followed filtering, the two §14.2 navigation moves) — plus the core-loop measurement the Challenger asked for, and the first-time-right items the Product Owner directed on 2026-11-12.
-
-| Item | Why it is here | Priority | Effort |
-|------|----------------|----------|--------|
-| `BLG-GOV-422` — design gate data-source and worked-example checks | PO direction 2026-11-12; widen scope per the v9.17 `execution_state.json` process_note (`a207af77`) | P2 | S (~0.5d) |
-| `BLG-QA-262` — unit-test pure frontend logic in CI | PO direction 2026-11-12 | P2 | M (~1–2d) |
-| `BLG-QA-260` — axe "incomplete" contrast results fail the scan | PO direction 2026-11-12 (P3; committed here, so no separate override is needed for seating) | P3 | XS (<1h) |
-| `BLG-FE-294` — "earnings unknown" instead of nothing | Accepted P2 found defect from v9.17 (closure Carry-Forward #2) | P2 | S (~0.5d) |
-| `BLG-SEC-46` — re-review the accepted open-access risk | Phase 4 stage 1; its remedy decides whether Phase 4 needs a third release | P2 | S (~0.5d review) |
-| `BLG-FE-311` — four mouse-only controls keyboard-operable | Phase 4 stage 1; Level A failure | P2 | S (~0.5-1 day) |
-| `BLG-FE-312` — Exit dialog labels linked to inputs | Phase 4 stage 1; Level A failure on the most safety-critical form | P2 | XS (<1h) |
-| `BLG-FE-318` — say Telegram, not email; show when an alert was not sent | Phase 4 stage 1; the one false statement on screen | P3 | S (~0.5 day) |
-| `BLG-QA-271` — measure Core Web Vitals; update the performance budget | Phase 4 stage 1; measure before stage 4 changes | P3 | M (~1-2 days) |
-| `BLG-UX-21` — `navigation.md` and `design_system.md` revisions | Phase 4 brief adopted (DL-089); the remaining scope, sequenced before `BLG-FE-323` | P3 | S (~0.5 day) |
-| `BLG-UX-11` — quiet-day Dashboard as one line | Phase 4 stage 2 | P3 | M (~1-2 days) |
-| `BLG-FE-308` — one grace definition across the Dashboard | Phase 4 stage 2 | P3 | S (~0.5 day) |
-| `BLG-UX-15` — Weekly Digest as a readable weekly summary | Phase 4 stage 2 | P3 | S (~0.5-1 day) |
-| `BLG-UX-12` — link the Weekly Digest figures to their pages | Phase 4 stage 2 | P3 | S (~0.5 day) |
-| `BLG-UX-13` — "Plan this" on Today list New signals rows | Phase 4 stage 2 | P3 | XS (<1h) |
-| `BLG-UX-19` — machine-checkable checklist items as automatic status | Phase 4 stage 2 | P3 | S (~0.5-1 day) |
-| `BLG-FE-320` — filter Trade History and Journal by rules followed or broken | Phase 4 stage 2 | P3 | M (~1-2 days) |
-| `BLG-FE-323` — Strategy Benchmark into Performance; Ticker Universe into Settings | Phase 4 stage 2 (filed this run); depends on `BLG-UX-21` | P3 | M (~1-1.5 days) |
-| `BLG-FEAT-103` — measure the core loop; show this week's loop on the Weekly Digest | Filed this run (4 ideas, incl. the Challenger's "measure first"); measures Phase 4 as it ships | P3 | M (~2-3 days) |
-
-Committed ≈ 12-20 days of the ~24–28-day band. Build-and-ship U-items for the §7.1 sustained-failure clause: `BLG-FE-311`, `BLG-FE-312`, `BLG-FE-318`, `BLG-FE-294`, `BLG-UX-11`, `BLG-FE-320`, `BLG-FE-323` (≥ 2 required). The rest of v9.18 is set by `plan release v9.18`; P2 work outside this section (for example `BLG-BE-223`, stock splits) is seated by the P1-then-P2 rule as usual.
-
-<!-- roadmap-annotation-marker: RA:v9.18:2026-11-18__release-v9.18 -->
-
-**Execution notes (added by Release Planning Engine):**
-- Cycle: 2026-11-18__release-v9.18
-- Plan published: 2026-11-18
-- Cycle folder: claude/cycles/2026-11-18__release-v9.18/
-- Backlog slice: claude/cycles/2026-11-18__release-v9.18/stage4_backlog_slice.md
-- Status at annotation: Committed
-- All 19 committed items above are seated (40 stories, 27.95 days, 7 EPICs); `BLG-QA-260` by recorded Product Owner override
-
-**Programme plan — Site Structure & Usability, Phase 4 (provisional — later stages are not committed by this section; each is seated by its own `plan release`, and a rebalance may revise it):**
+*Carried forward from the retired v9.18 Now-horizon section by `manage roadmap` (post-ship closure `2026-11-18__release-v9.18`, `roadmap_management_prompt.md` STEP 5.2, BLG-GOV-406). Provisional: later stages are not committed by this subsection; each is seated by its own `plan release`, and a rebalance may revise it. Retire this subsection to `roadmap_archive.md` when its last stage ships.*
 
 | Stage | Provisional release | Items |
 |-------|--------------------|-------|
-| 1 — Correct and safe | v9.18 (this section) | `BLG-SEC-46`, `BLG-FE-311`, `BLG-FE-312`, `BLG-FE-318`, `BLG-QA-271` |
-| 2 — Home page and review loop | v9.18 (this section) | `BLG-UX-21`, `BLG-UX-11`, `BLG-FE-308`, `BLG-UX-15`, `BLG-UX-12`, `BLG-UX-13`, `BLG-UX-19`, `BLG-FE-320`, `BLG-FE-323`; measured by `BLG-FEAT-103` |
+| 1 — Correct and safe | ✅ v9.18 — shipped 2026-12-10 (`2026-11-18__release-v9.18`) | `BLG-SEC-46`, `BLG-FE-311`, `BLG-FE-312`, `BLG-FE-318`, `BLG-QA-271` |
+| 2 — Home page and review loop | ✅ v9.18 — shipped 2026-12-10 (`2026-11-18__release-v9.18`) | `BLG-UX-21`, `BLG-UX-11`, `BLG-FE-308`, `BLG-UX-15`, `BLG-UX-12`, `BLG-UX-13`, `BLG-UX-19`, `BLG-FE-320`, `BLG-FE-323`; measured by `BLG-FEAT-103` |
 | 3 — Clarity | v9.19 | `BLG-UX-14`, `BLG-UX-16`, `BLG-UX-18`, `BLG-FE-310`, `BLG-SPEC-240`, `BLG-FE-313`, `BLG-FE-314`, `BLG-QA-269`, `BLG-QA-270`, `BLG-FE-309`, `BLG-FE-321`, `BLG-FE-322` (≈ 7-11 days) |
 | 4 — Speed and polish | v9.19 | `BLG-FE-315`, `BLG-FE-316`, `BLG-FE-317`, `BLG-OPS-221`, `BLG-FE-319`, `BLG-FEAT-102`, `BLG-UX-20`, `BLG-QA-272` (≈ 5-8 days) |
-| Conditional — access remedy | v9.20 if needed | Whatever `BLG-SEC-46` decides; authentication would be a Large change (re-review §15.1) |
+| Conditional — access remedy | v9.20 | `BLG-SEC-46` decided (ST-05, `credential_policy.md` §1.1): `BLG-SEC-48` access control in front of the site and API (v9.20); `BLG-SEC-49` `noindex` and robots.txt (v9.19) |
 
-`BLG-UX-17` (chat opened from a trade) waits on the 2027-01-03 AI usage review (`BLG-GOV-382`), which decides whether chat is kept. When this section retires at v9.18 closure, `manage roadmap` STEP 5.2 carries the programme-plan table forward (BLG-GOV-406).
+`BLG-UX-17` (chat opened from a trade) waits on the 2027-01-03 AI usage review (`BLG-GOV-382`), which decides whether chat is kept.
 
-### Programme plan — Site Structure & Usability (DL-088)
+*RA:v9.18 retired — see roadmap_archive.md 2026-12-10 (post-ship closure 2026-11-18__release-v9.18; all 19 committed items shipped in v9.18; the Phase 4 programme plan is carried forward above).*
 
-*Carried forward from the retired v9.15 Now-horizon section by `manage roadmap` (post-ship closure `2026-11-03__release-v9.15`, `roadmap_management_prompt.md` STEP 5.2, BLG-GOV-406). Retire this subsection to `roadmap_archive.md` when its last phase ships.*
-
-**Programme plan (provisional — later phases are not committed by this section; each is seated by its own `plan release`, and a rebalance may revise it):**
-
-| Phase | Provisional release | Items |
-|-------|--------------------|-------|
-| 1 — Integrity, vocabulary, specs | ✅ v9.15 — shipped 2026-11-06 (`2026-11-03__release-v9.15`) | `BLG-FE-244`–`249`, `BLG-FE-266`, `BLG-SPEC-214`–`216` (archived with the v9.15 section, `roadmap_archive.md` 2026-11-06) |
-| 2 — Navigation, home page, entry flow, colour tokens | ✅ v9.16 — shipped 2026-11-11 (`2026-11-06__release-v9.16`) | `BLG-FE-250`, `251`, `252`, `253`, `254`, `255`, `256`, `264` (≈15.5 days); `BLG-FE-254`'s Stops moved group (TL-09/TL-10) waits on `BLG-BE-205` |
-| 3 — Consolidation, Positions redesign, token sweep | ✅ v9.17 — shipped 2026-11-17 (`2026-11-11__release-v9.17`) | `BLG-FE-257`, `258`, `259`, `260`, `261`, `262`, `263`, `265` (≈20.5 days) |
-| Close-out — first-principles UX re-review | ✅ done 2026-11-17, out of sprint (`docs/ux/site_structure_rereview_2026-11-17.md`; verdict confirmed; follow-ups `BLG-UX-11`, `BLG-FE-308`, `BLG-UX-12`, `BLG-UX-13`) | `BLG-UX-08` (gated on every other programme item; Head of UX & Design confirms or revises the 2026-11-03 verdict against its baseline metrics) |
-
-`BLG-FE-54` (Arc 5 unified pre-entry gateway) keeps its Arc 5 gate; `BLG-FE-244` and `BLG-FE-255` deliver the ungated slices now (PO decision, DL-088). `BLG-FE-224`/`BLG-FE-242` are superseded by `BLG-FE-265` on completion unless shipped earlier.
+*RA:Programme-plan-DL-088 retired — see roadmap_archive.md 2026-12-10 (post-ship closure 2026-11-18__release-v9.18; Phases 1–3 and the close-out re-review all done).*
 
 *RA:v9.15-committed-items retired — see roadmap_archive.md 2026-11-06 (post-ship closure 2026-11-03__release-v9.15; all ten committed items shipped in v9.15; the programme plan is carried forward above).*
 
@@ -836,6 +789,7 @@ When evaluating new features:
 |**v7.5** ✅  |UI Feature Expansion Continuation|EPIC-01: global Cmd/Ctrl-K command palette (BLG-FE-115) — cross-page ticker/entity search and navigation, wired to the existing shadcn `Command` primitive. EPIC-02: user-defined custom price alerts (BLG-FE-116) — data model, UI, and delivery integration via the existing notification channel. EPIC-03: bulk actions toolbar (BLG-FE-117) — multi-select and bulk tag/archive/remove on Watchlist and Trade Plans. EPIC-04: named saved filter presets and a calendar view on Trade History (BLG-FE-118). All four items' pre-implementation readiness passes (v7.3) and the consolidated v7.4 readiness bundle preceded this cycle's implementation. 4/4 stories shipped, Design Gate PASSed for all four. Verified, no deviations filed (1 P2 staging-sign-off item filed: BLG-QA-115). — ✅ Complete — Shipped 2026-07-20 — cycle: 2026-07-17__release-v7.5|
 |**v7.6** ✅  |PDF / Print-Friendly Export|EPIC-01: print/PDF export action for WeeklyDigest and TradePlan (BLG-FE-119) — client-side `window.print()` + global print stylesheet, anchor scope. EPIC-02: regression suite baseline update for BLG-FE-115–119 (BLG-QA-112). EPIC-03: realised P&L export reconciliation against trade_plan closes (BLG-FEAT-79). EPIC-04: error-response envelope standardisation audit across 79 endpoints (BLG-BE-65) — 2 follow-up items filed (BLG-BE-68 P2, BLG-BE-69 P3). EPIC-05: shared mock payload fixture library from openapi.yaml (BLG-QA-114). EPIC-06: nightly batch-job idempotency audit, 0 risks found (BLG-BE-62). EPIC-07: Claude API monthly cost summary (BLG-FEAT-77) — reframed from a two-provider premise to single-provider after the original UX spec premise was found factually incorrect (ESC-EXEC-20260720-01, PO-resolved in-session). EPIC-08: standing regression suite for ticker/market input sanitisation (BLG-QA-69). 8/8 stories shipped, Design Gate PASSed for EPIC-01/EPIC-07. Verified, no code deviations filed. — ✅ Complete — Shipped 2026-07-20 — cycle: 2026-07-20__release-v7.6|
 |**v9.16** ✅ |Site Structure & Usability, Phase 2|EPIC-01 (Navigation & Wayfinding, build-and-ship): job-based sidebar with Trade Plans and Research (`BLG-FE-250`/`ST-01`); parent links (`BLG-FE-251`); onward links on every dead-end page (`BLG-FE-252`); section-anchored digest link (`BLG-FE-253`). EPIC-02 (Today List & Signal-to-Entry Flow): plan-linked Trade Entry acknowledgement (`BLG-FE-271`); Dashboard "Today" list (`BLG-FE-254`, Stops moved waits on `BLG-BE-205`); "Plan this" (`BLG-FE-255`); suggested size on Trade Plan (`BLG-FE-256`). EPIC-03 semantic colour tokens (`BLG-FE-264`) and input text contrast. EPIC-04 Anthropic key rotated (`BLG-OPS-214`, P1) and removed from the Pages build (`BLG-OPS-213`); production call-volume and screener baselines; smoke host check. EPIC-05 backend correctness (NULL `fill_price` exit, live-rate badge, frozen-stop marker), AI ticker check, spec debt. EPIC-06 Arc 2 retrospective (QA protocol, DoQ review, lifecycle test, journey map). EPIC-07 governance (split-achievability carve-out, Arc velocity report, Base44 prompt versioning). Verified_with_deviations — ✅ Shipped 2026-11-11 — cycle: 2026-11-06__release-v9.16|
+|**v9.18** ✅ |Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right|EPIC-01 (Correct and Safe, build-and-ship): Level A keyboard and label fixes (`BLG-FE-311`, `BLG-FE-312`); alerts say Telegram and show "Not sent" (`BLG-FE-318`); Alert History values (`BLG-FE-228`); open-access re-review (`BLG-SEC-46`); Core Web Vitals budget (`BLG-QA-271`). EPIC-02 (Home Page and Navigation): two navigation moves (`BLG-FE-323`, `BLG-UX-21`); one-line quiet day (`BLG-UX-11`); one grace definition (`BLG-FE-308`); "Plan this" (`BLG-UX-13`); automatic checklist status (`BLG-UX-19`); rules-followed filter (`BLG-FE-320`). EPIC-03 (Weekly Review Loop): readable, linked Weekly Digest with this week's core loop (`BLG-UX-15`, `BLG-UX-12`, `BLG-SPEC-204`, `BLG-FEAT-103`). EPIC-04 (First-Time-Right Checks): design gate checks, frontend unit tests, axe incomplete contrast, locator-collision script, pre-commit review, prompt size budget on `main`, banner-only shipped count. EPIC-05 (Position Data Correctness): one native-entry path, live FX, stock splits (DS-42), Reports P&L basis. EPIC-06 (Market-Data Reliability and CI): Yahoo failures 665 → 21 a week; "earnings unknown" (`BLG-FE-294`); CI fixes. EPIC-07 (AI Output Boundary): briefing and chat §13.2 check; debrief stays one sentence — ✅ Shipped 2026-12-10 — cycle: 2026-11-18__release-v9.18|
 |**v9.17** ✅ |Site Structure & Usability, Phase 3|EPIC-01 (Positions Redesign, build-and-ship): decision-first Positions table (`BLG-FE-260`); narrow-screen cards (`BLG-FE-261`); one warning strip (`BLG-FE-262`); one grace view, linked from Dashboard and Risk Dashboard (`BLG-FE-257`). EPIC-02 (Journal & Performance Consolidation): single Journal area (`BLG-FE-258`); one Performance page (`BLG-FE-259`); section indexes on Trade Plan and Strategy Benchmark (`BLG-FE-263`). EPIC-03 semantic colour token sweep across every page (`BLG-FE-265`). EPIC-04 Stops moved group finishes Phase 2 (`BLG-BE-205`, `BLG-FE-254`). EPIC-05 v9.16 Trade Plan found defects (`BLG-BE-211`, `BLG-FE-278`, `BLG-FE-281`, `BLG-FE-282`). EPIC-06 on-demand Yahoo failure causes fixed (`BLG-OPS-217`), call-volume alert (`BLG-OPS-195`), fee-inclusive batch sizing (`BLG-BE-178`). EPIC-07 governance, Exit Zone copy and drift tooling (`BLG-GOV-419`, `BLG-SPEC-202`, `BLG-QA-223`). Verified_with_deviations — ✅ Shipped 2026-11-17 — cycle: 2026-11-11__release-v9.17|
 |**v9.15** ✅ |Site Structure & Usability, Phase 1|EPIC-01 (Trade Entry Integrity & Sizing, build-and-ship): §4.2 pre-entry checks on every Trade Entry route with acknowledge-to-proceed (`BLG-FE-244`/`ST-01`, P1, roadmap-committed); live FX pre-fill (`BLG-FE-245`/`ST-02`, P1, roadmap-committed); one FX label (`BLG-FE-246`, roadmap-committed); local-date defaults; §7.2 Trail Stop value. EPIC-02 (Site Structure & Usability Phase 1): navigation v2, Dashboard "Today" and Journal specs (`BLG-SPEC-214/215/216`, roadmap-committed); one name per page (`BLG-FE-248`); legacy Dashboard removed (`BLG-FE-247`); tab titles (`BLG-FE-249`); chrome fixes (`BLG-FE-266`). EPIC-03 metric and display correctness (break-even win rate, badge contrast, gap-risk calendar). EPIC-04 AI output checks and §13. EPIC-05 operations and security (key scope audit, screener-run checks, docs-only CI skip). EPIC-06 data model and spec debt (DS-38, DS-17 staging). EPIC-07 QA and governance tooling — ✅ Shipped 2026-11-06|
 |**v9.14** ✅ |Production Deploy Restore, Market-Data Resilience & Sizing Fix|EPIC-01 (Production Deploy & Market-Data Resilience, build-and-ship): frontend builds and deploys to GitHub Pages again, with a Frontend Production Build CI workflow (`BLG-OPS-193`/`ST-01`, P1); SPY regime Alpaca fallback (`ST-02`); unknown regime shown on every surface with entries blocked (`ST-03`); last good GBP/USD rate with its age (DS-37, `ST-04`) and flagged FX fallbacks (`ST-05`); System Status detects a Yahoo Finance outage (`ST-06`); stale prices flagged, accessibly (`ST-07`, `ST-08`). EPIC-02 (Sizing, Exit & Position Correctness): US sizing divides by the GBP/USD rate, closing the v1.19 Known Deviation (`BLG-BE-190`/`ST-09`); exit route 404/400 (`ST-10`); no "Stop Loss Hit" suggestion in grace (`ST-11`); NULL US `fill_price` P&L (`ST-12`); `entry_price` documented as GBP (`ST-13`); grace-ended review cadence (`ST-14`). EPIC-03 (AI Output Safety & Audit Hygiene): journal summary, briefing caveat, chat stop-time and narrative scan fixes (`ST-15`–`ST-18`); one debrief audit row (`ST-19`); UTC stop times (`ST-20`); audit-log checks once per process (`ST-21`); `generate-thesis` retired (`ST-22`); quarterly AI output sample in-sprint ACs (`ST-23`, production read → `BLG-GOV-399`). EPIC-04 (Reports, Dashboard & System Status UI): Monthly P&L by §8 exit condition (`ST-24`); Recent Trades, summary-fallback and tax-year fixes (`ST-25`–`ST-27`); `/reports` grouped on System Status (`ST-28`). EPIC-05 (Test Coverage & Test Tooling): `ST-29`–`ST-37` (Exit modal Playwright, found defect `BLG-FE-243` P2 accepted). EPIC-06 (Operations, Cost & Security): Arc 2 cost review, cost by feature area, CI runtime audit, daily cost day boundary, CI usage report via PR, per-environment CORS (`ST-38`–`ST-43`). EPIC-07 (Specs & Governance): `ST-44`–`ST-54` (ST-51 deferred at planning; ST-50 found defects `BLG-FE-239`/`BLG-FE-240` P2 accepted). Verified_with_deviations — ✅ Shipped 2026-11-03 — cycle: 2026-10-29__release-v9.14|

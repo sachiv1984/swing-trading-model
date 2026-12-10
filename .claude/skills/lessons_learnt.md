@@ -51,6 +51,7 @@ The goal is a compounding improvement: each mistake makes the next run of that s
 
 ### governance-drift
 | 2026-09-14 | governance-drift | Step 3's untracked-file scan only globbed `claude/system/*.md`, never `claude/charter/*.md` — even though Step 1's §14 extraction already expects charter files to appear in the map (e.g. `team_charter.md`). This let `claude/charter/governance_role_onboarding_checklist.md` v1.0 (created alongside `claude/system/agent_onboarding_runbook.md` at the same ST-32/BLG-GOV-271 commit, 2026-09-08) go undetected through a full lifecycle audit (AUD-2026-09-14) and one governance-drift re-run before a second, broader re-run caught it. | Step 3 must glob both `claude/system/*.md` and `claude/charter/*.md` for the untracked-file scan, not just the directory Step 1's extraction happens to read from first. SKILL.md Step 3 updated to make this explicit (2026-09-14). |
+| 2026-12-10 | governance-drift | Post-ship closure `2026-11-18__release-v9.18`: a Step 1 extraction matching only `\| <label> \| \`<path>\` v<version> \|` missed the Roadmap Engine Source row, which reads `` `claude/system/roadmap_prompt.md` v9.38 (+ `roadmap_prompt_appendix.md`) ``, so Step 3 reported `roadmap_prompt.md` as UNTRACKED although §14 tracks it at the right version. | Allow trailing text after the version in a §14 row (match `` `<path>` v<version> `` anywhere in the cell, not only at the cell end), and before reporting UNTRACKED grep §14 for the file name. |
 
 
 ### first-time-right

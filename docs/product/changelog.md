@@ -3,11 +3,90 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 — v9.17 entry added); prior — 2026-11-11 (post-ship closure 2026-11-06__release-v9.16 — v9.16 entry added); prior — 2026-11-06 (post-ship closure 2026-11-03__release-v9.15 — v9.15 entry added); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 — v9.18 entry added); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 — v9.17 entry added); prior — 2026-11-11 (post-ship closure 2026-11-06__release-v9.16 — v9.16 entry added); prior history retained — see prior entries in version control
 
 > This document is a human-maintained record of what was shipped in each product version and when. It records delivery milestones and notable decisions. It is not an immutable system record — for point-in-time system status reports, see `docs/operations/status_reports/`.
 
 > **Authoring convention — `User Impact` column (added v8.8, ST-13, BLG-FE-161):** each `### Changes shipped` table row carries a `User Impact` cell in addition to `Description`. Write `User Impact` only for EPICs that changed something a user can see, click, or notice the effect of — one to two sentences, present tense (or implied second person), no ticket IDs, no implementation nouns (endpoint/table/component names). Leave it `—` for backend/infra/governance/test-coverage rows with no user-facing effect. `Description` is retained unchanged as the engineering record — it is not replaced. `GET /changelog/latest` sources the in-app "What's New" panel from `User Impact` only; rows with a blank/`—` cell are excluded from that feed entirely (`docs/specs/api_contracts/changelog_endpoints.md`).
+
+---
+
+## v9.18 — Site Structure & Usability, Phase 4 (stages 1–2) and first-time-right — 2026-12-10
+Cycle: 2026-11-18__release-v9.18
+Verified: Verified_with_deviations
+Verification report: claude/cycles/2026-11-18__release-v9.18/verification_report.md
+
+### Changes shipped
+| EPIC | Description | User Impact | Spec sections updated |
+|------|-------------|-------------|----------------------|
+| EPIC-01 | Site Structure & Usability Phase 4, Stage 1 — Correct and Safe — the four mouse-only controls made keyboard-operable and the Screener close button named; the Exit dialog's labels linked to their inputs; alerts say Telegram, not email, and `GET /notifications` gains a derived `delivery_status` so the Feed shows "Not sent"; Alert History compact values fixed (grace, summary and regime keys; prices in the market currency); the accepted open-access risk re-reviewed with a dated decision; Core Web Vitals measured and the performance budget updated | You can now reach every control with the keyboard, and screen readers announce the Exit dialog's fields. Alerts say they go to Telegram, and the Feed shows "Not sent" when one was not delivered. Alert History shows the right values, with prices in the market's own currency. | `design_system.md#Accessibility`; `alerts_endpoints.md#GET /notifications`; `notifications.md#Notification List`, `#Alert History Values`; `openapi.yaml`; `credential_policy.md#1.1`; `performance_budget.md` |
+| EPIC-07 | AI Output Boundary — daily briefing and chat output checked against `strategy_rules.md` §13.2 for parameter-change advice; the debrief focus area decided to stay one observational sentence (`ESC-EXEC-20261120-02`, 10 production debriefs reviewed) | — | `ai_endpoints.md#POST /ai/daily-briefing`, `#POST /ai/chat`; `ai_s13_boundary_test_suite.md`; `strategy_rules.md#13.2` |
+| EPIC-04 | First-Time-Right Checks — design gate data-source, writer and worked-example checks; pure frontend logic unit-tested in CI; the axe scan fails on incomplete colour-contrast results; the locator-collision check scripted and run from commit-check; the pre-commit code review required in `execution_prompt.md`; the prompt size budget enforced on direct commits to `main` (pre-commit hook and a push-to-main CI run); the gate scan counts an item as shipped only on a ✅ COMPLETE banner line | — | `design_gate_prompt.md#2.2`; `execution_prompt.md#3.1.A`; `post_ship_closure.md#STEP 8`; `roadmap_prompt.md#STEP 11`; `frontend_development_guide.md#14` |
+| EPIC-05 | Position Data Correctness — one native-entry function on every position path; the live FX rate replaces the hard-coded 1.27; a stock split on an open position is detected and confirmed (urgency tier "Split to confirm", DS-42); lifecycle transitions caused by the v9.12 currency correction tagged; `GET /settings` keeps working when the change-log read fails; the Reports unrealised P&L uses the Positions basis; the Trade Entry ATR preview cached per ticker and market | Compliance checks use the live exchange rate, and the unrealised P&L on Reports matches Positions. If a stock you hold splits, Positions pauses its stop alerts and asks you to confirm the adjustment instead of showing a false stop breach. | `data_model_positions_dictionary.md`; `position_endpoints.md#GET /positions/compliance`, `#POST /positions/{position_id}/split-adjustment/confirm`; `strategy_rules.md#9.1`; `data_model.md#DS-42`, `#Lifecycle Transition Reasons`; `positions.md#Split Detected State`; `settings_endpoints.md#GET /settings`; `reports.md#Unrealised P&L Card`; `reports_endpoints.md#GET /reports/tax-year`; `position_form.md#ATR (14-day)` |
+| EPIC-06 | Market-Data Reliability and CI — the on-demand Yahoo failure diagnosis finished (production failures 665 → 21 a week; cost baseline §4 v1.4); "earnings unknown" shown when an earnings or gap-risk lookup fails; the visual-baseline workflow can push regenerated snapshots; staging's UK positions seeded with the `.L` suffix; the E2E bundle built once per Playwright run; a bare root pytest kept out of the mutmut pilot tests; the settings change-log SQL run against real Postgres in CI | When an earnings or gap-risk lookup fails, Positions, the Screener and the Watchlist now say earnings are unknown instead of implying there are none. | `data_pipeline_cost_baseline.md#4`; `earnings_endpoints.md#GET /earnings/{ticker}`; `position_endpoints.md#GET /positions/{position_id}/gap-risk`; `positions.md#Earnings Unknown`; `screener_results.md`; `watchlist.md#Earnings Cell`; `data_model.md#DS-33` |
+| EPIC-02 | Site Structure & Usability Phase 4, Stage 2 — Home Page and Navigation — `navigation.md` and `design_system.md` revised for the Phase 4 target state; Strategy Benchmark moved into Performance and Ticker Universe into Settings; the quiet-day Dashboard collapses to one line; one grace-period definition across the Dashboard; "Plan this" on the Today list's New signals rows; machine-checkable checklist items shown as automatic status; Trade History filtered by rules followed or broken (`GET /trades` gains `rules_followed`/`rules_broken`) | On a quiet day the Dashboard is a single line. You can plan a new signal straight from the Today list, and the entry checklist ticks the items the app can check for you. Trade History can show only trades where you followed, or broke, your rules. Strategy Benchmark now lives in Performance and Ticker Universe in Settings. | `design_system.md#Design Direction`; `navigation.md#Page Placement`; `performance.md#4.1`; `settings.md#3`; `dashboard.md#Quiet-Day Collapse`, `#4B`, `#1B`; `risk_dashboard.md`; `signals.md`; `trade_plan.md#6`; `red_flag_journal.md`; `metrics_definitions.md#Rules Followed`; `trade_endpoints.md#GET /trades`; `trade_history.md#Rules Filter`; `openapi.yaml` |
+| EPIC-03 | Site Structure & Usability Phase 4, Stage 2 — Weekly Review Loop — the Weekly Digest's journal completion figure renamed (`closed_trades_total` added); the Digest rewritten as a readable weekly summary with its figures linked to their pages (`red_flags_7d` added); the core loop measured (`POST /digest/events`, DS-43) and this week's loop shown on the Digest | The Weekly Digest now reads as a short summary of your week, each figure links to the page behind it, and it counts each step of this week's signal → plan → entry → reflection → review loop. | `digest_endpoints.md#GET /digest/weekly`, `#POST /digest/events`; `metrics_definitions.md#Journal Completion Rate`, `#Core Loop Metrics`; `weekly_digest.md`; `navigation.md#Onward Links`; `data_model.md#DS-43`; `dashboard.md`; `openapi.yaml` |
+
+### Deviations accepted
+| Ref | Priority | Description | Accepted by |
+|-----|----------|-------------|-------------|
+| BLG-SEC-48, BLG-SEC-49 (ST-05 remedies) | P2 | Access control in front of the site and API; `noindex` and robots.txt | PO + DoQ (2026-11-19T16:37:34Z) |
+| BLG-GOV-430 (EPIC-01 process) | P2 | Sprint start set `Executing` on `main` without the state file | PO + DoQ (2026-11-19T16:37:34Z) |
+| BLG-FE-328 (ST-39 found defect) | P2 | Dashboard briefing "Ask the AI" sends a string `context` and is rejected. Pre-existing | PO + DoQ (2026-11-20T16:38:02Z) |
+| BLG-BE-226, BLG-AI-35, BLG-BE-228 (ST-40 found defects) | P2 | Debrief R basis mismatch; focus sentence dropped on went-to-plan trades; duplicate INTC `trade_history` row. Pre-existing | PO + DoQ (2026-11-20T16:38:02Z) |
+| BLG-QA-281 (ST-20 follow-up) | P2 | Non-strict axe scans' page-content incomplete contrast still to triage | PO + DoQ (2026-11-24T07:59:51Z) |
+| BLG-BE-231 (ST-27 follow-up) | P2 | No notification when a split is detected | PO + DoQ (2026-11-23T15:05:40Z) |
+| BLG-OPS-223 (ST-32 found defect) | P2 | The weekly market-data volume check times out on the production report | PO + DoQ (2026-11-24) |
+| BLG-FE-339 (ST-15/ST-16) | P2 | Trade History does not always restore the stored rules option (SC-RF-08 flaky). Pre-existing | PO + DoQ (2026-11-27) |
+
+One further P2 found defect, `BLG-BE-229` (ST-27, View Trail compared a US position's GBP entry with its USD price), was fixed on the EPIC branch before merge; nothing is carried.
+
+2 minor deviations (P3) — see `verification_report.md §4`: `DEV-EPIC06-ST33-01`, `DEV-EPIC06-ST33-02` (both accepted as-is by Product Owner ruling, no remainder).
+
+### Tech backlog items shipped
+- [ST-01] [U] Four mouse-only controls made keyboard-operable; Screener close button named (BLG-FE-311)
+- [ST-02] [U] Exit dialog labels linked to their inputs (BLG-FE-312)
+- [ST-03] [U] Alerts say Telegram, not email, and show when one was not sent (BLG-FE-318)
+- [ST-04] [U] Alert History compact values fixed (BLG-FE-228)
+- [ST-05] [D] Accepted open-access risk re-reviewed with a dated decision (BLG-SEC-46)
+- [ST-06] [D] Core Web Vitals measured; performance budget updated (BLG-QA-271)
+- [ST-07] [P] `navigation.md` and `design_system.md` revised for the Phase 4 target state (BLG-UX-21)
+- [ST-08] [U] Strategy Benchmark moved into Performance, Ticker Universe into Settings (BLG-FE-323)
+- [ST-09] [U] Quiet-day Dashboard collapses to one line (BLG-UX-11)
+- [ST-10] [U] One grace-period definition across the Dashboard (BLG-FE-308)
+- [ST-11] [U] "Plan this" on the Today list's New signals rows (BLG-UX-13)
+- [ST-12] [U] Machine-checkable checklist items shown as automatic status (BLG-UX-19)
+- [ST-13] [U] Trade History filtered by rules followed or broken (BLG-FE-320)
+- [ST-14] [U] Weekly Digest journal completion figure renamed (BLG-SPEC-204)
+- [ST-15] [U] Weekly Digest rewritten as a readable weekly summary (BLG-UX-15)
+- [ST-16] [U] Weekly Digest figures linked to their pages (BLG-UX-12)
+- [ST-17] [U] Core loop measured; this week's loop shown on the Weekly Digest (BLG-FEAT-103)
+- [ST-18] [G] Design gate data-source, writer and worked-example checks (BLG-GOV-422)
+- [ST-19] [D] Pure frontend logic unit-tested in CI (BLG-QA-262)
+- [ST-20] [D] Axe scan fails on incomplete colour-contrast results (BLG-QA-260)
+- [ST-21] [D] Locator-collision check scripted and run from commit-check (BLG-QA-268)
+- [ST-22] [G] Pre-commit code review required in `execution_prompt.md` (BLG-GOV-420)
+- [ST-23] [G] Prompt size budget enforced on direct commits to `main`; AC 3 open, met only after this closure (BLG-GOV-421)
+- [ST-24] [G] Gate scan counts an item as shipped only on a ✅ COMPLETE banner line (BLG-GOV-388)
+- [ST-25] [D] One native-entry function on every position path (BLG-BE-208)
+- [ST-26] [U] Live FX rate replaces the hard-coded 1.27 (BLG-BE-213)
+- [ST-27] [U] Stock split on an open position detected and confirmed (BLG-BE-223)
+- [ST-28] [D] Lifecycle transitions caused by the v9.12 currency correction tagged (BLG-BE-179)
+- [ST-29] [D] `GET /settings` keeps working when the change-log read fails (BLG-BE-181)
+- [ST-30] [U] Reports unrealised P&L matches the Positions basis (BLG-SPEC-203)
+- [ST-31] [D] Trade Entry ATR preview cached per ticker and market (BLG-FE-225)
+- [ST-32] [D] On-demand Yahoo failure diagnosis finished; post-fix weekly report recorded (BLG-OPS-217)
+- [ST-33] [U] "Earnings unknown" shown when an earnings or gap-risk lookup fails (BLG-FE-294)
+- [ST-34] [D] Visual-baseline workflow can push regenerated snapshots (BLG-OPS-220)
+- [ST-35] [D] Staging's UK positions seeded with the `.L` suffix (BLG-OPS-205)
+- [ST-36] [D] E2E bundle built once per Playwright run (BLG-OPS-206)
+- [ST-37] [D] Bare root pytest kept out of the mutmut pilot tests (BLG-QA-225)
+- [ST-38] [D] Settings change-log SQL run against real Postgres in CI (BLG-QA-226)
+- [ST-39] [D] Daily briefing and chat output checked against §13.2 (BLG-AI-29)
+- [ST-40] [G] Debrief focus area decided: one observational sentence (BLG-GOV-378)
+
+Sign-off: Product Owner — 2026-12-10
+QA sign-off: Director of Quality — 2026-12-10
 
 ---
 

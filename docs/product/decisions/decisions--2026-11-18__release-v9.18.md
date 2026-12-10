@@ -1,9 +1,14 @@
 Owner: Product Owner
 Class: Planning Document (Class 4)
-Status: Active
+Status: Superseded
 Release: v9.18
 Cycle: 2026-11-18__release-v9.18
-Last Updated: 2026-11-18 (created)
+Last Updated: 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 4 — Active → Superseded); prior — 2026-11-18 (created)
+
+Superseded by: v9.18 ship — 2026-12-10
+Changelog: docs/product/changelog.md#v9.18
+Verification report: claude/cycles/2026-11-18__release-v9.18/verification_report.md
+Cycle: 2026-11-18__release-v9.18
 
 ## Planning Decisions — v9.18
 
