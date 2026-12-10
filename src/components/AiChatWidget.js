@@ -7,7 +7,7 @@ import AiDisclaimer from './shared/AiDisclaimer';
 
 // ST-22 (EPIC-03, v9.13, BLG-FE-208): useful / not-useful rating under each
 // model answer. Design: docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
-// (positions.md §AI Trade Advisor Widget §Answer Rating). The panel follows the
+// (positions.md §Ask the AI Widget §Answer Rating). The panel follows the
 // theme since ST-08 (v9.17, BLG-FE-303), so the rating colours use the app-*
 // tokens and light/dark pairs.
 const RATING_OPTIONS = [
@@ -135,7 +135,7 @@ export default function AiChatWidget() {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-app-fg">AI Trade Advisor</span>
+              <span className="text-sm font-semibold text-app-fg">Ask the AI</span>
               <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-700 text-white">
                 Advisory
               </span>
@@ -144,7 +144,7 @@ export default function AiChatWidget() {
               onClick={handleClose}
               className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               data-testid="ai-chat-close"
-              aria-label="Close AI Trade Advisor"
+              aria-label="Close Ask the AI"
             >
               <X className="w-4 h-4" />
             </button>
@@ -240,7 +240,7 @@ export default function AiChatWidget() {
           data-testid="ai-chat-open-btn"
         >
           <MessageCircle className="w-4 h-4" />
-          Ask Advisor
+          Ask the AI
         </button>
       )}
     </div>

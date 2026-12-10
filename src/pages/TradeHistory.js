@@ -18,6 +18,7 @@ import { formatCurrency, formatPercent } from "../lib/format";
 import { motion } from "framer-motion";
 import { localDateString } from "../lib/localDate";
 import { RULES_OPTIONS, matchesRules, parseRulesParam, rulesCounts } from "../lib/rulesFilter";
+import { AiDataNote } from "../components/shared/AiDisclaimer";
 
 // ST-04 (BLG-FE-118, EPIC-04, v7.5): ephemeral, device-local active-filter
 // persistence — reuses the BLG-FE-40 versioned-localStorage-envelope pattern
@@ -639,6 +640,8 @@ export default function TradeHistory() {
                     AI-generated summary — for reference only. Not a trading recommendation.
                   </span>
                 </div>
+                {/* trade_history.md v1.21 (ST-03): the AI data note, not while generating */}
+                {!aiLoading && <AiDataNote kind="generate" />}
                 <div className="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700/30 p-4 min-h-[80px] max-h-64 overflow-y-auto">
                   {aiLoading ? (
                     <div className="flex items-center justify-center py-6" data-testid="ai-journal-summary-loading">

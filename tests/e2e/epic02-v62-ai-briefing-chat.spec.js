@@ -9,11 +9,13 @@
  *   SC-AB-04  Regenerate button triggers a new POST /ai/daily-briefing and updates card (ST-07/AC-05)
  *   SC-AB-05  "AI Advisory" badge visible on the card, non-dismissible (ST-22/EPIC-05/v9.4, BLG-AI-05)
  *
- *   SC-AC-01  AI chat widget "Ask Advisor" button is visible on the Positions page (ST-09/AC-01)
- *   SC-AC-02  AI chat widget "Ask Advisor" button is visible on the Signals page (ST-09/AC-01)
+ *   SC-AC-01  AI chat widget "Ask the AI" button (renamed from "Ask Advisor", v9.19 ST-03) is visible on the Positions page (ST-09/AC-01)
+ *   SC-AC-02  AI chat widget "Ask the AI" button is visible on the Signals page (ST-09/AC-01)
  *   SC-AC-03  User can type a question and submit; response displayed in widget (ST-09/AC-02)
  *   SC-AC-04  Loading indicator shown while POST /ai/chat is in-flight (ST-09/AC-04)
  *   SC-AC-05  Error state shown when POST /ai/chat fails (ST-09/AC-05)
+ *   SC-AB-06  The briefing's AI data note shows when ready, not while loading (v9.19 ST-03)
+ *   SC-AC-07  The chat is named "Ask the AI"; its footer data note links to /Help#data (v9.19 ST-03, help.md HW-05)
  *   SC-AC-06  Advisory footer disclaimer visible and mentions "advisory" (ST-10/AC-02, AC-03, v6.4)
  *
  * AC-04 (ST-07) and AC-03 (ST-09) are staging-only human sign-off items and are
@@ -301,6 +303,35 @@ test.describe('ST-07 — AI Daily Briefing Card', () => {
 // ST-09 — AI Chat Widget (Positions + Signals pages)
 // ---------------------------------------------------------------------------
 
+test.describe('v9.19 ST-03 — AI data note on the briefing (BLG-UX-18)', () => {
+  test('SC-AB-06: the briefing shows the AI data note when ready, not while loading', async ({ page }) => {
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await stubDashboardRoutes(page, {
+      summary: 'Two positions open.', actions: [], generated_at: '2026-12-10T08:30:00Z', advisory: true,
+    });
+    // Hold the Regenerate POST so the loading state can be observed.
+    await page.route('**/ai/daily-briefing', async (route) => {
+      if (route.request().method() === 'POST') await held;
+      await route.fallback();
+    });
+    await page.goto('/#/');
+    await revealBriefing(page);
+    const card = page.getByTestId('ai-daily-briefing-card');
+    // The card's chat box takes a typed question, so it names the question
+    // (dashboard.md v4.10 ruling, 2026-12-10).
+    await expect(card.getByTestId('ai-data-note')).toHaveText(
+      'Uses Anthropic: your question and portfolio details are sent to answer it. Where your data goes'
+    );
+    await card.getByTestId('regenerate-briefing-btn').click();
+    await expect(card.getByTestId('briefing-loading')).toBeVisible({ timeout: 8000 });
+    await expect(card.getByTestId('ai-data-note')).toHaveCount(0);
+    release();
+    await expect(card.getByTestId('briefing-content')).toBeVisible({ timeout: 8000 });
+    await expect(card.getByTestId('ai-data-note')).toBeVisible();
+  });
+});
+
 test.describe('ST-09 — AI Chat Widget', () => {
   // ST-37 (BLG-QA-219, EPIC-05, v9.14): Layout.js shows a first-visit "Press ⌘K"
   // sonner toast 1.2s after mount, over the chat widget's buttons. A click that
@@ -311,14 +342,14 @@ test.describe('ST-09 — AI Chat Widget', () => {
     await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   });
 
-  test('SC-AC-01: Chat widget "Ask Advisor" button is visible on the Positions page', async ({ page }) => {
+  test('SC-AC-01: Chat widget "Ask the AI" button is visible on the Positions page', async ({ page }) => {
     await stubPositionsRoutes(page);
     await page.goto('/#/Positions');
     await expect(page.getByTestId('ai-chat-widget')).toBeVisible({ timeout: 8000 });
     await expect(page.getByTestId('ai-chat-open-btn')).toBeVisible({ timeout: 5000 });
   });
 
-  test('SC-AC-02: Chat widget "Ask Advisor" button is visible on the Signals page', async ({ page }) => {
+  test('SC-AC-02: Chat widget "Ask the AI" button is visible on the Signals page', async ({ page }) => {
     await stubSignalsRoutes(page);
     await page.goto('/#/Signals');
     await expect(page.getByTestId('ai-chat-widget')).toBeVisible({ timeout: 8000 });
@@ -404,5 +435,30 @@ test.describe('ST-09 — AI Chat Widget', () => {
     // v9.12 ST-24 (BLG-FE-210): the Advisory badge is white on amber-700.
     await expect(page.getByTestId('ai-chat-panel').getByText('Advisory', { exact: true })).toHaveClass(/bg-amber-700/);
     await expectNoContrastViolation(page, '[data-testid="ai-chat-panel"] .bg-amber-700');
+  });
+
+  test('SC-AC-07: the chat is named "Ask the AI" and its footer carries the AI data note linking to /Help#data (v9.19 ST-03)', async ({ page }) => {
+    await stubPositionsRoutes(page);
+    await page.goto('/#/Positions');
+    const pill = page.getByTestId('ai-chat-open-btn');
+    await expect(pill).toHaveText('Ask the AI', { timeout: 8000 });
+    await pill.click();
+    const panel = page.getByTestId('ai-chat-panel');
+    await expect(panel.getByText('Ask the AI', { exact: true })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Close Ask the AI' })).toBeVisible();
+    // The amber "Advisory" badge stays; the old "Advisor" name is gone.
+    await expect(panel).not.toContainText(/Advisor\b/);
+    await expect(panel.getByTestId('ai-data-note')).toHaveText(
+      'Uses Anthropic: your question and portfolio details are sent to answer it. Where your data goes'
+    );
+    // The advisory text stays first (design record §6).
+    const order = await panel.locator('[data-testid="ai-chat-advisory-footer"], [data-testid="ai-data-note"]')
+      .evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
+    expect(order).toEqual(['ai-chat-advisory-footer', 'ai-data-note']);
+
+    await panel.getByTestId('ai-data-note-link').click();
+    await expect(page).toHaveURL(/#\/Help#data$/);
+    const section = page.getByTestId('help-section-data');
+    await expect(section).toBeInViewport({ timeout: 10000 });
   });
 });

@@ -6,8 +6,8 @@
  *       navigation.md v2.8 §Sidebar Footer and Height, §How This Works Route, §Browser Tab Title
  * Design: docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md §2–§4
  *
- *   SC-HW-01  /Help renders the three ST-01 sections in order under one h1, each an h2
- *             (HW-01 in part: ST-03 adds the fourth, "Where your data goes")
+ *   SC-HW-01  /Help renders the four sections in order, one h1 and four h2s (HW-01; the fourth,
+ *             "Where your data goes", is ST-03)
  *   SC-HW-02  R, ATR, grace period, market regime and portfolio heat are each defined; the
  *             numbers match src/constants/strategy.js (grace 10 days, ATR 14 days, 5× and 2×) (HW-02)
  *   SC-HW-03  The sidebar footer link "How this works" opens /Help (HW-03, ST-01 AC 2)
@@ -15,9 +15,12 @@
  *             drawer also has the "How this works" link, which opens /Help and closes the drawer
  *   SC-HW-05  One product name: desktop and mobile brand read "Momentum Trading Assistant", the
  *             old name appears nowhere on the page, and the tab title carries it (ST-01 AC 1);
- *             the brand wraps without truncating and fits its 64 px header at 1440 and 320 px
+ *             the brand wraps without truncating and stays inside its bar at 1440 and 320 px
  *   SC-HW-06  The palette lists "How this works" and opens /Help
  *   SC-HW-07  The daily-routine links go to Dashboard, Positions, Positions, Signals in that order
+ *   SC-HW-08  The data table lists the six services in order; Telegram links to Notification
+ *             Preferences (HW-04, v9.19 ST-03). HW-05 (the data note's link) is SC-AC-07 in
+ *             epic02-v62-ai-briefing-chat.spec.js
  *
  * The PDF export header and public/index.html are covered by
  * tests/test_product_name.py (static files, no browser needed).
@@ -44,7 +47,7 @@ test.beforeEach(async ({ page }) => {
 
 const main = (page) => page.locator('main');
 
-test('SC-HW-01: /Help shows the three ST-01 sections in order under one h1', async ({ page }) => {
+test('SC-HW-01: /Help shows four sections in order under one h1', async ({ page }) => {
   await page.goto('/#/Help');
   await expect(page.getByTestId('help-page')).toBeVisible({ timeout: 15000 });
   await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(['How this works']);
@@ -52,11 +55,12 @@ test('SC-HW-01: /Help shows the three ST-01 sections in order under one h1', asy
     'What this app does',
     'The daily routine',
     'Core terms',
+    'Where your data goes',
   ]);
   const ids = await page.locator('[data-testid^="help-section-"]').evaluateAll((els) =>
     els.map((e) => e.getAttribute('data-testid'))
   );
-  expect(ids).toEqual(['help-section-what', 'help-section-routine', 'help-section-terms']);
+  expect(ids).toEqual(['help-section-what', 'help-section-routine', 'help-section-terms', 'help-section-data']);
   await expect(page.getByTestId('help-section-what')).toContainText('it never places a trade or decides for you');
 });
 
@@ -129,7 +133,9 @@ test('SC-HW-05: one product name in the brand and the tab title', async ({ page 
     expect(m.inside).toBe(true);
     expect(m.docWidth).toBeLessThanOrEqual(m.viewport);
   };
-  await fits(page.getByRole('complementary').getByText(NAME, { exact: true }), '.h-16');
+  // The desktop bar grows with the name (min-h-16); the check is that the
+  // name stays inside it, whatever the font (CI fonts wrap it to 3 lines).
+  await fits(page.getByRole('complementary').getByText(NAME, { exact: true }), '[data-testid="sidebar-brand"]');
 
   await page.setViewportSize({ width: 320, height: 700 });
   await fits(page.locator('header').getByText(NAME, { exact: true }), 'header');
@@ -152,4 +158,25 @@ test('SC-HW-07: the daily routine links follow the Today list order', async ({ p
   const hrefs = await steps.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs).toEqual(['#/', '#/Positions', '#/Positions', '#/Signals']);
   await expect(steps.locator('a')).toHaveText(['Dashboard', 'Positions', 'Positions', 'Signals']);
+});
+
+test('SC-HW-08: the data table lists the six services and links Telegram to its preferences', async ({ page }) => {
+  await page.goto('/#/Help#data');
+  const section = page.getByTestId('help-section-data');
+  await expect(section).toBeInViewport({ timeout: 15000 });
+  await expect(section).toContainText('Nothing is sold or shared for advertising.');
+  const rows = page.getByTestId('help-data-table').locator('tbody th[scope="row"]');
+  await expect(rows).toHaveText([
+    'Anthropic (AI provider)',
+    'Telegram',
+    'Supabase (database)',
+    'Render (app server)',
+    'GitHub Pages',
+    'Yahoo Finance',
+  ]);
+  const prefs = page.getByTestId('help-data-table').getByRole('link', { name: 'Notification Preferences' });
+  await expect(prefs).toHaveAttribute('href', '#/notifications/preferences');
+  await expect(page.getByTestId('help-data-table')).toContainText(
+    'the daily briefing, Ask the AI, a trade debrief, the monthly summary or the journal summary'
+  );
 });

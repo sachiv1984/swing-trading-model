@@ -2,7 +2,8 @@
  * Help — the "How this works" view (ST-01, BLG-UX-16, EPIC-01, v9.19).
  *
  * Static page: what the app does, the daily routine, the core terms and
- * (ST-03) where the user's data goes. No API call, so no loading, empty or
+ * where the user's data goes (ST-03, BLG-UX-18). If a service is added or
+ * removed, DATA_SERVICES changes in the same story (help.md §3.4). No API call, so no loading, empty or
  * error state. Term numbers come from src/constants/strategy.js, the same
  * constants the Settings strategy block reads.
  *
@@ -71,6 +72,46 @@ export const HELP_TERMS = [
   },
 ];
 
+// help.md §3.4. Checked against the senders: backend/routers/ai.py and the
+// debrief and monthly narrative services (Anthropic), alerts_service.py and
+// si05_digest_service.py (Telegram), database.py (Supabase), deploy.yml
+// (GitHub Pages).
+export const DATA_SERVICES = [
+  {
+    service: "Anthropic (AI provider)",
+    receives: "Your question, and portfolio details the AI needs: positions, cash, P&L and journal notes",
+    when: "Only when you use an AI feature: the daily briefing, Ask the AI, a trade debrief, the monthly summary or the journal summary",
+  },
+  {
+    service: "Telegram",
+    receives: "Alert messages and the weekly digest, including P&L and compliance figures",
+    when: "When an alert fires or the digest is sent, for the alert types you turn on in",
+    link: { to: "/notifications/preferences", label: PAGE_LABELS.NotificationPreferences },
+  },
+  {
+    service: "Supabase (database)",
+    receives: "All your data: positions, trades, plans, journal, settings",
+    when: "Always: it is where the data is stored",
+  },
+  {
+    service: "Render (app server)",
+    receives: "Every request the app makes",
+    when: "Always: it runs the app's server",
+  },
+  {
+    service: "GitHub Pages",
+    receives: "Nothing of yours; it serves the app's files to your browser",
+    when: "When the app loads",
+  },
+  {
+    service: "Yahoo Finance",
+    receives: "Ticker symbols the app looks up",
+    when: "When prices, history, earnings or splits are fetched",
+  },
+];
+
+const CELL = "px-3 py-2 align-top text-left";
+
 export default function Help() {
   const location = useLocation();
 
@@ -81,7 +122,8 @@ export default function Help() {
     if (!id) return;
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ block: "start" });
-  }, [location.hash]);
+    // location.key: a repeat visit to the same /Help#data link scrolls again.
+  }, [location.hash, location.key]);
 
   return (
     <div className="p-4 md:p-6 lg:p-8 max-w-3xl mx-auto" data-testid="help-page">
@@ -129,6 +171,49 @@ export default function Help() {
               </div>
             ))}
           </dl>
+        </section>
+
+        <section
+          id="data"
+          className={`${SECTION_CLASS} scroll-mt-20`}
+          data-testid="help-section-data"
+          aria-labelledby="help-data"
+        >
+          <h2 id="help-data" className={H2_CLASS}>Where your data goes</h2>
+          <p className={BODY_CLASS}>
+            Your data is stored and processed by these services. Nothing is sold or shared for
+            advertising.
+          </p>
+          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
+            <table className="w-full text-sm text-app-fg" data-testid="help-data-table">
+              <thead className="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th scope="col" className={`${CELL} font-semibold`}>Service</th>
+                  <th scope="col" className={`${CELL} font-semibold`}>What it receives</th>
+                  <th scope="col" className={`${CELL} font-semibold`}>When</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                {DATA_SERVICES.map((row) => (
+                  <tr key={row.service} data-testid="help-data-row">
+                    <th scope="row" className={`${CELL} font-medium`}>{row.service}</th>
+                    <td className={CELL}>{row.receives}</td>
+                    <td className={CELL}>
+                      {row.when}
+                      {row.link && (
+                        <>
+                          {" "}
+                          <Link to={row.link.to} className={LINK_CLASS}>
+                            {row.link.label}
+                          </Link>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     </div>

@@ -700,17 +700,20 @@ export default function Layout({ children, currentPageName }) {
             : "bg-white/70 border-slate-200"
         )}
       >
-        {/* Logo */}
+        {/* Logo. min-h-16, not h-16: the product name wraps, and with wider
+            fonts it takes three lines, so the bar grows rather than letting
+            the name spill out (ST-01, v9.19). */}
         <div
+          data-testid="sidebar-brand"
           className={cn(
-            "flex items-center gap-3 px-6 h-16 border-b shrink-0",
+            "flex items-center gap-3 px-6 min-h-16 py-2 border-b shrink-0",
             isDark ? "border-slate-800/50" : "border-slate-200"
           )}
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
+          <div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
             <TrendingUp className="w-5 h-5 text-white" />
           </div>
-          <span className="font-bold text-lg leading-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
+          <span className="min-w-0 font-bold text-lg leading-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
             Momentum Trading Assistant
           </span>
         </div>

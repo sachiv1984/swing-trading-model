@@ -276,7 +276,7 @@ export default function TickerUniverse() {
   }, [deactivateMutation, reactivateMutation]);
 
   const handleDelete = useCallback((row) => {
-    if (!window.confirm(`Permanently deactivate ${row.ticker}? (It can be re-added later.)`)) return;
+    if (!window.confirm(`Deactivate ${row.ticker}? You can re-add it later.`)) return;
     setPendingAction((p) => ({ ...p, [row.ticker]: true }));
     deactivateMutation.mutate(row.ticker);
   }, [deactivateMutation]);

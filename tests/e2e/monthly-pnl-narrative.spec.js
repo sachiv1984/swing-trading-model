@@ -19,6 +19,7 @@
  *   SC-MPN-09  axe: no serious/critical violations in the card, populated and in the error state, both themes
  *   SC-MPN-10  After Generate, switching tax year and back shows the generated summary at once, with no
  *              empty-state render in between and no extra POST (ST-27, BLG-FE-216, EPIC-04, v9.14)
+ *   SC-MPN-11  The AI data note shows under the caption, not while the first summary is generated (v9.19 ST-03)
  *
  * Infrastructure: page.route() interception, no live backend. HashRouter: go to /#/Reports, then
  * click the "Monthly P&L" tab. The page selects the current UK tax year by default.
@@ -130,6 +131,28 @@ test('SC-MPN-03: Generate shows the summary and when it was generated', async ({
   await page.getByTestId('monthly-narrative-generate').click();
   await expect.poll(() => posts.length).toBe(2);
   expect(posts[1]).toEqual({ year: YEAR, regenerate: true });
+});
+
+test('SC-MPN-11: the AI data note shows under the caption, not while the first summary is generated (v9.19 ST-03)', async ({ page }) => {
+  await mockBase(page);
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await mockNarrative(page);
+  // Hold the Generate POST: the skeleton shows while the first summary is made.
+  await page.route(NARRATIVE, async (route) => {
+    if (route.request().method() === 'POST') await held;
+    await route.fallback();
+  });
+  await gotoMonthlyTab(page);
+  const card = page.getByTestId('monthly-narrative-card');
+  await expect(card.getByTestId('ai-data-note')).toBeVisible({ timeout: 8000 });
+  await page.getByTestId('monthly-narrative-generate').click();
+  await expect(page.getByTestId('monthly-narrative-skeleton')).toBeVisible({ timeout: 8000 });
+  await expect(card.getByTestId('ai-data-note')).toHaveCount(0);
+  release();
+  await expect(page.getByTestId('monthly-narrative-text')).toHaveText(TEXT, { timeout: 8000 });
+  await expect(card.getByTestId('ai-data-note')).toHaveText('Uses Anthropic: portfolio details are sent to generate this. Where your data goes');
+  await expect(card.getByTestId('ai-data-note-link')).toHaveAttribute('href', '#/Help#data');
 });
 
 test('SC-MPN-04: Hide removes the card, survives a reload, and Show restores it', async ({ page }) => {

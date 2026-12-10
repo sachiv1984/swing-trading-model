@@ -144,7 +144,10 @@ export default function AiDailyBriefing() {
       </div>
 
       {/* Advisory label — non-dismissible */}
-      <AiDisclaimer variant="badge" />
+      {/* The card's chat box sends a typed question too, so the data note uses
+          the question wording (dashboard.md v4.10; Product Owner and AI
+          Compliance & Governance Officer ruling 2026-12-10). */}
+      <AiDisclaimer variant="badge" showDataNote={!loading} dataNoteKind="question" />
 
       {/* Body */}
       {loading && (

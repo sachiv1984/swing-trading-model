@@ -246,6 +246,14 @@ test.describe('SC-TU-04 — Delete ticker', () => {
     expect(requests.length).toBeGreaterThan(0);
     expect(requests[0]).toContain('/ticker-universe/MSFT');
   });
+
+  test('SC-TU-04c: the confirmation says "Deactivate MSFT? You can re-add it later." (v9.19 ST-03)', async ({ page }) => {
+    const messages = [];
+    page.on('dialog', (dialog) => { messages.push(dialog.message()); dialog.dismiss(); });
+    await page.getByTestId('ticker-table').waitFor({ timeout: 8000 });
+    await page.getByTestId('delete-MSFT').click();
+    await expect.poll(() => messages).toEqual(['Deactivate MSFT? You can re-add it later.']);
+  });
 });
 
 // ---------------------------------------------------------------------------

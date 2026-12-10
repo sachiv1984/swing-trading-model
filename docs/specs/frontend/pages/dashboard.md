@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.9
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-32: §1B new Split to confirm group; ST-05: subtitle, AI briefing empty text and Gate Progress copy; ST-03: AI data note); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — §1B item links record a Due today action; TL-31); prior — 2026-11-24 (ST-11, EPIC-02, v9.18, BLG-UX-13 — §1B "Plan this" built); prior history retained — see prior entries in version control
+**Version:** 4.10
+**Last Updated:** 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — briefing AI data note uses the question wording; PO and AI Compliance ruling); prior — 2026-12-10 (v9.19 design gate — ST-32: §1B new Split to confirm group; ST-05: subtitle, AI briefing empty text and Gate Progress copy; ST-03: AI data note); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — §1B item links record a Due today action; TL-31); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -455,7 +455,7 @@ Below header bar, above body — this is the first applied instance of the share
 - Amber badge "AI Advisory" (`#B45309` background — `bg-amber-700`, white text; darkened from `#D97706`/`bg-amber-600` v9.1 design gate, WCAG AA colour-contrast fix — see §9 v3.4)
 - Inline static text: "All actions require your confirmation" (`text-slate-700 dark:text-slate-300` italic, 12px — contrast ≥4.5:1 on both `bg-slate-800` (dark) and `bg-slate-100` (light); dark value unchanged since v2.5/BLG-UX-01, light companion added v2.6/BLG-FE-88; was bare `text-slate-500` prior to v2.5/BLG-UX-01)
 - **Non-dismissible**
-- **AI data note (v4.9, ST-03, BLG-UX-18):** under the badge line, "Uses Anthropic: portfolio details are sent to generate this. Where your data goes" (`text-xs text-app-muted`, not italic, `data-testid="ai-data-note"`; the link goes to `/Help#data`, `data-testid="ai-data-note-link"`). It comes from the shared `AiDisclaimer` badge variant, so the Monthly P&L AI summary shows it too. It is shown in the card's ready, empty and error states, but not while loading. Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2.
+- **AI data note (v4.9, ST-03, BLG-UX-18; wording v4.10):** under the badge line, "Uses Anthropic: your question and portfolio details are sent to answer it. Where your data goes" (`text-xs text-app-muted`, not italic, `data-testid="ai-data-note"`; the link goes to `/Help#data`, `data-testid="ai-data-note-link"`). It comes from the shared `AiDisclaimer` badge variant, so the Monthly P&L AI summary shows it too, with the no-question wording "Uses Anthropic: portfolio details are sent to generate this." *(v4.10: the briefing card uses the question wording because its chat box sends a typed question to `POST /ai/chat`; the design record's premise that the briefing has no question did not hold. Product Owner and AI Compliance & Governance Officer ruling, the user in session, 2026-12-10, raised by the ST-03 pre-commit code review.)* It is shown in the card's ready, empty and error states, but not while loading. Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2.
 
 ### Card Body
 
@@ -647,6 +647,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.10 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18) build ruling: the AI Daily Briefing card's data note says "Uses Anthropic: your question and portfolio details are sent to answer it.", because the card's chat box sends a typed question. The Monthly P&L AI summary keeps "…portfolio details are sent to generate this." Product Owner and AI Compliance & Governance Officer ruling (the user in session), 2026-12-10, raised by the pre-commit code review. |
 | 4.9 | 2026-12-10 | v9.19 design gate. (ST-32, BLG-BE-231) §1B new group 2 "Split to confirm" (`GET /positions` `split_pending`; link `/Positions?split={id}`); later groups renumber; quiet day is groups 2–6 empty. (ST-05, BLG-FE-310) §Page Title subtitle "What the strategy says to do today"; §5 States no-briefing text "Regenerate to get today's summary."; §6 Gate Progress copy states what the gate measures. (ST-03, BLG-UX-18) §5 Advisory Label gains the AI data note. Design sources: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.3, `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 rows 1–3, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2 |
 | 4.8 | 2026-11-27 | ST-17 (EPIC-03, v9.18, BLG-FEAT-103): §1B item links (Review exit, Grace ends today and Stops moved rows, Research, Plan this) record one `due_today_action` event per click through `POST /digest/events`, fire-and-forget; regime rows and overflow links record nothing (TL-31). The event is recorded for analysis and not shown anywhere (Metrics Definitions & Analytics Owner ruling 2026-11-27). |
 | 4.7 | 2026-11-24 | ST-11 (EPIC-02, v9.18, BLG-UX-13): §1B "Plan this" built on `new` and `watchlisted` New signals rows with the shared `planThisUrl` and `PLAN_THIS_SIGNAL_STATUSES` (`src/lib/planThis.js`), the same route and parameters as the Signals card; `data-testid="today-plan-{ticker}"`. TL-30: `dashboard-today-list.spec.js` SC-TL-30. No behaviour change to the spec. |

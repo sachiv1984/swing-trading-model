@@ -5,8 +5,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 0.30
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: SI-02 Gate Status heading becomes "Trades needed to judge results"); prior — 2026-11-23 (ST-30, EPIC-05, v9.18, BLG-SPEC-203 — live unrealised basis shipped; stale-price line; Tax Year card reads summary; DEV-REPORTS-ST06-01 resolved); prior — 2026-11-18 (v9.18 design gate — ST-30/BLG-SPEC-203: Unrealised P&L Card live basis (option a)); prior history retained — see prior entries in version control
+**Version:** 0.31
+**Last Updated:** 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — §AI Summary: the AI data note under the badge line); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: SI-02 Gate Status heading becomes "Trades needed to judge results"); prior — 2026-11-23 (ST-30, EPIC-05, v9.18, BLG-SPEC-203 — live unrealised basis shipped; stale-price line; Tax Year card reads summary; DEV-REPORTS-ST06-01 resolved); prior history retained — see prior entries in version control
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md
 **Design Source (v0.20 restated-notice year-scoped link):** docs/design/2026-09-28__release-v9.8/tax-year-restated-notice-year-scoped-link/decision_record.md
@@ -379,6 +379,7 @@ An optional, on-request, AI-written plain-language summary of the months in the 
 **Header**
 - Heading: "AI summary".
 - Badge: the `AiDisclaimer` badge variant labelled "AI Advisory" (`data-testid="monthly-narrative-badge"`), with the non-dismissible caption **"Describes your recorded figures only. Not a forecast, recommendation or tax advice."** (`monthly-narrative-caption`). The caption is supplied through a new optional `caption` prop. The prop's default keeps the existing "All actions require your confirmation" text, so the Dashboard briefing is unchanged.
+- **AI data note (v0.31, ST-03, v9.19, BLG-UX-18):** under the badge line, "Uses Anthropic: portfolio details are sent to generate this. Where your data goes" (`data-testid="ai-data-note"`, link → `/Help#data`), from the shared `AiDisclaimer` badge variant (`dashboard.md` v4.9). Shown in every visible state except while the first summary is generated (the skeleton).
 - Hide: an icon button (`X`, `ghost`, `size="icon"`), `aria-label="Hide AI summary"`, `monthly-narrative-hide`.
 - The heading, badge, caption and Hide button appear in every visible state.
 
@@ -615,6 +616,7 @@ A new **"Reconciliation"** tab (4th tab in the page's tab navigation, alongside 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.31 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18): §AI Summary gains the AI data note from the shared `AiDisclaimer` badge variant (`dashboard.md` v4.9 already names this card); hidden while the first summary is generated. Spec sync for the build. |
 | 0.30 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): §SI-02 Gate Status's visible section header becomes "Trades needed to judge results" (was "SI-02 Gate Status", an internal ID). The section's spec heading and code names are unchanged. Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 6 |
 | 0.29 | 2026-11-23 | ST-30 (EPIC-05, v9.18, BLG-SPEC-203): live basis shipped (`reports_endpoints.md` v0.21). Stale-price line on both cards from `unrealised_price_stale_count`; card hidden when the live path fails. Tax Year card now reads the unrealised fields from `summary`, where the API returns them; before, it read `data` and never rendered. v0.10 snapshot bullet removed; `DEV-REPORTS-ST06-01` resolved. |
 | 0.28 | 2026-11-18 | v9.18 design gate (ST-30, BLG-SPEC-203): §Unrealised P&L Card live basis, option (a) chosen by the Product Owner; note sentence and stale-price line fixed; the v0.10 snapshot bullet and `DEV-REPORTS-ST06-01` are retired by ST-30 when it ships. Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |

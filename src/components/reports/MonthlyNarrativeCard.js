@@ -156,6 +156,7 @@ export default function MonthlyNarrativeCard({ year }) {
             caption={CAPTION}
             testId="monthly-narrative-caption"
             badgeTestId="monthly-narrative-badge"
+            showDataNote={!(pending && !current)}
           />
         </div>
         <Button

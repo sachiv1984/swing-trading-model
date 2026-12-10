@@ -7,7 +7,7 @@
  * condition unmet; see verification_report.md §6, cycle 2026-06-26__release-v6.3,
  * TSG-v63-01) and had no prior Playwright coverage.
  *
- * Covers: SC-TH-AI-01, SC-TH-AI-02, SC-TH-AI-03
+ * Covers: SC-TH-AI-01, SC-TH-AI-02, SC-TH-AI-03, SC-TH-AI-04 (v9.19 ST-03: the AI data note)
  *
  * Component: src/pages/TradeHistory.js — "AI Journal Summary" section
  * (data-testid="ai-journal-summary-section" and children, added in this story).
@@ -140,5 +140,26 @@ test.describe('SC-TH-AI-03 — AI journal summary success state', () => {
     await expect(contentEl).toBeVisible({ timeout: 8000 });
     await expect(contentEl).toContainText('exit winners early');
     await expect(page.getByTestId('ai-journal-summary-error')).not.toBeVisible();
+  });
+});
+
+test.describe('SC-TH-AI-04 — AI data note (v9.19 ST-03)', () => {
+  test('SC-TH-AI-04a: the data note shows before Generate and after the summary, not while generating', async ({ page }) => {
+    await mockBaseEndpoints(page);
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(/\/ai\/journal-summary$/, async (route) => {
+      await held;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ summary: 'Exits early on volatile days.' }) });
+    });
+    await openAiJournalSummary(page);
+    const panel = page.locator('#ai-journal-summary-panel');
+    await expect(panel.getByTestId('ai-data-note')).toHaveText('Uses Anthropic: portfolio details are sent to generate this. Where your data goes');
+    await page.getByTestId('ai-journal-summary-generate-btn').click();
+    await expect(page.getByTestId('ai-journal-summary-loading')).toBeVisible({ timeout: 8000 });
+    await expect(panel.getByTestId('ai-data-note')).toHaveCount(0);
+    release();
+    await expect(page.getByTestId('ai-journal-summary-content')).toBeVisible({ timeout: 8000 });
+    await expect(panel.getByTestId('ai-data-note')).toBeVisible();
   });
 });

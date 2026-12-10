@@ -2,7 +2,7 @@
  * AI Chat Answer Rating — Playwright E2E Tests
  * ST-22 (EPIC-03, v9.13) — BLG-FE-208
  * Design: docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
- * Spec: docs/specs/frontend/pages/positions.md §AI Trade Advisor Widget §Answer Rating
+ * Spec: docs/specs/frontend/pages/positions.md §Ask the AI Widget §Answer Rating
  *
  * Covers:
  *   SC-CAR-01: A model answer (with answer_id) can be rated Useful once: POST body, selected

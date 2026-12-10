@@ -439,7 +439,7 @@ export default function SignalsPage() {
         </div>
       )}
 
-      {/* ST-09 (EPIC-02, v6.2): AI Trade Advisor — fixed floating widget, display-only advisory */}
+      {/* ST-09 (EPIC-02, v6.2): Ask the AI (named AI Trade Advisor until v9.19 ST-03) — fixed floating widget, display-only advisory */}
       <AiChatWidget />
     </div>
   );

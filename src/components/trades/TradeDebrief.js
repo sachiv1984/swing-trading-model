@@ -35,6 +35,7 @@ import { Sparkles } from "lucide-react";
 import { apiFetch } from "../../api/base44Client";
 import { Button } from "../ui/button";
 import { formatRelativeTime } from "../../lib/format";
+import { AiDataNote } from "../shared/AiDisclaimer";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -116,6 +117,9 @@ export default function TradeDebrief({ tradeId }) {
         <h4 className="text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400">Post-Trade Debrief</h4>
         <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 dark:bg-violet-500/20 dark:text-violet-300 dark:border-violet-500/30">AI-generated</span>
       </div>
+      {/* trade_history.md v1.21 (ST-03): the AI data note under the header,
+          not while a debrief is being generated */}
+      {!generateMutation.isPending && <AiDataNote kind="generate" />}
 
       <div className="w-full bg-white dark:bg-slate-800/50 rounded-xl border-l-4 border-l-violet-500 border border-slate-200 dark:border-slate-700/30 shadow-lg p-4 space-y-3">
         {!debrief && (notFound || !!generateMutation.error) && (
