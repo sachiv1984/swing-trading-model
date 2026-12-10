@@ -877,6 +877,8 @@ const ST08_PAGES = [
   ['TickerUniverse', '/#/settings/ticker-universe', routed.mockTickerUniverse, 'British American Tobacco'],
   ['Watchlist', '/#/Watchlist', routed.mockWatchlist, 'VOD.L'],
   ['ResearchLanding', '/#/Research', routed.catchAll, null],
+  // v9.19 ST-01 (BLG-UX-16): the static "How this works" view (help.md).
+  ['Help', '/#/Help', routed.catchAll, 'Portfolio heat'],
   ['ResearchTicker', '/#/research/AAPL', routed.mockResearch, 'Apple reports record quarterly revenue'],
   ['RiskDashboard', '/#/RiskDashboard', routed.mockRiskDashboard, 'ALPHA'],
   ['TradeHistory', '/#/TradeHistory', mockTradeHistoryPopulated, 'AAPL'],

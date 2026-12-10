@@ -51,6 +51,8 @@ const PALETTE_ONLY_PAGES = [
   // navigation.md v2.5 (ST-08, v9.18): no sidebar entry, still in the palette.
   ['TickerUniverse', 'Ticker Universe'],
   ['StrategyVsBacktest', 'Strategy vs backtest'],
+  // navigation.md v2.8 (ST-01, v9.19): reached from the sidebar footer, not a sidebar area item.
+  ['Help', 'How this works'],
 ];
 
 test.beforeEach(async ({ page }) => {

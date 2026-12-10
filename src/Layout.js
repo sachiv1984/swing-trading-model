@@ -14,7 +14,6 @@ import {
   Sun,
   Moon,
   TrendingUp,
-  ExternalLink,
   Zap,
   Activity,
   ShieldAlert,
@@ -307,6 +306,13 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const isDark = theme === "dark";
+  // "How this works" footer link (ST-02, v9.19). The inline focus ring is a
+  // stand-in until ST-08's shared FOCUS_RING replaces it; hover darkens in
+  // light (the old "Docs" hover:text-slate-400 was ~2.6:1 on white).
+  const helpLinkClass = cn(
+    "rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500",
+    isDark ? "hover:text-slate-200" : "hover:text-slate-900"
+  );
 
   // ST-10 (BLG-FE-05): unacknowledged alert count — fetched once on mount, cleared on Alerts page visit
   const [alertCount, setAlertCount] = useState(0);
@@ -533,12 +539,14 @@ export default function Layout({ children, currentPageName }) {
         )}
       >
         <div className="flex items-center justify-between px-4 h-16">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
               <TrendingUp className="w-5 h-5 text-white" />
             </div>
-            <span className="font-bold text-lg bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
-              Position Manager
+            {/* text-sm below sm: at 320 px the name has ~108 px and must wrap,
+                not truncate, inside the 64 px header (ST-01, v9.19). */}
+            <span className="min-w-0 font-bold text-sm sm:text-lg leading-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
+              Momentum Trading Assistant
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -660,6 +668,23 @@ export default function Layout({ children, currentPageName }) {
               {/* Mobile drawer: same areas, order and default expansion as desktop */}
               <nav className="p-4 space-y-1 overflow-y-auto h-[calc(100%-65px)]" data-testid="mobile-sidebar-nav">
                 {renderNavGroups(() => setSidebarOpen(false))}
+                {/* The sidebar footer's "How this works" link, also in the drawer
+                    (ST-02, v9.19), so phone users reach /Help without the palette. */}
+                <div
+                  className={cn(
+                    "pt-3 mt-3 border-t text-xs",
+                    isDark ? "border-slate-800 text-slate-400" : "border-slate-200 text-slate-600"
+                  )}
+                >
+                  <Link
+                    to={createPageUrl("Help")}
+                    onClick={() => setSidebarOpen(false)}
+                    data-testid="mobile-sidebar-footer-help"
+                    className={helpLinkClass}
+                  >
+                    {PAGE_LABELS.Help}
+                  </Link>
+                </div>
               </nav>
             </motion.aside>
           </>
@@ -685,8 +710,8 @@ export default function Layout({ children, currentPageName }) {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
             <TrendingUp className="w-5 h-5 text-white" />
           </div>
-          <span className="font-bold text-lg bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
-            Position Manager
+          <span className="font-bold text-lg leading-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
+            Momentum Trading Assistant
           </span>
         </div>
 
@@ -824,13 +849,16 @@ export default function Layout({ children, currentPageName }) {
             )}
           >
             <span data-testid="sidebar-footer-version">{footerVersion || ""}</span>
-            <a
-              href="#"
-              className="flex items-center gap-1 hover:text-slate-400 transition-colors"
+            {/* navigation.md v2.8 §Sidebar Footer (ST-02, BLG-FE-309, v9.19):
+                the dead "Docs" link (href="#") is an internal link to the
+                "How this works" view. */}
+            <Link
+              to={createPageUrl("Help")}
+              data-testid="sidebar-footer-help"
+              className={helpLinkClass}
             >
-              Docs
-              <ExternalLink className="w-3 h-3" />
-            </a>
+              {PAGE_LABELS.Help}
+            </Link>
           </div>
         </div>
       </aside>

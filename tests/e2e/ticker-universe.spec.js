@@ -129,7 +129,7 @@ test.describe('SC-TU-10 — Settings detail page', () => {
     const parent = page.getByTestId('parent-link');
     await expect(parent).toHaveText('Settings');
     await expect(parent).toHaveAttribute('href', '#/Settings');
-    await expect(page).toHaveTitle('Ticker Universe · Position Manager');
+    await expect(page).toHaveTitle('Ticker Universe · Momentum Trading Assistant');
     const nav = page.getByTestId('desktop-sidebar-nav');
     await expect(nav.getByRole('link', { name: 'Settings', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link', { name: 'Ticker Universe', exact: true })).toHaveCount(0);

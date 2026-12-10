@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 2.8
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-01/ST-02/ST-13: product name in tab titles; sidebar footer "How this works" link; new §How This Works Route; new §Route Loading); prior — 2026-11-27 (ST-16, EPIC-03, v9.18, BLG-UX-12 — Weekly Digest onward links built; realised P&L opens Performance on Last 7 Days); prior — 2026-11-24 (ST-08, EPIC-02, v9.18, BLG-FE-323 — the two moves built; §Onward Links Settings row and §Implementation Status updated); prior history retained — see prior entries in version control
+**Version:** 2.9
+**Last Updated:** 2026-12-10 (ST-01/ST-02, EPIC-01, v9.19 — built; the help link also sits in the mobile drawer; the mobile brand is text-sm below sm); prior — 2026-12-10 (v9.19 design gate — ST-01/ST-02/ST-13: product name in tab titles; sidebar footer "How this works" link; new §How This Works Route; new §Route Loading); prior — 2026-11-27 (ST-16, EPIC-03, v9.18, BLG-UX-12 — Weekly Digest onward links built; realised P&L opens Performance on Last 7 Days); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-24__release-v2.3/sidebar-nav-groups/ux_spec.md
 **Design Source (v1.3 command palette):** docs/design/2026-07-17__release-v7.5/command-palette/ux_spec.md
@@ -177,7 +177,7 @@ The status column's v2.0 values came from a scan of in-page links in `src/pages/
 
 - **Version label:** the footer shows `v{X.Y}`, the latest release from the same source as the Dashboard What's New panel (`api.changelog.latest()`, `dashboard.md` §6A). While loading, or when the source has no version, no version text is shown. No hard-coded version (the former "v1.0.0" is removed).
 - **Height:** the desktop sidebar's background spans the full page height at every scroll position and page length.
-- **Help link (v2.8, ST-02, BLG-FE-309):** the former "Docs" link (`href="#"`, external-link icon) is replaced by an internal router link, "How this works" → `/Help`, with no external-link icon, `data-testid="sidebar-footer-help"`, same muted `text-xs` styling, and the shared focus ring (ST-08). No element in the sidebar has `href="#"`.
+- **Help link (v2.8, ST-02, BLG-FE-309):** the former "Docs" link (`href="#"`, external-link icon) is replaced by an internal router link, "How this works" → `/Help`, with no external-link icon, `data-testid="sidebar-footer-help"`, same muted `text-xs` styling, and the shared focus ring (ST-08). No element in the sidebar has `href="#"`. *(v2.9, ST-02 build:)* the same link sits at the foot of the mobile drawer (`data-testid="mobile-sidebar-footer-help"`), under a divider, and closes the drawer when followed; on hover it darkens (light) or lightens (dark) rather than fading.
 
 ## How This Works Route
 
@@ -219,7 +219,7 @@ The pre-v7.3 widget dashboard (`src/pages/Dashboard.js`, route `/Dashboard`) is 
 - `{page label}` is the glossary §UI Labels canonical label. Until ST-11 applies those labels, the page's current heading label is used.
 - The separator is a middle dot with a space on each side.
 - Set once by `Layout.js` on route change from the same label source the sidebar, page heading and command palette use (ST-11's single source). No page sets `document.title` itself.
-- `public/index.html` uses "Momentum Trading Assistant" as the pre-render title. *(v2.8, ST-01: the product name, Product Owner decision 2026-12-10; was "Position Manager". The sidebar and mobile header brand, the `index.html` meta description and the PDF export header use the same name: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §2.)*
+- `public/index.html` uses "Momentum Trading Assistant" as the pre-render title. Below the `sm` breakpoint the mobile header brand is `text-sm`, so the name wraps inside the 64 px header at 320 px; it never truncates *(v2.9, ST-01 build)*. *(v2.8, ST-01: the product name, Product Owner decision 2026-12-10; was "Position Manager". The sidebar and mobile header brand, the `index.html` meta description and the PDF export header use the same name: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §2.)*
 - Playwright checks three pages, one of them a Research page.
 
 ---
@@ -352,6 +352,7 @@ First-session-only dismissible tooltip on the nav-bar search affordance. No moda
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.9 | 2026-12-10 | ST-01/ST-02 (EPIC-01, v9.19) build: §Sidebar Footer — the "How this works" link also sits at the foot of the mobile drawer, so phone users reach `/Help` without the palette; its hover no longer fades to a low-contrast grey. §Browser Tab Title note — the mobile header brand is `text-sm` below `sm` so "Momentum Trading Assistant" wraps inside the 64 px header at 320 px. Found by the ST-01 pre-commit code review. |
 | 2.8 | 2026-12-10 | v9.19 design gate. (ST-01, BLG-UX-16) §Browser Tab Title uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10); new §How This Works Route (`/Help`, `help.md`). (ST-02, BLG-FE-309) §Sidebar Footer: the dead "Docs" link becomes "How this works" → `/Help`. (ST-13, BLG-FE-315) new §Route Loading: lazy routes, one `Suspense` boundary, 200 ms delay before the skeleton, chunk-failure line. Design sources: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md`, `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §7 |
 | 2.7 | 2026-11-27 | ST-16 (EPIC-03, v9.18, BLG-UX-12) built the Weekly Digest onward links. The realised P&L link adds `period=last_7_days`, because Performance opens on Last Month and would show a different realised P&L (Head of UX & Design ruling, the user in session, 2026-11-27). |
 | 2.6 | 2026-11-24 | ST-08 (EPIC-02, v9.18, BLG-FE-323) built the two v2.5 moves as specified: Strategy Benchmark is Performance's "Strategy vs backtest" section (`/StrategyBenchmark` redirects, keeping `?tab=`); Ticker Universe is at `/settings/ticker-universe` with parent Settings and the Settings "Screener universe" row (`/TickerUniverse` redirects, query kept); sidebar 17 entries; palette "Strategy vs backtest" with the alias "Strategy Benchmark". §Onward Links Settings row marked built. No rule change. |

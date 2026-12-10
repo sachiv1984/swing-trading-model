@@ -289,7 +289,7 @@ test('SC-SNV-10: the Research entry opens the landing, and a ticker goes to /res
   await expect(page).toHaveURL(/#\/Research$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Research', exact: true })).toBeVisible({ timeout: 10000 });
   await expect(navLink(nav, 'Research')).toHaveAttribute('aria-current', 'page');
-  await expect(page).toHaveTitle('Research · Position Manager');
+  await expect(page).toHaveTitle('Research · Momentum Trading Assistant');
 
   const input = page.getByTestId('research-landing-ticker');
   await expect(input).toBeVisible();

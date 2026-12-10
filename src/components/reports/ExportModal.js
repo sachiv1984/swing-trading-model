@@ -156,7 +156,7 @@ export default function ExportModal({ open, onClose, positions, metrics, period,
         </table>
 
         <div class="footer">
-          <p>Position Manager - Performance Report</p>
+          <p>Momentum Trading Assistant — Performance Report</p>
         </div>
       </body>
       </html>

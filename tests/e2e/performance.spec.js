@@ -109,7 +109,7 @@ test('SC-PERF-01: /Performance shows the heading, five sections in order and the
   await page.goto('/#/Performance');
   await expect(heading(page)).toBeVisible({ timeout: 15000 });
   await expect(main(page).locator('section > h2')).toHaveText(['Summary', 'Reports', 'Analytics', 'Compliance', 'Strategy vs backtest']);
-  await expect(page).toHaveTitle('Performance · Position Manager');
+  await expect(page).toHaveTitle('Performance · Momentum Trading Assistant');
   // Summary cards in performance.md §4 order.
   const cards = page.getByTestId('performance-summary-cards');
   await expect(cards).toBeVisible({ timeout: 15000 });

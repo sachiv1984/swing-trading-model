@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-11-24 (ST-08, EPIC-02, v9.18, BLG-FE-323 — §UI Labels: Ticker Universe is a Settings detail page; Strategy Benchmark becomes the palette entry "Strategy vs backtest", a Performance section); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-259 — §UI Labels: one "Performance" row replaces "Analytics" and "Reports"); prior — 2026-11-16 (ST-05, EPIC-02, v9.17, BLG-FE-258 — §UI Labels: one "Journal" row replaces "Trade Reflections" and "Red Flag Journal"; the Positions "Trade Journal" deliberate difference removed); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — §UI Labels: "How this works" row for `/Help`; tab titles use the product name "Momentum Trading Assistant"); prior — 2026-11-24 (ST-08, EPIC-02, v9.18, BLG-FE-323 — §UI Labels: Ticker Universe is a Settings detail page; Strategy Benchmark becomes the palette entry "Strategy vs backtest", a Performance section); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-259 — §UI Labels: one "Performance" row replaces "Analytics" and "Reports"); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -285,7 +285,7 @@ This section is the single source for what each page and primary action is calle
 
 ### Page labels
 
-Page labels are in Title Case. The browser-tab title is `{Canonical label} · Position Manager` (`navigation.md` §Browser Tab Title).
+Page labels are in Title Case. The browser-tab title is `{Canonical label} · Momentum Trading Assistant`, the product name (Product Owner decision 2026-12-10, ST-01, v9.19; was "Position Manager") (`navigation.md` §Browser Tab Title).
 
 | Page key | Canonical label | Area | Sidebar | Heading | Palette | Deliberate difference |
 |----------|-----------------|------|---------|---------|---------|-----------------------|
@@ -298,7 +298,7 @@ Page labels are in Title Case. The browser-tab title is `{Canonical label} · Po
 | `Signals` | Signals | Find trades | Yes | Yes | Yes | — |
 | `Screener` | Screener | Find trades | Yes | Yes | Yes | — |
 | `Watchlist` | Watchlist | Find trades | Yes | Yes | Yes | — |
-| `Research` | Research | Find trades | Yes | Yes | Yes | The sidebar and palette entries open the `/Research` landing (`navigation.md` §Page Placement). With a ticker, the heading is `{TICKER} — Research` and the tab title is `{TICKER} · Research · Position Manager`. |
+| `Research` | Research | Find trades | Yes | Yes | Yes | The sidebar and palette entries open the `/Research` landing (`navigation.md` §Page Placement). With a ticker, the heading is `{TICKER} — Research` and the tab title is `{TICKER} · Research · Momentum Trading Assistant`. |
 | `TradePlans` | Trade Plans | Find trades | Yes | Yes | Yes | — |
 | `TradePlan` | Trade Plan | Find trades | No (detail) | Yes | Yes | Detail page: no sidebar entry. Its parent is Trade Plans. |
 | `TickerUniverse` | Ticker Universe | Settings | No (detail) | Yes | Yes | Detail page from v9.18 (ST-08, `navigation.md` v2.5): route `/settings/ticker-universe`, parent Settings, reached from the Settings "Screener universe" row and the palette. `/TickerUniverse` redirects. |
@@ -311,6 +311,7 @@ Page labels are in Title Case. The browser-tab title is `{Canonical label} · Po
 | `Settings` | Settings | Settings | Yes | Yes | Yes | — |
 | `NotificationPreferences` | Notification Preferences | Today | No (detail) | Yes | No | Detail page: no sidebar or palette entry. Its parent is Notifications; Settings links to it. |
 | `SystemStatus` | System Status | Settings | Yes | Yes | Yes | — |
+| `Help` | How this works | — | No (sidebar footer link) | Yes | Yes | Added v1.7 (ST-01, v9.19, `navigation.md` v2.8 §How This Works Route): route `/Help`, reached from the sidebar footer link and the palette; reference, not a job, so in no area. Sentence case, not Title Case, by design: the label is the decided view name (`docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §3.1). |
 | `Dashboard` (legacy) | — | — | — | — | — | Removed (ST-12). `/Dashboard` redirects to `/`. |
 | `PerformanceAnalytics`, `Reports` (legacy) | — | — | — | — | — | Removed (ST-06, v9.17). Redirect to `/Performance?section=analytics` and `/Performance?section=reports`. |
 | `TradeReflection`, `RedFlagJournal` (legacy) | — | — | — | — | — | Removed (ST-05, v9.17). Redirect to `/Journal?section=reflections` and `/Journal?section=red-flags`. |
