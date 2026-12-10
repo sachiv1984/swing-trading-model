@@ -74,7 +74,10 @@
       "raised_utc": "2026-12-10T16:15:30Z",
       "sla_due_utc": "2026-12-11T16:15:30Z",
       "blocks_execution": false,
-      "disposition": "Open"
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-10T16:22:07Z",
+      "resolved_by": "Head of UX & Design (the user, in session)",
+      "resolution_summary": "Option (a): §Error Messages approved as written; §Disabled States amended (no disabled submit to signal invalid input). design_system.md v1.30."
     }
   },
     "ESC-EXEC-20260921-03": {
