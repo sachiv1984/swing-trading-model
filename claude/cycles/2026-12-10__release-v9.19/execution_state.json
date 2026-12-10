@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-10T15:20:11Z",
+  "last_updated_utc": "2026-12-10T15:42:48Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -16,49 +16,65 @@
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-01.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/e2e/accessibility-axe-scan.spec.js",
+        "tests/e2e/browser-tab-title.spec.js",
+        "tests/e2e/help-page.spec.js",
+        "tests/e2e/page-labels-single-source.spec.js",
+        "tests/test_product_name.py"
+      ],
       "stories": {
         "ST-01": {
           "title": "Say in the app what it is for, explain its core terms, and use one product name",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2318,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "80c243294382c257057ee39fce10256865f67df8",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-10T15:42:06Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/help.md#3. Layout",
+            "docs/specs/frontend/pages/navigation.md#How This Works Route",
+            "docs/specs/frontend/pages/navigation.md#Browser Tab Title",
+            "docs/reference/glossary.md#UI Labels",
+            "tests/e2e/help-page.spec.js",
+            "tests/test_product_name.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-10 pass A — 6 done (old name in 5 test files, not the 3 the design record lists: also journal.spec.js:129, performance.spec.js:112; also public/404.html <title>, and tab-title examples in journal.md/performance.md/glossary.md; all change in the same commit); 7 done (design record §7.2 writer claims re-read, no claim changes in ST-01); 20 done (brand must wrap at sidebar width, not truncate: no truncate/nowrap on either brand span; 'How this works' is sentence case against the glossary's Title Case rule, recorded as a deliberate difference citing the decision record §3.1); 22 done (footer link is a router <Link>, so modifier clicks open a new tab; /Help has one h1 and four h2s); 2 N/A (term numbers read from src/constants/strategy.js, same as Settings; INITIAL_ATR_MULTIPLIER 5.0 renders as '5'); 1,3,8,11,17,18,19,21,23,24 N/A (static page: no API data, no src/lib logic change beyond APP_TITLE, no state, nothing replaced); 4 done (axe scan of /Help added); 5 medium (no shared module). | First-time-right: 2026-12-10 pass B — 9 done (all 6 medium-review findings were this story's own sub-hour gaps and are fixed in-commit: 320 px brand overflowed the 64 px header (3 lines, 67.5 px) → text-sm below sm and SC-HW-05 now asserts fit and no horizontal scroll; help link added to the mobile drawer; SC-HW-01 retitled to the three ST-01 sections; footer hover no longer fades to slate-400; focus-ring comment clarified; 404.html title asserted); 10 done (navigation.md v2.9 records the drawer link and mobile brand size); 13 done (navigation.md and journal/performance changelog tables read back); 22 done (router <Link>s, modifier clicks native); 12,14,15,16 N/A (no live data, no shared function)."
+          "notes": "First-time-right: 2026-12-10 pass A — 6 done (old name in 5 test files, not the 3 the design record lists: also journal.spec.js:129, performance.spec.js:112; also public/404.html <title>, and tab-title examples in journal.md/performance.md/glossary.md; all change in the same commit); 7 done (design record §7.2 writer claims re-read, no claim changes in ST-01); 20 done (brand must wrap at sidebar width, not truncate: no truncate/nowrap on either brand span; 'How this works' is sentence case against the glossary's Title Case rule, recorded as a deliberate difference citing the decision record §3.1); 22 done (footer link is a router <Link>, so modifier clicks open a new tab; /Help has one h1 and four h2s); 2 N/A (term numbers read from src/constants/strategy.js, same as Settings; INITIAL_ATR_MULTIPLIER 5.0 renders as '5'); 1,3,8,11,17,18,19,21,23,24 N/A (static page: no API data, no src/lib logic change beyond APP_TITLE, no state, nothing replaced); 4 done (axe scan of /Help added); 5 medium (no shared module). | First-time-right: 2026-12-10 pass B — 9 done (all 6 medium-review findings were this story's own sub-hour gaps and are fixed in-commit: 320 px brand overflowed the 64 px header (3 lines, 67.5 px) → text-sm below sm and SC-HW-05 now asserts fit and no horizontal scroll; help link added to the mobile drawer; SC-HW-01 retitled to the three ST-01 sections; footer hover no longer fades to slate-400; focus-ring comment clarified; 404.html title asserted); 10 done (navigation.md v2.9 records the drawer link and mobile brand size); 13 done (navigation.md and journal/performance changelog tables read back); 22 done (router <Link>s, modifier clicks native); 12,14,15,16 N/A (no live data, no shared function). | ci_pending: 48583654447 (Playwright, 80c24329); Pytest 48583652717 and Frontend Production Build 48583652740 also pending at 2026-12-10T15:42:48Z — STEP 3.2.A clears before DoQ."
         },
         "ST-02": {
           "title": "Fix or remove the sidebar \"Docs\" link that points nowhere",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2319,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "80c243294382c257057ee39fce10256865f67df8",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-10T15:42:06Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/navigation.md#Sidebar Footer and Height",
+            "tests/e2e/help-page.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "Built in the same commit as ST-01 (footer link is ST-01 AC 2 and ST-02's only AC); first-time-right record on ST-01."
+          "notes": "Built in the same commit as ST-01 (footer link is ST-01 AC 2 and ST-02's only AC); first-time-right record on ST-01. | ci_pending: 48583654447 (Playwright, 80c24329); Pytest 48583652717 and Frontend Production Build 48583652740 also pending at 2026-12-10T15:42:48Z — STEP 3.2.A clears before DoQ."
         },
         "ST-03": {
           "title": "Tell the user where their data goes, and fix two misleading labels",
@@ -965,7 +981,10 @@
   },
   "blocked_items": [],
   "delegated_items": [],
-  "completed_items": [],
+  "completed_items": [
+    "ST-01",
+    "ST-02"
+  ],
   "open_escalations": {},
   "merge_gate": {
     "epics_merged": [],
@@ -980,7 +999,8 @@
     "all_merged": false
   },
   "process_notes": [
-    "2026-12-10T15:20:11Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 42 stories recorded; GitHub issues #2318-#2359 pre-exist from sync gh (STEP 1, no gap). Committed to main with status Executing (v9.18 lesson, f4b642d3)."
+    "2026-12-10T15:20:11Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 42 stories recorded; GitHub issues #2318-#2359 pre-exist from sync gh (STEP 1, no gap). Committed to main with status Executing (v9.18 lesson, f4b642d3).",
+    "2026-12-10T15:42:48Z ST-01/ST-02 committed together in 80c24329 (footer link is ST-01 AC 2 and ST-02's only AC); CLAUDE.md §2 two-story commit format used."
   ],
   "sealed": false,
   "sealed_utc": null
