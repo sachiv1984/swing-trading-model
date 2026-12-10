@@ -3,9 +3,10 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.29
-**Last Updated:** 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — §Overview uses the product name "Momentum Trading Assistant"); prior — 2026-11-24 (ST-07, EPIC-02, v9.18, BLG-UX-21 — new §Design Direction: the Phase 4 target-state direction adopted by DL-089, from the 2026-11-17 re-review §14.5); prior — 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — page colour token sweep: every `src/pages/` file and the components that failed light-theme axe on a routed page moved onto the tokens or light/dark pairs; three dark-in-both cards and `PositionCard` themed; new §Page Colour Token Sweep); prior history retained — see prior entries in version control
+**Version:** 1.30
+**Last Updated:** 2026-12-10 (ST-06, EPIC-01, v9.19, BLG-SPEC-240 — new §Error Messages: summary, inline message, wording, toasts, non-conforming forms; approval pending); prior — 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — §Overview uses the product name "Momentum Trading Assistant"); prior — 2026-11-24 (ST-07, EPIC-02, v9.18, BLG-UX-21 — new §Design Direction: the Phase 4 target-state direction adopted by DL-089, from the 2026-11-17 re-review §14.5); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
+**v1.30 (ST-06, EPIC-01, v9.19, BLG-SPEC-240):** new **§Error Messages** under §Error States, adapting the GOV.UK error pattern: inline message with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, wording rules, when a toast is acceptable, and the list of forms that do not yet meet it. Head of UX & Design approval: see the section.
 **v1.29 (ST-01, EPIC-01, v9.19, BLG-UX-16):** §Overview names the product "Momentum Trading Assistant" (Product Owner decision 2026-12-10, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §2). No design rule changes.
 **v1.28 (ST-07, EPIC-02, v9.18, BLG-UX-21):** new **§Design Direction** after §Overview. It records the Phase 4 target-state design direction (visual character, typography, spacing, colour, imagery, components, interaction, motion) adopted in whole by DL-089 from `docs/ux/site_structure_rereview_2026-11-17.md` §14.5. It is a direction for new and revised work, not a description of what is built today; each gap names the backlog item that closes it. No existing rule in this document changes.
 **v1.27 (ST-08, EPIC-03, v9.17, BLG-FE-265):** new **§Page Colour Token Sweep** under §Semantic Colour Tokens. Every page in `src/pages/`, and every component that failed axe `color-contrast` on a routed page in the light theme, now uses the `app-*` tokens or a light/dark pair; bare `text-white` remains only on coloured fills. The three cards that review pass 4 kept dark in both themes (`TradePlans`, `Watchlist`, `Notifications`) and `PositionCard` are now themed, so the `dark`-class rule is no longer used by any page. Rule 5 and review passes 2 and 4 below are updated to match. No token value changes.
@@ -509,6 +510,60 @@ Errors appear consistently as:
 - **Colour (v1.7):** `text-xs text-rose-700 dark:text-rose-400` — closes a dark-only-token gap present in both checked shipped instances (bare `text-rose-400`, no light-mode pair; same defect class as `BLG-FE-87/88/95`). `rose-700` measured 5.74:1 on `bg-slate-100` (light); `rose-600` measured 4.29:1, below the 4.5:1 AA threshold, so `rose-700` is used instead. `rose-400` on `bg-slate-800` (dark) measured 5.43:1, unchanged.
 
 Design source: `docs/design/2026-08-05__release-v8.3/form-validation-error-message-pattern/decision_record.md`.
+
+### Error Messages
+
+*Added v1.30 (ST-06, EPIC-01, v9.19, BLG-SPEC-240). Adapts the GOV.UK Design System error pattern (`docs/ux/site_structure_rereview_2026-11-17.md` §13.2, §9.1 "Error handling"). It builds on the canonical form-validation pattern above, which still governs when an inline error shows, where it sits and its colour. This section adds the summary, the wording rules, the markup and when a toast is acceptable.*
+
+**Approval:** *pending — Head of UX & Design (ST-06 AC).*
+
+#### 1. Inline message
+
+- Every invalid field shows its own message, directly below it, under the trigger and placement rules of the canonical pattern above.
+- The field carries `aria-invalid="true"` while the message shows, and `aria-describedby` points at the message's `id` (with any helper text `id` after it). The message is a `<p>` with a stable `id`; it is not a live region itself (the summary or the focus move announces it).
+- A field's label stays visible; the message never replaces it.
+
+#### 2. Error summary (forms with more than one field that can fail on submit)
+
+- When a submit is blocked by one or more field errors, an error summary appears at the top of the form (or dialog body): heading "There is a problem", then one link per invalid field, in the order of the fields. Each link's text is the field's inline message, and following it moves focus to that field.
+- On a blocked submit, focus moves to the summary (`role="alert"`, `tabIndex={-1}`), so a screen reader reads it at once.
+- The summary updates as fields are fixed and disappears when none are invalid. A single-field form (one input and a button) needs no summary: the inline message is enough.
+- A submit button is not disabled to signal invalid input. It stays enabled, and pressing it shows the summary and the inline messages. A disabled button gives no reason. *(Disabling while a request is in flight, to stop a double submit, is still correct; see §Disabled States.)*
+
+#### 3. Wording
+
+- Say what went wrong **and** how to fix it, in plain words: "Enter an exit price above 0", "Enter a ticker of 1 to 10 letters or numbers", "FX rate missing for US trades. Enter the rate to save."
+- Do not use "invalid", "error", "please", "oops" or "failed to"; do not blame the user.
+- Name the field as its label does. Use the same message in the summary and inline.
+- For a save that the server refused, say what happened and what the user can do: "The settings were not saved. Check the highlighted fields and save again." or "The alert rule was not saved. Try again in a moment."
+- Sentence case, ending with a full stop (canonical pattern above). No technical text (status codes, `Value error`, exception messages) reaches the user.
+
+#### 4. When a toast is acceptable
+
+- A toast (`sonner`, timing per §Toast Notification Timing) is acceptable only for the outcome of an action that is **not** a form submission tied to fields: a one-click action such as Dismiss, Add to watchlist or Mark reviewed failing, or a background save with nothing on screen to point at.
+- A form submission error never appears **only** in a toast. If the server rejects fields, show them inline with the summary. If it fails as a whole, show the message inside the form (above the submit button, `role="alert"`) where the user is looking, and keep what they typed.
+- A success toast after a form save stays acceptable.
+
+#### 5. Forms that do not yet meet this standard
+
+Inventory of `src/` on 2026-12-10 (branch `exec/2026-12-10__release-v9.19/EPIC-01`), every component with form inputs that the user submits. "Summary" applies only where §2 requires one. Later stories bring each form into line; this table is the list they work from.
+
+| Form (file) | Gaps against this standard |
+|-------------|----------------------------|
+| Settings (`Settings.js`) | Blocked save shows the toast "Please fix the errors below before saving" instead of a summary; inline field errors have no `aria-invalid`/`aria-describedby`; server messages pass through with "Value error, " stripped but otherwise raw, with the fallback "Invalid value"; save failure only in a toast ("…please check your values and try again"). `BLG-UX-06` covers one save-time case. |
+| Exit dialog (`ExitModal.js`) | The submit is disabled while fields are incomplete, with no field message; no `aria-invalid`; no summary. The whole-form submit error is shown in the dialog with `role="alert"` (meets §4). |
+| Trade Plan (`TradePlan.js`) | Four submit guards disable the button without saying why; the one inline message ("Reason must be at least 10 characters.") has no `aria-invalid`/`aria-describedby`; no summary. |
+| Trade Entry (`TradeEntry.js`) | Nearest to the standard (`aria-invalid` and described messages on the FX and ATR fields). Gaps: a save failure shows only in a toast; the other fields are not marked; no summary. Risk % and entry-date labels are `BLG-FE-286`. |
+| Alert thresholds (`AlertThresholdsSection.js`) | Inline validation message with no `aria-invalid`/`aria-describedby`; save failure "Failed to save alert rule. Please try again." breaks §3. |
+| Custom price alerts (`CustomPriceAlertsSection.js`) | Messages "Invalid format. Use 1–10 alphanumeric characters." and "Ticker is required." break §3 ("invalid"; no fix stated); no `aria-invalid`/`aria-describedby`. |
+| Cash Management (`CashManagementModal.js`) | A failed transaction shows only in a toast, with raw server text possible; amount validation by disabled button only. |
+| Ticker Universe add form (`TickerUniverse.js`) | "Ticker is required" (no full stop, no fix stated); server error text shown raw; the error box is not tied to the field; no `aria-invalid`. |
+| Watchlist entry (`WatchlistEntryFields.js`, `WatchlistModal.js`) | Inline ticker message (canonical pattern v1.7) without `aria-invalid`/`aria-describedby`. |
+| Saved filters (`SavedFiltersControl.js`) | "Failed to save preset. Please try again." breaks §3; the duplicate-name message has no `aria-invalid` on the name field. |
+| Split confirmation (`SplitConfirmDialog.js`) | Whole-form error in the dialog with `role="alert"` (meets §4); fallback text "…Please try again." breaks §3; raw server `detail` may show. |
+| Trade reflection (`TradeReflectionModal.js`) | Save error is shown in the modal; no field-level marking. Needs a check against §1 and §3 wording when brought into line. |
+
+Not in the table: single-input search or ask boxes (AI chat, briefing chat, Research, Screener, Replay), which have nothing to validate beyond "not empty" and keep their button disabled while empty and while a request runs; and read-only panels.
 
 ---
 

@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-10T16:13:45Z",
+  "last_updated_utc": "2026-12-10T16:15:30Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -156,23 +156,25 @@
         "ST-06": {
           "title": "Adopt one written standard for error messages",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "blocked_decision",
           "assigned_to": "human",
           "github_issue": 2323,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
           "commit_sha": null,
           "delegation_record_id": null,
-          "blocked_since_utc": null,
-          "unblock_criteria": null,
+          "blocked_since_utc": "2026-12-10T16:15:30Z",
+          "unblock_criteria": "Dated Head of UX & Design approval of design_system.md §Error Messages (ESC-EXEC-20261210-01)",
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/design_system.md#Error Messages"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Section drafted by the engine (Case B: the section is the governing artefact). Escalation ESC-EXEC-20261210-01 raised for the approval."
         },
         "ST-07": {
           "title": "Mark up the Dashboard's section titles as headings",
@@ -993,14 +995,27 @@
       }
     }
   },
-  "blocked_items": [],
+  "blocked_items": [
+    "ST-06"
+  ],
   "delegated_items": [],
   "completed_items": [
     "ST-01",
     "ST-02",
     "ST-03"
   ],
-  "open_escalations": {},
+  "open_escalations": {
+    "ESC-EXEC-20261210-01": {
+      "cycle": "2026-12-10__release-v9.19",
+      "summary": "ST-06/EPIC-01 — dated Head of UX & Design approval of the design_system.md §Error Messages standard, incl. whether submits may still be disabled to signal invalid input",
+      "trigger_type": "Lifecycle",
+      "owning_authority": "Head of UX & Design",
+      "raised_utc": "2026-12-10T16:15:30Z",
+      "sla_due_utc": "2026-12-11T16:15:30Z",
+      "blocks_execution": false,
+      "disposition": "Open"
+    }
+  },
   "merge_gate": {
     "epics_merged": [],
     "epics_pending": [
