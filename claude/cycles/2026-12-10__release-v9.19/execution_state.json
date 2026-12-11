@@ -445,10 +445,10 @@
         "ST-17": {
           "title": "Remove the legacy placeholder data written to localStorage on every load",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2334,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -461,7 +461,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11 pass A — readers of the four keys: none in src/ besides initializeData.js itself (grep portfolio_data/position_data/settings_data/marketregime_data); the only data_model.md hit is an unrelated variable name; index.js was the only caller of initializeDefaultData. Clean-up removes the four keys only while each holds the exact value the seed wrote (medium review: the site shares the sachiv1984.github.io origin with any other Pages project, and the names are generic), and leaves theme, command-palette-tooltip-seen and every other key; storage that is missing or throws must not stop the app. One release only: removal filed as BLG-FE-354 (v9.20). | First-time-right: 2026-12-11 pass B — medium review, 4 findings: exact-value match (fixed), a throwing window.localStorage getter now tested, jsdom storage cleared in afterEach (fixed); the 2026-11-17 UX re-review record that describes the seed is a dated review, true when written, left as is. Unit 13/13 (seeded strings written by hand from the deleted file; other data under the same key kept); SC-LSC-01..03 pass locally on the built app (seeded once via a sessionStorage flag)."
         },
         "ST-18": {
           "title": "Separate price movement from currency movement in US trade P&L",

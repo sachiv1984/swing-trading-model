@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-13, EPIC-02 — 1 new item added: BLG-FE-355); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-14, EPIC-02 — 1 new item added: BLG-BE-241); prior — 2026-12-11 (EPIC-01 PR review: BLG-QA-285 added; BLG-FE-349 marked complete (fixed in-branch); BLG-FE-342 core-form slice and BLG-FE-349 raised to P2); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-17, EPIC-02 — 1 new item added: BLG-FE-354); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-13, EPIC-02 — 1 new item added: BLG-FE-355); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-14, EPIC-02 — 1 new item added: BLG-BE-241); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8594,5 +8594,26 @@ The Dashboard's Cumulative Layout Shift is over the 0.1 target on both profiles 
 **Acceptance Criteria**
 - Dashboard CLS ≤ 0.1 on mobile and desktop in the `lighthouse-ci.yml` run (median of 3)
 - The quiet-day specs (`dashboard-quiet-day.spec.js`) still pass
+
+---
+
+### BLG-FE-354 — Remove the one-time legacy localStorage clean-up
+**Priority:** P3 (Low)
+**Type:** Frontend (technical clean-up)
+**Owner:** Head of Engineering
+**Source:** v9.19 ST-17 (EPIC-02, BLG-FE-319): the clean-up is meant to run for one release only — 2026-12-11
+**Effort:** XS (<1 hour)
+**Provisional-Target:** v9.20
+
+**Problem**
+ST-17 replaced the old `initializeData` seed with `clearLegacyStorage()` (`src/lib/legacyStorage.js`, called from `src/index.js`), which removes `portfolio_data`, `position_data`, `settings_data` and `marketregime_data` on every load, so browsers that ran the old seed lose those keys. After one release every active browser has run it, and the code becomes dead weight on every load.
+
+**Scope**
+- Delete `src/lib/legacyStorage.js`, `src/lib/legacyStorage.test.js`, the call in `src/index.js` and `tests/e2e/legacy-storage-cleanup.spec.js`
+- Update any spec text that describes the clean-up as live
+
+**Acceptance Criteria**
+- None of the 4 key names appears in `src/`; the build passes
+- No spec describes the clean-up as live
 
 ---
