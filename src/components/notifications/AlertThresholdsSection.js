@@ -138,7 +138,7 @@ function CreateForm({ onSave, onCancel }) {
         <Button
           onClick={handleSubmit}
           disabled={saving || !!validationError}
-          className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 h-8 text-xs"
+          className="h-8 text-xs"
         >
           {saving ? 'Saving…' : 'Save'}
         </Button>
@@ -231,7 +231,7 @@ function EditForm({ rule, onSave, onCancel }) {
         <Button
           onClick={handleSubmit}
           disabled={saving || !!validationError}
-          className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 h-8 text-xs"
+          className="h-8 text-xs"
         >
           {saving ? "Saving…" : "Save"}
         </Button>
@@ -300,7 +300,7 @@ export default function AlertThresholdsSection() {
               {!showCreateForm && (
                 <Button
                   onClick={() => setShowCreateForm(true)}
-                  className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 h-8 text-xs"
+                  className="h-8 text-xs"
                 >
                   Add alert rule
                 </Button>

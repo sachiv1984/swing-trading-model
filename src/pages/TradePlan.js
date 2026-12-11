@@ -1423,7 +1423,6 @@ export default function TradePlan() {
             <Button
               onClick={handleSubmit}
               disabled={isPending || !form.ticker}
-              className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0"
             >
               <Save className="w-4 h-4 mr-2" />
               {isPending ? "Saving…" : (editId || createdId) ? "Update Plan" : "Save Plan"}

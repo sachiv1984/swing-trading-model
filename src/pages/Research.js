@@ -378,7 +378,7 @@ export default function Research() {
             <Button
               size="sm"
               onClick={() => navigate(`/TradePlan?ticker=${encodeURIComponent(ticker)}&market=${planMarket}`)}
-              className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 text-xs"
+              className="text-xs"
             >
               Create Trade Plan
             </Button>

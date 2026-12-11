@@ -362,9 +362,8 @@ for (const theme of ['light', 'dark']) {
       .include('[data-testid="section-index"]')
       .include('[data-testid="performance-report-tabs"]')
       .include('[data-testid="performance-header-actions"]')
-      // The Export button keeps the app-wide cyan-violet gradient primary style
-      // (unchanged from the Reports page); its contrast is outside this story.
-      .exclude('[data-testid="performance-export"]')
+      // ST-09 (v9.19): the Export button is now the solid primary variant, so it
+      // is scanned with the rest of the header actions.
       .include('main section > h2')
       .analyze();
     expect(results.violations).toEqual([]);

@@ -119,8 +119,8 @@ const KNOWN_VIOLATIONS = {
 // `incomplete`, not as a violation, so a 4.48:1 grace pill once passed the
 // light scan (v9.16 EPIC-03). Every scan logs its incomplete color-contrast
 // nodes, split into page content and the app shell (sidebar and top header,
-// whose 6-8 nodes repeat on every full-page scan: gradient logo text, the
-// gradient active nav item, nav links axe calls partly covered). A scan whose
+// whose nodes repeat on every full-page scan: gradient logo text and nav links
+// axe calls partly covered; the active nav item is solid since v9.19 ST-09). A scan whose
 // name is in this set also fails on any page-content node. The set is every
 // scan whose page content had none on 2026-11-23; add a scan once its log shows
 // "0 page content".

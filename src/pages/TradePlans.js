@@ -147,7 +147,6 @@ export default function TradePlans() {
         actions={
           <Button
             onClick={() => navigate("/TradePlan")}
-            className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 shadow-lg shadow-violet-500/25"
           >
             <Plus className="w-4 h-4 mr-2" />
             New Trade Plan
@@ -220,7 +219,6 @@ export default function TradePlans() {
           emptyAction={
             <Button
               onClick={() => navigate("/TradePlan")}
-              className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0"
             >
               <Plus className="w-4 h-4 mr-2" />
               New Trade Plan

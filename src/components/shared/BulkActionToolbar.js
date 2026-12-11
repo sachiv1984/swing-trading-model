@@ -185,7 +185,7 @@ export default function BulkActionToolbar({
               size="sm"
               onClick={handleTagSubmit}
               disabled={pendingTags.length === 0 || submittingKey === "tag"}
-              className="h-8 bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 text-xs"
+              className="h-8 text-xs"
             >
               {submittingKey === "tag" ? "Applying…" : "Apply Tags"}
             </Button>

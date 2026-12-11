@@ -949,7 +949,6 @@ export default function TradeEntry() {
           onClick={handleSubmit}
           disabled={!isFormValid || showAtrError || costs.stopInvalid || preEntryAckRequired || createMutation.isPending}
           aria-describedby={preEntryAckRequired ? "pre-entry-ack-required" : undefined}
-          className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 shadow-lg shadow-violet-500/25 disabled:opacity-50"
         >
           {createMutation.isPending ? (
             <>

@@ -77,6 +77,7 @@ import { GRACE_PERIOD_DAYS, ATR_PERIOD_DAYS } from "../constants/strategy";
 import StaleMarker, { STALE_EXPLANATION_POSITIONS } from "../components/ui/StaleMarker";
 import SplitConfirmDialog, { SplitDetectedButton, splitPausedLine } from "../components/positions/SplitConfirmDialog";
 import { isSplitPending } from "../lib/exitCondition";
+import { FOCUS_RING } from "../lib/focusRing";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -1298,14 +1299,16 @@ export default function Positions() {
             <div className="flex items-center rounded-xl bg-app-raised border border-app-line p-1">
               <Button
                 aria-label="Grid view"
+                aria-pressed={viewMode === "grid"}
                 variant="ghost"
                 size="sm"
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "h-8 w-8 p-0 rounded-lg",
+                  "h-8 w-8 p-0 rounded-lg border",
+                  FOCUS_RING,
                   viewMode === "grid"
-                    ? "bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-800 dark:text-cyan-400"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-secondary text-secondary-foreground border-primary"
+                    : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 )}
               >
                 <LayoutGrid className="w-4 h-4" />
@@ -1313,14 +1316,16 @@ export default function Positions() {
 
               <Button
                 aria-label="Table view"
+                aria-pressed={viewMode === "table"}
                 variant="ghost"
                 size="sm"
                 onClick={() => setViewMode("table")}
                 className={cn(
-                  "h-8 w-8 p-0 rounded-lg",
+                  "h-8 w-8 p-0 rounded-lg border",
+                  FOCUS_RING,
                   viewMode === "table"
-                    ? "bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-800 dark:text-cyan-400"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-secondary text-secondary-foreground border-primary"
+                    : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 )}
               >
                 <List className="w-4 h-4" />
@@ -1342,7 +1347,7 @@ export default function Positions() {
             <DailyMonitor positions={openPositionsByEntry} isLoading={isLoading} />
 
             <Link to={createPageUrl("TradeEntry")}>
-              <Button className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 shadow-lg shadow-violet-500/25">
+              <Button>
                 <Plus className="w-4 h-4 mr-2" />
                 New Position
               </Button>
@@ -1371,7 +1376,7 @@ export default function Positions() {
         emptyBody="Enter a trade to see your positions here."
         emptyAction={
           <Link to={createPageUrl("TradeEntry")}>
-            <Button className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0">
+            <Button>
               <Plus className="w-4 h-4 mr-2" />
               Enter First Position
             </Button>

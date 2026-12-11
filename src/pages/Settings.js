@@ -175,7 +175,6 @@ export default function Settings() {
             <Button
               onClick={handleSave}
               disabled={saveMutation.isPending}
-              className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 shadow-lg shadow-violet-500/25"
             >
               {saveMutation.isPending ? (
                 <>

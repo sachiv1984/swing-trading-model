@@ -3,9 +3,10 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.31
-**Last Updated:** 2026-12-10 (ST-08, EPIC-01, v9.19, BLG-FE-314 — §Hover & Focus States: focus appearance rule (FOCUS_RING) and reduced motion rule); prior — 2026-12-10 (ST-06, EPIC-01, v9.19, BLG-SPEC-240 — new §Error Messages: summary, inline message, wording, toasts, non-conforming forms; approval pending); prior — 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — §Overview uses the product name "Momentum Trading Assistant"); prior history retained — see prior entries in version control
+**Version:** 1.32
+**Last Updated:** 2026-12-11 (ST-09, EPIC-01, v9.19, BLG-FE-321 — §Buttons: one solid primary variant, no gradient buttons, neutral selected state); prior — 2026-12-10 (ST-08, EPIC-01, v9.19, BLG-FE-314 — §Hover & Focus States: focus appearance rule (FOCUS_RING) and reduced motion rule); prior — 2026-12-10 (ST-06, EPIC-01, v9.19, BLG-SPEC-240 — new §Error Messages: summary, inline message, wording, toasts, non-conforming forms; approval pending); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
+**v1.32 (ST-09, EPIC-01, v9.19, BLG-FE-321):** §Buttons gains the button-variant rule (default variant for primary, no gradient fills, layout classes only) and the selected-state rule (ruling 2026-12-11); the stale "disabled when validation fails" bullet now points to §Disabled States.
 **v1.31 (ST-08, EPIC-01, v9.19, BLG-FE-314):** §Hover & Focus States gains the focus appearance rule (`FOCUS_RING`, 2 px ring with 2 px offset, keyboard focus) and the reduced motion rule (MotionConfig with skipAnimations; `motion-reduce` pairs for CSS movement).
 **v1.30 (ST-06, EPIC-01, v9.19, BLG-SPEC-240):** new **§Error Messages** under §Error States, adapting the GOV.UK error pattern: inline message with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, wording rules, when a toast is acceptable, and the list of forms that do not yet meet it. Head of UX & Design approval: see the section.
 **v1.29 (ST-01, EPIC-01, v9.19, BLG-UX-16):** §Overview names the product "Momentum Trading Assistant" (Product Owner decision 2026-12-10, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §2). No design rule changes.
@@ -271,9 +272,13 @@ Buttons follow consistent conventions across pages:
 - **Critical/destructive actions:**  
   Exit flows trigger modals with clear confirmation steps
 
+**Button variants (v1.32, ST-09, EPIC-01, v9.19, BLG-FE-321; decision record `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §5):** Primary action: `<Button>` default variant (`bg-primary text-primary-foreground`, about 17:1 in both themes). Secondary: `variant="outline"`. Tertiary/inline: `variant="ghost"` or `"link"`. No gradient fills on buttons. A primary button carries layout classes only (height, width, margin, text size), never a colour, `text-white`, `border-0` or a coloured shadow; `text-white` on the default variant is invisible in the dark theme, where the fill is near-white. Buttons with a semantic fill keep it (§Coloured Button Fills).
+
+**Selected state (v1.32, ST-09; ruling 2026-12-11, Head of UX & Design):** a toggle or segmented button that is on, and the sidebar's active page link, use `bg-secondary text-secondary-foreground` plus a `primary` edge (`border-primary` on bordered toggles, `border border-primary` on ghost icon buttons too, with `FOCUS_RING` so keyboard focus stays distinct from the selected edge, `border-l-primary` on the nav link). The edge carries the state in the light theme, where `bg-secondary` is close to white. Toggles set `aria-pressed`; the nav link sets `aria-current="page"`.
+
 Buttons include:
 - Hover states  
-- Disabled states when validation fails  
+- Disabled states only while a request is in flight or an action is unavailable, with the reason shown (§Disabled States; v1.30 §Error Messages)  
 - Clear loading/error handling where relevant  
 
 #### Coloured Button Fills

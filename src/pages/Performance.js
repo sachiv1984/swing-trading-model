@@ -196,7 +196,6 @@ export default function Performance() {
             <Button
               data-testid="performance-export"
               onClick={() => setExportOpen(true)}
-              className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-600 hover:to-violet-600 text-white"
             >
               <Download className="w-4 h-4 mr-2" />
               Export

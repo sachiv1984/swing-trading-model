@@ -220,7 +220,6 @@ export default function Replay() {
           data-testid="replay-run-button"
           onClick={handleRunReplay}
           disabled={!canRun || runState === "running"}
-          className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0"
         >
           {runState === "running" ? (
             <>
