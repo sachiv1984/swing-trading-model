@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-08, EPIC-01 — 1 new item added: BLG-FE-344); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-05, EPIC-01 — 1 new item added: BLG-FE-343); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-04, EPIC-01 — progress notes on BLG-UX-06 and BLG-UX-09: copy parts done); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-10, EPIC-01 — 1 new item added: BLG-OPS-225); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-08, EPIC-01 — 1 new item added: BLG-FE-344); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-05, EPIC-01 — 1 new item added: BLG-FE-343); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8315,5 +8315,27 @@ ST-08 stops framer-motion movement, the heatmap hover scale and the chevron and 
 **Acceptance Criteria**
 - With `reducedMotion: 'reduce'` emulated, opening a dialog, a select and a toast shows no intermediate scale or translate frame (Playwright, the frame-sampling method of SC-FRM-09)
 - Without it, the same elements still animate
+
+---
+
+### BLG-OPS-225 — Make the visual-baseline workflow survive a modified tracked file and report the real cause
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Head of Engineering; QA & Testing Owner
+**Source:** v9.19 ST-10 (EPIC-01) baseline regeneration, run 48750243973 — 2026-12-11
+**Effort:** XS (~1 hour incl. a workflow_dispatch test run)
+**Provisional-Target:** TBD
+
+**Problem**
+`update-visual-snapshots.yml` commits only `tests/e2e/__snapshots__/` and then runs `git pull --rebase`. If the run leaves any other tracked file modified, the pull refuses ("You have unstaged changes"), and the step reports "the branch's baselines changed during this run", which is not what happened. In run 48750243973 the CI build had overwritten the tracked `build/404.html`, which was stale against `public/404.html` (fixed on the EPIC-01 branch at d0d5c391). The misleading message cost a diagnosis round, and any other stale tracked build output will fail the run the same way.
+
+**Scope**
+- Use `git pull --rebase --autostash` (or `git stash -u` around the pull) so unrelated working-tree changes cannot block the push
+- Print `git status --short` before the pull, and give the "rebase refused" and "rebase conflicted" cases separate error messages
+- Consider untracking `build/404.html` (the only tracked file under `build/`) if nothing serves it from the repo
+
+**Acceptance Criteria**
+- A `workflow_dispatch` run on an `exec/**` branch with a modified tracked file outside `__snapshots__/` pushes the baselines; the run ID is recorded
+- A real rebase conflict still fails with its own message
 
 ---
