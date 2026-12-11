@@ -90,6 +90,11 @@
 @layer base {
   body {
     @apply bg-app-surface text-app-fg;
+    /* ST-10 (EPIC-01, v9.19, BLG-FE-322; design_system.md §Typography, ruling
+       2026-12-11): fixed-width digits app-wide, so every figure in a table,
+       card or tile lines up. Glyph shapes stay the same; digit widths become
+       equal (the "1" widens slightly). */
+    font-variant-numeric: tabular-nums;
   }
 
   /* Scrollbar */

@@ -3,9 +3,10 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.32
-**Last Updated:** 2026-12-11 (ST-09, EPIC-01, v9.19, BLG-FE-321 — §Buttons: one solid primary variant, no gradient buttons, neutral selected state); prior — 2026-12-10 (ST-08, EPIC-01, v9.19, BLG-FE-314 — §Hover & Focus States: focus appearance rule (FOCUS_RING) and reduced motion rule); prior — 2026-12-10 (ST-06, EPIC-01, v9.19, BLG-SPEC-240 — new §Error Messages: summary, inline message, wording, toasts, non-conforming forms; approval pending); prior history retained — see prior entries in version control
+**Version:** 1.33
+**Last Updated:** 2026-12-11 (ST-10, EPIC-01, v9.19, BLG-FE-322 — §Typography: tabular numerals rule); prior — 2026-12-11 (ST-09, EPIC-01, v9.19, BLG-FE-321 — §Buttons: one solid primary variant, no gradient buttons, neutral selected state); prior — 2026-12-10 (ST-08, EPIC-01, v9.19, BLG-FE-314 — §Hover & Focus States: focus appearance rule (FOCUS_RING) and reduced motion rule); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
+**v1.33 (ST-10, EPIC-01, v9.19, BLG-FE-322):** §Typography gains the tabular-numerals rule, built app-wide on `body` by ruling 2026-12-11; the Design Direction row no longer cites a stale count.
 **v1.32 (ST-09, EPIC-01, v9.19, BLG-FE-321):** §Buttons gains the button-variant rule (default variant for primary, no gradient fills, layout classes only) and the selected-state rule (ruling 2026-12-11); the stale "disabled when validation fails" bullet now points to §Disabled States.
 **v1.31 (ST-08, EPIC-01, v9.19, BLG-FE-314):** §Hover & Focus States gains the focus appearance rule (`FOCUS_RING`, 2 px ring with 2 px offset, keyboard focus) and the reduced motion rule (MotionConfig with skipAnimations; `motion-reduce` pairs for CSS movement).
 **v1.30 (ST-06, EPIC-01, v9.19, BLG-SPEC-240):** new **§Error Messages** under §Error States, adapting the GOV.UK error pattern: inline message with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, wording rules, when a toast is acceptable, and the list of forms that do not yet meet it. Head of UX & Design approval: see the section.
@@ -51,7 +52,7 @@ This section sets the direction for every new or revised page and component. It 
 | Aspect | Direction | Today's gap and tracking item |
 |--------|-----------|-------------------------------|
 | **Visual character** | A calm instrument panel: neutral surfaces, dense information where decisions are made (tables, the Today list, the trade plan), and quiet everywhere else. A quiet day looks quiet. | The quiet-day Dashboard folds empty cards into one line (`dashboard.md` §3A, BLG-UX-11) |
-| **Typography** | Keep the system font stack: no web fonts. One heading scale, used semantically (one `h1` per page, sections in order). **Every figure uses tabular (fixed-width) numerals** (`tabular-nums`), so prices, P&L and R line up in tables and lists. | Heading levels: BLG-FE-313. `tabular-nums` is used in only 13 places today; new and revised figure displays add it |
+| **Typography** | Keep the system font stack: no web fonts. One heading scale, used semantically (one `h1` per page, sections in order). **Every figure uses tabular (fixed-width) numerals** (`tabular-nums`), so prices, P&L and R line up in tables and lists. | Heading levels: BLG-FE-313. `tabular-nums` is set app-wide on `body` since v9.19 ST-10 (§Typography).|
 | **Spacing** | The existing Tailwind 4 px grid. Tight spacing inside tables and lists, generous spacing between page sections. Spacing shows importance, not decoration. | None |
 | **Colour** | **Colour means something or is absent.** Use the semantic tokens only (§Semantic Colour Tokens): positive, negative and warning carry rule states; regime badges keep their text labels. One solid primary colour for primary buttons, in place of the decorative cyan-to-violet gradients. Both themes pass AA contrast; focus appearance meets AAA. | Gradient buttons: BLG-FE-288. Focus and reduced-motion: BLG-FE-314 |
 | **Imagery** | No photography or illustration. Charts only where a trend matters (Performance, Risk, Strategy vs backtest), each with a text summary as its alternative. Icons (lucide) are always paired with text; decorative icons are hidden from screen readers. | None new |
@@ -228,6 +229,8 @@ Form labels use consistent patterns such as:
 - Title case  
 - Required vs optional noted explicitly (e.g., “Exit Note (Optional)”)  
 - Inline helper text or character counters where applicable (journal notes)
+
+**Tabular numerals (v1.33, ST-10, EPIC-01, v9.19, BLG-FE-322; decision record `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §6, amended by ruling 2026-12-11):** every figure uses `tabular-nums`, so digits line up down a column and do not shift as values update. Built as one base rule on `body` (`src/index.css`), so every table, card, tile and list gets it with no per-element class. **Ruling (2026-12-11, Head of UX & Design, the user):** the record applied it to figures only, excluding prose and headings; the first build added it per element and the code review found about 20 figure tiles it missed, while the shared card and table carriers already passed it to card titles and table headers. App-wide was chosen instead: headings and prose get fixed-width digits too, which changes only digit widths (the "1" widens slightly), not glyph shapes. Do not add `normal-nums` or another `font-variant-numeric` utility to a figure; it would drop the inherited value.
 
 ---
 

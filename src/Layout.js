@@ -421,7 +421,6 @@ export default function Layout({ children, currentPageName }) {
                 <span
                   className={cn(
                     "text-[10px] font-semibold tracking-[0.15em] uppercase",
-                    "font-variant-numeric-tabular",
                     isDark ? "text-slate-400" : "text-slate-600"
                   )}
                   style={{ fontVariant: "small-caps" }}
