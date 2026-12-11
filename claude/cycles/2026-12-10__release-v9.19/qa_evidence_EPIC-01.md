@@ -55,7 +55,7 @@ Last Updated: 2026-12-11
 
 - **QA sign-off:** Director of Quality (the user, in session), 2026-12-11 — Standard Sign-Off Block above.
 - **Product Owner acceptance:** Product Owner (the user, in session), 2026-12-11, PR #2360 — accepted as reviewed (⚠️ Approved with Comments; both conditions met: BLG-QA-285 filed, QA sign-off recorded).
-- **Merge:** not yet merged (human decision).
+- **Merge:** PR #2360 merged by the user (holder of the Director of Quality and Product Owner roles), 2026-12-11T14:38:50Z, merge commit `132ec7a1`.
 
 **P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** no P1.
 
