@@ -424,10 +424,10 @@
         "ST-16": {
           "title": "Stop publishing the front-end source map on GitHub Pages",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2333,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -440,7 +440,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11 pass A — source: deploy.yml's Pages build had no GENERATE_SOURCEMAP, so CRA wrote main.*.js.map and every chunk's map; no error tracker reads them (grep: no Sentry/bugsnag/upload step); other workflows' builds are never published (playwright, lighthouse-ci already sets it false, frontend-production-build). Missed at pass A, caught by the high review: Render publishes build/ outside GitHub Actions (staging static site in render.yaml; production in the Render dashboard), with no GENERATE_SOURCEMAP — fixed by GENERATE_SOURCEMAP=false in .env.production (react-scripts build loads it for every production build) and in render.yaml's staging envVars; a plain npm run build now has 0 .map files. Change: GENERATE_SOURCEMAP 'false' on the Build step and a verify step that fails the deploy on any *.map or sourceMappingURL in build/. Worked example: a real build with maps had 45 .map files and the url comments → the step fails; GENERATE_SOURCEMAP=false build → passes. AC 1 (live main.*.js.map 404 after the next deploy) is post-merge: tracked by BLG-OPS-221's AC and recorded in QA evidence after the deploy. credential_policy.md §1.1 cites BLG-OPS-221 as open; the Cybersecurity & Trust Lead's doc is updated after AC 1 is seen live, not before. | First-time-right: 2026-12-11 pass B — verify step tested locally both ways: passes on a plain build (0 maps, flag from .env.production), fails on a GENERATE_SOURCEMAP=true build on both checks (map files; and, with the files deleted, the //# sourceMappingURL comments); grep now matches only the comment form across build/**/*.js|css|html and fails if build/static/js is missing. Post-merge AC 1 check covers GitHub Pages and both Render front ends; a Render dashboard Build Filter could skip a rebuild for an .env-only change, so the check runs after the first Render deploy that rebuilds the front end."
         },
         "ST-17": {
           "title": "Remove the legacy placeholder data written to localStorage on every load",
