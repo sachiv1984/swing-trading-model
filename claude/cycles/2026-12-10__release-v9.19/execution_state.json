@@ -207,28 +207,28 @@
         "ST-08": {
           "title": "Give custom controls a visible focus ring and respect reduced motion",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2325,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "1fc07fb99ee5a509c0fb7dd3a00e4fd7ceae5829",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-11T08:09:29Z",
+          "acceptance_verified": true,
           "spec_references": [],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.4e",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-10 pass A — 6/4 done: grep finds exactly the 16 custom controls with focus:outline-none and no ring (Signals ×2, Screener, AiChatWidget, TickerUniverse ×4 incl. inputCls used by the add form, StrategyBenchmark ×4, PageNotFound, AiDailyBriefing chat input, RedFlagsSection ×2); Arc5 h2 tabIndex=-1 is a script-focused heading, not a control; conditional ones (chat open, briefing loaded, add form open) get a fixture state each; 7 done (record premise 'only Positions.js reads prefers-reduced-motion' re-grepped: true); 3 done (src/lib/focusRing.js + unit test); 5 HIGH (shared module ST-11/BLG-FE-341 build on); 23 done (FOCUS_RING is the one shared string, not 16 copies; reduced-motion both directions: hover:scale needs motion-reduce:hover:transform-none — a bare motion-reduce:transform-none loses to :hover specificity); spinners keep animate-spin (state, record §3); 1,2,8,11,17,18,19,20,21,24 N/A. | First-time-right: 2026-12-11 pass B — 9 done (high review: 1 pre-existing + 5 nits; fixed in-story: 7 one-off cyan focus rings moved to FOCUS_RING (TradePlan, TradeHistory ×2, QuietDay ×2, Performance) and cyan overrides dropped from 3 TradeEntry Inputs + Performance/Journal tabs so the primitives' ring shows; guard widened to bare outline-none, variant prefixes, outline-0 and cyan focus rings; usePrefersReducedMotion follows an OS change (framer's hook reads once); chat loading dots motion-reduce:animate-none; spec wording; stale Layout comment. Filed BLG-FE-344 (components/ui tailwindcss-animate under reduced motion, outside record §3). Accepted: ring-offset-background halo on raised surfaces = record §2 value, contrast passes); 10 done (design_system.md v1.31); 13 N/A (no table edited); 18/19 re-run: SC-FRM-09/10 each have a without-reduced-motion twin, and a scratch build without skipAnimations fails SC-FRM-09 (4 mid-fade frames). Local: 403 + 180 E2E passed; unit focusRing 15 + hook."
+          "notes": "First-time-right: 2026-12-10 pass A — 6/4 done: grep finds exactly the 16 custom controls with focus:outline-none and no ring (Signals ×2, Screener, AiChatWidget, TickerUniverse ×4 incl. inputCls used by the add form, StrategyBenchmark ×4, PageNotFound, AiDailyBriefing chat input, RedFlagsSection ×2); Arc5 h2 tabIndex=-1 is a script-focused heading, not a control; conditional ones (chat open, briefing loaded, add form open) get a fixture state each; 7 done (record premise 'only Positions.js reads prefers-reduced-motion' re-grepped: true); 3 done (src/lib/focusRing.js + unit test); 5 HIGH (shared module ST-11/BLG-FE-341 build on); 23 done (FOCUS_RING is the one shared string, not 16 copies; reduced-motion both directions: hover:scale needs motion-reduce:hover:transform-none — a bare motion-reduce:transform-none loses to :hover specificity); spinners keep animate-spin (state, record §3); 1,2,8,11,17,18,19,20,21,24 N/A. | First-time-right: 2026-12-11 pass B — 9 done (high review: 1 pre-existing + 5 nits; fixed in-story: 7 one-off cyan focus rings moved to FOCUS_RING (TradePlan, TradeHistory ×2, QuietDay ×2, Performance) and cyan overrides dropped from 3 TradeEntry Inputs + Performance/Journal tabs so the primitives' ring shows; guard widened to bare outline-none, variant prefixes, outline-0 and cyan focus rings; usePrefersReducedMotion follows an OS change (framer's hook reads once); chat loading dots motion-reduce:animate-none; spec wording; stale Layout comment. Filed BLG-FE-344 (components/ui tailwindcss-animate under reduced motion, outside record §3). Accepted: ring-offset-background halo on raised surfaces = record §2 value, contrast passes); 10 done (design_system.md v1.31); 13 N/A (no table edited); 18/19 re-run: SC-FRM-09/10 each have a without-reduced-motion twin, and a scratch build without skipAnimations fails SC-FRM-09 (4 mid-fade frames). Local: 403 + 180 E2E passed; unit focusRing 15 + hook. | Done at 1fc07fb9. AC: 16 controls ring on keyboard focus (SC-FRM-01..08, class + 4px box-shadow), reduced motion stops header entrance and heatmap hover (SC-FRM-09/10, twins 09b/10b). BLG-FE-344 filed. ci_pending."
         },
         "ST-09": {
           "title": "Replace the decorative gradient buttons with one solid primary button",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2326,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -244,7 +244,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11 pass A — 23 raised+ruled: JSX scan finds 33 gradient button strings in 23 files (slice: 23/16): 28 primary, 4 selected-state toggles, 1 active nav link; ruling 2026-12-11 (Head of UX & Design, the user): neutral selected state (bg-secondary text-secondary-foreground + border, aria-pressed) for toggles and the nav link. 23 both directions: dark primary fill is #fafafa, so text-white must go with the gradient (else invisible); light bg-secondary 96% ≈ white, so selection is carried by border-primary. Brand logo gradients in Layout are a mark, not a button: unchanged. 4 done (contrast scan per touched page; performance.spec SC excludes the Export button for its gradient — remove the exclusion). 6 done (no test asserts the gradient/nav cyan classes; epic01-v62 text-cyan-400 is a badge). 20 N/A (no copy). 21 N/A. 1,2,3,7,8,11,17,18,19 N/A (styling only)."
         },
         "ST-10": {
           "title": "Use tabular (fixed-width) numerals for every price, P&L, R and % figure",
@@ -1011,7 +1011,8 @@
     "ST-04",
     "ST-05",
     "ST-06",
-    "ST-07"
+    "ST-07",
+    "ST-08"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
