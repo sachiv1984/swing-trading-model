@@ -3,7 +3,7 @@
 **Class:** Frontend Specification (Class 2)
 **Status:** Active
 **Version:** 2.2
-**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §3.3 per-route budget replaces the total limit, vendor chunks exempt (Head of Engineering ruling 2026-12-11); §5.3 bundle after route splitting; §4 `--stats`); prior — 2026-11-19 (PR #2307 review — §5 baseline re-recorded with gzip-served assets and a pinned Lighthouse install; the v2.0 recording served the bundle uncompressed); prior — 2026-11-19 (ST-06, EPIC-01, v9.18, BLG-QA-271 — Core Web Vitals targets on mobile and desktop, TTI dropped, Lighthouse CI and bundle-size check, web-vitals reporting, first baseline); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §3.3 per-route budget replaces the total limit, vendor chunks exempt (Head of Engineering ruling 2026-12-11); §5.3 bundle and CI lab values before and after route splitting; §4 `--stats`); prior — 2026-11-19 (PR #2307 review — §5 baseline re-recorded with gzip-served assets and a pinned Lighthouse install; the v2.0 recording served the bundle uncompressed); prior — 2026-11-19 (ST-06, EPIC-01, v9.18, BLG-QA-271 — Core Web Vitals targets on mobile and desktop, TTI dropped, Lighthouse CI and bundle-size check, web-vitals reporting, first baseline); prior history retained — see prior entries in version control
 **Story:** ST-06 (BLG-QA-271, v9.18 EPIC-01); originally ST-15 (BLG-FE-09, v2.6 EPIC-04)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 ---
@@ -162,7 +162,22 @@ Measured locally on the ST-13 change (EPIC-02, v9.19) with `react-scripts build 
 
 JS one route loads (main plus its chunks, cold cache), KB gzip, all within 450: Performance 404.7 · Risk Dashboard 345.6 · Settings 342.1 · Positions 261.6 · Trade History 254.7 · Trade Entry 243.4 · Signals 236.6 · Trade Plan 235.3 · Dashboard 235.0 · Notification History 226.9 · Research 219.3 · Journal 215.9 · System Status 215.6 · Trade Plans 213.3 · Watchlist 210.4 · Screener 208.4 · Notifications 205.2 · Notification Preferences 204.8 · Replay 204.0 · Ticker Universe 202.3 · Weekly Digest 201.5 · Help 200.6.
 
-The main bundle has 2.8 KB of headroom: code added to the shell (Layout, the sidebar, shared UI used by the Layout) goes there. The §5.1 lab values are re-recorded from the CI run once ST-13 is pushed (the PR's `lighthouse-ci.yml` run).
+The main bundle has 2.8 KB of headroom: code added to the shell (Layout, the sidebar, shared UI used by the Layout) goes there. CI measured the same build at main 196.6 KB and Performance 404.4 KB (run 48817531964).
+
+**Lab values, before → after ST-13.** `lighthouse-ci.yml` run [48801632918](https://github.com/sachiv1984/swing-trading-model/actions/runs/48801632918) (EPIC-01 head `f9f4a4e4`, one bundle) → run [48817531964](https://github.com/sachiv1984/swing-trading-model/actions/runs/48817531964) (`d6d2db42`), same runner type and method as §5, median of 3:
+
+| Page | Profile | Score | LCP ms | CLS | TBT ms |
+|------|---------|-------|--------|-----|--------|
+| Dashboard | Mobile | 41 → 68 | 4,953 → 3,720 | 0.491 → 0.318 | 877 → 267 |
+| Positions | Mobile | 95 → 96 | 901 → 902 | 0.000 → 0.000 | 239 → 231 |
+| Trade Plan | Mobile | 96 → 96 | 901 → 905 | 0.000 → 0.000 | 223 → 222 |
+| Performance | Mobile | 52 → 59 | 5,053 → 5,398 | 0.088 → 0.000 | 751 → 943 |
+| Dashboard | Desktop | 96 → 94 | 241 → 241 | 0.127 → 0.156 | 10 → 0 |
+| Positions | Desktop | 100 → 100 | 241 → 242 | 0.000 → 0.000 | 3 → 2 |
+| Trade Plan | Desktop | 100 → 100 | 241 → 244 | 0.000 → 0.001 | 3 → 0 |
+| Performance | Desktop | 93 → 91 | 769 → 1,106 | 0.145 → 0.146 | 76 → 109 |
+
+The Dashboard gains most on mobile (TBT 877 → 267 ms, LCP 4.95 → 3.72 s). Its CLS was already over target before ST-13 (0.491 mobile): both runs attribute the shift to the briefing panel (`dashboard-briefing-panel`) appearing after the Today list, not to route loading (`BLG-FE-355`). Performance on mobile is slightly slower (LCP +345 ms, TBT +192 ms): it loads the most chunks (11) and the most JS (404 KB), so it gains least from the split. These values replace §5.1 as the current reference; §5.1 stays as the v9.18 record.
 
 ---
 
@@ -179,7 +194,7 @@ The main bundle has 2.8 KB of headroom: code added to the shell (Layout, the sid
 
 | Version | Date | Change |
 |---------|------|--------|
-| 2.2 | 2026-12-11 | ST-13 (BLG-FE-315, v9.19 EPIC-02). §3.3: total JS limit (≤ 500 KB) replaced by "JS one route loads" ≤ 450 KB; vendor (library-only) chunks exempt and reported; the total reported with no limit; main ≤ 200 KB and app chunks ≤ 80 KB kept. Approved by the Head of Engineering, 2026-12-11. §4.1/§4.2 build with `--stats`. New §5.3: main 558.5 → 197.2 KB after pages became chunks, per-route figures. §3.5 updated (bundle within budget). |
+| 2.2 | 2026-12-11 | ST-13 (BLG-FE-315, v9.19 EPIC-02). §3.3: total JS limit (≤ 500 KB) replaced by "JS one route loads" ≤ 450 KB; vendor (library-only) chunks exempt and reported; the total reported with no limit; main ≤ 200 KB and app chunks ≤ 80 KB kept. Approved by the Head of Engineering, 2026-12-11. §4.1/§4.2 build with `--stats`. New §5.3: main 558.5 → 197.2 KB after pages became chunks, per-route figures, and the CI Lighthouse values before and after (runs 48801632918 → 48817531964). §3.5 updated (bundle within budget). |
 | 2.1 | 2026-11-19 | ST-06 follow-up (PR #2307 agent-mediated DoQ review, finding 1): the mock server now serves static assets gzip, as GitHub Pages does, and Lighthouse installs from a pinned lockfile. §5 re-recorded from run 44560607996 on `31008092`; the v2.0 figures (uncompressed bundle, mobile LCP ~12 s) are superseded. |
 | 2.0 | 2026-11-19 | ST-06 (BLG-QA-271, v9.18 EPIC-01). Targets become Core Web Vitals (LCP ≤ 2.5 s, INP ≤ 200 ms with TBT ≤ 200/150 ms mobile/desktop as the lab proxy, CLS ≤ 0.1) on a mobile and a desktop profile; TTI and the FCP target dropped. New CI workflow `lighthouse-ci.yml` runs Lighthouse (4 pages × 2 profiles) and the bundle-size check on every PR (unfiltered) and reports the values (report only, §3.5). `web-vitals` field reporting added. Dated baseline in §5 from the first CI run, measured before ST-08 (BLG-QA-274). |
 | 1.0 | 2026-04-11 | Initial version — ST-15 (BLG-FE-09, v2.6 EPIC-04). Page load targets (FCP ≤ 1,500ms, LCP ≤ 2,500ms, TTI ≤ 3,000ms), bundle size targets (main ≤ 200KB gzip, total ≤ 500KB gzip), route transition overhead ≤ 200ms. Aligned to BLG-OPS-05 API latency baseline (staging p95 1,300–6,200ms floor documented). |

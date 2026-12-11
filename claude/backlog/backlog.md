@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-14, EPIC-02 — 1 new item added: BLG-BE-241); prior — 2026-12-11 (EPIC-01 PR review: BLG-QA-285 added; BLG-FE-349 marked complete (fixed in-branch); BLG-FE-342 core-form slice and BLG-FE-349 raised to P2); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-12, EPIC-01 — 9 new items added: BLG-FE-345 to BLG-FE-353); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-13, EPIC-02 — 1 new item added: BLG-FE-355); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-14, EPIC-02 — 1 new item added: BLG-BE-241); prior — 2026-12-11 (EPIC-01 PR review: BLG-QA-285 added; BLG-FE-349 marked complete (fixed in-branch); BLG-FE-342 core-form slice and BLG-FE-349 raised to P2); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8572,5 +8572,27 @@ The API has only `GET /earnings/{ticker}?market=` (`backend/routers/earnings.py`
 **Acceptance Criteria**
 - A Dashboard load with 3 open positions makes 1 earnings request (Playwright request count)
 - A ticker whose `data_status` is `unavailable` still shows the Earnings card's error state (SC-QD-04b holds)
+
+---
+
+### BLG-FE-355 — Stop the Dashboard briefing panel shifting the page when it appears
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (performance)
+**Owner:** Head of Engineering
+**Source:** v9.19 ST-13 (EPIC-02) Lighthouse comparison, runs 48801632918 (before) and 48817531964 (after) — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+The Dashboard's Cumulative Layout Shift is over the 0.1 target on both profiles (mobile 0.491 before ST-13, 0.318 after; desktop 0.127 / 0.156). Lighthouse attributes the shift in both runs to the briefing panel (`dashboard-briefing-panel`), which appears after the Today list once its cards have loaded and pushes the content below it down. CLS was 0.060 at the v9.18 baseline, before the quiet-day collapse (`dashboard.md` §3 Quiet-Day Collapse) made the panel's presence depend on loaded data.
+
+**Scope**
+- Reserve the panel's space while its cards load (a skeleton of the same height), or render it below the fold-sensitive content, so that showing or folding it does not move content already on screen
+- Keep the quiet-day rule: on a quiet day the panel still folds into the "Nothing to show" line
+- Re-record the Dashboard row in `performance_budget.md` §5.3
+
+**Acceptance Criteria**
+- Dashboard CLS ≤ 0.1 on mobile and desktop in the `lighthouse-ci.yml` run (median of 3)
+- The quiet-day specs (`dashboard-quiet-day.spec.js`) still pass
 
 ---
