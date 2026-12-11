@@ -249,28 +249,28 @@
         "ST-10": {
           "title": "Use tabular (fixed-width) numerals for every price, P&L, R and % figure",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2327,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "36cb3268882481cc096a0d2483f94ffe82eb9e27",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-11T09:01:54Z",
+          "acceptance_verified": true,
           "spec_references": [],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.4e",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-11 pass A — 23 done: shared surfaces first (index.css base rule: table → tabular-nums covers Positions, Trade History, Performance and DataTable cells; StatsCard root; DashboardCard shell; PositionCard root); grep finds ~30 bespoke figure tiles (text-2xl/xl/3xl font-bold or text-lg font-semibold with a value) in ~15 files outside them — each gets tabular-nums on the value element; prose sentences and headings excluded per record §6 (SC-TAB-05 asserts h1 stays normal). 4 done (one cell per AC page: Positions table + grid card, Dashboard card, Performance StatsCard + table, Trade History). 6 N/A (no copy/locator change). 1,2,3,7,8,11,17-21 N/A (styling only). 5: medium. | First-time-right: 2026-12-11 pass B — 9 done (medium review: 9 important + 4 nits; ~20 figure tiles missed by the per-element build and carrier inheritance into headings → raised; ruling 2026-12-11 (Head of UX & Design, the user): app-wide body rule, recorded in design_system.md v1.33 as an amendment to record §6; per-element classes reverted; dead Layout class removed; stale spec count fixed; SC-TAB-05 now its own test; grid check reads a figure). 10 done. 13 N/A. 18/19: every SC-TAB check reads an element that gets tabular-nums only from body."
+          "notes": "First-time-right: 2026-12-11 pass A — 23 done: shared surfaces first (index.css base rule: table → tabular-nums covers Positions, Trade History, Performance and DataTable cells; StatsCard root; DashboardCard shell; PositionCard root); grep finds ~30 bespoke figure tiles (text-2xl/xl/3xl font-bold or text-lg font-semibold with a value) in ~15 files outside them — each gets tabular-nums on the value element; prose sentences and headings excluded per record §6 (SC-TAB-05 asserts h1 stays normal). 4 done (one cell per AC page: Positions table + grid card, Dashboard card, Performance StatsCard + table, Trade History). 6 N/A (no copy/locator change). 1,2,3,7,8,11,17-21 N/A (styling only). 5: medium. | First-time-right: 2026-12-11 pass B — 9 done (medium review: 9 important + 4 nits; ~20 figure tiles missed by the per-element build and carrier inheritance into headings → raised; ruling 2026-12-11 (Head of UX & Design, the user): app-wide body rule, recorded in design_system.md v1.33 as an amendment to record §6; per-element classes reverted; dead Layout class removed; stale spec count fixed; SC-TAB-05 now its own test; grid check reads a figure). 10 done. 13 N/A. 18/19: every SC-TAB check reads an element that gets tabular-nums only from body. | Done at 36cb3268. AC: SC-TAB-01..04 one cell each on Positions, Dashboard, Performance, Trade History (+ SC-TAB-05 app-wide). Deviation check: §6 'not applied to prose/headings' amended by ruling 2026-12-11 (recorded in design_system.md v1.33, commit body). Visual baselines (ST-09 + ST-10): update-visual-snapshots.yml run 48750243973 dispatched. ci_pending."
         },
         "ST-11": {
           "title": "Widen the CI accessibility scan to WCAG 2.2 rules, dialogs and transient states",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2328,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -1013,7 +1013,8 @@
     "ST-06",
     "ST-07",
     "ST-08",
-    "ST-09"
+    "ST-09",
+    "ST-10"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
