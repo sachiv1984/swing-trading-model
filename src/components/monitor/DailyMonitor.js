@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import MonitorModal from "./MonitorModal";
 import ExitModal from "../positions/ExitModal";
 import { EXIT_REASON_RISK_OFF, EXIT_REASON_STOP } from "../../lib/exitCondition";
+import { markAllStale } from "../../lib/query-client";
 
 // Daily Position Monitor entry point (positions.md §Daily Position Monitor
 // Exit Queue). Moved from the legacy widget Dashboard's Quick Actions to the
@@ -69,6 +70,11 @@ export default function DailyMonitor({ positions, isLoading }) {
     queryClient.invalidateQueries({ queryKey: ["portfolio"] });
     queryClient.invalidateQueries({ queryKey: ["portfolioApi"] });
     queryClient.invalidateQueries({ queryKey: ["trades"] });
+    // ST-14 (BLG-FE-316, v9.19): this exit does not go through useMutation, so
+    // the global "mark all stale" does not run; do it here, or the Dashboard's
+    // heat, recent activity, red flags and compliance could show pre-exit data
+    // for up to the 30 s staleTime.
+    markAllStale(queryClient);
 
     // Cancelled while this request was in flight: the exit is recorded, the
     // queue stays ended.

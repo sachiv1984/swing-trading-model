@@ -1,16 +1,14 @@
-import { useQuery, useQueries } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { Calendar } from "lucide-react";
-import { api, apiFetch } from "../../../../api/base44Client";
+import { apiFetch } from "../../../../api/base44Client";
 import DashboardCard from "../DashboardCard";
+import { usePositionsQuery } from "../../../../hooks/useSharedQueries";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
 export default function EarningsAlertCard() {
-  const { data: positions = [], isLoading: posLoading, error: posError } = useQuery({
-    queryKey: ["morning-positions"],
-    queryFn: () => api.positions.list(),
-    retry: 1,
-  });
+  // ST-14 (BLG-FE-316): the shared GET /positions query.
+  const { data: positions = [], isLoading: posLoading, error: posError } = usePositionsQuery();
 
   const posArr = Array.isArray(positions) ? positions : [];
 

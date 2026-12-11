@@ -1,15 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import { Inbox } from "lucide-react";
-import { api } from "../../../api/base44Client";
 import DashboardCard from "./DashboardCard";
+import { usePositionsQuery } from "../../../hooks/useSharedQueries";
 import { isInGrace } from "../../../lib/positionUrgency";
 
 export default function OpenPositionsCard() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["home-open-positions"],
-    queryFn: () => api.positions.list(),
-    retry: 1,
-  });
+  // ST-14 (BLG-FE-316): the shared GET /positions query.
+  const { data, isLoading, error } = usePositionsQuery();
 
   const positions = Array.isArray(data) ? data : [];
   const open = positions.filter(p => p.status === "open" || p.status === "ACTIVE" || p.status === "GRACE");

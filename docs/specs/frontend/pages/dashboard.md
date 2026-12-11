@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.12
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exits due sub-line drops "(§8)" (§1B, §1A, TL-22)); prior — 2026-12-10 (ST-07, EPIC-01, v9.19, BLG-FE-313 — new §3 Heading Outline: section titles are h2/h3; top-level cards h2 by ruling); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — briefing AI data note uses the question wording; PO and AI Compliance ruling); prior history retained — see prior entries in version control
+**Version:** 4.13
+**Last Updated:** 2026-12-11 (ST-14, EPIC-02, v9.19, BLG-FE-316 — §2 Shared Requests: one request each for GET /positions and GET /signals; 30 s cache; a write marks every query stale); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exits due sub-line drops "(§8)" (§1B, §1A, TL-22)); prior — 2026-12-10 (ST-07, EPIC-01, v9.19, BLG-FE-313 — new §3 Heading Outline: section titles are h2/h3; top-level cards h2 by ruling); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -240,6 +240,18 @@ Design source: `docs/design/2026-07-15__release-v7.2/dashboard-briefing-hierarch
 | Today list (v4.0, §1B) | `GET /market/status`, `GET /positions`, `GET /signals` | regime per market; `getExitCondition` inputs; `stop_last_moved_date`/`previous_stop` (`BLG-BE-205`); today's signals in API order; `grace_days_remaining` for Grace ends today |
 
 A composite endpoint (`GET /dashboard/summary`) may be introduced to reduce page-load request count. This is an engineering decision to be confirmed at pre-alignment. If introduced, it must be documented in `docs/specs/api_contracts/` and added to `docs/reference/openapi.yaml`. Composite endpoint must only aggregate — no new server-side computations.
+
+### Shared Requests and Caching
+
+Added in v4.13 (ST-14, `BLG-FE-316`).
+
+
+- **One request per resource.** Every Dashboard element that reads `GET /positions` (Today list, Open Positions, In Grace Today, Positions to Watch, Earnings) shares one query, `["positions"]`; every element that reads `GET /signals` (Today list, Screener Hits) shares `["signals"]` (`src/hooks/useSharedQueries.js`). A Dashboard load requests each once. Positions, Signals, Performance and the journal already use these keys for the same data, so their writes refresh the Dashboard too.
+- **30-second freshness (app-wide).** Data fetched in the last 30 s is shown from the cache with no new request, so leaving the Dashboard and coming back within 30 s refetches nothing. Head of Engineering ruling, 2026-12-11.
+- **A write marks every query stale.** After any successful write through `useMutation`, every query on the default freshness is marked stale (with no request on the page that wrote), so the next page to show it refetches. A query with a longer freshness of its own (the per-ticker earnings, 5 minutes) keeps it. The Daily Monitor's queued exit and the trade reflection save, which do not use `useMutation`, do the same by hand.
+- **Retry refetches at once**, whatever the cache age: the Today list's Retry, and the all-failed Retry, which now also covers the earnings lookups and the gate progress strip (missing from its list before).
+- **Earnings.** The Earnings card still makes one `GET /earnings/{ticker}` request per open position; no batch endpoint exists (`BLG-BE-241`).
+- **Preconnect.** `public/index.html` asks the browser to open the connection to the API origin while the JS loads.
 
 | AI Briefing | Endpoint | Key fields |
 |-------------|----------|------------|
@@ -659,6 +671,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.13 | 2026-12-11 | ST-14 (EPIC-02, v9.19, BLG-FE-316): new §2 Shared Requests and Caching. One shared query each for `GET /positions` and `GET /signals` across the Dashboard elements (each requested once per load); app-wide 30 s staleTime and a write marks every query stale (Head of Engineering ruling 2026-12-11); Retry unchanged; per-position earnings requests kept (batch endpoint `BLG-BE-241`); API preconnect. Built in the same story. |
 | 4.12 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Exits due sub-line drops "(§8)" (§1B, §1A, TL-22). Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 4.11 | 2026-12-10 | ST-07 (EPIC-01, v9.19, BLG-FE-313): new §3 Heading Outline. Morning Briefing and the four top-level cards are `h2` (ruling 2026-12-10: the scope said `h3` for every card); briefing cards, Today's Briefing and Due today group labels are `h3`. Styles unchanged. |
 | 4.10 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18) build ruling: the AI Daily Briefing card's data note says "Uses Anthropic: your question and portfolio details are sent to answer it.", because the card's chat box sends a typed question. The Monthly P&L AI summary keeps "…portfolio details are sent to generate this." Product Owner and AI Compliance & Governance Officer ruling (the user in session), 2026-12-10, raised by the pre-commit code review. |

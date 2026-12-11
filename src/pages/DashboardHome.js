@@ -12,20 +12,22 @@ import TodayList, { TODAY_QUERY_KEYS } from "../components/dashboard/home/TodayL
 import { NothingToShowLine, QuietDayProvider, useQuietDay } from "../components/dashboard/home/QuietDay";
 import { BRIEFING_PANEL_KEYS, STATUS_ROW_KEYS, mdGridCols, shownCount } from "../lib/quietDay";
 
+// Query keys the Dashboard's Retry refetches. ST-14 (BLG-FE-316, v9.19): the
+// positions and signals cards share one query each (hooks/useSharedQueries),
+// so those two keys replace six per-card keys.
 const DASHBOARD_QUERY_KEYS = [
-  "home-open-positions",
-  "home-portfolio-heat",
-  "home-grace-period",
-  ...TODAY_QUERY_KEYS,
-  "home-recent-activity",
-  "morning-screener-hits",
-  "morning-positions",
-  "morning-red-flags",
-  "morning-compliance-7d",
-  "morning-compliance-30d",
-  "home-whats-new",
+  ...TODAY_QUERY_KEYS, // ["today-market-status"], ["positions"], ["signals"]
+  ["home-portfolio-heat"],
+  ["home-recent-activity"],
+  ["morning-red-flags"],
+  ["morning-compliance-7d"],
+  ["morning-compliance-30d"],
+  ["home-whats-new"],
+  // Missing from the list before v9.19 (ST-14 review): the per-ticker earnings
+  // lookups (prefix match) and the gate progress strip.
+  ["morning-earnings"],
+  ["home-gate-metrics"],
 ];
-
 export default function DashboardHome() {
   return (
     <QuietDayProvider>
@@ -44,7 +46,7 @@ function DashboardHomeContent() {
   const statusRowShown = shownCount(STATUS_ROW_KEYS, folded, revealed);
 
   const handleRetry = () => {
-    DASHBOARD_QUERY_KEYS.forEach(key => queryClient.invalidateQueries({ queryKey: [key] }));
+    DASHBOARD_QUERY_KEYS.forEach(queryKey => queryClient.invalidateQueries({ queryKey }));
   };
 
   return (

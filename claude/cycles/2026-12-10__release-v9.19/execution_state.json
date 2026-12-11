@@ -382,10 +382,10 @@
         "ST-14": {
           "title": "Stop the Dashboard fetching the same data several times on load",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2331,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -398,7 +398,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11 pass A (recorded before the first ST-14 commit, after the code was drafted) — data source: GET /positions returns open positions only (position_service status 'open'), the same array every ['positions'] reader gets (Positions, Performance, Journal via Position.list — orderBy ignored; Signals via Position.filter({status:'open'}) — same rows), so sharing the key changes no reader's data; GET /signals unparameterised for the Dashboard, the Signals page's ['signals', topN, lookbackDays] is a separate entry under the same prefix; readers of the new state: DASHBOARD_QUERY_KEYS/TODAY_QUERY_KEYS now hold array keys (Retry list keeps its old membership, morning-earnings not added); 6 Dashboard queries → 2; ruling (Head of Engineering 2026-12-11): staleTime 30 s app-wide + MutationCache onSuccess marks all stale (refetchType none, so the writing page's own invalidations decide what refetches); raw writes outside useMutation swept: only DailyMonitor's queued exit changes Dashboard data without the global hook → markAllStale added; Signal.update already invalidates ['signals']; notes/tags, watchlist, alerts, notifications, saved filters, ticker universe, replay, narrative, screener run (202, async) feed no Dashboard card; time boundary worked examples: 29.999 s fresh, 30.001 s stale (unit); earnings batch: no API → BLG-BE-241; preconnect uses %REACT_APP_API_URL% (CI builds set it), crossorigin since requests are CORS without credentials. | First-time-right: 2026-12-11 pass B — high code review, 8 findings, all fixed in-commit: (1) the 30 s staleTime made the two initialData:[] settings queries (ExitModal, Performance) fresh, so an exit could price fees from defaults — initialData removed (money path; positions-exit-modal + monitor-exit-queue pass); (2) the reflection save (not a useMutation, invalidated nothing) now refetches ['trades'] and marks all stale; the rest of the direct-write sweep (api.*/base44 write methods + raw apiFetch writes, 25 sites) has no other cached reader left stale — notifications are not react-query, the command palette has its own staleTime; (3) Retry list gains ['morning-earnings'] and ['home-gate-metrics'] (pre-existing gap); (4) markAllStale skips queries with a longer staleTime of their own (earnings 5 min), unit-tested incl. Infinity/'static'/function; (5) unit test margin widened; (6) dashboard.md heading without IDs; (7) preconnect: .env, .env.staging and .env.production all set REACT_APP_API_URL, so no build ships the literal; (8) SC-DRQ-02 waits 2 s after the hash navigation before counting. Local: SC-DRQ-01..04 + Dashboard/exit specs 99/99; query-client unit 16/16."
         },
         "ST-15": {
           "title": "Stop page headers starting invisible, so they do not delay the largest paint",
