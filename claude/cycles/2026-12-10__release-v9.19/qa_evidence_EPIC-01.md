@@ -61,8 +61,8 @@ Last Updated: 2026-12-11
 
 | Item | Priority | PO acceptance | DoQ acceptance | Rationale |
 |---|---|---|---|---|
-| BLG-FE-345 sortable headers keyboard | P2, v9.20 | Accepted 2026-12-11 | Pending | Pre-existing 2.1.1 failure exposed by ST-12; not a regression from this branch |
-| BLG-FE-350 chart text alternatives | P2, v9.20 | Accepted 2026-12-11 | Pending | Pre-existing 1.1.1 failure exposed by ST-12 |
-| BLG-FE-351 Trade History row expand by keyboard | P2, v9.20 | Accepted 2026-12-11 | Pending | Pre-existing 2.1.1 failure exposed by ST-12 |
-| BLG-FE-342 core forms (Exit, Trade Plan, Trade Entry) | P2, v9.20 | Accepted 2026-12-11 (raised by PO) | Pending | Existing behaviour now non-conforming with the ST-06 standard; whole-app fix is L effort |
+| BLG-FE-345 sortable headers keyboard | P2, v9.20 | Accepted 2026-12-11 | Accepted 2026-12-11 | Pre-existing 2.1.1 failure exposed by ST-12; not a regression from this branch |
+| BLG-FE-350 chart text alternatives | P2, v9.20 | Accepted 2026-12-11 | Accepted 2026-12-11 | Pre-existing 1.1.1 failure exposed by ST-12 |
+| BLG-FE-351 Trade History row expand by keyboard | P2, v9.20 | Accepted 2026-12-11 | Accepted 2026-12-11 | Pre-existing 2.1.1 failure exposed by ST-12 |
+| BLG-FE-342 core forms (Exit, Trade Plan, Trade Entry) | P2, v9.20 | Accepted 2026-12-11 (raised by PO) | Accepted 2026-12-11 | Existing behaviour now non-conforming with the ST-06 standard; whole-app fix is L effort |
 | BLG-FE-349 gain in the loss colour | P2 | Fixed in-branch (`ebdd4ba3`) | Fixed | — |
