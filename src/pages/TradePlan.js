@@ -22,7 +22,8 @@ import { TradePlanStatusBadge, isStartTradeEligible } from "./TradePlans";
 import { StandingAlert } from "../components/ui/StandingAlert";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { regimeStatusOf } from "../lib/regime";
+import { regimeLabel, regimeStatusOf } from "../lib/regime";
+import { FOCUS_RING } from "../lib/focusRing";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -237,7 +238,7 @@ function PlanStoredStopNote({ entryPrice, stopPrice, atrValue, market }) {
   return (
     <p data-testid="plan-stored-stop-note" className="text-sm text-app-warning">
       Trade Entry will store a stop of about {formatCurrency(sectionFiveStop, { currency })} (entry − {INITIAL_ATR_MULTIPLIER}×ATR,
-      using the signal&apos;s ATR of {formatCurrency(atr, { currency })}; §5).
+      using the signal&apos;s ATR of {formatCurrency(atr, { currency })}).
       {" "}The suggested size above uses your stop of {formatCurrency(stop, { currency })}.
     </p>
   );
@@ -261,7 +262,7 @@ function PlanSection({ id, hidden = false, children }) {
     <section id={id} hidden={hidden} aria-labelledby={`plan-section-${id}`} className={`space-y-6 ${SECTION_SCROLL_MARGIN}`}>
       <h2
         id={`plan-section-${id}`}
-        className="text-sm font-semibold text-app-fg border-b border-app-line pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
+        className={`text-sm font-semibold text-app-fg border-b border-app-line pb-2 rounded-sm ${FOCUS_RING}`}
       >
         {label}
       </h2>
@@ -395,12 +396,26 @@ export default function TradePlan() {
   const [abandonReasonTouched, setAbandonReasonTouched] = useState(false);
   const abandonTriggerRef = useRef(null);
 
-  const { data: healthData } = useQuery({
+  const { data: healthData, isError: healthError } = useQuery({
     queryKey: ["market-status"],
     queryFn: () =>
       apiFetch(`${API_BASE}/market/status`).then((r) => r.json()),
     staleTime: 60000,
   });
+
+  // ST-05 (BLG-FE-310, v9.19; review fixes): the regime shown, and the market it
+  // was measured for. A stored value keeps the saved plan's market even if the
+  // Market select changes; today's value is measured for the selected market.
+  // While an edited plan loads, today's regime is not shown in its place.
+  const regimeShownFor = (fromHealth) => {
+    const stored = form.regime_context_at_entry;
+    if (stored) {
+      const fromSaved = existingPlan && existingPlan.regime_context_at_entry === stored;
+      return [stored, fromSaved ? existingPlan.market || form.market : form.market];
+    }
+    if (editId && loadingExisting) return ["", form.market];
+    return [fromHealth, form.market];
+  };
 
   const regimeFromHealth = (() => {
     if (healthData?.data?.regime_status) return healthData.data.regime_status;
@@ -417,6 +432,7 @@ export default function TradePlan() {
       apiFetch(`${API_BASE}/trade-plans/${editId}`).then((r) => r.json()).then((res) => res.data),
     enabled: !!editId,
   });
+  const [regimeShown, regimeMarket] = regimeShownFor(regimeFromHealth);
 
   // ST-05 (BLG-FEAT-91): defaultRiskPercent for WhatIfSizingPreview — same
   // settings source as PositionSizingWidget (TradeEntry.js).
@@ -989,7 +1005,12 @@ export default function TradePlan() {
           </Field>
           <Field label="Regime at Entry">
             <div className="px-3 py-2 text-sm bg-app-raised border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 min-h-[38px] flex items-center">
-              {form.regime_context_at_entry || regimeFromHealth || <span className="text-slate-600 dark:text-slate-400 italic">loading…</span>}
+              {/* ST-05 (BLG-FE-310, v9.19): a label, not the stored code (trade_plan.md §Regime at Entry Display). */}
+              {regimeShown
+                ? regimeLabel(regimeShown, regimeMarket)
+                : (editId && loadingExisting) || !(healthData || healthError)
+                  ? <span className="text-slate-600 dark:text-slate-400 italic">loading…</span>
+                  : "—"}
             </div>
           </Field>
         </div>
@@ -1402,7 +1423,6 @@ export default function TradePlan() {
             <Button
               onClick={handleSubmit}
               disabled={isPending || !form.ticker}
-              className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0"
             >
               <Save className="w-4 h-4 mr-2" />
               {isPending ? "Saving…" : (editId || createdId) ? "Update Plan" : "Save Plan"}

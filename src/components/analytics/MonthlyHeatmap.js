@@ -116,10 +116,10 @@ export default function MonthlyHeatmap({ monthlyData, trades = [] }) {
                         onClick: (e) => handleTileClick(month, e),
                       })}
                       className={cn(
-                        "w-full aspect-square rounded-lg flex flex-col items-center justify-center p-3 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring",
+                        "w-full aspect-square rounded-lg flex flex-col items-center justify-center p-3 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring",
                         getColor(month.pnl),
                         isClickable
-                          ? "hover:scale-105 hover:shadow-lg cursor-pointer"
+                          ? "hover:scale-105 hover:shadow-lg motion-reduce:hover:transform-none cursor-pointer"
                           : "cursor-default",
                         isSelected && "ring-2 ring-inset ring-violet-400"
                       )}

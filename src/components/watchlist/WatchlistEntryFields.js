@@ -42,11 +42,12 @@ function MarketToggle({ market, isEdit, onSelect }) {
             key={m}
             type="button"
             disabled={isEdit}
+            aria-pressed={market === m}
             onClick={() => !isEdit && onSelect(m)}
             className={cn(
               "py-2 rounded-lg text-sm font-medium border transition-all",
               market === m
-                ? "bg-gradient-to-r from-cyan-500/20 to-violet-500/20 border-cyan-500/40 text-cyan-800 dark:text-cyan-400"
+                ? "bg-secondary text-secondary-foreground border-primary"
                 : "bg-app-raised border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400",
               isEdit && "opacity-50 cursor-not-allowed"
             )}

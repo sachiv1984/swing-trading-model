@@ -8,6 +8,7 @@ import { PAGE_LABELS } from "../lib/pageLabels";
 import DataState from "../components/ui/DataState";
 import { cn } from "../lib/utils";
 import { Plus, Trash2, ToggleLeft, ToggleRight, Loader2, X } from "lucide-react";
+import { FOCUS_RING } from "../lib/focusRing";
 
 // ST-15 (EPIC-03, BLG-FE-163, v8.8): search-input debounce, matching the
 // project-wide search-input debounce convention (not a new timing parameter
@@ -91,7 +92,7 @@ function AddTickerForm({ onAdded, onCancel }) {
     });
   }
 
-  const inputCls = "w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-app-fg focus:outline-none focus:border-cyan-500";
+  const inputCls = `w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-app-fg focus:border-cyan-500 ${FOCUS_RING}`;
   const labelCls = "block text-xs text-slate-600 dark:text-slate-400 mb-1";
 
   return (
@@ -276,7 +277,7 @@ export default function TickerUniverse() {
   }, [deactivateMutation, reactivateMutation]);
 
   const handleDelete = useCallback((row) => {
-    if (!window.confirm(`Permanently deactivate ${row.ticker}? (It can be re-added later.)`)) return;
+    if (!window.confirm(`Deactivate ${row.ticker}? You can re-add it later.`)) return;
     setPendingAction((p) => ({ ...p, [row.ticker]: true }));
     deactivateMutation.mutate(row.ticker);
   }, [deactivateMutation]);
@@ -322,14 +323,14 @@ export default function TickerUniverse() {
           placeholder="Search ticker or company…"
           aria-label="Search ticker or company"
           data-testid="ticker-search-input"
-          className="flex-1 min-w-[220px] px-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:outline-none focus:border-cyan-500"
+          className={`flex-1 min-w-[220px] px-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-cyan-500 ${FOCUS_RING}`}
         />
         <select
           value={sectorFilter}
           onChange={(e) => setSectorFilter(e.target.value)}
           aria-label="Filter by sector"
           data-testid="sector-filter"
-          className="px-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500"
+          className={`px-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:border-cyan-500 ${FOCUS_RING}`}
         >
           <option value="all">All Sectors</option>
           {sectorOptions.map((s) => (
@@ -341,7 +342,7 @@ export default function TickerUniverse() {
           onChange={(e) => setIndustryFilter(e.target.value)}
           aria-label="Filter by industry"
           data-testid="industry-filter"
-          className="px-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500"
+          className={`px-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:border-cyan-500 ${FOCUS_RING}`}
         >
           <option value="all">All Industries</option>
           {industryOptions.map((i) => (

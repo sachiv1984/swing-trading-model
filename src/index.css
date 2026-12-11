@@ -90,6 +90,20 @@
 @layer base {
   body {
     @apply bg-app-surface text-app-fg;
+    /* ST-10 (EPIC-01, v9.19, BLG-FE-322; design_system.md §Typography, ruling
+       2026-12-11): fixed-width digits app-wide, so every figure in a table,
+       card or tile lines up. Glyph shapes stay the same; digit widths become
+       equal (the "1" widens slightly). */
+    font-variant-numeric: tabular-nums;
+  }
+  /* The browser's own form-control styles reset font-variant-numeric, and
+     Tailwind's preflight does not inherit it, so typed numbers and counts in
+     native buttons kept proportional digits (EPIC-01 DoQ review, 2026-12-11). */
+  input,
+  select,
+  textarea,
+  button {
+    font-variant-numeric: inherit;
   }
 
   /* Scrollbar */

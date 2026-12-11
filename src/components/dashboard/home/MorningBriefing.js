@@ -13,7 +13,8 @@ export default function MorningBriefing() {
   const shown = quietDay ? shownCount(MORNING_BRIEFING_KEYS, quietDay.folded, quietDay.revealed) : MORNING_BRIEFING_KEYS.length;
   return (
     <section data-testid="morning-briefing" hidden={shown === 0}>
-      <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-3">Morning Briefing</p>
+      {/* ST-07 (BLG-FE-313, v9.19): h2; its five cards are h3. */}
+      <h2 className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-3">Morning Briefing</h2>
       <div className={`grid grid-cols-1 ${mdGridCols(shown)} gap-4`}>
         <ScreenerHitsCard />
         <ExitZoneCard />

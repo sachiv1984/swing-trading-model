@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-11-24 (ST-08, EPIC-02, v9.18, BLG-FE-323 — §UI Labels: Ticker Universe is a Settings detail page; Strategy Benchmark becomes the palette entry "Strategy vs backtest", a Performance section); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-259 — §UI Labels: one "Performance" row replaces "Analytics" and "Reports"); prior — 2026-11-16 (ST-05, EPIC-02, v9.17, BLG-FE-258 — §UI Labels: one "Journal" row replaces "Trade Reflections" and "Red Flag Journal"; the Positions "Trade Journal" deliberate difference removed); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — §UI Labels: new "Strategy-rule references" rule, § only in tooltips); prior — 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — §UI Labels: "How this works" row for `/Help`; tab titles use the product name "Momentum Trading Assistant"); prior — 2026-11-24 (ST-08, EPIC-02, v9.18, BLG-FE-323 — §UI Labels: Ticker Universe is a Settings detail page; Strategy Benchmark becomes the palette entry "Strategy vs backtest", a Performance section); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -285,7 +285,7 @@ This section is the single source for what each page and primary action is calle
 
 ### Page labels
 
-Page labels are in Title Case. The browser-tab title is `{Canonical label} · Position Manager` (`navigation.md` §Browser Tab Title).
+Page labels are in Title Case. The browser-tab title is `{Canonical label} · Momentum Trading Assistant`, the product name (Product Owner decision 2026-12-10, ST-01, v9.19; was "Position Manager") (`navigation.md` §Browser Tab Title).
 
 | Page key | Canonical label | Area | Sidebar | Heading | Palette | Deliberate difference |
 |----------|-----------------|------|---------|---------|---------|-----------------------|
@@ -298,7 +298,7 @@ Page labels are in Title Case. The browser-tab title is `{Canonical label} · Po
 | `Signals` | Signals | Find trades | Yes | Yes | Yes | — |
 | `Screener` | Screener | Find trades | Yes | Yes | Yes | — |
 | `Watchlist` | Watchlist | Find trades | Yes | Yes | Yes | — |
-| `Research` | Research | Find trades | Yes | Yes | Yes | The sidebar and palette entries open the `/Research` landing (`navigation.md` §Page Placement). With a ticker, the heading is `{TICKER} — Research` and the tab title is `{TICKER} · Research · Position Manager`. |
+| `Research` | Research | Find trades | Yes | Yes | Yes | The sidebar and palette entries open the `/Research` landing (`navigation.md` §Page Placement). With a ticker, the heading is `{TICKER} — Research` and the tab title is `{TICKER} · Research · Momentum Trading Assistant`. |
 | `TradePlans` | Trade Plans | Find trades | Yes | Yes | Yes | — |
 | `TradePlan` | Trade Plan | Find trades | No (detail) | Yes | Yes | Detail page: no sidebar entry. Its parent is Trade Plans. |
 | `TickerUniverse` | Ticker Universe | Settings | No (detail) | Yes | Yes | Detail page from v9.18 (ST-08, `navigation.md` v2.5): route `/settings/ticker-universe`, parent Settings, reached from the Settings "Screener universe" row and the palette. `/TickerUniverse` redirects. |
@@ -311,6 +311,7 @@ Page labels are in Title Case. The browser-tab title is `{Canonical label} · Po
 | `Settings` | Settings | Settings | Yes | Yes | Yes | — |
 | `NotificationPreferences` | Notification Preferences | Today | No (detail) | Yes | No | Detail page: no sidebar or palette entry. Its parent is Notifications; Settings links to it. |
 | `SystemStatus` | System Status | Settings | Yes | Yes | Yes | — |
+| `Help` | How this works | — | No (sidebar footer link) | Yes | Yes | Added v1.7 (ST-01, v9.19, `navigation.md` v2.8 §How This Works Route): route `/Help`, reached from the sidebar footer link and the palette; reference, not a job, so in no area. Sentence case, not Title Case, by design: the label is the decided view name (`docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §3.1). |
 | `Dashboard` (legacy) | — | — | — | — | — | Removed (ST-12). `/Dashboard` redirects to `/`. |
 | `PerformanceAnalytics`, `Reports` (legacy) | — | — | — | — | — | Removed (ST-06, v9.17). Redirect to `/Performance?section=analytics` and `/Performance?section=reports`. |
 | `TradeReflection`, `RedFlagJournal` (legacy) | — | — | — | — | — | Removed (ST-05, v9.17). Redirect to `/Journal?section=reflections` and `/Journal?section=red-flags`. |
@@ -339,6 +340,16 @@ Buttons are in Title Case. The keyboard-shortcut legend uses sentence case with 
 - **Trade** is the act of buying or selling, the plan for it, and the closed record of it. Use it for Trade Entry, Trade Plan(s), Trade History and "closed trade" (see **Trade** and **Closed Trade** above).
 - Entering a trade opens a position, and exiting a position closes the trade. A sentence may use both words when it refers to both. Do not use one in place of the other: a button that opens a holding says "position", not "trade".
 - The shortcut legend's "New trade" (`n`) becomes "New position" under this rule (ST-11).
+
+### Strategy-rule references
+
+**Decision (Product Owner, 2026-12-10; recorded by ST-04, EPIC-01, v9.19, BLG-UX-14):** visible text uses plain words, not strategy-rule section numbers. A reference such as "§7.2" may appear only in a tooltip (a `title` attribute, a hover or focus tooltip), where it helps a reader find the rule without cluttering the page.
+
+- Applies to every string a user can see: page copy, labels, helper text, captions, empty and error states, and backend messages the UI shows (an error `detail`, a 409 message).
+- Allowed: tooltip text (the Positions lifecycle badge tips, the Risk table's grace "not enforced" title, the stop details tooltip); internal values never shown or stored as text (the `SECTION_8_*` exit-category keys, which map to `stop_loss`, `risk_off` and `manual`); code comments; API-only messages that no screen triggers (the `stop_price` 400, the Settings fixed-field 400); `strategy_rules.md` itself and the specs.
+- Stored exit-reason values (`Stop Loss Hit`, `Manual Exit` and the rest) contain no §, so nothing is migrated.
+- Checked by `src/uiCopyRuleReferences.test.js` (front end) and `tests/test_ui_rule_references_backend.py` (the backend messages swept in ST-04).
+- Where a reference used to explain a rule, the plain words now carry it, and a message that rejects an action says what to do next (for example the no-valid-stop caption and 400: "Check the entry price; if it is right, the strategy has no stop for this trade, so skip it.").
 
 ---
 

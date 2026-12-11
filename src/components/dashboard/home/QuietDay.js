@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { foldedItems, isFolded } from "../../../lib/quietDay";
+import { FOCUS_RING } from "../../../lib/focusRing";
 
 // Quiet-day collapse (dashboard.md v4.4 §3A; ST-09, BLG-UX-11, v9.18). Each
 // foldable element reports whether it is folded; the page renders the
@@ -78,7 +79,7 @@ export function NothingToShowLine() {
               // Only while expanded, so it never names an id that is not rendered.
               aria-controls={ctx.revealed.has(item.key) ? `dashboard-${item.key}` : undefined}
               onClick={() => ctx.toggleReveal(item.key)}
-              className="text-app-fg underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
+              className={`text-app-fg underline-offset-2 hover:underline rounded-sm ${FOCUS_RING}`}
               data-testid={`nothing-to-show-${item.key}`}
             >
               {item.name}
@@ -86,7 +87,7 @@ export function NothingToShowLine() {
           ) : (
             <Link
               to={item.to}
-              className="text-app-fg underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
+              className={`text-app-fg underline-offset-2 hover:underline rounded-sm ${FOCUS_RING}`}
               data-testid={`nothing-to-show-${item.key}`}
             >
               {item.name}

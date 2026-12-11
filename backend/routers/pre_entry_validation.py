@@ -224,7 +224,7 @@ def _check_sizing_validity(entry_price: Optional[float], stop_price: Optional[fl
         return {
             "rule": "sizing_validity",
             "status": "fail",
-            "detail": "Entry price and stop price must each be greater than zero (strategy_rules.md §4.1.4)",
+            "detail": "Entry price and stop price must each be greater than zero.",
             "severity": "fail",
         }
     stop_distance = round(entry_price - stop_price, 6)

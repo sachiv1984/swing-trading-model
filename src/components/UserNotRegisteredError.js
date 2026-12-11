@@ -31,7 +31,7 @@ export default function UserNotRegisteredError() {
           </Button>
           <Button
             onClick={handleContactSupport}
-            className="flex-1 bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500"
+            className="flex-1"
           >
             Contact Support
           </Button>

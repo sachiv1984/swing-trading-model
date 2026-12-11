@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { formatCurrency, formatPercent } from "../../lib/format";
 import { exitReasonLabel } from "../../constants/exitReasons";
 import { todayLocal } from "../../lib/localDate";
+import { APP_TITLE } from "../../lib/pageLabels";
 
 // Exports use the full label from the shared module (legacy spellings resolve).
 const formatExitReason = exitReasonLabel;
@@ -66,7 +67,7 @@ export default function ExportModal({ open, onClose, positions, metrics, period,
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Performance Report - ${period}</title>
+        <title>Performance Report - ${period} - ${APP_TITLE}</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 40px; color: #1e293b; }
           h1 { color: #0f172a; border-bottom: 2px solid #22d3ee; padding-bottom: 10px; }
@@ -156,7 +157,7 @@ export default function ExportModal({ open, onClose, positions, metrics, period,
         </table>
 
         <div class="footer">
-          <p>Position Manager - Performance Report</p>
+          <p>${APP_TITLE} — Performance Report</p>
         </div>
       </body>
       </html>

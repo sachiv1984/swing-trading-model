@@ -26,6 +26,8 @@ export const createPageUrl = (pageName) => {
     TradePlan: '/TradePlan',
     TradePlans: '/TradePlans',
     Research: '/Research',
+    // navigation.md v2.8 (ST-01, BLG-UX-16, v9.19): the "How this works" view.
+    Help: '/Help',
   };
   return routes[pageName] || '/';
 };

@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { TrendingUp, TrendingDown, Trophy, AlertTriangle } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { signTone } from "../../lib/signTone";
 import { formatCurrency, formatR as sharedFormatR } from "../../lib/format";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -48,8 +49,6 @@ function formatDate(dateStr) {
 function TradeCard({ trade, rValue, isBest }) {
   const rText  = formatR(rValue);
   const pnlVal = trade.pnl ?? 0;
-  const pnlPos = pnlVal > 0;
-  const pnlNeg = pnlVal < 0;
 
   return (
     <div className={cn(
@@ -63,7 +62,7 @@ function TradeCard({ trade, rValue, isBest }) {
         <span className="font-bold text-app-fg text-base">{trade.ticker?.replace(".L", "") || "—"}</span>
         <span className={cn(
           "font-bold text-lg tabular-nums",
-          isBest ? "text-app-positive" : "text-app-negative"
+          signTone(rValue) // by sign, not by panel (BLG-FE-349)
         )}>
           {rText}
         </span>
@@ -71,7 +70,7 @@ function TradeCard({ trade, rValue, isBest }) {
 
       {/* Secondary row: P&L + exit date */}
       <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mb-2">
-        <span className={cn("font-medium", pnlPos ? "text-app-positive" : pnlNeg ? "text-app-negative" : "text-slate-700 dark:text-slate-300")}>
+        <span className={cn("font-medium", signTone(pnlVal))}>
           {formatPnL(pnlVal)}
         </span>
         <span>{formatDate(trade.exitDate)}</span>

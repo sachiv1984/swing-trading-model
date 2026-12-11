@@ -167,7 +167,7 @@ export default function Settings() {
       <PageHeader
         title={PAGE_LABELS.Settings}
         onward={{ label: PAGE_LABELS.NotificationPreferences, to: "/notifications/preferences" }}
-        description="Configure your strategy parameters and preferences"
+        description="Set fees, risk limits and preferences. Strategy parameters are shown for reference."
         actions={
           <div className="flex flex-wrap items-center justify-end gap-3 w-full sm:w-auto">
             {/* ST-26 (BLG-SEC-41, v9.12): last-change line, from the refetched settings (settings.md §Last Change Line) */}
@@ -175,7 +175,6 @@ export default function Settings() {
             <Button
               onClick={handleSave}
               disabled={saveMutation.isPending}
-              className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 shadow-lg shadow-violet-500/25"
             >
               {saveMutation.isPending ? (
                 <>
@@ -209,30 +208,30 @@ export default function Settings() {
               (strategy_rules.md §5–§7.2); numbers come from the constants module
               (settings.md v1.9 §1). */}
           <p data-testid="strategy-params-fixed-caption" className="text-xs text-slate-600 dark:text-slate-400">
-            These parameters are fixed by the strategy rules (§11) and are shown for reference.
+            These parameters are fixed by the strategy rules and are shown for reference.
           </p>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2" data-testid="strategy-param-min-hold-days">
               <p className="text-sm text-slate-600 dark:text-slate-400">Minimum Hold Days</p>
               <p className="text-sm font-medium text-slate-900 dark:text-white">{GRACE_PERIOD_DAYS}</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">Grace period in calendar days. Stops are not enforced or recalculated during grace (§6).</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Grace period in calendar days. Stops are not enforced or recalculated during grace.</p>
             </div>
             <div className="space-y-2" data-testid="strategy-param-atr-period">
               <p className="text-sm text-slate-600 dark:text-slate-400">ATR Period</p>
               <p className="text-sm font-medium text-slate-900 dark:text-white">{ATR_PERIOD_DAYS}</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">Lookback for the ATR calculation, in days (§7.1).</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Lookback for the ATR calculation, in days.</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2" data-testid="strategy-param-atr-multiplier-initial">
               <p className="text-sm text-slate-600 dark:text-slate-400">Initial Stop (ATR Multiple)</p>
               <p className="text-sm font-medium text-slate-900 dark:text-white">{INITIAL_ATR_MULTIPLIER.toFixed(1)}</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">Stop = price − {INITIAL_ATR_MULTIPLIER}×ATR for new and losing positions (§5, §7.2).</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Stop = price − {INITIAL_ATR_MULTIPLIER}×ATR for new and losing positions.</p>
             </div>
             <div className="space-y-2" data-testid="strategy-param-atr-multiplier-trailing">
               <p className="text-sm text-slate-600 dark:text-slate-400">Trailing Stop (ATR Multiple)</p>
               <p className="text-sm font-medium text-slate-900 dark:text-white">{PROFIT_ATR_MULTIPLIER.toFixed(1)}</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">Stop = price − {PROFIT_ATR_MULTIPLIER}×ATR for profitable positions, never below entry (§7.2).</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Stop = price − {PROFIT_ATR_MULTIPLIER}×ATR for profitable positions, never below entry.</p>
             </div>
           </div>
 

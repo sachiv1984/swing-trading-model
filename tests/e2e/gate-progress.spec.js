@@ -3,8 +3,8 @@
  *
  * Covers:
  *   SC-GP-01: Gate progress strip renders below session-summary cards on Dashboard
- *   SC-GP-02: Shows "{N}/20 closed trades · {M} more to unlock quality insights" with progress bar
- *   SC-GP-03: "Quality insights unlocked ✓" shown when gate is met
+ *   SC-GP-02: Shows "{N}/20 closed trades · {M} more before there are enough to judge results" with progress bar
+ *   SC-GP-03: "Enough closed trades to judge results ✓" shown when gate is met (ST-05, v9.19 copy)
  *   SC-GP-04: Component hides silently on API error
  *
  * Infrastructure: Playwright page.route() network interception.
@@ -70,20 +70,21 @@ test.describe('Trade Gate Proximity Indicator', () => {
     await mockGateMetrics(page, GATE_IN_PROGRESS);
     await navigateToDashboard(page);
 
-    // Current shipped copy (GateProgressStrip.js): "{closed}/{threshold} closed
-    // trades · {remaining} more to unlock quality insights" — the "PT-04/SI-02
-    // gate" internal code name is not surfaced to end users. Spec
-    // (dashboard.md §6) is stale relative to this; see BLG-SPEC-73.
+    // Copy (ST-05, v9.19, plain-language-copy record row 3; dashboard.md §6):
+    // "{closed}/{threshold} closed trades · {remaining} more before there are
+    // enough to judge results". The old "quality insights" wording is gone.
     await expect(page.getByText(/12\/20 closed trades/i)).toBeVisible({ timeout: 8000 });
-    await expect(page.getByText(/more to unlock quality insights/i)).toBeVisible();
+    await expect(page.getByText(/more before there are enough to judge results/i)).toBeVisible();
+    await expect(page.getByText(/quality insights/i)).toHaveCount(0);
   });
 
-  test('SC-GP-03: "Quality insights unlocked" shown when closed trades meet or exceed threshold', async ({ page }) => {
+  test('SC-GP-03: "Enough closed trades to judge results" shown when closed trades meet or exceed threshold', async ({ page }) => {
     await mockGateMetrics(page, GATE_MET);
     await navigateToDashboard(page);
 
     await expect(page.getByTestId('gate-progress-strip')).toBeVisible({ timeout: 8000 });
-    await expect(page.getByText(/quality insights unlocked/i)).toBeVisible();
+    await expect(page.getByText('Enough closed trades to judge results ✓', { exact: true })).toBeVisible();
+    await expect(page.getByText(/quality insights/i)).toHaveCount(0);
   });
 
   test('SC-GP-04: Component hides silently on API error — Dashboard remains usable', async ({ page }) => {

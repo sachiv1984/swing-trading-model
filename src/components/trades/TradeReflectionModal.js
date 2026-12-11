@@ -188,7 +188,7 @@ export default function TradeReflectionModal({ trade, open, onClose }) {
           <Button
             onClick={handleSave}
             disabled={saving || saved}
-            className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 min-w-[140px]"
+            className="min-w-[140px]"
           >
             {saved ? (
               <><CheckCircle2 className="w-4 h-4 mr-2" />Saved!</>

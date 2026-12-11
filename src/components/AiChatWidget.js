@@ -4,10 +4,11 @@ import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { api } from '../api/base44Client';
 import AiDisclaimer from './shared/AiDisclaimer';
+import { FOCUS_RING } from "../lib/focusRing";
 
 // ST-22 (EPIC-03, v9.13, BLG-FE-208): useful / not-useful rating under each
 // model answer. Design: docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
-// (positions.md §AI Trade Advisor Widget §Answer Rating). The panel follows the
+// (positions.md §Ask the AI Widget §Answer Rating). The panel follows the
 // theme since ST-08 (v9.17, BLG-FE-303), so the rating colours use the app-*
 // tokens and light/dark pairs.
 const RATING_OPTIONS = [
@@ -135,7 +136,7 @@ export default function AiChatWidget() {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-app-fg">AI Trade Advisor</span>
+              <span className="text-sm font-semibold text-app-fg">Ask the AI</span>
               <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-700 text-white">
                 Advisory
               </span>
@@ -144,7 +145,7 @@ export default function AiChatWidget() {
               onClick={handleClose}
               className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               data-testid="ai-chat-close"
-              aria-label="Close AI Trade Advisor"
+              aria-label="Close Ask the AI"
             >
               <X className="w-4 h-4" />
             </button>
@@ -185,9 +186,9 @@ export default function AiChatWidget() {
               <div className="flex justify-start" data-testid="ai-chat-loading">
                 <div className="bg-slate-200 dark:bg-slate-700 rounded-lg px-3 py-2">
                   <span className="flex gap-1 items-center text-slate-600 dark:text-slate-400 text-xs">
-                    <span className="animate-bounce" style={{ animationDelay: '0ms' }}>•</span>
-                    <span className="animate-bounce" style={{ animationDelay: '150ms' }}>•</span>
-                    <span className="animate-bounce" style={{ animationDelay: '300ms' }}>•</span>
+                    <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '0ms' }}>•</span>
+                    <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '150ms' }}>•</span>
+                    <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '300ms' }}>•</span>
                   </span>
                 </div>
               </div>
@@ -215,7 +216,7 @@ export default function AiChatWidget() {
               onChange={e => setInput(e.target.value)}
               disabled={loading}
               placeholder="Ask about your portfolio…"
-              className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-sm text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:outline-none focus:border-blue-500 disabled:opacity-50"
+              className={`flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-sm text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-blue-500 disabled:opacity-50 ${FOCUS_RING}`}
               data-testid="ai-chat-input"
             />
             <button
@@ -240,7 +241,7 @@ export default function AiChatWidget() {
           data-testid="ai-chat-open-btn"
         >
           <MessageCircle className="w-4 h-4" />
-          Ask Advisor
+          Ask the AI
         </button>
       )}
     </div>

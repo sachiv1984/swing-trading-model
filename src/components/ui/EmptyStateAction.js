@@ -10,13 +10,13 @@ import { Button } from "./button";
 // Design: docs/design/2026-09-21__release-v9.6/empty-state-next-action/decision_record.md
 export default function EmptyStateAction({ to, onClick, variant = "link", disabled = false, children }) {
   if (variant === "button") {
-    const cls = "bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0";
+    // ST-09 (BLG-FE-321, v9.19): the default (solid primary) variant, no gradient.
     return to ? (
-      <Button asChild className={cls}>
+      <Button asChild>
         <Link to={to} data-testid="empty-state-action">{children}</Link>
       </Button>
     ) : (
-      <Button onClick={onClick} disabled={disabled} className={cls} data-testid="empty-state-action">
+      <Button onClick={onClick} disabled={disabled} data-testid="empty-state-action">
         {children}
       </Button>
     );

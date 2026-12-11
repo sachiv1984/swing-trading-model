@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.15
-**Last Updated:** 2026-11-23 (ST-31, EPIC-05, v9.18, BLG-FE-225 — §ATR (14-day): the preview is cached per ticker and market for 5 minutes); prior — 2026-11-06 (v9.16 design gate — ST-05/BLG-FE-271: §Pre-Entry Checks plan-linked rows re-run the checks when the plan's snapshot is over 24 hours old or holds an unacknowledged WARN/FAIL); prior — 2026-11-04 (ST-01, EPIC-01, v9.15, BLG-FE-244 — §Pre-Entry Checks: Branch A (acknowledge to proceed) ruled, Branch B row deleted; implemented in TradeEntry.js); prior history retained — see prior entries in version control
+**Version:** 1.16
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — system stop captions drop "(§5)"; the no-valid-stop caption ends with a next step); prior — 2026-11-23 (ST-31, EPIC-05, v9.18, BLG-FE-225 — §ATR (14-day): the preview is cached per ticker and market for 5 minutes); prior — 2026-11-06 (v9.16 design gate — ST-05/BLG-FE-271: §Pre-Entry Checks plan-linked rows re-run the checks when the plan's snapshot is over 24 hours old or holds an unacknowledged WARN/FAIL); prior history retained — see prior entries in version control
 **Design Source (v1.14):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md
 **Design Source (v1.12):** docs/design/2026-11-03__release-v9.15/trade-entry-pre-entry-checks/decision_record.md, docs/design/2026-11-03__release-v9.15/trade-entry-fx-rate/decision_record.md
 **Design Source (v1.10):** docs/design/2026-10-16__release-v9.13/initial-stop-at-or-below-zero/decision_record.md
@@ -79,10 +79,10 @@ Users rely on this form to:
 
 | State | Value | Caption (muted `text-xs`) |
 |-------|-------|---------------------------|
-| Entry + ATR present | `Entry − {mult}× ATR`, native currency, 2 dp, `text-rose-400` | "Entry − {mult}× ATR (§5). This is the stop that will be stored." |
+| Entry + ATR present | `Entry − {mult}× ATR`, native currency, 2 dp, `text-rose-400` | "Entry − {mult}× ATR. This is the stop that will be stored." |
 | Entry present, ATR blank, preview fetching (v1.9) | "Fetching ATR…" (muted) | — |
-| Entry present, ATR blank, preview ATR available (v1.9, ST-17) | `Entry − {mult}× ATR` using the fetched ATR, native currency, 2 dp, `text-rose-400` | "Entry − {mult}× ATR (§5), using the fetched 14-day ATR. The stop is recalculated at save and may differ slightly if prices update before then." |
-| Preview ATR available and `entry − {mult}× ATR ≤ 0` (v1.10, ST-06; Branch A, reject — ruled v1.11) | "No valid stop" (`text-rose-700 dark:text-rose-400`) | "{mult}× the fetched 14-day ATR ({ATR} {£\|$}) is at or above the entry price, so the stop would be at or below zero. §5 cannot set a stop for this entry." (`data-testid="initial-stop-invalid"`, `role="status"`). **Submit is disabled.** Risk shows "—"; the sizing widget shows its empty hint. |
+| Entry present, ATR blank, preview ATR available (v1.9, ST-17) | `Entry − {mult}× ATR` using the fetched ATR, native currency, 2 dp, `text-rose-400` | "Entry − {mult}× ATR, using the fetched 14-day ATR. The stop is recalculated at save and may differ slightly if prices update before then." |
+| Preview ATR available and `entry − {mult}× ATR ≤ 0` (v1.10, ST-06; Branch A, reject — ruled v1.11) | "No valid stop" (`text-rose-700 dark:text-rose-400`) | "{mult}× the fetched 14-day ATR ({ATR} {£\|$}) is at or above the entry price, so the stop would be at or below zero. Check the entry price; if it is right, the strategy has no stop for this trade, so skip it." (`data-testid="initial-stop-invalid"`, `role="status"`). **Submit is disabled.** Risk shows "—"; the sizing widget shows its empty hint. |
 | Entry present, ATR blank, preview `null` or failed | "Calculated on save" | "The system fetches the 14-day ATR for {TICKER} and sets the stop at Entry − {mult}× ATR." (no error banner) |
 | Entry blank | "—" | — |
 

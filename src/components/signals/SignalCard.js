@@ -196,7 +196,7 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
             onClick={() => onAddToWatchlist(signal)}
             disabled={isAddingToWatchlist}
             data-testid="add-to-watchlist-btn"
-            className="flex-1 bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white font-semibold h-11"
+            className="flex-1 font-semibold h-11"
           >
             <Bookmark className="w-5 h-5 mr-2" />
             {isAddingToWatchlist ? "Adding…" : "Add to Watchlist"}

@@ -7,6 +7,8 @@
  *   SC-DBF-01: No debrief yet — empty state + "Generate Debrief" button shown
  *   SC-DBF-02: Clicking Generate calls POST and renders the returned debrief
  *   SC-DBF-03: Existing debrief (GET 200) renders summary + focus area directly
+ *   SC-DBF-03b: The AI data note shows under the header, with and without a debrief (v9.19 ST-03)
+ *   SC-DBF-03c: The AI data note is hidden while a debrief is generated (v9.19 ST-03)
  *   SC-DBF-04: focus_area_text null (fallback) shows the compliance-fallback message, no focus-area block
  *   SC-DBF-05: Regression — Plan vs Reality section still renders alongside the new Debrief section
  *   SC-DBF-06: Regenerate has a visible border/background in dark and light themes; axe scan of the
@@ -187,6 +189,48 @@ test.describe('SC-DBF-03 — Existing debrief renders on load', () => {
     await expect(page.getByTestId('debrief-content')).toBeVisible({ timeout: 8000 });
     await expect(page.getByText(/your exit was 3 days earlier/i)).toBeVisible();
     await expect(page.getByTestId('regenerate-debrief-btn')).toBeVisible();
+    // v9.19 ST-03 (BLG-UX-18): the AI data note under the section header.
+    await expect(page.getByTestId('trade-debrief-section').getByTestId('ai-data-note')).toHaveText(
+      'Uses Anthropic: portfolio details are sent to generate this. Where your data goes'
+    );
+  });
+
+  test('SC-DBF-03b: the AI data note shows in the empty state too (v9.19 ST-03)', async ({ page }) => {
+    await mockFallback(page);
+    await mockAnalytics(page);
+    await mockTrades(page);
+    await mockPlanVsRealityNotFound(page);
+    await page.route(new RegExp(`/trades/${TRADE_ID}/debrief`), (route) =>
+      route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'No debrief generated yet for this trade' }) })
+    );
+    await gotoAndExpand(page);
+    await expect(page.getByTestId('generate-debrief-btn')).toBeVisible({ timeout: 8000 });
+    await expect(page.getByTestId('trade-debrief-section').getByTestId('ai-data-note')).toBeVisible();
+  });
+
+  test('SC-DBF-03c: the AI data note is hidden while a debrief is generated (v9.19 ST-03, trade_history.md v1.21)', async ({ page }) => {
+    await mockFallback(page);
+    await mockAnalytics(page);
+    await mockTrades(page);
+    await mockPlanVsRealityNotFound(page);
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(new RegExp(`/trades/${TRADE_ID}/debrief`), async (route) => {
+      if (route.request().method() === 'GET') {
+        return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'No debrief generated yet for this trade' }) });
+      }
+      await held;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DEBRIEF_OK) });
+    });
+    await gotoAndExpand(page);
+    const section = page.getByTestId('trade-debrief-section');
+    await expect(section.getByTestId('ai-data-note')).toBeVisible({ timeout: 8000 });
+    await page.getByTestId('generate-debrief-btn').click();
+    await expect(page.getByTestId('generate-debrief-btn')).toHaveText('Generating…');
+    await expect(section.getByTestId('ai-data-note')).toHaveCount(0);
+    release();
+    await expect(page.getByTestId('debrief-content')).toBeVisible({ timeout: 8000 });
+    await expect(section.getByTestId('ai-data-note')).toBeVisible();
   });
 });
 

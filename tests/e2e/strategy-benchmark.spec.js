@@ -436,7 +436,7 @@ test.describe('SC-SB-08 — Section heading, intro and filter bar (performance.m
 
     const heading = page.locator('#strategy-vs-backtest > h2');
     await expect(heading).toHaveText('Strategy vs backtest', { timeout: 10000 });
-    await expect(page.getByTestId('benchmark-intro')).toHaveText('Compare live trading vs backtest');
+    await expect(page.getByTestId('benchmark-intro')).toHaveText('How your live trades compare with the backtest of the same rules');
     // Panel headings sit one level below the section heading.
     await expect(page.getByTestId('benchmark-panel-1').getByRole('heading', { level: 3, name: 'Performance Parity' })).toBeVisible();
   });

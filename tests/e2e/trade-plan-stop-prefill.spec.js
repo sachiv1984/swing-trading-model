@@ -118,7 +118,7 @@ test('SC-TPSP-03: a typed stop is kept when the entry changes, and the line stat
 
   // §5 stop = 180 − 5 × 3.45 = 162.75.
   await expect(note(page)).toHaveText(
-    "Trade Entry will store a stop of about $162.75 (entry − 5×ATR, using the signal's ATR of $3.45; §5). The suggested size above uses your stop of $160.00.",
+    "Trade Entry will store a stop of about $162.75 (entry − 5×ATR, using the signal's ATR of $3.45). The suggested size above uses your stop of $160.00.",
     { timeout: 5000 }
   );
 

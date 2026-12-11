@@ -5,7 +5,9 @@ import { api } from '../../../api/base44Client';
 import { RefreshCw, ChevronDown, ChevronRight, Send, MessageSquare } from 'lucide-react';
 import DataState from '../../ui/DataState';
 import AiDisclaimer from '../../shared/AiDisclaimer';
-import { useQuietDayFold } from "./QuietDay";
+import { useQuietDay, useQuietDayFold } from "./QuietDay";
+import { MORNING_BRIEFING_KEYS, shownCount } from "../../../lib/quietDay";
+import { FOCUS_RING } from "../../../lib/focusRing";
 
 const STORAGE_KEY = 'ai-briefing-collapsed-sections-v1';
 
@@ -112,6 +114,12 @@ export default function AiDailyBriefing() {
   // card folds into the "Nothing to show" line, whose "AI briefing" button
   // reveals it (with Regenerate) for the rest of the visit.
   const hidden = useQuietDayFold("ai-briefing", { isLoading: loading, error, empty: !briefing });
+  // ST-07 (BLG-FE-313, v9.19): h3 under the Morning Briefing h2; when all five
+  // briefing cards fold, that h2 is hidden, so this title becomes the h2 and is
+  // not listed under "Due today" (dashboard.md §3 Heading Outline).
+  const quietDay = useQuietDay();
+  const morningShown = quietDay ? shownCount(MORNING_BRIEFING_KEYS, quietDay.folded, quietDay.revealed) : MORNING_BRIEFING_KEYS.length;
+  const TitleHeading = morningShown === 0 ? "h2" : "h3";
   if (hidden) return null;
 
   const generatedTime = briefing?.generated_at
@@ -126,7 +134,7 @@ export default function AiDailyBriefing() {
     >
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-900 dark:text-white">Today's Briefing</span>
+        <TitleHeading className="text-sm font-semibold text-slate-900 dark:text-white">Today's Briefing</TitleHeading>
         <div className="flex items-center gap-3">
           {generatedTime && (
             <span className="text-xs text-slate-600 dark:text-slate-400">Generated {generatedTime}</span>
@@ -144,7 +152,10 @@ export default function AiDailyBriefing() {
       </div>
 
       {/* Advisory label — non-dismissible */}
-      <AiDisclaimer variant="badge" />
+      {/* The card's chat box sends a typed question too, so the data note uses
+          the question wording (dashboard.md v4.10; Product Owner and AI
+          Compliance & Governance Officer ruling 2026-12-10). */}
+      <AiDisclaimer variant="badge" showDataNote={!loading} dataNoteKind="question" />
 
       {/* Body */}
       {loading && (
@@ -170,7 +181,7 @@ export default function AiDailyBriefing() {
             empty
             emptyIcon={<MessageSquare className="w-8 h-8 text-slate-600 dark:text-slate-400" />}
             emptyHeading="No briefing for today"
-            emptyBody="Click Regenerate to generate your daily summary."
+            emptyBody="Regenerate to get today's summary."
           />
         </div>
       )}
@@ -236,7 +247,7 @@ export default function AiDailyBriefing() {
                   onChange={e => setChatQuestion(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && !chatLoading && sendChat()}
                   placeholder="Ask about today's briefing…"
-                  className="flex-1 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-slate-900 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-slate-400"
+                  className={`flex-1 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-slate-900 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-500 focus:border-slate-400 ${FOCUS_RING}`}
                   disabled={chatLoading}
                   data-testid="briefing-chat-input"
                 />

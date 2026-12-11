@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-10 (Sprint Planning `2026-12-10__release-v9.19` — 3 new item(s) added: BLG-BE-240, BLG-FE-340, BLG-FE-341; design gate observations, Product Owner authorised); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 12, `GROOM-20261210-01` — 46 ✅ COMPLETE items archived to `backlog_archive.md`; 372 open); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 3 and STEP 8 — 37 shipped source items bannered ✅ COMPLETE; BLG-GOV-421 kept open for AC 3 with a remainder estimate; 2 new items added: BLG-GOV-432, BLG-GOV-433; BLG-GOV-430 and BLG-QA-279 Source gain their `LL-*` IDs); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (EPIC-01 PR review: BLG-QA-285 added; BLG-FE-349 marked complete (fixed in-branch); BLG-FE-342 core-form slice and BLG-FE-349 raised to P2); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-12, EPIC-01 — 9 new items added: BLG-FE-345 to BLG-FE-353); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-10, EPIC-01 — 1 new item added: BLG-OPS-225); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -3346,6 +3346,7 @@ Since v9.13 ST-09, `get_monthly_pnl_report` leaves out all four restatement fiel
 **Source:** PR #2073 agent-mediated reviews (Product Owner and Director of Quality roles), ST-06 and ST-08 / EPIC-02, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
 **Effort:** S (~0.5d)
 **Provisional-Target:** v9.15 (retargeted 2026-11-03 from v9.14, PMO Lead with the item owners, user-directed; post-ship closure `2026-10-29__release-v9.14` §6 row 5)
+**Progress (2026-12-10, v9.19 ST-04, EPIC-01):** copy part done — the `initial-stop-invalid` caption and the fetched-ATR 400 are plain words with a next step and no rule reference, the 400 is built from `ATR_PERIOD_DAYS` (a test patches it), and `position_form.md` v1.16 / `portfolio_endpoints.md` v2.15.1 / SC-TAP-06 and SC-TAP-08 match. Still open: whether the save-time rejection stays visible on the form (now governed by `design_system.md` v1.30 §Error Messages; see BLG-FE-342) and the Strategy Rules & System Intent Owner confirmation that the reject behaviour is unchanged (status and rule unchanged; wording only).
 
 **Problem**
 ST-06's "No valid stop" caption on Trade Entry explains why there is no stop but cites "§5" and gives no next step (for example, that the instrument is too volatile for the strategy). When the fetched ATR is rejected at save, the trader sees the backend 400 only in a toast that disappears, and it cites "strategy_rules.md §5"; the ST-08 settings 400 similarly cites §11/§12.3, with precedent at `main.py` and `pre_entry_validation.py`. The fetched-ATR 400 in `position_service.add_position` also hard-codes "14-day" instead of `ATR_PERIOD_DAYS`, unlike the caption and the settings 400. The current wording was set by `ESC-EXEC-20261017-02` condition 2, so a change needs a recorded decision.
@@ -5113,6 +5114,7 @@ New signal cards now carry three buttons (Add to Watchlist, Plan this, Dismiss) 
 **Source:** Product Owner findings 3 and 5, PR #2228 agent-mediated review (EPIC-02, `2026-11-06__release-v9.16`) — 2026-11-09
 **Effort:** XS (<1h)
 **Provisional-Target:** v9.17
+**Progress (2026-12-10, v9.19 ST-04, EPIC-01):** copy part done — the suggested-size line reads "Suggested size: {N} shares ({risk}% risk)" (no "§4.1"; `trade_plan.md` v1.33). Still open: the "Plan this" placement decision.
 
 **Problem**
 On watchlisted Signals cards "Plan this" sits alone on a row under the watchlist banner (`SignalCard.js`), which looks detached. The Trade Plan line "Suggested size: N shares (§4.1, R% risk)" (`PlanSuggestedSize.js`) puts an internal section reference in user copy. Both follow the `signal-to-plan-flow` decision record.
@@ -8056,6 +8058,29 @@ The expanded row's "Not known (no entry check recorded)" (`trade_history.md` §R
 
 ---
 
+### BLG-QA-285 — Run the screen-reader listen-through of the four core journeys
+**Priority:** P3 (Low)
+**Type:** QA / Accessibility
+**Owner:** QA & Testing Owner; Head of UX & Design
+**Source:** v9.19 ST-12 (EPIC-01) — the 2026-12-11 ruling replaced the manual WCAG 2.2 walk with automated checks plus a 20–30 minute screen-reader listen-through; raised as untracked by the Director of Quality and Product Owner at the EPIC-01 PR review — 2026-12-11
+**Effort:** XS (~30 min, human with VoiceOver or NVDA)
+**Provisional-Target:** v9.19 (before release close), else v9.20
+
+**Problem**
+The automated checks in `tests/e2e/wcag22-journeys.spec.js` cannot hear what a screen reader announces: names that are present but misleading, reading order, and whether live updates (toasts, the command palette, dialog titles) are announced. The ST-12 ruling kept a short human listen-through for this, and the "Screen-reader listen-through" section of `docs/qa/wcag22_manual_pass_v9.19.md` is still blank. Without an owner it may never happen.
+
+**Scope**
+- Walk the four core journeys (Daily review, Exit, Signal to entry, Weekly review) on staging with VoiceOver or NVDA, using the table in the record's "Screen-reader listen-through" section
+- Fill in that section: date, tester, screen reader and browser, and a result per journey
+- File a backlog item for each failure
+
+**Acceptance Criteria**
+- The record's listen-through section carries a date, a tester, the screen reader used and a result for each of the four journeys
+- Every failure it records names a backlog item
+- The ST-12 row of `qa_evidence_EPIC-01.md` (or the v9.19 delivery verification) cites the date
+
+---
+
 ### BLG-BE-238 — Make the Weekly Digest's realised P&L window 7 dates, or name it
 **Priority:** P3 (Low)
 **Type:** Backend Engineering
@@ -8249,5 +8274,281 @@ Nine primitives in `src/components/ui/` (`button.js`, `input.js`, `textarea.js`,
 **Acceptance Criteria**
 - None of the nine primitives uses `ring-1` for focus (grep), and each shows the shared focus ring when focused by keyboard (Playwright class or screenshot assertion)
 - Visual baselines updated; the axe scans pass
+
+---
+
+### BLG-FE-342 — Bring the 12 forms listed in the error-message standard into line with it
+**Priority:** P2 (Medium) for the Exit dialog, Trade Plan and Trade Entry; P3 (Low) for the other nine forms (raised by the Product Owner, EPIC-01 PR review, 2026-12-11: those three are on the core journeys, where ST-12 recorded 3.3.1/3.3.3 Fail)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Head of Engineering
+**Source:** ST-06 (EPIC-01, v9.19, `BLG-SPEC-240`) — `design_system.md` v1.30 §Error Messages, approved by the Head of UX & Design 2026-12-10 (`ESC-EXEC-20261210-01`, option (a)) — 2026-12-10
+**Effort:** L (~3–4 days; can be split per form)
+**Provisional-Target:** v9.20 for the Exit dialog, Trade Plan and Trade Entry; TBD for the rest
+
+**Problem**
+`design_system.md` v1.30 §Error Messages sets one error standard (an inline message per field with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, plain wording with no "invalid" or "please", form errors not only in toasts, and a submit that is not disabled to signal invalid input). Its §5 lists 12 forms that do not meet it: Settings, Exit dialog, Trade Plan, Trade Entry, Alert thresholds, Custom price alerts, Cash Management, Ticker Universe add, Watchlist entry, Saved filters, Split confirmation and Trade reflection. Until they are fixed, the app keeps the mixed error handling the re-review found (§9.1, §13.2), and screen-reader users are not told which field failed or why.
+
+**Scope**
+- For each listed form: inline messages with `aria-invalid` and `aria-describedby`; an error summary with focus move for multi-field forms; an enabled submit; wording per §Error Messages 3; whole-form failures shown in the form, not only in a toast
+- Cross-reference `BLG-UX-06` (one Settings save-time case) and fold it in if it is still open
+- Remove each form's row from §Error Messages 5 as it is fixed
+
+**Acceptance Criteria**
+- Each listed form meets §Error Messages 1–4 (Playwright per form: a blocked submit shows the summary, focus moves to it, each summary link focuses its field, and the field has `aria-invalid="true"`)
+- §Error Messages 5 lists no form
+
+---
+
+### BLG-FE-343 — Decide whether editing a trade plan may fill an empty "Regime at Entry" with today's regime
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Strategy Rules & System Intent Owner
+**Source:** v9.19 ST-05 (EPIC-01, BLG-FE-310) code review, pre-existing; filed by user choice 2026-12-10 — 2026-12-10
+**Effort:** S (~0.5 day, ruling plus a small change)
+**Provisional-Target:** TBD
+
+**Problem**
+When a saved plan has an empty `regime_context_at_entry` (an older plan, or one the AI fill left empty), the edit form shows today's market regime in "Regime at Entry", and Save writes today's regime into the plan (`TradePlan.js` save payload: `form.regime_context_at_entry || regimeFromHealth`). For a plan whose trade was already entered, that records a regime that was not the one at entry. For a draft not yet entered, today's regime is arguably right. No spec says which applies.
+
+**Scope**
+- Rule on whether an edit may fill an empty regime, and whether the answer depends on plan status (draft vs entered)
+- Implement the ruling in the display and the save payload together, so the field always shows what Save writes; record it in `trade_plan.md` §Regime at Entry Display
+
+**Acceptance Criteria**
+- A dated ruling is recorded in `trade_plan.md`
+- Playwright: editing a plan with an empty regime shows and saves exactly what the ruling says, for a draft and for an entered plan
+
+---
+
+### BLG-FE-344 — Stop the components/ui enter and exit animations under reduced motion
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** v9.19 ST-08 (EPIC-01, BLG-FE-314) high code review — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** TBD
+
+**Problem**
+ST-08 stops framer-motion movement, the heatmap hover scale and the chevron and loading-dot animations when the OS asks for reduced motion (`design_system.md` v1.31 §Hover & Focus States). The `components/ui` primitives still run their `tailwindcss-animate` enter and exit animations: dialog, alert dialog, popover, select, dropdown and tooltip zoom in and out, and sheet and toast slide. Decision record polish-and-motion §3 scoped ST-08 to framer-motion and CSS hover movement, so these were left. A user who asked for reduced motion still sees every dialog zoom.
+
+**Scope**
+- Add `motion-reduce:animate-none` (or the `data-[state]` equivalents) to each `components/ui` primitive that uses `animate-in`/`animate-out`, `zoom-*`, `slide-in-from-*` or `fade-*`, keeping open and close behaviour unchanged
+- Update `design_system.md` §Hover & Focus States to drop the "Not yet covered" sentence
+
+**Acceptance Criteria**
+- With `reducedMotion: 'reduce'` emulated, opening a dialog, a select and a toast shows no intermediate scale or translate frame (Playwright, the frame-sampling method of SC-FRM-09)
+- Without it, the same elements still animate
+
+---
+
+### BLG-FE-345 — Make sortable table column headers work from the keyboard
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 2.1.1 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+Sortable column headers are `<th onClick>` with a pointer cursor and no focusable control, so a keyboard user cannot change the sort. Found on the Screener (Price, ATR, Signal; `src/pages/Screener.js` SortableHeader), Trade History (`src/components/trades/TradeHistoryTable.js`, every sortable column), the Reports trade table (`src/components/performance/ReportViews.js`) and Tag Performance (`src/components/analytics/TagPerformance.js`). This fails WCAG 2.1.1 Keyboard (Level A).
+
+**Scope**
+- Put a `<button>` inside each sortable `<th>` (one shared sortable-header component), with `FOCUS_RING` and the existing sort icon
+- Set `aria-sort` on the active column's `<th>`
+- Remove the KNOWN entries for these headers in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- Each listed header can be focused with Tab and sorts with Enter and Space (Playwright)
+- The active column has `aria-sort="ascending"` or `"descending"`
+- `wcag22-journeys.spec.js` reports no 2.1.1 finding for these pages with their KNOWN entries removed
+
+---
+
+### BLG-FE-346 — Return focus to the opener when the journeys' dialogs, panels and command palette close
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 2.4.3 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+After the Exit Position dialog, the Daily Position Monitor or the command palette closes with Escape, or the Screener add-to-watchlist panel or the Ask the AI chat closes with its own Cancel/Close control, focus lands on the page body, not on the control that opened it. A keyboard or screen-reader user loses their place and has to Tab from the top of the page. This fails WCAG 2.4.3 Focus Order (Level A). The v8.3 ST-11 precedent applies: Radix restores focus only to a `Dialog.Trigger`, or when `onCloseAutoFocus` moves it.
+
+**Scope**
+- Return focus to the opening control on close for the five overlays (an explicit `onCloseAutoFocus`, or keep a ref to the opener)
+- For the Exit dialog, return focus to the row's Exit button, or to the row if the position has gone
+- Remove the 2.4.3 KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- Opening each overlay with Enter and closing it (Escape, or its own Close/Cancel control) leaves focus on its opener (Playwright, both themes)
+- After a confirmed exit, focus lands on a sensible element in the Positions table, not on the body
+
+---
+
+### BLG-FE-347 — Stop the Signals cards and Performance page scrolling sideways at 320 px
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.4.10 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+At 320 CSS px wide (1280 px at 400% zoom) two pages scroll sideways. On Signals, the signal card's action row keeps the Dismiss button on one line and widens the page to 404 px (`src/components/signals/SignalCard.js`); with the CI runner's wider fonts the "Plan this" link and the "Entered" badge stick out too. On Performance (Summary and Analytics), the report Download PDF / Download CSV row and the monthly heatmap legend (`src/components/analytics/MonthlyHeatmap.js`, last swatch "<-£500") do not wrap, widening the page to 332 px. This fails WCAG 1.4.10 Reflow (Level AA).
+
+**Scope**
+- Let the signal card action row and the download row wrap (`flex-wrap`), and wrap the heatmap legend
+- Remove the 1.4.10 KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- At a 320 px viewport, `document.documentElement.scrollWidth` equals the viewport width on Signals and on both Performance sections (Playwright)
+- `wcag22-journeys.spec.js` reports no 1.4.10 finding for these pages with their KNOWN entries removed
+
+---
+
+### BLG-FE-348 — Keep the Signals market filter label readable with WCAG text spacing
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.4.12 failure — 2026-12-11
+**Effort:** XS (<1 h)
+**Provisional-Target:** v9.20
+
+**Problem**
+The Signals market filter (`src/pages/Signals.js`, `SelectTrigger` with fixed `w-32`) cuts "All Markets" off when the WCAG 1.4.12 text-spacing overrides are applied (letter spacing 0.12em, word spacing 0.16em), because the value is clipped to one line at a fixed width. This fails WCAG 1.4.12 Text Spacing (Level AA).
+
+**Scope**
+- Use a minimum width (`min-w-32`) or let the trigger size to its content
+- Remove the 1.4.12 KNOWN entry in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- With the text-spacing overrides applied, "All Markets" is not clipped (Playwright, via `textSpacingClipping`)
+
+---
+
+### BLG-FE-349 — Stop the Worst trades list showing gains in the loss colour
+✅ COMPLETE — 2026-12-11, fixed in-branch on `exec/2026-12-10__release-v9.19/EPIC-01` (ST-12 follow-up, by Product Owner ruling at the EPIC-01 PR review). The source was `src/components/analytics/TopPerformers.js` (the "Top 5 Losing Trades" list), not `BestWorstTrades.js` as first written; `MarketComparison.js` also forced the Worst Performer figure negative (`-Math.abs`) and now shows the real figure. The same pass fixed `BestWorstTrades.js` (R and P&L) and `RMultipleAnalysis.js` (Best/Worst Trade R; the worst is labelled "Lowest R" when it was not a loss). The 1.4.1 check matches money only, so R values rely on the unit test. Both colour by sign through `src/lib/signTone.js` (unit test `signTone.test.js`); the `wcag22-journeys.spec.js` KNOWN entry was removed, so the 1.4.1 check now guards it.
+**Priority:** P2 (Medium; raised from P3 by the Product Owner, EPIC-01 PR review, 2026-12-11: a figure in the wrong colour is a correctness problem)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — found by the 1.4.1 colour check — 2026-12-11
+**Effort:** XS (<1 h)
+**Provisional-Target:** v9.20
+
+**Problem**
+`src/components/analytics/BestWorstTrades.js` colours every row of the Worst trades list with the loss colour (`isBest ? text-app-positive : text-app-negative`), whatever the trade's P&L. When the period has fewer losing trades than the list length, a winning trade (for example "+£78.74 +10.0%") appears in red next to a plus sign. The sign is correct, so this is not a WCAG 1.4.1 failure, but the colour says the opposite of the figure.
+
+**Scope**
+- Colour each row's P&L and % by its own sign, as line 74 of the same file already does for one value
+
+**Acceptance Criteria**
+- A winning trade shown in the Worst trades list uses the positive colour, and a losing trade in the Best list uses the negative colour (Playwright or unit test)
+- `wcag22-journeys.spec.js` reports no "gain shown in the loss colour" finding on Performance, with its KNOWN entry removed
+
+---
+
+### BLG-FE-350 — Give every chart a text alternative
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner; Head of UX & Design
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.1.1 failure — 2026-12-11
+**Effort:** M (~1-2 days)
+**Provisional-Target:** v9.20
+
+**Problem**
+No Recharts chart has a text alternative. Recharts 3 renders each chart as `<svg role="application">` with an empty `<title>` and `<desc>` (`node_modules/recharts/lib/container/Surface.js`), and no chart in `src/` passes a `title`, `desc` or `aria-label`, so a screen reader announces an unnamed "application". Found on the journeys' Risk Dashboard (Sector & Regime Exposure Trend) and Performance (Portfolio Growth, Underwater Equity Curve, Time-Based Analysis, R-Multiple Analysis, Win Rate by Month); `src/` has 15 chart components in all. This fails WCAG 1.1.1 Non-text Content (Level A).
+
+**Scope**
+- Give each chart a short name (`title`) and a one-sentence summary of what it shows (`desc`, or a visible summary linked by `aria-describedby`), written per `design_system.md` §Accessibility; record the rule there
+- For charts whose data is not already on the page as text, add a "Show data" table or equivalent
+- Remove the 1.1.1 KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`; extend the journeys to any chart page not yet covered
+
+**Acceptance Criteria**
+- Every rendered chart in `src/` has a non-empty accessible name and description (Playwright `chartsWithoutTextAlternative` reports none on every page that shows a chart)
+- The rule is in `design_system.md` §Accessibility with its approval date
+
+---
+
+### BLG-FE-351 — Let Trade History rows expand from the keyboard
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 2.1.1 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+A Trade History row with journal notes expands when clicked (`src/components/trades/TradeHistoryTable.js`, `TableRow onClick` → `toggleRow`), but the row cannot take focus and its chevron is an icon, not a button. The only focusable control in the row is the Research link, which does something else. A keyboard or screen-reader user cannot read a trade's entry and exit notes. This fails WCAG 2.1.1 Keyboard (Level A).
+
+**Scope**
+- Make the chevron a `<button aria-expanded aria-controls>` (the pattern Alert History uses since v9.18 ST-01), keeping the row click for the mouse
+- Remove the row entries from KNOWN in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- Tab reaches each expandable row's toggle; Enter and Space expand and collapse it; `aria-expanded` follows (Playwright)
+
+---
+
+### BLG-FE-352 — Wrap the section index and tab strips instead of scrolling them sideways at 320 px
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.4.10 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+At 320 CSS px (1280 px at 400% zoom) the page section index (`src/components/ui/SectionIndex.js`, `overflow-x-auto` below `lg`) on Trade Plan and Performance, the Performance analytics tab list (Day of Week, Monthly, Holding Period, Entry Analysis), the Performance report tabs (with the CI runner's fonts) and the Journal section tabs scroll sideways, so some items are off screen until the user scrolls. These are not two-dimensional content, so the WCAG 1.4.10 Reflow exception does not apply.
+
+**Scope**
+- Let each strip wrap onto more lines at narrow widths (or turn into a select), with Head of UX & Design approval of the pattern in `design_system.md`
+- Remove the matching KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- At 320 px none of these strips scrolls sideways and every item is visible (Playwright `reflowOffenders().innerScrollers` is empty on Trade Plan, Performance and Journal)
+
+---
+
+### BLG-FE-353 — Stop cutting off notification text and card subtitles at 320 px
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.4.10 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+At 320 CSS px, text cut off with an ellipsis (`truncate`) cannot be read anywhere else. Notification rows truncate the title and message (`src/components/notifications/NotificationRow.js:49-50`; e.g. "LGEN is within 5% of your stop loss (220…"), and the shared StatsCard subtitle truncates (`src/components/ui/StatsCard.js:92`; Trade History "1W / 1L"). With the CI runner's wider fonts, the Trade History filter selects ("All Markets", "All Results"), the Positions Strategy Compliance card and the Performance R-Multiple Analysis card header are cut off too. This loses content at the reflow width, which fails WCAG 1.4.10 Reflow (Level AA).
+
+**Scope**
+- Let these lines wrap (`break-words` / `line-clamp` with a way to read the rest), or show the full text on expand
+- Check the other `truncate` uses on the journey pages with the same 320 px check
+- Remove the matching KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- At 320 px no notification title or message and no StatsCard subtitle on the journey pages is cut off (Playwright, the spec's "cut off at 320px" check)
+
+---
+
+### BLG-OPS-225 — Make the visual-baseline workflow survive a modified tracked file and report the real cause
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Head of Engineering; QA & Testing Owner
+**Source:** v9.19 ST-10 (EPIC-01) baseline regeneration, run 48750243973 — 2026-12-11
+**Effort:** XS (~1 hour incl. a workflow_dispatch test run)
+**Provisional-Target:** TBD
+
+**Problem**
+`update-visual-snapshots.yml` commits only `tests/e2e/__snapshots__/` and then runs `git pull --rebase`. If the run leaves any other tracked file modified, the pull refuses ("You have unstaged changes"), and the step reports "the branch's baselines changed during this run", which is not what happened. In run 48750243973 the CI build had overwritten the tracked `build/404.html`, which was stale against `public/404.html` (fixed on the EPIC-01 branch at e70ba7c6). The misleading message cost a diagnosis round, and any other stale tracked build output will fail the run the same way.
+
+**Scope**
+- Use `git pull --rebase --autostash` (or `git stash -u` around the pull) so unrelated working-tree changes cannot block the push
+- Print `git status --short` before the pull, and give the "rebase refused" and "rebase conflicted" cases separate error messages
+- Consider untracking `build/404.html` (the only tracked file under `build/`) if nothing serves it from the repo
+
+**Acceptance Criteria**
+- A `workflow_dispatch` run on an `exec/**` branch with a modified tracked file outside `__snapshots__/` pushes the baselines; the run ID is recorded
+- A real rebase conflict still fails with its own message
 
 ---

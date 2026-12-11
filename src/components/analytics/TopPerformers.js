@@ -1,6 +1,7 @@
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { formatCurrency, formatPercent } from "../../lib/format";
+import { signTone } from "../../lib/signTone";
 
 export default function TopPerformers({ topWinners, topLosers }) {
   const TradeList = ({ title, trades, isWinner, icon: Icon, iconColor }) => (
@@ -20,16 +21,12 @@ export default function TopPerformers({ topWinners, topLosers }) {
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{trade.entryDate}</p>
               </div>
               <div className="text-right">
-                <p className={cn(
-                  "font-bold text-lg",
-                  isWinner ? "text-app-positive" : "text-app-negative"
-                )}>
+                {/* Coloured by the trade's own sign: with few losing trades, the
+                    losing list can hold a winner (BLG-FE-349). */}
+                <p className={cn("font-bold text-lg", signTone(trade.pnl))}>
                   {formatCurrency(trade.pnl, { signed: true })}
                 </p>
-                <p className={cn(
-                  "text-sm",
-                  isWinner ? "text-app-positive" : "text-app-negative"
-                )}>
+                <p className={cn("text-sm", signTone(trade.pnlPercent))}>
                   {formatPercent(trade.pnlPercent, { signed: true })}
                 </p>
               </div>

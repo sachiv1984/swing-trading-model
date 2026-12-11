@@ -68,7 +68,7 @@ test('SC-TPL-01..05: a plan goes from "Plan this" to a closed trade and its Plan
   await expect(page.getByTestId('setup-quality-score-value')).toHaveText('82');
 
   await page.getByTestId('planned-stop-price-input').fill(PLAN_STOP);
-  await expect(page.getByTestId('plan-suggested-size')).toHaveText('Suggested size: 10 shares (§4.1, 1% risk)', { timeout: 5000 });
+  await expect(page.getByTestId('plan-suggested-size')).toHaveText('Suggested size: 10 shares (1% risk)', { timeout: 5000 });
   await expect(page.getByTestId('planned-quantity-input')).toHaveValue('10');
   await page.getByPlaceholder('e.g. 2.5').fill(PLAN_R_TARGET);
   await page.getByPlaceholder('Under what conditions would you exit before the stop is hit?').fill(PLAN_EARLY_EXIT);

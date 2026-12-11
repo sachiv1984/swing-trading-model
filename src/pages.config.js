@@ -63,6 +63,7 @@ import TradePlan from './pages/TradePlan';
 import TradePlans from './pages/TradePlans';
 import Journal from './pages/Journal';
 import Replay from './pages/Replay';
+import Help from './pages/Help';
 import __Layout from './Layout.js';
 
 
@@ -83,6 +84,7 @@ export const PAGES = {
     "TradePlans": TradePlans,
     "Journal": Journal,
     "Replay": Replay,
+    "Help": Help,
 }
 
 export const pagesConfig = {

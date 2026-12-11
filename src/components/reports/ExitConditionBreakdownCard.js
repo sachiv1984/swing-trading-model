@@ -15,11 +15,11 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-// Column headers name the §8 condition (metrics_definitions.md §Exit Condition Category).
+// Column headers name each exit condition in plain words; the strategy-rule reference is not shown (ST-04, v9.19; metrics_definitions.md §Exit Condition Category).
 const CATEGORIES = [
-  { key: "stop_loss", label: "Stop-loss (§8.1)" },
-  { key: "risk_off", label: "Risk-off (§8.2)" },
-  { key: "manual", label: "Manual (§8.3)" },
+  { key: "stop_loss", label: "Stop-loss" },
+  { key: "risk_off", label: "Risk-off" },
+  { key: "manual", label: "Manual" },
 ];
 
 const toPennies = (value) => Math.round((value ?? 0) * 100);
@@ -151,7 +151,7 @@ export default function ExitConditionBreakdownCard({ rows }) {
           </div>
           {/* Removed when a §8.4 exit reason is added (BLG-SPEC-206). */}
           <p data-testid="monthly-exit-condition-caption" className="px-6 py-3 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700/30">
-            Month-end rebalance exits (§8.4) are recorded as Manual Exit and counted under Manual until a separate exit reason exists.
+            Month-end rebalance exits are recorded as Manual Exit and counted under Manual until a separate exit reason exists.
           </p>
         </>
       )}

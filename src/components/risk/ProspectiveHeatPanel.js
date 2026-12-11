@@ -114,7 +114,7 @@ export default function ProspectiveHeatPanel({ currentHeat }) {
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-600 hover:to-violet-600 text-white h-9 px-6"
+                className="h-9 px-6"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Calculate"}
               </Button>

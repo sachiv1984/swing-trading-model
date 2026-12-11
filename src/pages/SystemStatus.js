@@ -390,7 +390,6 @@ export default function SystemStatus() {
           <Button
             onClick={() => runTests()}
             disabled={testLoading}
-            className="bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500"
           >
             <Play className="w-4 h-4 mr-2" />
             Run Tests
@@ -541,7 +540,7 @@ export default function SystemStatus() {
                     className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   >
                     <ChevronDown className={cn(
-                      "w-4 h-4 transition-transform",
+                      "w-4 h-4 transition-transform motion-reduce:transition-none",
                       isExpanded && "rotate-180"
                     )} />
                   </Button>
@@ -652,7 +651,7 @@ export default function SystemStatus() {
                       </Badge>
                     </div>
                     <ChevronDown className={cn(
-                      "w-4 h-4 text-slate-600 dark:text-slate-400 transition-transform",
+                      "w-4 h-4 text-slate-600 dark:text-slate-400 transition-transform motion-reduce:transition-none",
                       isExpanded && "rotate-180"
                     )} />
                   </button>
@@ -774,7 +773,7 @@ export default function SystemStatus() {
               <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">Validates 12 metrics</p>
               <Button
                 onClick={() => runValidation()}
-                className="mt-4 bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500"
+                className="mt-4"
               >
                 <Play className="w-4 h-4 mr-2" />
                 Run Validation
@@ -820,7 +819,7 @@ export default function SystemStatus() {
                       className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     >
                       <ChevronDown className={cn(
-                        "w-4 h-4 transition-transform",
+                        "w-4 h-4 transition-transform motion-reduce:transition-none",
                         isExpanded && "rotate-180"
                       )} />
                     </Button>

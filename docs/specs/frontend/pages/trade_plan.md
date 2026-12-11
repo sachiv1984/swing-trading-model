@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.32
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: Regime at Entry shows a label, not the raw stored value); prior — 2026-11-26 (ST-12, EPIC-02, v9.18, BLG-UX-19 — §6 built; §6.5 judgement-only checklist_skipped ruling; build notes); prior — 2026-11-18 (v9.18 design gate — ST-12/BLG-UX-19: §6 checklist split into system status and judgement ticks); prior history retained — see prior entries in version control
+**Version:** 1.34
+**Last Updated:** 2026-12-10 (ST-05, EPIC-01, v9.19, BLG-FE-310 — §Regime at Entry Display: `unknown` → "Unknown" by ruling; loading and failed-status states); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5"); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: Regime at Entry shows a label, not the raw stored value); prior history retained — see prior entries in version control
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -371,12 +371,12 @@ The Trade Plan acknowledgement stays advisory. It does not disable Save.
 | State | Display |
 |-------|---------|
 | Loading | One-line skeleton |
-| Valid, cash sufficient | "Suggested size: {N} shares (§4.1, {risk}% risk)", `text-sm text-slate-800 dark:text-slate-200` |
+| Valid, cash sufficient | "Suggested size: {N} shares ({risk}% risk)", `text-sm text-slate-800 dark:text-slate-200` |
 | Invalid or cash-insufficient | §10.6a `AMBER_MESSAGES` / `SYSTEM_MESSAGES` text and colours |
 
 **Pre-fill:** on a valid, cash-sufficient result, Planned Shares is set to `suggested_shares`, floored to whole shares, as long as the user has not typed in it. After the user edits it, the line stays but stops writing. In edit mode a stored `planned_quantity` counts as typed. When the field's value differs from the suggestion, a **"Use suggested size"** button under the line copies the suggestion in.
 
-**Stored-stop line (v1.25 — ST-14, BLG-FE-282).** The §5 stop for the plan is Planned Entry Price − `INITIAL_ATR_MULTIPLIER` × the linked signal's ATR **in its native currency** (`getSignalAtr`: `(current_price − initial_stop) / 5` when `initial_stop` is present, in both markets, so an untouched pre-fill at the signal's price never shows the line; else UK `atr_value`; a US signal's `atr_value` is stored in GBP — `signal_endpoints.md` v1.13). *(v1.27, PR #2260 review P2: the first build used the GBP `atr_value` against a USD entry.)* When both are known and Planned Stop Price differs from it by more than 0.005, a line under the suggested size line reads: "Trade Entry will store a stop of about {§5 stop} (entry − 5×ATR, using the signal's ATR of {atr_value}; §5). The suggested size above uses your stop of {typed stop}." (`text-sm text-app-warning`, `data-testid="plan-stored-stop-note"`, values via `formatCurrency` in the plan currency). *(v1.27: "about" and the signal's ATR added because Trade Entry computes the stop from the ATR fetched or typed at entry time, which can differ from the signal's stored `atr_value`; wording ruling 2026-11-13, Frontend Specifications & UX Documentation Owner, the user in session.)* Absent when they match or no ATR is known. Advisory: it changes no field, does not resize, does not block Save. Design source: `docs/design/2026-11-11__release-v9.17/trade-plan-found-defects/decision_record.md` §4.2.
+**Stored-stop line (v1.25 — ST-14, BLG-FE-282).** The §5 stop for the plan is Planned Entry Price − `INITIAL_ATR_MULTIPLIER` × the linked signal's ATR **in its native currency** (`getSignalAtr`: `(current_price − initial_stop) / 5` when `initial_stop` is present, in both markets, so an untouched pre-fill at the signal's price never shows the line; else UK `atr_value`; a US signal's `atr_value` is stored in GBP — `signal_endpoints.md` v1.13). *(v1.27, PR #2260 review P2: the first build used the GBP `atr_value` against a USD entry.)* When both are known and Planned Stop Price differs from it by more than 0.005, a line under the suggested size line reads: "Trade Entry will store a stop of about {§5 stop} (entry − 5×ATR, using the signal's ATR of {atr_value}). The suggested size above uses your stop of {typed stop}." (`text-sm text-app-warning`, `data-testid="plan-stored-stop-note"`, values via `formatCurrency` in the plan currency). *(v1.27: "about" and the signal's ATR added because Trade Entry computes the stop from the ATR fetched or typed at entry time, which can differ from the signal's stored `atr_value`; wording ruling 2026-11-13, Frontend Specifications & UX Documentation Owner, the user in session.)* Absent when they match or no ATR is known. Advisory: it changes no field, does not resize, does not block Save. Design source: `docs/design/2026-11-11__release-v9.17/trade-plan-found-defects/decision_record.md` §4.2.
 
 §5d What-If Sizing Preview is unchanged.
 
@@ -791,13 +791,18 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 | `risk_on` (any case) | US | Risk-on (US) |
 | `risk_off` (any case) | UK | Risk-off (UK) |
 | `risk_on` | null | Risk-on |
+| `unknown` (any case) *(v1.34)* | UK | Unknown (UK) |
 | `""` or null | any | — |
 | any other text | any | the text as stored |
+
+*(v1.34, ST-05, EPIC-01, v9.19)* `unknown` gets a label too: the page itself produces and saves it when index data is unavailable (`regimeStatusOf`), so as stored text it would show the raw code. Ruling: Frontend Specifications & UX Documentation Owner (the user in session), 2026-12-10. The value is trimmed and matched in any case. While `GET /market/status` loads and nothing is stored, the field shows "loading…"; once it has answered (or failed) with no value, it shows "—".
 
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.34 | 2026-12-10 | ST-05 (EPIC-01, v9.19, BLG-FE-310): §Regime at Entry Display gains the `unknown` row ("Unknown", ruling 2026-12-10) and the loading and failed-status states. Built in `src/lib/regime.js` `regimeLabel`. |
+| 1.33 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 1.32 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): new §Regime at Entry Display: `risk_on`/`risk_off` show as "Risk-on"/"Risk-off" with the plan's market, case-insensitive; other values as stored; empty shows "—". Stored value unchanged. Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 5, §4.3 |
 | 1.31 | 2026-11-26 | ST-12 (EPIC-02, v9.18, BLG-UX-19): §6 built. §6.5: `checklist_skipped` counts judgement items only (`ESC-EXEC-20261126-01`); `checklist_completed` = both judgement items ticked; build notes. Strategy Rules & System Intent Owner confirmation of the §6 §13-note amendment recorded 2026-11-24 (`ESC-EXEC-20261124-02`). |
 | 1.30 | 2026-11-18 | v9.18 design gate. (ST-12, BLG-UX-19) §6 split into "Checked by the system" (CHK-02 renamed "Position size checks", from the cash, sector and sizing pre-entry checks — Product Owner decision, since no heat limit exists; CHK-03 from the Stop Level field) and "Your judgement" (CHK-01, CHK-04, ticks). Counter over judgement items; §6.4 detail view status from the stored snapshot; §6.5 storage keeps four entries with `auto`; §13 note amended (owner confirmation in ST-12). CL-10, CL-11. Design source: `docs/design/2026-11-18__release-v9.18/trade-plan-checklist-status/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |

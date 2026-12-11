@@ -98,9 +98,9 @@ for (const theme of ['dark', 'light']) {
     else await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
 
     await expect(card.getByRole('heading', { name: 'Realised P&L by exit condition' })).toBeVisible();
-    await expect(card.getByTestId('monthly-exit-condition-header-stop_loss')).toHaveText(/Stop-loss \(§8\.1\)/i);
-    await expect(card.getByTestId('monthly-exit-condition-header-risk_off')).toHaveText(/Risk-off \(§8\.2\)/i);
-    await expect(card.getByTestId('monthly-exit-condition-header-manual')).toHaveText(/Manual \(§8\.3\)/i);
+    await expect(card.getByTestId('monthly-exit-condition-header-stop_loss')).toHaveText(/^Stop-loss$/i);
+    await expect(card.getByTestId('monthly-exit-condition-header-risk_off')).toHaveText(/^Risk-off$/i);
+    await expect(card.getByTestId('monthly-exit-condition-header-manual')).toHaveText(/^Manual$/i);
 
     // One row per month, in the Monthly Financial Table's order, named with month and year.
     const rows = card.getByTestId('monthly-exit-condition-row');
@@ -136,7 +136,7 @@ for (const theme of ['dark', 'light']) {
     expect(await tone(october.getByTestId('monthly-exit-condition-risk_off-pnl'))).toBe(red);
 
     await expect(card.getByTestId('monthly-exit-condition-caption')).toHaveText(
-      'Month-end rebalance exits (§8.4) are recorded as Manual Exit and counted under Manual until a separate exit reason exists.'
+      'Month-end rebalance exits are recorded as Manual Exit and counted under Manual until a separate exit reason exists.'
     );
     await expect(card.getByTestId('monthly-exit-condition-unavailable')).toHaveCount(0);
   });

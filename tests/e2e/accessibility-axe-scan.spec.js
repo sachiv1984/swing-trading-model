@@ -119,8 +119,8 @@ const KNOWN_VIOLATIONS = {
 // `incomplete`, not as a violation, so a 4.48:1 grace pill once passed the
 // light scan (v9.16 EPIC-03). Every scan logs its incomplete color-contrast
 // nodes, split into page content and the app shell (sidebar and top header,
-// whose 6-8 nodes repeat on every full-page scan: gradient logo text, the
-// gradient active nav item, nav links axe calls partly covered). A scan whose
+// whose nodes repeat on every full-page scan: gradient logo text and nav links
+// axe calls partly covered; the active nav item is solid since v9.19 ST-09). A scan whose
 // name is in this set also fails on any page-content node. The set is every
 // scan whose page content had none on 2026-11-23; add a scan once its log shows
 // "0 page content".
@@ -221,6 +221,13 @@ async function waitForEntranceAnimations(page) {
   }
 }
 
+// v9.19 ST-11 (BLG-QA-269): run the WCAG 2.2 AA rule set explicitly (adds
+// target-size and the other wcag22aa rules) instead of axe-core's defaults.
+// withTags narrows axe to the tags given, so best-practice is listed too: it
+// carries heading-order, region and landmark rules this suite already relies on.
+const WCAG_22_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const AXE_TAGS = [...WCAG_22_AA_TAGS, 'best-practice'];
+
 async function runAxeScan(page, pageName, { include } = {}) {
   // BLG-FE-169 root cause (v9.1/ST-05): PageHeader.js (and other page-level
   // containers) fade in via framer-motion (opacity 0 -> 1, ~0.3-0.8s
@@ -235,9 +242,14 @@ async function runAxeScan(page, pageName, { include } = {}) {
   await waitForEntranceAnimations(page);
   // `include` (ST-09, v9.16) limits a scan to one region, for a page whose
   // other regions are tracked separately.
-  const builder = new AxeBuilder({ page });
+  const builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
   if (include) builder.include(include);
   const results = await builder.analyze();
+  // ST-11 AC: the scan asserts the tag set it ran with, and that a WCAG 2.2
+  // rule (target-size) was evaluated.
+  expect(results.toolOptions.runOnly).toEqual({ type: 'tag', values: AXE_TAGS });
+  expect([...results.passes, ...results.violations, ...results.incomplete, ...results.inapplicable]
+    .some((r) => r.id === 'target-size')).toBe(true);
   const known = KNOWN_VIOLATIONS[pageName] || new Set();
 
   const seriousOrCritical = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
@@ -877,6 +889,8 @@ const ST08_PAGES = [
   ['TickerUniverse', '/#/settings/ticker-universe', routed.mockTickerUniverse, 'British American Tobacco'],
   ['Watchlist', '/#/Watchlist', routed.mockWatchlist, 'VOD.L'],
   ['ResearchLanding', '/#/Research', routed.catchAll, null],
+  // v9.19 ST-01 (BLG-UX-16): the static "How this works" view (help.md).
+  ['Help', '/#/Help', routed.catchAll, 'Portfolio heat'],
   ['ResearchTicker', '/#/research/AAPL', routed.mockResearch, 'Apple reports record quarterly revenue'],
   ['RiskDashboard', '/#/RiskDashboard', routed.mockRiskDashboard, 'ALPHA'],
   ['TradeHistory', '/#/TradeHistory', mockTradeHistoryPopulated, 'AAPL'],

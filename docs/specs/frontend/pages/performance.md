@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Built (`BLG-FE-259`, ST-06, v9.17)
-**Version:** 1.4
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: US price and currency effect period group; ST-05: print export headings); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: new Strategy vs backtest section; /StrategyBenchmark redirect); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-300 — v1.2: Total P&L, Win Rate and Total Trades always show; only the statistical KPIs wait for enough trades); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — tab title uses the product name "Momentum Trading Assistant"); prior — 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: US price and currency effect period group; ST-05: print export headings); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: new Strategy vs backtest section; /StrategyBenchmark redirect); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-11-11__release-v9.17/performance-page-brief/decision_record.md §2
 **Builds on:** `reports.md` v0.26, `analytics.md` v2.3, `navigation.md` v2.3, `glossary.md` v1.4, `docs/specs/metrics_definitions.md` v1.35.0, the shared `SectionIndex` (`long-page-section-index` decision record §2; `trade_plan.md` §5g)
@@ -23,7 +23,7 @@ Several KPIs appear on both, and some are computed differently (§5). This spec 
 
 ## 2. Route, Label and Placement
 
-- **Route:** `/Performance`. **Label:** "Performance" everywhere — sidebar, page heading, palette and tab title `Performance · Position Manager` — from `src/lib/pageLabels.js` (`PAGE_LABELS.Performance`).
+- **Route:** `/Performance`. **Label:** "Performance" everywhere — sidebar, page heading, palette and tab title `Performance · Momentum Trading Assistant` — from `src/lib/pageLabels.js` (`PAGE_LABELS.Performance`).
 - **Placement:** Review area, in the slot Analytics holds today (`navigation.md` §Page Placement, position 2). The Reports and Analytics entries are removed.
 - The same story updates: `navigation.md` (§Page Placement, §Onward Links, "Later merges" note), `glossary.md` §UI Labels (one "Performance" row; "Reports" and "Analytics" rows to legacy), `pageLabels.js` (`PAGE_LABELS`, `PALETTE_PAGE_KEYS`), every in-app link to the old routes (§7), and `reports.md` / `analytics.md` (a "Superseded by `performance.md`" header, brief §4).
 
@@ -167,7 +167,7 @@ At 390 px the page has no page-level horizontal scroll. The section index is the
 
 | ID | Behaviour | Test |
 |----|-----------|------|
-| PF-01 | `/Performance` shows h1 "Performance", the four sections in order Summary, Reports, Analytics, Compliance, each with a visible h2; tab title `Performance · Position Manager` | Playwright |
+| PF-01 | `/Performance` shows h1 "Performance", the four sections in order Summary, Reports, Analytics, Compliance, each with a visible h2; tab title `Performance · Momentum Trading Assistant` | Playwright |
 | PF-02 | The section index lists the four sections; each link reaches its heading in one click and sets `?section=`; `?section=compliance` opens there | Playwright |
 | PF-03 | `/Reports` → `/Performance?section=reports`, `/PerformanceAnalytics` → `?section=analytics`, `/PerformanceAnalytics?section=strategy-compliance` → `?section=compliance`; all replace navigations; other params kept | Playwright |
 | PF-04 | Sidebar and palette show one "Performance" entry and no "Reports" or "Analytics" entry | Playwright (`sidebar-nav-groups`, `page-labels-single-source`) |
@@ -186,6 +186,7 @@ At 390 px the page has no page-level horizontal scroll. The section index is the
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.5 | 2026-12-10 | ST-01 (EPIC-01, v9.19, BLG-UX-16): the tab title in §2 and PF-01 uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10; `navigation.md` v2.8 §Browser Tab Title). No behaviour change. |
 | 1.4 | 2026-12-10 | v9.19 design gate. (ST-18, BLG-FEAT-102) §5.1 new row and §5.3 US Price and Currency Effect: a period group in the Analytics Performance Summary from `GET /analytics/metrics` `summary.us_*`. (ST-05, BLG-FE-310) the Export PDF headings become "Summary" and "What stands out". Design sources: `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md` §4.2, `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 11 |
 | 1.3 | 2026-11-18 | v9.18 design gate. (ST-08, BLG-FE-323) new fifth section "Strategy vs backtest" (§4.1) holding the Strategy Benchmark page body; filter bar not sticky, its own section index retired; `/StrategyBenchmark` redirect (§7); PF-20–PF-22. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.2 | 2026-11-16 | BLG-FE-300 (ST-06, EPIC-02, v9.17), Product Owner decision 2026-11-16 (the user, in session, after the agent-mediated PR #2261 review): §6 — with too few trades, Summary still shows Total P&L, Win Rate and Total Trades; only Profit Factor, Expectancy, the growth chart, Key Insights and Analytics wait for enough trades. Zero trades: Summary shows only the empty state. The empty state's wording depends on whether the period has any trades; Win Rate's subtitle counts break-even trades. PF-09 updated. The server now returns the real `win_rate` and `total_pnl` below the minimum (`analytics_endpoints.md` v2.5.2; they were 0.0, so the old Reports tab showed £0.00 and 0.0% in a quiet month). Summary cards now render in the §4 order. |

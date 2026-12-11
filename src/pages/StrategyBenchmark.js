@@ -6,6 +6,7 @@ import { api } from '../api/base44Client';
 import { RefreshCw, Upload, ChevronDown, ChevronUp, Play, Loader2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { formatCurrency, formatPercent, formatR } from '../lib/format';
+import { FOCUS_RING } from "../lib/focusRing";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -506,7 +507,7 @@ function VersionComparisonTab() {
           <select
             value={versionFrom}
             onChange={e => setVersionFrom(e.target.value)}
-            className="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-400"
+            className={`appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:border-slate-400 ${FOCUS_RING}`}
             data-testid="version-from-select"
           >
             {STRATEGY_VERSIONS.map(v => (
@@ -523,7 +524,7 @@ function VersionComparisonTab() {
           <select
             value={versionTo}
             onChange={e => setVersionTo(e.target.value)}
-            className="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-400"
+            className={`appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:border-slate-400 ${FOCUS_RING}`}
             data-testid="version-to-select"
           >
             {STRATEGY_VERSIONS.map(v => (
@@ -786,7 +787,7 @@ function BacktestRuleChangeTab() {
                   value={inputs[key] ?? ''}
                   onChange={(e) => handleFieldChange(key, e.target.value)}
                   data-testid={`backtest-input-${key}`}
-                  className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-400"
+                  className={`w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-slate-400 ${FOCUS_RING}`}
                 />
               </div>
             ))}
@@ -977,7 +978,7 @@ export default function StrategyVsBacktestSection({ onSettled } = {}) {
   return (
     <div className="space-y-6" data-testid="strategy-vs-backtest-content">
       <div className="space-y-1">
-        <p className="text-sm text-app-muted" data-testid="benchmark-intro">Compare live trading vs backtest</p>
+        <p className="text-sm text-app-muted" data-testid="benchmark-intro">How your live trades compare with the backtest of the same rules</p>
         {summary?.last_imported_at && (
           <p className="text-xs text-app-muted" data-testid="benchmark-last-imported">
             Benchmark data as of {fmtDateLong(summary.last_imported_at)}
@@ -1060,7 +1061,7 @@ export default function StrategyVsBacktestSection({ onSettled } = {}) {
               value={year == null ? 'all' : String(year)}
               onChange={e => setYear(e.target.value === 'all' ? null : Number(e.target.value))}
               aria-label="Year"
-              className="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md pl-3 pr-7 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:outline-none focus:border-slate-400"
+              className={`appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md pl-3 pr-7 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:border-slate-400 ${FOCUS_RING}`}
               data-testid="benchmark-year-filter"
             >
               <option value="all">All Years</option>

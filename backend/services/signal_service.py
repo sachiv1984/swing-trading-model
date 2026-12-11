@@ -512,7 +512,7 @@ def generate_rebalance_exit_signals() -> Dict:
             "signals_created": 0,
             "message": (
                 f"No completed momentum signal run recorded for {signal_date_str}: no month-end "
-                "rebalance exit signals created (strategy_rules.md §8.4)"
+                "rebalance exit signals created"
             ),
         }
     top5_tickers = set(run["tickers_ranked"])

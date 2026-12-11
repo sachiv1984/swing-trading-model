@@ -3,9 +3,15 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.28
-**Last Updated:** 2026-11-24 (ST-07, EPIC-02, v9.18, BLG-UX-21 — new §Design Direction: the Phase 4 target-state direction adopted by DL-089, from the 2026-11-17 re-review §14.5); prior — 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — page colour token sweep: every `src/pages/` file and the components that failed light-theme axe on a routed page moved onto the tokens or light/dark pairs; three dark-in-both cards and `PositionCard` themed; new §Page Colour Token Sweep); prior — 2026-11-10 (ST-09/ST-10, EPIC-03, v9.16, BLG-FE-264/223 — §Semantic Colour Tokens and §Input Text Colours built: tokens in `src/index.css`/`tailwind.config.js`, four shells converted, 18 input sites moved to the pair); prior history retained — see prior entries in version control
+**Version:** 1.34
+**Last Updated:** 2026-12-11 (EPIC-01 PR review, Director of Quality — §Typography: native form controls inherit tabular numerals); prior — 2026-12-11 (ST-10, EPIC-01, v9.19, BLG-FE-322 — §Typography: tabular numerals rule); prior — 2026-12-11 (ST-09, EPIC-01, v9.19, BLG-FE-321 — §Buttons: one solid primary variant, no gradient buttons, neutral selected state); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
+**v1.34 (EPIC-01 PR review, v9.19, Director of Quality, 2026-12-11):** §Typography: native `input`, `select`, `textarea` and `button` inherit tabular numerals (the browser resets them).
+**v1.33 (ST-10, EPIC-01, v9.19, BLG-FE-322):** §Typography gains the tabular-numerals rule, built app-wide on `body` by ruling 2026-12-11; the Design Direction row no longer cites a stale count.
+**v1.32 (ST-09, EPIC-01, v9.19, BLG-FE-321):** §Buttons gains the button-variant rule (default variant for primary, no gradient fills, layout classes only) and the selected-state rule (ruling 2026-12-11); the stale "disabled when validation fails" bullet now points to §Disabled States.
+**v1.31 (ST-08, EPIC-01, v9.19, BLG-FE-314):** §Hover & Focus States gains the focus appearance rule (`FOCUS_RING`, 2 px ring with 2 px offset, keyboard focus) and the reduced motion rule (MotionConfig with skipAnimations; `motion-reduce` pairs for CSS movement).
+**v1.30 (ST-06, EPIC-01, v9.19, BLG-SPEC-240):** new **§Error Messages** under §Error States, adapting the GOV.UK error pattern: inline message with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, wording rules, when a toast is acceptable, and the list of forms that do not yet meet it. Head of UX & Design approval: see the section.
+**v1.29 (ST-01, EPIC-01, v9.19, BLG-UX-16):** §Overview names the product "Momentum Trading Assistant" (Product Owner decision 2026-12-10, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §2). No design rule changes.
 **v1.28 (ST-07, EPIC-02, v9.18, BLG-UX-21):** new **§Design Direction** after §Overview. It records the Phase 4 target-state design direction (visual character, typography, spacing, colour, imagery, components, interaction, motion) adopted in whole by DL-089 from `docs/ux/site_structure_rereview_2026-11-17.md` §14.5. It is a direction for new and revised work, not a description of what is built today; each gap names the backlog item that closes it. No existing rule in this document changes.
 **v1.27 (ST-08, EPIC-03, v9.17, BLG-FE-265):** new **§Page Colour Token Sweep** under §Semantic Colour Tokens. Every page in `src/pages/`, and every component that failed axe `color-contrast` on a routed page in the light theme, now uses the `app-*` tokens or a light/dark pair; bare `text-white` remains only on coloured fills. The three cards that review pass 4 kept dark in both themes (`TradePlans`, `Watchlist`, `Notifications`) and `PositionCard` are now themed, so the `dark`-class rule is no longer used by any page. Rule 5 and review passes 2 and 4 below are updated to match. No token value changes.
 **v1.26 (ST-09/ST-10, EPIC-03, v9.16, BLG-FE-264/BLG-FE-223):** §Semantic Colour Tokens and §Input Text Colours are now built, so their "spec ahead of the code" notes are removed. §Semantic Colour Tokens gains the **content fixes** made in ST-09: the design record's §5 rule (light-theme axe findings inside the converted shells on the four AC pages) and the Product Owner's 2026-11-10 ruling extending them to every other shell consumer (Trade History table, Weekly Digest, the nine Dashboard cards), all fixed with explicit pairs or tokens and notes that the `PageHeader` title is now solid `app-fg` text rather than a gradient. No token value changes.
@@ -34,7 +40,7 @@
 **v1.1 (ST-04, EPIC-03, v7.2, BLG-SPEC-90):** formalised the `DataState` compact empty-state variant (§Shared UI Components → Cards → Data States) and defined primary vs secondary dashboard card treatment (§Shared UI Components → Cards → Card Hierarchy). Both generalise decisions already approved for `DashboardHome.js` in `docs/design/2026-07-15__release-v7.2/dashboard-empty-states/ux_spec.md` (ST-05) and `dashboard-briefing-hierarchy/ux_spec.md` (ST-06) so future cards/pages can reuse the same pattern without re-deriving it.
 
 ## Overview
-The Design System defines the shared visual language, interaction patterns, and reusable UI elements for the Position Manager Web App. Its purpose is to ensure consistency, clarity, and accessibility across all pages and components.
+The Design System defines the shared visual language, interaction patterns, and reusable UI elements for Momentum Trading Assistant (the product name, Product Owner decision 2026-12-10; was "the Position Manager Web App"). Its purpose is to ensure consistency, clarity, and accessibility across all pages and components.
 
 ---
 
@@ -47,7 +53,7 @@ This section sets the direction for every new or revised page and component. It 
 | Aspect | Direction | Today's gap and tracking item |
 |--------|-----------|-------------------------------|
 | **Visual character** | A calm instrument panel: neutral surfaces, dense information where decisions are made (tables, the Today list, the trade plan), and quiet everywhere else. A quiet day looks quiet. | The quiet-day Dashboard folds empty cards into one line (`dashboard.md` §3A, BLG-UX-11) |
-| **Typography** | Keep the system font stack: no web fonts. One heading scale, used semantically (one `h1` per page, sections in order). **Every figure uses tabular (fixed-width) numerals** (`tabular-nums`), so prices, P&L and R line up in tables and lists. | Heading levels: BLG-FE-313. `tabular-nums` is used in only 13 places today; new and revised figure displays add it |
+| **Typography** | Keep the system font stack: no web fonts. One heading scale, used semantically (one `h1` per page, sections in order). **Every figure uses tabular (fixed-width) numerals** (`tabular-nums`), so prices, P&L and R line up in tables and lists. | Heading levels: BLG-FE-313. `tabular-nums` is set app-wide on `body` since v9.19 ST-10 (§Typography).|
 | **Spacing** | The existing Tailwind 4 px grid. Tight spacing inside tables and lists, generous spacing between page sections. Spacing shows importance, not decoration. | None |
 | **Colour** | **Colour means something or is absent.** Use the semantic tokens only (§Semantic Colour Tokens): positive, negative and warning carry rule states; regime badges keep their text labels. One solid primary colour for primary buttons, in place of the decorative cyan-to-violet gradients. Both themes pass AA contrast; focus appearance meets AAA. | Gradient buttons: BLG-FE-288. Focus and reduced-motion: BLG-FE-314 |
 | **Imagery** | No photography or illustration. Charts only where a trend matters (Performance, Risk, Strategy vs backtest), each with a text summary as its alternative. Icons (lucide) are always paired with text; decorative icons are hidden from screen readers. | None new |
@@ -225,6 +231,8 @@ Form labels use consistent patterns such as:
 - Required vs optional noted explicitly (e.g., “Exit Note (Optional)”)  
 - Inline helper text or character counters where applicable (journal notes)
 
+**Tabular numerals (v1.33, ST-10, EPIC-01, v9.19, BLG-FE-322; decision record `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §6, amended by ruling 2026-12-11):** every figure uses `tabular-nums`, so digits line up down a column and do not shift as values update. Built as one base rule on `body` (`src/index.css`), so every table, card, tile and list gets it with no per-element class. Native `input`, `select`, `textarea` and `button` elements inherit it through a second base rule (`font-variant-numeric: inherit`), because the browser's own control styles reset it (EPIC-01 Director of Quality review, 2026-12-11). **Ruling (2026-12-11, Head of UX & Design, the user):** the record applied it to figures only, excluding prose and headings; the first build added it per element and the code review found about 20 figure tiles it missed, while the shared card and table carriers already passed it to card titles and table headers. App-wide was chosen instead: headings and prose get fixed-width digits too, which changes only digit widths (the "1" widens slightly), not glyph shapes. Do not add `normal-nums` or another `font-variant-numeric` utility to a figure; it would drop the inherited value.
+
 ---
 
 ## Spacing & Layout Principles
@@ -268,9 +276,13 @@ Buttons follow consistent conventions across pages:
 - **Critical/destructive actions:**  
   Exit flows trigger modals with clear confirmation steps
 
+**Button variants (v1.32, ST-09, EPIC-01, v9.19, BLG-FE-321; decision record `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §5):** Primary action: `<Button>` default variant (`bg-primary text-primary-foreground`, about 17:1 in both themes). Secondary: `variant="outline"`. Tertiary/inline: `variant="ghost"` or `"link"`. No gradient fills on buttons. A primary button carries layout classes only (height, width, margin, text size), never a colour, `text-white`, `border-0` or a coloured shadow; `text-white` on the default variant is invisible in the dark theme, where the fill is near-white. Buttons with a semantic fill keep it (§Coloured Button Fills).
+
+**Selected state (v1.32, ST-09; ruling 2026-12-11, Head of UX & Design):** a toggle or segmented button that is on, and the sidebar's active page link, use `bg-secondary text-secondary-foreground` plus a `primary` edge (`border-primary` on bordered toggles, `border border-primary` on ghost icon buttons too, with `FOCUS_RING` so keyboard focus stays distinct from the selected edge, `border-l-primary` on the nav link). The edge carries the state in the light theme, where `bg-secondary` is close to white. Toggles set `aria-pressed`; the nav link sets `aria-current="page"`.
+
 Buttons include:
 - Hover states  
-- Disabled states when validation fails  
+- Disabled states only while a request is in flight or an action is unavailable, with the reason shown (§Disabled States; v1.30 §Error Messages)  
 - Clear loading/error handling where relevant  
 
 #### Coloured Button Fills
@@ -485,10 +497,16 @@ All follow shared validation rules defined in the system.
 
 **Focus indicator contrast (v1.4, ST-03, EPIC-03, v7.8, BLG-FE-127):** any element receiving keyboard focus (buttons, dismiss controls, links, form fields) must render a focus indicator with ≥3:1 contrast against its immediately adjacent colour(s), per WCAG 2.1 SC 1.4.11 (Non-text Contrast), in both light and dark theme. The default browser/Tailwind `focus-visible` ring token satisfies this where the ring colour has not been overridden; any component with a custom focus style must be checked individually against this threshold. Design source: `docs/design/2026-07-24__release-v7.8/notification-accessibility-audit/decision_record.md`.
 
+**Focus appearance (v1.31, ST-08, EPIC-01, v9.19, BLG-FE-314; decision record `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §2):** every focusable control shows `FOCUS_RING` (or the `components/ui` primitive's built-in ring) on keyboard focus. Never `focus:outline-none` without a `focus-visible` ring. `FOCUS_RING` (`src/lib/focusRing.js`) is `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`: 2 px in the `--ring` token (about 19:1 on white, 13:1 on slate-950) with a 2 px offset, which meets WCAG 2.2 2.4.13 Focus Appearance. A border-colour change alone is not a focus indicator. The `components/ui` primitives' 1 px ring is `BLG-FE-341`'s.
+
+**Reduced motion (v1.31, ST-08, same record §3):** with `prefers-reduced-motion: reduce`, page and component movement stops. `App.js` wraps the app in `<MotionConfig reducedMotion="user" skipAnimations>` (skip set from `usePrefersReducedMotion()`, which follows an OS change without a reload): framer-motion drops transform and layout animations, and other animations such as opacity fades jump to their end state (`reducedMotion` alone keeps opacity fades in framer-motion 12). CSS motion pairs each `hover:scale-*` with `motion-reduce:hover:transform-none` (a bare `motion-reduce:transform-none` loses to the `:hover` rule) and each `transition-transform`/`transition-all` used for movement with `motion-reduce:transition-none`. Colour and opacity changes that show state (a hover background, a dialog backdrop) still happen, at once. Loading spinners keep turning: they show state, not decoration. Bouncing loading dots stay still (`motion-reduce:animate-none`); the dots themselves still show that an answer is loading. Not yet covered: the `components/ui` primitives' `tailwindcss-animate` enter and exit animations (dialog, popover, select and tooltip zoom; sheet and toast slide), tracked by `BLG-FE-344`.
+
 ### Disabled States
 Used when:
-- Required fields are incomplete (e.g., Exit Price, FX Rate)  
-- Validation rules fail (e.g., insufficient funds, invalid date)  
+- A request is in flight (to stop a double submit)
+- An action is not available in the current state, and the reason is shown next to it
+
+*(v1.30, ST-06: a form submit is no longer disabled because required fields are incomplete or a validation rule fails. It stays enabled, and pressing it shows the error summary and inline messages (§Error Messages 2). Head of UX & Design approval 2026-12-10. The forms that still disable their submit are listed in §Error Messages 5.)*
 
 ### Loading States
 Used during:
@@ -508,6 +526,60 @@ Errors appear consistently as:
 - **Colour (v1.7):** `text-xs text-rose-700 dark:text-rose-400` — closes a dark-only-token gap present in both checked shipped instances (bare `text-rose-400`, no light-mode pair; same defect class as `BLG-FE-87/88/95`). `rose-700` measured 5.74:1 on `bg-slate-100` (light); `rose-600` measured 4.29:1, below the 4.5:1 AA threshold, so `rose-700` is used instead. `rose-400` on `bg-slate-800` (dark) measured 5.43:1, unchanged.
 
 Design source: `docs/design/2026-08-05__release-v8.3/form-validation-error-message-pattern/decision_record.md`.
+
+### Error Messages
+
+*Added v1.30 (ST-06, EPIC-01, v9.19, BLG-SPEC-240). Adapts the GOV.UK Design System error pattern (`docs/ux/site_structure_rereview_2026-11-17.md` §13.2, §9.1 "Error handling"). It builds on the canonical form-validation pattern above, which still governs when an inline error shows, where it sits and its colour. This section adds the summary, the wording rules, the markup and when a toast is acceptable.*
+
+**Approval:** Head of UX & Design, 2026-12-10 (the user in session, holding the role; `ESC-EXEC-20261210-01`, option (a)): approved as written, including §2's rule that a submit is not disabled to signal invalid input. §Disabled States is amended to match.
+
+#### 1. Inline message
+
+- Every invalid field shows its own message, directly below it, under the trigger and placement rules of the canonical pattern above.
+- The field carries `aria-invalid="true"` while the message shows, and `aria-describedby` points at the message's `id` (with any helper text `id` after it). The message is a `<p>` with a stable `id`; it is not a live region itself (the summary or the focus move announces it).
+- A field's label stays visible; the message never replaces it.
+
+#### 2. Error summary (forms with more than one field that can fail on submit)
+
+- When a submit is blocked by one or more field errors, an error summary appears at the top of the form (or dialog body): heading "There is a problem", then one link per invalid field, in the order of the fields. Each link's text is the field's inline message, and following it moves focus to that field.
+- On a blocked submit, focus moves to the summary (`role="alert"`, `tabIndex={-1}`), so a screen reader reads it at once.
+- The summary updates as fields are fixed and disappears when none are invalid. A single-field form (one input and a button) needs no summary: the inline message is enough.
+- A submit button is not disabled to signal invalid input. It stays enabled, and pressing it shows the summary and the inline messages. A disabled button gives no reason. *(Disabling while a request is in flight, to stop a double submit, is still correct; see §Disabled States.)*
+
+#### 3. Wording
+
+- Say what went wrong **and** how to fix it, in plain words: "Enter an exit price above 0", "Enter a ticker of 1 to 10 letters or numbers", "FX rate missing for US trades. Enter the rate to save."
+- Do not use "invalid", "error", "please", "oops" or "failed to"; do not blame the user.
+- Name the field as its label does. Use the same message in the summary and inline.
+- For a save that the server refused, say what happened and what the user can do: "The settings were not saved. Check the highlighted fields and save again." or "The alert rule was not saved. Try again in a moment."
+- Sentence case, ending with a full stop (canonical pattern above). No technical text (status codes, `Value error`, exception messages) reaches the user.
+
+#### 4. When a toast is acceptable
+
+- A toast (`sonner`, timing per §Toast Notification Timing) is acceptable only for the outcome of an action that is **not** a form submission tied to fields: a one-click action such as Dismiss, Add to watchlist or Mark reviewed failing, or a background save with nothing on screen to point at.
+- A form submission error never appears **only** in a toast. If the server rejects fields, show them inline with the summary. If it fails as a whole, show the message inside the form (above the submit button, `role="alert"`) where the user is looking, and keep what they typed.
+- A success toast after a form save stays acceptable.
+
+#### 5. Forms that do not yet meet this standard
+
+Inventory of `src/` on 2026-12-10 (branch `exec/2026-12-10__release-v9.19/EPIC-01`), every component with form inputs that the user submits. "Summary" applies only where §2 requires one. Later stories bring each form into line (tracked by `BLG-FE-342`); this table is the list they work from.
+
+| Form (file) | Gaps against this standard |
+|-------------|----------------------------|
+| Settings (`Settings.js`) | Blocked save shows the toast "Please fix the errors below before saving" instead of a summary; inline field errors have no `aria-invalid`/`aria-describedby`; server messages pass through with "Value error, " stripped but otherwise raw, with the fallback "Invalid value"; save failure only in a toast ("…please check your values and try again"). `BLG-UX-06` covers one save-time case. |
+| Exit dialog (`ExitModal.js`) | The submit is disabled while fields are incomplete, with no field message; no `aria-invalid`; no summary. The whole-form submit error is shown in the dialog with `role="alert"` (meets §4). |
+| Trade Plan (`TradePlan.js`) | Four submit guards disable the button without saying why; the one inline message ("Reason must be at least 10 characters.") has no `aria-invalid`/`aria-describedby`; no summary. |
+| Trade Entry (`TradeEntry.js`) | Nearest to the standard (`aria-invalid` and described messages on the FX and ATR fields). Gaps: a save failure shows only in a toast; the other fields are not marked; no summary. Risk % and entry-date labels are `BLG-FE-286`. |
+| Alert thresholds (`AlertThresholdsSection.js`) | Inline validation message with no `aria-invalid`/`aria-describedby`; save failure "Failed to save alert rule. Please try again." breaks §3. |
+| Custom price alerts (`CustomPriceAlertsSection.js`) | Messages "Invalid format. Use 1–10 alphanumeric characters." and "Ticker is required." break §3 ("invalid"; no fix stated); no `aria-invalid`/`aria-describedby`. |
+| Cash Management (`CashManagementModal.js`) | A failed transaction shows only in a toast, with raw server text possible; amount validation by disabled button only. |
+| Ticker Universe add form (`TickerUniverse.js`) | "Ticker is required" (no full stop, no fix stated); server error text shown raw; the error box is not tied to the field; no `aria-invalid`. |
+| Watchlist entry (`WatchlistEntryFields.js`, `WatchlistModal.js`) | Inline ticker message (canonical pattern v1.7) without `aria-invalid`/`aria-describedby`. |
+| Saved filters (`SavedFiltersControl.js`) | "Failed to save preset. Please try again." breaks §3; the duplicate-name message has no `aria-invalid` on the name field. |
+| Split confirmation (`SplitConfirmDialog.js`) | Whole-form error in the dialog with `role="alert"` (meets §4); fallback text "…Please try again." breaks §3; raw server `detail` may show. |
+| Trade reflection (`TradeReflectionModal.js`) | Save error is shown in the modal; no field-level marking. Needs a check against §1 and §3 wording when brought into line. |
+
+Not in the table: single-input search or ask boxes (AI chat, briefing chat, Research, Screener, Replay), which have nothing to validate beyond "not empty" and keep their button disabled while empty and while a request runs; and read-only panels.
 
 ---
 

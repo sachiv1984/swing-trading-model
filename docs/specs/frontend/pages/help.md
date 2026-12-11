@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.1
-**Last Updated:** 2026-12-10 (v9.19 design gate — new spec for the "How this works" view, ST-01/BLG-UX-16, and its "Where your data goes" section, ST-03/BLG-UX-18)
+**Version:** 0.2
+**Last Updated:** 2026-12-11 (§3.4: Alpaca added and the Yahoo Finance row narrowed, from the EPIC-01 Director of Quality review; ruling by the user as Head of UX & Design / AI Compliance owner, 2026-12-11); prior — 2026-12-10 (v9.19 design gate — new spec for the "How this works" view, ST-01/BLG-UX-16, and its "Where your data goes" section, ST-03/BLG-UX-18); prior history retained — see prior entries in version control
 **Design Source (v0.1):** docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -70,9 +70,10 @@ Anchor `id="data"`. The intro reads "Your data is stored and processed by these 
 | Supabase (database) | All your data: positions, trades, plans, journal, settings | Always: it is where the data is stored |
 | Render (app server) | Every request the app makes | Always: it runs the app's server |
 | GitHub Pages | Nothing of yours; it serves the app's files to your browser | When the app loads |
-| Yahoo Finance | Ticker symbols the app looks up | When prices, history, earnings or splits are fetched |
+| Yahoo Finance | Ticker symbols the app looks up | When prices, history, earnings dates, sectors or splits are fetched (US price history comes from Alpaca first) |
+| Alpaca (US market data and paper trading) | The ticker and share count of each US position you open, and the ticker when you close it, to mirror it in a paper-trading account; US ticker symbols for price history and news | When you open or close a US position, and when US prices, history or news are fetched |
 
-If a service is added or removed, this table changes in the same story.
+If a service is added or removed, this table changes in the same story. The writers checked for v0.2: `backend/services/alpaca_paper_sync_service.py` (called from `backend/main.py` on US position open and close; skipped when no Alpaca paper key is set), `backend/services/news_service.py` (US only) and `screener_data_service.py` (Alpaca first for US history, Yahoo for UK). Its Twelve Data and Stooq fetchers have no callers, so neither service receives anything and neither is listed.
 
 ## 4. States
 

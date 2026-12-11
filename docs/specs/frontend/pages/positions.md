@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.32
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-03: chat widget renamed Ask the AI, AI data note; ST-32: §Split Deep Link; ST-19: §Stop Direction decided, not built); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — two Known Deviations from Product Owner rulings: a failed earnings lookup is held 60 s; the expanded row shows "Unknown"); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — §Split Detected State shipped: odd-lot share count input, Grid view, focus return, exit refused while pending); prior history retained — see prior entries in version control
+**Version:** 2.33
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)"); prior — 2026-12-10 (v9.19 design gate — ST-03: chat widget renamed Ask the AI, AI data note; ST-32: §Split Deep Link; ST-19: §Stop Direction decided, not built); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — two Known Deviations from Product Owner rulings: a failed earnings lookup is held 60 s; the expanded row shows "Unknown"); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
 **Design Source (v9.11 additions):** docs/design/2026-10-08__release-v9.11/grace-alert-calendar-days/decision_record.md
@@ -29,6 +29,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.33 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 2.32 | 2026-12-10 | v9.19 design gate. (ST-03, BLG-UX-18) §AI Trade Advisor Widget renamed §Ask the AI Widget: launcher and header "Ask the AI" (Product Owner and AI Compliance & Governance Officer decision 2026-12-10); footer gains the AI data note. (ST-32, BLG-BE-231) new §Split Deep Link `?split={position_id}`. (ST-19, BLG-UX-20) new §Stop Direction (decided, not built; Product Owner decision 2026-12-10). Design sources: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5, `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §2, §3.4 |
 | 2.31 | 2026-11-23 | (ST-27, EPIC-05, v9.18, BLG-BE-223) §Split Detected State shipped: non-whole share count input and cost line (Strategy Rules & System Intent Owner ruling 2026-11-23, `strategy_rules.md` §9.1), Grid view line, focus return, exit refused while pending, implementation and test pointers. |
 | 2.30 | 2026-11-18 | v9.18 design gate. (ST-27, BLG-BE-223) new urgency tier 0 "Split to confirm" and §Split Detected State: Action needed line, paused stop cells, expanded-row line, confirmation dialog with Before → After, worked example. (ST-33, BLG-FE-294) new §Earnings Unknown: muted "Earnings: unknown" for `data_status: unavailable`, no GAP RISK badge on missing data, not cached. Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
@@ -435,11 +436,11 @@ Opened by clicking the enabled button. Data source: `GET /positions/{id}/stop-tr
 | Difference vs current stop (v2.22, ST-17; was "Raise by") | `trail_difference` | "+£X.XX" (positive) or "−£X.XX" (negative, `text-amber-700 dark:text-amber-400`) |
 | Trail in R | `trail_r_terms` | "+X.XR" |
 
-**Footnote (static, v2.22, ST-06, BLG-BE-173):** "ATR trail stop = current price − (profit multiplier × 14-day ATR), never below your entry price. This is the strategy's profitable-position stop (§7.2)." No literal multiplier. The former footnote stated a fixed "ATR × 2.0" with no breakeven floor. `atr_trail_stop` is the value `calculate_trailing_stop` produces from the same inputs, floor included, so when the floor binds the row shows the entry price.
+**Footnote (static, v2.22, ST-06, BLG-BE-173):** "ATR trail stop = current price − (profit multiplier × 14-day ATR), never below your entry price. This is the strategy's stop for a profitable position." No literal multiplier. The former footnote stated a fixed "ATR × 2.0" with no breakeven floor. `atr_trail_stop` is the value `calculate_trailing_stop` produces from the same inputs, floor included, so when the floor binds the row shows the entry price.
 
 **Behaviour:**
 - No label or control may propose a lower stop. The former "Lower stop to {value}" and "Update stop to {value}" labels are removed (§7.3).
-- When `trail_difference ≤ 0`: no apply control. Note (`data-testid="trail-stop-no-raise-note"`, `text-xs text-slate-600 dark:text-slate-400`): "The ATR trail stop is at or below your current stop. Stops never move down (§7.3), so there is nothing to apply."
+- When `trail_difference ≤ 0`: no apply control. Note (`data-testid="trail-stop-no-raise-note"`, `text-xs text-slate-600 dark:text-slate-400`): "The ATR trail stop is at or below your current stop. Stops never move down, so there is nothing to apply."
 
 **Read-only (no manual stop change):**
 - No confirm button. Controls: "Close" (secondary), Escape, ✕.

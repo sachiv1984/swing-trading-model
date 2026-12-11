@@ -109,7 +109,7 @@ test('SC-PERF-01: /Performance shows the heading, five sections in order and the
   await page.goto('/#/Performance');
   await expect(heading(page)).toBeVisible({ timeout: 15000 });
   await expect(main(page).locator('section > h2')).toHaveText(['Summary', 'Reports', 'Analytics', 'Compliance', 'Strategy vs backtest']);
-  await expect(page).toHaveTitle('Performance · Position Manager');
+  await expect(page).toHaveTitle('Performance · Momentum Trading Assistant');
   // Summary cards in performance.md §4 order.
   const cards = page.getByTestId('performance-summary-cards');
   await expect(cards).toBeVisible({ timeout: 15000 });
@@ -216,7 +216,11 @@ test('SC-PERF-06b: Sharpe shows N/A when the server reports insufficient data (p
   await expect(card).not.toContainText('Needs Improvement');
   await expect(page.locator('section#summary')).not.toContainText('Sharpe: 0.00');
   const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Export PDF' }).click()]);
-  await expect.poll(async () => (await popup.content()).includes('Key Insights')).toBe(true);
+  await expect.poll(async () => (await popup.content()).includes('What stands out')).toBe(true);
+  const exported = await popup.content();
+  expect(exported).toContain('>Summary<');
+  expect(exported).not.toContain('Executive Summary');
+  expect(exported).not.toContain('Key Insights');
   expect(await popup.content()).not.toContain('need improvement (Sharpe');
   await popup.close();
 });
@@ -358,9 +362,8 @@ for (const theme of ['light', 'dark']) {
       .include('[data-testid="section-index"]')
       .include('[data-testid="performance-report-tabs"]')
       .include('[data-testid="performance-header-actions"]')
-      // The Export button keeps the app-wide cyan-violet gradient primary style
-      // (unchanged from the Reports page); its contrast is outside this story.
-      .exclude('[data-testid="performance-export"]')
+      // ST-09 (v9.19): the Export button is now the solid primary variant, so it
+      // is scanned with the rest of the header actions.
       .include('main section > h2')
       .analyze();
     expect(results.violations).toEqual([]);

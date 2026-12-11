@@ -88,7 +88,7 @@ test('SC-QD-02: a card with data keeps its v4.0 position; Card 3 folds', async (
 
   const row = page.getByTestId('dashboard-status-row');
   await expect(row).toBeVisible({ timeout: 15000 });
-  const titles = row.locator('p.uppercase');
+  const titles = row.getByRole('heading', { level: 2 });
   await expect(titles).toHaveText(['Open Positions', 'Portfolio Heat']);
   // Two cards share Row 1 left to right with no gap: Card 1 first.
   const [b1, b2] = await Promise.all([titles.nth(0).boundingBox(), titles.nth(1).boundingBox()]);

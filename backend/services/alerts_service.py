@@ -1268,7 +1268,7 @@ def _build_email(notif) -> tuple:
   <p style="font-size: 16px; line-height: 1.6;">{message}</p>
   <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
   <p style="font-size: 12px; color: #aaa;">
-    Swing Trading Model &mdash; automated alert.<br>
+    Momentum Trading Assistant &mdash; automated alert.<br>
     Manage your notification preferences in the app.
   </p>
 </body>

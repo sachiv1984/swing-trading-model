@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Built (`BLG-FE-258`, ST-05, v9.17)
-**Version:** 1.1
-**Last Updated:** 2026-11-16 (ST-05, EPIC-02, v9.17, BLG-FE-258 — built; three rulings from the build: Position notes takes closed positions from `GET /trades`, a filtered-empty Reflections message, P&L in GBP); prior — 2026-11-04 (ST-10, EPIC-02, v9.15, BLG-SPEC-216 — initial version: one Journal area combining reflections, red flags and position notes)
+**Version:** 1.2
+**Last Updated:** 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — tab title uses the product name "Momentum Trading Assistant"); prior — 2026-11-16 (ST-05, EPIC-02, v9.17, BLG-FE-258 — built; three rulings from the build: Position notes takes closed positions from `GET /trades`, a filtered-empty Reflections message, P&L in GBP); prior — 2026-11-04 (ST-10, EPIC-02, v9.15, BLG-SPEC-216 — initial version: one Journal area combining reflections, red flags and position notes); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-11-03__release-v9.15/site-structure-phase1/decision_record.md §2.3
 **Builds on:** `reflections.md` v0.3, `red_flag_journal.md` v1.4, `positions.md` §View Switcher and §Journal View, `journal_components.md` v1.1
@@ -25,7 +25,7 @@ This spec merges them into one **Journal** page with three sections. It changes 
 ## 2. Route, Label and Placement
 
 - **Route:** `/Journal`. The section is chosen by `?section=reflections | red-flags | notes`. With no or an unknown `section`, the page opens on **Reflections**.
-- **Canonical label:** "Journal" (page heading, sidebar entry, palette entry and tab title `Journal · Position Manager`).
+- **Canonical label:** "Journal" (page heading, sidebar entry, palette entry and tab title `Journal · Momentum Trading Assistant`).
 - **Placement:** Review area, replacing the separate Trade Reflections and Red Flag Journal entries at their position (`navigation.md` §Page Placement).
 - When `BLG-FE-258` ships, the same commit updates:
   - `navigation.md`: §Page Placement (one Journal row; the "Later merges" note), §Onward Links (Journal rows replace Trade Reflections and Red Flag Journal), and the keyboard inventory row for the Red Flag Journal ticker input (now the shared filter, §3);
@@ -105,7 +105,7 @@ Any other in-app link to the old routes is updated in the same commit, so the re
 | JA-11 | A section's fetch failure shows its error state in its panel only; the other tabs still load | Playwright: red-flag endpoint 500 |
 | JA-12 | `/TradeReflection` → `/Journal?section=reflections` and `/RedFlagJournal` → `/Journal?section=red-flags`, both replace navigations | Playwright |
 | JA-13 | Positions has no Journal view button, its heading is always "Positions", and its "Position notes" link opens `/Journal?section=notes` | Playwright |
-| JA-14 | The sidebar and palette show one "Journal" entry and no "Trade Reflections" or "Red Flag Journal" entry; the tab title is `Journal · Position Manager` | Playwright |
+| JA-14 | The sidebar and palette show one "Journal" entry and no "Trade Reflections" or "Red Flag Journal" entry; the tab title is `Journal · Momentum Trading Assistant` | Playwright |
 | JA-15 | The Journal page contains no AI-generated text and calls no `/ai/*` endpoint | Playwright: request log has no `/ai/` call |
 | JA-16 | Opening `/Journal?ticker=AAPL` pre-fills the filter and every section shows only AAPL items. In Reflections and Position notes, "AA" and "LGEN" match AAPL and LGEN.L (partial, ".L" ignored); in Red flags the request carries `ticker=LGEN.L` exactly as typed (upper-cased), and "LGEN" with no UK events shows the ".L" hint | Playwright with mocked lists and request capture |
 | JA-17 | Red flags refetches 300 ms after typing stops, or at once on Enter; a saved red-flag ticker in `localStorage` is ignored and `?ticker=` wins | Playwright with a seeded `redFlagJournal.filters` |
@@ -132,5 +132,6 @@ Any other in-app link to the old routes is updated in the same commit, so the re
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.2 | 2026-12-10 | ST-01 (EPIC-01, v9.19, BLG-UX-16): the tab title in §2 and JA-14 uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10; `navigation.md` v2.8 §Browser Tab Title). No behaviour change. |
 | 1.1 | 2026-11-16 | ST-05 (EPIC-02, v9.17, BLG-FE-258): built. Three changes from rulings by the user as Frontend Specifications & UX Documentation Owner / Head of UX & Design, 2026-11-16, raised by the first-time-right pre-build checks: (1) §4 Position notes: `GET /positions` is open-only (`get_positions(status='open')`), so the "open and closed" timeline (JA-09) takes closed positions from `GET /trades`; (2) §4 Reflections gains a filtered-empty message, because `reflections.md` §6's "No closed trades yet" would be wrong under the shared filter; (3) §4 Position notes P&L badge in GBP, the unit of both endpoints' `pnl` (the old view put a native symbol on a GBP value). Empty-state copy for Position notes recorded. Status: Built. |
 | 1.0 | 2026-11-04 | Initial version. ST-10 (EPIC-02, v9.15, BLG-SPEC-216) against the `site-structure-phase1` §2.3 brief: one `/Journal` page with Reflections, Red flags and Position notes tabs, a shared ticker filter, per-section content and states taken unchanged from `reflections.md`, `red_flag_journal.md` and `positions.md` §Journal View (Reflections card restructured so "View trade" is not nested in the card button); redirects from `/TradeReflection` and `/RedFlagJournal`; the Positions journal view removed in favour of a "Position notes" link; onward links from every item; testable ACs JA-01..JA-21 for `BLG-FE-258`; §13 confirmation section citing §13.1, §13.2 and the §13.5 roster. Head of UX & Design approval and the Strategy Rules & System Intent Owner's §13 confirmation: see the v9.15 `qa_evidence_EPIC-02.md` ST-10 entry. |

@@ -24,6 +24,7 @@ import { PAGE_LABELS } from "../lib/pageLabels";
 import { formatCurrency, formatPercent } from "../lib/format";
 import { toMetricsProps, toSummary } from "../lib/performanceMetrics";
 import StrategyVsBacktestSection from "./StrategyBenchmark";
+import { FOCUS_RING } from "../lib/focusRing";
 
 // Performance (performance.md v1.2; ST-06, BLG-FE-259, EPIC-02, v9.17): one
 // page for Reports and Analytics. Sections Summary · Reports · Analytics ·
@@ -73,7 +74,7 @@ function Section({ id, label, children }) {
     <section id={id} aria-labelledby={`perf-section-${id}`} className={`space-y-6 ${SECTION_SCROLL_MARGIN}`}>
       <h2
         id={`perf-section-${id}`}
-        className="text-lg font-semibold text-app-fg border-b border-app-line pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
+        className={`text-lg font-semibold text-app-fg border-b border-app-line pb-2 rounded-sm ${FOCUS_RING}`}
       >
         {label}
       </h2>
@@ -195,7 +196,6 @@ export default function Performance() {
             <Button
               data-testid="performance-export"
               onClick={() => setExportOpen(true)}
-              className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-600 hover:to-violet-600 text-white"
             >
               <Download className="w-4 h-4 mr-2" />
               Export
@@ -308,7 +308,7 @@ export default function Performance() {
                     key={r.value}
                     value={r.value}
                     data-testid={`performance-report-tab-${r.value}`}
-                    className="shrink-0 rounded-lg px-3 py-1.5 text-app-muted hover:text-app-fg data-[state=active]:bg-app-surface data-[state=active]:text-app-fg focus-visible:ring-cyan-500 focus-visible:ring-offset-0"
+                    className="shrink-0 rounded-lg px-3 py-1.5 text-app-muted hover:text-app-fg data-[state=active]:bg-app-surface data-[state=active]:text-app-fg"
                   >
                     {r.label}
                   </TabsTrigger>

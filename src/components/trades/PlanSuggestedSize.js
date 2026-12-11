@@ -94,7 +94,7 @@ export default function PlanSuggestedSize({
   return (
     <div className="space-y-1">
       <p data-testid="plan-suggested-size" className="text-sm text-slate-800 dark:text-slate-200">
-        Suggested size: {suggested} shares (§4.1, {risk}% risk)
+        Suggested size: {suggested} shares ({risk}% risk)
       </p>
       {differs && (
         <Button

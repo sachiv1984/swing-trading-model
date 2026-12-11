@@ -78,9 +78,10 @@ function RegimeBadge({ market, status, descriptionId }) {
 
 function GroupHeader({ name, count }) {
   return (
-    <p className={`text-xs font-medium uppercase tracking-wider ${MUTED}`} data-testid="today-header">
+    // ST-07 (BLG-FE-313, v9.19): each group label is an h3 under the "Due today" h2.
+    <h3 className={`text-xs font-medium uppercase tracking-wider ${MUTED}`} data-testid="today-header">
       {count == null ? name : `${name} · ${count}`}
-    </p>
+    </h3>
   );
 }
 
@@ -309,7 +310,7 @@ export default function TodayList() {
                 <div data-testid="today-group-exits" className="space-y-1">
                   <GroupHeader name={GROUP_NAMES.exits} count={exits.length} />
                   <p className={`text-sm ${MUTED}`}>
-                    These positions meet a strategy exit condition (§8). Nothing is exited automatically.
+                    These positions meet a strategy exit condition. Nothing is exited automatically.
                   </p>
                   <ul className="space-y-1">
                     {shown.map(({ position, condition }) => (

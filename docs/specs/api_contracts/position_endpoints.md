@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.24.0
-**Last Updated:** 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — GET /positions/{position_id}/gap-risk gains data_status: ok | unavailable for its earnings input); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — new POST /positions/{position_id}/split-adjustment/confirm; split_pending/split_adjustments on GET /positions; exit 409 while a split is pending; nightly split detection); prior — 2026-11-23 (ST-26, EPIC-05, v9.18, BLG-BE-213 — GET /positions/compliance uses the native entry and the live rate for a NULL fx_rate); prior history retained — see prior entries in version control
+**Version:** 2.24.1
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — GET /positions/{position_id}/gap-risk gains data_status: ok | unavailable for its earnings input); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — new POST /positions/{position_id}/split-adjustment/confirm; split_pending/split_adjustments on GET /positions; exit 409 while a split is pending; nightly split detection); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,7 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.24.1 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only. Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 2.24.0 | 2026-11-24 | ST-33 (BLG-FE-294, EPIC-06, v9.18): `GET /positions/{position_id}/gap-risk` gains `data_status` (`ok` \| `unavailable`), the earnings input's own `data_status` from `GET /earnings/{ticker}`. `unavailable` means the earnings lookup failed: `flagged` is `false` (no data, no flag) and the Positions page shows a muted "Earnings: unknown" (`positions.md` v2.30 §Earnings Unknown). A UK position makes no lookup and is `ok`. Not a new trigger: §13 review Binding Conditions 1–7 unchanged. Additive. |
 | 2.23.0 | 2026-11-23 | ST-27 (BLG-BE-223, EPIC-05, v9.18; `strategy_rules.md` §9.1 v1.28): new `POST /positions/{position_id}/split-adjustment/confirm`. `GET /positions` gains `split_pending` and `split_adjustments`; `risk_off_exit` is `false` while a split is pending. `POST /positions/{position_id}/exit` returns `409` while a split is pending. `POST /positions/nightly-stop-update` detects splits first (`splits` summary) and skips pending positions (`"split to confirm"`). `GET /positions/analyze` recommends no exit and writes nothing for a pending position (`split_pending: true` on its action). `data_model.md` DS-42. |
 | 2.22.1 | 2026-11-23 | ST-26 (BLG-BE-213, EPIC-05, v9.18): `GET /positions/compliance` measures stop distance from the native entry (`native_entry_price()`) and converts a US risk at the position's `fx_rate`, or the live rate when it is NULL. Before, a US position's GBP `entry_price` was compared with its native stops, and a NULL `fx_rate` used a hard-coded 1.27. Response shape unchanged; US flags can change. |
@@ -551,7 +552,7 @@ Errors use the standard error envelope from **conventions.md**. Each carries a `
 | `400` | `Shares to exit must be greater than 0` | `shares` < 0 (omitted or `0` exits all shares) |
 | `400` | `Insufficient shares. Position has <n> shares, exit requested <m>` | `shares` exceeds the position size |
 | `400` | `FX rate is required for US stock exits. Please provide the GBP/USD rate from your broker statement.` | US position without a positive `exit_fx_rate` |
-| `409` | `A stock split on this position is waiting for confirmation. Confirm the split on Positions first, so the exit is recorded in post-split shares and prices (strategy_rules.md §9.1).` | *(v2.23.0, ST-27)* The position has a detected, unconfirmed split (`split_pending`) |
+| `409` | `A stock split on this position is waiting for confirmation. Confirm the split on Positions first, so the exit is recorded in post-split shares and prices.` | *(v2.23.0, ST-27)* The position has a detected, unconfirmed split (`split_pending`) |
 | `400` | `exit_reason must be one of: …` | Invalid `exit_reason` (see Validation rules) |
 
 ---
@@ -1040,7 +1041,7 @@ Applies the position's detected, unconfirmed stock split (`split_pending` on `GE
 
 | HTTP Status | `detail` | Condition |
 |-------------|----------|-----------|
-| `400` | `Quantity × ratio is <x>, not a whole number: enter the post-split share count your broker shows (strategy_rules.md §9.1).` | Non-whole result and no `shares` |
+| `400` | `Quantity × ratio is <x>, not a whole number: enter the post-split share count your broker shows.` | Non-whole result and no `shares` |
 | `400` | `The post-split share count must be within 1 share of <x> (quantity × ratio).` | `shares` too far from quantity × ratio |
 | `400` | `Quantity × ratio is <n>; a different share count is only accepted when the result is not a whole number.` | Whole result and a different `shares` |
 | `400` | `shares must be greater than 0` | `shares` ≤ 0 |

@@ -150,11 +150,12 @@ function CreateForm({ onSave, onCancel }) {
             <button
               key={c}
               type="button"
+              aria-pressed={condition === c}
               onClick={() => setCondition(c)}
               className={cn(
                 "px-4 py-2 rounded-lg text-sm font-medium border transition-all capitalize",
                 condition === c
-                  ? "bg-gradient-to-r from-cyan-500/20 to-violet-500/20 border-cyan-500/40 text-cyan-800 dark:text-cyan-400"
+                  ? "bg-secondary text-secondary-foreground border-primary"
                   : "bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
               )}
             >
@@ -186,7 +187,7 @@ function CreateForm({ onSave, onCancel }) {
         <Button
           onClick={handleSubmit}
           disabled={saving || !!tickerError || !!thresholdError}
-          className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 h-8 text-xs"
+          className="h-8 text-xs"
         >
           {saving ? "Saving…" : "Save"}
         </Button>
@@ -287,7 +288,7 @@ export default function CustomPriceAlertsSection() {
         {!loading && alerts.length > 0 && !showCreateForm && (
           <Button
             onClick={() => setShowCreateForm(true)}
-            className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 h-8 text-xs"
+            className="h-8 text-xs"
           >
             Add price alert
           </Button>
@@ -312,7 +313,7 @@ export default function CustomPriceAlertsSection() {
               {!showCreateForm && (
                 <Button
                   onClick={() => setShowCreateForm(true)}
-                  className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 h-8 text-xs"
+                  className="h-8 text-xs"
                 >
                   Add price alert
                 </Button>

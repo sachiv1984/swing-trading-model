@@ -17,7 +17,17 @@ export default function DashboardCard({
   className,
   descriptions = [],
   foldKey,
+  // ST-07 (BLG-FE-313, EPIC-01, v9.19): the title is a heading. Cards inside
+  // Morning Briefing are h3 (the default); the four top-level cards (Open
+  // Positions, Portfolio Heat, In Grace Today, Recent Activity) pass 2.
+  // Ruling 2026-12-10, dashboard.md §Heading Outline. Tailwind's preflight
+  // resets heading size, weight and margin, so the look is unchanged.
+  headingLevel = 3,
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  if (process.env.NODE_ENV !== "production" && headingLevel !== 2 && headingLevel !== 3) {
+    console.warn(`DashboardCard: headingLevel must be 2 or 3, got ${headingLevel}; using h3.`);
+  }
   // dashboard.md v4.4 §3A (ST-09, BLG-UX-11): on the Dashboard, a card whose
   // data has loaded and is empty folds into the "Nothing to show" line.
   const hidden = useQuietDayFold(foldKey, { isLoading, error, empty });
@@ -30,7 +40,7 @@ export default function DashboardCard({
       "relative rounded-2xl bg-app-raised border border-app-line backdrop-blur-sm p-6 transition-all hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-600/70 dark:hover:bg-slate-800/70 cursor-pointer h-full",
       className
     )}>
-      <p className="text-xs text-app-fg uppercase tracking-wider mb-3">{title}</p>
+      <Heading className="text-xs text-app-fg uppercase tracking-wider mb-3">{title}</Heading>
 
       {isLoading && (
         <div className="flex justify-center py-4">

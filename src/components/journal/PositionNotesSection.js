@@ -149,7 +149,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
           No positions yet. Notes and tags you add to a position appear here.
         </p>
         <Link to="/TradeEntry">
-          <Button className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0">
+          <Button>
             <Plus className="w-4 h-4 mr-2" />
             Enter a position
           </Button>

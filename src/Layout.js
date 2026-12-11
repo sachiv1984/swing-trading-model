@@ -14,7 +14,6 @@ import {
   Sun,
   Moon,
   TrendingUp,
-  ExternalLink,
   Zap,
   Activity,
   ShieldAlert,
@@ -35,10 +34,11 @@ import { cn } from "./lib/utils";
 import { formatCurrency } from "./lib/format";
 import { apiFetch, api } from "./api/base44Client";
 import CommandPalette, { OPEN_COMMAND_PALETTE_EVENT } from "./components/CommandPalette";
-import { PAGE_LABELS, documentTitle } from "./lib/pageLabels";
+import { APP_TITLE, PAGE_LABELS, documentTitle } from "./lib/pageLabels";
 import { formatReleaseVersion } from "./lib/releaseVersion";
 import CashManagementModal from "./components/cash/CashManagementModal";
 import { toast } from "sonner";
+import { FOCUS_RING } from "./lib/focusRing";
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
@@ -307,6 +307,14 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const isDark = theme === "dark";
+  // "How this works" footer link (ST-02, v9.19). Hover darkens in light (the
+  // old "Docs" hover:text-slate-400 was ~2.6:1 on white).
+  const helpLinkClass = cn(
+    // ST-08 (BLG-FE-314, v9.19): the shared focus ring, not a one-off cyan ring.
+    "rounded transition-colors",
+    FOCUS_RING,
+    isDark ? "hover:text-slate-200" : "hover:text-slate-900"
+  );
 
   // ST-10 (BLG-FE-05): unacknowledged alert count — fetched once on mount, cleared on Alerts page visit
   const [alertCount, setAlertCount] = useState(0);
@@ -413,7 +421,6 @@ export default function Layout({ children, currentPageName }) {
                 <span
                   className={cn(
                     "text-[10px] font-semibold tracking-[0.15em] uppercase",
-                    "font-variant-numeric-tabular",
                     isDark ? "text-slate-400" : "text-slate-600"
                   )}
                   style={{ fontVariant: "small-caps" }}
@@ -463,10 +470,9 @@ export default function Layout({ children, currentPageName }) {
                           aria-current={active ? "page" : undefined}
                           className={cn(
                             "flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ml-3 border-l-2",
+                            // ST-09 (BLG-FE-321, v9.19): neutral active state, no gradient (ruling 2026-12-11).
                             active
-                              ? isDark
-                                ? "bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-400 border-l-cyan-500/60 shadow-sm shadow-cyan-500/10"
-                                : "bg-gradient-to-r from-cyan-500/10 to-violet-500/10 text-cyan-600 border-l-cyan-500/40"
+                              ? "bg-secondary text-secondary-foreground border-l-primary"
                               : isDark
                                 ? "text-slate-400 hover:text-white hover:bg-slate-800/50 border-l-slate-700/40"
                                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-l-slate-200"
@@ -533,12 +539,14 @@ export default function Layout({ children, currentPageName }) {
         )}
       >
         <div className="flex items-center justify-between px-4 h-16">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
               <TrendingUp className="w-5 h-5 text-white" />
             </div>
-            <span className="font-bold text-lg bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
-              Position Manager
+            {/* text-sm below sm: at 320 px the name has ~108 px and must wrap,
+                not truncate, inside the 64 px header (ST-01, v9.19). */}
+            <span className="min-w-0 font-bold text-sm sm:text-lg leading-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
+              {APP_TITLE}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -660,6 +668,23 @@ export default function Layout({ children, currentPageName }) {
               {/* Mobile drawer: same areas, order and default expansion as desktop */}
               <nav className="p-4 space-y-1 overflow-y-auto h-[calc(100%-65px)]" data-testid="mobile-sidebar-nav">
                 {renderNavGroups(() => setSidebarOpen(false))}
+                {/* The sidebar footer's "How this works" link, also in the drawer
+                    (ST-02, v9.19), so phone users reach /Help without the palette. */}
+                <div
+                  className={cn(
+                    "pt-3 mt-3 border-t text-xs",
+                    isDark ? "border-slate-800 text-slate-400" : "border-slate-200 text-slate-600"
+                  )}
+                >
+                  <Link
+                    to={createPageUrl("Help")}
+                    onClick={() => setSidebarOpen(false)}
+                    data-testid="mobile-sidebar-footer-help"
+                    className={helpLinkClass}
+                  >
+                    {PAGE_LABELS.Help}
+                  </Link>
+                </div>
               </nav>
             </motion.aside>
           </>
@@ -675,18 +700,21 @@ export default function Layout({ children, currentPageName }) {
             : "bg-white/70 border-slate-200"
         )}
       >
-        {/* Logo */}
+        {/* Logo. min-h-16, not h-16: the product name wraps, and with wider
+            fonts it takes three lines, so the bar grows rather than letting
+            the name spill out (ST-01, v9.19). */}
         <div
+          data-testid="sidebar-brand"
           className={cn(
-            "flex items-center gap-3 px-6 h-16 border-b shrink-0",
+            "flex items-center gap-3 px-6 min-h-16 py-2 border-b shrink-0",
             isDark ? "border-slate-800/50" : "border-slate-200"
           )}
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
+          <div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
             <TrendingUp className="w-5 h-5 text-white" />
           </div>
-          <span className="font-bold text-lg bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
-            Position Manager
+          <span className="min-w-0 font-bold text-lg leading-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
+            {APP_TITLE}
           </span>
         </div>
 
@@ -824,13 +852,16 @@ export default function Layout({ children, currentPageName }) {
             )}
           >
             <span data-testid="sidebar-footer-version">{footerVersion || ""}</span>
-            <a
-              href="#"
-              className="flex items-center gap-1 hover:text-slate-400 transition-colors"
+            {/* navigation.md v2.8 §Sidebar Footer (ST-02, BLG-FE-309, v9.19):
+                the dead "Docs" link (href="#") is an internal link to the
+                "How this works" view. */}
+            <Link
+              to={createPageUrl("Help")}
+              data-testid="sidebar-footer-help"
+              className={helpLinkClass}
             >
-              Docs
-              <ExternalLink className="w-3 h-3" />
-            </a>
+              {PAGE_LABELS.Help}
+            </Link>
           </div>
         </div>
       </aside>

@@ -101,7 +101,7 @@ test('SC-TAP-01: with ATR blank, the previewed ATR drives a numeric stop, risk a
 
   await expect(page.getByTestId('system-initial-stop-value')).toHaveText('£90.00'); // 100 − 5 × 2
   await expect(page.getByTestId('system-initial-stop')).toContainText(
-    'Entry − 5× ATR (§5), using the fetched 14-day ATR. The stop is recalculated at save and may differ slightly if prices update before then.'
+    'Entry − 5× ATR, using the fetched 14-day ATR. The stop is recalculated at save and may differ slightly if prices update before then.'
   );
   await expect(page.getByTestId('atr-fetched-hint')).toHaveText('Fetched: £2.00 (14-day, 13 Oct)');
   // The fetched value is never placed into the input.
@@ -152,7 +152,7 @@ test('SC-TAP-04: a typed ATR takes precedence over the preview', async ({ page }
   await page.getByPlaceholder('Fetched automatically if blank').fill('3');
   await expect(page.getByTestId('atr-fetched-hint')).toHaveCount(0);
   await expect(page.getByTestId('system-initial-stop-value')).toHaveText('£85.00'); // 100 − 5 × 3
-  await expect(page.getByTestId('system-initial-stop')).toContainText('Entry − 5× ATR (§5). This is the stop that will be stored.');
+  await expect(page.getByTestId('system-initial-stop')).toContainText('Entry − 5× ATR. This is the stop that will be stored.');
 });
 
 test('SC-TAP-05: the payload submits a blank ATR when only the preview was used', async ({ page }) => {
@@ -192,7 +192,7 @@ test('SC-TAP-06: a preview ATR with 5 × ATR above entry shows "No valid stop", 
   const caption = page.getByTestId('initial-stop-invalid');
   await expect(caption).toHaveAttribute('role', 'status');
   await expect(caption).toHaveText(
-    '5× the fetched 14-day ATR (£25.00) is at or above the entry price, so the stop would be at or below zero. §5 cannot set a stop for this entry.'
+    '5× the fetched 14-day ATR (£25.00) is at or above the entry price, so the stop would be at or below zero. Check the entry price; if it is right, the strategy has no stop for this trade, so skip it.'
   );
   // No negative or zero stop is displayed anywhere in the stop block.
   await expect(page.getByTestId('system-initial-stop')).not.toContainText('−£');
@@ -218,7 +218,7 @@ test('SC-TAP-08: a 400 at save (the ATR moved after the preview) shows the serve
   await mockFallback(page);
   await mockAtrPreview(page, { atr: 2 });
   const message = 'The fetched 14-day ATR (21) is too large for this entry: 5 × ATR is at or above the entry price (100), '
-    + 'so the stop would be at or below zero and strategy_rules.md §5 gives no stop. The position was not recorded.';
+    + 'so the stop would be at or below zero. The position was not recorded. Check the entry price; if it is right, the strategy has no stop for this trade, so skip it.';
   await page.route(`${API}/portfolio/position`, (route) =>
     route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ detail: message }) })
   );
@@ -227,7 +227,7 @@ test('SC-TAP-08: a 400 at save (the ATR moved after the preview) shows the serve
   await expect(page.getByTestId('system-initial-stop-value')).toHaveText('£90.00');
 
   await page.getByRole('button', { name: /create position/i }).click();
-  await expect(page.getByText(/strategy_rules\.md §5 gives no stop/)).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText(/The position was not recorded\. Check the entry price/)).toBeVisible({ timeout: 8000 });
 });
 
 test('SC-TAP-09: entering the same ticker twice within the staleTime makes one ATR request', async ({ page }) => {

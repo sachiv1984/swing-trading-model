@@ -49,7 +49,7 @@ test('SC-ARC2-01..05: Screener → Research → Trade Plan (quality score, check
   await expect(page.getByTestId('setup-quality-score-value')).toHaveText('82', { timeout: 8000 });
   await page.getByTestId('planned-entry-price-input').fill('182.3');
   await page.getByTestId('planned-stop-price-input').fill('165.05');
-  await expect(page.getByTestId('plan-suggested-size')).toHaveText('Suggested size: 10 shares (§4.1, 1% risk)', { timeout: 5000 });
+  await expect(page.getByTestId('plan-suggested-size')).toHaveText('Suggested size: 10 shares (1% risk)', { timeout: 5000 });
   await expect(page.getByTestId('planned-quantity-input')).toHaveValue('10');
 
   // ── SC-ARC2-03: thesis, R target and the completed checklist are saved on a draft plan ──

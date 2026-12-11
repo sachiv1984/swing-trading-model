@@ -634,7 +634,7 @@ def analyze_positions() -> Dict:
         split_pending = is_split_pending(pos)
         if split_pending:
             should_exit, exit_reason = False, None
-            stop_reason = "Split to confirm: stop paused (strategy_rules.md §9.1)"
+            stop_reason = "Split to confirm: stop paused"
         else:
             should_exit, exit_reason = should_exit_position(
                 current_price=current_price,
@@ -1162,10 +1162,12 @@ def add_position(
     # ESC-EXEC-20261017-02). The 2% fallback cannot trigger it (stop = 0.9 x entry).
     if atr_source != 'user' and INITIAL_ATR_MULTIPLIER * atr_value >= entry_price_native:
         raise ValueError(
-            f"The {atr_source} 14-day ATR ({atr_value:g}) is too large for this entry: "
+            # ST-04 (EPIC-01, v9.19, BLG-UX-06): plain words with a next step, no
+            # rule reference (glossary.md §UI Labels, 2026-12-10); period from the constant.
+            f"The {atr_source} {ATR_PERIOD_DAYS}-day ATR ({atr_value:g}) is too large for this entry: "
             f"{INITIAL_ATR_MULTIPLIER:g} × ATR is at or above the entry price ({entry_price_native:g}), "
-            f"so the stop would be at or below zero and strategy_rules.md §5 gives no stop. "
-            f"The position was not recorded."
+            f"so the stop would be at or below zero. The position was not recorded. "
+            f"{NO_STOP_NEXT_STEP}"
         )
 
     # Calculate initial stop
@@ -1338,10 +1340,13 @@ def _close_linked_trade_plans(position_id: str, portfolio_id: str) -> List[str]:
     return closed_ids
 
 
+# Next step for an entry with no valid stop; Trade Entry's caption ends with the same sentence.
+NO_STOP_NEXT_STEP = "Check the entry price; if it is right, the strategy has no stop for this trade, so skip it."
+
+
 SPLIT_PENDING_EXIT_ERROR = (
     "A stock split on this position is waiting for confirmation. Confirm the split "
-    "on Positions first, so the exit is recorded in post-split shares and prices "
-    "(strategy_rules.md §9.1)."
+    "on Positions first, so the exit is recorded in post-split shares and prices."
 )
 
 

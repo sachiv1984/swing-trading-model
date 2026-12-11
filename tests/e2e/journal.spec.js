@@ -126,7 +126,7 @@ test('SC-JNL-01: /Journal shows "Journal", three tabs in order, opens on Reflect
   await expect(tabs.nth(2)).toHaveText(/^Position notes/);
   await expect(tab(page, 'Reflections')).toHaveAttribute('aria-selected', 'true');
   await expect(panel(page, 'reflections').getByTestId('reflection-card')).toHaveCount(3);
-  await expect(page).toHaveTitle('Journal · Position Manager');
+  await expect(page).toHaveTitle('Journal · Momentum Trading Assistant');
 });
 
 test('SC-JNL-02: ?section= opens red flags and notes; an unknown value opens Reflections', async ({ page }) => {

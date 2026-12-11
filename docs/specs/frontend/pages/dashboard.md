@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.9
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-32: §1B new Split to confirm group; ST-05: subtitle, AI briefing empty text and Gate Progress copy; ST-03: AI data note); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — §1B item links record a Due today action; TL-31); prior — 2026-11-24 (ST-11, EPIC-02, v9.18, BLG-UX-13 — §1B "Plan this" built); prior history retained — see prior entries in version control
+**Version:** 4.12
+**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exits due sub-line drops "(§8)" (§1B, §1A, TL-22)); prior — 2026-12-10 (ST-07, EPIC-01, v9.19, BLG-FE-313 — new §3 Heading Outline: section titles are h2/h3; top-level cards h2 by ruling); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — briefing AI data note uses the question wording; PO and AI Compliance ruling); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -69,7 +69,7 @@ The list has six groups, always in this order *(v4.9: Split to confirm added as 
 
 - **Caps:** groups 2–6 show at most 5 items. Overflow shows a "+N more" link: Split to confirm, Exits due, Grace ends today and Stops moved → `/Positions`; New signals → `/Signals`.
 - **Split to confirm (v4.9, ST-32):** design source `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.3. A position with a pending split never appears in Exits due: `getExitCondition` returns no condition while a split is pending. The group shows the detected split and that the stop is paused; it recommends no action (§13.1, §13.2; no §13 clause names stock splits).
-- **Exits due sub-line:** under the Exits due group header, the v9.10 muted sub-line stays: "These positions meet a strategy exit condition (§8). Nothing is exited automatically."
+- **Exits due sub-line:** under the Exits due group header, the v9.10 muted sub-line stays: "These positions meet a strategy exit condition. Nothing is exited automatically."
 - **Links are router-relative:** routes in this section omit the HashRouter `/#` prefix (`/Positions?exit={id}` is `/#/Positions?exit={id}` in the address bar), as in §8.
 - **Group headers:** the group name and its count, e.g. "Exits due · 2". The Market regime header shows its name only, "Market regime", with no count: its rows are the two markets, not items due. A group with no items is not shown, except Market regime, which always shows.
 - **"Stop changes due" in the brief (clarification, Product Owner ruling 2026-11-04):** the app has no manual stop change (`positions.md` §Trail Stop Action, ruling `ESC-EXEC-20261013-06`), so the brief's "stop changes due" is met by two display-only groups: **Grace ends today** (a stop starts being enforced at the next session; existing data) and **Stops moved** (stops the nightly job raised; needs `BLG-BE-205`). Neither offers a stop action.
@@ -144,7 +144,7 @@ The five Morning Briefing cards, the AI Daily Briefing, Cards 1, 2, 3 and 5, Gat
 | TL-19 | Nothing in the list is a button that changes data; every item control is a link | Playwright: no `button` inside `today-list` except Retry |
 | TL-20 | List copy passes the forbidden-phrases check | `scripts/check_ui_copy_forbidden_phrases.py` in CI |
 | TL-21 | Each group header except Market regime shows the group name and its count, e.g. "Exits due · 2". The Market regime header reads exactly "Market regime" (v4.1) | Playwright |
-| TL-22 | Exits due shows the sub-line "These positions meet a strategy exit condition (§8). Nothing is exited automatically." | Playwright |
+| TL-22 | Exits due shows the sub-line "These positions meet a strategy exit condition. Nothing is exited automatically." | Playwright |
 | TL-23 | Grace ends today lists exactly the open positions in grace with `grace_days_remaining = 1`, A–Z, each linking to `/Positions?position={id}` | Playwright: remaining 1, 2 and null → 1 row |
 | TL-24 | More than 5 items in Grace ends today, Stops moved or New signals: 5 rows and "+N more" (→ `/Positions`, `/Positions`, `/Signals`) | Playwright with 7 in each (stops after `BLG-BE-205`) |
 | TL-25 | The quiet-day line is not shown while any source has failed | Playwright: `GET /signals` 500, no exits or grace endings → error line, no `today-quiet` |
@@ -201,7 +201,7 @@ Design source: `docs/design/2026-07-15__release-v7.2/dashboard-briefing-hierarch
 - **Visibility:** rendered only when at least one open position matches the shared `getExitCondition` predicate (`positions.md` §Exit Dialog Pre-Selection and Deep Link): a post-grace stop breach or `risk_off_exit`. Absent while loading, on error, and when nothing qualifies. No empty state, no skeleton.
 - **Placement:** full-width row inside the Morning Briefing section, above the five-card grid (first in the mobile stack). The grid layout is unchanged.
 - **Container:** `DashboardCard` styling with a 4px left border, orange-600 `#EA580C` (existing breach colour); `data-testid="exit-conditions-card"`.
-- **Header:** "Exit Conditions Met" + count. **Sub-line:** "These positions meet a strategy exit condition (§8). Nothing is exited automatically."
+- **Header:** "Exit Conditions Met" + count. **Sub-line:** "These positions meet a strategy exit condition. Nothing is exited automatically."
 - **Rows (max 5):** ticker · reason pill ("RISK OFF" `#1E40AF`, or "STOP REACHED" `#EA580C`, existing pill styles) · "Review exit" link → `/#/Positions?exit={position_id}` (`aria-label="Review exit for {TICKER}"`). Overflow: "+N more" → `/#/Positions`.
 - **§13:** display-only. All copy must pass `scripts/check_ui_copy_forbidden_phrases.py`.
 - **Observation (not changed here):** the Cards table below names a "Positions to Act On" card. The shipped card is "Positions to Watch" (`ExitZoneCard.js`, grace-period alerts). This pre-existing drift is outside this row's scope.
@@ -310,6 +310,18 @@ Below the Today list, an element whose data has loaded and is empty **folds**: i
 
 `<h1>` "Dashboard" — `text-slate-900 dark:text-white` (was bare `text-white`, invisible on light theme, ~1.1:1 contrast). Reuses the app's existing primary-text pairing (`Layout.js`, dark-mode toggle), no new colour token introduced. Light: `text-slate-900` on `bg-slate-100` ≈17.9:1 (AAA). Dark: `text-white` unchanged, no regression. Sizing/weight unchanged. Design source: `docs/design/2026-07-12__release-v7.0/heading-light-theme-contrast/decision_record.md`.
 
+
+### Heading Outline
+
+*Added v4.11 (ST-07, EPIC-01, v9.19, BLG-FE-313).* Every visible section title is a heading, so screen-reader users can move between sections by heading (WCAG 2.2 1.3.1). Styles are unchanged (Tailwind's preflight resets heading size, weight and margin, so each element keeps the classes it had as a `<p>` or `<span>`).
+
+| Level | Titles |
+|-------|--------|
+| `h1` | Page title |
+| `h2` | "Due today" (§1B); "Morning Briefing" (§1A); Open Positions, Portfolio Heat, In Grace Today and Recent Activity (§4, `DashboardCard` `headingLevel={2}`); "What's New" (§6A) |
+| `h3` | Each Due today group label (§1B, `today-header`); the five Morning Briefing cards (§1A, `DashboardCard` default); "Today's Briefing" (§5, in the same panel as Morning Briefing; `h2` when Morning Briefing is hidden, see below) |
+
+**Ruling (2026-12-10, Frontend Specifications & UX Documentation Owner, the user in session):** the four top-level cards are `h2`, not `h3` as the backlog scope wrote, because they sit outside Morning Briefing and as `h3` a heading list would show them as part of it. Empty-state headings inside cards stay `<p>` (`DataState`), so they add no level. When all five briefing cards fold (§3A) the Morning Briefing `h2` is hidden, so "Today's Briefing" becomes an `h2`; as an `h3` it would be listed under "Due today". `DashboardCard` takes `headingLevel` 2 or 3 only (another value renders `h3` with a development warning).
 ---
 
 ## 4. Card Specifications
@@ -455,7 +467,7 @@ Below header bar, above body — this is the first applied instance of the share
 - Amber badge "AI Advisory" (`#B45309` background — `bg-amber-700`, white text; darkened from `#D97706`/`bg-amber-600` v9.1 design gate, WCAG AA colour-contrast fix — see §9 v3.4)
 - Inline static text: "All actions require your confirmation" (`text-slate-700 dark:text-slate-300` italic, 12px — contrast ≥4.5:1 on both `bg-slate-800` (dark) and `bg-slate-100` (light); dark value unchanged since v2.5/BLG-UX-01, light companion added v2.6/BLG-FE-88; was bare `text-slate-500` prior to v2.5/BLG-UX-01)
 - **Non-dismissible**
-- **AI data note (v4.9, ST-03, BLG-UX-18):** under the badge line, "Uses Anthropic: portfolio details are sent to generate this. Where your data goes" (`text-xs text-app-muted`, not italic, `data-testid="ai-data-note"`; the link goes to `/Help#data`, `data-testid="ai-data-note-link"`). It comes from the shared `AiDisclaimer` badge variant, so the Monthly P&L AI summary shows it too. It is shown in the card's ready, empty and error states, but not while loading. Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2.
+- **AI data note (v4.9, ST-03, BLG-UX-18; wording v4.10):** under the badge line, "Uses Anthropic: your question and portfolio details are sent to answer it. Where your data goes" (`text-xs text-app-muted`, not italic, `data-testid="ai-data-note"`; the link goes to `/Help#data`, `data-testid="ai-data-note-link"`). It comes from the shared `AiDisclaimer` badge variant, so the Monthly P&L AI summary shows it too, with the no-question wording "Uses Anthropic: portfolio details are sent to generate this." *(v4.10: the briefing card uses the question wording because its chat box sends a typed question to `POST /ai/chat`; the design record's premise that the briefing has no question did not hold. Product Owner and AI Compliance & Governance Officer ruling, the user in session, 2026-12-10, raised by the ST-03 pre-commit code review.)* It is shown in the card's ready, empty and error states, but not while loading. Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2.
 
 ### Card Body
 
@@ -647,6 +659,9 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.12 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Exits due sub-line drops "(§8)" (§1B, §1A, TL-22). Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
+| 4.11 | 2026-12-10 | ST-07 (EPIC-01, v9.19, BLG-FE-313): new §3 Heading Outline. Morning Briefing and the four top-level cards are `h2` (ruling 2026-12-10: the scope said `h3` for every card); briefing cards, Today's Briefing and Due today group labels are `h3`. Styles unchanged. |
+| 4.10 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18) build ruling: the AI Daily Briefing card's data note says "Uses Anthropic: your question and portfolio details are sent to answer it.", because the card's chat box sends a typed question. The Monthly P&L AI summary keeps "…portfolio details are sent to generate this." Product Owner and AI Compliance & Governance Officer ruling (the user in session), 2026-12-10, raised by the pre-commit code review. |
 | 4.9 | 2026-12-10 | v9.19 design gate. (ST-32, BLG-BE-231) §1B new group 2 "Split to confirm" (`GET /positions` `split_pending`; link `/Positions?split={id}`); later groups renumber; quiet day is groups 2–6 empty. (ST-05, BLG-FE-310) §Page Title subtitle "What the strategy says to do today"; §5 States no-briefing text "Regenerate to get today's summary."; §6 Gate Progress copy states what the gate measures. (ST-03, BLG-UX-18) §5 Advisory Label gains the AI data note. Design sources: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.3, `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 rows 1–3, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2 |
 | 4.8 | 2026-11-27 | ST-17 (EPIC-03, v9.18, BLG-FEAT-103): §1B item links (Review exit, Grace ends today and Stops moved rows, Research, Plan this) record one `due_today_action` event per click through `POST /digest/events`, fire-and-forget; regime rows and overflow links record nothing (TL-31). The event is recorded for analysis and not shown anywhere (Metrics Definitions & Analytics Owner ruling 2026-11-27). |
 | 4.7 | 2026-11-24 | ST-11 (EPIC-02, v9.18, BLG-UX-13): §1B "Plan this" built on `new` and `watchlisted` New signals rows with the shared `planThisUrl` and `PLAN_THIS_SIGNAL_STATUSES` (`src/lib/planThis.js`), the same route and parameters as the Signals card; `data-testid="today-plan-{ticker}"`. TL-30: `dashboard-today-list.spec.js` SC-TL-30. No behaviour change to the spec. |

@@ -27,7 +27,6 @@ export default function WatchlistModalFooter({ isEdit, submitting, onRemoveClick
         <Button
           onClick={onSubmit}
           disabled={submitting}
-          className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 shadow-lg shadow-violet-500/25"
         >
           {submitting ? "Saving…" : isEdit ? "Save Changes" : "Add to Watchlist"}
         </Button>

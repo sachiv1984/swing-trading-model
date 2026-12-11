@@ -216,7 +216,7 @@ def _validate_shares_after(raw_after: float, shares: Optional[float]) -> float:
         if not whole:
             raise SplitSharesError(
                 f"Quantity × ratio is {raw_after:g}, not a whole number: enter the post-split share count "
-                "your broker shows (strategy_rules.md §9.1)."
+                "your broker shows."
             )
         return float(round(raw_after))
     try:

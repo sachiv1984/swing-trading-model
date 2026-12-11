@@ -1,5 +1,7 @@
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { formatCurrency } from "../../lib/format";
+import { cn } from "../../lib/utils";
+import { signTone } from "../../lib/signTone";
 
 const normalizeMetrics = (m) => {
   const safe = m ?? {};
@@ -75,7 +77,7 @@ export default function MarketComparison({ ukMetrics, usMetrics }) {
             {m.bestPerformer ? (
               <>
                 <p className="text-sm font-semibold text-app-fg">{m.bestPerformer.ticker?.replace(".L", "")}</p>
-                <p className="text-xs text-app-positive">{formatCurrency(m.bestPerformer.pnl, { signed: true })}</p>
+                <p className={cn("text-xs", signTone(m.bestPerformer.pnl))}>{formatCurrency(m.bestPerformer.pnl, { signed: true })}</p>
               </>
             ) : (
               <p className="text-sm text-slate-600 dark:text-slate-400">No trades yet</p>
@@ -91,7 +93,8 @@ export default function MarketComparison({ ukMetrics, usMetrics }) {
             {m.worstPerformer ? (
               <>
                 <p className="text-sm font-semibold text-app-fg">{m.worstPerformer.ticker?.replace(".L", "")}</p>
-                <p className="text-xs text-app-negative">{formatCurrency(-Math.abs(m.worstPerformer.pnl), { signed: true })}</p>
+                {/* The real figure and its own colour: if every trade won, the worst one is still a gain (BLG-FE-349). */}
+                <p className={cn("text-xs", signTone(m.worstPerformer.pnl))}>{formatCurrency(m.worstPerformer.pnl, { signed: true })}</p>
               </>
             ) : (
               <p className="text-sm text-slate-600 dark:text-slate-400">No trades yet</p>

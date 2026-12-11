@@ -32,6 +32,9 @@ export const PAGE_LABELS = {
   WeeklyDigest: "Weekly Digest",
   Settings: "Settings",
   SystemStatus: "System Status",
+  // navigation.md v2.8 §How This Works Route (ST-01, BLG-UX-16, v9.19):
+  // sentence case by design (glossary §UI Labels deliberate difference).
+  Help: "How this works",
 };
 
 // Pages with a command-palette entry (glossary §UI Labels "Palette" column).
@@ -59,6 +62,7 @@ export const PALETTE_PAGE_KEYS = [
   "WeeklyDigest",
   "Settings",
   "SystemStatus",
+  "Help",
 ];
 
 // Extra palette search words for a page entry (navigation.md v2.5 §Moved pages).
@@ -71,13 +75,15 @@ export function pageLabel(key) {
 }
 
 // Browser-tab title (navigation.md §Browser Tab Title; ST-13, BLG-FE-249, v9.15):
-// "{page label} · Position Manager", Research pages "{TICKER} · Research ·
-// Position Manager", unknown routes "Page not found · Position Manager".
+// "{page label} · Momentum Trading Assistant", Research pages "{TICKER} ·
+// Research · Momentum Trading Assistant", unknown routes "Page not found ·
+// Momentum Trading Assistant". Product name: Product Owner decision
+// 2026-12-10 (ST-01, BLG-UX-16, v9.19; was "Position Manager").
 // Other detail views (a trade plan, a replayed trade) use the page label alone,
 // so no per-record data is fetched. Set once by Layout.js on route change;
 // PageNotFound (rendered outside Layout) sets the not-found title. No page sets
 // document.title itself.
-export const APP_TITLE = "Position Manager";
+export const APP_TITLE = "Momentum Trading Assistant";
 export const TITLE_SEPARATOR = " · ";
 export const NOT_FOUND_TITLE = `Page not found${TITLE_SEPARATOR}${APP_TITLE}`;
 

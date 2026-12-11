@@ -51,7 +51,7 @@ function DashboardHomeContent() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{PAGE_LABELS.DashboardHome}</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Session summary — live data</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">What the strategy says to do today</p>
       </div>
 
       {/* ST-06 (BLG-FE-254, EPIC-02, v9.16): dashboard.md v4.0 §1B — the Today list

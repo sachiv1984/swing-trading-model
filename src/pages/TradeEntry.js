@@ -484,7 +484,7 @@ export default function TradeEntry() {
     <div className="space-y-6 max-w-2xl mx-auto">
       <PageHeader
         title={PAGE_LABELS.TradeEntry}
-        description="Add a new trade to your portfolio"
+        description="Record a new position"
         actions={
           <Link to={createPageUrl("Positions")}>
             <Button variant="ghost" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -545,7 +545,7 @@ export default function TradeEntry() {
                 value={formData.ticker}
                 onChange={(e) => handleTickerChange(e.target.value)}
                 placeholder="e.g., AAPL or VOD.L"
-                className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-cyan-500/50 focus:ring-cyan-500/20"
+                className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400"
               />
             </div>
             <div className="space-y-2">
@@ -675,7 +675,7 @@ export default function TradeEntry() {
                 <>
                   <p className="text-sm font-semibold text-rose-700 dark:text-rose-400" data-testid="system-initial-stop-value">No valid stop</p>
                   <p data-testid="initial-stop-invalid" role="status" className="text-xs text-rose-700 dark:text-rose-400">
-                    {INITIAL_ATR_MULTIPLIER}× the fetched {ATR_PERIOD_DAYS}-day ATR ({formatCurrency(costs.previewAtr, { currency: currencyForMarket(formData.market) })}) is at or above the entry price, so the stop would be at or below zero. §5 cannot set a stop for this entry.
+                    {INITIAL_ATR_MULTIPLIER}× the fetched {ATR_PERIOD_DAYS}-day ATR ({formatCurrency(costs.previewAtr, { currency: currencyForMarket(formData.market) })}) is at or above the entry price, so the stop would be at or below zero. Check the entry price; if it is right, the strategy has no stop for this trade, so skip it.
                   </p>
                 </>
               ) : costs.stopAtOrBelowZero ? (
@@ -687,8 +687,8 @@ export default function TradeEntry() {
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
                     {costs.stopFromPreview
-                      ? `Entry − ${INITIAL_ATR_MULTIPLIER}× ATR (§5), using the fetched ${ATR_PERIOD_DAYS}-day ATR. The stop is recalculated at save and may differ slightly if prices update before then.`
-                      : `Entry − ${INITIAL_ATR_MULTIPLIER}× ATR (§5). This is the stop that will be stored.`}
+                      ? `Entry − ${INITIAL_ATR_MULTIPLIER}× ATR, using the fetched ${ATR_PERIOD_DAYS}-day ATR. The stop is recalculated at save and may differ slightly if prices update before then.`
+                      : `Entry − ${INITIAL_ATR_MULTIPLIER}× ATR. This is the stop that will be stored.`}
                   </p>
                 </>
               ) : parseFloat(formData.entry_price) > 0 && atrBlank && atrPreview.status === "loading" ? (
@@ -747,7 +747,7 @@ export default function TradeEntry() {
                 }
               }}
               placeholder="Why are you entering this trade? What's your thesis?"
-              className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-cyan-500/50 focus:ring-cyan-500/20 resize-none"
+              className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 resize-none"
               rows={4}
             />
             <div className="flex justify-end">
@@ -795,7 +795,7 @@ export default function TradeEntry() {
                     onBlur={() => setTimeout(() => setShowTagSuggestions(false), 200)}
                     onKeyDown={handleTagInputKeyDown}
                     placeholder="Type to add tags..."
-                    className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-cyan-500/50 focus:ring-cyan-500/20"
+                    className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400"
                   />
                   {showTagSuggestions && filteredTags.length > 0 && (
                     <div className="absolute z-10 w-full mt-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl max-h-48 overflow-auto">
@@ -949,7 +949,6 @@ export default function TradeEntry() {
           onClick={handleSubmit}
           disabled={!isFormValid || showAtrError || costs.stopInvalid || preEntryAckRequired || createMutation.isPending}
           aria-describedby={preEntryAckRequired ? "pre-entry-ack-required" : undefined}
-          className="bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-white border-0 shadow-lg shadow-violet-500/25 disabled:opacity-50"
         >
           {createMutation.isPending ? (
             <>

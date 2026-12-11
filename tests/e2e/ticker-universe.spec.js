@@ -129,7 +129,7 @@ test.describe('SC-TU-10 — Settings detail page', () => {
     const parent = page.getByTestId('parent-link');
     await expect(parent).toHaveText('Settings');
     await expect(parent).toHaveAttribute('href', '#/Settings');
-    await expect(page).toHaveTitle('Ticker Universe · Position Manager');
+    await expect(page).toHaveTitle('Ticker Universe · Momentum Trading Assistant');
     const nav = page.getByTestId('desktop-sidebar-nav');
     await expect(nav.getByRole('link', { name: 'Settings', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link', { name: 'Ticker Universe', exact: true })).toHaveCount(0);
@@ -245,6 +245,14 @@ test.describe('SC-TU-04 — Delete ticker', () => {
 
     expect(requests.length).toBeGreaterThan(0);
     expect(requests[0]).toContain('/ticker-universe/MSFT');
+  });
+
+  test('SC-TU-04c: the confirmation says "Deactivate MSFT? You can re-add it later." (v9.19 ST-03)', async ({ page }) => {
+    const messages = [];
+    page.on('dialog', (dialog) => { messages.push(dialog.message()); dialog.dismiss(); });
+    await page.getByTestId('ticker-table').waitFor({ timeout: 8000 });
+    await page.getByTestId('delete-MSFT').click();
+    await expect.poll(() => messages).toEqual(['Deactivate MSFT? You can re-add it later.']);
   });
 });
 
