@@ -8141,6 +8141,7 @@ Trade History restores the stored rules option once on arrival: a mount effect c
 
 **Acceptance Criteria**
 - SC-RF-08 passes 20 consecutive local runs (`--repeat-each=20`)
+- The `FLAKY-QUARANTINE` `test.fixme` added to SC-RF-08 on 2026-12-11 (v9.19 EPIC-02; it failed on `main` run 48804607712) is removed, and its row in `docs/testing/flaky_test_quarantine_process.md` moves out of Quarantined
 - A unit or Playwright case shows the stored option survives arrival with no `?rules=` and is not overwritten with All
 
 ---
