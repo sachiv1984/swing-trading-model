@@ -5,7 +5,7 @@ import PageHeader from "../components/ui/PageHeader";
 import { PAGE_LABELS } from "../lib/pageLabels";
 import NotificationTabBar from "../components/notifications/NotificationTabBar";
 import NotificationRow from "../components/notifications/NotificationRow";
-import { useToast } from "../components/ui/use-toast";
+import { toast } from "sonner";
 import { apiFetch } from "../api/base44Client";
 import DataState from "../components/ui/DataState";
 import EmptyStateAction from "../components/ui/EmptyStateAction";
@@ -35,7 +35,6 @@ export default function Notifications() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     apiFetch(`${API_BASE_URL}/notifications?page=1${filterQuery}`)
@@ -114,11 +113,9 @@ export default function Notifications() {
             return original ? { ...n, read: original.read } : n;
           })
         );
-        toast({
-          title: "Error",
-          description: "Failed to mark all as read. Please try again.",
-          variant: "destructive",
-        });
+        // ST-13 (BLG-FE-315, v9.19): sonner, worded to design_system.md
+        // §Error Messages (Head of UX & Design ruling 2026-12-11); errors 8 s.
+        toast.error("Notifications were not marked as read. Try again in a moment.", { duration: 8000 });
       });
   };
 

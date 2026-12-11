@@ -1,7 +1,7 @@
 import { Fragment, useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44, apiFetch, api } from "../../api/base44Client";
-import { useToast } from "../ui/use-toast";
+import { toast } from "sonner";
 import {
   FileText,
   Calendar,
@@ -59,7 +59,6 @@ export function TaxYearReport({ onViewMonthly }) {
   const [sortDir, setSortDir] = useState("asc");
   const [pdfGenerating, setPdfGenerating] = useState(false);
   const [csvGenerating, setCsvGenerating] = useState(false);
-  const { toast } = useToast();
 
   const handlePdfDownload = async () => {
     setPdfGenerating(true);
@@ -76,11 +75,9 @@ export function TaxYearReport({ onViewMonthly }) {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast({
-        description: "PDF generation failed. Please try again.",
-        variant: "destructive",
-        duration: 5000,
-      });
+      // ST-13 (BLG-FE-315, v9.19): sonner, worded to design_system.md §Error
+      // Messages (Head of UX & Design ruling 2026-12-11); errors 8 s.
+      toast.error("The PDF was not created. Try again in a moment.", { duration: 8000 });
     } finally {
       setPdfGenerating(false);
     }
@@ -101,11 +98,9 @@ export function TaxYearReport({ onViewMonthly }) {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast({
-        description: "CSV generation failed. Please try again.",
-        variant: "destructive",
-        duration: 5000,
-      });
+      // ST-13 (BLG-FE-315, v9.19): sonner, worded to design_system.md §Error
+      // Messages (Head of UX & Design ruling 2026-12-11); errors 8 s.
+      toast.error("The CSV was not created. Try again in a moment.", { duration: 8000 });
     } finally {
       setCsvGenerating(false);
     }
@@ -714,7 +709,6 @@ export function MonthlyPnlTable({ initialYear }) {
       else next.add(key);
       return next;
     });
-  const { toast } = useToast();
 
   // ST-03 (EPIC-01, v9.8, BLG-FE-190): Tax Year filter — reports.md §Monthly Financial
   // Table Tax Year Filter. Defaults to initialYear (set when arriving via the Tax Year
@@ -748,11 +742,9 @@ export function MonthlyPnlTable({ initialYear }) {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast({
-        description: "CSV generation failed. Please try again.",
-        variant: "destructive",
-        duration: 5000,
-      });
+      // ST-13 (BLG-FE-315, v9.19): sonner, worded to design_system.md §Error
+      // Messages (Head of UX & Design ruling 2026-12-11); errors 8 s.
+      toast.error("The CSV was not created. Try again in a moment.", { duration: 8000 });
     } finally {
       setCsvGenerating(false);
     }

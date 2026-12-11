@@ -350,7 +350,7 @@
     },
     "EPIC-02": {
       "title": "Site Structure & Usability Phase 4, Stage 4: Speed and Polish (build-and-ship)",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
       "pr_number": null,
       "pr_status": "none",
@@ -361,10 +361,10 @@
         "ST-13": {
           "title": "Split the JavaScript bundle by route and drop duplicate libraries to meet the performance budget",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2330,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -377,7 +377,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11 pass A — 1 N/A (no data field shown; bundle bytes measured from build/static/js, gzip -9 as Pages serves); 7 done (moment importers re-grepped: SystemStatus.js only; Radix toast callers Notifications.js + ReportViews.js x3 as the record says; react-hot-toast and @hello-pangea/dnd have no importer; HashRouter 7.18.7 wraps navigations in startTransition, so the record's transition premise holds); 20 raised (migrated toast wording vs §Error Messages → Head of UX & Design ruling 2026-12-11: apply the standard); 24 raised (total JS 649.9 KB > 500 after splitting: shared modules duplicate per chunk; Head of Engineering ruling 2026-12-11: per-route budget ≤450 KB, vendor chunks exempt, total reported); 6 done (old toast copy grepped in tests/e2e: 2 CSV specs + SC-TOK-03; destructive token's only live call site goes with the Radix toast); 3 done (RouteBoundary.test.js, formatAsOf.test.js; format.js kept import-free for number-format-helper.spec.js); 19 done (§9.3 timing rows: transition, deep link 800 ms, never); 2,4,5(high, shared route boundary),8,11,17,18,21,23 N/A or done | First-time-right: 2026-12-11 pass B — 7 done (the high code review's 8 findings were this story's own gaps and are fixed in-commit: performance_budget.md v2.2 with the per-route ruling and --stats in §4; the boundary keeps the error key it was caught on, so a failing navigation is not cleared on the same commit (unit test fails on the old componentDidUpdate reset); lazyPage retries a failed chunk on the next visit after a route change, never in a loop (unit + SC-RL-04d); check_bundle_size exits 2 on a missing/unreadable stats file or one with no modules; pages.config.js header shows the lazyPage form; System Status Last Updated keeps moment's months/years via date-fns formatDistance (statusTime.js, worked examples incl. the e2e fixture's 240 days → '8 months ago'); Firefox native-import message added); 1 done (stats build of the ST-13-only tree found page-TradePlans classed vendor because webpack moved its code to a shared chunk; page-* chunks are now never vendor, test added); 1 done (local route-loading 9/9, axe scan blocks pass; the ⌘K hint toast's fade-in was caught by axe once routes load as chunks — suppressed in the 4 axe scan blocks as the Replay block already did); 1 done (main 197.2 KB gzip, 2.8 KB headroom recorded in §5.3; every route ≤ 404.7 KB); spec sync read back: navigation.md v2.10, design_system.md v1.35, notifications.md v0.17, reports.md v0.33, performance_budget.md v2.2."
         },
         "ST-14": {
           "title": "Stop the Dashboard fetching the same data several times on load",

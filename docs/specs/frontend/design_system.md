@@ -3,9 +3,10 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.34
-**Last Updated:** 2026-12-11 (EPIC-01 PR review, Director of Quality — §Typography: native form controls inherit tabular numerals); prior — 2026-12-11 (ST-10, EPIC-01, v9.19, BLG-FE-322 — §Typography: tabular numerals rule); prior — 2026-12-11 (ST-09, EPIC-01, v9.19, BLG-FE-321 — §Buttons: one solid primary variant, no gradient buttons, neutral selected state); prior history retained — see prior entries in version control
+**Version:** 1.35
+**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §Toast Notification Timing: one toast system, sonner; the Radix toaster is removed and its four error toasts reworded to §Error Messages); prior — 2026-12-11 (EPIC-01 PR review, Director of Quality — §Typography: native form controls inherit tabular numerals); prior — 2026-12-11 (ST-10, EPIC-01, v9.19, BLG-FE-322 — §Typography: tabular numerals rule); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
+**v1.35 (ST-13, EPIC-02, v9.19, BLG-FE-315):** §Toast Notification Timing: one toast system (`sonner`, mounted once in `App.js`); the Radix toaster (`ui/toast.js`, `toaster.js`, `use-toast.js`) is removed. Its four error toasts (Notifications "mark all as read"; Performance PDF and two CSV downloads) now use `toast.error` at 8 s, worded to §Error Messages (Head of UX & Design ruling, the user in session, 2026-12-11). Design source: `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §8.
 **v1.34 (EPIC-01 PR review, v9.19, Director of Quality, 2026-12-11):** §Typography: native `input`, `select`, `textarea` and `button` inherit tabular numerals (the browser resets them).
 **v1.33 (ST-10, EPIC-01, v9.19, BLG-FE-322):** §Typography gains the tabular-numerals rule, built app-wide on `body` by ruling 2026-12-11; the Design Direction row no longer cites a stale count.
 **v1.32 (ST-09, EPIC-01, v9.19, BLG-FE-321):** §Buttons gains the button-variant rule (default variant for primary, no gradient fills, layout classes only) and the selected-state rule (ruling 2026-12-11); the stale "disabled when validation fails" bullet now points to §Disabled States.
@@ -437,6 +438,14 @@ A condition requiring sustained user awareness until acknowledged is a distinct 
 **Integration point (identified, not wired this cycle):** the Notification Feed page (`/notifications`, top of content area, above the notification list) is the landing zone for `BLG-FE-116`'s future live-evaluation work — when implemented, a triggered custom price alert renders here as a `StandingAlert` in addition to (not instead of) the persisted Feed row.
 
 ### Toast Notification Timing (v1.15, ST-27, EPIC-06, v9.4, BLG-UX-04)
+
+**One toast system (v1.35, ST-13, v9.19):** every toast is a `sonner` toast (`import { toast } from "sonner"`), shown by the one `<Toaster />` mounted in `App.js`. The Radix toaster was removed; do not add another provider. Its four error toasts moved with this wording (§Error Messages):
+
+| Where | Toast |
+|-------|-------|
+| Notifications, "Mark all as read" fails | `toast.error("Notifications were not marked as read. Try again in a moment.", { duration: 8000 })` |
+| Performance → Reports, tax-year PDF download fails | `toast.error("The PDF was not created. Try again in a moment.", { duration: 8000 })` |
+| Performance → Reports, tax-year or monthly CSV download fails | `toast.error("The CSV was not created. Try again in a moment.", { duration: 8000 })` |
 
 Standard duration for transient `sonner` toasts, by severity — supersedes ad hoc per-call-site duration choices:
 

@@ -2,8 +2,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Frontend Specification (Class 2)
 **Status:** Active
-**Version:** 2.1
-**Last Updated:** 2026-11-19 (PR #2307 review — §5 baseline re-recorded with gzip-served assets and a pinned Lighthouse install; the v2.0 recording served the bundle uncompressed); prior — 2026-11-19 (ST-06, EPIC-01, v9.18, BLG-QA-271 — Core Web Vitals targets on mobile and desktop, TTI dropped, Lighthouse CI and bundle-size check, web-vitals reporting, first baseline); prior — 2026-04-11 (ST-15, BLG-FE-09, v2.6 — initial version); prior history retained — see prior entries in version control
+**Version:** 2.2
+**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §3.3 per-route budget replaces the total limit, vendor chunks exempt (Head of Engineering ruling 2026-12-11); §5.3 bundle after route splitting; §4 `--stats`); prior — 2026-11-19 (PR #2307 review — §5 baseline re-recorded with gzip-served assets and a pinned Lighthouse install; the v2.0 recording served the bundle uncompressed); prior — 2026-11-19 (ST-06, EPIC-01, v9.18, BLG-QA-271 — Core Web Vitals targets on mobile and desktop, TTI dropped, Lighthouse CI and bundle-size check, web-vitals reporting, first baseline); prior history retained — see prior entries in version control
 **Story:** ST-06 (BLG-QA-271, v9.18 EPIC-01); originally ST-15 (BLG-FE-09, v2.6 EPIC-04)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 ---
@@ -61,21 +61,23 @@ v1.0 targeted an unthrottled desktop only; the mobile profile is new in v2.0.
 
 Measured from `build/static/js/*.js`, gzip level 9, 1 KB = 1,024 bytes.
 
-| Bundle | Maximum size (gzipped) |
-|--------|----------------------|
+| Measure | Maximum size (gzipped) |
+|---------|----------------------|
 | Main bundle (`main.*.js`) | ≤ 200 KB |
-| Per code-split chunk | ≤ 80 KB |
-| Total JS (all chunks, gzipped) | ≤ 500 KB |
+| JS one route loads: the main bundle plus every chunk of that route's `page-<Key>` chunk group (a first visit, cold cache) | ≤ 450 KB |
+| Per app chunk (any non-main chunk with code from `src/`, and every `page-<Key>` chunk) | ≤ 80 KB |
+| Per vendor chunk (only `node_modules` code) | exempt, reported |
+| Total JS (all files) | no limit, reported |
 
-Unchanged from v1.0. The baseline (§5) is a single, unsplit main bundle over both the main and the total budget.
+**v2.2 (Head of Engineering ruling, 2026-12-11; ST-13, BLG-FE-315).** With pages split into chunks (`navigation.md` §Route Loading), the sum of all files is no longer what a user downloads: each route loads the main bundle and its own chunks, and shared code is repeated in more than one chunk, so the total rises with splitting (548 → 652 KB) while every route falls. The total limit (≤ 500 KB, v1.0) is replaced by a per-route limit of 450 KB, set above the heaviest route measured (Performance, 404.7 KB) so it catches growth without failing today's build. Library-only chunks are exempt because their size is set by the library, not by this code: the largest, the charting library chunk shared by Performance, Risk and Settings, is 107.6 KB. The total is still reported, for the regression note below.
 
-### 3.4 Route Transitions (Client-Side Navigation)
+### 3.4 Route Transitions### 3.4 Route Transitions (Client-Side Navigation)
 
 Unchanged from v1.0: route transition to a visible skeleton ≤ 200 ms; with data, API latency floor + ≤ 200 ms frontend overhead. Not measured automatically.
 
 ### 3.5 Enforcement
 
-**Report only.** CI reports every value on every PR (§4.1) and marks those over target, but does not fail the PR on a budget miss: the current bundle and several lab values are over target, and Phase 4 stage 4 is the planned fix. Once that work lands, the Director of Quality may turn on enforcement (`check_bundle_size.py --enforce`, and a Lighthouse threshold) in a later story.
+**Report only.** CI reports every value on every PR (§4.1) and marks those over target, but does not fail the PR on a budget miss. Since ST-13 (v9.19) the bundle measures are all within §3.3; several §5.1 lab values were over target before it. Once the remaining Phase 4 stage 4 stories land, the Director of Quality may turn on enforcement (`check_bundle_size.py --enforce`, and a Lighthouse threshold) in a later story.
 
 **Regression note (from v1.0):** a PR that increases total gzipped JS by more than **10 KB** relative to `main` explains the increase in its PR description. Compare its bundle table with the latest `main` run.
 
@@ -87,8 +89,8 @@ Unchanged from v1.0: route transition to a visible skeleton ≤ 200 ms; with dat
 
 Workflow: `.github/workflows/lighthouse-ci.yml` (job "Lighthouse (mobile + desktop) and bundle size"), on every pull request to `main` (no path filter, so no build input can be missed), and on pushes to `exec/**` branches that touch `package*.json`, `src/**`, `public/**`, `scripts/perf/**` or the workflow. A push and its PR share one concurrency group, so a change runs once.
 
-1. Builds the app with `REACT_APP_API_URL=http://localhost:4173/api` and fake auth.
-2. `scripts/perf/check_bundle_size.py` reports §3.3.
+1. Builds the app with `REACT_APP_API_URL=http://localhost:4173/api` and fake auth, with webpack stats (`npm run build -- --stats` writes `build-perf/bundle-stats.json`).
+2. `scripts/perf/check_bundle_size.py --stats build-perf/bundle-stats.json` reports §3.3: each file, and each route's JS (main plus its `page-<Key>` chunk group). It exits with an error if the stats file is missing, has no module list, or names no `page-*` group.
 3. `scripts/perf/mock_api_server.js` serves the build (text assets gzip, as GitHub Pages does) and a populated mock API on one origin (the app's Content-Security-Policy allows `connect-src 'self'` and `https:` only, so a mock on another port would be blocked).
 4. `scripts/perf/run_lighthouse.mjs` (Lighthouse 13.6.0, installed with `npm ci` from `scripts/perf/lighthouse/`) runs Dashboard (`/#/DashboardHome`), Positions (`/#/Positions`), Trade Plan (`/#/TradePlan`) and Performance (`/#/Performance`) on both profiles, 3 runs each, and reports the median of each metric.
 5. Both tables go to the job summary of the run; the raw Lighthouse JSON is the `lighthouse-results-<run id>` artifact (14 days).
@@ -97,8 +99,8 @@ Workflow: `.github/workflows/lighthouse-ci.yml` (job "Lighthouse (mobile + deskt
 
 ```bash
 BUILD_PATH=build-perf CI=false PUBLIC_URL=/ REACT_APP_API_URL=http://localhost:4173/api \
-  REACT_APP_DEV_FAKE_AUTH=true DISABLE_ESLINT_PLUGIN=true GENERATE_SOURCEMAP=false npm run build
-python3 scripts/perf/check_bundle_size.py build-perf
+  REACT_APP_DEV_FAKE_AUTH=true DISABLE_ESLINT_PLUGIN=true GENERATE_SOURCEMAP=false npm run build -- --stats
+python3 scripts/perf/check_bundle_size.py build-perf --stats build-perf/bundle-stats.json
 node scripts/perf/mock_api_server.js --port 4173 --static build-perf &
 # copy scripts/perf/lighthouse/package*.json and scripts/perf/run_lighthouse.mjs to a temp dir, run `npm ci` there, then:
 node run_lighthouse.mjs --base http://localhost:4173 --runs 3
@@ -147,6 +149,21 @@ Local numbers vary with the machine; compare like with like, and use the CI run 
 
 Both the main-bundle and the total budget are exceeded; there are no split chunks. This is the starting point for `BLG-FE-315`/`316`/`317`.
 
+### 5.3 Bundle after route splitting (v2.2, ST-13)
+
+Measured locally on the ST-13 change (EPIC-02, v9.19) with `react-scripts build --stats` and `check_bundle_size.py --stats` (2026-12-11). Before it, `main` at `a914b70c` was still one bundle of **558.5 KB** gzip (the §5.2 figure plus later features).
+
+| Measure | Before | After | Budget |
+|---------|--------|-------|--------|
+| Main bundle | 558.5 | **197.2** | ≤ 200 |
+| Largest app chunk (`page-Performance`) | — | 46.7 | ≤ 80 |
+| Largest vendor chunk (charting library) | — | 107.6 | exempt |
+| Total JS (all files) | 558.5 | 652.3 | no limit |
+
+JS one route loads (main plus its chunks, cold cache), KB gzip, all within 450: Performance 404.7 · Risk Dashboard 345.6 · Settings 342.1 · Positions 261.6 · Trade History 254.7 · Trade Entry 243.4 · Signals 236.6 · Trade Plan 235.3 · Dashboard 235.0 · Notification History 226.9 · Research 219.3 · Journal 215.9 · System Status 215.6 · Trade Plans 213.3 · Watchlist 210.4 · Screener 208.4 · Notifications 205.2 · Notification Preferences 204.8 · Replay 204.0 · Ticker Universe 202.3 · Weekly Digest 201.5 · Help 200.6.
+
+The main bundle has 2.8 KB of headroom: code added to the shell (Layout, the sidebar, shared UI used by the Layout) goes there. The §5.1 lab values are re-recorded from the CI run once ST-13 is pushed (the PR's `lighthouse-ci.yml` run).
+
 ---
 
 ## 6. Scope Limitations
@@ -162,6 +179,7 @@ Both the main-bundle and the total budget are exceeded; there are no split chunk
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.2 | 2026-12-11 | ST-13 (BLG-FE-315, v9.19 EPIC-02). §3.3: total JS limit (≤ 500 KB) replaced by "JS one route loads" ≤ 450 KB; vendor (library-only) chunks exempt and reported; the total reported with no limit; main ≤ 200 KB and app chunks ≤ 80 KB kept. Approved by the Head of Engineering, 2026-12-11. §4.1/§4.2 build with `--stats`. New §5.3: main 558.5 → 197.2 KB after pages became chunks, per-route figures. §3.5 updated (bundle within budget). |
 | 2.1 | 2026-11-19 | ST-06 follow-up (PR #2307 agent-mediated DoQ review, finding 1): the mock server now serves static assets gzip, as GitHub Pages does, and Lighthouse installs from a pinned lockfile. §5 re-recorded from run 44560607996 on `31008092`; the v2.0 figures (uncompressed bundle, mobile LCP ~12 s) are superseded. |
 | 2.0 | 2026-11-19 | ST-06 (BLG-QA-271, v9.18 EPIC-01). Targets become Core Web Vitals (LCP ≤ 2.5 s, INP ≤ 200 ms with TBT ≤ 200/150 ms mobile/desktop as the lab proxy, CLS ≤ 0.1) on a mobile and a desktop profile; TTI and the FCP target dropped. New CI workflow `lighthouse-ci.yml` runs Lighthouse (4 pages × 2 profiles) and the bundle-size check on every PR (unfiltered) and reports the values (report only, §3.5). `web-vitals` field reporting added. Dated baseline in §5 from the first CI run, measured before ST-08 (BLG-QA-274). |
 | 1.0 | 2026-04-11 | Initial version — ST-15 (BLG-FE-09, v2.6 EPIC-04). Page load targets (FCP ≤ 1,500ms, LCP ≤ 2,500ms, TTI ≤ 3,000ms), bundle size targets (main ≤ 200KB gzip, total ≤ 500KB gzip), route transition overhead ≤ 200ms. Aligned to BLG-OPS-05 API latency baseline (staging p95 1,300–6,200ms floor documented). |

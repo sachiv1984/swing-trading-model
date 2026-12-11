@@ -5,8 +5,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 0.32
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)"); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — §AI Summary: the AI data note under the badge line); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: SI-02 Gate Status heading becomes "Trades needed to judge results"); prior history retained — see prior entries in version control
+**Version:** 0.33
+**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — PDF and CSV download failure toasts move to sonner at 8 s, reworded to §Error Messages); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)"); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — §AI Summary: the AI data note under the badge line); prior history retained — see prior entries in version control
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md
 **Design Source (v0.20 restated-notice year-scoped link):** docs/design/2026-09-28__release-v9.8/tax-year-restated-notice-year-scoped-link/decision_record.md
@@ -59,7 +59,7 @@ On narrow screens: stacked vertically in the same order — year selector, then 
 | Idle | **"Download PDF"** (with download icon) | Enabled when page loaded successfully |
 | Generating | **"Generating…"** (spinner replaces icon) | Button disabled; fires `GET /reports/tax-year?format=pdf&year=YYYY` |
 | Success | Returns to Idle | Browser file download begins; no success toast required |
-| Error | Returns to Idle | Toast notification: `"PDF generation failed. Please try again."` (auto-dismiss 5s) |
+| Error | Returns to Idle | Error toast (`sonner`, 8 s): `"The PDF was not created. Try again in a moment."` (v0.33) |
 
 The PDF is valid for empty years (zero closed trades). The button is always enabled once the page loads.
 
@@ -70,7 +70,7 @@ The PDF is valid for empty years (zero closed trades). The button is always enab
 | Idle | **"Download CSV"** (with download icon) | Enabled when page loaded successfully |
 | Generating | **"Generating…"** (spinner replaces icon) | Button disabled; fires `GET /reports/tax-year?format=csv&year=YYYY` |
 | Success | Returns to Idle | Browser file download begins; no success toast required |
-| Error | Returns to Idle | Toast notification: `"CSV generation failed. Please try again."` (auto-dismiss 5s) |
+| Error | Returns to Idle | Error toast (`sonner`, 8 s): `"The CSV was not created. Try again in a moment."` (v0.33) |
 
 Valid for empty years (zero closed trades) — same rule as PDF. Button always enabled once the page loads. Exported figures must match the on-screen summary bar and monthly table exactly — no client-side recalculation. Design source: `docs/design/2026-07-12__release-v7.0/tax-year-csv-export/ux_spec.md`.
 
@@ -464,7 +464,7 @@ A **"Download CSV"** button, right-aligned above the Monthly Financial Table —
 | Idle | **"Download CSV"** (with download icon) | Enabled once the Monthly P&L Report has loaded successfully |
 | Generating | **"Generating…"** (spinner replaces icon) | Button disabled; fires `GET /reports/monthly-pnl?format=csv` |
 | Success | Returns to Idle | Browser file download begins; no success toast required |
-| Error | Returns to Idle | Toast notification: `"CSV generation failed. Please try again."` (auto-dismiss 5s) |
+| Error | Returns to Idle | Error toast (`sonner`, 8 s): `"The CSV was not created. Try again in a moment."` (v0.33) |
 
 Exports exactly the rows rendered in the Monthly Financial Table above (`Year`, `Month`, `Realised P&L (GBP)`, `Trades`) for whatever range is already loaded — no separate date-range picker, no client-side recalculation. Valid for empty ranges; button always enabled once the section loads. **Does not include Avg P&L/Trade (v0.14)** — that column is a display-only derived figure, not part of the exported column set; unaffected by its addition to the on-screen table.
 
@@ -616,6 +616,7 @@ A new **"Reconciliation"** tab (4th tab in the page's tab navigation, alongside 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.33 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315): the tax-year PDF and the tax-year and monthly CSV download failure toasts are `sonner` error toasts at 8 s (was the Radix toast at 5 s, below the §Toast Notification Timing error duration), reading "The PDF was not created. Try again in a moment." / "The CSV was not created. Try again in a moment." (`design_system.md` §Error Messages; Head of UX & Design ruling, 2026-12-11). |
 | 0.32 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 0.31 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18): §AI Summary gains the AI data note from the shared `AiDisclaimer` badge variant (`dashboard.md` v4.9 already names this card); hidden while the first summary is generated. Spec sync for the build. |
 | 0.30 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): §SI-02 Gate Status's visible section header becomes "Trades needed to judge results" (was "SI-02 Gate Status", an internal ID). The section's spec heading and code names are unchanged. Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 6 |

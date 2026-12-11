@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import moment from "moment";
+import { formatAsOf, formatFromNow } from "../lib/statusTime";
 import { todayLocal } from "../lib/localDate";
 import { PAGE_LABELS } from "../lib/pageLabels";
 import OnwardLink from "../components/ui/OnwardLink";
@@ -98,7 +98,7 @@ function StopFreshnessPanel({ apiUrl }) {
             )}
           </div>
         </div>
-        <p className="text-xs text-slate-600 dark:text-slate-400">As of {moment(data.as_of).format('HH:mm, D MMM YYYY')}</p>
+        <p className="text-xs text-slate-600 dark:text-slate-400">As of {formatAsOf(data.as_of)}</p>
       </div>
     );
   }
@@ -487,7 +487,7 @@ export default function SystemStatus() {
                   Last Updated
                 </div>
                 <p className="text-sm font-medium text-app-fg">
-                  {healthData?.timestamp ? moment(healthData.timestamp).fromNow() : "Never"}
+                  {formatFromNow(healthData?.timestamp)}
                 </p>
               </div>
             </div>
