@@ -30,11 +30,14 @@ const { test, expect } = require('./fixtures/api-status-guard');
 const checks = require('./fixtures/wcag22-checks');
 const { JOURNEY_PAGES, JOURNEY_OVERLAYS, mockCore } = require('./fixtures/wcag22-journeys');
 
-// "<page name>" -> { "<criterion>": [[substring of the finding, backlog ID, how many findings it may cover], ...] }
+// "<page name>" -> { "<criterion>": [[substring of the finding, backlog ID, how many findings it may cover, font-dependent], ...] }
 // Baseline taken 2026-12-11 (ST-12); every entry is a filed backlog item. Each
 // entry covers at most its count of findings, so a new finding of the same kind
 // still fails, and an entry that matches nothing fails as stale: remove it in
-// the commit that fixes its item.
+// the commit that fixes its item. A font-dependent entry (FONT below) is text
+// whose fit at 320 px depends on the machine's fonts: it was seen with the CI
+// runner's fonts but not with every local set, so it does not fail as stale.
+const FONT = true;
 const th = (name) => [`clickable but not focusable: th "${name}`, 'BLG-FE-345'];
 const chart = (heading) => [`chart with no text alternative: div in "${heading}"`, 'BLG-FE-350'];
 const PERFORMANCE_REFLOW = [
@@ -44,10 +47,12 @@ const PERFORMANCE_REFLOW = [
   ['scrolls sideways at 320px: div "Day of WeekMonthlyHolding', 'BLG-FE-352'],
   ['"Entry Analysis"', 'BLG-FE-352'],
   ['"Holding Period"', 'BLG-FE-352'],
+  ['scrolls sideways at 320px: div[data-testid=performance-report-tabs]', 'BLG-FE-352', 1, FONT],
 ];
 const FOCUS_RETURN = ['focus not returned', 'BLG-FE-346'];
 const SUBMIT_DISABLED = ['submit disabled while invalid', 'BLG-FE-342'];
 const KNOWN = {
+  'Positions (table)': { '1.4.10': [['cut off at 320px: div "Strategy Compliance', 'BLG-FE-353', 1, FONT]] },
   'Risk Dashboard': { '1.1.1': [chart('Sector & Regime Exposure Trend')] },
   Notifications: {
     '1.4.10': [
@@ -58,7 +63,11 @@ const KNOWN = {
     ],
   },
   'Trade History': {
-    '1.4.10': [['cut off at 320px: p "1W / 1L"', 'BLG-FE-353']],
+    '1.4.10': [
+      ['cut off at 320px: p "1W / 1L"', 'BLG-FE-353'],
+      ['cut off at 320px: span "All Markets"', 'BLG-FE-353', 1, FONT],
+      ['cut off at 320px: span "All Results"', 'BLG-FE-353', 1, FONT],
+    ],
     '2.1.1': [
       th('Entry Date'), th('Exit Date'), th('P&L'), th('% P&L'), th('Days'), th('Entry deviation'),
       th('Fee Drag'), th('R-Multiple'),
@@ -66,7 +75,11 @@ const KNOWN = {
     ],
   },
   Signals: {
-    '1.4.10': [['wider than 320px: button "Dismiss"', 'BLG-FE-347']],
+    '1.4.10': [
+      ['wider than 320px: button "Dismiss"', 'BLG-FE-347'],
+      ['wider than 320px: a[data-testid=signal-plan-this-', 'BLG-FE-347', 2, FONT],
+      ['wider than 320px: div "Entered"', 'BLG-FE-347', 1, FONT],
+    ],
     '1.4.12': [['clips after spacing: span "All Markets"', 'BLG-FE-348']],
   },
   Screener: { '2.1.1': [th('Price'), th('ATR'), th('Signal')] },
@@ -78,7 +91,7 @@ const KNOWN = {
   },
   'Performance analytics': {
     '2.1.1': [th('Count'), th('Win Rate'), th('Total P&L')],
-    '1.4.10': PERFORMANCE_REFLOW,
+    '1.4.10': [...PERFORMANCE_REFLOW, ['cut off at 320px: div "R-Multiple Analysis', 'BLG-FE-353', 1, FONT]],
     '1.1.1': [chart('Portfolio Growth'), chart('Underwater Equity Curve'), chart('Time-Based Analysis'), chart('R-Multiple Analysis'), chart('Win Rate by Month')],
   },
   Journal: { '1.4.10': [['scrolls sideways at 320px: div[data-testid=journal-tabs]', 'BLG-FE-352']] },
@@ -117,7 +130,7 @@ function compare(pageName, findings) {
   const stale = [];
   for (const criterion of new Set([...Object.keys(findings), ...Object.keys(known)])) {
     const list = findings[criterion] || [];
-    const entries = (known[criterion] || []).map(([needle, id, max = 1]) => ({ needle, id, max, used: 0 }));
+    const entries = (known[criterion] || []).map(([needle, id, max = 1, font = false]) => ({ needle, id, max, font, used: 0 }));
     const unknown = list.filter((f) => {
       const entry = entries.find((e) => f.includes(e.needle) && e.used < e.max);
       if (!entry) return true;
@@ -125,7 +138,7 @@ function compare(pageName, findings) {
       return false;
     });
     if (unknown.length) fresh[criterion] = unknown;
-    for (const e of entries) if (e.used === 0) stale.push(`${criterion} "${e.needle}" (${e.id})`);
+    for (const e of entries) if (e.used === 0 && !e.font) stale.push(`${criterion} "${e.needle}" (${e.id})`);
   }
   return { fresh, stale };
 }

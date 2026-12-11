@@ -8372,7 +8372,7 @@ After the Exit Position dialog, the Daily Position Monitor or the command palett
 **Provisional-Target:** v9.20
 
 **Problem**
-At 320 CSS px wide (1280 px at 400% zoom) two pages scroll sideways. On Signals, the signal card's action row keeps the Dismiss button on one line and widens the page to 404 px (`src/components/signals/SignalCard.js`). On Performance (Summary and Analytics), the report Download PDF / Download CSV row and the monthly heatmap legend (`src/components/analytics/MonthlyHeatmap.js`, last swatch "<-£500") do not wrap, widening the page to 332 px. This fails WCAG 1.4.10 Reflow (Level AA).
+At 320 CSS px wide (1280 px at 400% zoom) two pages scroll sideways. On Signals, the signal card's action row keeps the Dismiss button on one line and widens the page to 404 px (`src/components/signals/SignalCard.js`); with the CI runner's wider fonts the "Plan this" link and the "Entered" badge stick out too. On Performance (Summary and Analytics), the report Download PDF / Download CSV row and the monthly heatmap legend (`src/components/analytics/MonthlyHeatmap.js`, last swatch "<-£500") do not wrap, widening the page to 332 px. This fails WCAG 1.4.10 Reflow (Level AA).
 
 **Scope**
 - Let the signal card action row and the download row wrap (`flex-wrap`), and wrap the heatmap legend
@@ -8475,7 +8475,7 @@ A Trade History row with journal notes expands when clicked (`src/components/tra
 **Provisional-Target:** v9.20
 
 **Problem**
-At 320 CSS px (1280 px at 400% zoom) the page section index (`src/components/ui/SectionIndex.js`, `overflow-x-auto` below `lg`) on Trade Plan and Performance, the Performance analytics tab list (Day of Week, Monthly, Holding Period, Entry Analysis) and the Journal section tabs scroll sideways, so some items are off screen until the user scrolls. These are not two-dimensional content, so the WCAG 1.4.10 Reflow exception does not apply.
+At 320 CSS px (1280 px at 400% zoom) the page section index (`src/components/ui/SectionIndex.js`, `overflow-x-auto` below `lg`) on Trade Plan and Performance, the Performance analytics tab list (Day of Week, Monthly, Holding Period, Entry Analysis), the Performance report tabs (with the CI runner's fonts) and the Journal section tabs scroll sideways, so some items are off screen until the user scrolls. These are not two-dimensional content, so the WCAG 1.4.10 Reflow exception does not apply.
 
 **Scope**
 - Let each strip wrap onto more lines at narrow widths (or turn into a select), with Head of UX & Design approval of the pattern in `design_system.md`
@@ -8495,7 +8495,7 @@ At 320 CSS px (1280 px at 400% zoom) the page section index (`src/components/ui/
 **Provisional-Target:** v9.20
 
 **Problem**
-At 320 CSS px, text cut off with an ellipsis (`truncate`) cannot be read anywhere else. Notification rows truncate the title and message (`src/components/notifications/NotificationRow.js:49-50`; e.g. "LGEN is within 5% of your stop loss (220…"), and the shared StatsCard subtitle truncates (`src/components/ui/StatsCard.js:92`; Trade History "1W / 1L"). This loses content at the reflow width, which fails WCAG 1.4.10 Reflow (Level AA).
+At 320 CSS px, text cut off with an ellipsis (`truncate`) cannot be read anywhere else. Notification rows truncate the title and message (`src/components/notifications/NotificationRow.js:49-50`; e.g. "LGEN is within 5% of your stop loss (220…"), and the shared StatsCard subtitle truncates (`src/components/ui/StatsCard.js:92`; Trade History "1W / 1L"). With the CI runner's wider fonts, the Trade History filter selects ("All Markets", "All Results"), the Positions Strategy Compliance card and the Performance R-Multiple Analysis card header are cut off too. This loses content at the reflow width, which fails WCAG 1.4.10 Reflow (Level AA).
 
 **Scope**
 - Let these lines wrap (`break-words` / `line-clamp` with a way to read the rest), or show the full text on expand

@@ -45,7 +45,7 @@ The detectors are in `tests/e2e/fixtures/wcag22-checks.js`. Each one has a negat
 
 ## Journeys and results
 
-Each cell is the result of the automated run on 2026-12-11. **Fail** cells name their backlog item. The detectors were checked by a code review (2026-12-11) before this record; its fixes found the BLG-FE-351, -352 and -353 failures and two more 2.4.3 cases.
+Each cell is the result of the automated run on 2026-12-11. **Fail** cells name their backlog item. The detectors were checked by a code review (2026-12-11) before this record; its fixes found the BLG-FE-351, -352 and -353 failures and two more 2.4.3 cases. The first CI run (fonts wider than the local run's) found more 1.4.10 instances of the same failures, added to those items: the Positions Strategy Compliance card, the Trade History filter selects, the Signals "Plan this" link and "Entered" badge, the Performance report tabs and the R-Multiple Analysis card header.
 
 ### Journey 1: Daily review
 
