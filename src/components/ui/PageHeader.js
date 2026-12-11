@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import OnwardLink from "./OnwardLink";
@@ -13,13 +12,13 @@ import OnwardLink from "./OnwardLink";
 // text-app-muted (design_system.md v1.25 §Semantic Colour Tokens rule 5). The
 // title is solid primary text; the gradient-clipped title it replaces could
 // not be checked by axe color-contrast.
+// ST-15 (BLG-FE-317, EPIC-02, v9.19; polish-and-motion record §4): no entrance
+// animation. The header was faded and slid in on every page, so the page title
+// (often the LCP element) was invisible for the first frames; it now paints at
+// full opacity. The resting layout is unchanged.
 export default function PageHeader({ title, description, actions, parent, onward }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="mb-8"
-    >
+    <div className="mb-8">
       {parent && (
         <Link
           to={parent.to}
@@ -50,6 +49,6 @@ export default function PageHeader({ title, description, actions, parent, onward
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

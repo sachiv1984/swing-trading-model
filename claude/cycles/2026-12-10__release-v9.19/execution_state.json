@@ -403,10 +403,10 @@
         "ST-15": {
           "title": "Stop page headers starting invisible, so they do not delay the largest paint",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2332,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -419,7 +419,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11 pass A — record §4 read: motion.div → div, framer import removed, nothing else; readers: 22 <PageHeader> uses in 20 files unaffected (same props, same markup/classes); missed at pass A and caught by the medium review: SC-FRM-09/09b measured the header fade (09b would fail, 09 would pass whatever) — retargeted to the Signals \"New Signals\" motion.div, which still fades; design_system.md §Accessibility motion guideline named PageHeader as a fade-in user → updated (v1.36); AC 'opacity 1 immediately after navigation' measured in a MutationObserver callback (before the first paint the h1 is in), effective opacity across ancestors, deep link and sidebar navigation; AC 2 baselines: resting markup and classes identical, visual-regression workflow in CI is the evidence. | First-time-right: 2026-12-11 pass B — negative control: SC-PHM-01/02 fail against the previous build (animated header), pass on this one (5/5); scenario IDs unique; spec table read back."
         },
         "ST-16": {
           "title": "Stop publishing the front-end source map on GitHub Pages",
