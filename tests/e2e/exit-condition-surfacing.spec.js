@@ -87,7 +87,7 @@ async function openTable(page, path = '/#/Positions') {
   await page.goto(path);
   await page.waitForLoadState('domcontentloaded');
   const tableBtn = page.locator('[aria-label="Table view"]');
-  if (await tableBtn.isVisible({ timeout: 3000 }).catch(() => false)) await tableBtn.click();
+  if (await tableBtn.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false)) await tableBtn.click();
 }
 
 async function openExitFor(page, ticker) {

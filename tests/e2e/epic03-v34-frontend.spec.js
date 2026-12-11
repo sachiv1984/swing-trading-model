@@ -188,7 +188,7 @@ test.describe('ST-07 — Earnings past/today display', () => {
       await page.getByRole('button', { name: /table/i }).click().catch(() => {});
       // Switch to table view
       const tableBtn = page.locator('[aria-label="Table view"]');
-      if (await tableBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      if (await tableBtn.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false)) {
         await tableBtn.click();
       }
       await expandAllPositionRows(page);
@@ -201,7 +201,7 @@ test.describe('ST-07 — Earnings past/today display', () => {
       await setupPositions(page, TODAY_EARNINGS);
       await page.goto('/#/Positions');
       const tableBtn = page.locator('[aria-label="Table view"]');
-      if (await tableBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      if (await tableBtn.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false)) {
         await tableBtn.click();
       }
       await expect(page.getByText('NVDA')).toBeVisible({ timeout: 8000 });
