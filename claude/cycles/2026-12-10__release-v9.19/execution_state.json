@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-11T14:38:50Z",
+  "last_updated_utc": "2026-12-11T16:18:11Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -361,44 +361,53 @@
         "ST-13": {
           "title": "Split the JavaScript bundle by route and drop duplicate libraries to meet the performance budget",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2330,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "d6d2db42cfa2348bf319ae6ae5e3fa661b118221",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-11T15:45:55Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/navigation.md#Route Loading",
+            "docs/specs/frontend/performance_budget.md#3.3 JavaScript Bundle Size",
+            "docs/specs/frontend/design_system.md#Toast Notification Timing",
+            "docs/specs/frontend/pages/notifications.md",
+            "docs/specs/frontend/pages/reports.md",
+            "docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.4e",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-11 pass A — 1 N/A (no data field shown; bundle bytes measured from build/static/js, gzip -9 as Pages serves); 7 done (moment importers re-grepped: SystemStatus.js only; Radix toast callers Notifications.js + ReportViews.js x3 as the record says; react-hot-toast and @hello-pangea/dnd have no importer; HashRouter 7.18.7 wraps navigations in startTransition, so the record's transition premise holds); 20 raised (migrated toast wording vs §Error Messages → Head of UX & Design ruling 2026-12-11: apply the standard); 24 raised (total JS 649.9 KB > 500 after splitting: shared modules duplicate per chunk; Head of Engineering ruling 2026-12-11: per-route budget ≤450 KB, vendor chunks exempt, total reported); 6 done (old toast copy grepped in tests/e2e: 2 CSV specs + SC-TOK-03; destructive token's only live call site goes with the Radix toast); 3 done (RouteBoundary.test.js, formatAsOf.test.js; format.js kept import-free for number-format-helper.spec.js); 19 done (§9.3 timing rows: transition, deep link 800 ms, never); 2,4,5(high, shared route boundary),8,11,17,18,21,23 N/A or done | First-time-right: 2026-12-11 pass B — 7 done (the high code review's 8 findings were this story's own gaps and are fixed in-commit: performance_budget.md v2.2 with the per-route ruling and --stats in §4; the boundary keeps the error key it was caught on, so a failing navigation is not cleared on the same commit (unit test fails on the old componentDidUpdate reset); lazyPage retries a failed chunk on the next visit after a route change, never in a loop (unit + SC-RL-04d); check_bundle_size exits 2 on a missing/unreadable stats file or one with no modules; pages.config.js header shows the lazyPage form; System Status Last Updated keeps moment's months/years via date-fns formatDistance (statusTime.js, worked examples incl. the e2e fixture's 240 days → '8 months ago'); Firefox native-import message added); 1 done (stats build of the ST-13-only tree found page-TradePlans classed vendor because webpack moved its code to a shared chunk; page-* chunks are now never vendor, test added); 1 done (local route-loading 9/9, axe scan blocks pass; the ⌘K hint toast's fade-in was caught by axe once routes load as chunks — suppressed in the 4 axe scan blocks as the Replay block already did); 1 done (main 197.2 KB gzip, 2.8 KB headroom recorded in §5.3; every route ≤ 404.7 KB); spec sync read back: navigation.md v2.10, design_system.md v1.35, notifications.md v0.17, reports.md v0.33, performance_budget.md v2.2."
+          "notes": "First-time-right: 2026-12-11 pass A — 1 N/A (no data field shown; bundle bytes measured from build/static/js, gzip -9 as Pages serves); 7 done (moment importers re-grepped: SystemStatus.js only; Radix toast callers Notifications.js + ReportViews.js x3 as the record says; react-hot-toast and @hello-pangea/dnd have no importer; HashRouter 7.18.7 wraps navigations in startTransition, so the record's transition premise holds); 20 raised (migrated toast wording vs §Error Messages → Head of UX & Design ruling 2026-12-11: apply the standard); 24 raised (total JS 649.9 KB > 500 after splitting: shared modules duplicate per chunk; Head of Engineering ruling 2026-12-11: per-route budget ≤450 KB, vendor chunks exempt, total reported); 6 done (old toast copy grepped in tests/e2e: 2 CSV specs + SC-TOK-03; destructive token's only live call site goes with the Radix toast); 3 done (RouteBoundary.test.js, formatAsOf.test.js; format.js kept import-free for number-format-helper.spec.js); 19 done (§9.3 timing rows: transition, deep link 800 ms, never); 2,4,5(high, shared route boundary),8,11,17,18,21,23 N/A or done | First-time-right: 2026-12-11 pass B — 7 done (the high code review's 8 findings were this story's own gaps and are fixed in-commit: performance_budget.md v2.2 with the per-route ruling and --stats in §4; the boundary keeps the error key it was caught on, so a failing navigation is not cleared on the same commit (unit test fails on the old componentDidUpdate reset); lazyPage retries a failed chunk on the next visit after a route change, never in a loop (unit + SC-RL-04d); check_bundle_size exits 2 on a missing/unreadable stats file or one with no modules; pages.config.js header shows the lazyPage form; System Status Last Updated keeps moment's months/years via date-fns formatDistance (statusTime.js, worked examples incl. the e2e fixture's 240 days → '8 months ago'); Firefox native-import message added); 1 done (stats build of the ST-13-only tree found page-TradePlans classed vendor because webpack moved its code to a shared chunk; page-* chunks are now never vendor, test added); 1 done (local route-loading 9/9, axe scan blocks pass; the ⌘K hint toast's fade-in was caught by axe once routes load as chunks — suppressed in the 4 axe scan blocks as the Replay block already did); 1 done (main 197.2 KB gzip, 2.8 KB headroom recorded in §5.3; every route ≤ 404.7 KB); spec sync read back: navigation.md v2.10, design_system.md v1.35, notifications.md v0.17, reports.md v0.33, performance_budget.md v2.2. | Done 2026-12-11: implementation d6d2db42; follow-ups 6f886cb9 (5 specs waited on lazily loaded pages: Playwright run 48817532044 failed 22 tests, all test-side) and 99327ead (CI Lighthouse before/after in performance_budget.md §5.3; BLG-FE-355 filed for the pre-existing Dashboard CLS). CI on 6f886cb9 all green: Playwright 48820733942, Lighthouse, unit, build, pytest. Rulings: toast wording (Head of UX & Design 2026-12-11), per-route budget (Head of Engineering 2026-12-11)."
         },
         "ST-14": {
           "title": "Stop the Dashboard fetching the same data several times on load",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2331,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "1c1c54a488535e7fbad45723cd8dee5fa63b0779",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-11T16:00:50Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/dashboard.md#Shared Requests and Caching"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.4e",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-11 pass A (recorded before the first ST-14 commit, after the code was drafted) — data source: GET /positions returns open positions only (position_service status 'open'), the same array every ['positions'] reader gets (Positions, Performance, Journal via Position.list — orderBy ignored; Signals via Position.filter({status:'open'}) — same rows), so sharing the key changes no reader's data; GET /signals unparameterised for the Dashboard, the Signals page's ['signals', topN, lookbackDays] is a separate entry under the same prefix; readers of the new state: DASHBOARD_QUERY_KEYS/TODAY_QUERY_KEYS now hold array keys (Retry list keeps its old membership, morning-earnings not added); 6 Dashboard queries → 2; ruling (Head of Engineering 2026-12-11): staleTime 30 s app-wide + MutationCache onSuccess marks all stale (refetchType none, so the writing page's own invalidations decide what refetches); raw writes outside useMutation swept: only DailyMonitor's queued exit changes Dashboard data without the global hook → markAllStale added; Signal.update already invalidates ['signals']; notes/tags, watchlist, alerts, notifications, saved filters, ticker universe, replay, narrative, screener run (202, async) feed no Dashboard card; time boundary worked examples: 29.999 s fresh, 30.001 s stale (unit); earnings batch: no API → BLG-BE-241; preconnect uses %REACT_APP_API_URL% (CI builds set it), crossorigin since requests are CORS without credentials. | First-time-right: 2026-12-11 pass B — high code review, 8 findings, all fixed in-commit: (1) the 30 s staleTime made the two initialData:[] settings queries (ExitModal, Performance) fresh, so an exit could price fees from defaults — initialData removed (money path; positions-exit-modal + monitor-exit-queue pass); (2) the reflection save (not a useMutation, invalidated nothing) now refetches ['trades'] and marks all stale; the rest of the direct-write sweep (api.*/base44 write methods + raw apiFetch writes, 25 sites) has no other cached reader left stale — notifications are not react-query, the command palette has its own staleTime; (3) Retry list gains ['morning-earnings'] and ['home-gate-metrics'] (pre-existing gap); (4) markAllStale skips queries with a longer staleTime of their own (earnings 5 min), unit-tested incl. Infinity/'static'/function; (5) unit test margin widened; (6) dashboard.md heading without IDs; (7) preconnect: .env, .env.staging and .env.production all set REACT_APP_API_URL, so no build ships the literal; (8) SC-DRQ-02 waits 2 s after the hash navigation before counting. Local: SC-DRQ-01..04 + Dashboard/exit specs 99/99; query-client unit 16/16."
+          "notes": "First-time-right: 2026-12-11 pass A (recorded before the first ST-14 commit, after the code was drafted) — data source: GET /positions returns open positions only (position_service status 'open'), the same array every ['positions'] reader gets (Positions, Performance, Journal via Position.list — orderBy ignored; Signals via Position.filter({status:'open'}) — same rows), so sharing the key changes no reader's data; GET /signals unparameterised for the Dashboard, the Signals page's ['signals', topN, lookbackDays] is a separate entry under the same prefix; readers of the new state: DASHBOARD_QUERY_KEYS/TODAY_QUERY_KEYS now hold array keys (Retry list keeps its old membership, morning-earnings not added); 6 Dashboard queries → 2; ruling (Head of Engineering 2026-12-11): staleTime 30 s app-wide + MutationCache onSuccess marks all stale (refetchType none, so the writing page's own invalidations decide what refetches); raw writes outside useMutation swept: only DailyMonitor's queued exit changes Dashboard data without the global hook → markAllStale added; Signal.update already invalidates ['signals']; notes/tags, watchlist, alerts, notifications, saved filters, ticker universe, replay, narrative, screener run (202, async) feed no Dashboard card; time boundary worked examples: 29.999 s fresh, 30.001 s stale (unit); earnings batch: no API → BLG-BE-241; preconnect uses %REACT_APP_API_URL% (CI builds set it), crossorigin since requests are CORS without credentials. | First-time-right: 2026-12-11 pass B — high code review, 8 findings, all fixed in-commit: (1) the 30 s staleTime made the two initialData:[] settings queries (ExitModal, Performance) fresh, so an exit could price fees from defaults — initialData removed (money path; positions-exit-modal + monitor-exit-queue pass); (2) the reflection save (not a useMutation, invalidated nothing) now refetches ['trades'] and marks all stale; the rest of the direct-write sweep (api.*/base44 write methods + raw apiFetch writes, 25 sites) has no other cached reader left stale — notifications are not react-query, the command palette has its own staleTime; (3) Retry list gains ['morning-earnings'] and ['home-gate-metrics'] (pre-existing gap); (4) markAllStale skips queries with a longer staleTime of their own (earnings 5 min), unit-tested incl. Infinity/'static'/function; (5) unit test margin widened; (6) dashboard.md heading without IDs; (7) preconnect: .env, .env.staging and .env.production all set REACT_APP_API_URL, so no build ships the literal; (8) SC-DRQ-02 waits 2 s after the hash navigation before counting. Local: SC-DRQ-01..04 + Dashboard/exit specs 99/99; query-client unit 16/16. | Done 2026-12-11: 1c1c54a4; CI on 6f886cb9 (contains it) all green, Playwright 48820733942. Ruling: 30 s staleTime + write marks all stale (Head of Engineering 2026-12-11). Batch earnings: BLG-BE-241."
         },
         "ST-15": {
           "title": "Stop page headers starting invisible, so they do not delay the largest paint",
@@ -1053,7 +1062,9 @@
     "ST-09",
     "ST-10",
     "ST-11",
-    "ST-12"
+    "ST-12",
+    "ST-13",
+    "ST-14"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
@@ -1085,7 +1096,8 @@
   },
   "process_notes": [
     "2026-12-10T15:20:11Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 42 stories recorded; GitHub issues #2318-#2359 pre-exist from sync gh (STEP 1, no gap). Committed to main with status Executing (v9.18 lesson, f4b642d3).",
-    "2026-12-10T15:42:48Z ST-01/ST-02 committed together in 80c24329 (footer link is ST-01 AC 2 and ST-02's only AC); CLAUDE.md §2 two-story commit format used."
+    "2026-12-10T15:42:48Z ST-01/ST-02 committed together in 80c24329 (footer link is ST-01 AC 2 and ST-02's only AC); CLAUDE.md §2 two-story commit format used.",
+    "2026-12-11T16:18:11Z EPIC-02: ST-13 and ST-14 done (CI green on 6f886cb9). ST-13 needed a test-only follow-up after its first Playwright run (22 failures from specs that checked a page straight after domcontentloaded); ST-15/16/17 committed and pushed at a8d626a1, CI pending."
   ],
   "sealed": false,
   "sealed_utc": null
