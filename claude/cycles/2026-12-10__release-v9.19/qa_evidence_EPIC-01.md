@@ -48,3 +48,21 @@ Last Updated: 2026-12-11
 - Signed off by: Director of Quality (the user, in session)
 - Date: 2026-12-11
 - Comments: ⚠️ Approved with Comments after re-review at `6289c57b` (first review ❌ Changes Requested; both P2s and 11 of 12 P3s resolved in `ebdd4ba3`/`6289c57b`/`2e16cdc1`). Accepted open comment: no E2E test flips reduced motion mid-session (the hook's unit test covers it). ST-12 is Pass_with_deviation: the screen-reader listen-through is BLG-QA-285, to be done before v9.19 close or carried by delivery verification as a delegated item. Product Owner review: ⚠️ Approved with Comments.
+
+---
+
+## Merge Gate Confirmations
+
+- **QA sign-off:** Director of Quality (the user, in session), 2026-12-11 — Standard Sign-Off Block above.
+- **Product Owner acceptance:** Product Owner (the user, in session), 2026-12-11, PR #2360 — accepted as reviewed (⚠️ Approved with Comments; both conditions met: BLG-QA-285 filed, QA sign-off recorded).
+- **Merge:** not yet merged (human decision).
+
+**P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** no P1.
+
+| Item | Priority | PO acceptance | DoQ acceptance | Rationale |
+|---|---|---|---|---|
+| BLG-FE-345 sortable headers keyboard | P2, v9.20 | Accepted 2026-12-11 | Pending | Pre-existing 2.1.1 failure exposed by ST-12; not a regression from this branch |
+| BLG-FE-350 chart text alternatives | P2, v9.20 | Accepted 2026-12-11 | Pending | Pre-existing 1.1.1 failure exposed by ST-12 |
+| BLG-FE-351 Trade History row expand by keyboard | P2, v9.20 | Accepted 2026-12-11 | Pending | Pre-existing 2.1.1 failure exposed by ST-12 |
+| BLG-FE-342 core forms (Exit, Trade Plan, Trade Entry) | P2, v9.20 | Accepted 2026-12-11 (raised by PO) | Pending | Existing behaviour now non-conforming with the ST-06 standard; whole-app fix is L effort |
+| BLG-FE-349 gain in the loss colour | P2 | Fixed in-branch (`ebdd4ba3`) | Fixed | — |
