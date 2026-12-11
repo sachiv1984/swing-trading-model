@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/swing-trading-model/static/css/main.da7de385.css",
+    "main.js": "/swing-trading-model/static/js/main.c72dd3bf.js",
+    "index.html": "/swing-trading-model/index.html",
+    "main.da7de385.css.map": "/swing-trading-model/static/css/main.da7de385.css.map",
+    "main.c72dd3bf.js.map": "/swing-trading-model/static/js/main.c72dd3bf.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.da7de385.css",
+    "static/js/main.c72dd3bf.js"
+  ]
+}
