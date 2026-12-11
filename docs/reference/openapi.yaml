@@ -2,7 +2,10 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.56.0
+  version: 3.57.0
+  # v3.57.0 (2026-12-11, ST-18, EPIC-02, v9.19): GET /trades items gain price_effect_gbp, fx_effect_gbp and fees_gbp;
+  # GET /analytics/metrics summary gains us_price_effect_gbp, us_fx_effect_gbp, us_fees_gbp,
+  # us_split_trade_count and us_split_excluded_count (BLG-FEAT-102).
   # v3.56.0 (2026-11-27, ST-17, EPIC-03, v9.18): GET /digest/weekly gains loop (this ISO week's core-loop counts);
   # new POST /digest/events (BLG-FEAT-103).
   # v3.55.0 (2026-11-27, ST-16, EPIC-03, v9.18): GET /digest/weekly gains red_flags_7d (BLG-UX-12).
@@ -7729,6 +7732,18 @@ components:
                   type: string
                   enum: [pre_entry_override, checklist_skipped, stop_prompt_dismissed, drawdown_prompt_dismissed]
                 description: "ST-13 (v9.18): distinct reason codes, sorted; empty unless rules_followed is false."
+              price_effect_gbp:
+                type: number
+                nullable: true
+                description: "ST-18 (v9.19): GBP the trade made or lost on the share price at the entry exchange rate (metrics_definitions.md §Price and Currency Effect). null for UK, and for a US trade with no entry_fx_rate. trade_endpoints.md v2.8.0."
+              fx_effect_gbp:
+                type: number
+                nullable: true
+                description: "ST-18 (v9.19): GBP gain or loss from the pound-dollar rate moving between entry and exit; price_effect_gbp + fx_effect_gbp - entry and exit fees = pnl. null when price_effect_gbp is null."
+              fees_gbp:
+                type: number
+                nullable: true
+                description: "ST-18 (v9.19): entry_fees + exit_fees in GBP, every trade; null when either is null."
 
     CashTransactionRequest:
       type: object
@@ -7820,6 +7835,19 @@ components:
         ST-02 (v2.3): last_sync_at (string, ISO 8601 UTC) added — timestamp of metrics
         computation time. Used by frontend Metrics Staleness Indicator (4h threshold).
         See analytics_endpoints.md v2.0.0 §last_sync_at.
+        ST-18 (v9.19, BLG-FEAT-102): summary gains us_price_effect_gbp, us_fx_effect_gbp,
+        us_fees_gbp (number, nullable) and us_split_trade_count, us_split_excluded_count
+        (integer) — see analytics_endpoints.md v2.6.0 §summary.
+      properties:
+        summary:
+          type: object
+          additionalProperties: true
+          properties:
+            us_price_effect_gbp: { type: number, nullable: true }
+            us_fx_effect_gbp: { type: number, nullable: true }
+            us_fees_gbp: { type: number, nullable: true }
+            us_split_trade_count: { type: integer }
+            us_split_excluded_count: { type: integer }
       additionalProperties: true
 
     ValidationResponse:

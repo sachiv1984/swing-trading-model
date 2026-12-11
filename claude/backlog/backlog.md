@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-17, EPIC-02 — 1 new item added: BLG-FE-354); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-13, EPIC-02 — 1 new item added: BLG-FE-355); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-14, EPIC-02 — 1 new item added: BLG-BE-241); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-18, EPIC-02 — 2 new items added: BLG-BE-242, BLG-FE-356); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-17, EPIC-02 — 1 new item added: BLG-FE-354); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-13, EPIC-02 — 1 new item added: BLG-FE-355); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8615,5 +8615,47 @@ ST-17 replaced the old `initializeData` seed with `clearLegacyStorage()` (`src/l
 **Acceptance Criteria**
 - None of the 4 key names appears in `src/`; the build passes
 - No spec describes the clean-up as live
+
+---
+
+### BLG-BE-242 — Scope the analytics trade read to the portfolio and stop a null P&L breaking Trade History
+**Priority:** P3 (Low)
+**Type:** Backend engineering (API)
+**Owner:** Head of Engineering
+**Source:** v9.19 ST-18 (EPIC-02, BLG-FEAT-102) pre-commit high code review — two faults already in the code, found while adding the US price and currency split — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+`get_trade_history_for_analytics_metrics` (`backend/database.py`, feeds `GET /analytics/metrics`) reads every `trade_history` row with no `portfolio_id` filter, while `GET /trades` (`get_trade_history_with_stops`) filters by portfolio. With more than one portfolio row, Performance's `total_pnl` and the new `summary.us_*` totals include trades that Trade History does not list. Separately, `trade_history.pnl` is nullable, but `get_trade_history_with_stats` (`backend/services/trade_service.py`) does `sum(t.get('pnl', 0) …)` and `round(t.get('pnl', 0), 2)`, which raise `TypeError` on `None`, so one row with a null P&L makes `GET /trades` fail and Trade History show nothing.
+
+**Scope**
+- Filter the analytics read by the portfolio, as `GET /trades` does (or record that only one portfolio can exist, with the reason)
+- Treat a null `pnl` / `pnl_pct` explicitly in `GET /trades`: return `null` for that row (shown as "—", not £0.00) and leave it out of the stats
+- Update `trade_endpoints.md` / `analytics_endpoints.md` if a field can now be `null`
+
+**Acceptance Criteria**
+- With two portfolios, `GET /analytics/metrics` totals match the trades `GET /trades` lists (real-Postgres test)
+- A `trade_history` row with `pnl` NULL: `GET /trades` returns 200, the row's `pnl` is `null`, and the Trade History table shows "—" for it
+
+---
+
+### BLG-FE-356 — Say why a US trade's price and currency split is not available
+**Priority:** P4 (Minimal)
+**Type:** Frontend / UX (copy)
+**Owner:** Head of UX & Design; Head of Engineering
+**Source:** v9.19 ST-18 (EPIC-02, BLG-FEAT-102) pre-commit high code review — 2026-12-11
+**Effort:** XS (<1 hour)
+**Provisional-Target:** v9.20
+
+**Problem**
+The split is not available when the entry exchange rate is missing or ≤ 0, and also when any other input column (`shares`, `exit_price`, `total_cost`, `entry_fees`, `exit_fees`, `pnl`) is null (`backend/utils/fx_split.py`). The copy fixed by the design record always gives the first reason: "this trade has no entry exchange rate" (Trade History) and "… without an entry exchange rate are left out" (Performance). No current writer produces the other nulls (`exit_position()` writes every column; staging on 2026-12-11 had 0 such US rows), so the wording is right today but would be wrong for such a row.
+
+**Scope**
+- Either word both messages neutrally (e.g. "without the data needed for the split"), with Head of UX & Design approval, or have the server return the reason and show the matching text
+- Update `trade_history.md` §Price and Currency Effect and `performance.md` §5.1a
+
+**Acceptance Criteria**
+- A US row with an entry rate but a null fee column does not say it has no entry exchange rate (Playwright, both surfaces)
 
 ---

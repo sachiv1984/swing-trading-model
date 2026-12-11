@@ -6,6 +6,7 @@ import { DataTable, TableHeader, TableHead, TableBody, TableRow, TableCell } fro
 import { cn } from "../../lib/utils";
 import PlanVsReality from "./PlanVsReality";
 import TradeDebrief from "./TradeDebrief";
+import TradeFxSplit from "./TradeFxSplit";
 import { formatCurrency, formatPercent, formatR as formatRShared } from "../../lib/format";
 import { exitReasonBadgeClass, exitReasonShortLabel } from "../../constants/exitReasons";
 import { rulesLine, rulesState } from "../../lib/rulesFilter";
@@ -519,6 +520,8 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
                           </div>
                         </div>
                       )}
+
+                      <TradeFxSplit trade={trade} />
 
                       {hasTags && (
                         <div className="space-y-2.5">

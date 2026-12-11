@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.21
-**Last Updated:** 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — the AI data note is hidden while either AI surface loads or generates); prior — 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: §Price and Currency Effect block in the expanded row; ST-03: AI data note on the journal summary and debrief); prior — 2026-11-26 (ST-13, EPIC-02, v9.18, BLG-FE-320 — §Rules Filter built; build notes); prior history retained — see prior entries in version control
+**Version:** 1.22
+**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — Fees line reads `fees_gbp` from `GET /trades`); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — the AI data note is hidden while either AI surface loads or generates); prior — 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: §Price and Currency Effect block in the expanded row; ST-03: AI data note on the journal summary and debrief); prior history retained — see prior entries in version control
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.15 Debrief Regenerate):** docs/design/2026-10-08__release-v9.11/debrief-regenerate-feedback/decision_record.md
@@ -453,13 +453,13 @@ In the expanded row, after Exit Reflection, US trades only (`market === 'US'`):
 | Heading | "Price and currency", with help text "Currency move is the effect of the pound–dollar rate changing between entry and exit." |
 | Price move | `price_effect_gbp`, signed, semantic positive/negative token |
 | Currency move | `fx_effect_gbp`, signed, semantic token |
-| Fees | `entry_fees + exit_fees`, shown negative, `text-app-muted` |
+| Fees | `fees_gbp` (`entry_fees + exit_fees`, from `GET /trades`; *v1.22*), shown negative, `text-app-muted` |
 | P&L | the trade's `pnl` (matches the table row) |
 
 - All values `tabular-nums`. `data-testid="trade-fx-split"`; rows `trade-fx-split-{price|currency|fees|pnl}`.
 - **Not available** (`price_effect_gbp` null on a US trade): "Price and currency: not available — this trade has no entry exchange rate." Never shown as £0.00.
-- **API dependency:** `GET /trades` gains `price_effect_gbp` and `fx_effect_gbp` per trade (ST-18, with contract and `openapi.yaml` in the same commit).
-- **Reconciliation:** price move + currency move − fees = P&L (unit test, worked example in the design record §2.1).
+- **API dependency:** `GET /trades` gains `price_effect_gbp`, `fx_effect_gbp` and `fees_gbp` per trade (ST-18, `trade_endpoints.md` v2.8.0, with `openapi.yaml` in the same commit). *(v1.22 build:)* `fees_gbp` was added because `GET /trades` returns neither fee column; the browser does no arithmetic. The block is "not available" when any of the three is null. Component: `src/components/trades/TradeFxSplit.js`; the block carries `data-trade-id` so a test can scope to one expanded row.
+- **Reconciliation:** price move + currency move − fees = P&L exactly: the currency move is computed as the remainder (`metrics_definitions.md` v1.39.0, owner ruling `ESC-EXEC-20261211-01`); unit test `tests/test_fx_split.py`.
 - **AI data note (v1.20, ST-03):** the AI Journal Summary and the Post-Trade Debrief show the line "Uses Anthropic: portfolio details are sent to generate this. Where your data goes" (`AiDataNote`, link → `/Help#data`) under their existing advisory text. *(v1.21, ST-03 build:)* the line shows in each surface's ready, empty and error states and is hidden while that surface loads or generates (the journal summary's spinner; the debrief's loading skeleton and its Generate/Regenerate in progress), as `dashboard.md` §3A and the design record §7.4 state for loading.
 
 ## Exit Reason Labels and Badges (v1.16 — ST-03, BLG-FE-227)
@@ -639,6 +639,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.22 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102) build: the Fees line reads `GET /trades` `fees_gbp` (new, `trade_endpoints.md` v2.8.0) because the endpoint returns no fee columns; reconciliation is exact by the remainder rule (`metrics_definitions.md` v1.39.0). Playwright SC-USFX-01–03, 07. |
 | 1.21 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18) build: one rule for both AI surfaces — the AI data note is hidden while the journal summary or the debrief loads or generates, and shown in ready, empty and error states (design record §7.4). Raised by the pre-commit code review, which found the two surfaces differed. |
 | 1.20 | 2026-12-10 | v9.19 design gate. (ST-18, BLG-FEAT-102) new §Price and Currency Effect: US trades' expanded row shows price move, currency move, fees and P&L from `GET /trades` `price_effect_gbp`/`fx_effect_gbp`; "not available" without an entry rate. (ST-03, BLG-UX-18) the AI Journal Summary and Post-Trade Debrief show the AI data note. Design sources: `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md`, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2 |
 | 1.19 | 2026-11-26 | ST-13 (EPIC-02, v9.18, BLG-FE-320): §Rules Filter built; build notes (field reading, test ids, `?rules=` and preset behaviour, filtered empty state). No behaviour change to the spec. |

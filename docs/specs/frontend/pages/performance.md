@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Built (`BLG-FE-259`, ST-06, v9.17)
-**Version:** 1.5
-**Last Updated:** 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — tab title uses the product name "Momentum Trading Assistant"); prior — 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: US price and currency effect period group; ST-05: print export headings); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: new Strategy vs backtest section; /StrategyBenchmark redirect); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — §5.1a US price and currency group built; shown only past the analytics minimum); prior — 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — tab title uses the product name "Momentum Trading Assistant"); prior — 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: US price and currency effect period group; ST-05: print export headings); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-11-11__release-v9.17/performance-page-brief/decision_record.md §2
 **Builds on:** `reports.md` v0.26, `analytics.md` v2.3, `navigation.md` v2.3, `glossary.md` v1.4, `docs/specs/metrics_definitions.md` v1.35.0, the shared `SectionIndex` (`long-page-section-index` decision record §2; `trade_plan.md` §5g)
@@ -120,6 +120,7 @@ The section ignores the page's period selector (it has its own filters), and it 
 - When `us_split_excluded_count > 0`: a muted second line, "{m} US trade(s) without an entry exchange rate are left out." When `us_split_trade_count = 0` but some are excluded, only that line renders.
 - No US trades in the period: the group is not rendered.
 - Same period filter as `summary.total_pnl` (exit date), so a boundary-date trade is in or out exactly as its Total P&L is.
+- *(v1.6 build:)* The group sits at the foot of the Performance Summary card (`src/components/reports/PerformanceSummary.js` `UsFxSplit`), so like the rest of that card it renders only when the period has at least `min_required` closed trades; below that the Analytics section shows its "Not enough trades" state. The server still returns the `us_*` fields in both branches. The figures come from `GET /analytics/metrics` `summary` unchanged (`toSummary().usSplit`); the browser adds nothing. Dark theme uses a solid `slate-800` background so contrast can be checked over the card's gradient. Playwright SC-USFX-04–07.
 
 ### 5.2 KPIs the two pages compute differently today
 
@@ -186,6 +187,7 @@ At 390 px the page has no page-level horizontal scroll. The section index is the
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.6 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102) build: §5.1a group built in the Performance Summary card; shown only past the analytics minimum (as the card is); figures straight from `summary.us_*`. |
 | 1.5 | 2026-12-10 | ST-01 (EPIC-01, v9.19, BLG-UX-16): the tab title in §2 and PF-01 uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10; `navigation.md` v2.8 §Browser Tab Title). No behaviour change. |
 | 1.4 | 2026-12-10 | v9.19 design gate. (ST-18, BLG-FEAT-102) §5.1 new row and §5.3 US Price and Currency Effect: a period group in the Analytics Performance Summary from `GET /analytics/metrics` `summary.us_*`. (ST-05, BLG-FE-310) the Export PDF headings become "Summary" and "What stands out". Design sources: `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md` §4.2, `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 11 |
 | 1.3 | 2026-11-18 | v9.18 design gate. (ST-08, BLG-FE-323) new fifth section "Strategy vs backtest" (§4.1) holding the Strategy Benchmark page body; filter bar not sticky, its own section index retired; `/StrategyBenchmark` redirect (§7); PF-20–PF-22. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |

@@ -475,23 +475,30 @@
         "ST-18": {
           "title": "Separate price movement from currency movement in US trade P&L",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2335,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/metrics_definitions.md",
+            "docs/specs/api_contracts/trade_endpoints.md",
+            "docs/specs/api_contracts/analytics_endpoints.md",
+            "docs/reference/openapi.yaml",
+            "docs/specs/frontend/pages/trade_history.md",
+            "docs/specs/frontend/pages/performance.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11T18:13:17Z pass A (checks run 16:00–16:40Z before any code; this line written late, at commit) — data source: GET /trades returns no fx/cost/fee columns and /analytics/metrics no split (addendum), so server fields price_effect_gbp/fx_effect_gbp/fees_gbp + summary.us_* added (contracts + openapi 3.57.0); units: trade_history.exit_price USD native, entry_fx_rate USD per £1, total_cost/fees/pnl GBP (add_position converts cost at the stored fx_rate, so C−Fe = q·Pe/fe). Spec premise checked against writers: only exit_position() writes trade_history (portfolio_setup.py/position_manager.py write local JSON only; seeds insert UK/US rows without entry_fx_rate). Staging read (authorised): 3 US rows, all entry_fx_rate NULL -> 'not available'. Worked + edge examples: metrics_definitions §Worked Example, price-down/fx-up, same rate, null/≤0 rate, partial exits; period boundary = existing exit_date filter. Rounding: stored columns round separately, so fx effect is the remainder (owner ruling ESC-EXEC-20261211-01). Fixtures: writer-shaped rows from add_position/calculate_exit_proceeds/exit_position rounding (2000 random cases). Readers of new fields: TradeHistoryTable expanded row, PerformanceSummary (only past analytics minimum), toSummary; CSV export unchanged (out of scope). | First-time-right: 2026-12-11T18:13:17Z pass B — backend pytest 4114 passed (import-isolation test fails only on untracked backend/mutants, same without this change); test_fx_split 27; Playwright us-fx-split 8/8 + performance/rules-filter/reports-performance/trade-history neighbours 66/66; axe light+dark clean (dark group given solid bg). Specs synced: metrics_definitions 1.39.0, trade_endpoints 2.8.0, analytics_endpoints 2.6.0, openapi 3.57.0, trade_history 1.22, performance 1.6. Own XS gaps fixed in-story: fees_gbp field (no fee source on GET /trades)."
         },
         "ST-19": {
           "title": "Show on Positions whether each position is getting closer to its stop",
@@ -1079,6 +1086,19 @@
       "resolved_utc": "2026-12-10T16:22:07Z",
       "resolved_by": "Head of UX & Design (the user, in session)",
       "resolution_summary": "Option (a): §Error Messages approved as written; §Disabled States amended (no disabled submit to signal invalid input). design_system.md v1.30."
+    },
+    "ESC-EXEC-20261211-01": {
+      "cycle": "2026-12-10__release-v9.19",
+      "summary": "ST-18/EPIC-02 — Metrics Definitions & Analytics Owner sign-off of metrics_definitions.md §Price and Currency Effect (US Trades) v1.39.0, incl. currency effect as the remainder so the parts add to pnl exactly",
+      "trigger_type": "Lifecycle",
+      "owning_authority": "Metrics Definitions & Analytics Canonical Owner",
+      "raised_utc": "2026-12-11T16:20:49Z",
+      "sla_due_utc": "2026-12-12T16:20:49Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-11T16:38:00Z",
+      "resolved_by": "Metrics Definitions & Analytics Canonical Owner (the user, in session)",
+      "resolution_summary": "Approved as drafted: currency effect computed as the remainder (pnl + fees − price effect) so the parts add to pnl exactly. metrics_definitions.md v1.39.0. Staging read-only count authorised and run: 3 US trade_history rows, all entry_fx_rate NULL (split not available), 0 ≤ 0, 0 = 1.0, 0 other nulls. In-story refinement after the pre-commit review (not a change of meaning): fₑ, 'the rate the entry cost was converted at', is read from the linked position's fx_rate (6 dp) when present, else entry_fx_rate (4 dp), so an unchanged price and rate gives £0.00; metrics_definitions.md §Rate precision. Reported to the owner in session."
     }
   },
   "merge_gate": {

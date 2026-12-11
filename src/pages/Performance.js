@@ -167,6 +167,7 @@ export default function Performance() {
       profitFactor: metrics?.profitFactor ?? 0,
       totalFees: chartTrades.reduce((s, t) => s + (t.fees || 0), 0),
       openPositions: openCount,
+      usSplit: summary.usSplit,
     };
   }, [chartTrades, summary, metrics, openCount]);
 

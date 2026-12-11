@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.7.0
-**Last Updated:** 2026-11-26 (ST-13, EPIC-02, v9.18, BLG-FE-320 — `GET /trades` gains server-computed `rules_followed` and `rules_broken` per trade); prior — 2026-10-30 (ST-19, EPIC-03, v9.14, BLG-BE-164 — a debrief whose first output fails compliance and whose regeneration raises writes one `model_call_failed` audit row, not two); prior — 2026-10-08 (ST-09, EPIC-01, v9.11, BLG-BE-142 — model IDs pinned in backend/ai_models.py; examples show the pinned Haiku 4.5 snapshot claude-haiku-4-5-20251001); prior history retained — see prior entries in version control
+**Version:** 2.8.0
+**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — `GET /trades` gains `price_effect_gbp`, `fx_effect_gbp` and `fees_gbp` per trade); prior — 2026-11-26 (ST-13, EPIC-02, v9.18, BLG-FE-320 — `GET /trades` gains server-computed `rules_followed` and `rules_broken` per trade); prior — 2026-10-30 (ST-19, EPIC-03, v9.14, BLG-BE-164 — a debrief whose first output fails compliance and whose regeneration raises writes one `model_call_failed` audit row, not two); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -88,7 +88,10 @@ Response uses the standard success envelope from **conventions.md**.
       "spread_cost_gbp": 3.20,
       "net_r_multiple": 2.145,
       "rules_followed": false,
-      "rules_broken": ["pre_entry_override"]
+      "rules_broken": ["pre_entry_override"],
+      "price_effect_gbp": null,
+      "fx_effect_gbp": null,
+      "fees_gbp": 11.95
     }
   ]
 }
@@ -109,6 +112,8 @@ Response uses the standard success envelope from **conventions.md**.
 | `net_r_multiple` | Net-of-costs R-multiple: `(pnl − commission_gbp − spread_cost_gbp) / initial_risk_gbp`. `null` when `commission_gbp` or `spread_cost_gbp` is absent, or when `stop_price_at_entry` is unavailable. Rounded to 3 decimal places |
 | `rules_followed` | *(v2.7.0, ST-13, BLG-FE-320)* `true` \| `false` \| `null`, server-computed per `metrics_definitions.md` §Rules Followed (per closed trade): `null` when the trade has no `position_id` or there is no evidence the pre-entry checks ran; `false` when a `red_flag_events` row (other than `checklist_skipped`) has the trade's `position_id` or names (`context.plan_id`) a plan linked to the position, a linked plan acknowledged a pre-entry override, or a linked plan's saved checklist has an unticked judgement item (`checklist_skipped`); `true` otherwise when a linked plan holds a `pre_entry_validation_snapshot` or the position row was created (`positions.created_at`) on or after 2026-11-04. The exit reason never counts. If the evidence query fails, every trade returns `null` and the list still loads |
 | `rules_broken` | *(v2.7.0)* `string[]`: the distinct reason codes, sorted (`pre_entry_override`, `checklist_skipped`, `stop_prompt_dismissed`, `drawdown_prompt_dismissed`). `[]` unless `rules_followed` is `false` |
+| `price_effect_gbp`, `fx_effect_gbp` | *(v2.8.0, ST-18, BLG-FEAT-102)* number \| `null`, GBP, signed, 2 dp, server-computed per `metrics_definitions.md` §Price and Currency Effect (US Trades). Price effect = `shares × exit_price ÷ fₑ − (total_cost − entry_fees)`, where fₑ is the linked position's `fx_rate` (6 dp), else `entry_fx_rate`; currency effect = `pnl + entry_fees + exit_fees − price_effect_gbp`, so price effect + currency effect − both fees = `pnl` exactly. `null` for UK trades, and for a US trade whose `entry_fx_rate` is null or ≤ 0 or with any input column null |
+| `fees_gbp` | *(v2.8.0, ST-18)* number \| `null`, GBP, 2 dp: `entry_fees + exit_fees` for every trade (UK and US). `null` when either column is null. For a US trade with the split, `price_effect_gbp + fx_effect_gbp − fees_gbp = pnl` |
 | `pnl_pct` and `pnl_percent` | Both fields are returned with the same value for compatibility |
 | `holding_days` | Number of calendar days from `entry_date` to `exit_date` inclusive |
 | `exit_reason` | The reason recorded at exit. `null` values are normalised to `"Manual Exit"` in the analytics service but stored as-is here |
@@ -507,6 +512,7 @@ Same shape as `GET /trades/{trade_id}/debrief` above.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.8.0 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102): `GET /trades` gains `price_effect_gbp` and `fx_effect_gbp` per trade (number or `null`; `null` for UK and for a US trade with no entry exchange rate) and `fees_gbp` (entry + exit fees, every trade), per `metrics_definitions.md` §Price and Currency Effect (US Trades) v1.39.0. Additive. |
 | 2.7.0 | 2026-11-26 | ST-13 (EPIC-02, v9.18, BLG-FE-320): `GET /trades` gains `rules_followed` (true/false/null) and `rules_broken` (string[]) per trade, computed server-side per `metrics_definitions.md` v1.36.0 §Rules Followed (Metrics Definitions & Analytics Owner approval, `ESC-EXEC-20261124-03`). Additive; no other field changes. Tests: `tests/test_rules_followed.py`, `tests/test_rules_followed_db.py`, `tests/test_pilot_contract_schemas.py`. |
 | 2.6.2 | 2026-10-30 | ST-19 (EPIC-03, v9.14, BLG-BE-164): `POST /trades/{trade_id}/debrief` writes exactly one `claude_audit_log` row per request. A first output that fails compliance followed by a regeneration that raises now writes a single `model_call_failed` row with the first attempt's tokens and cost, instead of that row plus a second row with `compliance_check_result` null. No response change. |
 | 2.6.1 | 2026-10-08 | ST-09 (EPIC-01, v9.11, BLG-BE-142): Debrief `model_version` example shows the pinned snapshot `claude-haiku-4-5-20251001` (`backend/ai_models.py`). |

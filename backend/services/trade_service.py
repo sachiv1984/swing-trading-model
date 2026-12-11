@@ -16,6 +16,7 @@ from database import (
     get_trade_history_with_stops, update_trade_costs, get_rules_followed_evidence,
 )
 from services.rules_followed import classify_rules
+from utils.fx_split import price_fx_split, trade_fees_gbp
 from utils.formatting import decimal_to_float
 
 logger = logging.getLogger(__name__)
@@ -131,6 +132,11 @@ def get_trade_history_with_stats() -> Dict:
             entry_fx_rate=float(t['entry_fx_rate']) if t.get('entry_fx_rate') is not None else None,
         )
 
+        # ST-18 (BLG-FEAT-102): price and currency effect of a closed US trade,
+        # metrics_definitions.md §Price and Currency Effect (US Trades). None for UK
+        # and for a US row with no entry exchange rate.
+        fx_split = price_fx_split(t)
+
         if rules_evidence is None:
             rules_followed, rules_broken = None, []
         else:
@@ -161,6 +167,9 @@ def get_trade_history_with_stats() -> Dict:
             "net_r_multiple": net_r_multiple,
             "rules_followed": rules_followed,
             "rules_broken": rules_broken,
+            "price_effect_gbp": fx_split["price_effect_gbp"] if fx_split else None,
+            "fx_effect_gbp": fx_split["fx_effect_gbp"] if fx_split else None,
+            "fees_gbp": trade_fees_gbp(t),
         })
 
     slippage_values = [t['slippage_pct'] for t in formatted_trades if t['slippage_pct'] is not None]
