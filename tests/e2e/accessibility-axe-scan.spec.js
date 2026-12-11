@@ -221,6 +221,13 @@ async function waitForEntranceAnimations(page) {
   }
 }
 
+// v9.19 ST-11 (BLG-QA-269): run the WCAG 2.2 AA rule set explicitly (adds
+// target-size and the other wcag22aa rules) instead of axe-core's defaults.
+// withTags narrows axe to the tags given, so best-practice is listed too: it
+// carries heading-order, region and landmark rules this suite already relies on.
+const WCAG_22_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const AXE_TAGS = [...WCAG_22_AA_TAGS, 'best-practice'];
+
 async function runAxeScan(page, pageName, { include } = {}) {
   // BLG-FE-169 root cause (v9.1/ST-05): PageHeader.js (and other page-level
   // containers) fade in via framer-motion (opacity 0 -> 1, ~0.3-0.8s
@@ -235,9 +242,14 @@ async function runAxeScan(page, pageName, { include } = {}) {
   await waitForEntranceAnimations(page);
   // `include` (ST-09, v9.16) limits a scan to one region, for a page whose
   // other regions are tracked separately.
-  const builder = new AxeBuilder({ page });
+  const builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
   if (include) builder.include(include);
   const results = await builder.analyze();
+  // ST-11 AC: the scan asserts the tag set it ran with, and that a WCAG 2.2
+  // rule (target-size) was evaluated.
+  expect(results.toolOptions.runOnly).toEqual({ type: 'tag', values: AXE_TAGS });
+  expect([...results.passes, ...results.violations, ...results.incomplete, ...results.inapplicable]
+    .some((r) => r.id === 'target-size')).toBe(true);
   const known = KNOWN_VIOLATIONS[pageName] || new Set();
 
   const seriousOrCritical = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
