@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-10, EPIC-01 — 1 new item added: BLG-OPS-225); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-08, EPIC-01 — 1 new item added: BLG-FE-344); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-05, EPIC-01 — 1 new item added: BLG-FE-343); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-12, EPIC-01 — 9 new items added: BLG-FE-345 to BLG-FE-353); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-10, EPIC-01 — 1 new item added: BLG-OPS-225); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-08, EPIC-01 — 1 new item added: BLG-FE-344); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8315,6 +8315,195 @@ ST-08 stops framer-motion movement, the heatmap hover scale and the chevron and 
 **Acceptance Criteria**
 - With `reducedMotion: 'reduce'` emulated, opening a dialog, a select and a toast shows no intermediate scale or translate frame (Playwright, the frame-sampling method of SC-FRM-09)
 - Without it, the same elements still animate
+
+---
+
+### BLG-FE-345 — Make sortable table column headers work from the keyboard
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 2.1.1 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+Sortable column headers are `<th onClick>` with a pointer cursor and no focusable control, so a keyboard user cannot change the sort. Found on the Screener (Price, ATR, Signal; `src/pages/Screener.js` SortableHeader), Trade History (`src/components/trades/TradeHistoryTable.js`, every sortable column), the Reports trade table (`src/components/performance/ReportViews.js`) and Tag Performance (`src/components/analytics/TagPerformance.js`). This fails WCAG 2.1.1 Keyboard (Level A).
+
+**Scope**
+- Put a `<button>` inside each sortable `<th>` (one shared sortable-header component), with `FOCUS_RING` and the existing sort icon
+- Set `aria-sort` on the active column's `<th>`
+- Remove the KNOWN entries for these headers in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- Each listed header can be focused with Tab and sorts with Enter and Space (Playwright)
+- The active column has `aria-sort="ascending"` or `"descending"`
+- `wcag22-journeys.spec.js` reports no 2.1.1 finding for these pages with their KNOWN entries removed
+
+---
+
+### BLG-FE-346 — Return focus to the opener when the journeys' dialogs, panels and command palette close
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 2.4.3 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+After the Exit Position dialog, the Daily Position Monitor or the command palette closes with Escape, or the Screener add-to-watchlist panel or the Advisor chat closes with its own Cancel/Close control, focus lands on the page body, not on the control that opened it. A keyboard or screen-reader user loses their place and has to Tab from the top of the page. This fails WCAG 2.4.3 Focus Order (Level A). The v8.3 ST-11 precedent applies: Radix restores focus only to a `Dialog.Trigger`, or when `onCloseAutoFocus` moves it.
+
+**Scope**
+- Return focus to the opening control on close for the five overlays (an explicit `onCloseAutoFocus`, or keep a ref to the opener)
+- For the Exit dialog, return focus to the row's Exit button, or to the row if the position has gone
+- Remove the 2.4.3 KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- Opening each overlay with Enter and closing it (Escape, or its own Close/Cancel control) leaves focus on its opener (Playwright, both themes)
+- After a confirmed exit, focus lands on a sensible element in the Positions table, not on the body
+
+---
+
+### BLG-FE-347 — Stop the Signals cards and Performance page scrolling sideways at 320 px
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.4.10 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+At 320 CSS px wide (1280 px at 400% zoom) two pages scroll sideways. On Signals, the signal card's action row keeps the Dismiss button on one line and widens the page to 404 px (`src/components/signals/SignalCard.js`). On Performance (Summary and Analytics), the report Download PDF / Download CSV row and the monthly heatmap legend (`src/components/analytics/MonthlyHeatmap.js`, last swatch "<-£500") do not wrap, widening the page to 332 px. This fails WCAG 1.4.10 Reflow (Level AA).
+
+**Scope**
+- Let the signal card action row and the download row wrap (`flex-wrap`), and wrap the heatmap legend
+- Remove the 1.4.10 KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- At a 320 px viewport, `document.documentElement.scrollWidth` equals the viewport width on Signals and on both Performance sections (Playwright)
+- `wcag22-journeys.spec.js` reports no 1.4.10 finding for these pages with their KNOWN entries removed
+
+---
+
+### BLG-FE-348 — Keep the Signals market filter label readable with WCAG text spacing
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.4.12 failure — 2026-12-11
+**Effort:** XS (<1 h)
+**Provisional-Target:** v9.20
+
+**Problem**
+The Signals market filter (`src/pages/Signals.js`, `SelectTrigger` with fixed `w-32`) cuts "All Markets" off when the WCAG 1.4.12 text-spacing overrides are applied (letter spacing 0.12em, word spacing 0.16em), because the value is clipped to one line at a fixed width. This fails WCAG 1.4.12 Text Spacing (Level AA).
+
+**Scope**
+- Use a minimum width (`min-w-32`) or let the trigger size to its content
+- Remove the 1.4.12 KNOWN entry in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- With the text-spacing overrides applied, "All Markets" is not clipped (Playwright, via `textSpacingClipping`)
+
+---
+
+### BLG-FE-349 — Stop the Worst trades list showing gains in the loss colour
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — found by the 1.4.1 colour check — 2026-12-11
+**Effort:** XS (<1 h)
+**Provisional-Target:** v9.20
+
+**Problem**
+`src/components/analytics/BestWorstTrades.js` colours every row of the Worst trades list with the loss colour (`isBest ? text-app-positive : text-app-negative`), whatever the trade's P&L. When the period has fewer losing trades than the list length, a winning trade (for example "+£78.74 +10.0%") appears in red next to a plus sign. The sign is correct, so this is not a WCAG 1.4.1 failure, but the colour says the opposite of the figure.
+
+**Scope**
+- Colour each row's P&L and % by its own sign, as line 74 of the same file already does for one value
+
+**Acceptance Criteria**
+- A winning trade shown in the Worst trades list uses the positive colour, and a losing trade in the Best list uses the negative colour (Playwright or unit test)
+- `wcag22-journeys.spec.js` reports no "gain shown in the loss colour" finding on Performance, with its KNOWN entry removed
+
+---
+
+### BLG-FE-350 — Give every chart a text alternative
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner; Head of UX & Design
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.1.1 failure — 2026-12-11
+**Effort:** M (~1-2 days)
+**Provisional-Target:** v9.20
+
+**Problem**
+No Recharts chart has a text alternative. Recharts 3 renders each chart as `<svg role="application">` with an empty `<title>` and `<desc>` (`node_modules/recharts/lib/container/Surface.js`), and no chart in `src/` passes a `title`, `desc` or `aria-label`, so a screen reader announces an unnamed "application". Found on the journeys' Risk Dashboard (Sector & Regime Exposure Trend) and Performance (Portfolio Growth, Underwater Equity Curve, Time-Based Analysis, R-Multiple Analysis, Win Rate by Month); `src/` has 15 chart components in all. This fails WCAG 1.1.1 Non-text Content (Level A).
+
+**Scope**
+- Give each chart a short name (`title`) and a one-sentence summary of what it shows (`desc`, or a visible summary linked by `aria-describedby`), written per `design_system.md` §Accessibility; record the rule there
+- For charts whose data is not already on the page as text, add a "Show data" table or equivalent
+- Remove the 1.1.1 KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`; extend the journeys to any chart page not yet covered
+
+**Acceptance Criteria**
+- Every rendered chart in `src/` has a non-empty accessible name and description (Playwright `chartsWithoutTextAlternative` reports none on every page that shows a chart)
+- The rule is in `design_system.md` §Accessibility with its approval date
+
+---
+
+### BLG-FE-351 — Let Trade History rows expand from the keyboard
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 2.1.1 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+A Trade History row with journal notes expands when clicked (`src/components/trades/TradeHistoryTable.js`, `TableRow onClick` → `toggleRow`), but the row cannot take focus and its chevron is an icon, not a button. The only focusable control in the row is the Research link, which does something else. A keyboard or screen-reader user cannot read a trade's entry and exit notes. This fails WCAG 2.1.1 Keyboard (Level A).
+
+**Scope**
+- Make the chevron a `<button aria-expanded aria-controls>` (the pattern Alert History uses since v9.18 ST-01), keeping the row click for the mouse
+- Remove the row entries from KNOWN in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- Tab reaches each expandable row's toggle; Enter and Space expand and collapse it; `aria-expanded` follows (Playwright)
+
+---
+
+### BLG-FE-352 — Wrap the section index and tab strips instead of scrolling them sideways at 320 px
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.4.10 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+At 320 CSS px (1280 px at 400% zoom) the page section index (`src/components/ui/SectionIndex.js`, `overflow-x-auto` below `lg`) on Trade Plan and Performance, the Performance analytics tab list (Day of Week, Monthly, Holding Period, Entry Analysis) and the Journal section tabs scroll sideways, so some items are off screen until the user scrolls. These are not two-dimensional content, so the WCAG 1.4.10 Reflow exception does not apply.
+
+**Scope**
+- Let each strip wrap onto more lines at narrow widths (or turn into a select), with Head of UX & Design approval of the pattern in `design_system.md`
+- Remove the matching KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- At 320 px none of these strips scrolls sideways and every item is visible (Playwright `reflowOffenders().innerScrollers` is empty on Trade Plan, Performance and Journal)
+
+---
+
+### BLG-FE-353 — Stop cutting off notification text and card subtitles at 320 px
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (accessibility)
+**Owner:** Head of Engineering
+**Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — WCAG 1.4.10 failure — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+At 320 CSS px, text cut off with an ellipsis (`truncate`) cannot be read anywhere else. Notification rows truncate the title and message (`src/components/notifications/NotificationRow.js:49-50`; e.g. "LGEN is within 5% of your stop loss (220…"), and the shared StatsCard subtitle truncates (`src/components/ui/StatsCard.js:92`; Trade History "1W / 1L"). This loses content at the reflow width, which fails WCAG 1.4.10 Reflow (Level AA).
+
+**Scope**
+- Let these lines wrap (`break-words` / `line-clamp` with a way to read the rest), or show the full text on expand
+- Check the other `truncate` uses on the journey pages with the same 320 px check
+- Remove the matching KNOWN entries in `tests/e2e/wcag22-journeys.spec.js`
+
+**Acceptance Criteria**
+- At 320 px no notification title or message and no StatsCard subtitle on the journey pages is cut off (Playwright, the spec's "cut off at 320px" check)
 
 ---
 

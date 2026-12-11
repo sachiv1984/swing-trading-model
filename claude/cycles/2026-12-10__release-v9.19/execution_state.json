@@ -26,6 +26,7 @@
         "tests/e2e/ticker-universe.spec.js",
         "tests/e2e/trade-debrief.spec.js",
         "tests/e2e/trade-history-ai-journal-summary.spec.js",
+        "tests/e2e/wcag22-journeys.spec.js",
         "tests/test_product_name.py"
       ],
       "stories": {
@@ -321,15 +322,15 @@
         },
         "ST-12": {
           "title": "Run one manual keyboard, screen-reader and reflow pass against WCAG 2.2 AA",
-          "classification": "delegated_qa",
-          "status": "blocked_qa",
+          "classification": "autonomous",
+          "status": "in_progress",
           "assigned_to": "qa",
           "github_issue": 2329,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
           "commit_sha": null,
           "delegation_record_id": null,
-          "blocked_since_utc": "2026-12-11T09:11:54Z",
-          "unblock_criteria": "A human runs docs/qa/wcag22_manual_pass_v9.19.md on staging (4 journeys × 10 criteria, keyboard, screen reader, 320 px / 400% zoom, text spacing, both themes), records the date, and files a backlog item per failure; then completes the ST-12 disposition in qa_evidence_EPIC-01.md.",
+          "blocked_since_utc": null,
+          "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
           "spec_references": [
@@ -341,7 +342,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-11 pass A — delegated_qa: autonomous part = the dated run sheet docs/qa/wcag22_manual_pass_v9.19.md (criteria from BLG-QA-270 Problem: 2.1.1, 2.1.2, 2.4.11, 1.4.10, 1.4.12, 3.3.1, 3.3.3, 2.5.8, 1.4.1, 1.1.1; journeys daily review, exit, signal→entry, weekly review); known 3.3.1/3.3.3 forms point at BLG-FE-342 to avoid duplicates. Other checks N/A (no code)."
+          "notes": "First-time-right: 2026-12-11 pass A — delegated_qa: autonomous part = the dated run sheet docs/qa/wcag22_manual_pass_v9.19.md (criteria from BLG-QA-270 Problem: 2.1.1, 2.1.2, 2.4.11, 1.4.10, 1.4.12, 3.3.1, 3.3.3, 2.5.8, 1.4.1, 1.1.1; journeys daily review, exit, signal→entry, weekly review); known 3.3.1/3.3.3 forms point at BLG-FE-342 to avoid duplicates. Other checks N/A (no code). | Ruling 2026-12-11 (the user, as QA & Testing Owner / Head of UX & Design, in session): automate the criteria in Playwright and keep a short (20-30 min) manual screen-reader listen-through; reclassified delegated_qa -> autonomous (LL-v2.3-EX-02); test_scenarios backfilled (CF-01). | First-time-right: 2026-12-11 pass A (automation) — 4 populated fixtures reused from accessibility-axe-scan / routed-pages-populated (writer-shaped, CI-green); 4 conditional states in scope: Exit dialog, Daily Monitor, Screener popover, heatmap month detail, chat widget, command palette, first-visit ⌘K toast (not suppressed in this spec); 2/19 matrix: each check runs per journey page × theme, at 1280 and 320 px; 3.3.1/3.3.3 known forms map to BLG-FE-342 to avoid duplicates; 18 checks must fail on a bad sample (each detector gets a negative-control test); 24 quantifier 'per criterion, for each journey' kept literal (4×10 grid); 5 medium review; 1,7,8,11,17,20,21,23 N/A (test-only, no app value or copy change). | First-time-right: 2026-12-11 pass B — 3 done (each detector and each exemption has a bad sample and a good twin; one bad sample built from real Recharts markup after the empty-<title> miss, lesson added to the skill); 9 done (11 review findings in this story's own test code all fixed, none filed); 13 done (record tables read back, 4/6 fields per row); 18/19 done (fixtures copied from CI-green writer-shaped mocks; every journey page × theme × 1280/320 asserted); 24 done (quantifiers kept: 4 journeys × 10 criteria, both themes); 11 N/A (test-only diff). Review: medium code review, 11 findings (P2: colour label too broad, dot context, pointer-only exemption, reflow exemptions, broad KNOWN needles, stale not failing, ⌘K toast timing; P3: pointer-events cover (documented limit), walk loops/limit, overlay scoping, missing negative controls) — all fixed; the fixes found BLG-FE-351, -352, -353 and two more 2.4.3 cases. Local: wcag22-journeys 43/43."
         }
       }
     },
@@ -1036,12 +1037,8 @@
       }
     }
   },
-  "blocked_items": [
-    "ST-12"
-  ],
-  "delegated_items": [
-    "ST-12"
-  ],
+  "blocked_items": [],
+  "delegated_items": [],
   "completed_items": [
     "ST-01",
     "ST-02",
