@@ -189,7 +189,7 @@ const JOURNEY_OVERLAYS = [
     exit: (page) => page.getByRole('dialog', { name: /Trades\s*—\s*Jan 2026/ }).getByRole('button', { name: /^close$/i }),
   },
   {
-    journey: 'Daily review', name: 'Advisor chat', route: '/#/Positions', mock: routed.mockAdvisorChat,
+    journey: 'Daily review', name: 'Ask the AI chat', route: '/#/Positions', mock: routed.mockAdvisorChat,
     ready: async (page) => { await expect(page.getByTestId('ai-chat-open-btn')).toBeVisible({ timeout: 10000 }); },
     trigger: (page) => page.getByTestId('ai-chat-open-btn'),
     open: (page) => page.getByTestId('ai-chat-panel'),

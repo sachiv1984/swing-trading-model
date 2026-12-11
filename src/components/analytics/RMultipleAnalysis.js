@@ -3,6 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { TrendingUp, ChevronDown, ChevronUp, ArrowUpDown } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { formatPercent, formatR } from "../../lib/format";
+import { signTone } from "../../lib/signTone";
 
 export default function RMultipleAnalysis({ trades }) {
   const [expandedTags, setExpandedTags] = useState(false);
@@ -215,7 +216,8 @@ export default function RMultipleAnalysis({ trades }) {
 
             {/* Best Trade */}
             <div className="bg-app-raised rounded-lg p-4 border border-slate-200 dark:border-slate-700/30">
-              <div className="text-3xl font-bold text-app-positive">
+              {/* Coloured by sign: if every trade lost, the best is still a loss (BLG-FE-349). */}
+              <div className={`text-3xl font-bold ${signTone(bestTrade.rMultiple)}`}>
                 {formatR(bestTrade.rMultiple)}
               </div>
               <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Max R • {bestTrade.ticker}</div>
@@ -223,10 +225,10 @@ export default function RMultipleAnalysis({ trades }) {
 
             {/* Worst Trade */}
             <div className="bg-app-raised rounded-lg p-4 border border-slate-200 dark:border-slate-700/30">
-              <div className="text-3xl font-bold text-app-negative">
+              <div className={`text-3xl font-bold ${signTone(worstTrade.rMultiple)}`}>
                 {formatR(worstTrade.rMultiple)}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Max loss • {worstTrade.ticker}</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">{worstTrade.rMultiple < 0 ? "Max loss" : "Lowest R"} • {worstTrade.ticker}</div>
             </div>
 
             {/* Win Rate */}

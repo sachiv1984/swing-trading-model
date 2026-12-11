@@ -18,6 +18,7 @@
  * @param {string} [badgeTestId] - "badge" variant only: data-testid on the badge span
  */
 import { Link } from 'react-router-dom';
+import { FOCUS_RING } from '../../lib/focusRing';
 
 const DEFAULT_BADGE_CAPTION = 'All actions require your confirmation';
 
@@ -37,7 +38,7 @@ export function AiDataNote({ kind = 'generate', className = '' }) {
       <Link
         to="/Help#data"
         data-testid="ai-data-note-link"
-        className="underline underline-offset-2 hover:text-app-fg"
+        className={`underline underline-offset-2 hover:text-app-fg rounded-sm ${FOCUS_RING}`}
       >
         Where your data goes
       </Link>

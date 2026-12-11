@@ -86,7 +86,6 @@ const KNOWN = {
   'Trade Plan': { '1.4.10': [['scrolls sideways at 320px: ul "BasicsSignal and setup', 'BLG-FE-352']] },
   'Performance summary': {
     '1.4.10': PERFORMANCE_REFLOW,
-    '1.4.1': [['gain shown in the loss colour: p "+£78.74"', 'BLG-FE-349']],
     '1.1.1': [chart('Portfolio Growth'), chart('Underwater Equity Curve'), chart('Time-Based Analysis'), chart('Win Rate by Month')],
   },
   'Performance analytics': {
@@ -99,7 +98,7 @@ const KNOWN = {
   'Exit Position form': { '3.3.1': [SUBMIT_DISABLED] },
   'Daily Position Monitor': { '2.4.3': [FOCUS_RETURN] },
   'Screener add-to-watchlist panel': { '2.4.3': [FOCUS_RETURN] },
-  'Advisor chat': { '2.4.3': [FOCUS_RETURN] },
+  'Ask the AI chat': { '2.4.3': [FOCUS_RETURN] },
   'Command palette': { '2.4.3': [FOCUS_RETURN] },
   'Trade Plan form': { '3.3.1': [SUBMIT_DISABLED] },
   'Trade Entry form': { '3.3.1': [SUBMIT_DISABLED] },

@@ -15,7 +15,7 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-// Column headers name the §8 condition (metrics_definitions.md §Exit Condition Category).
+// Column headers name each exit condition in plain words; the strategy-rule reference is not shown (ST-04, v9.19; metrics_definitions.md §Exit Condition Category).
 const CATEGORIES = [
   { key: "stop_loss", label: "Stop-loss" },
   { key: "risk_off", label: "Risk-off" },

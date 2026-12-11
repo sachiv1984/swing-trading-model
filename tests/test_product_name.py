@@ -38,8 +38,27 @@ def test_404_html_title():
 
 
 def test_pdf_export_header_uses_the_product_name():
+    # Both PDF exports name the product through APP_TITLE (asserted equal to NAME
+    # below): the Reports export header and title, and the Performance Analytics
+    # print report (EPIC-01 PR review, 2026-12-11).
     src = _read("src/components/reports/ExportModal.js")
-    assert f"<p>{NAME} — Performance Report</p>" in src
+    assert "<p>${APP_TITLE} — Performance Report</p>" in src
+    assert "<title>Performance Report - ${period} - ${APP_TITLE}</title>" in src
+    analytics = _read("src/components/performance/AnalyticsSection.js")
+    assert "<title>Performance Analytics Report - ${APP_TITLE}</title>" in analytics
+    assert '<div class="subtitle">${APP_TITLE} •' in analytics
+
+
+def test_layout_uses_the_shared_name():
+    src = _read("src/Layout.js")
+    assert NAME not in src
+    assert src.count("{APP_TITLE}") == 2
+
+
+def test_alert_email_footer_uses_the_product_name():
+    src = _read("backend/services/alerts_service.py")
+    assert f"{NAME} &mdash; automated alert." in src
+    assert "Swing Trading Model" not in src
 
 
 def test_app_title_constant():

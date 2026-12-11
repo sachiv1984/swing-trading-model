@@ -1,8 +1,8 @@
 **Owner:** QA & Testing Owner; Head of UX & Design
 **Class:** Planning Document (Class 4)
 **Status:** Active — automated pass recorded; screen-reader listen-through outstanding
-**Version:** 1.1
-**Last Updated:** 2026-12-11 (automated pass recorded per the ST-12 ruling; manual part cut to a screen-reader listen-through, ST-12, EPIC-01, v9.19); prior — 2026-12-11 (run sheet prepared, ST-12, BLG-QA-270); prior history retained — see prior entries in version control
+**Version:** 1.2
+**Last Updated:** 2026-12-11 (EPIC-01 PR review: inferred cells marked, listen-through tracked as BLG-QA-285, BLG-FE-349 fixed, chat renamed Ask the AI); prior — 2026-12-11 (automated pass recorded per the ST-12 ruling; manual part cut to a screen-reader listen-through, ST-12, EPIC-01, v9.19); prior — 2026-12-11 (run sheet prepared, ST-12, BLG-QA-270); prior history retained — see prior entries in version control
 **Cycle:** 2026-12-10__release-v9.19 (ST-12, BLG-QA-270)
 
 ---
@@ -45,16 +45,16 @@ The detectors are in `tests/e2e/fixtures/wcag22-checks.js`. Each one has a negat
 
 ## Journeys and results
 
-Each cell is the result of the automated run on 2026-12-11. **Fail** cells name their backlog item. The detectors were checked by a code review (2026-12-11) before this record; its fixes found the BLG-FE-351, -352 and -353 failures and two more 2.4.3 cases. The first CI run (fonts wider than the local run's) found more 1.4.10 instances of the same failures, added to those items: the Positions Strategy Compliance card, the Trade History filter selects, the Signals "Plan this" link and "Entered" badge, the Performance report tabs and the R-Multiple Analysis card header.
+Each cell is the result of the automated run on 2026-12-11, except cells marked *inferred*, which come from the forms list in `design_system.md` §Error Messages 5 and were not exercised. **Fail** cells name their backlog item. The detectors were checked by a code review (2026-12-11) before this record; its fixes found the BLG-FE-351, -352 and -353 failures and two more 2.4.3 cases. The first CI run (fonts wider than the local run's) found more 1.4.10 instances of the same failures, added to those items: the Positions Strategy Compliance card, the Trade History filter selects, the Signals "Plan this" link and "Entered" badge, the Performance report tabs and the R-Multiple Analysis card header.
 
 ### Journey 1: Daily review
 
-Dashboard (`/#/DashboardHome`) → Positions (`/#/positions`, table view) → Daily Position Monitor (overlay) → Advisor chat (overlay) → Risk Dashboard (`/#/RiskDashboard`) → Notifications (`/#/notifications`); command palette (Ctrl+K) and the first-visit "Press ⌘K" tip.
+Dashboard (`/#/DashboardHome`) → Positions (`/#/positions`, table view) → Daily Position Monitor (overlay) → Ask the AI chat (overlay) → Risk Dashboard (`/#/RiskDashboard`) → Notifications (`/#/notifications`); command palette (Ctrl+K) and the first-visit "Press ⌘K" tip.
 
 | Criterion | Result | Notes | Item |
 |-----------|--------|-------|------|
 | 2.1.1 | Pass | | |
-| 2.1.2 | Pass | Advisory, not a failure: the Advisor chat does not close with Escape; its own Close button closes it by keyboard | |
+| 2.1.2 | Pass | Advisory, not a failure: the Ask the AI chat does not close with Escape; its own Close button closes it by keyboard | |
 | 2.4.11 | Pass | Includes the fixed mobile header at 320 px and the "Press ⌘K" toast | |
 | 1.4.10 | **Fail** | At 320 px Notifications cuts off titles and messages (e.g. "LGEN is within 5% of your stop loss (220…") with no way to read the rest | BLG-FE-353 |
 | 1.4.12 | Pass | | |
@@ -109,21 +109,21 @@ Weekly Digest (`/#/WeeklyDigest`) → Performance (`/#/Performance`, Summary) �
 | 2.4.11 | Pass | | |
 | 1.4.10 | **Fail** | At 320 px the report download row and the heatmap legend widen the page to 332 px; the Performance section index, the analytics tab list and the Journal tabs scroll sideways | BLG-FE-347, BLG-FE-352 |
 | 1.4.12 | Pass | | |
-| 3.3.1 | **Fail** | Not submitted in this run. The Trade reflection form is listed as non-conforming in `design_system.md` §Error Messages 5 | BLG-FE-342 |
-| 3.3.3 | **Fail** | As 3.3.1 | BLG-FE-342 |
+| 3.3.1 | **Fail** (inferred, not run) | Not submitted in this run. The Trade reflection form is listed as non-conforming in `design_system.md` §Error Messages 5 | BLG-FE-342 |
+| 3.3.3 | **Fail** (inferred, not run) | As 3.3.1 | BLG-FE-342 |
 | 2.5.8 | Pass | | |
-| 1.4.1 | Pass | P&L carries a sign throughout. Separate colour defect: the Worst trades list shows a winning trade in the loss colour | BLG-FE-349 |
+| 1.4.1 | Pass | P&L carries a sign throughout. Separate colour defect, fixed at the EPIC-01 PR review: the Top 5 Losing Trades list showed a winning trade in the loss colour, and Market Comparison showed the worst performer's gain as a loss | BLG-FE-349 (fixed) |
 | 1.1.1 | **Fail** | Portfolio Growth, Underwater Equity Curve, Time-Based Analysis, R-Multiple Analysis and Win Rate by Month charts have no text alternative | BLG-FE-350 |
 
 ### Findings outside the ten criteria
 
 | Criterion | Finding | Item |
 |-----------|---------|------|
-| 2.4.3 Focus order | Focus goes to the page body, not back to the opener, when the Exit Position dialog, the Daily Position Monitor, the Screener add-to-watchlist panel, the Advisor chat or the command palette closes | BLG-FE-346 |
+| 2.4.3 Focus order | Focus goes to the page body, not back to the opener, when the Exit Position dialog, the Daily Position Monitor, the Screener add-to-watchlist panel, the Ask the AI chat or the command palette closes | BLG-FE-346 |
 
 ## Screen-reader listen-through
 
-**Outstanding.** A person runs this once, for 20–30 minutes, with VoiceOver (macOS) or NVDA (Windows), on staging, in either theme. It covers only what automation cannot hear. Record any failure as a backlog item and add its ID below.
+**Outstanding; tracked as BLG-QA-285.** A person runs this once, for 20–30 minutes, with VoiceOver (macOS) or NVDA (Windows), on staging, in either theme. It covers only what automation cannot hear. Record any failure as a backlog item and add its ID below.
 
 | Field | Value |
 |-------|-------|

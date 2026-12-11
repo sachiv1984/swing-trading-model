@@ -2,7 +2,7 @@
  * v9.19 ST-01 (BLG-UX-16) and ST-02 (BLG-FE-309), EPIC-01 — the "How this works"
  * view, one product name, and the sidebar footer link that replaced "Docs".
  *
- * Spec: docs/specs/frontend/pages/help.md v0.1 §6 (HW-01..HW-03);
+ * Spec: docs/specs/frontend/pages/help.md v0.2 §6 (HW-01..HW-03);
  *       navigation.md v2.8 §Sidebar Footer and Height, §How This Works Route, §Browser Tab Title
  * Design: docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md §2–§4
  *
@@ -18,7 +18,8 @@
  *             the brand wraps without truncating and stays inside its bar at 1440 and 320 px
  *   SC-HW-06  The palette lists "How this works" and opens /Help
  *   SC-HW-07  The daily-routine links go to Dashboard, Positions, Positions, Signals in that order
- *   SC-HW-08  The data table lists the six services in order; Telegram links to Notification
+ *   SC-HW-08  The data table lists the seven services in order (Alpaca added after the
+ *             EPIC-01 DoQ review, 2026-12-11); Telegram links to Notification
  *             Preferences (HW-04, v9.19 ST-03). HW-05 (the data note's link) is SC-AC-07 in
  *             epic02-v62-ai-briefing-chat.spec.js
  *
@@ -68,13 +69,16 @@ test('SC-HW-02: the five core terms are defined with the strategy constants', as
   await page.goto('/#/Help');
   const term = (id) => page.getByTestId(`help-term-${id}`);
   await expect(term('r').locator('dt')).toHaveText('R', { timeout: 15000 });
+  await expect(term('r').locator('dd')).toContainText('the distance from your entry to your initial stop, times the shares');
   await expect(term('atr').locator('dt')).toHaveText('ATR (Average True Range)');
   await expect(term('atr').locator('dd')).toContainText('averaged over 14 days');
   await expect(term('atr').locator('dd')).toContainText('5× for new and losing positions, 2× for profitable ones');
   await expect(term('grace').locator('dt')).toHaveText('Grace period');
   await expect(term('grace').locator('dd')).toContainText('The first 10 calendar days after entry');
   await expect(term('regime').locator('dt')).toHaveText('Market regime');
+  await expect(term('regime').locator('dd')).toContainText('above its 200-day moving average (risk-on) or below it (risk-off)');
   await expect(term('heat').locator('dt')).toHaveText('Portfolio heat');
+  await expect(term('heat').locator('dd')).toContainText('if every open position hit its stop, as a percentage of the portfolio');
   // No strategy-rule § reference in the visible text (ST-04 rule).
   await expect(page.getByTestId('help-page')).not.toContainText('§');
 });
@@ -160,7 +164,7 @@ test('SC-HW-07: the daily routine links follow the Today list order', async ({ p
   await expect(steps.locator('a')).toHaveText(['Dashboard', 'Positions', 'Positions', 'Signals']);
 });
 
-test('SC-HW-08: the data table lists the six services and links Telegram to its preferences', async ({ page }) => {
+test('SC-HW-08: the data table lists the seven services and links Telegram to its preferences', async ({ page }) => {
   await page.goto('/#/Help#data');
   const section = page.getByTestId('help-section-data');
   await expect(section).toBeInViewport({ timeout: 15000 });
@@ -173,9 +177,14 @@ test('SC-HW-08: the data table lists the six services and links Telegram to its 
     'Render (app server)',
     'GitHub Pages',
     'Yahoo Finance',
+    'Alpaca (US market data and paper trading)',
   ]);
+  // Alpaca receives the user's US positions, not only prices: the row must say so.
+  await expect(page.getByTestId('help-data-table')).toContainText('The ticker and share count of each US position you open, and the ticker when you close it');
   const prefs = page.getByTestId('help-data-table').getByRole('link', { name: 'Notification Preferences' });
   await expect(prefs).toHaveAttribute('href', '#/notifications/preferences');
+  // Body links carry the shared focus ring (design_system.md §Hover & Focus States; DoQ review 2026-12-11).
+  await expect(prefs).toHaveClass(/focus-visible:ring-2/);
   await expect(page.getByTestId('help-data-table')).toContainText(
     'the daily briefing, Ask the AI, a trade debrief, the monthly summary or the journal summary'
   );

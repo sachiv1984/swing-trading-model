@@ -7,7 +7,7 @@
  * error state. Term numbers come from src/constants/strategy.js, the same
  * constants the Settings strategy block reads.
  *
- * Spec: docs/specs/frontend/pages/help.md v0.1;
+ * Spec: docs/specs/frontend/pages/help.md v0.2;
  *       docs/specs/frontend/pages/navigation.md v2.8 §How This Works Route.
  * Design: docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md §3.
  */
@@ -15,6 +15,7 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PageHeader from "../components/ui/PageHeader";
 import { PAGE_LABELS } from "../lib/pageLabels";
+import { FOCUS_RING } from "../lib/focusRing";
 import {
   ATR_PERIOD_DAYS,
   GRACE_PERIOD_DAYS,
@@ -22,8 +23,7 @@ import {
   PROFIT_ATR_MULTIPLIER,
 } from "../constants/strategy";
 
-const LINK_CLASS =
-  "text-cyan-700 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 underline underline-offset-2";
+const LINK_CLASS = `text-cyan-700 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 underline underline-offset-2 rounded-sm ${FOCUS_RING}`;
 
 const SECTION_CLASS = "space-y-3";
 const H2_CLASS = "text-lg font-semibold text-app-fg";
@@ -106,7 +106,12 @@ export const DATA_SERVICES = [
   {
     service: "Yahoo Finance",
     receives: "Ticker symbols the app looks up",
-    when: "When prices, history, earnings or splits are fetched",
+    when: "When prices, history, earnings dates, sectors or splits are fetched (US price history comes from Alpaca first)",
+  },
+  {
+    service: "Alpaca (US market data and paper trading)",
+    receives: "The ticker and share count of each US position you open, and the ticker when you close it, to mirror it in a paper-trading account; US ticker symbols for price history and news",
+    when: "When you open or close a US position, and when US prices, history or news are fetched",
   },
 ];
 

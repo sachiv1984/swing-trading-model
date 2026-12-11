@@ -34,7 +34,7 @@ import { cn } from "./lib/utils";
 import { formatCurrency } from "./lib/format";
 import { apiFetch, api } from "./api/base44Client";
 import CommandPalette, { OPEN_COMMAND_PALETTE_EVENT } from "./components/CommandPalette";
-import { PAGE_LABELS, documentTitle } from "./lib/pageLabels";
+import { APP_TITLE, PAGE_LABELS, documentTitle } from "./lib/pageLabels";
 import { formatReleaseVersion } from "./lib/releaseVersion";
 import CashManagementModal from "./components/cash/CashManagementModal";
 import { toast } from "sonner";
@@ -546,7 +546,7 @@ export default function Layout({ children, currentPageName }) {
             {/* text-sm below sm: at 320 px the name has ~108 px and must wrap,
                 not truncate, inside the 64 px header (ST-01, v9.19). */}
             <span className="min-w-0 font-bold text-sm sm:text-lg leading-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
-              Momentum Trading Assistant
+              {APP_TITLE}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -714,7 +714,7 @@ export default function Layout({ children, currentPageName }) {
             <TrendingUp className="w-5 h-5 text-white" />
           </div>
           <span className="min-w-0 font-bold text-lg leading-tight bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
-            Momentum Trading Assistant
+            {APP_TITLE}
           </span>
         </div>
 

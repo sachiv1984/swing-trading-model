@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-12, EPIC-01 — 9 new items added: BLG-FE-345 to BLG-FE-353); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-10, EPIC-01 — 1 new item added: BLG-OPS-225); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-08, EPIC-01 — 1 new item added: BLG-FE-344); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (EPIC-01 PR review: BLG-QA-285 added; BLG-FE-349 marked complete (fixed in-branch); BLG-FE-342 core-form slice and BLG-FE-349 raised to P2); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-12, EPIC-01 — 9 new items added: BLG-FE-345 to BLG-FE-353); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-10, EPIC-01 — 1 new item added: BLG-OPS-225); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8058,6 +8058,29 @@ The expanded row's "Not known (no entry check recorded)" (`trade_history.md` §R
 
 ---
 
+### BLG-QA-285 — Run the screen-reader listen-through of the four core journeys
+**Priority:** P3 (Low)
+**Type:** QA / Accessibility
+**Owner:** QA & Testing Owner; Head of UX & Design
+**Source:** v9.19 ST-12 (EPIC-01) — the 2026-12-11 ruling replaced the manual WCAG 2.2 walk with automated checks plus a 20–30 minute screen-reader listen-through; raised as untracked by the Director of Quality and Product Owner at the EPIC-01 PR review — 2026-12-11
+**Effort:** XS (~30 min, human with VoiceOver or NVDA)
+**Provisional-Target:** v9.19 (before release close), else v9.20
+
+**Problem**
+The automated checks in `tests/e2e/wcag22-journeys.spec.js` cannot hear what a screen reader announces: names that are present but misleading, reading order, and whether live updates (toasts, the command palette, dialog titles) are announced. The ST-12 ruling kept a short human listen-through for this, and the "Screen-reader listen-through" section of `docs/qa/wcag22_manual_pass_v9.19.md` is still blank. Without an owner it may never happen.
+
+**Scope**
+- Walk the four core journeys (Daily review, Exit, Signal to entry, Weekly review) on staging with VoiceOver or NVDA, using the table in the record's "Screen-reader listen-through" section
+- Fill in that section: date, tester, screen reader and browser, and a result per journey
+- File a backlog item for each failure
+
+**Acceptance Criteria**
+- The record's listen-through section carries a date, a tester, the screen reader used and a result for each of the four journeys
+- Every failure it records names a backlog item
+- The ST-12 row of `qa_evidence_EPIC-01.md` (or the v9.19 delivery verification) cites the date
+
+---
+
 ### BLG-BE-238 — Make the Weekly Digest's realised P&L window 7 dates, or name it
 **Priority:** P3 (Low)
 **Type:** Backend Engineering
@@ -8255,12 +8278,12 @@ Nine primitives in `src/components/ui/` (`button.js`, `input.js`, `textarea.js`,
 ---
 
 ### BLG-FE-342 — Bring the 12 forms listed in the error-message standard into line with it
-**Priority:** P3 (Low)
+**Priority:** P2 (Medium) for the Exit dialog, Trade Plan and Trade Entry; P3 (Low) for the other nine forms (raised by the Product Owner, EPIC-01 PR review, 2026-12-11: those three are on the core journeys, where ST-12 recorded 3.3.1/3.3.3 Fail)
 **Type:** Frontend / UX
 **Owner:** Frontend Specifications & UX Documentation Owner; Head of Engineering
 **Source:** ST-06 (EPIC-01, v9.19, `BLG-SPEC-240`) — `design_system.md` v1.30 §Error Messages, approved by the Head of UX & Design 2026-12-10 (`ESC-EXEC-20261210-01`, option (a)) — 2026-12-10
 **Effort:** L (~3–4 days; can be split per form)
-**Provisional-Target:** TBD
+**Provisional-Target:** v9.20 for the Exit dialog, Trade Plan and Trade Entry; TBD for the rest
 
 **Problem**
 `design_system.md` v1.30 §Error Messages sets one error standard (an inline message per field with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, plain wording with no "invalid" or "please", form errors not only in toasts, and a submit that is not disabled to signal invalid input). Its §5 lists 12 forms that do not meet it: Settings, Exit dialog, Trade Plan, Trade Entry, Alert thresholds, Custom price alerts, Cash Management, Ticker Universe add, Watchlist entry, Saved filters, Split confirmation and Trade reflection. Until they are fixed, the app keeps the mixed error handling the re-review found (§9.1, §13.2), and screen-reader users are not told which field failed or why.
@@ -8350,7 +8373,7 @@ Sortable column headers are `<th onClick>` with a pointer cursor and no focusabl
 **Provisional-Target:** v9.20
 
 **Problem**
-After the Exit Position dialog, the Daily Position Monitor or the command palette closes with Escape, or the Screener add-to-watchlist panel or the Advisor chat closes with its own Cancel/Close control, focus lands on the page body, not on the control that opened it. A keyboard or screen-reader user loses their place and has to Tab from the top of the page. This fails WCAG 2.4.3 Focus Order (Level A). The v8.3 ST-11 precedent applies: Radix restores focus only to a `Dialog.Trigger`, or when `onCloseAutoFocus` moves it.
+After the Exit Position dialog, the Daily Position Monitor or the command palette closes with Escape, or the Screener add-to-watchlist panel or the Ask the AI chat closes with its own Cancel/Close control, focus lands on the page body, not on the control that opened it. A keyboard or screen-reader user loses their place and has to Tab from the top of the page. This fails WCAG 2.4.3 Focus Order (Level A). The v8.3 ST-11 precedent applies: Radix restores focus only to a `Dialog.Trigger`, or when `onCloseAutoFocus` moves it.
 
 **Scope**
 - Return focus to the opening control on close for the five overlays (an explicit `onCloseAutoFocus`, or keep a ref to the opener)
@@ -8405,7 +8428,8 @@ The Signals market filter (`src/pages/Signals.js`, `SelectTrigger` with fixed `w
 ---
 
 ### BLG-FE-349 — Stop the Worst trades list showing gains in the loss colour
-**Priority:** P3 (Low)
+✅ COMPLETE — 2026-12-11, fixed in-branch on `exec/2026-12-10__release-v9.19/EPIC-01` (ST-12 follow-up, by Product Owner ruling at the EPIC-01 PR review). The source was `src/components/analytics/TopPerformers.js` (the "Top 5 Losing Trades" list), not `BestWorstTrades.js` as first written; `MarketComparison.js` also forced the Worst Performer figure negative (`-Math.abs`) and now shows the real figure. The same pass fixed `BestWorstTrades.js` (R and P&L) and `RMultipleAnalysis.js` (Best/Worst Trade R; the worst is labelled "Lowest R" when it was not a loss). The 1.4.1 check matches money only, so R values rely on the unit test. Both colour by sign through `src/lib/signTone.js` (unit test `signTone.test.js`); the `wcag22-journeys.spec.js` KNOWN entry was removed, so the 1.4.1 check now guards it.
+**Priority:** P2 (Medium; raised from P3 by the Product Owner, EPIC-01 PR review, 2026-12-11: a figure in the wrong colour is a correctness problem)
 **Type:** Frontend / UX
 **Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
 **Source:** ST-12 automated WCAG 2.2 journey checks (`tests/e2e/wcag22-journeys.spec.js`, record `docs/qa/wcag22_manual_pass_v9.19.md`), EPIC-01, v9.19 — found by the 1.4.1 colour check — 2026-12-11
@@ -8516,7 +8540,7 @@ At 320 CSS px, text cut off with an ellipsis (`truncate`) cannot be read anywher
 **Provisional-Target:** TBD
 
 **Problem**
-`update-visual-snapshots.yml` commits only `tests/e2e/__snapshots__/` and then runs `git pull --rebase`. If the run leaves any other tracked file modified, the pull refuses ("You have unstaged changes"), and the step reports "the branch's baselines changed during this run", which is not what happened. In run 48750243973 the CI build had overwritten the tracked `build/404.html`, which was stale against `public/404.html` (fixed on the EPIC-01 branch at d0d5c391). The misleading message cost a diagnosis round, and any other stale tracked build output will fail the run the same way.
+`update-visual-snapshots.yml` commits only `tests/e2e/__snapshots__/` and then runs `git pull --rebase`. If the run leaves any other tracked file modified, the pull refuses ("You have unstaged changes"), and the step reports "the branch's baselines changed during this run", which is not what happened. In run 48750243973 the CI build had overwritten the tracked `build/404.html`, which was stale against `public/404.html` (fixed on the EPIC-01 branch at e70ba7c6). The misleading message cost a diagnosis round, and any other stale tracked build output will fail the run the same way.
 
 **Scope**
 - Use `git pull --rebase --autostash` (or `git stash -u` around the pull) so unrelated working-tree changes cannot block the push

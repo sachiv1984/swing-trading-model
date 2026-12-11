@@ -3,14 +3,15 @@
  *
  * Decision record docs/design/2026-12-10__release-v9.19/polish-and-motion/
  * decision_record.md §6, amended by ruling 2026-12-11: tabular-nums is set
- * app-wide on body (design_system.md v1.33 §Typography).
+ * app-wide on body (design_system.md v1.34 §Typography).
  *
  * Covers:
  *   SC-TAB-01  Positions: a table cell with a price renders tabular-nums; so does a grid-view card
  *   SC-TAB-02  Dashboard: a figure in a Dashboard card renders tabular-nums
  *   SC-TAB-03  Performance: a summary card value and a table cell render tabular-nums
  *   SC-TAB-04  Trade History: a table cell with a P&L renders tabular-nums
- *   SC-TAB-05  App-wide: body, and a Signals card price outside any table or shared card, render tabular-nums
+ *   SC-TAB-05  App-wide: body, a Signals card price outside any table or shared card, and a native
+ *             button and input (the browser resets these; EPIC-01 DoQ review), render tabular-nums
  */
 
 'use strict';
@@ -98,4 +99,17 @@ test('SC-TAB-05: tabular numerals apply app-wide, including a Signals card price
   const price = page.getByText(/^[£$]\s?\d[\d,]*\.\d{2}$/).first();
   await expect(price).toBeVisible({ timeout: 15000 });
   expect(await price.evaluate(numeric)).toContain('tabular-nums');
+  // Form controls: the browser's own styles reset font-variant-numeric unless inherited.
+  const control = page.locator('main button, main input').first();
+  await expect(control).toBeAttached();
+  expect(await control.evaluate(numeric)).toContain('tabular-nums');
+  expect(
+    await page.evaluate(() => {
+      const i = document.createElement('input');
+      document.querySelector('main').appendChild(i);
+      const v = getComputedStyle(i).fontVariantNumeric;
+      i.remove();
+      return v;
+    })
+  ).toContain('tabular-nums');
 });

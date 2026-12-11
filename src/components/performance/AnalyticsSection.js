@@ -1,5 +1,6 @@
 import { formatCurrency, formatPercent } from "../../lib/format";
 import { BarChart2 } from "lucide-react";
+import { APP_TITLE } from "../../lib/pageLabels";
 import DataState from "../ui/DataState";
 import EmptyStateAction from "../ui/EmptyStateAction";
 import ExecutiveSummaryCards from "../analytics/ExecutiveSummaryCards";
@@ -30,7 +31,7 @@ export function generatePerformancePrintReport(metrics, periodLabel, tradeCount)
     <!DOCTYPE html>
     <html>
       <head>
-        <title>Performance Analytics Report</title>
+        <title>Performance Analytics Report - ${APP_TITLE}</title>
         <style>
           body { font-family: system-ui, -apple-system, sans-serif; padding: 40px; color: #1e293b; }
           h1 { color: #0f172a; margin-bottom: 8px; font-size: 28px; }
@@ -58,7 +59,7 @@ export function generatePerformancePrintReport(metrics, periodLabel, tradeCount)
       </head>
       <body>
         <h1>Performance Analytics Report</h1>
-        <div class="subtitle">Generated ${new Date().toLocaleDateString()} • Period: ${periodLabel} • ${tradeCount ?? 0} Trades</div>
+        <div class="subtitle">${APP_TITLE} • Generated ${new Date().toLocaleDateString()} • Period: ${periodLabel} • ${tradeCount ?? 0} Trades</div>
 
         <div class="section">
           <div class="section-title">Summary</div>
