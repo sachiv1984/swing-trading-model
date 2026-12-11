@@ -72,6 +72,9 @@ test('SC-CHR-05: the desktop sidebar background spans the viewport at the top an
   await page.goto('/#/Settings');
   const aside = page.locator('aside').first();
   await expect(aside).toBeVisible({ timeout: 10000 });
+  // The page is a lazy route chunk (ST-13, v9.19): the sidebar shows before
+  // Settings renders, so wait for the page itself before measuring its height.
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings', exact: true })).toBeVisible({ timeout: 15000 });
   const docHeight = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(docHeight).toBeGreaterThan(900); // a page longer than the viewport
   for (const y of [0, docHeight]) {
