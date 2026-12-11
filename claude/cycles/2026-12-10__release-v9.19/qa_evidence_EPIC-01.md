@@ -40,11 +40,11 @@ Last Updated: 2026-12-11
 
 ## Standard Sign-Off Block
 
-- [ ] All acceptance criteria verified against canonical spec
-- [ ] No unresolved P0 or P1 deviations
-- [ ] Regression areas checked
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
 - [x] For any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object — no new direct URL construction in this EPIC
 - [x] **Strategy values checked:** ST-04 replaces visible § references with plain words and keeps `ATR_PERIOD_DAYS` and the stop multipliers as read from their constants (`strategy_rules.md` §6–§7 wording only, no value change); ST-05 shows the stored regime label (§5 regime, display only). No story changes a stop, grace, ATR, exit or sizing value or formula.
-- Signed off by:
-- Date:
-- Comments:
+- Signed off by: Director of Quality (the user, in session)
+- Date: 2026-12-11
+- Comments: ⚠️ Approved with Comments after re-review at `6289c57b` (first review ❌ Changes Requested; both P2s and 11 of 12 P3s resolved in `ebdd4ba3`/`6289c57b`/`2e16cdc1`). Accepted open comment: no E2E test flips reduced motion mid-session (the hook's unit test covers it). ST-12 is Pass_with_deviation: the screen-reader listen-through is BLG-QA-285, to be done before v9.19 close or carried by delivery verification as a delegated item. Product Owner review: ⚠️ Approved with Comments.
