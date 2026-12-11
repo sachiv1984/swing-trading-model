@@ -350,13 +350,32 @@
     },
     "EPIC-02": {
       "title": "Site Structure & Usability Phase 4, Stage 4: Speed and Polish (build-and-ship)",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
       "pr_number": null,
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-02.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/e2e/route-loading.spec.js",
+        "src/components/shared/RouteBoundary.test.js",
+        "src/lib/statusTime.test.js",
+        "tests/test_check_bundle_size.py",
+        "tests/e2e/dashboard-request-dedup.spec.js",
+        "src/lib/query-client.test.js",
+        "tests/e2e/page-header-no-motion.spec.js",
+        "tests/e2e/focus-ring-and-reduced-motion.spec.js",
+        "tests/e2e/visual-snapshots.spec.js",
+        "tests/e2e/legacy-storage-cleanup.spec.js",
+        "src/lib/legacyStorage.test.js",
+        "tests/test_fx_split.py",
+        "tests/test_fx_split_postgres.py",
+        "tests/test_fx_market_matrix.py",
+        "src/lib/performanceMetrics.test.js",
+        "tests/e2e/us-fx-split.spec.js",
+        "tests/e2e/phone-reflow.spec.js",
+        "tests/e2e/phone-dashboard-deep-link.spec.js"
+      ],
       "stories": {
         "ST-13": {
           "title": "Split the JavaScript bundle by route and drop duplicate libraries to meet the performance budget",
@@ -530,16 +549,16 @@
         "ST-20": {
           "title": "Test the phone path: 320 px reflow on every route, and the Telegram-link → Dashboard journey on a mobile profile",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2337,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "6b4207eecf25ceb9be603b656b126e8210016202",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-11T18:52:24Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/frontend/pages/dashboard.md",
             "docs/specs/frontend/pages/navigation.md",
@@ -547,10 +566,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.4e",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-11T18:52:16Z tests-only story (no src change). Routes from App.js + pages.config.js (24 rendered routes; 8 redirects land on listed pages). Fixtures reused from fixtures/routed-pages-populated.js / positions-table.js; notification views need data.preferences / data.evaluations (catch-all data: [] crashed them — no page error boundary, BLG-FE-324), so real shapes added and the spec fails on any pageerror. Known failures at introduction: Signals, Performance (BLG-FE-357), test.fail() with the ID. Deep link: /#/Dashboard (legacy digest link) → / → Review exit → exit dialog posts. Local: phone-320 project 81/81 over 3 repeats. visual-regression config limited to chromium so the phone project does not run there. Sequencing: EPIC-01 not merged yet; re-run on rebase."
+          "notes": "First-time-right: 2026-12-11T18:52:16Z tests-only story (no src change). Routes from App.js + pages.config.js (24 rendered routes; 8 redirects land on listed pages). Fixtures reused from fixtures/routed-pages-populated.js / positions-table.js; notification views need data.preferences / data.evaluations (catch-all data: [] crashed them — no page error boundary, BLG-FE-324), so real shapes added and the spec fails on any pageerror. Known failures at introduction: Signals, Performance (BLG-FE-357), test.fail() with the ID. Deep link: /#/Dashboard (legacy digest link) → / → Review exit → exit dialog posts. Local: phone-320 project 81/81 over 3 repeats. visual-regression config limited to chromium so the phone project does not run there. Sequencing: EPIC-01 not merged yet; re-run on rebase. | 2026-12-11T19:04:11Z Done: Playwright run 48852464144 on 3db51c78 green, 27 phone-320 tests ran in CI; known failures Signals/Performance under test.fail() (BLG-FE-357)."
         }
       }
     },
@@ -1086,7 +1105,8 @@
     "ST-16",
     "ST-17",
     "ST-18",
-    "ST-19"
+    "ST-19",
+    "ST-20"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
