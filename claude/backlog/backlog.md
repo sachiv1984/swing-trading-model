@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-18, EPIC-02 — 2 new items added: BLG-BE-242, BLG-FE-356); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-17, EPIC-02 — 1 new item added: BLG-FE-354); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-13, EPIC-02 — 1 new item added: BLG-FE-355); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-20, EPIC-02 — 1 new item added: BLG-FE-357); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-18, EPIC-02 — 2 new items added: BLG-BE-242, BLG-FE-356); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-17, EPIC-02 — 1 new item added: BLG-FE-354); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8657,5 +8657,26 @@ The split is not available when the entry exchange rate is missing or ≤ 0, and
 
 **Acceptance Criteria**
 - A US row with an entry rate but a null fee column does not say it has no entry exchange rate (Playwright, both surfaces)
+
+---
+
+### BLG-FE-357 — Stop the Signals card and two Performance rows scrolling the page sideways on a 320 px phone
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (reflow)
+**Owner:** Head of UX & Design; Head of Engineering
+**Source:** v9.19 ST-20 (EPIC-02, BLG-QA-272) — known failures when the 320 × 640 reflow test (`tests/e2e/phone-reflow.spec.js`, SC-PHR-01) was introduced — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+At 320 CSS px (WCAG 2.2 SC 1.4.10 Reflow) two routes scroll sideways. On Signals, a new signal's action row (`src/components/signals/SignalCard.js`, `flex gap-2`: Add to Watchlist and Dismiss) does not wrap, so the Dismiss button ends at 404 px. On Performance, the Tax year report's PDF/CSV button row (`src/components/performance/ReportViews.js`, `flex items-center gap-2`) ends at 332 px, and the Monthly heatmap legend (`src/components/analytics/MonthlyHeatmap.js`, `flex items-center justify-center gap-4`) at 329 px. The whole page then moves sideways under the user's thumb.
+
+**Scope**
+- Let each row wrap (or stack) below `sm`, keeping the order and touch targets
+- Remove `Signals` and `Performance` from `KNOWN_FAILURES` in `tests/e2e/phone-reflow.spec.js`
+
+**Acceptance Criteria**
+- SC-PHR-01 passes for Signals and Performance at 320 × 640 with no `test.fail()` marker
+- No change to the desktop layout (existing Signals and Performance specs pass)
 
 ---

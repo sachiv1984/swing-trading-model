@@ -70,6 +70,23 @@ module.exports = defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      // phone-*.spec.js run only in the phone-320 project below.
+      testIgnore: ['**/phone-*.spec.js'],
+    },
+    // ST-20 (BLG-QA-272, EPIC-02, v9.19): the phone path. A 320 x 640 touch
+    // viewport (WCAG 2.2 SC 1.4.10 Reflow width) for tests/e2e/phone-*.spec.js:
+    // every route without horizontal page scroll, and the Telegram-link to
+    // Dashboard journey. Runs in the same CI shards as the chromium project.
+    {
+      name: 'phone-320',
+      testMatch: ['**/phone-*.spec.js'],
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 320, height: 640 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 2,
+      },
     },
   ],
 

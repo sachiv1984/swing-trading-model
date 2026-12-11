@@ -524,23 +524,27 @@
         "ST-20": {
           "title": "Test the phone path: 320 px reflow on every route, and the Telegram-link → Dashboard journey on a mobile profile",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2337,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/dashboard.md",
+            "docs/specs/frontend/pages/navigation.md",
+            "docs/specs/frontend/pages/positions.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11T18:52:16Z tests-only story (no src change). Routes from App.js + pages.config.js (24 rendered routes; 8 redirects land on listed pages). Fixtures reused from fixtures/routed-pages-populated.js / positions-table.js; notification views need data.preferences / data.evaluations (catch-all data: [] crashed them — no page error boundary, BLG-FE-324), so real shapes added and the spec fails on any pageerror. Known failures at introduction: Signals, Performance (BLG-FE-357), test.fail() with the ID. Deep link: /#/Dashboard (legacy digest link) → / → Review exit → exit dialog posts. Local: phone-320 project 81/81 over 3 repeats. visual-regression config limited to chromium so the phone project does not run there. Sequencing: EPIC-01 not merged yet; re-run on rebase."
         }
       }
     },
