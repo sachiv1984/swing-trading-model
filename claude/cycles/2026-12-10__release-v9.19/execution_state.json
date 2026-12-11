@@ -124,7 +124,14 @@
           "unblock_criteria": null,
           "completed_utc": "2026-12-10T18:19:11Z",
           "acceptance_verified": true,
-          "spec_references": [],
+          "spec_references": [
+            "docs/reference/glossary.md#Strategy-rule references",
+            "docs/specs/frontend/pages/trade_plan.md",
+            "docs/specs/frontend/pages/positions.md",
+            "docs/specs/api_contracts/position_endpoints.md",
+            "src/uiCopyRuleReferences.test.js",
+            "tests/test_ui_rule_references_backend.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
@@ -145,7 +152,12 @@
           "unblock_criteria": null,
           "completed_utc": "2026-12-10T19:38:55Z",
           "acceptance_verified": true,
-          "spec_references": [],
+          "spec_references": [
+            "docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md#3",
+            "docs/specs/frontend/pages/trade_plan.md#Regime at Entry Display",
+            "tests/e2e/plain-language-copy.spec.js",
+            "src/lib/regime.test.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
@@ -196,7 +208,10 @@
           "unblock_criteria": null,
           "completed_utc": "2026-12-10T17:10:41Z",
           "acceptance_verified": true,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/dashboard.md#Heading Outline",
+            "tests/e2e/dashboard-heading-outline.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
@@ -217,7 +232,12 @@
           "unblock_criteria": null,
           "completed_utc": "2026-12-11T08:09:29Z",
           "acceptance_verified": true,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/design_system.md#Hover & Focus States",
+            "docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md#2",
+            "tests/e2e/focus-ring-and-reduced-motion.spec.js",
+            "src/lib/focusRing.test.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
@@ -238,7 +258,11 @@
           "unblock_criteria": null,
           "completed_utc": "2026-12-11T08:42:46Z",
           "acceptance_verified": true,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/design_system.md#Buttons",
+            "docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md#5",
+            "tests/e2e/primary-button-solid.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
@@ -259,7 +283,11 @@
           "unblock_criteria": null,
           "completed_utc": "2026-12-11T09:01:54Z",
           "acceptance_verified": true,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/design_system.md#Typography",
+            "docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md#6",
+            "tests/e2e/tabular-numerals.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
@@ -270,44 +298,50 @@
         "ST-11": {
           "title": "Widen the CI accessibility scan to WCAG 2.2 rules, dialogs and transient states",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2328,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "2adabc42ac900c68f00ab61c45850894025b2cc5",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-11T09:10:32Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/design_system.md#Accessibility",
+            "tests/e2e/accessibility-axe-scan.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.4e",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-11 pass A (recorded before ST-10 commit; ST-11 starts after) — 4 done: the four BLG-QA-269 states (Exit dialog, Daily Position Monitor, heatmap month detail, Screener popover) are already scanned in both themes (v9.18 ST-01 ST01_STATES, ST-02 Exit dialog, BLG-FE-303 DailyMonitorModal), so the change is the tag set; 3 done (the scan itself asserts toolOptions.runOnly equals the tag list and that target-size was evaluated, so a dropped withTags fails every scan); 24 done (AC 'the scan' = accessibility-axe-scan.spec.js runAxeScan, all 30 call sites; the 25 scoped AxeBuilder uses in other specs are contrast probes, not the CI scan); 23 both directions: withTags narrows to the listed tags, which would silently drop best-practice rules (heading-order, region) the suite relies on → best-practice kept in the list; 1,2,6,7,8,11,17-21 N/A. | First-time-right: 2026-12-11 pass B — 9 done (no new findings: target-size and the other wcag22aa rules pass on every scan; the 3 critical results logged are existing KNOWN_VIOLATIONS entries; 12 moderate heading-order are log-only best-practice results present before); 18/19: each scan fails if withTags is dropped (runOnly assertion) or target-size is not evaluated. Local: accessibility-axe-scan 100/100 incl. Exit dialog, Daily Monitor, heatmap detail, Screener popover × light/dark. Check 11 N/A (test-only diff)."
+          "notes": "First-time-right: 2026-12-11 pass A (recorded before ST-10 commit; ST-11 starts after) — 4 done: the four BLG-QA-269 states (Exit dialog, Daily Position Monitor, heatmap month detail, Screener popover) are already scanned in both themes (v9.18 ST-01 ST01_STATES, ST-02 Exit dialog, BLG-FE-303 DailyMonitorModal), so the change is the tag set; 3 done (the scan itself asserts toolOptions.runOnly equals the tag list and that target-size was evaluated, so a dropped withTags fails every scan); 24 done (AC 'the scan' = accessibility-axe-scan.spec.js runAxeScan, all 30 call sites; the 25 scoped AxeBuilder uses in other specs are contrast probes, not the CI scan); 23 both directions: withTags narrows to the listed tags, which would silently drop best-practice rules (heading-order, region) the suite relies on → best-practice kept in the list; 1,2,6,7,8,11,17-21 N/A. | First-time-right: 2026-12-11 pass B — 9 done (no new findings: target-size and the other wcag22aa rules pass on every scan; the 3 critical results logged are existing KNOWN_VIOLATIONS entries; 12 moderate heading-order are log-only best-practice results present before); 18/19: each scan fails if withTags is dropped (runOnly assertion) or target-size is not evaluated. Local: accessibility-axe-scan 100/100 incl. Exit dialog, Daily Monitor, heatmap detail, Screener popover × light/dark. Check 11 N/A (test-only diff). | Done at 2adabc42. AC: the scan asserts the WCAG 2.2 AA tag set (runOnly) and covers the four open states in both themes; passing locally 100/100. Deviation check: best-practice added to the tag list (keeps existing rules; AC tag set fully included). ci_pending."
         },
         "ST-12": {
           "title": "Run one manual keyboard, screen-reader and reflow pass against WCAG 2.2 AA",
           "classification": "delegated_qa",
-          "status": "not_started",
+          "status": "blocked_qa",
           "assigned_to": "qa",
           "github_issue": 2329,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
           "commit_sha": null,
           "delegation_record_id": null,
-          "blocked_since_utc": null,
-          "unblock_criteria": null,
+          "blocked_since_utc": "2026-12-11T09:11:54Z",
+          "unblock_criteria": "A human runs docs/qa/wcag22_manual_pass_v9.19.md on staging (4 journeys × 10 criteria, keyboard, screen reader, 320 px / 400% zoom, text spacing, both themes), records the date, and files a backlog item per failure; then completes the ST-12 disposition in qa_evidence_EPIC-01.md.",
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/qa/wcag22_manual_pass_v9.19.md",
+            "docs/specs/frontend/design_system.md#Accessibility"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-11 pass A — delegated_qa: autonomous part = the dated run sheet docs/qa/wcag22_manual_pass_v9.19.md (criteria from BLG-QA-270 Problem: 2.1.1, 2.1.2, 2.4.11, 1.4.10, 1.4.12, 3.3.1, 3.3.3, 2.5.8, 1.4.1, 1.1.1; journeys daily review, exit, signal→entry, weekly review); known 3.3.1/3.3.3 forms point at BLG-FE-342 to avoid duplicates. Other checks N/A (no code)."
         }
       }
     },
@@ -1002,8 +1036,12 @@
       }
     }
   },
-  "blocked_items": [],
-  "delegated_items": [],
+  "blocked_items": [
+    "ST-12"
+  ],
+  "delegated_items": [
+    "ST-12"
+  ],
   "completed_items": [
     "ST-01",
     "ST-02",
@@ -1014,7 +1052,8 @@
     "ST-07",
     "ST-08",
     "ST-09",
-    "ST-10"
+    "ST-10",
+    "ST-11"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
