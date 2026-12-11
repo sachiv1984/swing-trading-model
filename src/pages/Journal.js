@@ -126,8 +126,7 @@ export default function Journal() {
                 data-testid={`journal-tab-${value}`}
                 className={cn(
                   "shrink-0 rounded-lg px-3 py-1.5 text-app-muted hover:text-app-fg",
-                  "data-[state=active]:bg-app-surface data-[state=active]:text-app-fg",
-                  "focus-visible:ring-cyan-500 focus-visible:ring-offset-0"
+                  "data-[state=active]:bg-app-surface data-[state=active]:text-app-fg"
                 )}
               >
                 {label}

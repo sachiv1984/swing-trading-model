@@ -14,6 +14,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { FOCUS_RING } from "../../lib/focusRing";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -338,7 +339,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
             data-testid="event-type-filter"
             value={eventTypeFilter}
             onChange={handleEventTypeChange}
-            className="max-w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 text-sm rounded px-2 py-1.5 focus:outline-none focus:border-slate-400"
+            className={`max-w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 text-sm rounded px-2 py-1.5 focus:border-slate-400 ${FOCUS_RING}`}
           >
             {EVENT_TYPE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value} disabled={o.disabled}>
@@ -355,7 +356,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
             type="date"
             value={sinceFilter}
             onChange={handleSinceChange}
-            className="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 text-sm rounded px-2 py-1.5 focus:outline-none focus:border-slate-400"
+            className={`bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 text-sm rounded px-2 py-1.5 focus:border-slate-400 ${FOCUS_RING}`}
           />
         </div>
 

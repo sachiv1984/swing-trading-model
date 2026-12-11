@@ -7,6 +7,8 @@ import Research from "./pages/Research"
 import TickerUniverse from "./pages/TickerUniverse"
 import StandingAlertHarness from "./pages/__StandingAlertHarness"
 import { QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'framer-motion'
+import { usePrefersReducedMotion } from './lib/usePrefersReducedMotion'
 import { queryClientInstance } from './lib/query-client'
 import NavigationTracker from './lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
@@ -157,18 +159,27 @@ const AuthenticatedApp = () => {
 
 
 function App() {
+  // ST-08 (BLG-FE-314, v9.19; polish-and-motion record §3): with
+  // prefers-reduced-motion, reducedMotion="user" drops transform and layout
+  // animations, and skipAnimations makes the rest (opacity fades) apply at once.
+  // reducedMotion alone keeps opacity fades in framer-motion 12, so both are set.
+  // Our hook follows an OS change while the app is open; framer's
+  // useReducedMotion reads it once at mount.
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
-    <AuthProvider>
-      <QueryClientProvider client={queryClientInstance}>
-        <Router>
-          <NavigationTracker />
-          <AuthenticatedApp />
-        </Router>
-        <Toaster />
-        <SonnerToaster />
-      </QueryClientProvider>
-    </AuthProvider>
+    <MotionConfig reducedMotion="user" skipAnimations={prefersReducedMotion}>
+      <AuthProvider>
+        <QueryClientProvider client={queryClientInstance}>
+          <Router>
+            <NavigationTracker />
+            <AuthenticatedApp />
+          </Router>
+          <Toaster />
+          <SonnerToaster />
+        </QueryClientProvider>
+      </AuthProvider>
+    </MotionConfig>
   )
 }
 

@@ -38,6 +38,7 @@ import { PAGE_LABELS, documentTitle } from "./lib/pageLabels";
 import { formatReleaseVersion } from "./lib/releaseVersion";
 import CashManagementModal from "./components/cash/CashManagementModal";
 import { toast } from "sonner";
+import { FOCUS_RING } from "./lib/focusRing";
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
@@ -306,11 +307,12 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const isDark = theme === "dark";
-  // "How this works" footer link (ST-02, v9.19). The inline focus ring is a
-  // stand-in until ST-08's shared FOCUS_RING replaces it; hover darkens in
-  // light (the old "Docs" hover:text-slate-400 was ~2.6:1 on white).
+  // "How this works" footer link (ST-02, v9.19). Hover darkens in light (the
+  // old "Docs" hover:text-slate-400 was ~2.6:1 on white).
   const helpLinkClass = cn(
-    "rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500",
+    // ST-08 (BLG-FE-314, v9.19): the shared focus ring, not a one-off cyan ring.
+    "rounded transition-colors",
+    FOCUS_RING,
     isDark ? "hover:text-slate-200" : "hover:text-slate-900"
   );
 

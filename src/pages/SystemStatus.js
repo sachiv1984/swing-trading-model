@@ -541,7 +541,7 @@ export default function SystemStatus() {
                     className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   >
                     <ChevronDown className={cn(
-                      "w-4 h-4 transition-transform",
+                      "w-4 h-4 transition-transform motion-reduce:transition-none",
                       isExpanded && "rotate-180"
                     )} />
                   </Button>
@@ -652,7 +652,7 @@ export default function SystemStatus() {
                       </Badge>
                     </div>
                     <ChevronDown className={cn(
-                      "w-4 h-4 text-slate-600 dark:text-slate-400 transition-transform",
+                      "w-4 h-4 text-slate-600 dark:text-slate-400 transition-transform motion-reduce:transition-none",
                       isExpanded && "rotate-180"
                     )} />
                   </button>
@@ -820,7 +820,7 @@ export default function SystemStatus() {
                       className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     >
                       <ChevronDown className={cn(
-                        "w-4 h-4 transition-transform",
+                        "w-4 h-4 transition-transform motion-reduce:transition-none",
                         isExpanded && "rotate-180"
                       )} />
                     </Button>

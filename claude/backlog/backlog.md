@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-05, EPIC-01 — 1 new item added: BLG-FE-343); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-04, EPIC-01 — progress notes on BLG-UX-06 and BLG-UX-09: copy parts done); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-06, EPIC-01 — 1 new item added: BLG-FE-342); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-08, EPIC-01 — 1 new item added: BLG-FE-344); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-05, EPIC-01 — 1 new item added: BLG-FE-343); prior — 2026-12-10 (Sprint Execution `2026-12-10__release-v9.19` ST-04, EPIC-01 — progress notes on BLG-UX-06 and BLG-UX-09: copy parts done); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8294,5 +8294,26 @@ When a saved plan has an empty `regime_context_at_entry` (an older plan, or one 
 **Acceptance Criteria**
 - A dated ruling is recorded in `trade_plan.md`
 - Playwright: editing a plan with an empty regime shows and saves exactly what the ruling says, for a draft and for an entered plan
+
+---
+
+### BLG-FE-344 — Stop the components/ui enter and exit animations under reduced motion
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** v9.19 ST-08 (EPIC-01, BLG-FE-314) high code review — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** TBD
+
+**Problem**
+ST-08 stops framer-motion movement, the heatmap hover scale and the chevron and loading-dot animations when the OS asks for reduced motion (`design_system.md` v1.31 §Hover & Focus States). The `components/ui` primitives still run their `tailwindcss-animate` enter and exit animations: dialog, alert dialog, popover, select, dropdown and tooltip zoom in and out, and sheet and toast slide. Decision record polish-and-motion §3 scoped ST-08 to framer-motion and CSS hover movement, so these were left. A user who asked for reduced motion still sees every dialog zoom.
+
+**Scope**
+- Add `motion-reduce:animate-none` (or the `data-[state]` equivalents) to each `components/ui` primitive that uses `animate-in`/`animate-out`, `zoom-*`, `slide-in-from-*` or `fade-*`, keeping open and close behaviour unchanged
+- Update `design_system.md` §Hover & Focus States to drop the "Not yet covered" sentence
+
+**Acceptance Criteria**
+- With `reducedMotion: 'reduce'` emulated, opening a dialog, a select and a toast shows no intermediate scale or translate frame (Playwright, the frame-sampling method of SC-FRM-09)
+- Without it, the same elements still animate
 
 ---

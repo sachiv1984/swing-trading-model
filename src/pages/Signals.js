@@ -14,6 +14,7 @@ import { cn } from "../lib/utils";
 import { formatCurrency, formatPercent } from "../lib/format";
 import AiChatWidget from "../components/AiChatWidget";
 import { regimeStatusOf } from "../lib/regime";
+import { FOCUS_RING } from "../lib/focusRing";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -359,7 +360,7 @@ export default function SignalsPage() {
             value={topNInput}
             onChange={(e) => handleTopNChange(e.target.value)}
             aria-label="Top N"
-            className="w-20 h-9 bg-app-raised border border-slate-200 dark:border-slate-700 rounded-md text-app-fg text-sm px-2 focus:outline-none focus:border-cyan-500"
+            className={`w-20 h-9 bg-app-raised border border-slate-200 dark:border-slate-700 rounded-md text-app-fg text-sm px-2 focus:border-cyan-500 ${FOCUS_RING}`}
           />
         </div>
 
@@ -371,7 +372,7 @@ export default function SignalsPage() {
             value={lookbackDaysInput}
             onChange={(e) => handleLookbackDaysChange(e.target.value)}
             aria-label="Lookback Days"
-            className="w-24 h-9 bg-app-raised border border-slate-200 dark:border-slate-700 rounded-md text-app-fg text-sm px-2 focus:outline-none focus:border-cyan-500"
+            className={`w-24 h-9 bg-app-raised border border-slate-200 dark:border-slate-700 rounded-md text-app-fg text-sm px-2 focus:border-cyan-500 ${FOCUS_RING}`}
           />
         </div>
 

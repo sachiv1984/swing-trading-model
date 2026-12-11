@@ -7,6 +7,7 @@ import DataState from '../../ui/DataState';
 import AiDisclaimer from '../../shared/AiDisclaimer';
 import { useQuietDay, useQuietDayFold } from "./QuietDay";
 import { MORNING_BRIEFING_KEYS, shownCount } from "../../../lib/quietDay";
+import { FOCUS_RING } from "../../../lib/focusRing";
 
 const STORAGE_KEY = 'ai-briefing-collapsed-sections-v1';
 
@@ -246,7 +247,7 @@ export default function AiDailyBriefing() {
                   onChange={e => setChatQuestion(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && !chatLoading && sendChat()}
                   placeholder="Ask about today's briefing…"
-                  className="flex-1 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-slate-900 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-slate-400"
+                  className={`flex-1 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-slate-900 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-500 focus:border-slate-400 ${FOCUS_RING}`}
                   disabled={chatLoading}
                   data-testid="briefing-chat-input"
                 />

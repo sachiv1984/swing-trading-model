@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import { localDateString } from "../lib/localDate";
 import { RULES_OPTIONS, matchesRules, parseRulesParam, rulesCounts } from "../lib/rulesFilter";
 import { AiDataNote } from "../components/shared/AiDisclaimer";
+import { FOCUS_RING } from "../lib/focusRing";
 
 // ST-04 (BLG-FE-118, EPIC-04, v7.5): ephemeral, device-local active-filter
 // persistence — reuses the BLG-FE-40 versioned-localStorage-envelope pattern
@@ -492,7 +493,7 @@ export default function TradeHistory() {
                     onClick={() => setRulesFilter(opt.value)}
                     data-testid={`rules-filter-${opt.value}`}
                     className={cn(
-                      "px-3 py-1 text-sm rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500",
+                      `px-3 py-1 text-sm rounded-md transition-colors ${FOCUS_RING}`,
                       rulesFilter === opt.value ? "bg-app-surface text-app-fg font-medium" : "text-slate-600 dark:text-slate-400 hover:text-app-fg"
                     )}
                   >
@@ -687,7 +688,7 @@ export default function TradeHistory() {
                         onClick={() => setRulesFilter(value)}
                         aria-label={`Show ${count} ${word === "not known" ? "not known" : `rules ${word}`} trades`}
                         data-testid={`rules-summary-${value}`}
-                        className="font-medium text-app-fg underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
+                        className={`font-medium text-app-fg underline-offset-2 hover:underline rounded-sm ${FOCUS_RING}`}
                       >
                         {count}
                       </button>{" "}

@@ -23,6 +23,7 @@ import { StandingAlert } from "../components/ui/StandingAlert";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { regimeLabel, regimeStatusOf } from "../lib/regime";
+import { FOCUS_RING } from "../lib/focusRing";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -261,7 +262,7 @@ function PlanSection({ id, hidden = false, children }) {
     <section id={id} hidden={hidden} aria-labelledby={`plan-section-${id}`} className={`space-y-6 ${SECTION_SCROLL_MARGIN}`}>
       <h2
         id={`plan-section-${id}`}
-        className="text-sm font-semibold text-app-fg border-b border-app-line pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
+        className={`text-sm font-semibold text-app-fg border-b border-app-line pb-2 rounded-sm ${FOCUS_RING}`}
       >
         {label}
       </h2>

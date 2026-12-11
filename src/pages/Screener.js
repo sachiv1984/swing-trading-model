@@ -28,6 +28,7 @@ import {
   AlertTriangle,
   BarChart2,
 } from "lucide-react";
+import { FOCUS_RING } from "../lib/focusRing";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 const POLL_INTERVAL_MS = 5000;
@@ -327,7 +328,7 @@ function WatchlistPopover({ result, onClose, onAdded }) {
                 id={targetInputId}
                 type="number"
                 step="0.01"
-                className="w-24 px-2 py-1 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded text-app-fg focus:outline-none focus:border-emerald-500"
+                className={`w-24 px-2 py-1 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded text-app-fg focus:border-emerald-500 ${FOCUS_RING}`}
                 value={targetPrice}
                 onChange={(e) => setTargetPrice(e.target.value)}
                 placeholder="Optional"

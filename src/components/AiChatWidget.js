@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { api } from '../api/base44Client';
 import AiDisclaimer from './shared/AiDisclaimer';
+import { FOCUS_RING } from "../lib/focusRing";
 
 // ST-22 (EPIC-03, v9.13, BLG-FE-208): useful / not-useful rating under each
 // model answer. Design: docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
@@ -185,9 +186,9 @@ export default function AiChatWidget() {
               <div className="flex justify-start" data-testid="ai-chat-loading">
                 <div className="bg-slate-200 dark:bg-slate-700 rounded-lg px-3 py-2">
                   <span className="flex gap-1 items-center text-slate-600 dark:text-slate-400 text-xs">
-                    <span className="animate-bounce" style={{ animationDelay: '0ms' }}>•</span>
-                    <span className="animate-bounce" style={{ animationDelay: '150ms' }}>•</span>
-                    <span className="animate-bounce" style={{ animationDelay: '300ms' }}>•</span>
+                    <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '0ms' }}>•</span>
+                    <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '150ms' }}>•</span>
+                    <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '300ms' }}>•</span>
                   </span>
                 </div>
               </div>
@@ -215,7 +216,7 @@ export default function AiChatWidget() {
               onChange={e => setInput(e.target.value)}
               disabled={loading}
               placeholder="Ask about your portfolio…"
-              className="flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-sm text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:outline-none focus:border-blue-500 disabled:opacity-50"
+              className={`flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-sm text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-blue-500 disabled:opacity-50 ${FOCUS_RING}`}
               data-testid="ai-chat-input"
             />
             <button
