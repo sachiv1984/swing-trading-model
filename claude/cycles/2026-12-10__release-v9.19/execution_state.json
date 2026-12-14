@@ -1206,7 +1206,8 @@
     "2026-12-14T09:42:44Z ST-18 production check (BLG-BE-243): user ran the supplied read-only count; 25/25 production US closed trades show the price/currency split (exits 2026-02-02..2026-09-30). No backfill needed; BLG-BE-243 bannered COMPLETE.",
     "2026-12-14T09:46:59Z EPIC-01 status normalised done -> merged (12 stories done -> merged), per STEP 4 step 2 (LL-v9.17-P3-05); its PR #2360 merged 2026-12-11 (132ec7a1). Found while reporting next steps.",
     "2026-12-14T10:12:42Z EPIC-06: run sprint --epic EPIC-06 executed ST-38..ST-42 (all autonomous, all done); autonomous-class DoQ sign-off 68fc8ffc; PR #2362 opened. Agent-mediated rulings 2026-12-14: ST-40 option (a) (Head of Specs Team with the PMO Lead), ST-42 (a) --strict, (b) no 200-day MA constant (Head of Specs Team with the Frontend Specifications & UX Documentation Owner).",
-    "2026-12-14T10:55:59Z EPIC-06 PR #2362: agent-mediated Director of Quality and Product Owner review posted (comment 7696233196), both Approved with Comments; human DoQ sign-off and PO acceptance still required. Filed BLG-GOV-434 (856f9ceb). ST-41 scope narrowing (active-cycle branches only) put to the human PO for confirmation at merge."
+    "2026-12-14T10:55:59Z EPIC-06 PR #2362: agent-mediated Director of Quality and Product Owner review posted (comment 7696233196), both Approved with Comments; human DoQ sign-off and PO acceptance still required. Filed BLG-GOV-434 (856f9ceb). ST-41 scope narrowing (active-cycle branches only) put to the human PO for confirmation at merge.",
+    "2026-12-14T12:06:25Z EPIC-06 PR #2362: human Director of Quality QA sign-off and Product Owner acceptance given by the user in session (accepted as reviewed, including the ST-41 active-cycle branch scope); recorded in qa_evidence_EPIC-06.md § Merge Gate Confirmations. Merge left to the user."
   ],
   "sealed": false,
   "sealed_utc": null
