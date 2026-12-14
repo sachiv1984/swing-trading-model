@@ -968,10 +968,10 @@
     },
     "EPIC-06": {
       "title": "Governance Process Fixes",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
       "pr_number": 2362,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-06.md",
       "test_scenarios": [
@@ -983,7 +983,7 @@
         "ST-38": {
           "title": "Commit execution_state.json to main with the Executing status at sprint start",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2355,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
@@ -1006,7 +1006,7 @@
         "ST-39": {
           "title": "Fail future-dated and round-number timestamps in the execution state consistency check",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2356,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
@@ -1031,7 +1031,7 @@
         "ST-40": {
           "title": "Give Release Planning a seating tier for items a rebalance commits outside a programme phase",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2357,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
@@ -1062,7 +1062,7 @@
         "ST-41": {
           "title": "Check at commit time that every backlog ID the diff mentions exists",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2358,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
@@ -1088,7 +1088,7 @@
         "ST-42": {
           "title": "Decide whether the strategy-copy lint should fail CI, and whether the 200-day MA belongs in the constants module",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2359,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
@@ -1187,13 +1187,13 @@
   "merge_gate": {
     "epics_merged": [
       "EPIC-01",
-      "EPIC-02"
+      "EPIC-02",
+      "EPIC-06"
     ],
     "epics_pending": [
       "EPIC-03",
       "EPIC-04",
-      "EPIC-05",
-      "EPIC-06"
+      "EPIC-05"
     ],
     "all_merged": false
   },
@@ -1207,7 +1207,8 @@
     "2026-12-14T09:46:59Z EPIC-01 status normalised done -> merged (12 stories done -> merged), per STEP 4 step 2 (LL-v9.17-P3-05); its PR #2360 merged 2026-12-11 (132ec7a1). Found while reporting next steps.",
     "2026-12-14T10:12:42Z EPIC-06: run sprint --epic EPIC-06 executed ST-38..ST-42 (all autonomous, all done); autonomous-class DoQ sign-off 68fc8ffc; PR #2362 opened. Agent-mediated rulings 2026-12-14: ST-40 option (a) (Head of Specs Team with the PMO Lead), ST-42 (a) --strict, (b) no 200-day MA constant (Head of Specs Team with the Frontend Specifications & UX Documentation Owner).",
     "2026-12-14T10:55:59Z EPIC-06 PR #2362: agent-mediated Director of Quality and Product Owner review posted (comment 7696233196), both Approved with Comments; human DoQ sign-off and PO acceptance still required. Filed BLG-GOV-434 (856f9ceb). ST-41 scope narrowing (active-cycle branches only) put to the human PO for confirmation at merge.",
-    "2026-12-14T12:06:25Z EPIC-06 PR #2362: human Director of Quality QA sign-off and Product Owner acceptance given by the user in session (accepted as reviewed, including the ST-41 active-cycle branch scope); recorded in qa_evidence_EPIC-06.md § Merge Gate Confirmations. Merge left to the user."
+    "2026-12-14T12:06:25Z EPIC-06 PR #2362: human Director of Quality QA sign-off and Product Owner acceptance given by the user in session (accepted as reviewed, including the ST-41 active-cycle branch scope); recorded in qa_evidence_EPIC-06.md § Merge Gate Confirmations. Merge left to the user.",
+    "2026-12-14T12:15:35Z EPIC-06 merge recorded: PR #2362 merged by sachiv1984 at 2026-12-14T12:15:09Z, merge commit 5766d0d1. EPIC-06 and ST-38..ST-42 set merged. Orphaned post-merge commit check: git log origin/main..origin/exec/2026-12-10__release-v9.19/EPIC-06 empty, nothing to reconcile. STEP 4 step 3c: no pending EPIC branch exists yet (EPIC-03/04/05 not started), no sibling sync needed."
   ],
   "sealed": false,
   "sealed_utc": null

@@ -50,6 +50,6 @@ Last Updated: 2026-12-14
 
 - **QA sign-off:** Director of Quality (the user, in session), 2026-12-14T12:06:25Z, PR #2362. Accepted as reviewed (agent-mediated review comment 7696233196: ⚠️ Approved with Comments; the non-blocking points are BLG-GOV-434, filed, and two documented limits of `check_staged_backlog_ids.py`).
 - **Product Owner acceptance:** Product Owner (the user, in session), 2026-12-14T12:06:25Z, PR #2362. Accepted as reviewed, including the review's comment 1: ST-41's duplicate-ID scan reads `origin/main` and the active cycle's open `exec/` branches, not every `origin/exec/**` branch. The two `post-merge` ACs stay tracked by BLG-GOV-430 (ST-38 AC 2) and BLG-GOV-433 (ST-40 AC 2).
-- **Merge:** pending. To be made by the user, who holds the Director of Quality and Product Owner roles.
+- **Merge:** PR #2362 merged by the user (holder of the Director of Quality and Product Owner roles), 2026-12-14T12:15:09Z, merge commit `5766d0d1`.
 
 **P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** none. The one item filed, BLG-GOV-434, is P3.
