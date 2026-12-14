@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.268
-**Last Updated:** 2026-12-14 (sprint execution `2026-12-10__release-v9.19` EPIC-06/ST-38, BLG-GOV-430 — `execution_prompt.md` v3.99; §14 row and §8 source-prompt line updated); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — `execution_prompt.md` v3.98, `design_gate_prompt.md` v1.13, `delivery_verification_prompt.md` v3.19, `post_ship_closure.md` v2.51; §14 rows and §6.5/§8/§9/§10 source-prompt lines updated); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` EPIC-04/ST-23, BLG-GOV-421 — `post_ship_closure.md` v2.50 and `roadmap_prompt.md` v9.38; §14 rows and §6/§10 source-prompt lines updated); prior history retained — see prior entries in version control
+**Version:** 4.269
+**Last Updated:** 2026-12-14 (sprint execution `2026-12-10__release-v9.19` EPIC-06/ST-39, BLG-GOV-432 — `execution_prompt.md` v3.100; §14 row and §8 source-prompt line updated); prior — 2026-12-14 (sprint execution `2026-12-10__release-v9.19` EPIC-06/ST-38, BLG-GOV-430 — `execution_prompt.md` v3.99; §14 row and §8 source-prompt line updated); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — `execution_prompt.md` v3.98, `design_gate_prompt.md` v1.13, `delivery_verification_prompt.md` v3.19, `post_ship_closure.md` v2.51; §14 rows and §6.5/§8/§9/§10 source-prompt lines updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -888,7 +888,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.99)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.100)
 
 ### 8.1 Invocation
 
@@ -1387,7 +1387,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.268 |
+| Version | 4.269 |
 | Last Updated | 2026-12-10 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1406,7 +1406,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Release Engine Source | `claude/system/release_planning_prompt.md` v2.75 |
 | Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.24 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.99 |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.100 |
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.18 |
 | Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.19 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
@@ -1528,6 +1528,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 **Header-drift prevention (added v4.85, roadmap rebalance 2026-07-08__scheduled, Friction Item — 4th recurrence of this exact pattern per the 4.79/4.80/4.81 entries below):** Before bumping the top `**Version:**`/`**Last Updated:**` header fields, read the highest version number already present in this table's top row — do not increment from the header field alone, since it has drifted below the table's actual latest entry on at least 4 prior occasions.
 
 | Version | Date | Change Summary |
+| 4.269 | 2026-12-14 | **Sprint execution `2026-12-10__release-v9.19` EPIC-06/ST-39 (BLG-GOV-432) — 1 source prompt bumped.** `execution_prompt.md` v3.99→v3.100: §9.2 names the new `check_execution_state_consistency.py` timestamp checks (a future-dated process note or `*_utc` field fails; an unbacked `:00:00` time warns); §9.2's ST-44 origin sentence moved to the changelog, net −66 bytes. §8 source-prompt header and §14 Execution Engine Source row updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-39 sealed AC). |
 | 4.268 | 2026-12-14 | **Sprint execution `2026-12-10__release-v9.19` EPIC-06/ST-38 (BLG-GOV-430) — 1 source prompt bumped.** `execution_prompt.md` v3.98→v3.99: STEP 0 commits the new `execution_state.json` to `main` in the same `[GOVERNANCE]` commit that sets `Executing`, and STEP 2 cuts EPIC branches from it; ownership note updated; step 4b's origin sentence moved to the changelog, net −41 bytes. §8 source-prompt header and §14 Execution Engine Source row updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-38 sealed AC). |
 | 4.267 | 2026-12-10 | **Post-ship closure `2026-11-18__release-v9.18` STEP 8 — 4 source prompts bumped (immediate lessons-learnt actions).** `execution_prompt.md` v3.97→v3.98: §7 new-item IDs checked across open EPIC branches (LL-v9.18-P3-03); §3.1.A step 4e tagged `done` state commit (LL-v9.18-P3-04), step 4f scheduled workflow run before `done` (LL-v9.18-P3-05); STEP 5.0 planned Human-Delegation rows (LL-v9.18-P4-01). `design_gate_prompt.md` v1.12→v1.13: STEP 2.2 fifth check, every caller of a changed shared function, endpoint or field (LL-v9.18-P3-06). `delivery_verification_prompt.md` v3.18→v3.19: STEP 3 P3 deviation accepted as-is needs no backlog item (LL-v9.18-P4-02). `post_ship_closure.md` v2.50→v2.51: STEP 8 existing tracking item gets target and `LL-*` Source (LL-v9.18-Release-02). No size baseline raised: rationale moved to the changelogs (BLG-GOV-421 AC 3). Source-prompt headers and §14 rows updated; §14 self-row and header bumped. Authority: Post-Ship Closure Engine (PMO Lead), STEP 8 immediate actions; Head of Specs Team owns the prompts. |
 | 4.266 | 2026-11-23 | **Sprint execution `2026-11-18__release-v9.18` EPIC-04/ST-23 (BLG-GOV-421) — 2 source prompts bumped.** `post_ship_closure.md` v2.49→v2.50: STEP 8 runs the prompt size budget check before committing an immediate prompt change and applies the headroom rule if it fails; two history passages moved to the changelog, net −135 bytes. `roadmap_prompt.md` v9.37→v9.38: the STEP 11 action-now line carries the same check; companion `roadmap_prompt_appendix.md` v1.2→v1.3, Part A STEP 11.2 action-now step. Both prompts run the check with `--staged`. Also `.githooks/pre-commit` runs `check_prompt_size_budget.py --staged` and `prompt-size-budget.yml` runs on pushes to `main`. §10 and §6 source-prompt headers and §14 Post-Ship Closure Engine, Roadmap Engine Source and Roadmap Engine Appendix rows updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-23 sealed AC). |
