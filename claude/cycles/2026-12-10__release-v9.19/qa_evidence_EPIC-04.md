@@ -94,5 +94,5 @@ The rows were passed through `scripts/cost_by_feature_area.py`'s own `partition(
 
 - **Director of Quality QA sign-off:** agent-mediated: Sprint Execution Engine in the Director of Quality role, under the user's explicit direction in session, 2026-12-14 (DoQ Sign-Off above). Not a separate human sign-off.
 - **Product Owner acceptance:** the user, as Product Owner, in session, 2026-12-14T17:02:25Z. Recorded as a comment on PR #2363 by the engine at the user's instruction.
-- **Merge:** pending. The engine does not merge; this line is completed when the merge is recorded.
+- **Merge:** the user (`sachiv1984`), PR #2363, 2026-12-14T17:17:02Z, merge commit `49c135320fc65b8d704a17fd09f5f23ff796576b`.
 

@@ -692,10 +692,10 @@
     },
     "EPIC-04": {
       "title": "Data Retention, Discoverability and Production Operations",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
       "pr_number": 2363,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-04.md",
       "test_scenarios": [
@@ -706,7 +706,7 @@
         "ST-26": {
           "title": "Add noindex and a disallow-all robots.txt to the front end",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2343,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
@@ -730,7 +730,7 @@
         "ST-27": {
           "title": "Red flag events retention policy",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2344,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
@@ -754,7 +754,7 @@
         "ST-28": {
           "title": "Red flag events table archiving strategy",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2345,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
@@ -778,7 +778,7 @@
         "ST-29": {
           "title": "Stop the weekly market-data volume check timing out on the production report",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2346,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
@@ -804,7 +804,7 @@
         "ST-30": {
           "title": "Confirm the v9.18 tables exist on production after deploy",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2347,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
@@ -828,7 +828,7 @@
         "ST-31": {
           "title": "Populate the cost-by-feature-area report with a full month of production data",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2348,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
@@ -1217,11 +1217,11 @@
     "epics_merged": [
       "EPIC-01",
       "EPIC-02",
+      "EPIC-04",
       "EPIC-06"
     ],
     "epics_pending": [
       "EPIC-03",
-      "EPIC-04",
       "EPIC-05"
     ],
     "all_merged": false
