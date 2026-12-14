@@ -106,10 +106,15 @@ test('SC-RL-02: a deep link with a slow chunk shows nothing for 200 ms, then the
   await expect(fallback).toHaveAttribute('aria-label', 'Loading page');
   // Sidebar and header are outside the boundary: rendered and usable while the page loads.
   await expect(page.getByTestId('sidebar-footer-help')).toBeVisible();
-  // The skeleton appeared no sooner than 200 ms after the content area did (10 ms for timer jitter).
+  // The skeleton waited before appearing. The exact 200 ms (nothing at 199, the
+  // skeleton at 200) is pinned with fake timers in RouteBoundary.test.js; here
+  // the browser only has to show a real delay. mainAt is taken in a
+  // MutationObserver callback, which can run tens of ms after React started
+  // the timer on a slow runner (CI run 49250329141 read 180 and 186 ms), so the
+  // bound is 150 ms: removing the delay gives about 0 ms and still fails.
   const { mainAt, fallbackAt } = await page.evaluate(() => window.__rl);
   expect(mainAt).not.toBeNull();
-  expect(fallbackAt - mainAt).toBeGreaterThanOrEqual(190);
+  expect(fallbackAt - mainAt).toBeGreaterThanOrEqual(150);
   // The pulse runs when no reduced-motion preference is set.
   const animations = await fallback.locator('.animate-pulse').evaluateAll((els) =>
     els.map((el) => getComputedStyle(el).animationName)
