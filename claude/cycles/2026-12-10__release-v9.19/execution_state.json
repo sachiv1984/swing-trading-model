@@ -968,119 +968,162 @@
     },
     "EPIC-06": {
       "title": "Governance Process Fixes",
-      "status": "not_started",
+      "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
-      "pr_number": null,
-      "pr_status": "none",
-      "qa_signed_off": false,
+      "pr_number": 2362,
+      "pr_status": "open",
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-06.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/test_check_execution_state_consistency.py",
+        "tests/test_check_staged_backlog_ids.py",
+        "tests/test_check_strategy_copy.py"
+      ],
       "stories": {
         "ST-38": {
           "title": "Commit execution_state.json to main with the Executing status at sprint start",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2355,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
+          "commit_sha": "f1eeaba642b536af210a47a1b87bd0fef826007f",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-14T09:51:36Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/execution_prompt.md#STEP 0 — Initialise Execution State (Hard Requirement; first write)"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-14 pass A — 7 done (premise 'STEP 0 creates execution_state.json only on the owner branch' confirmed in v3.98 STEP 0 and the ownership note; STEP 2 step 2 cuts branches from main, now after the sprint-start commit); 24 done (state pointer carries its target: scripts/check_staged_state_path.py already enforces it at pre-commit, cited in STEP 0); 1-6,8,11,17-23 N/A (prompt text only, no value, UI, fixture or data change). Size: execution_prompt.md had 477 bytes headroom under its 151,758 baseline, so step 4b's origin sentence moved to the changelog; net −41 bytes. Pass B 2026-12-14: 9/10/13 done (no XS gap left; no spec table edited beyond the §14 rows, read back). Deviation check: none (AC 1 met in STEP 0 text). AC 2 is post-merge (next sprint start, v9.20), tracked by BLG-GOV-430 per the seal. ci_pending: 49258690733 (CI Pytest), 49258690703 (Playwright smoke) and 3 others in progress at done; governance-only diff."
         },
         "ST-39": {
           "title": "Fail future-dated and round-number timestamps in the execution state consistency check",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2356,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
+          "commit_sha": "0960e6c517c8297b1edb4aa2cd89aefb8dc0e0bb",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-14T09:55:00Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/execution_prompt.md#9.2 State Update Rule (Hard Requirement)",
+            "scripts/check_execution_state_consistency.py",
+            "tests/test_check_execution_state_consistency.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-14 pass A — 3 done (bad samples for each form: Z, +01:00 offset, no zone, HH:MM, date-only incl. the real 'YYYY-MM-DD:' note form, nested *_utc; good samples: now, past, today date-only, date inside text, deadline sla_due_utc; quiet on real states v9.15–v9.19: 0 failures, 4 warnings, v9.17's two verified as estimates via gh comment times 12:02:08Z/13:29:54Z); 7 done (premise 'deadline fields are the only legitimately future *_utc': grepped field names across 4 states — sla_due_utc only); 24 done (no CI twin: the script runs only as the §9.2 manual read-back; no workflow or hook calls it); 1,2,4-6,8,11,17-23 N/A (governance tooling, no app value, UI or data). Pass B 2026-12-14: 9 done (date-only colon form found by the test and fixed in-story); 13 done (§14 rows read back); round-number check made a warning, not a failure, per the AC's 'or flag it for confirmation' — gh-only times cannot be verified offline. Deviation check: none (all 3 ACs met; AC 2 met as a WARN report, per its 'or flag it for confirmation'). ci_pending: 49259296235 (CI Pytest), 49259295930 (Playwright smoke) at done. ST-38 ci_pending cleared: all 7 workflows on f1eeaba6 success, incl. CI Pytest."
         },
         "ST-40": {
           "title": "Give Release Planning a seating tier for items a rebalance commits outside a programme phase",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2357,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
+          "commit_sha": "7fd1225ce0704219196879256c7bf95e91261ea8",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-14T10:01:45Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/release_planning_prompt.md#1.4c Canonical Over-Capacity Ready-Pool Selection Method (Mandatory when the ready pool exceeds the confirmed capacity band)",
+            "claude/system/roadmap_prompt.md#STEP 8.1 — Empty Now Horizon Gate (Soft Gate — Any Rebalance)"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
-          "sign_off_record": null,
-          "notes": ""
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
+          "sign_off_record": {
+            "role": "Head of Specs Team with the PMO Lead",
+            "method": "agent_mediated",
+            "status": "cleared",
+            "date": "2026-12-14",
+            "outcome": "Approved with changes — option (a), §1.4c step 1c; anchor on the version-labelled release section (not 'the item table'); define the committed-item table in roadmap_prompt.md STEP 8.1 option (a); step 2 names step 1c; size neutral by moving rationale only",
+            "evidence": "Facts cited: release_planning_prompt.md:633-649; cd72e104 current_roadmap.md:547-559; v9.18 run_manifest.md:48,180,191-192,275-276; roadmap_prompt.md:674-692; roadmap_management_prompt.md:259"
+          },
+          "notes": "First-time-right: 2026-12-14 pass A — 7 raised and ruled (premise 'a rebalance writes a release section with an item table' is a convention no prompt defines — ruling added the definition to roadmap_prompt.md STEP 8.1 option (a)); 2 done (worked example: v9.18 BLG-QA-260 P3 table row → seated by step 1c, no override; prose-only mention → flagged, not seated; item in a later programme phase → still held by step 0; gated → not seated); 1,3-6,8,11,17-24 N/A (prompt text only). Pass B 2026-12-14: 13 done (changelog and §14 rows read back, cell counts equal); size: release_planning_prompt.md at its 94,344 baseline, two rationale passages moved to the changelog, net −16 bytes. Deviation check: none. AC 1 met (ruling recorded with date and roles in release_planning_prompt.md step 1c, both changelogs and sign_off_record). AC 2 is post-merge (next plan release after a rebalance commits a P3 item), tracked by BLG-GOV-433 per the seal. CI: all 7 workflows on 7fd1225c success (CI Pytest 49260514433)."
         },
         "ST-41": {
           "title": "Check at commit time that every backlog ID the diff mentions exists",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2358,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
+          "commit_sha": "c34821537321374e32f7bc7a1a28b9294fe2f231",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-14T10:00:21Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "scripts/check_staged_backlog_ids.py",
+            "tests/test_check_staged_backlog_ids.py",
+            ".githooks/pre-commit",
+            ".claude/skills/backlog-add/SKILL.md#Step 1 — Scan existing IDs"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-14 pass A — 3 done (bad samples: missing ID, SPEC-D form, ID used on another open branch with a different title; good samples: existing, filed in the same commit, same title elsewhere, retitle of an ID already on the branch, TBD placeholders, marked line; quiet on good history: 0 misses over 480 ID references in the last 40 origin/main commits); 24 done (no CI twin: the AC asks for a pre-commit check on the index; the e2e tests run it against a real git index); 7 done (backlog-add Step 1 read only the current branch — extended to origin/main and the active cycle's exec branches); 1,2,4-6,8,11,17-23 N/A (tooling only). Pass B 2026-12-14: 9 done — first version read all 450 origin/exec refs (22 unmerged, from old cycles) and took ~10 s; scoped to origin/exec/<active_cycle>/* as §7 words the scan (~1 s), with a test that another cycle's branch is not read. Deviation check: none (3 ACs met by the e2e tests against a real git index). ci_pending: 49260243981 (CI Pytest) at done; the other 6 workflows on c3482153 success. ST-39 ci_pending cleared: all 7 workflows on 0960e6c5 success."
         },
         "ST-42": {
           "title": "Decide whether the strategy-copy lint should fail CI, and whether the 200-day MA belongs in the constants module",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2359,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
+          "commit_sha": "d853d663295e9f46efdd96b3365cc51398f29243",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-14T10:06:57Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            ".github/workflows/strategy-copy.yml",
+            "scripts/check_strategy_copy.py",
+            "src/constants/strategy.js",
+            "tests/test_check_strategy_copy.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
-          "sign_off_record": null,
-          "notes": ""
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
+          "sign_off_record": {
+            "role": "Head of Specs Team with the Frontend Specifications & UX Documentation Owner",
+            "method": "agent_mediated",
+            "status": "cleared",
+            "date": "2026-12-14",
+            "outcome": "(a) Approved: CI runs --strict; header comment and docstring cite the ruling; ::error annotation under --strict. (b) Approved: the 200-day MA stays out of the constants module and the lint (§8.2 definition, not a §11 parameter; backend source config.MA_PERIOD); exclusion and reason recorded in the lint docstring and the constants comment, citing the FE Specs owner's charter §7 duty as the control",
+            "evidence": "strategy-copy.yml:45; check_strategy_copy.py:133,200,218,222; tests/test_check_strategy_copy.py:25-36; strategy_rules.md:430-432,502; backend/config.py:85; frontend_specs_ux_documentation_owner.md:142-143"
+          },
+          "notes": "First-time-right: 2026-12-14 pass A — 3 done (strict mode must fail on a bad sample: a monkeypatched CONTRADICTION finding exits 1 with ::error; report mode exits 0 with ::warning; clean tree exits 0 under --strict); 7 done (premise 'the regime MA is not a §11 parameter' checked: §11 at strategy_rules.md:502 has no MA, backend source is config.MA_PERIOD); 24 done (the workflow's own path filter includes the workflow file, so the PR runs the strict job); 1,2,4-6,8,11,17-23 N/A (no app behaviour change; strategy.js change is a comment). Pass B 2026-12-14: CI=false npm run build exit 0; check_e2e_locator_collisions.py OK; /code-review high: no findings. Deviation check: none. CI: all 10 workflows on d853d663 success (CI Pytest 49261460637). ST-41 ci_pending cleared: CI Pytest 49260243981 success."
         }
+      },
+      "sign_off_record": {
+        "method": "autonomous_class",
+        "signed_off_by": "Sprint Execution Engine (autonomous class)",
+        "date": "2026-12-14",
+        "evidence": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-06.md"
       }
     }
   },
@@ -1106,7 +1149,12 @@
     "ST-17",
     "ST-18",
     "ST-19",
-    "ST-20"
+    "ST-20",
+    "ST-38",
+    "ST-39",
+    "ST-40",
+    "ST-41",
+    "ST-42"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
@@ -1156,7 +1204,10 @@
     "2026-12-14T09:31:24Z EPIC-02 merged (PR #2361, merge commit 37ab1f1e, 2026-12-14T09:30:48Z) by the user. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (3c): no EPIC-03..06 branch exists yet, nothing to sync. Merge order: EPIC-02 merged second, ahead of the planned EPIC-01 → 06 → 04 → 03 → 05 → 02; later EPICs rebase on it (EPIC-03 metrics_definitions.md, EPIC-05 TradeHistory.js and visual baselines, toast callers and lazy route waits).",
     "2026-12-14T09:32:42Z ST-16 post-merge AC met: live main.61a4f7b3.js.map 404 after deploy run 49254973002; BLG-OPS-221 bannered COMPLETE.",
     "2026-12-14T09:42:44Z ST-18 production check (BLG-BE-243): user ran the supplied read-only count; 25/25 production US closed trades show the price/currency split (exits 2026-02-02..2026-09-30). No backfill needed; BLG-BE-243 bannered COMPLETE.",
-    "2026-12-14T09:46:59Z EPIC-01 status normalised done -> merged (12 stories done -> merged), per STEP 4 step 2 (LL-v9.17-P3-05); its PR #2360 merged 2026-12-11 (132ec7a1). Found while reporting next steps."
+    "2026-12-14T09:46:59Z EPIC-01 status normalised done -> merged (12 stories done -> merged), per STEP 4 step 2 (LL-v9.17-P3-05); its PR #2360 merged 2026-12-11 (132ec7a1). Found while reporting next steps.",
+    "2026-12-14T10:12:42Z EPIC-06: run sprint --epic EPIC-06 executed ST-38..ST-42 (all autonomous, all done); autonomous-class DoQ sign-off 68fc8ffc; PR #2362 opened. Agent-mediated rulings 2026-12-14: ST-40 option (a) (Head of Specs Team with the PMO Lead), ST-42 (a) --strict, (b) no 200-day MA constant (Head of Specs Team with the Frontend Specifications & UX Documentation Owner).",
+    "2026-12-14T10:55:59Z EPIC-06 PR #2362: agent-mediated Director of Quality and Product Owner review posted (comment 7696233196), both Approved with Comments; human DoQ sign-off and PO acceptance still required. Filed BLG-GOV-434 (856f9ceb). ST-41 scope narrowing (active-cycle branches only) put to the human PO for confirmation at merge.",
+    "2026-12-14T12:06:25Z EPIC-06 PR #2362: human Director of Quality QA sign-off and Product Owner acceptance given by the user in session (accepted as reviewed, including the ST-41 active-cycle branch scope); recorded in qa_evidence_EPIC-06.md § Merge Gate Confirmations. Merge left to the user."
   ],
   "sealed": false,
   "sealed_utc": null

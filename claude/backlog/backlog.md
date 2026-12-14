@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-BE-243 bannered ✅ COMPLETE: all 25 production US trades show the split, no backfill needed); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-OPS-221 bannered ✅ COMPLETE: live source map returns 404); prior — 2026-12-14 (EPIC-02 PR #2361 CI, `2026-12-10__release-v9.19` — 1 new item added: BLG-QA-287); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (EPIC-06 PR #2362 review, `2026-12-10__release-v9.19` — 1 new item added: BLG-GOV-434); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-BE-243 bannered ✅ COMPLETE: all 25 production US trades show the split, no backfill needed); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-OPS-221 bannered ✅ COMPLETE: live source map returns 404); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8209,6 +8209,28 @@ The sealed sprint plan named two production migrations at deploy as Human-Delega
 **Acceptance Criteria**
 - The chosen option is recorded with its date and deciding roles
 - A P3 item committed in a rebalance's §3 section is seated at the next `plan release` without an override
+
+---
+
+### BLG-GOV-434 — Align Sprint Planning's execution_state.json ownership rule with the sprint-start commit on main
+**Priority:** P3 (Low)
+**Type:** Governance Process
+**Owner:** Head of Specs Team; PMO Lead
+**Source:** PR #2362 review (EPIC-06, `2026-12-10__release-v9.19`, ST-38 / BLG-GOV-430), agent-mediated Director of Quality review — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+
+**Problem**
+`execution_prompt.md` v3.99 STEP 0 (ST-38) now creates `execution_state.json` on `main` in the sprint-start commit, so every EPIC branch starts from main's copy and none creates the file. `sprint_planning_prompt.md` STEP 5.2's "Multi-EPIC `execution_state.json` ownership" rule still says the other EPIC branches "must check for `execution_state.json` existence before creating their own version", and the sealed sprint backlog's Merge Order section repeats that wording (v9.19: "Every other EPIC branch checks whether the file exists before creating its own"). A planner following Sprint Planning would tell branches to create the file, contradicting Sprint Execution.
+
+**Scope**
+- `sprint_planning_prompt.md` STEP 5.2: say STEP 0 of Sprint Execution creates the file on `main` and every EPIC branch, the owner included, starts from main's copy; keep the owner designation only if it still has a purpose, and say what it is
+- The Merge Order section wording the prompt asks for (STEP 6.1) uses the same rule
+- CLAUDE.md §6 checklist; size budget headroom rule
+
+**Acceptance Criteria**
+- No governance prompt tells an EPIC branch to create `execution_state.json` (`grep -rn "before creating" claude/system/*.md` finds no such rule)
+- The next sealed `sprint_backlog.md` Merge Order section states that the file starts on `main`
 
 ---
 

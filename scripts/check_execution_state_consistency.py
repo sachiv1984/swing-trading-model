@@ -25,16 +25,33 @@ plus the per-record rules §9.2 names alongside them:
   - every `## ESC-EXEC-*` heading in the sibling execution_escalations.md has a
     key in open_escalations (ST-44, BLG-GOV-397, EPIC-07, v9.14)
 
+and two timestamp checks (§9.2 "timestamps are clock reads"; ST-39,
+BLG-GOV-432, EPIC-06, v9.19):
+  - FAIL: a `process_notes` entry whose leading timestamp, or any `*_utc` field
+    anywhere in the file, is later than this script's own clock read. A
+    date-only value fails when its date is after today (UTC). Deadline fields
+    (`*_due_utc`, e.g. sla_due_utc) are skipped: they are meant to be future.
+  - WARN (reported, exit code unchanged): a time of day ending `:00:00` (UTC)
+    that matches no commit author or committer time in this repository (`git
+    log --all`). It may be an estimate; confirm it against a clock read or a
+    `gh` time, which this script cannot see, or write the date only.
+  Limits: only a timestamp at the start of a process note is read (one inside
+  the text is not); values with no time zone are read as UTC; a gh-only time
+  (e.g. a PR's mergedAt) that ends :00:00 is warned even though it is real.
+
 Usage: python3 scripts/check_execution_state_consistency.py <execution_state.json>
 Exit 0 = consistent; 1 = mismatches (one per line, naming the field); 2 = usage/IO error.
 """
 import json
 import re
+import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 DONE = {"done", "merged"}
 ESC_HEADING = re.compile(r"^## (ESC-EXEC-\d{8}-\d+)\b", re.MULTILINE)
+TIMESTAMP = re.compile(r"^\s*(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?)?(?!\d)")
 
 
 def _ids(values):
@@ -87,6 +104,78 @@ def check_state(state: dict, escalations_md: str = None, index_epics=None) -> li
     return problems
 
 
+def parse_timestamp(text):
+    """Leading timestamp of text -> (UTC datetime, has_time), or None."""
+    m = TIMESTAMP.match(text) if isinstance(text, str) else None
+    if not m:
+        return None
+    day, tod, zone = m.groups()
+    try:
+        if not tod:
+            return datetime.fromisoformat(day).replace(tzinfo=timezone.utc), False
+        if len(tod) == 5:
+            tod += ":00"
+        zone = "+00:00" if zone in (None, "Z") else (zone if ":" in zone else zone[:3] + ":" + zone[3:])
+        return datetime.fromisoformat(f"{day}T{tod}{zone}").astimezone(timezone.utc), True
+    except ValueError:
+        return None
+
+
+def _timestamp_fields(state):
+    """Yield (path, value) for each process note and each *_utc field."""
+    for i, note in enumerate(state.get("process_notes") or []):
+        yield f"process_notes[{i}]", note
+
+    def walk(obj, path):
+        if isinstance(obj, dict):
+            for key, val in obj.items():
+                sub = f"{path}.{key}" if path else key
+                if key.endswith("_utc") and isinstance(val, str):
+                    if not key.endswith("_due_utc"):
+                        yield sub, val
+                else:
+                    yield from walk(val, sub)
+        elif isinstance(obj, list):
+            for i, val in enumerate(obj):
+                yield from walk(val, f"{path}[{i}]")
+
+    yield from walk({k: v for k, v in state.items() if k != "process_notes"}, "")
+
+
+def check_timestamps(state: dict, now: datetime, backed=frozenset()):
+    """Return (problems, warnings). backed: UTC datetimes known from git."""
+    problems, warnings = [], []
+    for path, value in _timestamp_fields(state):
+        parsed = parse_timestamp(value)
+        if not parsed:
+            continue
+        when, has_time = parsed
+        shown = value[:25] if path.startswith("process_notes") else value
+        if (when > now) if has_time else (when.date() > now.date()):
+            problems.append(f"{path}: {shown!r} is later than the clock read {now:%Y-%m-%dT%H:%M:%SZ} "
+                            "(write a clock read, never an estimate — §9.2)")
+        elif has_time and when.minute == 0 and when.second == 0 and when.microsecond == 0 and when not in backed:
+            warnings.append(f"{path}: {shown!r} ends :00:00 and matches no git commit time — "
+                            "confirm it against a clock read or gh time, or write the date only")
+    return problems, warnings
+
+
+def git_times(cwd):
+    """UTC datetimes of every commit author/committer time ending :00:00."""
+    try:
+        out = subprocess.run(["git", "log", "--all", "--format=%aI%n%cI"], cwd=cwd,
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return frozenset()
+    times = set()
+    for line in out.split():
+        if line[14:19] == "00:00":
+            parsed = parse_timestamp(line)
+            if parsed:
+                times.add(parsed[0])
+    return frozenset(times)
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 1:
@@ -109,8 +198,12 @@ def main(argv=None) -> int:
             print(f"error: cannot read {index_path}: {exc}", file=sys.stderr)
             return 2
     problems = check_state(state, escalations_md, index_epics)
+    ts_problems, ts_warnings = check_timestamps(state, datetime.now(timezone.utc), git_times(path.parent))
+    problems += ts_problems
     for p in problems:
         print(p)
+    for w in ts_warnings:
+        print(f"WARN {w}")
     if problems:
         print(f"\n{len(problems)} inconsistency(ies) in {path}. Correct and re-run before advancing "
               "(execution_prompt.md §9.2).", file=sys.stderr)

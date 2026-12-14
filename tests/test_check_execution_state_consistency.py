@@ -10,6 +10,10 @@ execution_escalations.md must have a key in open_escalations.
 ST-38 (BLG-QA-240, EPIC-07, v9.15): the expected epics_pending set is the
 sprint's full EPIC list (initialised epics ∪ merge_order ∪ the sibling
 sprint_backlog_index.json), so an EPIC not yet initialised counts as pending.
+
+ST-39 (BLG-GOV-432, EPIC-06, v9.19): a process note or *_utc field later than
+the script's clock read fails, naming the field; an unbacked :00:00 time of day
+is reported as a warning.
 """
 import copy
 import importlib.util
@@ -185,3 +189,77 @@ def test_cli_reads_sibling_sprint_backlog_index(tmp_path, capsys):
     capsys.readouterr()
     (tmp_path / "sprint_backlog_index.json").write_text(json.dumps({"epics": {e: {} for e in SEVEN}}))
     assert ckstate.main([str(tmp_path / "execution_state.json")]) == 0
+
+
+# --- ST-39 (BLG-GOV-432): timestamp checks -------------------------------------
+from datetime import datetime, timezone  # noqa: E402
+
+NOW = datetime(2026, 12, 14, 12, 30, 15, tzinfo=timezone.utc)
+
+
+def _ts(state, backed=frozenset()):
+    return ckstate.check_timestamps(state, NOW, backed)
+
+
+@pytest.mark.parametrize("note", [
+    "2026-12-14T12:30:16Z STEP 0 initialised",          # one second ahead
+    "2026-12-14T13:31:00+01:00 offset form, 12:31:00Z",
+    "2026-12-14 12:45:10 no zone, read as UTC",
+    "2026-12-14T12:31 minutes only",
+    "2026-12-15: date only, tomorrow",
+])
+def test_future_dated_process_note_fails_naming_the_field(note):
+    problems, _ = _ts({"process_notes": ["2026-12-14T09:00:01Z fine", note]})
+    assert len(problems) == 1 and problems[0].startswith("process_notes[1]:"), problems
+
+
+def test_future_utc_field_fails_naming_its_path():
+    state = copy.deepcopy(CONSISTENT)
+    state["epics"]["EPIC-02"]["stories"]["ST-02"]["completed_utc"] = "2026-12-14T17:20:00Z"
+    problems, _ = _ts(state)
+    assert problems == [p for p in problems if p.startswith("epics.EPIC-02.stories.ST-02.completed_utc:")]
+    assert len(problems) == 1
+
+
+def test_present_and_past_timestamps_pass():
+    state = {"process_notes": ["2026-12-14T12:30:15Z exactly now", "2026-12-14 today, date only", "2026-12-14: colon form",
+                               "EPIC-01 (2026-12-20): a date inside the text is not read", "no timestamp"],
+             "last_updated_utc": "2026-12-14T12:30:15+00:00", "x": {"blocked_since_utc": None}}
+    assert _ts(state) == ([], [])
+
+
+def test_deadline_fields_may_be_in_the_future():
+    state = {"open_escalations": {"ESC-EXEC-20261214-01": {"raised_utc": "2026-12-14T10:11:12Z",
+                                                           "sla_due_utc": "2026-12-17T10:11:12Z"}}}
+    assert _ts(state) == ([], [])
+
+
+def test_unbacked_round_time_is_reported_as_a_warning():
+    state = {"process_notes": ["2026-11-17T15:00:00Z: PR review posted"],
+             "epics": {"EPIC-01": {"stories": {"ST-01": {"completed_utc": "2026-11-17T18:00:00Z"}}}}}
+    problems, warnings = _ts(state)
+    assert problems == []
+    assert [w.split(":")[0] for w in warnings] == ["process_notes[0]", "epics.EPIC-01.stories.ST-01.completed_utc"]
+
+
+def test_round_time_matching_a_git_commit_time_is_not_reported():
+    backed = frozenset({datetime(2026, 11, 17, 15, 0, tzinfo=timezone.utc)})
+    state = {"process_notes": ["2026-11-17T16:00:00+01:00 same instant as the commit"]}
+    assert _ts(state, backed) == ([], [])
+
+
+def test_non_round_times_are_not_reported():
+    assert _ts({"process_notes": ["2026-11-17T15:00:01Z x", "2026-11-17T15:01:00Z y"]}) == ([], [])
+
+
+def test_cli_fails_on_future_note_and_warns_without_failing(tmp_path, capsys):
+    state = copy.deepcopy(CONSISTENT)
+    state["process_notes"] = ["2999-01-01T10:11:12Z written ahead of the clock"]
+    path = tmp_path / "execution_state.json"
+    path.write_text(json.dumps(state))
+    assert ckstate.main([str(path)]) == 1
+    assert "process_notes[0]:" in capsys.readouterr().out
+    state["process_notes"] = ["2001-01-01T10:00:00Z an estimate"]
+    path.write_text(json.dumps(state))
+    assert ckstate.main([str(path)]) == 0
+    assert "WARN process_notes[0]:" in capsys.readouterr().out

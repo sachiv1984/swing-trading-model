@@ -118,3 +118,29 @@ class TestCommentsIgnored:
         assert "3×ATR" not in lines[0]
         assert "grace" not in stripped
         assert "http://x/3×ATR" in lines[3]  # a URL in a string is not a comment
+
+
+class TestStrictModeInCI:
+    """ST-42 ruling (a), BLG-GOV-389: CI runs --strict; a finding fails the job
+    and is annotated as an error."""
+
+    FINDING = lint.Finding("CONTRADICTION", lint.SRC / "pages" / "Positions.js", 7,
+                           "Stop at 3×ATR", "states a 3×ATR multiple; §11 uses 5×/2×")
+
+    def test_workflow_runs_strict(self):
+        workflow = (ROOT / ".github" / "workflows" / "strategy-copy.yml").read_text(encoding="utf-8")
+        assert "python3 scripts/check_strategy_copy.py --strict" in workflow
+
+    def test_strict_fails_on_a_finding_with_an_error_annotation(self, monkeypatch, capsys):
+        monkeypatch.setattr(lint, "run", lambda params: [self.FINDING])
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        assert lint.main(["--strict"]) == 1
+        out = capsys.readouterr().out
+        assert "::error file=src/pages/Positions.js,line=7,title=strategy-copy CONTRADICTION::" in out
+        assert "::warning" not in out
+
+    def test_report_mode_passes_with_a_warning_annotation(self, monkeypatch, capsys):
+        monkeypatch.setattr(lint, "run", lambda params: [self.FINDING])
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+        assert lint.main([]) == 0
+        assert "::warning file=src/pages/Positions.js" in capsys.readouterr().out
