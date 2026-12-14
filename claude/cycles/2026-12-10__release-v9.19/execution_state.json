@@ -970,8 +970,8 @@
       "title": "Governance Process Fixes",
       "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2362,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-06.md",
       "test_scenarios": [
@@ -1204,7 +1204,8 @@
     "2026-12-14T09:31:24Z EPIC-02 merged (PR #2361, merge commit 37ab1f1e, 2026-12-14T09:30:48Z) by the user. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (3c): no EPIC-03..06 branch exists yet, nothing to sync. Merge order: EPIC-02 merged second, ahead of the planned EPIC-01 → 06 → 04 → 03 → 05 → 02; later EPICs rebase on it (EPIC-03 metrics_definitions.md, EPIC-05 TradeHistory.js and visual baselines, toast callers and lazy route waits).",
     "2026-12-14T09:32:42Z ST-16 post-merge AC met: live main.61a4f7b3.js.map 404 after deploy run 49254973002; BLG-OPS-221 bannered COMPLETE.",
     "2026-12-14T09:42:44Z ST-18 production check (BLG-BE-243): user ran the supplied read-only count; 25/25 production US closed trades show the price/currency split (exits 2026-02-02..2026-09-30). No backfill needed; BLG-BE-243 bannered COMPLETE.",
-    "2026-12-14T09:46:59Z EPIC-01 status normalised done -> merged (12 stories done -> merged), per STEP 4 step 2 (LL-v9.17-P3-05); its PR #2360 merged 2026-12-11 (132ec7a1). Found while reporting next steps."
+    "2026-12-14T09:46:59Z EPIC-01 status normalised done -> merged (12 stories done -> merged), per STEP 4 step 2 (LL-v9.17-P3-05); its PR #2360 merged 2026-12-11 (132ec7a1). Found while reporting next steps.",
+    "2026-12-14T10:12:42Z EPIC-06: run sprint --epic EPIC-06 executed ST-38..ST-42 (all autonomous, all done); autonomous-class DoQ sign-off 68fc8ffc; PR #2362 opened. Agent-mediated rulings 2026-12-14: ST-40 option (a) (Head of Specs Team with the PMO Lead), ST-42 (a) --strict, (b) no 200-day MA constant (Head of Specs Team with the Frontend Specifications & UX Documentation Owner)."
   ],
   "sealed": false,
   "sealed_utc": null
