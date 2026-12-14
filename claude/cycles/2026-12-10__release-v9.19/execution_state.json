@@ -1002,16 +1002,16 @@
         "ST-39": {
           "title": "Fail future-dated and round-number timestamps in the execution state consistency check",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2356,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
-          "commit_sha": null,
+          "commit_sha": "0960e6c517c8297b1edb4aa2cd89aefb8dc0e0bb",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-14T09:55:00Z",
+          "acceptance_verified": true,
           "spec_references": [
             "claude/system/execution_prompt.md#9.2 State Update Rule (Hard Requirement)",
             "scripts/check_execution_state_consistency.py",
@@ -1019,10 +1019,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 3 done (bad samples for each form: Z, +01:00 offset, no zone, HH:MM, date-only incl. the real 'YYYY-MM-DD:' note form, nested *_utc; good samples: now, past, today date-only, date inside text, deadline sla_due_utc; quiet on real states v9.15–v9.19: 0 failures, 4 warnings, v9.17's two verified as estimates via gh comment times 12:02:08Z/13:29:54Z); 7 done (premise 'deadline fields are the only legitimately future *_utc': grepped field names across 4 states — sla_due_utc only); 24 done (no CI twin: the script runs only as the §9.2 manual read-back; no workflow or hook calls it); 1,2,4-6,8,11,17-23 N/A (governance tooling, no app value, UI or data). Pass B 2026-12-14: 9 done (date-only colon form found by the test and fixed in-story); 13 done (§14 rows read back); round-number check made a warning, not a failure, per the AC's 'or flag it for confirmation' — gh-only times cannot be verified offline."
+          "notes": "First-time-right: 2026-12-14 pass A — 3 done (bad samples for each form: Z, +01:00 offset, no zone, HH:MM, date-only incl. the real 'YYYY-MM-DD:' note form, nested *_utc; good samples: now, past, today date-only, date inside text, deadline sla_due_utc; quiet on real states v9.15–v9.19: 0 failures, 4 warnings, v9.17's two verified as estimates via gh comment times 12:02:08Z/13:29:54Z); 7 done (premise 'deadline fields are the only legitimately future *_utc': grepped field names across 4 states — sla_due_utc only); 24 done (no CI twin: the script runs only as the §9.2 manual read-back; no workflow or hook calls it); 1,2,4-6,8,11,17-23 N/A (governance tooling, no app value, UI or data). Pass B 2026-12-14: 9 done (date-only colon form found by the test and fixed in-story); 13 done (§14 rows read back); round-number check made a warning, not a failure, per the AC's 'or flag it for confirmation' — gh-only times cannot be verified offline. Deviation check: none (all 3 ACs met; AC 2 met as a WARN report, per its 'or flag it for confirmation'). ci_pending: 49259296235 (CI Pytest), 49259295930 (Playwright smoke) at done. ST-38 ci_pending cleared: all 7 workflows on f1eeaba6 success, incl. CI Pytest."
         },
         "ST-40": {
           "title": "Give Release Planning a seating tier for items a rebalance commits outside a programme phase",
@@ -1113,7 +1113,8 @@
     "ST-18",
     "ST-19",
     "ST-20",
-    "ST-38"
+    "ST-38",
+    "ST-39"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
