@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (EPIC-02 PR review, `2026-12-10__release-v9.19` — 2 new items added: BLG-QA-286, BLG-BE-243; BLG-FE-357 raised to P2); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-20, EPIC-02 — 1 new item added: BLG-FE-357); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-18, EPIC-02 — 2 new items added: BLG-BE-242, BLG-FE-356); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (EPIC-02 PR #2361 CI, `2026-12-10__release-v9.19` — 1 new item added: BLG-QA-287); prior — 2026-12-14 (EPIC-02 PR review, `2026-12-10__release-v9.19` — 2 new items added: BLG-QA-286, BLG-BE-243; BLG-FE-357 raised to P2); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-20, EPIC-02 — 1 new item added: BLG-FE-357); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8725,5 +8725,29 @@ ST-18's split needs the entry exchange rate (`positions.fx_rate` when the trade 
 - The production count and the date are recorded in this item or in the v9.20 QA evidence
 - The decision ((a) or (b)) is recorded with its owner and date
 - If backfilled: a Playwright or API check shows the split on a backfilled US trade, and `test_fx_split.py` covers a backfilled-rate row
+
+---
+
+### BLG-QA-287 — Make the WCAG 2.2 Daily Position Monitor journey reliable and end its quarantine
+**Priority:** P2 (Medium)
+**Type:** QA / Test Automation (flaky test)
+**Owner:** QA & Testing Owner; Director of Quality
+**Source:** v9.19 EPIC-02 PR #2361 CI — the `wcag22-journeys.spec.js` Daily Position Monitor overlay journey (EPIC-01 ST-12) failed on `main` and on the EPIC-02 branch with unchanged code — 2026-12-14
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+The overlay journey for the Daily Position Monitor sometimes reports a WCAG 2.4.11 finding, "`div[data-testid=monitor-row]` "Select RISK.L for exit" covered by div", on the first Tab after the dialog opens, and fails both tries. It failed on `main` at `132ec7a1` (run 48804607712, light and dark) and on the EPIC-02 branch (runs 48852070878, 49240671484, 49245013050), and passed in other runs of the same commits. The likely cause is that the check runs while the dialog's open animation still overlaps the row, but it is unconfirmed: it could also be a real intermittent obscuring (a sticky footer over the focused row). It was quarantined so it stops failing unrelated PRs, which leaves this journey's keyboard and focus checks unrun.
+
+**Scope**
+- Reproduce with `--repeat-each` and the trace; tell an animation overlap from a real obscured row (record which)
+- If animation: wait for the dialog's animations to finish (or for its final transform) before the Tab walk, in the journey or in `fixtures/wcag22-checks.js` for every overlay
+- If real: fix the Daily Position Monitor so a focused row is never covered, and add the case to KNOWN until then, with its own item
+- Remove the `FLAKY-QUARANTINE` `test.fixme` in `wcag22-journeys.spec.js` and move its row in `docs/testing/flaky_test_quarantine_process.md` out of Quarantined
+
+**Acceptance Criteria**
+- The Daily Position Monitor journey passes 20 consecutive local runs in both themes (`--repeat-each=20`)
+- The cause (animation or real) is recorded in this item
+- No `FLAKY-QUARANTINE` marker remains for this journey
 
 ---
