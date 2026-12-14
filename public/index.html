@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="Momentum Trading Assistant: a daily checklist for one rules-based momentum strategy" />
+    <!-- ST-26 (BLG-SEC-49, v9.19): keep the site out of search results until access control (BLG-SEC-48) ships.
+         Not access control. robots.txt alone is not read at a project-site path (BLG-SEC-50), so this tag is the working control. -->
+    <meta name="robots" content="noindex, nofollow" />
     <!-- style-src 'unsafe-inline' exception (BLG-SEC-12, ST-18, EPIC-04, v8.4): src/components/ui/chart.js's
          ChartStyle renders a <style> element via dangerouslySetInnerHTML with per-render, per-chart-config CSS
          custom properties (--color-<key>), scoped under [data-chart=<id>] and conditionally under .dark for

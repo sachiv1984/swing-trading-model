@@ -30,6 +30,13 @@ Exit codes (read by .github/workflows/market-data-volume-check.yml):
      table unreadable). The workflow fails loudly on this, as
      ai-daily-cost-check.yml does.
 
+Timing (ST-29, BLG-OPS-223, v9.19): the report call timed out at 60 s on two
+scheduled runs, and the two runs that passed took about 49 s and 59 s. Before
+the report call the script wakes the API with GET /health (retried on a
+timeout or connection error, since Render may be starting the instance), then
+times the report call on its own. It prints both durations, so the run log
+shows how long the instance took to wake and how long the report itself took.
+
 Usage:
     API_URL=... API_KEY=... python3 scripts/check_market_data_volume.py \
         [--baseline docs/ops/data_pipeline_cost_baseline.md] [--message-file out.txt]
@@ -38,6 +45,7 @@ import argparse
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -45,6 +53,11 @@ import requests
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASELINE_PATH = REPO_ROOT / "docs" / "ops" / "data_pipeline_cost_baseline.md"
 THRESHOLD_MULTIPLIER = 2
+WARMUP_ATTEMPTS = 3
+WARMUP_TIMEOUT_S = 60
+WARMUP_RETRY_DELAY_S = 5
+REPORT_TIMEOUT_S = 120
+WARMUP_RETRY_STATUSES = (502, 503, 504)  # proxy answers while the instance starts
 TOP_FEATURES = 3
 COMBINED = "combined"
 
@@ -117,15 +130,51 @@ def load_baseline(path=DEFAULT_BASELINE_PATH):
 # Report (GET /ops/api-call-attribution?window=weekly)
 # ---------------------------------------------------------------------------
 
-def fetch_weekly_report(api_url, api_key, timeout=60):
+def warm_up(api_url, attempts=WARMUP_ATTEMPTS, timeout=WARMUP_TIMEOUT_S,
+            retry_delay=WARMUP_RETRY_DELAY_S, sleep=None):
+    """Wake the API before the report call: GET /health until it answers.
+
+    A timeout, a connection error, or a 502, 503 or 504 (what Render's proxy
+    answers while the instance is starting or redeploying) is retried. Any
+    other answer, including a 500 from the app itself, means the instance is
+    up. Prints each attempt's duration.
+    Never raises: if the API stays unreachable, the report call that follows
+    fails and the check exits 2 as before. Returns True if /health answered."""
+    url = f"{api_url.rstrip('/')}/health"
+    for attempt in range(1, attempts + 1):
+        started = time.monotonic()
+        try:
+            resp = requests.get(url, timeout=timeout)
+        except requests.RequestException as exc:
+            print(f"[INFO] warm-up GET /health attempt {attempt}/{attempts}: no answer after "
+                  f"{time.monotonic() - started:.1f} s ({type(exc).__name__})")
+            if attempt < attempts:
+                (sleep or time.sleep)(retry_delay)
+            continue
+        print(f"[INFO] warm-up GET /health attempt {attempt}/{attempts}: HTTP {resp.status_code} "
+              f"in {time.monotonic() - started:.1f} s")
+        if resp.status_code not in WARMUP_RETRY_STATUSES:
+            return True
+        if attempt < attempts:
+            (sleep or time.sleep)(retry_delay)
+    return False
+
+
+def fetch_weekly_report(api_url, api_key, timeout=REPORT_TIMEOUT_S):
     """Return the report's `data` object. Any failure raises CheckError: a
-    failed report call is never treated as zero calls."""
+    failed report call is never treated as zero calls. Prints the call's
+    duration, whether it succeeds or fails."""
     url = f"{api_url.rstrip('/')}/ops/api-call-attribution"
+    started = time.monotonic()
     try:
         resp = requests.get(url, params={"window": "weekly"},
                             headers={"X-API-Key": api_key}, timeout=timeout)
     except requests.RequestException as exc:
+        print(f"[INFO] report call GET /ops/api-call-attribution?window=weekly: no answer after "
+              f"{time.monotonic() - started:.1f} s")
         raise CheckError(f"report call failed: {exc}") from exc
+    print(f"[INFO] report call GET /ops/api-call-attribution?window=weekly: HTTP {resp.status_code} "
+          f"in {time.monotonic() - started:.1f} s")
     if resp.status_code != 200:
         raise CheckError(f"report call returned HTTP {resp.status_code}: {resp.text[:500]}")
     try:
@@ -224,6 +273,7 @@ def run(api_url, api_key, baseline_path=DEFAULT_BASELINE_PATH):
     if not api_url or not api_key:
         raise CheckError("API_URL and API_KEY must be set")
     baseline = load_baseline(baseline_path)
+    warm_up(api_url)
     report = fetch_weekly_report(api_url, api_key)
     message = build_message(find_exceedances(report, baseline), report)
     return (1, message) if message else (0, None)

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (EPIC-06 PR #2362 review, `2026-12-10__release-v9.19` — 1 new item added: BLG-GOV-434); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-BE-243 bannered ✅ COMPLETE: all 25 production US trades show the split, no backfill needed); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-OPS-221 bannered ✅ COMPLETE: live source map returns 404); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior — 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior — 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -3639,6 +3639,7 @@ ST-23's first AC reviews 10 production AI outputs drawn from the `BLG-AI-06` sam
 ---
 
 ### BLG-OPS-201 — Populate the cost-by-feature-area report with a full month of production data
+✅ COMPLETE — 2026-12-14 (`2026-12-10__release-v9.19` ST-31, EPIC-04). November 2026 recorded in `docs/ops/cost_by_feature_area.md` §6, read from production on 2026-12-14 through the read-only Supabase MCP connection the user set up in session. Total $0.01 (12 Claude calls); 26,040 market-data calls, 858 failed.
 **Priority:** P3 (Low)
 **Type:** Operations / Cost Monitoring
 **Owner:** FinOps & Resource Architect; Infrastructure & Operations Owner
@@ -6960,6 +6961,48 @@ Until access control (`BLG-SEC-48`) ships, the public site has no `robots.txt` a
 
 ---
 
+### BLG-SEC-50 — Serve a disallow-all robots.txt at the GitHub Pages host root
+**Priority:** P3 (Low)
+**Type:** Security / Discoverability
+**Owner:** Cybersecurity & Trust Lead
+**Source:** ST-26/EPIC-04 (`2026-12-10__release-v9.19`) Pass A ruling by the user as Cybersecurity & Trust Lead — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+**Depends on:** BLG-SEC-48 (access control; may make this item moot)
+
+**Problem**
+The app is a GitHub Pages project site at `sachiv1984.github.io/swing-trading-model`. Crawlers read `robots.txt` only at the host root (`https://sachiv1984.github.io/robots.txt`, 404 on 2026-12-14), so the `public/robots.txt` added by ST-26 (`BLG-SEC-49`) is served at `/swing-trading-model/robots.txt` but ignored. The `noindex` meta tag is the control that works. The host root is served from a separate `sachiv1984.github.io` user-site repository, outside this repo.
+
+**Scope**
+- Create or update the `sachiv1984.github.io` user-site repository with a `robots.txt` disallowing `/swing-trading-model/` (or all paths)
+- Or close this item if `BLG-SEC-48` access control makes it moot
+
+**Acceptance Criteria**
+- `https://sachiv1984.github.io/robots.txt` returns 200 with a `Disallow` covering `/swing-trading-model/`, checked and dated in `credential_policy.md` §1.1
+- Or the item is closed with `BLG-SEC-48` recorded as the reason
+
+---
+
+### BLG-SEC-51 — Add the read-only Supabase MCP sign-in to the credential register
+**Priority:** P2 (Medium)
+**Type:** Security / Credential Management
+**Owner:** Cybersecurity & Trust Lead
+**Source:** ST-31, EPIC-04 (`2026-12-10__release-v9.19`): the user connected the Supabase MCP server in read-only mode to give the engine production read access — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+
+**Problem**
+On 2026-12-14 the user signed Claude Code in to the Supabase MCP server through OAuth. It is configured in local scope (`~/.claude.json`, not the repo) for the production project only, with `read_only=true` and only the `database`, `debugging` and `docs` tools. The OAuth grant itself asks for read access across the account (organisations, projects, database, analytics, secrets, edge functions, environment, storage), which is wider than the configured tools. `docs/operations/credential_policy.md` lists every production credential, and this one is not on it.
+
+**Scope**
+- Add a row for the Supabase MCP sign-in to `credential_policy.md`: owner, where it is stored, the configured scope versus the OAuth grant's scope, the rule that each query is shown to the user before it runs, and how to revoke it (`claude mcp remove supabase` plus revoking the app under Supabase account settings)
+- Set a review or rotation rule
+
+**Acceptance Criteria**
+- `credential_policy.md` lists the Supabase MCP sign-in with owner, both scopes, revocation steps and a review rule
+
+---
+
 ### BLG-GOV-425 — Measure per-story ceremony and reserve sprint capacity for it
 **Priority:** P3 (Low)
 **Type:** Governance / Capacity
@@ -7912,6 +7955,93 @@ ST-33 added `data_status: ok | unavailable` to `get_earnings()`. Two other calle
 
 ---
 
+### BLG-OPS-226 — Find why Yahoo failures rose to 286 a week, 13 times the baseline
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner
+**Source:** ST-29/EPIC-04 (`2026-12-10__release-v9.19`): the first completing run of `market-data-volume-check.yml` (run 49287182058, `workflow_dispatch` on the EPIC branch, 2026-12-14T12:33Z) reported a real §5 exceedance and sent the Telegram advisory — 2026-12-14
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+The weekly production report for 2026-12-07 to 2026-12-14 shows 286 Yahoo failures against the `data_pipeline_cost_baseline.md` §4 baseline of 21 (re-recorded 2026-11-24 after the BLG-OPS-217 fix). Yahoo's top features by calls were `POST /signals/generate` (3,035), `POST /screener/run` (570) and `GET /positions` (163); the run log shows calls by feature, not failures by feature, so which feature is failing is not yet known. Failed price fetches can leave signals, screener results or position prices stale.
+
+**Scope**
+- Read the production weekly report's `by_feature` failure counts (or `api_call_log` failures by feature and day, read-only) for the week to 2026-12-14
+- Find the cause per failing feature (a Yahoo block or burst, a ticker format, a code change since 2026-11-24) using the cause-separating queries of BLG-OPS-217
+- Fix the cause, or document it as expected and re-record §4 with the reason
+
+**Acceptance Criteria**
+- Failures by feature for the week are recorded in `data_pipeline_cost_baseline.md`, with the cause of each feature's rise
+- The next scheduled `market-data-volume-check.yml` run after the fix reports Yahoo failures within 2x the §4 baseline, or §4 is re-recorded with a documented reason
+
+---
+
+### BLG-OPS-227 — Correct the hosting docs that say production is on Render Starter, and keep the free instance awake for the scheduled checks
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure Documentation
+**Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
+**Source:** ST-29 and ST-31, EPIC-04 (`2026-12-10__release-v9.19`): the user confirmed production runs on Render's free plan — 2026-12-14
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+About 15 documents (most in `docs/ops/`, including `render_hosting_tier_review_2026-08-21.md`, `render_starter_tier_headroom_reassessment_2026-08-13.md`, `arc5_hosting_cost_projection.md` and `api_performance_baseline.md`) say production runs on a Render Starter instance. It runs on the free plan, which sleeps after 15 minutes without traffic. Cost reviews, headroom assessments and the API latency baseline were reasoned on the wrong plan. The 15-minute `health-check-alert.yml` schedule was meant to catch outages, but GitHub runs it a median of about 118 minutes apart, so it neither keeps the instance awake nor bounds how long a sleeping instance goes unnoticed. ST-29 found slow weekly-report runs after health-poll gaps of 66–516 minutes.
+
+**Scope**
+- Correct every document that states the production plan, recording the free plan, its sleep behaviour and the date it was confirmed; mark superseded reasoning instead of rewriting dated reviews
+- Decide, with the FinOps & Resource Architect, whether to stay on the free plan; if staying, decide whether scheduled jobs that call the API should wake it first (as ST-29's volume check now does) and record the decision
+- Record in `health-check-alert.yml`'s header comment that GitHub's schedule does not run it every 15 minutes
+
+**Acceptance Criteria**
+- `grep -rli starter docs/ | xargs grep -il render` lists only documents that say production was once described as Starter, or that discuss Starter as an option
+- The plan decision and the wake-up rule for scheduled jobs are recorded in `docs/ops/`, with the date and the deciding owner
+
+---
+
+### BLG-OPS-228 — Confirm the volume check's warm-up on a run that meets a sleeping instance
+**Priority:** P3 (Low)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner
+**Source:** PR #2363 review (Director of Quality, agent-mediated), EPIC-04 `2026-12-10__release-v9.19`, ST-29 — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+
+**Problem**
+ST-29's completing run (49287182058) found the API already awake: `/health` answered in 0.8 s. The warm-up's retry path, which ST-29 added to absorb a Render free-plan cold start, has run only in unit tests, never against a sleeping instance. Separately, the module docstring of `scripts/check_market_data_volume.py` says the warm-up retries "on a timeout or connection error", but the code and the workflow header also retry a 502, 503 or 504 from Render's proxy.
+
+**Scope**
+- Read the logs of the first scheduled Monday runs after merge and find one where the first warm-up attempt took more than 10 s or was retried
+- Record its warm-up and report durations in `docs/ops/data_pipeline_cost_baseline.md` §5
+- Align the module docstring with `warm_up()` (add the 502/503/504 retry)
+
+**Acceptance Criteria**
+- A dated run ID with a slow or retried warm-up, followed by a report call that succeeded, is recorded in §5; or, after four scheduled runs with none, §5 records that no cold start was seen and this item is closed
+- The module docstring names the 502/503/504 retry
+
+---
+
+### BLG-OPS-229 — Decide which feature area signal generation belongs to in the cost report
+**Priority:** P3 (Low)
+**Type:** Operations / Cost Monitoring
+**Owner:** FinOps & Resource Architect; Product Owner
+**Source:** PR #2363 review (Product Owner, agent-mediated), EPIC-04 `2026-12-10__release-v9.19`, ST-31 — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+
+**Problem**
+In November 2026, `POST /signals/generate` made 12,140 of core CRUD's 13,712 market-data calls (`docs/ops/cost_by_feature_area.md` §6). The §2 mapping puts it in core CRUD, but it is a nightly batch like the screener. Counted as screener work, the screener's work-unit share would go from 47.3% to about 94%. When Render's plan becomes paid, this mapping decides which area carries the dyno charge.
+
+**Scope**
+- Decide whether `POST /signals/generate` is screener work, core work, or its own area
+- If the mapping changes, update `SCREENER_ROUTE_PATTERNS` in `scripts/cost_by_feature_area.py`, its tests and §2, and note the change under §6 so months stay comparable
+
+**Acceptance Criteria**
+- §2 records the decision, its owner and its date
+- If changed, `tests/test_cost_by_feature_area.py` covers `POST /signals/generate` in its new area
+
+---
+
 ### BLG-QA-283 — Give the chart test-data seeds UK prices in pounds
 **Priority:** P3 (Low)
 **Type:** QA / Test Automation
@@ -8148,6 +8278,7 @@ Trade History restores the stored rules option once on arrival: a mount effect c
 ---
 
 ### BLG-OPS-224 — Confirm the v9.18 tables exist on production after deploy
+✅ COMPLETE — 2026-12-14 (`2026-12-10__release-v9.19` ST-30, EPIC-04). Production read-only check run by the user on 2026-12-10: `position_split_adjustments` matched DS-42 (all 9 columns, its indexes); `loop_events` was absent, so the user ran the DS-43 Up Migration on production and the re-check showed its primary key and `idx_loop_events_type_created`. Recorded in `claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-04.md` (ST-30).
 **Priority:** P3 (Low)
 **Type:** Operations / Infrastructure
 **Owner:** Infrastructure & Operations Owner

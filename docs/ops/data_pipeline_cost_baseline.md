@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-11-24 (ST-32, EPIC-06, v9.18, BLG-OPS-217 — §4 re-recorded from the post-fix production weekly report: Yahoo failures 665 → 21; the remaining GET /positions failures are one Yahoo token refusal, documented as expected); prior — 2026-11-13 (ST-15, EPIC-06, v9.17, BLG-OPS-217 — §4 causes of the on-demand Yahoo failures recorded from a production api_call_log read, with the fix per feature); prior — 2026-11-13 (ST-16, EPIC-06, v9.17, BLG-OPS-195 — §5 is now checked weekly by `market-data-volume-check.yml`, which reads the §4 table); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-14 (ST-29, EPIC-04, v9.19, BLG-OPS-223 — §5: the volume check wakes the API before the report call and logs both durations); prior — 2026-11-24 (ST-32, EPIC-06, v9.18, BLG-OPS-217 — §4 re-recorded from the post-fix production weekly report: Yahoo failures 665 → 21; the remaining GET /positions failures are one Yahoo token refusal, documented as expected); prior — 2026-11-13 (ST-15, EPIC-06, v9.17, BLG-OPS-217 — §4 causes of the on-demand Yahoo failures recorded from a production api_call_log read, with the fix per feature); prior history retained — see prior entries in version control
 **Source:** ST-30 (`BLG-OPS-18`), EPIC-05, cycle `2026-10-16__release-v9.13`
 
 # Data Pipeline Cost Baseline
@@ -89,6 +89,8 @@ An advisory is raised when, for any source, the last 7 days exceed **2× the bas
 An advisory is a prompt to check the attribution report's `by_feature` breakdown for the feature that grew, not an automatic action.
 
 **Automated check (ST-16, `BLG-OPS-195`, v9.17).** `.github/workflows/market-data-volume-check.yml` runs every Monday at 08:00 UTC. It runs `scripts/check_market_data_volume.py`, which calls `GET /ops/api-call-attribution?window=weekly` on production and compares the result with the §4 table. When any figure is more than 2× its baseline, it sends a Telegram message naming the source, the figure, the baseline and the source's top 3 features by calls. A failed report call, missing secrets or an unreadable §4 table fail the run and send a failure message, as `ai-daily-cost-check.yml` does; a failed call is never read as zero.
+
+**Report call timing (ST-29, `BLG-OPS-223`, v9.19).** The report call hit the script's 60 s read timeout on the 2026-11-16 and 2026-11-23 runs, and the 2026-11-30 and 2026-12-07 runs passed in about 59 s and 49 s. The script now wakes the API with `GET /health` first (up to 3 attempts of 60 s, retried on a timeout, a connection error, or a 502, 503 or 504 from Render's proxy while the instance starts), then calls the report with a 120 s timeout. It prints the duration of each warm-up attempt and of the report call, so each run's log shows how long the instance took to wake and how long the report took. The job's timeout is 10 minutes.
 
 - **The §4 table is the only copy of the baseline.** The script reads it at run time, so re-recording §4 changes the check. Keep its layout: one row per source with the service name in backticks, and a **Combined** row. The script fails loudly if it cannot read them.
 - **Exactly 2× is not an advisory**; the rule is "more than".

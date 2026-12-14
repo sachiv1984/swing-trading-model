@@ -1,8 +1,8 @@
 **Owner:** FinOps & Resource Architect; Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-10-30 (ST-39, BLG-OPS-85, EPIC-06, v9.14 — created: method, allocation rule and generator; monthly figures pending, BLG-OPS-201)
+**Version:** 1.1
+**Last Updated:** 2026-12-14 (ST-31, BLG-OPS-201, EPIC-04, v9.19 — November 2026 figures recorded (§6); production is on Render's free plan, so the dyno charge is $0 (§3, §4); §5 command uses the backend virtualenv); prior — 2026-10-30 (ST-39, BLG-OPS-85, EPIC-06, v9.14 — created: method, allocation rule and generator; monthly figures pending, BLG-OPS-201); prior history retained — see prior entries in version control
 **Cycle:** 2026-10-29__release-v9.14 (ST-39)
 
 ---
@@ -32,12 +32,12 @@ No view partitioned the system's cost by feature area (BLG-OPS-85). This report 
 |------|--------|-----------------|
 | Claude API | `claude_audit_log.cost_usd`, one row per call | Directly: all AI endpoints |
 | Market-data providers | `api_call_log` rows × `UNIT_COST_USD` (`backend/utils/api_attribution.py`), one row per HTTP attempt | Directly, by the route's area. Every unit cost is $0 today (`data_pipeline_cost_baseline.md` §2), so this column shows volume until a provider charges. |
-| Render production dyno | The month's invoice (Render reports no per-route usage) | Allocated (§4) |
+| Render production dyno | The month's invoice (Render reports no per-route usage). Production runs on Render's free plan (confirmed by the user, 2026-12-14), so the charge is $0 | Allocated (§4); $0 while on the free plan |
 | Supabase, GitHub Actions | — | Not allocated: Supabase is on the Free plan and Actions minutes are not billed for this public repository. Add a row if either starts charging. |
 
 ## 4. How the Shared Render Dyno Cost Is Allocated
 
-The dyno is a fixed monthly charge: one Starter instance serves every feature, and using a feature less does not lower the bill. Allocating it is for visibility, to show which area the fixed spend mainly serves, not a marginal cost.
+The dyno is a fixed monthly charge: one instance serves every feature, and using a feature less does not lower the bill. Production is on Render's free plan today, so there is no charge to split and every area's dyno share is $0.00; the rule below applies from the first month the plan is paid. Allocating it is for visibility, to show which area the fixed spend mainly serves, not a marginal cost.
 
 **Rule:** each area's share of the month's dyno charge equals its share of **work units**, where one work unit is one Claude call (`claude_audit_log` row) or one market-data call (`api_call_log` row).
 
@@ -50,26 +50,40 @@ The dyno is a fixed monthly charge: one Starter instance serves every feature, a
 Run against production (read-only; a single `SET TRANSACTION READ ONLY` session), with the dyno charge from that month's Render invoice (BLG-OPS-207):
 
 ```bash
-DATABASE_URL=<production URL> python3 scripts/cost_by_feature_area.py --month 2026-11 --render-monthly-usd <invoice amount>
+DATABASE_URL=<production URL> backend/.venv/bin/python3 scripts/cost_by_feature_area.py --month 2026-11 --render-monthly-usd <invoice amount>
 ```
+
+Use the backend virtualenv (CLAUDE.md §9): the script imports `backend/utils/api_attribution.py`, whose dependencies (pandas among them) the system `python3` does not have. Pass `--render-monthly-usd 0` while production is on the free plan.
+
+Without a production `DATABASE_URL`, the same figures can be produced through a read-only Supabase connection (the Supabase MCP server in read-only mode): run the script's `CLAUDE_SQL` and `MARKET_SQL` queries with the month's UTC bounds and the `PROVIDER_SERVICES` list written in, then pass the rows to the script's `partition()` and `render_markdown()`. November 2026 was produced this way.
 
 Paste the printed table into §6 under its month, with the date it was read. Months are UTC calendar months, and only complete months are recorded. `tests/test_cost_by_feature_area.py` covers the area mapping, the month bounds and the allocation.
 
 ## 6. Monthly Figures
 
-**Pending.** The first complete month of production data is recorded under BLG-OPS-201 (post-merge: the production tables cannot be reached from CI or the governed environment). The table will take this form:
+### 2026-11
+
+Data read 2026-12-14 (production, read-only Supabase connection, §5). Render dyno charge allocated: $0.00 (free plan).
 
 | Feature area | Claude calls | Claude cost | Market-data calls (failed) | Market-data cost | Work-unit share | Render dyno share | Total |
 |--------------|-------------:|------------:|---------------------------:|-----------------:|----------------:|------------------:|------:|
-| AI endpoints | — | — | — | — | — | — | — |
-| Screener | — | — | — | — | — | — | — |
-| Core CRUD | — | — | — | — | — | — | — |
-| Unattributed (outside a request) | — | — | — | — | — | — | — |
+| AI endpoints | 12 | $0.0133 | 0 (0) | $0.0000 | 0.0% | $0.00 | $0.01 |
+| Screener | 0 | $0.0000 | 12328 (58) | $0.0000 | 47.3% | $0.00 | $0.00 |
+| Core CRUD | 0 | $0.0000 | 13712 (800) | $0.0000 | 52.6% | $0.00 | $0.00 |
+| Unattributed (outside a request) | 0 | $0.0000 | 0 (0) | $0.0000 | 0.0% | $0.00 | $0.00 |
+| **Total** | 12 | $0.0133 | 26040 (858) | $0.0000 | 100% | $0.00 | $0.01 |
+
+What the month shows:
+
+- **The whole month cost $0.01.** Every provider's unit cost is $0, Render and Supabase are on free plans, and the only billed spend was 12 Claude calls (10 trade debriefs, 2 trade plans). The AI share rounds to 0.0% of work units (12 of 26,052).
+- **Core CRUD's volume is mostly signal generation.** `POST /signals/generate` made 12,140 of core's 13,712 market-data calls. It sits in core under §2's mapping, but it is the same nightly batch pattern as the screener; with it counted as screener work, the screener would carry about 94% of work units.
+- **Failures cluster on three Yahoo-backed routes:** `GET /earnings/{ticker}` (393 of 448 failed), `GET /positions` (301 of 468) and `GET /positions/{position_id}/gap-risk` (68 of 76). Together they make 762 of November's 858 failures, so they are the first place to look for the weekly Yahoo exceedance in BLG-OPS-226.
+- **Nothing was unattributed:** every market-data call ran inside a request.
 
 ## 7. Sign-Off
 
 - [x] Report partitions cost by feature area (AI endpoints, screener, core CRUD) from `claude_audit_log` and the API-call attribution data (§2, §3, §5)
 - [x] Shared Render dyno allocation stated (§4)
-- [ ] Populated for at least one complete month of production data: post-merge, BLG-OPS-201
-- Prepared by: Sprint Execution Engine (ST-39)
-- Date: 2026-10-30
+- [x] Populated for at least one complete month of production data: November 2026, read 2026-12-14 (§6; ST-31, BLG-OPS-201)
+- Prepared by: Sprint Execution Engine (ST-39; §6 populated ST-31)
+- Date: 2026-10-30; populated 2026-12-14

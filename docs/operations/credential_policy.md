@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-12-14 (v9.19 EPIC-02 post-merge, BLG-OPS-221 — §1.1: the source map is no longer published; the read-access risk is unchanged); prior — 2026-11-19 (ST-05, EPIC-01, v9.18, BLG-SEC-46 — §1.1 re-review: read access to the owner's data is no longer accepted; remedy access control in front of the site (BLG-SEC-48, v9.20), interim noindex/robots.txt (BLG-SEC-49); review triggers updated); prior — 2026-10-15 (ST-27, EPIC-04, v9.12, BLG-SEC-42 — `REACT_APP_API_KEY` reclassified: full write scope, public bundle; Product Owner accept-risk recorded, ESC-EXEC-20261015-01); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-14 (ST-26, EPIC-04, v9.19, BLG-SEC-49 — §1.1: noindex and robots.txt done; robots.txt is not read at a project-site path, BLG-SEC-50); prior — 2026-12-14 (v9.19 EPIC-02 post-merge, BLG-OPS-221 — §1.1: the source map is no longer published; the read-access risk is unchanged); prior — 2026-11-19 (ST-05, EPIC-01, v9.18, BLG-SEC-46 — §1.1 re-review: read access to the owner's data is no longer accepted; remedy access control in front of the site (BLG-SEC-48, v9.20), interim noindex/robots.txt (BLG-SEC-49); review triggers updated); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-05 (v3.2 ST-15)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -55,6 +55,7 @@ Frontend secrets (`REACT_APP_API_KEY`) are embedded in the built JS bundle, whic
 - **Decision: the acceptance no longer covers read access.** "Single-user app with no other users' data at risk" is true but misses the point: the data at risk is the owner's own financial record. A read-only or allowlisted key (option (a)) does not help, because it still exposes every read.
 - **Remedy:** put access control in front of the static site and the API, so only the owner can load the app or call it (for example Cloudflare Access or an authenticating proxy) — filed as `BLG-SEC-48`, provisional target v9.20 (the roadmap's conditional v9.20 access row).
 - **Interim, until the remedy ships:** add `noindex` and a disallow-all `robots.txt` so search engines do not list the site — filed as `BLG-SEC-49`. This reduces discoverability only; it is not access control.
+  - **Done 2026-12-14 (v9.19 ST-26, EPIC-04):** `public/index.html` and `public/404.html` carry `<meta name="robots" content="noindex, nofollow">`, and `public/robots.txt` disallows all paths (checked in the production build output; `tests/test_public_noindex.py`). **Limit:** the app is a GitHub Pages project site, so `robots.txt` is served at `/swing-trading-model/robots.txt`, where crawlers do not read it; they read only the host root, `https://sachiv1984.github.io/robots.txt` (404 on 2026-12-14, served from a separate user-site repository). The `noindex` tag is the control that works. A host-root `robots.txt` is filed as `BLG-SEC-50` (Cybersecurity & Trust Lead ruling, 2026-12-14).
 - **Write access:** the 2026-10-15 acceptance of write scope stands until `BLG-SEC-48` ships, and ends with it.
 - **Review triggers (updated):** in addition to the triggers above, revisit at once if `BLG-SEC-48` slips past v9.20, if the URL is found indexed or linked anywhere public, or if any read of the API from a client other than the owner's is seen in Render logs.
 
@@ -124,6 +125,7 @@ If a credential is suspected compromised:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.4 | 2026-12-14 | ST-26 (BLG-SEC-49, EPIC-04, v9.19): §1.1 records the interim `noindex` tags and `robots.txt` as done, and the limit that `robots.txt` is not read at a project-site path; host-root `robots.txt` filed as BLG-SEC-50 (Cybersecurity & Trust Lead ruling, the user, 2026-12-14). |
 | 1.3 | 2026-12-14 | v9.19 EPIC-02 post-merge (ST-16, BLG-OPS-221), approved by the Cybersecurity & Trust Lead (the user, in session): §1.1 notes the source map has not been published since 2026-12-14 (live `.map` returns 404). The minified bundle and its key are still public, so the read-access finding and its remedies (BLG-SEC-48, BLG-SEC-49) are unchanged. |
 | 1.2 | 2026-11-19 | ST-05 (BLG-SEC-46, EPIC-01, v9.18): §1.1 re-review by the Cybersecurity & Trust Lead and the Product Owner. Read access to the owner's data is no longer accepted; remedy is access control in front of the site and API (BLG-SEC-48, v9.20); interim `noindex`/`robots.txt` (BLG-SEC-49); write-scope acceptance ends when BLG-SEC-48 ships; review triggers extended. `ESC-EXEC-20261119-01` resolved. |
 | 1.1 | 2026-10-15 | ST-27 (BLG-SEC-42, EPIC-04, v9.12): `REACT_APP_API_KEY` reclassified from low-sensitivity to full write scope (all 150 routes, 61 writes, one shared `API_KEY`), exposed in the public bundle. New §1.1 records the scope, the Product Owner accept-risk decision (ESC-EXEC-20261015-01 option (b)), and review triggers. |

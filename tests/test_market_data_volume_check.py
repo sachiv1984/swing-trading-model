@@ -185,6 +185,7 @@ def _run_main(tmp_path, response=None, exc=None):
     message_file = tmp_path / "msg.txt"
     getter = MagicMock(side_effect=exc) if exc else MagicMock(return_value=response)
     with patch.object(cmv.requests, "get", getter), \
+         patch.object(cmv.time, "sleep"), \
          patch.dict("os.environ", {"API_URL": "https://api.example", "API_KEY": "k"}):
         code = cmv.main(["--baseline", str(baseline), "--message-file", str(message_file)])
     return code, message_file, getter
@@ -238,6 +239,95 @@ def test_main_within_baseline_exits_0(tmp_path):
     code, message_file, _ = _run_main(tmp_path, _response(200, {"status": "ok", "data": report}))
     assert code == 0
     assert not message_file.exists()
+
+
+# ---------------------------------------------------------------------------
+# ST-29 (BLG-OPS-223) — warm-up and timing
+# ---------------------------------------------------------------------------
+
+def test_warm_up_retries_a_timeout_then_stops_at_the_first_answer(capsys):
+    getter = MagicMock(side_effect=[requests.ReadTimeout("read timed out"), _response(200, {"status": "ok"})])
+    sleep = MagicMock()
+    with patch.object(cmv.requests, "get", getter):
+        assert cmv.warm_up("https://api.example/", sleep=sleep) is True
+    assert getter.call_count == 2
+    assert getter.call_args_list[0].args[0] == "https://api.example/health"
+    assert getter.call_args_list[0].kwargs["timeout"] == cmv.WARMUP_TIMEOUT_S
+    sleep.assert_called_once_with(cmv.WARMUP_RETRY_DELAY_S)
+    out = capsys.readouterr().out
+    assert "attempt 1/3: no answer after" in out and "ReadTimeout" in out
+    assert "attempt 2/3: HTTP 200 in" in out
+
+
+@pytest.mark.parametrize("status", [200, 401, 429, 500])
+def test_warm_up_counts_an_app_answer_as_awake(status):
+    getter = MagicMock(return_value=_response(status, {"status": "x"}))
+    sleep = MagicMock()
+    with patch.object(cmv.requests, "get", getter):
+        assert cmv.warm_up("https://api.example", sleep=sleep) is True
+    assert getter.call_count == 1
+    sleep.assert_not_called()
+
+
+@pytest.mark.parametrize("status", [502, 503, 504])
+def test_warm_up_retries_a_proxy_answer_while_the_instance_starts(status, capsys):
+    getter = MagicMock(side_effect=[_response(status, {}), _response(200, {"status": "ok"})])
+    sleep = MagicMock()
+    with patch.object(cmv.requests, "get", getter):
+        assert cmv.warm_up("https://api.example", sleep=sleep) is True
+    assert getter.call_count == 2
+    sleep.assert_called_once_with(cmv.WARMUP_RETRY_DELAY_S)
+    assert f"attempt 1/3: HTTP {status} in" in capsys.readouterr().out
+
+
+def test_warm_up_gives_up_after_proxy_answers_on_every_attempt():
+    getter = MagicMock(return_value=_response(503, {}))
+    sleep = MagicMock()
+    with patch.object(cmv.requests, "get", getter):
+        assert cmv.warm_up("https://api.example", sleep=sleep) is False
+    assert getter.call_count == cmv.WARMUP_ATTEMPTS
+    assert sleep.call_count == cmv.WARMUP_ATTEMPTS - 1
+
+
+def test_warm_up_never_raises_when_the_api_stays_down(capsys):
+    getter = MagicMock(side_effect=requests.ConnectionError("refused"))
+    sleep = MagicMock()
+    with patch.object(cmv.requests, "get", getter):
+        assert cmv.warm_up("https://api.example", sleep=sleep) is False
+    assert getter.call_count == cmv.WARMUP_ATTEMPTS
+    assert sleep.call_count == cmv.WARMUP_ATTEMPTS - 1   # no sleep after the last attempt
+    assert capsys.readouterr().out.count("no answer after") == cmv.WARMUP_ATTEMPTS
+
+
+def test_main_wakes_the_api_before_the_report_and_logs_the_report_duration(tmp_path, capsys):
+    report = _report({"alpaca_data": (2616, 0), "yahoo": (4488, 665)})
+    code, _, getter = _run_main(tmp_path, _response(200, {"status": "ok", "data": report}))
+    assert code == 0
+    urls = [c.args[0] for c in getter.call_args_list]
+    assert urls == ["https://api.example/health", "https://api.example/ops/api-call-attribution"]
+    assert getter.call_args_list[1].kwargs["timeout"] == cmv.REPORT_TIMEOUT_S == 120
+    out = capsys.readouterr().out
+    assert "warm-up GET /health attempt 1/3: HTTP 200 in" in out
+    assert "report call GET /ops/api-call-attribution?window=weekly: HTTP 200 in" in out
+
+
+def test_report_duration_is_logged_when_the_report_call_times_out(tmp_path, capsys):
+    baseline = tmp_path / "baseline.md"
+    baseline.write_text(BASELINE_MD, encoding="utf-8")
+    getter = MagicMock(side_effect=[_response(200, {"status": "ok"}), requests.ReadTimeout("read timed out")])
+    with patch.object(cmv.requests, "get", getter), \
+         patch.dict("os.environ", {"API_URL": "https://api.example", "API_KEY": "k"}):
+        assert cmv.main(["--baseline", str(baseline)]) == 2
+    captured = capsys.readouterr()
+    assert "report call GET /ops/api-call-attribution?window=weekly: no answer after" in captured.out
+    assert "report call failed" in captured.err
+
+
+def test_workflow_timeout_covers_the_worst_case_warm_up_and_report():
+    job = _workflow()["jobs"]["check-market-data-volume"]
+    worst_s = (cmv.WARMUP_ATTEMPTS * cmv.WARMUP_TIMEOUT_S
+               + (cmv.WARMUP_ATTEMPTS - 1) * cmv.WARMUP_RETRY_DELAY_S + cmv.REPORT_TIMEOUT_S)
+    assert job["timeout-minutes"] * 60 >= worst_s + 120   # 2 min for checkout and setup
 
 
 # ---------------------------------------------------------------------------
