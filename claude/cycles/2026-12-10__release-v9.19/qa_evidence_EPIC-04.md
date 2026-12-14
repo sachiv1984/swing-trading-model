@@ -12,7 +12,9 @@ Last Updated: 2026-12-14
 
 ## Story Evidence
 
-### Confirm the v9.18 tables exist on production after deploy (ST-30, BLG-OPS-224)
+### Confirm the v9.18 tables exist on production after deploy
+
+**Story:** ST-30 (BLG-OPS-224)
 
 **Production read (Human-Delegation, done before execution opened):** on **2026-12-10**, after `plan release v9.19` (PR #2317) sealed, the user (Infrastructure & Operations Owner) ran read-only queries on **production** and shared the output in session:
 
@@ -23,7 +25,9 @@ Last Updated: 2026-12-14
 
 **Evidence form:** the user's in-session output (2026-12-10); recorded the same day in the engine's session memory and transcribed here on 2026-12-14. No query was run by the engine: the execution environment reaches only staging.
 
-### Stop the weekly market-data volume check timing out on the production report (ST-29, BLG-OPS-223)
+### Stop the weekly market-data volume check timing out on the production report
+
+**Story:** ST-29 (BLG-OPS-223)
 
 **Cause, from the run logs (read before choosing the fix):** the two failed scheduled runs (43925655395, 2026-11-16; 45254364709, 2026-11-23) hit the script's 60 s read timeout on the report call. The two scheduled runs that passed took about 59 s (46511636303, 2026-11-30) and 49 s (47924184871, 2026-12-07) from step start to result, so the check was still at the timeout's edge. `api_call_log` holds about 6,255 rows a week, read through `idx_acl_service_called_at`.
 
@@ -36,4 +40,23 @@ Last Updated: 2026-12-14
 
 **What the timings show:** with the instance already awake, the report including its query took 0.7 s, so the query is not the cause; the 49–60 s on the scheduled runs was the instance waking. This run did not itself meet a cold start (`/health` answered in 0.8 s), so the warm-up's behaviour on a cold instance will first show in a scheduled Monday run's log; the logged durations make that visible.
 
+**Hosting plan, confirmed after the commit (2026-12-14):** the user confirmed production runs on Render's **free** plan, not the Starter plan several `docs/ops/` documents state. A free instance sleeps after 15 minutes without traffic, which fits the slow runs: the health polls before them were 66, 434, 516 and 331 minutes apart (`health-check-alert.yml` is scheduled every 15 minutes but ran a median of about 118 minutes apart over its last 1,000 runs). The dispatch run above found the instance awake although the last health poll was 761 minutes earlier, so an idle gap alone does not prove a sleeping instance; the Monday runs' logged warm-up durations will settle it. The wrong plan in the docs and the wake-up rule for scheduled jobs are filed as `BLG-OPS-227` (P2).
+
 **Out-of-scope finding filed:** `BLG-OPS-226` (P2): find why Yahoo failures rose to 286 a week, 13 times the §4 baseline.
+
+### Populate the cost-by-feature-area report with a full month of production data
+
+**Story:** ST-31 (BLG-OPS-201)
+
+**Production read (AC 1):** the story was blocked on 2026-12-14 for a production read (`DEL-20261214-01`). In session the same day, the user (Infrastructure & Operations Owner) connected the Supabase MCP server to Claude Code in read-only mode: local scope (`~/.claude.json`, not the repo), production project only, `read_only=true`, and only the `database`, `debugging` and `docs` tools. The engine then ran the script's two read-only queries for November 2026 in UTC, each visible to the user in session as it ran:
+
+- `claude_audit_log` grouped by endpoint: 2 rows (`POST /trade-plans/generate-plan` 2 calls, $0.003449; `POST /trades/{trade_id}/debrief` 10 calls, $0.009833).
+- `api_call_log` grouped by feature and service, filtered to the 7 `PROVIDER_SERVICES`: 33 rows, 26,040 calls, 858 failed.
+
+The rows were passed through `scripts/cost_by_feature_area.py`'s own `partition()` and `render_markdown()`, with `UNIT_COST_USD` from `backend/utils/api_attribution.py` and `--render-monthly-usd 0` (free plan). The printed table is recorded in `docs/ops/cost_by_feature_area.md` §6 (v1.1) under 2026-11, with the data date 2026-12-14.
+
+**Result:** November 2026 cost $0.01 in total (12 Claude calls); screener 47.3% and core CRUD 52.6% of work units; nothing unattributed. Three Yahoo-backed routes make 762 of the 858 failures, noted in §6 as the first place to look for `BLG-OPS-226`. §3–§5 now state the free plan and that the script must run with the backend virtualenv (a run with system `python3` failed on a missing `pandas`). `BLG-OPS-201` is bannered ✅ COMPLETE.
+
+**Other production read in the same session:** `red_flag_events` holds 14 rows (oldest 2026-05-26) in 80 kB, in a 39 MB database. Recorded in `docs/ops/red_flag_events_retention_policy.md` §6 (v1.1) as the policy's first measurement; no trigger fires.
+
+**Credential follow-up filed:** `BLG-SEC-51` (P2): add the Supabase MCP sign-in to `credential_policy.md`. Its OAuth grant asks for read access across the account, which is wider than the configured tools.

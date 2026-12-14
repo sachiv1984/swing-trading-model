@@ -19,4 +19,5 @@ Last Updated: 2026-12-14
 - **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; the read is run by hand, no GitHub Actions workflow is involved.
 - **Unblock criteria:** the output and invoice amount are pasted in session; or the owner confirms the read is not available in-sprint, in which case AC 1 is `post-merge` and BLG-OPS-201 stays open (sealed `sprint_backlog.md` ST-31 Staging-only ACs).
 - **Commit format required:** `[EPIC-04][ST-31] <description>` pushed to `exec/2026-12-10__release-v9.19/EPIC-04`
-- **Status:** Pending — the user said on 2026-12-14 they will run it in this session
+- **Supplied (2026-12-14, same session):** instead of the printed table, the user connected the Supabase MCP server to Claude Code read-only (production project, `database`/`debugging`/`docs` tools only, local scope) and the engine ran the script's two queries through it, then built the table with the script's own `partition()`/`render_markdown()`. Invoice amount: $0, as production is on Render's free plan (user, 2026-12-14).
+- **Status:** sign_off_cleared — AC 1 met: November 2026 recorded in `docs/ops/cost_by_feature_area.md` §6 with data date 2026-12-14

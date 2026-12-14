@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior — 2026-12-14 (ST-30, EPIC-04, `2026-12-10__release-v9.19` — BLG-OPS-224 bannered ✅ COMPLETE: both v9.18 tables confirmed on production, DS-43 migration run by the user 2026-12-10); prior — 2026-12-14 (ST-26, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-SEC-50); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior — 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior — 2026-12-14 (ST-30, EPIC-04, `2026-12-10__release-v9.19` — BLG-OPS-224 bannered ✅ COMPLETE: both v9.18 tables confirmed on production, DS-43 migration run by the user 2026-12-10); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -3639,6 +3639,7 @@ ST-23's first AC reviews 10 production AI outputs drawn from the `BLG-AI-06` sam
 ---
 
 ### BLG-OPS-201 — Populate the cost-by-feature-area report with a full month of production data
+✅ COMPLETE — 2026-12-14 (`2026-12-10__release-v9.19` ST-31, EPIC-04). November 2026 recorded in `docs/ops/cost_by_feature_area.md` §6, read from production on 2026-12-14 through the read-only Supabase MCP connection the user set up in session. Total $0.01 (12 Claude calls); 26,040 market-data calls, 858 failed.
 **Priority:** P3 (Low)
 **Type:** Operations / Cost Monitoring
 **Owner:** FinOps & Resource Architect; Infrastructure & Operations Owner
@@ -6982,6 +6983,26 @@ The app is a GitHub Pages project site at `sachiv1984.github.io/swing-trading-mo
 
 ---
 
+### BLG-SEC-51 — Add the read-only Supabase MCP sign-in to the credential register
+**Priority:** P2 (Medium)
+**Type:** Security / Credential Management
+**Owner:** Cybersecurity & Trust Lead
+**Source:** ST-31, EPIC-04 (`2026-12-10__release-v9.19`): the user connected the Supabase MCP server in read-only mode to give the engine production read access — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+
+**Problem**
+On 2026-12-14 the user signed Claude Code in to the Supabase MCP server through OAuth. It is configured in local scope (`~/.claude.json`, not the repo) for the production project only, with `read_only=true` and only the `database`, `debugging` and `docs` tools. The OAuth grant itself asks for read access across the account (organisations, projects, database, analytics, secrets, edge functions, environment, storage), which is wider than the configured tools. `docs/operations/credential_policy.md` lists every production credential, and this one is not on it.
+
+**Scope**
+- Add a row for the Supabase MCP sign-in to `credential_policy.md`: owner, where it is stored, the configured scope versus the OAuth grant's scope, the rule that each query is shown to the user before it runs, and how to revoke it (`claude mcp remove supabase` plus revoking the app under Supabase account settings)
+- Set a review or rotation rule
+
+**Acceptance Criteria**
+- `credential_policy.md` lists the Supabase MCP sign-in with owner, both scopes, revocation steps and a review rule
+
+---
+
 ### BLG-GOV-425 — Measure per-story ceremony and reserve sprint capacity for it
 **Priority:** P3 (Low)
 **Type:** Governance / Capacity
@@ -7953,6 +7974,28 @@ The weekly production report for 2026-12-07 to 2026-12-14 shows 286 Yahoo failur
 **Acceptance Criteria**
 - Failures by feature for the week are recorded in `data_pipeline_cost_baseline.md`, with the cause of each feature's rise
 - The next scheduled `market-data-volume-check.yml` run after the fix reports Yahoo failures within 2x the §4 baseline, or §4 is re-recorded with a documented reason
+
+---
+
+### BLG-OPS-227 — Correct the hosting docs that say production is on Render Starter, and keep the free instance awake for the scheduled checks
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure Documentation
+**Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
+**Source:** ST-29 and ST-31, EPIC-04 (`2026-12-10__release-v9.19`): the user confirmed production runs on Render's free plan — 2026-12-14
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+About 15 documents (most in `docs/ops/`, including `render_hosting_tier_review_2026-08-21.md`, `render_starter_tier_headroom_reassessment_2026-08-13.md`, `arc5_hosting_cost_projection.md` and `api_performance_baseline.md`) say production runs on a Render Starter instance. It runs on the free plan, which sleeps after 15 minutes without traffic. Cost reviews, headroom assessments and the API latency baseline were reasoned on the wrong plan. The 15-minute `health-check-alert.yml` schedule was meant to catch outages, but GitHub runs it a median of about 118 minutes apart, so it neither keeps the instance awake nor bounds how long a sleeping instance goes unnoticed. ST-29 found slow weekly-report runs after health-poll gaps of 66–516 minutes.
+
+**Scope**
+- Correct every document that states the production plan, recording the free plan, its sleep behaviour and the date it was confirmed; mark superseded reasoning instead of rewriting dated reviews
+- Decide, with the FinOps & Resource Architect, whether to stay on the free plan; if staying, decide whether scheduled jobs that call the API should wake it first (as ST-29's volume check now does) and record the decision
+- Record in `health-check-alert.yml`'s header comment that GitHub's schedule does not run it every 15 minutes
+
+**Acceptance Criteria**
+- `grep -rli starter docs/ | xargs grep -il render` lists only documents that say production was once described as Starter, or that discuss Starter as an option
+- The plan decision and the wake-up rule for scheduled jobs are recorded in `docs/ops/`, with the date and the deciding owner
 
 ---
 

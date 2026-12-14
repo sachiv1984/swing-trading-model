@@ -1,8 +1,8 @@
 **Owner:** Backend Engineering Patterns Owner; Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-14 (ST-27/ST-28, BLG-BE-24/BLG-OPS-41, EPIC-04, v9.19 — created: retention policy (§3) and archiving strategy (§4))
+**Version:** 1.1
+**Last Updated:** 2026-12-14 (ST-31, EPIC-04, v9.19 — first production measurement added to the review log (§6)); prior — 2026-12-14 (ST-27/ST-28, BLG-BE-24/BLG-OPS-41, EPIC-04, v9.19 — created: retention policy (§3) and archiving strategy (§4)); prior history retained — see prior entries in version control
 **Source:** ST-27 (BLG-BE-24) and ST-28 (BLG-OPS-41), EPIC-04, `2026-12-10__release-v9.19`
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -106,6 +106,7 @@ This document sets policy only. It adds no purge, no archive table and no schedu
 | Date | Reviewer | Table size | Database size | Journal query time | Trigger fired? | Action |
 |------|----------|-----------:|--------------:|-------------------:|----------------|--------|
 | 2026-12-14 | Policy created (ST-27/ST-28) | not measured | 16 MB on 2026-08-08 | not measured | No (no measurement exceeds a threshold; table outside the top 10 on 2026-08-08) | None |
+| 2026-12-14 | Sprint Execution Engine (production read, read-only Supabase connection, during ST-31) | 80 kB (14 rows, oldest 2026-05-26) | 39 MB (about 8% of the free plan's 500 MB) | not measured | No (table 0.2% of the database; every measured value far below its threshold) | None |
 
 ## 7. Sign-Off
 
