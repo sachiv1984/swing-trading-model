@@ -352,8 +352,8 @@
       "title": "Site Structure & Usability Phase 4, Stage 4: Speed and Polish (build-and-ship)",
       "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2361,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-02.md",
       "test_scenarios": [
