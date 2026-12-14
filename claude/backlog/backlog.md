@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (ST-26, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-SEC-50); prior — 2026-12-14 (EPIC-06 PR #2362 review, `2026-12-10__release-v9.19` — 1 new item added: BLG-GOV-434); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-BE-243 bannered ✅ COMPLETE: all 25 production US trades show the split, no backfill needed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (ST-30, EPIC-04, `2026-12-10__release-v9.19` — BLG-OPS-224 bannered ✅ COMPLETE: both v9.18 tables confirmed on production, DS-43 migration run by the user 2026-12-10); prior — 2026-12-14 (ST-26, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-SEC-50); prior — 2026-12-14 (EPIC-06 PR #2362 review, `2026-12-10__release-v9.19` — 1 new item added: BLG-GOV-434); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8170,6 +8170,7 @@ Trade History restores the stored rules option once on arrival: a mount effect c
 ---
 
 ### BLG-OPS-224 — Confirm the v9.18 tables exist on production after deploy
+✅ COMPLETE — 2026-12-14 (`2026-12-10__release-v9.19` ST-30, EPIC-04). Production read-only check run by the user on 2026-12-10: `position_split_adjustments` matched DS-42 (all 9 columns, its indexes); `loop_events` was absent, so the user ran the DS-43 Up Migration on production and the re-check showed its primary key and `idx_loop_events_type_created`. Recorded in `claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-04.md` (ST-30).
 **Priority:** P3 (Low)
 **Type:** Operations / Infrastructure
 **Owner:** Infrastructure & Operations Owner
