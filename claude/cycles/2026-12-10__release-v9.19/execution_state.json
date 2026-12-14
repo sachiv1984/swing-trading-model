@@ -1030,7 +1030,7 @@
         "ST-40": {
           "title": "Give Release Planning a seating tier for items a rebalance commits outside a programme phase",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2357,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
@@ -1040,13 +1040,23 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "claude/system/release_planning_prompt.md#1.4c Canonical Over-Capacity Ready-Pool Selection Method (Mandatory when the ready pool exceeds the confirmed capacity band)",
+            "claude/system/roadmap_prompt.md#STEP 8.1 — Empty Now Horizon Gate (Soft Gate — Any Rebalance)"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
-          "sign_off_record": null,
-          "notes": ""
+          "sign_off_record": {
+            "role": "Head of Specs Team with the PMO Lead",
+            "method": "agent_mediated",
+            "status": "cleared",
+            "date": "2026-12-14",
+            "outcome": "Approved with changes — option (a), §1.4c step 1c; anchor on the version-labelled release section (not 'the item table'); define the committed-item table in roadmap_prompt.md STEP 8.1 option (a); step 2 names step 1c; size neutral by moving rationale only",
+            "evidence": "Facts cited: release_planning_prompt.md:633-649; cd72e104 current_roadmap.md:547-559; v9.18 run_manifest.md:48,180,191-192,275-276; roadmap_prompt.md:674-692; roadmap_management_prompt.md:259"
+          },
+          "notes": "First-time-right: 2026-12-14 pass A — 7 raised and ruled (premise 'a rebalance writes a release section with an item table' is a convention no prompt defines — ruling added the definition to roadmap_prompt.md STEP 8.1 option (a)); 2 done (worked example: v9.18 BLG-QA-260 P3 table row → seated by step 1c, no override; prose-only mention → flagged, not seated; item in a later programme phase → still held by step 0; gated → not seated); 1,3-6,8,11,17-24 N/A (prompt text only). Pass B 2026-12-14: 13 done (changelog and §14 rows read back, cell counts equal); size: release_planning_prompt.md at its 94,344 baseline, two rationale passages moved to the changelog, net −16 bytes."
         },
         "ST-41": {
           "title": "Check at commit time that every backlog ID the diff mentions exists",

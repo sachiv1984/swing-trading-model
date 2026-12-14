@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 9.38
-**Last Updated:** 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 11 action-now patches run the size budget check before commit); prior — 2026-11-03 (BLG-GOV-393, Head of Specs Team, user-directed — STEP -1.5: a deferred patch whose tracking backlog item is seated counts as carried, not OVERDUE); prior — 2026-11-03 (AUD-2026-11-03-006 — STEP 2.4 product-value-ratio history append skips when a row for this cycle_id is already present (resumed run)); prior history retained — see prior entries in version control
+**Version:** 9.39
+**Last Updated:** 2026-12-14 (sprint execution `2026-12-10__release-v9.19` ST-40, BLG-GOV-433 — STEP 8.1 option (a): the release section lists committed items as table rows, which Release Planning §1.4c step 1c seats); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 11 action-now patches run the size budget check before commit); prior — 2026-11-03 (BLG-GOV-393, Head of Specs Team, user-directed — STEP -1.5: a deferred patch whose tracking backlog item is seated counts as carried, not OVERDUE); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -683,6 +683,7 @@ This is **not advisory**. History: appendix §STEP 8.0.5.
 
 **Option (a) — Add next-release section now:**
 Record: `PO decision (STEP 8.1): Option (a) — next-release section added to current_roadmap.md. Section: [release name]. Rationale: [brief rationale].`
+The section lists each item committed to the release as a table row (`Item | Why it is here | Priority | Effort`); `release_planning_prompt.md` §1.4c step 1c seats those rows (ST-40, BLG-GOV-433). An item named only in prose is not committed.
 
 **Option (b) — Defer intentionally with written rationale:**
 Record: `PO decision (STEP 8.1): Option (b) — defer. Now horizon intentionally empty for this cycle. Rationale: [why no release section is needed yet — e.g. insufficient backlog, dependency on external gate, rebalance immediately precedes release planning].`
