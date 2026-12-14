@@ -828,26 +828,26 @@
         "ST-31": {
           "title": "Populate the cost-by-feature-area report with a full month of production data",
           "classification": "delegated_backend",
-          "status": "blocked_backend",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2348,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
-          "commit_sha": null,
+          "commit_sha": "adbdbdc8d88eb12816df43fee9482b1b07142568",
           "delegation_record_id": "DEL-20261214-01",
           "blocked_since_utc": "2026-12-14T12:24:16Z",
           "unblock_criteria": "The user pastes the scripts/cost_by_feature_area.py --month 2026-11 output and the November Render invoice amount in session; or confirms it is not available in-sprint (AC 1 post-merge, BLG-OPS-201).",
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-14T16:46:46Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/ops/cost_by_feature_area.md#5. Producing the Monthly Table",
             "docs/ops/cost_by_feature_area.md#6. Monthly Figures"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
-          "sign_off_record": null,
-          "notes": "First-time-right: Pass A 2026-12-14 — data source: production claude_audit_log (cost_usd, USD) and api_call_log (call counts; UNIT_COST_USD all $0), UTC calendar-month bounds 2026-11-01..2026-12-01; spec premise checked: cost_by_feature_area.md §4 assumed a Render Starter charge, but production is on the free plan (user, 2026-12-14), so the dyno charge is $0 and §3/§4 corrected; §5 command used system python3, which fails on pandas (user's run), corrected to backend/.venv; no code change (generator shipped v9.14 ST-39). Production read 2026-12-14 via the user's read-only Supabase MCP connection; rows passed through the script's partition()/render_markdown(). Same session: red_flag_events measurement added to the retention policy §6; BLG-OPS-227 and BLG-SEC-51 filed; BLG-OPS-201 bannered COMPLETE."
+          "sign_off_record": "DEL-20261214-01",
+          "notes": "First-time-right: Pass A 2026-12-14 — data source: production claude_audit_log (cost_usd, USD) and api_call_log (call counts; UNIT_COST_USD all $0), UTC calendar-month bounds 2026-11-01..2026-12-01; spec premise checked: cost_by_feature_area.md §4 assumed a Render Starter charge, but production is on the free plan (user, 2026-12-14), so the dyno charge is $0 and §3/§4 corrected; §5 command used system python3, which fails on pandas (user's run), corrected to backend/.venv; no code change (generator shipped v9.14 ST-39). Production read 2026-12-14 via the user's read-only Supabase MCP connection; rows passed through the script's partition()/render_markdown(). Same session: red_flag_events measurement added to the retention policy §6; BLG-OPS-227 and BLG-SEC-51 filed; BLG-OPS-201 bannered COMPLETE. CI at adbdbdc8: all 7 workflows success (CI Pytest 49339212608, Playwright smoke 49339212785, Governance Sync 49339212778). No scheduled workflow added or changed (step 4f n/a)."
         }
       }
     },
@@ -1151,9 +1151,7 @@
     }
   },
   "blocked_items": [],
-  "delegated_items": [
-    "ST-31"
-  ],
+  "delegated_items": [],
   "completed_items": [
     "ST-01",
     "ST-02",
@@ -1180,6 +1178,7 @@
     "ST-28",
     "ST-29",
     "ST-30",
+    "ST-31",
     "ST-38",
     "ST-39",
     "ST-40",
