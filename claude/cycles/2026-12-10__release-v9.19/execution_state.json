@@ -10,7 +10,7 @@
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
       "pr_number": 2360,
       "pr_status": "merged",
@@ -33,7 +33,7 @@
         "ST-01": {
           "title": "Say in the app what it is for, explain its core terms, and use one product name",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2318,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -61,7 +61,7 @@
         "ST-02": {
           "title": "Fix or remove the sidebar \"Docs\" link that points nowhere",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2319,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -85,7 +85,7 @@
         "ST-03": {
           "title": "Tell the user where their data goes, and fix two misleading labels",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2320,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -115,7 +115,7 @@
         "ST-04": {
           "title": "Decide one rule for strategy-rule references (§) in user-visible copy",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2321,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -143,7 +143,7 @@
         "ST-05": {
           "title": "Plain-language copy fixes found by the content review",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2322,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -169,7 +169,7 @@
         "ST-06": {
           "title": "Adopt one written standard for error messages",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2323,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -199,7 +199,7 @@
         "ST-07": {
           "title": "Mark up the Dashboard's section titles as headings",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2324,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -223,7 +223,7 @@
         "ST-08": {
           "title": "Give custom controls a visible focus ring and respect reduced motion",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2325,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -249,7 +249,7 @@
         "ST-09": {
           "title": "Replace the decorative gradient buttons with one solid primary button",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2326,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -274,7 +274,7 @@
         "ST-10": {
           "title": "Use tabular (fixed-width) numerals for every price, P&L, R and % figure",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2327,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -299,7 +299,7 @@
         "ST-11": {
           "title": "Widen the CI accessibility scan to WCAG 2.2 rules, dialogs and transient states",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2328,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -323,7 +323,7 @@
         "ST-12": {
           "title": "Run one manual keyboard, screen-reader and reflow pass against WCAG 2.2 AA",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "qa",
           "github_issue": 2329,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-01",
@@ -1155,7 +1155,8 @@
     "2026-12-11T16:18:11Z EPIC-02: ST-13 and ST-14 done (CI green on 6f886cb9). ST-13 needed a test-only follow-up after its first Playwright run (22 failures from specs that checked a page straight after domcontentloaded); ST-15/16/17 committed and pushed at a8d626a1, CI pending.",
     "2026-12-14T09:31:24Z EPIC-02 merged (PR #2361, merge commit 37ab1f1e, 2026-12-14T09:30:48Z) by the user. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (3c): no EPIC-03..06 branch exists yet, nothing to sync. Merge order: EPIC-02 merged second, ahead of the planned EPIC-01 → 06 → 04 → 03 → 05 → 02; later EPICs rebase on it (EPIC-03 metrics_definitions.md, EPIC-05 TradeHistory.js and visual baselines, toast callers and lazy route waits).",
     "2026-12-14T09:32:42Z ST-16 post-merge AC met: live main.61a4f7b3.js.map 404 after deploy run 49254973002; BLG-OPS-221 bannered COMPLETE.",
-    "2026-12-14T09:42:44Z ST-18 production check (BLG-BE-243): user ran the supplied read-only count; 25/25 production US closed trades show the price/currency split (exits 2026-02-02..2026-09-30). No backfill needed; BLG-BE-243 bannered COMPLETE."
+    "2026-12-14T09:42:44Z ST-18 production check (BLG-BE-243): user ran the supplied read-only count; 25/25 production US closed trades show the price/currency split (exits 2026-02-02..2026-09-30). No backfill needed; BLG-BE-243 bannered COMPLETE.",
+    "2026-12-14T09:46:59Z EPIC-01 status normalised done -> merged (12 stories done -> merged), per STEP 4 step 2 (LL-v9.17-P3-05); its PR #2360 merged 2026-12-11 (132ec7a1). Found while reporting next steps."
   ],
   "sealed": false,
   "sealed_utc": null
