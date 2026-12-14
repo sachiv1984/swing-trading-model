@@ -40,7 +40,7 @@ Rows are written at most a few times per trade, so the table grows with the numb
 
 Moving rows older than a fixed age (for example 12 months) out of the table would therefore silently change past results. That is why §3 keeps every row and §4 requires any archive to stay readable.
 
-## 3. Retention Policy (ST-27)
+## 3. Retention Policy
 
 ### 3.1 Retention window
 
@@ -66,7 +66,7 @@ No field may be dropped, truncated or summarised to save space. If storage ever 
 
 **Once a year,** in the first sprint after each anniversary of this policy (next: on or after 2027-12-14), the Infrastructure & Operations Owner checks the §4.1 triggers and records the figures in §6. The check is also due whenever any §4.1 trigger is seen outside the yearly review (for example in a `db-storage-size-snapshot.yml` run).
 
-## 4. Archiving Strategy (ST-28)
+## 4. Archiving Strategy
 
 ### 4.1 Triggers (size-based and query-time, not age-based)
 
