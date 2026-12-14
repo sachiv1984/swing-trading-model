@@ -968,11 +968,11 @@
     },
     "EPIC-06": {
       "title": "Governance Process Fixes",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
       "pr_number": null,
       "pr_status": "none",
-      "qa_signed_off": false,
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-06.md",
       "test_scenarios": [
         "tests/test_check_execution_state_consistency.py",
@@ -1088,16 +1088,16 @@
         "ST-42": {
           "title": "Decide whether the strategy-copy lint should fail CI, and whether the 200-day MA belongs in the constants module",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2359,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
-          "commit_sha": null,
+          "commit_sha": "d853d663295e9f46efdd96b3365cc51398f29243",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-14T10:06:57Z",
+          "acceptance_verified": true,
           "spec_references": [
             ".github/workflows/strategy-copy.yml",
             "scripts/check_strategy_copy.py",
@@ -1106,8 +1106,8 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": {
             "role": "Head of Specs Team with the Frontend Specifications & UX Documentation Owner",
             "method": "agent_mediated",
@@ -1116,8 +1116,14 @@
             "outcome": "(a) Approved: CI runs --strict; header comment and docstring cite the ruling; ::error annotation under --strict. (b) Approved: the 200-day MA stays out of the constants module and the lint (§8.2 definition, not a §11 parameter; backend source config.MA_PERIOD); exclusion and reason recorded in the lint docstring and the constants comment, citing the FE Specs owner's charter §7 duty as the control",
             "evidence": "strategy-copy.yml:45; check_strategy_copy.py:133,200,218,222; tests/test_check_strategy_copy.py:25-36; strategy_rules.md:430-432,502; backend/config.py:85; frontend_specs_ux_documentation_owner.md:142-143"
           },
-          "notes": "First-time-right: 2026-12-14 pass A — 3 done (strict mode must fail on a bad sample: a monkeypatched CONTRADICTION finding exits 1 with ::error; report mode exits 0 with ::warning; clean tree exits 0 under --strict); 7 done (premise 'the regime MA is not a §11 parameter' checked: §11 at strategy_rules.md:502 has no MA, backend source is config.MA_PERIOD); 24 done (the workflow's own path filter includes the workflow file, so the PR runs the strict job); 1,2,4-6,8,11,17-23 N/A (no app behaviour change; strategy.js change is a comment). Pass B 2026-12-14: CI=false npm run build exit 0; check_e2e_locator_collisions.py OK; /code-review high: no findings."
+          "notes": "First-time-right: 2026-12-14 pass A — 3 done (strict mode must fail on a bad sample: a monkeypatched CONTRADICTION finding exits 1 with ::error; report mode exits 0 with ::warning; clean tree exits 0 under --strict); 7 done (premise 'the regime MA is not a §11 parameter' checked: §11 at strategy_rules.md:502 has no MA, backend source is config.MA_PERIOD); 24 done (the workflow's own path filter includes the workflow file, so the PR runs the strict job); 1,2,4-6,8,11,17-23 N/A (no app behaviour change; strategy.js change is a comment). Pass B 2026-12-14: CI=false npm run build exit 0; check_e2e_locator_collisions.py OK; /code-review high: no findings. Deviation check: none. CI: all 10 workflows on d853d663 success (CI Pytest 49261460637). ST-41 ci_pending cleared: CI Pytest 49260243981 success."
         }
+      },
+      "sign_off_record": {
+        "method": "autonomous_class",
+        "signed_off_by": "Sprint Execution Engine (autonomous class)",
+        "date": "2026-12-14",
+        "evidence": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-06.md"
       }
     }
   },
@@ -1147,7 +1153,8 @@
     "ST-38",
     "ST-39",
     "ST-40",
-    "ST-41"
+    "ST-41",
+    "ST-42"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
