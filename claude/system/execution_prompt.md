@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.98
-**Last Updated:** 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — §7 ID across branches (LL-v9.18-P3-03); §3.1.A steps 4e tagged `done` commit (LL-v9.18-P3-04) and 4f scheduled workflow run (LL-v9.18-P3-05); STEP 5.0 planned delegations (LL-v9.18-P4-01); a §3.1.A note moved to the changelog); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-22, BLG-GOV-420 — §3.1.A step 2c: `commit-check` with Check 11 before every implementation commit); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-21, BLG-QA-268 — §3.1.A step 13 names `scripts/check_e2e_locator_collisions.py`; origin examples moved to the changelog); prior history retained — see prior entries in version control
+**Version:** 3.99
+**Last Updated:** 2026-12-14 (sprint execution `2026-12-10__release-v9.19` ST-38, BLG-GOV-430 — STEP 0 commits `execution_state.json` to `main` with `Executing`; ownership note); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — §7 ID across branches (LL-v9.18-P3-03); §3.1.A steps 4e tagged `done` commit (LL-v9.18-P3-04) and 4f scheduled workflow run (LL-v9.18-P3-05); STEP 5.0 planned delegations (LL-v9.18-P4-01); a §3.1.A note moved to the changelog); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-22, BLG-GOV-420 — §3.1.A step 2c: `commit-check` with Check 11 before every implementation commit); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -60,7 +60,7 @@ No other user input may trigger this routine.
 
 ### execution_state.json Ownership (Multi-EPIC Sprints)
 
-When a sprint has more than one EPIC branch executing in parallel, a single EPIC branch is designated the **execution_state.json owner** at sprint planning time. This is the first EPIC branch in execution order (Sprint 1 primary EPIC, or the first in dependency order). All other EPIC branches **must check for the existence of `execution_state.json` before creating their own version**. If the file already exists, continue from the existing file — do not overwrite. If the file does not exist, the current branch is the first to execute; create it.
+When a sprint has more than one EPIC branch executing in parallel, a single EPIC branch is designated the **execution_state.json owner** at sprint planning time: the first EPIC branch in execution order (Sprint 1 primary EPIC, or the first in dependency order). STEP 0 creates the file on `main` (BLG-GOV-430), so every EPIC branch, the owner included, starts from main's copy and updates it; no branch creates or overwrites the file.
 
 **Merge order advisory:** If a `execution_state.json` conflict arises when merging multiple EPIC branches, `CLAUDE.md §8` (Cross-EPIC Merge Conflict Resolution) governs resolution. The rule of thumb: accept story completion data (status: done, commit_sha, acceptance_verified) from the branch; never revert a story from `done` → `blocked`; take the union of completed items.
 
@@ -479,7 +479,7 @@ If any sealed file appears in the diff output (staged or unstaged):
 
 This is a hard gate — no bypass. Revert the change and re-run STEP 0.
 
-Create `claude/cycles/<cycle_id>/execution_state.json` if it does not exist.
+Create `claude/cycles/<cycle_id>/execution_state.json` on `main` if it does not exist. **One sprint-start commit (BLG-GOV-430):** commit it on `main` in the same `[GOVERNANCE]` commit that sets `.claude_current_state.json` `status: Executing` (`git commit -- <both files>`) and push; STEP 2 cuts every EPIC branch from that commit. `Executing` on `main` without the file fails `test_execution_state_path_file_exists` on every PR cut from `main`; `scripts/check_staged_state_path.py` (pre-commit) blocks that commit.
 
 **Index-guided load (IMP-25):** If `sprint_backlog_index.json` was loaded in STEP -1.1 and `--epic` is scoped: use the index `backlog_slice_refs` for the scoped EPIC to read only the relevant AC entries from `stage4_backlog_slice.md`. Do not load the full backlog slice when the index provides the exact section anchors needed.
 
@@ -547,7 +547,7 @@ replacing `ST-xx` with the actual story ID. If a matching open issue is returned
 For each EPIC in scope:
 
 1. Check whether branch `exec/<cycle_id>/EPIC-xx` exists (local or remote).
-2. If it does not exist: create it from the current `main`.
+2. If it does not exist: create it from the current `main` (after the STEP 0 sprint-start commit).
 3. If it exists: verify it is based on `main` (or the declared base branch). If it has diverged: flag as a blocker, record in escalations, halt this EPIC (continue other EPICs).
 4. Record branch name in `execution_state.json`.
 
@@ -596,7 +596,7 @@ Work through EPICs in dependency order. Within each EPIC, work through ST items 
 
 4. Push to `exec/<cycle_id>/EPIC-xx`.
 4a. **Commit SHA record (LL-v4.8-EX-01):** Immediately after push, run `git rev-parse HEAD` to obtain the pushed commit SHA. Write it to `execution_state.json` for this ST item: `epics.<EPIC-xx>.stories.<ST-xx>.commit_sha`. For batch commits covering multiple stories, write the same SHA to all covered story entries. Do not defer this write to sprint close — an unrecorded SHA cannot be recovered if the branch advances before seal. **State-only commits use explicit paths (LL-v9.16-P3-02, applied v9.16 post-ship closure):** commit a state-only update with explicit pathspecs (`git commit -- <state files>`), or first confirm that `git diff --cached --name-only` lists only the state files. A plain `git commit` also commits anything staged earlier. At `2026-11-06__release-v9.16`, the ST-05 state commit `2d26da87` also committed two ST-06 deletions staged with `git rm`, which broke the production build and Playwright at that commit.
-4b. **`completed_utc` derivation (BLG-GOV-309, ST-20, v8.9):** In the same step as 4a, derive `completed_utc` from the pushed commit's own authored timestamp — run `git log -1 --format=%aI <sha>` (the SHA from 4a) and write that value, not an approximated or narrated wall-clock estimate. This field was previously undocumented anywhere in this prompt (no schema definition, no derivation rule existed for it or for `blocked_since_utc`), which is the root cause of the ~5-6 hour drift found between recorded `completed_utc` values and commits' actual `authoredDate` (BLG-GOV-309, found via `gh pr view`'s commit data on EPIC-06's stories, `2026-08-14__release-v8.8`). For batch commits covering multiple stories, the same authored timestamp applies to all covered story entries, same as the SHA.
+4b. **`completed_utc` derivation (BLG-GOV-309, ST-20, v8.9):** In the same step as 4a, derive `completed_utc` from the pushed commit's own authored timestamp — run `git log -1 --format=%aI <sha>` (the SHA from 4a) and write that value, not an approximated or narrated wall-clock estimate. For batch commits covering multiple stories, the same authored timestamp applies to all covered story entries, same as the SHA.
 4c. **Playwright CI conclusion before `done` (LL-v9.10-P3-03, applied v9.10 post-ship closure):** If this story adds or changes a Playwright spec under `tests/e2e/`, record the branch's Playwright workflow conclusion for this story's commit before setting `status: done`. Run `gh run list --branch exec/<cycle_id>/EPIC-xx --workflow playwright.yml --limit 1 --json headSha,conclusion,databaseId` and confirm `headSha` matches the SHA from 4a. If the conclusion is `success`, record the run ID in the story's `notes`. If it is `failure`, the story is not `done`. Fix it first. If the run is still pending, set `done` with a `ci_pending: <run id>` note, which STEP 3.2.A must clear before DoQ sign-off is requested. Playwright runs only in CI, so a locally reviewed spec is not evidence that it passes.
 
 4d. **Every CI workflow's conclusion for the story's SHA, not only Playwright (LL-v9.12-P3-01, applied v9.12 post-ship closure):** Step 4c covers `playwright.yml` only. Before setting `status: done`, also list every workflow run for this story's pushed SHA: `gh run list --branch exec/<cycle_id>/EPIC-xx --commit <sha> --json workflowName,conclusion,databaseId`. Whenever the commit touches `backend/**` or `requirements*.txt`, `ci-tests.yml` (the CI Pytest Suite) must have concluded `success` before `done`. Apply 4c's handling: `failure` means the story is not `done`; pending means `done` with a `ci_pending: <run id>` note that STEP 3.2.A must clear before DoQ sign-off. Record any other failed workflow in the story's `notes` and resolve it the same way. A local venv is not evidence: it may run a different Python from the pinned runtime. Found at `2026-10-12__release-v9.12` ST-28: a `numpy` bump requiring Python ≥ 3.12 passed Playwright and installed locally under Python 3.14, but broke `ci-tests.yml` and the Render staging build on the pinned 3.11 from `2909e67e`. It surfaced only when the staging build failed during a delegated staging check (`BLG-TECH-24`).
