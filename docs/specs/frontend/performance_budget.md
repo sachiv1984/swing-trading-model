@@ -2,8 +2,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Frontend Specification (Class 2)
 **Status:** Active
-**Version:** 2.2
-**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §3.3 per-route budget replaces the total limit, vendor chunks exempt (Head of Engineering ruling 2026-12-11); §5.3 bundle and CI lab values before and after route splitting; §4 `--stats`); prior — 2026-11-19 (PR #2307 review — §5 baseline re-recorded with gzip-served assets and a pinned Lighthouse install; the v2.0 recording served the bundle uncompressed); prior — 2026-11-19 (ST-06, EPIC-01, v9.18, BLG-QA-271 — Core Web Vitals targets on mobile and desktop, TTI dropped, Lighthouse CI and bundle-size check, web-vitals reporting, first baseline); prior history retained — see prior entries in version control
+**Version:** 2.2.1
+**Last Updated:** 2026-12-14 (EPIC-02 PR review, v9.19 — §3.3 note: the total before splitting corrected to 558.5 KB, matching §5.3); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §3.3 per-route budget replaces the total limit, vendor chunks exempt (Head of Engineering ruling 2026-12-11); §5.3 bundle and CI lab values before and after route splitting; §4 `--stats`); prior — 2026-11-19 (PR #2307 review — §5 baseline re-recorded with gzip-served assets and a pinned Lighthouse install; the v2.0 recording served the bundle uncompressed); prior history retained — see prior entries in version control
 **Story:** ST-06 (BLG-QA-271, v9.18 EPIC-01); originally ST-15 (BLG-FE-09, v2.6 EPIC-04)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 ---
@@ -69,7 +69,7 @@ Measured from `build/static/js/*.js`, gzip level 9, 1 KB = 1,024 bytes.
 | Per vendor chunk (only `node_modules` code) | exempt, reported |
 | Total JS (all files) | no limit, reported |
 
-**v2.2 (Head of Engineering ruling, 2026-12-11; ST-13, BLG-FE-315).** With pages split into chunks (`navigation.md` §Route Loading), the sum of all files is no longer what a user downloads: each route loads the main bundle and its own chunks, and shared code is repeated in more than one chunk, so the total rises with splitting (548 → 652 KB) while every route falls. The total limit (≤ 500 KB, v1.0) is replaced by a per-route limit of 450 KB, set above the heaviest route measured (Performance, 404.7 KB) so it catches growth without failing today's build. Library-only chunks are exempt because their size is set by the library, not by this code: the largest, the charting library chunk shared by Performance, Risk and Settings, is 107.6 KB. The total is still reported, for the regression note below.
+**v2.2 (Head of Engineering ruling, 2026-12-11; ST-13, BLG-FE-315).** With pages split into chunks (`navigation.md` §Route Loading), the sum of all files is no longer what a user downloads: each route loads the main bundle and its own chunks, and shared code is repeated in more than one chunk, so the total rises with splitting (558.5 → 652.3 KB, §5.3) while every route falls. The total limit (≤ 500 KB, v1.0) is replaced by a per-route limit of 450 KB, set above the heaviest route measured (Performance, 404.7 KB) so it catches growth without failing today's build. Library-only chunks are exempt because their size is set by the library, not by this code: the largest, the charting library chunk shared by Performance, Risk and Settings, is 107.6 KB. The total is still reported, for the regression note below.
 
 ### 3.4 Route Transitions### 3.4 Route Transitions (Client-Side Navigation)
 
@@ -194,6 +194,7 @@ The Dashboard gains most on mobile (TBT 877 → 267 ms, LCP 4.95 → 3.72 s). It
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.2.1 | 2026-12-14 | EPIC-02 PR review (v9.19): the §3.3 v2.2 note said the total rose "548 → 652 KB"; 548.3 is the older §5.2 figure. Corrected to 558.5 → 652.3 KB, as §5.3 measures. No budget change. |
 | 2.2 | 2026-12-11 | ST-13 (BLG-FE-315, v9.19 EPIC-02). §3.3: total JS limit (≤ 500 KB) replaced by "JS one route loads" ≤ 450 KB; vendor (library-only) chunks exempt and reported; the total reported with no limit; main ≤ 200 KB and app chunks ≤ 80 KB kept. Approved by the Head of Engineering, 2026-12-11. §4.1/§4.2 build with `--stats`. New §5.3: main 558.5 → 197.2 KB after pages became chunks, per-route figures, and the CI Lighthouse values before and after (runs 48801632918 → 48817531964). §3.5 updated (bundle within budget). |
 | 2.1 | 2026-11-19 | ST-06 follow-up (PR #2307 agent-mediated DoQ review, finding 1): the mock server now serves static assets gzip, as GitHub Pages does, and Lighthouse installs from a pinned lockfile. §5 re-recorded from run 44560607996 on `31008092`; the v2.0 figures (uncompressed bundle, mobile LCP ~12 s) are superseded. |
 | 2.0 | 2026-11-19 | ST-06 (BLG-QA-271, v9.18 EPIC-01). Targets become Core Web Vitals (LCP ≤ 2.5 s, INP ≤ 200 ms with TBT ≤ 200/150 ms mobile/desktop as the lab proxy, CLS ≤ 0.1) on a mobile and a desktop profile; TTI and the FCP target dropped. New CI workflow `lighthouse-ci.yml` runs Lighthouse (4 pages × 2 profiles) and the bundle-size check on every PR (unfiltered) and reports the values (report only, §3.5). `web-vitals` field reporting added. Dated baseline in §5 from the first CI run, measured before ST-08 (BLG-QA-274). |

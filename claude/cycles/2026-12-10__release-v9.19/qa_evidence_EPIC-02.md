@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-11
+Last Updated: 2026-12-14
 
 # QA Evidence — EPIC-02: Speed and Polish
 
@@ -12,7 +12,7 @@ Last Updated: 2026-12-11
 
 | ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
 |---------|----------------|----------------|---------------------|--------|------------|
-| ST-13 | `performance_budget.md` v2.2 §3.3, §5.3; `navigation.md` v2.10 §Route Loading; `design_system.md` v1.35 (one toast system) | Every page a lazy route chunk (`lazyPage`, retry after a failed chunk), one `RouteBoundary`; one toast system (sonner); `moment` → `date-fns`; per-route bundle budget measured from webpack stats in Lighthouse CI. Commits `d6d2db42`, `6f886cb9` (route-lazy test waits), `99327ead` (Lighthouse record), `dc04e669` (SC-CHR-05 wait). | AC 1: main 558.5 → 197.2 KB gzip (≤ 200); total 652.3 KB > 500, so `performance_budget.md` §3.3 records the per-route budget (≤ 450 KB per route; largest, Performance, 404.7 KB) with the Head of Engineering ruling dated 2026-12-11. AC 2: `moment` absent from `package.json`; only `<SonnerToaster/>` mounted (`App.js`). AC 3: full Playwright suite green on `6f886cb9` (run 48820733942); later runs green apart from SC-RF-08; after its quarantine the full suite is green on `3db51c78` (run 48852464144). | Pass | Incidental: BLG-FE-355 (Dashboard briefing panel CLS, over target before ST-13) |
+| ST-13 | `performance_budget.md` v2.2 §3.3, §5.3; `navigation.md` v2.10 §Route Loading; `design_system.md` v1.35 (one toast system) | Every page a lazy route chunk (`lazyPage`, retry after a failed chunk), one `RouteBoundary`; one toast system (sonner); `moment` → `date-fns`; per-route bundle budget measured from webpack stats in Lighthouse CI. Commits `d6d2db42`, `6f886cb9` (route-lazy test waits), `99327ead` (Lighthouse record), `dc04e669` (SC-CHR-05 wait). | AC 1: main 558.5 → 197.2 KB gzip (≤ 200); total 652.3 KB > 500, so `performance_budget.md` §3.3 records the per-route budget (≤ 450 KB per route; largest, Performance, 404.7 KB) with the Head of Engineering ruling dated 2026-12-11. AC 2: `moment` absent from `package.json`; only `<SonnerToaster/>` mounted (`App.js`). AC 3: full Playwright suite green on `6f886cb9` (run 48820733942); later runs green apart from SC-RF-08; after its quarantine the full suite is green on `3db51c78` (run 48852464144). | Pass with notes | AC 3 passes with SC-RF-08 quarantined: a `main` flake owned by BLG-FE-339 (P2), not this diff. Incidental: BLG-FE-355 (Dashboard briefing panel CLS, over target before ST-13) |
 | ST-14 | `dashboard.md` v4.13 §Shared Requests and Caching | Shared `["positions"]`/`["signals"]` query hooks across the six Dashboard cards; 30 s app-wide `staleTime`; a global mutation hook marks queries stale after any write; `initialData` removed from the `["settings"]` queries; API preconnect. Commit `1c1c54a4`. | AC 1 one `GET /positions` and one `GET /signals` with 3 open positions: SC-DRQ-01. AC 2 no repeat requests on return within `staleTime`: SC-DRQ-02. Also: the Today list Retry still refetches (SC-DRQ-03); API preconnect (SC-DRQ-04); a write marks queries stale (`query-client.test.js`, 16). Ruling: 30 s + refresh on write (Head of Engineering, 2026-12-11). | Pass | Incidental: BLG-BE-241 (batch earnings endpoint; the scope bullet's "file the API change") |
 | ST-15 | `design_system.md` v1.36 ("page headers do not animate") | `PageHeader` is a plain `div` (no framer-motion fade). Commit `f8f58e42`. | AC 1 the `h1` is opaque in its first frame on deep links and in-app navigation: SC-PHM-01..03 (MutationObserver records effective opacity and transforms; negative control fails on the old build). AC 2 visual baselines unchanged at rest: Playwright Visual Snapshots and Visual Regression Baselines jobs green on `a8d626a1` (run 48823375718), no baseline file changed. | Pass | None |
 | ST-16 | `.github/workflows/deploy.yml`; `.env.production`; `render.yaml`; `docs/operations/credential_policy.md` (mention, post-merge) | `GENERATE_SOURCEMAP=false` for the Pages build, both Render front ends (`.env.production`) and the staging static site (`render.yaml`); a deploy step fails if any `.map` file or `sourceMappingURL` comment is published. Commit `99a4a4bc`. | AC 1 "the deploy workflow records the setting": `deploy.yml` Build step and the verify step (proven both ways locally: a plain build has 0 maps and passes; a `GENERATE_SOURCEMAP=true` build fails). "After the next deploy, the live `main.*.js.map` returns 404" is seal-marked **post-merge**, tracked by BLG-OPS-221 (`sprint_backlog.md` ST-16 Staging-only ACs). | Pass (post-merge part tracked) | None — post-merge check tracked by BLG-OPS-221 |
@@ -44,11 +44,28 @@ Last Updated: 2026-12-11
 
 ## Director of Quality Sign-Off
 
-- [ ] All acceptance criteria verified against canonical spec
-- [ ] No unresolved P0 or P1 deviations
-- [ ] Regression areas checked
-- [ ] For any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object
-- [ ] **Strategy values checked:** N/A — no stop/grace/ATR/exit/sizing logic touched
-- Signed off by:
-- Date:
-- Comments:
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
+- [x] For any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object — no new direct URL construction in this EPIC (`EarningsAlertCard` keeps its existing `API_BASE`)
+- [x] **Strategy values checked:** N/A — no stop/grace/ATR/exit/sizing logic touched
+- Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
+- Date: 2026-12-14
+- Comments: ⚠️ Approved with Comments, from the PR review the user directed on 2026-12-14 (review posted on the PR). Every observable AC has Playwright coverage named in its row. Full Playwright suite, both visual jobs and all other workflows green on `3db51c78` (run 48852464144); `cda4c4db` is evidence-only and its workflows are green. Review checks: every write path was audited against the new 30 s `staleTime`: `useMutation` writes mark queries stale; the two bare writes that feed shared caches (`DailyMonitor`, `TradeReflectionModal`) call `markAllStale`; the other bare writes (watchlist, notifications, saved filters, price alerts) keep their own local state, not the query cache. The five `["positions"]` query functions all return `GET /positions` (same data), so sharing the key is safe. No `initialData` remains. The branch is on `main` after EPIC-01 (`a914b70c`), with a clean merge and no stale imports of the removed toast, `moment` or `initializeData` modules. Comments accepted, not blocking: (1) the bundle budget is still report-only, filed BLG-QA-286; (2) SC-RF-08 stays quarantined until BLG-FE-339 (P2); (3) Signals and Performance still scroll sideways at 320 px, BLG-FE-357 raised to P2 (WCAG 1.4.10, rated like EPIC-01's BLG-FE-345/350/351); (4) a page bug other than a chunk failure still blanks the app, as before this EPIC (BLG-FE-324). Fixed during the review: `performance_budget.md` v2.2.1 (before-split total 558.5 KB, not 548). This review ran before the PR opened, so CI on the PR head confirms it.
+
+---
+
+## Merge Gate Confirmations
+
+- **QA sign-off:** Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3), 2026-12-14, above.
+- **Product Owner acceptance:** pending. The agent-mediated Product Owner review (⚠️ Approved with Comments) is posted on the PR; acceptance is recorded when the user confirms it.
+- **Merge:** for the user. Not merged by the engine.
+
+**P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** no P1.
+
+| Item | Priority | PO acceptance | DoQ acceptance | Rationale |
+|---|---|---|---|---|
+| BLG-FE-357 Signals card and two Performance rows overflow at 320 px | P2, v9.20 | Pending | Accepted 2026-12-14 (agent-mediated) | Already on `main` before this EPIC; the new ST-20 test exposed it and records it as a known failure. Not a regression from this branch. |
+| BLG-FE-339 SC-RF-08 restore race (quarantined here) | P2, v9.19 | Pending | Accepted 2026-12-14 (agent-mediated) | Filed at v9.18; fails on `main`; the quarantine moves its signal from every PR's E2E gate to the item |
+
+**Filed at the PR review (P3):** BLG-QA-286 (enforce the bundle budget), BLG-BE-243 (confirm the ST-18 split on production US trades; decide on a backfill).

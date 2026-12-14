@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-20, EPIC-02 — 1 new item added: BLG-FE-357); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-18, EPIC-02 — 2 new items added: BLG-BE-242, BLG-FE-356); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-17, EPIC-02 — 1 new item added: BLG-FE-354); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (EPIC-02 PR review, `2026-12-10__release-v9.19` — 2 new items added: BLG-QA-286, BLG-BE-243; BLG-FE-357 raised to P2); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-20, EPIC-02 — 1 new item added: BLG-FE-357); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-18, EPIC-02 — 2 new items added: BLG-BE-242, BLG-FE-356); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8662,7 +8662,7 @@ The split is not available when the entry exchange rate is missing or ≤ 0, and
 ---
 
 ### BLG-FE-357 — Stop the Signals card and two Performance rows scrolling the page sideways on a 320 px phone
-**Priority:** P3 (Low)
+**Priority:** P2 (Medium) — raised from P3 at the EPIC-02 PR review (2026-12-14): a WCAG 2.2 SC 1.4.10 failure, rated like the EPIC-01 WCAG items (BLG-FE-345, -350, -351)
 **Type:** Frontend / UX (reflow)
 **Owner:** Head of UX & Design; Head of Engineering
 **Source:** v9.19 ST-20 (EPIC-02, BLG-QA-272) — known failures when the 320 × 640 reflow test (`tests/e2e/phone-reflow.spec.js`, SC-PHR-01) was introduced — 2026-12-11
@@ -8679,5 +8679,50 @@ At 320 CSS px (WCAG 2.2 SC 1.4.10 Reflow) two routes scroll sideways. On Signals
 **Acceptance Criteria**
 - SC-PHR-01 passes for Signals and Performance at 320 × 640 with no `test.fail()` marker
 - No change to the desktop layout (existing Signals and Performance specs pass)
+
+---
+
+### BLG-QA-286 — Turn on the JavaScript bundle budget check now that the route split has landed
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation (CI gate)
+**Owner:** Director of Quality; Head of Engineering
+**Source:** v9.19 EPIC-02 PR review (Director of Quality) — `performance_budget.md` says enforcement may be turned on "once the remaining Phase 4 stage 4 stories land", and with EPIC-02 they have — 2026-12-14
+**Effort:** XS (<1 hour)
+**Provisional-Target:** v9.20
+
+**Problem**
+`.github/workflows/lighthouse-ci.yml` runs `scripts/perf/check_bundle_size.py` in report-only mode: it fails only if a measurement fails, never on a budget miss (`performance_budget.md` §Report only). After ST-13 every bundle measure is within §3.3, but the main bundle has only 2.8 KB of headroom, so any shell change can push it over 200 KB with nothing failing. The 10 KB regression note also depends on someone reading the table.
+
+**Scope**
+- Run `check_bundle_size.py --enforce` in `lighthouse-ci.yml` for the §3.3 bundle measures (main ≤ 200 KB, app chunk ≤ 80 KB, JS one route loads ≤ 450 KB); Lighthouse lab values stay report-only unless the Director of Quality decides otherwise
+- Update `performance_budget.md` §Report only to say which measures now fail the PR
+
+**Acceptance Criteria**
+- A PR whose main bundle is over 200 KB gzip fails the Lighthouse CI bundle step (shown with a deliberate over-budget test build or a unit test of the enforce path in `tests/test_check_bundle_size.py`)
+- `main` passes the enforced check
+- `performance_budget.md` records the change and its date
+
+---
+
+### BLG-BE-243 — Confirm the US price and currency split shows on production trades, and decide on a backfill
+**Priority:** P3 (Low)
+**Type:** Backend engineering (data)
+**Owner:** Product Owner; Metrics Definitions & Analytics Owner; Head of Engineering
+**Source:** v9.19 EPIC-02 PR review (Product Owner) — ST-18 (BLG-FEAT-102) shows "not available" for every US trade on staging: the 3 staging US `trade_history` rows all have a null `entry_fx_rate` (read-only count, 2026-12-11) — 2026-12-14
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+ST-18's split needs the entry exchange rate (`positions.fx_rate` when the trade is linked to a position, else `trade_history.entry_fx_rate`). New US positions store a rate, so new trades get the split. But every US trade on staging lacks one, and nobody has checked production. If most production US trades lack it too, the Trade History block and the Performance line will say "not available" for most of the history the feature was built for, and the business value is not delivered until enough new US trades close.
+
+**Scope**
+- After the v9.19 deploy, with the user's dated go-ahead (Human-Delegation, read only), count production US closed trades with and without a usable entry rate (linked `positions.fx_rate` > 0, or `entry_fx_rate` > 0)
+- If a material share has none, the Product Owner decides between (a) a backfill from a historical GBP/USD rate for each trade's entry date, with its source recorded and the Metrics Definitions & Analytics Owner's approval in `metrics_definitions.md`, or (b) accepting "not available" for those trades, recorded with the reason
+- If (a): a dated, reversible migration through the usual data-change route
+
+**Acceptance Criteria**
+- The production count and the date are recorded in this item or in the v9.20 QA evidence
+- The decision ((a) or (b)) is recorded with its owner and date
+- If backfilled: a Playwright or API check shows the split on a backfilled US trade, and `test_fx_split.py` covers a backfilled-rate row
 
 ---
