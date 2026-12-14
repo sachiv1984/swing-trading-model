@@ -86,7 +86,7 @@ The rows were passed through `scripts/cost_by_feature_area.py`'s own `partition(
 - [x] Regression areas checked
 - [x] For any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object: N/A, no frontend component changed
 - [x] Strategy values checked: N/A — no stop/grace/ATR/exit/sizing logic touched
-- Signed off by: pending
-- Date:
-- Comments: Mixed-class EPIC (ST-31 `delegated_backend`), so the autonomous class does not apply.
+- Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
+- Date: 2026-12-14
+- Comments: Mixed-class EPIC (ST-31 `delegated_backend`), so the autonomous class does not apply. Signed under the user's explicit direction in session, 2026-12-14. All six stories graded from their own evidence above; CI green on every story commit; the story-level authority rulings are listed under QA test coverage and are cleared.
 
