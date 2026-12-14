@@ -979,25 +979,25 @@
         "ST-38": {
           "title": "Commit execution_state.json to main with the Executing status at sprint start",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2355,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-06",
-          "commit_sha": null,
+          "commit_sha": "f1eeaba642b536af210a47a1b87bd0fef826007f",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-14T09:51:36Z",
+          "acceptance_verified": true,
           "spec_references": [
             "claude/system/execution_prompt.md#STEP 0 — Initialise Execution State (Hard Requirement; first write)"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 7 done (premise 'STEP 0 creates execution_state.json only on the owner branch' confirmed in v3.98 STEP 0 and the ownership note; STEP 2 step 2 cuts branches from main, now after the sprint-start commit); 24 done (state pointer carries its target: scripts/check_staged_state_path.py already enforces it at pre-commit, cited in STEP 0); 1-6,8,11,17-23 N/A (prompt text only, no value, UI, fixture or data change). Size: execution_prompt.md had 477 bytes headroom under its 151,758 baseline, so step 4b's origin sentence moved to the changelog; net −41 bytes."
+          "notes": "First-time-right: 2026-12-14 pass A — 7 done (premise 'STEP 0 creates execution_state.json only on the owner branch' confirmed in v3.98 STEP 0 and the ownership note; STEP 2 step 2 cuts branches from main, now after the sprint-start commit); 24 done (state pointer carries its target: scripts/check_staged_state_path.py already enforces it at pre-commit, cited in STEP 0); 1-6,8,11,17-23 N/A (prompt text only, no value, UI, fixture or data change). Size: execution_prompt.md had 477 bytes headroom under its 151,758 baseline, so step 4b's origin sentence moved to the changelog; net −41 bytes. Pass B 2026-12-14: 9/10/13 done (no XS gap left; no spec table edited beyond the §14 rows, read back). Deviation check: none (AC 1 met in STEP 0 text). AC 2 is post-merge (next sprint start, v9.20), tracked by BLG-GOV-430 per the seal. ci_pending: 49258690733 (CI Pytest), 49258690703 (Playwright smoke) and 3 others in progress at done; governance-only diff."
         },
         "ST-39": {
           "title": "Fail future-dated and round-number timestamps in the execution state consistency check",
@@ -1108,7 +1108,8 @@
     "ST-17",
     "ST-18",
     "ST-19",
-    "ST-20"
+    "ST-20",
+    "ST-38"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
