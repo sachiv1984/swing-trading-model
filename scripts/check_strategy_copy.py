@@ -26,10 +26,19 @@ Ownership: the Frontend Specifications & UX Documentation Owner triages every
 finding (claude/agents/frontend_specs_ux_documentation_owner.md §7,
 Strategy-copy conformance; Director of HR ruling ESC-EXEC-20261013-08).
 
+The 200-day regime moving average is not checked and has no constant: it is
+the §8.2 regime definition, not a §11 parameter, and its backend source is
+backend/config.py MA_PERIOD, not backend/strategy_parameters.py. A change to it
+is caught by the Frontend Specifications & UX Documentation Owner's duty to
+confirm frontend copy whenever §5–§11 changes (charter §7). Revisit only if the
+§8.2 length becomes a §11 parameter. (ST-42 ruling (b), BLG-GOV-389: Head of Specs Team with the Frontend Specifications & UX Documentation Owner, agent-mediated per execution_prompt.md §5.3, user-directed, 2026-12-14.)
+
 Usage:
-  python3 scripts/check_strategy_copy.py            # report; exit 0 (CI warning)
+  python3 scripts/check_strategy_copy.py            # report; exit 0
   python3 scripts/check_strategy_copy.py --strict   # exit 1 on any finding
-In GitHub Actions each finding is also emitted as a ::warning annotation.
+CI runs --strict (ST-42 ruling (a), BLG-GOV-389, 2026-12-14; supersedes
+BLG-GOV-369's warning-only scope). In GitHub Actions each finding is also
+emitted as an annotation: ::error under --strict, ::warning otherwise.
 """
 from __future__ import annotations
 
@@ -215,7 +224,8 @@ def main(argv: list[str] | None = None) -> int:
     for f in findings:
         print(f.render())
         if in_actions:
-            print(f"::warning file={f.path.relative_to(ROOT)},line={f.line},title=strategy-copy {f.kind}::{f.message}")
+            level = "error" if args.strict else "warning"
+            print(f"::{level} file={f.path.relative_to(ROOT)},line={f.line},title=strategy-copy {f.kind}::{f.message}")
     contradictions = sum(f.kind == "CONTRADICTION" for f in findings)
     literals = sum(f.kind == "LITERAL" for f in findings)
     print(f"strategy-copy: {contradictions} contradiction(s), {literals} literal(s)")

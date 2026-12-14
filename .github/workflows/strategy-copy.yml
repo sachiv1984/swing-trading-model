@@ -6,7 +6,10 @@ name: "Strategy Copy Lint"
 # (TradeEntry.js, Settings.js, Positions.js, SignalContextPanel.js) take those
 # numbers from src/constants/strategy.js, not literals.
 # scripts/check_strategy_copy.py reads the expected values from §11 itself.
-# Findings are emitted as warnings (BLG-GOV-369 scope: CI warning); the
+# The job runs --strict and fails on any finding (ST-42 ruling (a),
+# BLG-GOV-389: Head of Specs Team with the Frontend Specifications & UX Documentation Owner,
+# agent-mediated per execution_prompt.md §5.3, user-directed, 2026-12-14;
+# supersedes BLG-GOV-369's warning-only scope). The
 # Frontend Specifications & UX Documentation Owner triages each one
 # (charter §7, Strategy-copy conformance; Director of HR ruling
 # ESC-EXEC-20261013-08). tests/test_check_strategy_copy.py pins the clean state.
@@ -42,4 +45,4 @@ jobs:
           python-version: '3.11'
 
       - name: Check UI strategy text against strategy_rules.md §5–§11
-        run: python3 scripts/check_strategy_copy.py
+        run: python3 scripts/check_strategy_copy.py --strict
