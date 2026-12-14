@@ -694,8 +694,8 @@
       "title": "Data Retention, Discoverability and Production Operations",
       "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-04",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2363,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-04.md",
       "test_scenarios": [
