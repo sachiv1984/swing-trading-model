@@ -12,6 +12,12 @@
 # fails loudly: missing secrets, an unreachable API, a non-200 report or an
 # unreadable §4 table fail the job, and the last step sends a Telegram message
 # whenever any earlier step fails. A failed report call is never read as zero.
+#
+# ST-29 (BLG-OPS-223, v9.19): the report call hit the script's 60 s read
+# timeout on 2026-11-16 and 2026-11-23, and the passing runs took 49-59 s. The
+# script now wakes the API with GET /health first (up to 3 x 60 s, retried on a
+# timeout or a 502/503/504 from Render's proxy), then times the report call (120 s timeout), and prints both
+# durations to this log. timeout-minutes covers that worst case (about 310 s).
 name: Market Data Volume Check
 
 on:
@@ -26,7 +32,7 @@ concurrency:
 jobs:
   check-market-data-volume:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
