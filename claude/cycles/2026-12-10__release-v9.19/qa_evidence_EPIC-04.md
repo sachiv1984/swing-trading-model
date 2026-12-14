@@ -90,3 +90,9 @@ The rows were passed through `scripts/cost_by_feature_area.py`'s own `partition(
 - Date: 2026-12-14
 - Comments: Mixed-class EPIC (ST-31 `delegated_backend`), so the autonomous class does not apply. Signed under the user's explicit direction in session, 2026-12-14. All six stories graded from their own evidence above; CI green on every story commit; the story-level authority rulings are listed under QA test coverage and are cleared.
 
+## Merge Gate Confirmations
+
+- **Director of Quality QA sign-off:** agent-mediated: Sprint Execution Engine in the Director of Quality role, under the user's explicit direction in session, 2026-12-14 (DoQ Sign-Off above). Not a separate human sign-off.
+- **Product Owner acceptance:** the user, as Product Owner, in session, 2026-12-14T17:02:25Z. Recorded as a comment on PR #2363 by the engine at the user's instruction.
+- **Merge:** pending. The engine does not merge; this line is completed when the merge is recorded.
+
