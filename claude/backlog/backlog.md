@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (ST-30, EPIC-04, `2026-12-10__release-v9.19` — BLG-OPS-224 bannered ✅ COMPLETE: both v9.18 tables confirmed on production, DS-43 migration run by the user 2026-12-10); prior — 2026-12-14 (ST-26, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-SEC-50); prior — 2026-12-14 (EPIC-06 PR #2362 review, `2026-12-10__release-v9.19` — 1 new item added: BLG-GOV-434); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior — 2026-12-14 (ST-30, EPIC-04, `2026-12-10__release-v9.19` — BLG-OPS-224 bannered ✅ COMPLETE: both v9.18 tables confirmed on production, DS-43 migration run by the user 2026-12-10); prior — 2026-12-14 (ST-26, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-SEC-50); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7931,6 +7931,28 @@ ST-33 added `data_status: ok | unavailable` to `get_earnings()`. Two other calle
 **Acceptance Criteria**
 - A scheduled or `workflow_dispatch` run completes the comparison and concludes `success` (or reports a real exceedance)
 - The run's log records the report call's duration
+
+---
+
+### BLG-OPS-226 — Find why Yahoo failures rose to 286 a week, 13 times the baseline
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner
+**Source:** ST-29/EPIC-04 (`2026-12-10__release-v9.19`): the first completing run of `market-data-volume-check.yml` (run 49287182058, `workflow_dispatch` on the EPIC branch, 2026-12-14T12:33Z) reported a real §5 exceedance and sent the Telegram advisory — 2026-12-14
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+The weekly production report for 2026-12-07 to 2026-12-14 shows 286 Yahoo failures against the `data_pipeline_cost_baseline.md` §4 baseline of 21 (re-recorded 2026-11-24 after the BLG-OPS-217 fix). Yahoo's top features by calls were `POST /signals/generate` (3,035), `POST /screener/run` (570) and `GET /positions` (163); the run log shows calls by feature, not failures by feature, so which feature is failing is not yet known. Failed price fetches can leave signals, screener results or position prices stale.
+
+**Scope**
+- Read the production weekly report's `by_feature` failure counts (or `api_call_log` failures by feature and day, read-only) for the week to 2026-12-14
+- Find the cause per failing feature (a Yahoo block or burst, a ticker format, a code change since 2026-11-24) using the cause-separating queries of BLG-OPS-217
+- Fix the cause, or document it as expected and re-record §4 with the reason
+
+**Acceptance Criteria**
+- Failures by feature for the week are recorded in `data_pipeline_cost_baseline.md`, with the cause of each feature's rise
+- The next scheduled `market-data-volume-check.yml` run after the fix reports Yahoo failures within 2x the §4 baseline, or §4 is re-recorded with a documented reason
 
 ---
 
