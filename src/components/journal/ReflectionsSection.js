@@ -76,7 +76,8 @@ export default function ReflectionsSection({ ticker, onCount, onClearFilter }) {
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {filtered.map((r) => {
-          const pnl = r.pnl ?? 0;
+          // A null pnl (BLG-BE-242) shows "—" in the neutral tone, never £0.00.
+          const pnl = r.pnl ?? null;
           return (
             <div
               key={r.id}
@@ -105,7 +106,7 @@ export default function ReflectionsSection({ ticker, onCount, onClearFilter }) {
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   <div>
                     <div className="text-xs text-slate-600 dark:text-slate-400">P&L</div>
-                    <div className={cn("text-sm font-semibold", pnl > 0 ? "text-app-positive" : pnl < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300")}>
+                    <div data-testid="reflection-card-pnl" className={cn("text-sm font-semibold", pnl > 0 ? "text-app-positive" : pnl < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300")}>
                       {formatCurrency(pnl, { signed: true })}
                     </div>
                   </div>

@@ -350,7 +350,13 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
 
       <TableBody>
         {displayTrades.map((trade, idx) => {
-          const isProfit  = trade.pnl >= 0;
+          // trade_history.pnl can be null (BLG-BE-242): no P&L is shown as "—" in
+          // a neutral tone with no arrow, not as a profit.
+          const pnlKnown  = typeof trade.pnl === "number";
+          const isProfit  = pnlKnown && trade.pnl >= 0;
+          const pnlTone   = !pnlKnown
+            ? "text-slate-600 dark:text-slate-400"
+            : isProfit ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400";
           const tradeId   = trade.id || idx;
           const isExpanded = expandedRows.has(tradeId);
           const hasNotes  = trade.entry_note || trade.exit_note;
@@ -412,18 +418,15 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
 
                 {/* P&L */}
                 <TableCell className={cn(TD_CLASS, "text-right")}>
-                  <div className={cn(
-                    "inline-flex items-center gap-1.5 font-medium",
-                    isProfit ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"
-                  )}>
-                    {isProfit ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                  <div data-testid="trade-pnl-cell" className={cn("inline-flex items-center gap-1.5 font-medium", pnlTone)}>
+                    {pnlKnown && (isProfit ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />)}
                     {formatCurrency(trade.pnl, { currency: "GBP", signed: true })}
                   </div>
                 </TableCell>
 
                 {/* % P&L */}
                 <TableCell className={cn(TD_CLASS, "text-right")}>
-                  <span className={cn("font-medium", isProfit ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400")}>
+                  <span data-testid="trade-pnl-pct-cell" className={cn("font-medium", pnlTone)}>
                     {formatPercent(trade.pnl_pct, { signed: true })}
                   </span>
                 </TableCell>

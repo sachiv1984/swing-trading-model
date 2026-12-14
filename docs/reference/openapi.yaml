@@ -2,7 +2,8 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.57.0
+  version: 3.57.1
+  # v3.57.1 (2026-12-14, EPIC-02 PR #2361 follow-up, v9.19, BLG-BE-242): GET /trades pnl, pnl_pct, pnl_percent nullable; a null pnl adds nothing to total_pnl and is not a win.
   # v3.57.0 (2026-12-11, ST-18, EPIC-02, v9.19): GET /trades items gain price_effect_gbp, fx_effect_gbp and fees_gbp;
   # GET /analytics/metrics summary gains us_price_effect_gbp, us_fx_effect_gbp, us_fees_gbp,
   # us_split_trade_count and us_split_excluded_count (BLG-FEAT-102).
@@ -7663,8 +7664,8 @@ components:
         v2.2.0 (ST-09): avg_fee_drag_pct added to top-level summary; fee_drag_pct added per trade.
       properties:
         total_trades: { type: integer }
-        win_rate: { type: number }
-        total_pnl: { type: number }
+        win_rate: { type: number, description: "Wins (pnl > 0) / total_trades x 100, 1 dp; a null pnl counts as a trade, not a win (v3.57.1, BLG-BE-242)" }
+        total_pnl: { type: number, description: "Sum of the known pnl values; a null adds nothing (v3.57.1)" }
         avg_slippage_pct:
           type: number
           nullable: true
@@ -7698,9 +7699,9 @@ components:
                 type: number
                 nullable: true
                 description: "exit_fees / gross_proceeds * 100. Always non-negative. null when gross_proceeds is null or zero."
-              pnl: { type: number }
-              pnl_pct: { type: number }
-              pnl_percent: { type: number, description: "Alias of pnl_pct for backward compatibility" }
+              pnl: { type: number, nullable: true, description: "GBP. null when trade_history.pnl is null (v3.57.1, BLG-BE-242)" }
+              pnl_pct: { type: number, nullable: true }
+              pnl_percent: { type: number, nullable: true, description: "Alias of pnl_pct for backward compatibility" }
               holding_days: { type: integer }
               exit_reason: { type: string, nullable: true }
               entry_note: { type: string, nullable: true }

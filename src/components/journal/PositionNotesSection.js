@@ -93,8 +93,10 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
     }
 
     // Win/Loss filter
-    if (winLossFilter === "win" && (pos.pnl || 0) < 0) return false;
-    if (winLossFilter === "loss" && (pos.pnl || 0) >= 0) return false;
+    // A null pnl (trade_history.pnl is nullable, BLG-BE-242) is neither a win nor a loss.
+    const pnlKnown = typeof pos.pnl === "number";
+    if (winLossFilter === "win" && !(pnlKnown && pos.pnl >= 0)) return false;
+    if (winLossFilter === "loss" && !(pnlKnown && pos.pnl < 0)) return false;
 
     // Date range
     if (dateFrom && pos.entry_date < dateFrom) return false;
@@ -287,8 +289,10 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
           filteredPositions.map((position) => {
             // Both sources return pnl and pnl_percent; the old native-currency
             // fallback is dropped so the GBP badge never shows a native figure.
-            const pnl = position.pnl ?? 0;
-            const pnlPercent = position.pnl_percent ?? 0;
+            // A null pnl (BLG-BE-242) stays null: the badge shows "—" in the
+            // neutral tone with no arrow, never £0.00 (trade_history.md v1.23).
+            const pnl = position.pnl ?? null;
+            const pnlPercent = position.pnl_percent ?? null;
             const isClosed = position.status === "closed";
             const isExpanded = expandedEntry === position.key;
 
@@ -321,7 +325,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
                     </div>
                   </div>
                   
-                  <div className={cn(
+                  <div data-testid="position-note-pnl" className={cn(
                     "px-3 py-1 rounded-lg border flex items-center gap-1.5 font-medium",
                     pnl > 0
                       ? "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border-emerald-500/30"
@@ -329,7 +333,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
                         ? "bg-rose-500/20 text-rose-800 dark:text-rose-400 border-rose-500/30"
                         : "bg-slate-100 dark:bg-slate-700/30 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600/30"
                   )}>
-                    {pnl >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                    {typeof pnl === "number" && (pnl >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />)}
                     <span>{formatCurrency(pnl, { signed: true })}</span>
                     <span className="text-xs">({formatPercent(pnlPercent)})</span>
                   </div>

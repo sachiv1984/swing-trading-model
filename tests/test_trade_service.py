@@ -211,6 +211,66 @@ class TestAvgFeeDragAggregation(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
+# BLG-BE-242 (v9.19 EPIC-02 PR #2361 follow-up): trade_history.pnl and pnl_pct
+# are nullable (data_model.md). A row with no P&L must not break GET /trades.
+# ---------------------------------------------------------------------------
+
+class TestNullPnl(unittest.TestCase):
+    """A null pnl is returned as null, adds nothing to total_pnl and is not a win
+    (metrics_definitions.md §Win Rate: wins / every closed trade)."""
+
+    def _run(self, trades_raw):
+        with (
+            patch.object(trade_service, 'get_portfolio', return_value=PORTFOLIO),
+            patch.object(trade_service, 'get_trade_history_with_stops', return_value=trades_raw),
+        ):
+            return get_trade_history_with_stats()
+
+    def _null_row(self, **kwargs):
+        # Costs and a stop are present, so net R would be computed if pnl were known.
+        row = dict(id="t-null", pnl=None, pnl_pct=None, commission_gbp=5.0,
+                   spread_cost_gbp=2.0, stop_price_at_entry=190.0)
+        row.update(kwargs)
+        return _make_trade(**row)
+
+    def test_worked_example(self):
+        # pnl 100, -40, null -> total 60.00, win rate 1 win of 3 trades = 33.3.
+        result = self._run([
+            _make_trade(id="t-win", pnl=100.0, pnl_pct=5.0),
+            _make_trade(id="t-loss", pnl=-40.0, pnl_pct=-2.0),
+            self._null_row(),
+        ])
+        self.assertEqual(result["total_trades"], 3)
+        self.assertEqual(result["total_pnl"], 60.0)
+        self.assertEqual(result["win_rate"], 33.3)
+
+    def test_null_row_fields_are_null(self):
+        row = self._run([self._null_row()])["trades"][0]
+        self.assertIsNone(row["pnl"])
+        self.assertIsNone(row["pnl_pct"])
+        self.assertIsNone(row["pnl_percent"])
+        self.assertIsNone(row["net_r_multiple"])
+
+    def test_all_null_matches_empty_stats(self):
+        result = self._run([self._null_row(), self._null_row(id="t-null-2")])
+        self.assertEqual(result["total_trades"], 2)
+        self.assertEqual(result["total_pnl"], 0)
+        self.assertEqual(result["win_rate"], 0)
+
+    def test_known_pnl_unchanged(self):
+        row = self._run([_make_trade(pnl=1990.054, pnl_pct=9.951)])["trades"][0]
+        self.assertEqual(row["pnl"], 1990.05)
+        self.assertEqual(row["pnl_pct"], 9.95)
+        self.assertEqual(row["pnl_percent"], 9.95)
+
+    def test_us_null_pnl_has_no_split(self):
+        row = self._run([self._null_row(market="US", entry_fx_rate=1.25, total_cost=16000.0,
+                                        entry_fees=5.0, exit_fees=5.0)])["trades"][0]
+        self.assertIsNone(row["price_effect_gbp"])
+        self.assertIsNone(row["fx_effect_gbp"])
+
+
+# ---------------------------------------------------------------------------
 
 if __name__ == '__main__':
     unittest.main()

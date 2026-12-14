@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.22
-**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — Fees line reads `fees_gbp` from `GET /trades`); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — the AI data note is hidden while either AI surface loads or generates); prior — 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: §Price and Currency Effect block in the expanded row; ST-03: AI data note on the journal summary and debrief); prior history retained — see prior entries in version control
+**Version:** 1.23
+**Last Updated:** 2026-12-14 (EPIC-02 PR #2361 follow-up, v9.19, BLG-BE-242 — a trade with no stored P&L shows "—" in a neutral tone, no arrow); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — Fees line reads `fees_gbp` from `GET /trades`); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — the AI data note is hidden while either AI surface loads or generates); prior history retained — see prior entries in version control
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.15 Debrief Regenerate):** docs/design/2026-10-08__release-v9.11/debrief-regenerate-feedback/decision_record.md
@@ -196,6 +196,9 @@ Columns include:
 - Exit price (native currency)
 - P&L (GBP)
 - P&L %
+
+  *(v1.23, BLG-BE-242)* `pnl` and `pnl_pct` can be `null` (`trade_endpoints.md` v2.8.1). Such a row shows "—" in both cells, in the neutral muted tone (`text-slate-600 dark:text-slate-400`) with no up or down arrow, never as a profit or a £0.00. It matches neither the Win nor the Loss result filter, adds nothing to Total P&L, and counts as a trade but not a win in Win Rate (`metrics_definitions.md` §Win Rate), on the page and in the server's `total_pnl`/`win_rate`. Playwright: SC-TNP-01/02 (`tests/e2e/trade-null-pnl.spec.js`).
+
 - R-Multiple
 - **Slippage** (new — v2.1, ST-14; positioned after P&L %)
 - **Fee Drag %** (new — v2.5, ST-09; positioned after Slippage)
@@ -639,6 +642,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.23 | 2026-12-14 | EPIC-02 PR #2361 follow-up (v9.19, BLG-BE-242, null-P&L half): a row with no stored P&L shows "—" in the neutral tone with no arrow; before, `GET /trades` failed with a 500 for such a row. |
 | 1.22 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102) build: the Fees line reads `GET /trades` `fees_gbp` (new, `trade_endpoints.md` v2.8.0) because the endpoint returns no fee columns; reconciliation is exact by the remainder rule (`metrics_definitions.md` v1.39.0). Playwright SC-USFX-01–03, 07. |
 | 1.21 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18) build: one rule for both AI surfaces — the AI data note is hidden while the journal summary or the debrief loads or generates, and shown in ready, empty and error states (design record §7.4). Raised by the pre-commit code review, which found the two surfaces differed. |
 | 1.20 | 2026-12-10 | v9.19 design gate. (ST-18, BLG-FEAT-102) new §Price and Currency Effect: US trades' expanded row shows price move, currency move, fees and P&L from `GET /trades` `price_effect_gbp`/`fx_effect_gbp`; "not available" without an entry rate. (ST-03, BLG-UX-18) the AI Journal Summary and Post-Trade Debrief show the AI data note. Design sources: `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md`, `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.2 |
