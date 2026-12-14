@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-14T18:17:43Z",
+  "last_updated_utc": "2026-12-14T19:42:04Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -864,6 +864,7 @@
         "tests/e2e/dashboard-today-list.spec.js",
         "tests/e2e/rules-filter.spec.js",
         "tests/e2e/split-to-confirm-notice.spec.js",
+        "tests/test_requirements_resolve_pinned_python.py",
         "tests/test_split_to_confirm_notice.py",
         "tests/test_split_to_confirm_notice_postgres.py"
       ],
@@ -949,7 +950,7 @@
         "ST-35": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "returned_to_backlog",
           "assigned_to": "engine",
           "github_issue": 2352,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -965,7 +966,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "2026-12-14: user approved the two read-only staging reads (AskUserQuestion, in session) and the post-merge deferral if no position is stamped. DB read at 2026-12-14T19:41:23Z (read-only transaction, metrics_definitions.md §Stop Freshness manual-check query): BARC.L and LGEN.L open, both stop_calculated_at NULL — no age to compare (same as 2026-10-27). GET /positions/stop-freshness on trading-assistant-api-staging timed out after 90 s. Returned to backlog in flight (STEP 5.2 note, AUD-2026-05-27-003); BLG-QA-229 return note written in the same commit."
         },
         "ST-36": {
           "title": "\"Alerts Dismissed (7d)\" computation differs from its definition",
@@ -995,17 +996,21 @@
           "assigned_to": "engine",
           "github_issue": 2354,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "5aa15c56aef9ca277f709c6f4ca662c291961111",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/ops/dependency_upgrade_cadence.md#Review Procedure",
+            "docs/ops/dependency_upgrade_cadence.md#Held Pins",
+            "tests/test_requirements_resolve_pinned_python.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.push",
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy) | First-time-right: 2026-12-14 pass B — 3 re-run for real: current pins resolve for 3.11 (62 packages, numpy 2.4.6); numpy==2.5.3 sample fails with 'No matching distribution found' (exit 1); 10 done (cadence doc v1.1 names step 3a; Held Pins table records numpy for the Q1 2027 review); 13 done (Held Pins table read back, 8 pipes each row)."
         }

@@ -3278,6 +3278,7 @@ ST-37 (BLG-SPEC-184) added a default-mismatch class to `scripts/check_data_model
 **Source:** EPIC-02 agent-mediated DoQ review (Director of Quality role), ST-10, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
 **Effort:** XS (<1h)
 **Provisional-Target:** v9.15 (retargeted 2026-11-03 from v9.14, PMO Lead with the item owners, user-directed; post-ship closure `2026-10-29__release-v9.14` §6 row 5)
+**Return note:** ST-35 returned to backlog from `2026-12-10__release-v9.19` (EPIC-05) on 2026-12-14: the read-only staging check (user-approved) found both open positions (BARC.L, LGEN.L) still with NULL `stop_calculated_at` at 2026-12-14T19:41:23Z, so no age could be compared; the staging API timed out. Repeat once a staging position is stamped.
 
 **Problem**
 ST-10's AC 2 asks for the System Status Stop Freshness value to match a recorded manual check. The 2026-10-27 staging check (`qa_evidence_EPIC-02.md`, `DEL-20261017-01`) matched only the empty state: both open staging positions (BARC, LGEN) had a NULL `stop_calculated_at`, so the median and maximum age and the oldest ticker were never compared with the database. The age calculation on real `TIMESTAMPTZ` values from the driver is unchecked on a deployed environment. Staging stamps come only from the on-load path after grace, because `nightly-stop-update.yml` calls `API_URL`, not `STAGING_API_URL`.
