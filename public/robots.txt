@@ -1,0 +1,5 @@
+# ST-26 (BLG-SEC-49, v9.19): ask crawlers not to index the app until access control (BLG-SEC-48) ships.
+# Served at /swing-trading-model/robots.txt; crawlers read robots.txt only at the host root (BLG-SEC-50),
+# so the noindex meta tag in index.html and 404.html is the control that works.
+User-agent: *
+Disallow: /

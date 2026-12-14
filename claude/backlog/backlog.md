@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (EPIC-06 PR #2362 review, `2026-12-10__release-v9.19` — 1 new item added: BLG-GOV-434); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-BE-243 bannered ✅ COMPLETE: all 25 production US trades show the split, no backfill needed); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-OPS-221 bannered ✅ COMPLETE: live source map returns 404); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (ST-26, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-SEC-50); prior — 2026-12-14 (EPIC-06 PR #2362 review, `2026-12-10__release-v9.19` — 1 new item added: BLG-GOV-434); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-BE-243 bannered ✅ COMPLETE: all 25 production US trades show the split, no backfill needed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -6957,6 +6957,28 @@ Until access control (`BLG-SEC-48`) ships, the public site has no `robots.txt` a
 **Acceptance Criteria**
 - The built site serves `robots.txt` disallowing all paths, and both HTML pages carry the `noindex` meta tag (build-output check or Playwright)
 - `credential_policy.md` §1.1 notes the interim step as done
+
+---
+
+### BLG-SEC-50 — Serve a disallow-all robots.txt at the GitHub Pages host root
+**Priority:** P3 (Low)
+**Type:** Security / Discoverability
+**Owner:** Cybersecurity & Trust Lead
+**Source:** ST-26/EPIC-04 (`2026-12-10__release-v9.19`) Pass A ruling by the user as Cybersecurity & Trust Lead — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+**Depends on:** BLG-SEC-48 (access control; may make this item moot)
+
+**Problem**
+The app is a GitHub Pages project site at `sachiv1984.github.io/swing-trading-model`. Crawlers read `robots.txt` only at the host root (`https://sachiv1984.github.io/robots.txt`, 404 on 2026-12-14), so the `public/robots.txt` added by ST-26 (`BLG-SEC-49`) is served at `/swing-trading-model/robots.txt` but ignored. The `noindex` meta tag is the control that works. The host root is served from a separate `sachiv1984.github.io` user-site repository, outside this repo.
+
+**Scope**
+- Create or update the `sachiv1984.github.io` user-site repository with a `robots.txt` disallowing `/swing-trading-model/` (or all paths)
+- Or close this item if `BLG-SEC-48` access control makes it moot
+
+**Acceptance Criteria**
+- `https://sachiv1984.github.io/robots.txt` returns 200 with a `Disallow` covering `/swing-trading-model/`, checked and dated in `credential_policy.md` §1.1
+- Or the item is closed with `BLG-SEC-48` recorded as the reason
 
 ---
 
