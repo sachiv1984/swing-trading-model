@@ -906,7 +906,7 @@
           "assigned_to": "engine",
           "github_issue": 2350,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "7d084f4afa5bece01b33d404ad297cf8f254da49",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
@@ -921,7 +921,7 @@
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.push",
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-14 pass A — 1/7 done (cause traced: the save effect writes rules 'all' on the arrival render before the restore's setSearchParams lands; other setSearchParams build from the render's params); 3 done (restore decision as pure functions in src/lib/rulesFilter.js with table-driven tests); 19 done (arrival × ?rules= present/absent/invalid × stored broken/all/missing/invalid; user picks All before restore lands; preset apply; Clear filters; ?reflect= and ticker clear keep ?rules=); slice AC + BLG-FE-339's third AC (remove SC-RF-08 FLAKY-QUARANTINE fixme, move its quarantine row) in scope; 2,4,5(medium),6,8,11,17,18,20-24 N/A (no new value, copy or data) | First-time-right: 2026-12-14 pass B — 3 done (rulesToRestore/effectiveRules table tests; SC-RF-09 fails on the pre-fix build: first stored write was 'all'); 9 done; 10 N/A (behaviour now matches trade_history.md §Rules Filter; no spec change); 13 done (quarantine table read back); 19 re-run: SC-RF-08/09 20/20 each, 221/221 Trade History-related scenarios pass locally (rules-filter, reflection-reminder ?reflect=, onward-links ?ticker=, saved-filters, journal, axe) | Pass B re-run after review: 3 rounds of medium /code-review, 3 findings all fixed in-branch (live-hash URL updates, self-healing restore, no stale fallback on a hash route); SC-RF-10 added (fails on the first fix); 08/09/10 20/20 each, 122 related scenarios pass."
         },
@@ -991,7 +991,7 @@
         "ST-37": {
           "title": "numpy 2.5 needs Python 3.12; check pinned bumps resolve on the pinned Python before they land",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2354,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -1007,7 +1007,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy)"
+          "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy) | First-time-right: 2026-12-14 pass B — 3 re-run for real: current pins resolve for 3.11 (62 packages, numpy 2.4.6); numpy==2.5.3 sample fails with 'No matching distribution found' (exit 1); 10 done (cadence doc v1.1 names step 3a; Held Pins table records numpy for the Q1 2027 review); 13 done (Held Pins table read back, 8 pipes each row)."
         }
       }
     },
