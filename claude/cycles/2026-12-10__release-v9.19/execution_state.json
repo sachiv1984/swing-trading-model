@@ -1153,7 +1153,8 @@
     "2026-12-10T15:20:11Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 42 stories recorded; GitHub issues #2318-#2359 pre-exist from sync gh (STEP 1, no gap). Committed to main with status Executing (v9.18 lesson, f4b642d3).",
     "2026-12-10T15:42:48Z ST-01/ST-02 committed together in 80c24329 (footer link is ST-01 AC 2 and ST-02's only AC); CLAUDE.md §2 two-story commit format used.",
     "2026-12-11T16:18:11Z EPIC-02: ST-13 and ST-14 done (CI green on 6f886cb9). ST-13 needed a test-only follow-up after its first Playwright run (22 failures from specs that checked a page straight after domcontentloaded); ST-15/16/17 committed and pushed at a8d626a1, CI pending.",
-    "2026-12-14T09:31:24Z EPIC-02 merged (PR #2361, merge commit 37ab1f1e, 2026-12-14T09:30:48Z) by the user. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (3c): no EPIC-03..06 branch exists yet, nothing to sync. Merge order: EPIC-02 merged second, ahead of the planned EPIC-01 → 06 → 04 → 03 → 05 → 02; later EPICs rebase on it (EPIC-03 metrics_definitions.md, EPIC-05 TradeHistory.js and visual baselines, toast callers and lazy route waits)."
+    "2026-12-14T09:31:24Z EPIC-02 merged (PR #2361, merge commit 37ab1f1e, 2026-12-14T09:30:48Z) by the user. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (3c): no EPIC-03..06 branch exists yet, nothing to sync. Merge order: EPIC-02 merged second, ahead of the planned EPIC-01 → 06 → 04 → 03 → 05 → 02; later EPICs rebase on it (EPIC-03 metrics_definitions.md, EPIC-05 TradeHistory.js and visual baselines, toast callers and lazy route waits).",
+    "2026-12-14T09:32:42Z ST-16 post-merge AC met: live main.61a4f7b3.js.map 404 after deploy run 49254973002; BLG-OPS-221 bannered COMPLETE."
   ],
   "sealed": false,
   "sealed_utc": null

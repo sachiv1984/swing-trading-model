@@ -70,3 +70,5 @@ Last Updated: 2026-12-14
 | BLG-QA-287 WCAG 2.2 Daily Position Monitor journey flake (quarantined here) | P2, v9.20 | Accepted 2026-12-14 (the user, in session) | Accepted 2026-12-14 (agent-mediated) | Fails on `main` too (run 48804607712); not caused by this diff. The quarantine moves its signal from every PR's E2E gate to the item |
 
 **Filed at the PR review (P3):** BLG-QA-286 (enforce the bundle budget), BLG-BE-243 (confirm the ST-18 split on production US trades; decide on a backfill). **Partly fixed in-branch:** BLG-BE-242, null-P&L half (`dc034623`); portfolio scoping stays open, so no ✅ banner.
+
+**Post-merge checks (2026-12-14):** ST-16 AC 1 post-merge part met. Deploy run 49254973002 (`37ab1f1e`) built `main.61a4f7b3.js` and passed "Verify no source maps are published"; once Pages served it, the live `main.61a4f7b3.js.map` returned 404 (the old `main.c72dd3bf.js.map` too), and the live bundle has no `sourceMappingURL`. BLG-OPS-221 bannered ✅ COMPLETE.
