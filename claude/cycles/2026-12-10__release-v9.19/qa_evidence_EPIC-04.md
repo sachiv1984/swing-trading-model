@@ -8,7 +8,7 @@ Last Updated: 2026-12-14
 **EPIC:** EPIC-04 — Data Retention, Discoverability and Production Operations
 **Cycle:** 2026-12-10__release-v9.19
 **Sprint goal:** Ship Site Structure & Usability Phase 4 stages 3–4 (one product name with an in-app "How this works" view and data note, plain-language copy and an error-message standard, WCAG 2.2 AA fixes and checks, a route-split bundle within the performance budget, and a price/FX split of US trade P&L), and fix the v9.18 debrief, chat and trade-data defects so AI output and trade history are correct.
-**Test scenarios used:** pending EPIC consolidation
+**Test scenarios used:** `tests/test_public_noindex.py`, `tests/test_market_data_volume_check.py`; production reads and a production `workflow_dispatch` run for ST-29 to ST-31; document inspection for ST-27/ST-28
 
 ## Story Evidence
 
@@ -60,3 +60,33 @@ The rows were passed through `scripts/cost_by_feature_area.py`'s own `partition(
 **Other production read in the same session:** `red_flag_events` holds 14 rows (oldest 2026-05-26) in 80 kB, in a 39 MB database. Recorded in `docs/ops/red_flag_events_retention_policy.md` §6 (v1.1) as the policy's first measurement; no trigger fires.
 
 **Credential follow-up filed:** `BLG-SEC-51` (P2): add the Supabase MCP sign-in to `credential_policy.md`. Its OAuth grant asks for read access across the account, which is wider than the configured tools.
+
+## EPIC Consolidation
+
+| ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
+|---------|----------------|----------------|---------------------|--------|------------|
+| ST-26 | `docs/operations/credential_policy.md` §1.1 (v1.4) | `noindex, nofollow` meta tag in `public/index.html` and `public/404.html`; `public/robots.txt` disallowing all paths (`cc8c49e8`) | AC 1: the built site serves a disallow-all `robots.txt` and both HTML pages carry `noindex`: production-shaped build (`PUBLIC_URL=/swing-trading-model`) checked, and `tests/test_public_noindex.py` (4 tests) passes in CI Pytest 49286267247. AC 2: `credential_policy.md` §1.1 notes the step as done 2026-12-14 | Pass with notes | None. Note: on a GitHub Pages project site crawlers read `robots.txt` only at the host root, so `noindex` is the working control; ruled by the Cybersecurity & Trust Lead and tracked as `BLG-SEC-50` |
+| ST-27 | `docs/ops/red_flag_events_retention_policy.md` §3 | Retention policy: keep every row, minimum fields, yearly review, size and query-time triggers (`67320301`, `b7fa7311`) | AC 1 document produced; AC 2 cadence defined (§3.3 yearly review plus trigger checks); AC 3 gate verified (§1: `59a28c4b` 2026-05-22, v4.0 2026-05-25) | Pass | None |
+| ST-28 | `docs/ops/red_flag_events_retention_policy.md` §4 | Archiving strategy: trigger-based review, any archive stays readable by every reader (`67320301`, `b7fa7311`) | AC 1 document produced; AC 2 retention window (§3.1) and trigger (§4.1) defined; AC 3 gate verified (§1) | Pass | None |
+| ST-29 | `docs/ops/data_pipeline_cost_baseline.md` §5 (v1.5) | Warm-up `GET /health` with retry before the report, 120 s report timeout, both durations logged; workflow timeout 10 min (`3a844890`) | AC 1: `workflow_dispatch` run 49287182058 against production concluded success and reported a real exceedance (Yahoo failures 286 vs 21). AC 2: its log records the report call's duration (0.7 s) | Pass | None. Findings filed: `BLG-OPS-226` (Yahoo failure rise), `BLG-OPS-227` (docs say Starter; free instance sleeps) |
+| ST-30 | `docs/specs/data_model.md` DS-42, DS-43 | Recorded the user's production read of 2026-12-10, including the DS-43 migration they ran; `BLG-OPS-224` bannered (`a4b884a7`) | AC 1: dated production read records both tables (and the migration run). AC 2 (restated): recorded in this log; `BLG-OPS-224` bannered ✅ COMPLETE | Pass | None |
+| ST-31 | `docs/ops/cost_by_feature_area.md` §5, §6 (v1.1) | November 2026 figures read from production through the user's read-only Supabase MCP connection; free plan and virtualenv corrections (`adbdbdc8`) | AC 1: report populated for November 2026, data date 2026-12-14 | Pass | None. `BLG-OPS-201` bannered ✅ COMPLETE; `BLG-SEC-51` filed (register the MCP sign-in) |
+
+**QA test coverage:**
+- Scenarios run: `tests/test_public_noindex.py` (4), `tests/test_market_data_volume_check.py` (33), both in CI Pytest on their commits; production `workflow_dispatch` run 49287182058; production reads 2026-12-10 (ST-30, by the user) and 2026-12-14 (ST-31, read-only MCP)
+- Regression areas checked: front-end build and Lighthouse (ST-26, Lighthouse CI 49286267196); the weekly volume check's comparison and alert path (ST-29); every CI workflow green on every story commit (`cc8c49e8`, `67320301`, `3a844890`, `a4b884a7`, `adbdbdc8`)
+- Known deviations: None found — all stories' deviation checks completed with nothing to file
+- Frontend testing gate: no story changes `src/pages/**` or `src/components/**`. ST-26's tags are not visible on screen; its AC is a build-output check, covered by `tests/test_public_noindex.py` and the build check
+- Story-level authority rulings (BLG-GOV-14): ST-26, Cybersecurity & Trust Lead (the user, 2026-12-14): ship both and file `BLG-SEC-50`. ST-27/ST-28, Backend Engineering Patterns Owner and Infrastructure & Operations Owner (the user, 2026-12-14): keep all rows, trigger-based review. ST-31, Infrastructure & Operations Owner (the user, 2026-12-14): production read supplied in session. All cleared
+
+## DoQ Sign-Off
+
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
+- [x] For any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object: N/A, no frontend component changed
+- [x] Strategy values checked: N/A — no stop/grace/ATR/exit/sizing logic touched
+- Signed off by: pending
+- Date:
+- Comments: Mixed-class EPIC (ST-31 `delegated_backend`), so the autonomous class does not apply.
+
