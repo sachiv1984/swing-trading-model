@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior — 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior — 2026-12-14 (ST-30, EPIC-04, `2026-12-10__release-v9.19` — BLG-OPS-224 bannered ✅ COMPLETE: both v9.18 tables confirmed on production, DS-43 migration run by the user 2026-12-10); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior — 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior — 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7996,6 +7996,49 @@ About 15 documents (most in `docs/ops/`, including `render_hosting_tier_review_2
 **Acceptance Criteria**
 - `grep -rli starter docs/ | xargs grep -il render` lists only documents that say production was once described as Starter, or that discuss Starter as an option
 - The plan decision and the wake-up rule for scheduled jobs are recorded in `docs/ops/`, with the date and the deciding owner
+
+---
+
+### BLG-OPS-228 — Confirm the volume check's warm-up on a run that meets a sleeping instance
+**Priority:** P3 (Low)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner
+**Source:** PR #2363 review (Director of Quality, agent-mediated), EPIC-04 `2026-12-10__release-v9.19`, ST-29 — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+
+**Problem**
+ST-29's completing run (49287182058) found the API already awake: `/health` answered in 0.8 s. The warm-up's retry path, which ST-29 added to absorb a Render free-plan cold start, has run only in unit tests, never against a sleeping instance. Separately, the module docstring of `scripts/check_market_data_volume.py` says the warm-up retries "on a timeout or connection error", but the code and the workflow header also retry a 502, 503 or 504 from Render's proxy.
+
+**Scope**
+- Read the logs of the first scheduled Monday runs after merge and find one where the first warm-up attempt took more than 10 s or was retried
+- Record its warm-up and report durations in `docs/ops/data_pipeline_cost_baseline.md` §5
+- Align the module docstring with `warm_up()` (add the 502/503/504 retry)
+
+**Acceptance Criteria**
+- A dated run ID with a slow or retried warm-up, followed by a report call that succeeded, is recorded in §5; or, after four scheduled runs with none, §5 records that no cold start was seen and this item is closed
+- The module docstring names the 502/503/504 retry
+
+---
+
+### BLG-OPS-229 — Decide which feature area signal generation belongs to in the cost report
+**Priority:** P3 (Low)
+**Type:** Operations / Cost Monitoring
+**Owner:** FinOps & Resource Architect; Product Owner
+**Source:** PR #2363 review (Product Owner, agent-mediated), EPIC-04 `2026-12-10__release-v9.19`, ST-31 — 2026-12-14
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+
+**Problem**
+In November 2026, `POST /signals/generate` made 12,140 of core CRUD's 13,712 market-data calls (`docs/ops/cost_by_feature_area.md` §6). The §2 mapping puts it in core CRUD, but it is a nightly batch like the screener. Counted as screener work, the screener's work-unit share would go from 47.3% to about 94%. When Render's plan becomes paid, this mapping decides which area carries the dyno charge.
+
+**Scope**
+- Decide whether `POST /signals/generate` is screener work, core work, or its own area
+- If the mapping changes, update `SCREENER_ROUTE_PATTERNS` in `scripts/cost_by_feature_area.py`, its tests and §2, and note the change under §6 so months stay comparable
+
+**Acceptance Criteria**
+- §2 records the decision, its owner and its date
+- If changed, `tests/test_cost_by_feature_area.py` covers `POST /signals/generate` in its new area
 
 ---
 
