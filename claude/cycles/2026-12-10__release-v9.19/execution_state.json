@@ -860,7 +860,9 @@
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-05.md",
       "test_scenarios": [
+        "src/lib/rulesFilter.test.js",
         "tests/e2e/dashboard-today-list.spec.js",
+        "tests/e2e/rules-filter.spec.js",
         "tests/e2e/split-to-confirm-notice.spec.js",
         "tests/test_split_to_confirm_notice.py",
         "tests/test_split_to_confirm_notice_postgres.py"
@@ -910,13 +912,18 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/trade_history.md#Rules Filter",
+            "docs/testing/flaky_test_quarantine_process.md#Released from quarantine",
+            "src/lib/rulesFilter.test.js",
+            "tests/e2e/rules-filter.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1/7 done (cause traced: the save effect writes rules 'all' on the arrival render before the restore's setSearchParams lands; other setSearchParams build from the render's params); 3 done (restore decision as pure functions in src/lib/rulesFilter.js with table-driven tests); 19 done (arrival × ?rules= present/absent/invalid × stored broken/all/missing/invalid; user picks All before restore lands; preset apply; Clear filters; ?reflect= and ticker clear keep ?rules=); slice AC + BLG-FE-339's third AC (remove SC-RF-08 FLAKY-QUARANTINE fixme, move its quarantine row) in scope; 2,4,5(medium),6,8,11,17,18,20-24 N/A (no new value, copy or data)"
+          "notes": "First-time-right: 2026-12-14 pass A — 1/7 done (cause traced: the save effect writes rules 'all' on the arrival render before the restore's setSearchParams lands; other setSearchParams build from the render's params); 3 done (restore decision as pure functions in src/lib/rulesFilter.js with table-driven tests); 19 done (arrival × ?rules= present/absent/invalid × stored broken/all/missing/invalid; user picks All before restore lands; preset apply; Clear filters; ?reflect= and ticker clear keep ?rules=); slice AC + BLG-FE-339's third AC (remove SC-RF-08 FLAKY-QUARANTINE fixme, move its quarantine row) in scope; 2,4,5(medium),6,8,11,17,18,20-24 N/A (no new value, copy or data) | First-time-right: 2026-12-14 pass B — 3 done (rulesToRestore/effectiveRules table tests; SC-RF-09 fails on the pre-fix build: first stored write was 'all'); 9 done; 10 N/A (behaviour now matches trade_history.md §Rules Filter; no spec change); 13 done (quarantine table read back); 19 re-run: SC-RF-08/09 20/20 each, 221/221 Trade History-related scenarios pass locally (rules-filter, reflection-reminder ?reflect=, onward-links ?ticker=, saved-filters, journal, axe) | Pass B re-run after review: 3 rounds of medium /code-review, 3 findings all fixed in-branch (live-hash URL updates, self-healing restore, no stale fallback on a hash route); SC-RF-10 added (fails on the first fix); 08/09/10 20/20 each, 122 related scenarios pass."
         },
         "ST-34": {
           "title": "Triage page-content incomplete colour-contrast on the non-strict axe scans and widen the strict set",
@@ -1000,7 +1007,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy)"
         }
       }
     },

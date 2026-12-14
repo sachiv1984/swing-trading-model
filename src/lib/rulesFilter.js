@@ -24,6 +24,23 @@ export function parseRulesParam(value) {
   return VALUES.has(value) ? value : "all";
 }
 
+// ST-33 (BLG-FE-339, EPIC-05, v9.19): the stored option is restored on arrival only
+// when the URL has no ?rules= (a ?rules= value, even an unknown one, wins). Returns
+// the option to restore, or null.
+export function rulesToRestore(urlValue, storedValue) {
+  if (urlValue != null && urlValue !== "") return null;
+  const stored = parseRulesParam(storedValue);
+  return stored === "all" ? null : stored;
+}
+
+// The option the page shows: ?rules= when present; else the restore still on its way
+// to the URL; else All. Showing (and saving) the pending restore from the first render
+// is what stops the save effect writing All over the stored option.
+export function effectiveRules(urlValue, pendingRestore) {
+  if (urlValue != null && urlValue !== "") return parseRulesParam(urlValue);
+  return pendingRestore ? parseRulesParam(pendingRestore) : "all";
+}
+
 // "followed" | "broken" | "unknown": anything but a real true/false is not known.
 export function rulesState(trade) {
   if (trade?.rules_followed === true) return "followed";
