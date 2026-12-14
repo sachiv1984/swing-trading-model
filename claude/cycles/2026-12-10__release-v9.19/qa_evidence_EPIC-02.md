@@ -72,3 +72,5 @@ Last Updated: 2026-12-14
 **Filed at the PR review (P3):** BLG-QA-286 (enforce the bundle budget), BLG-BE-243 (confirm the ST-18 split on production US trades; decide on a backfill). **Partly fixed in-branch:** BLG-BE-242, null-P&L half (`dc034623`); portfolio scoping stays open, so no ✅ banner.
 
 **Post-merge checks (2026-12-14):** ST-16 AC 1 post-merge part met. Deploy run 49254973002 (`37ab1f1e`) built `main.61a4f7b3.js` and passed "Verify no source maps are published"; once Pages served it, the live `main.61a4f7b3.js.map` returned 404 (the old `main.c72dd3bf.js.map` too), and the live bundle has no `sourceMappingURL`. BLG-OPS-221 bannered ✅ COMPLETE.
+
+**ST-18 production data check (2026-12-14, BLG-BE-243):** a read-only count, run by the user on production with the query supplied in session, using the `fx_split.py` rules. All 25 US closed trades show the split (exits 2026-02-02 to 2026-09-30), with 0 missing an entry rate or another input. The feature delivers its value on existing history; no backfill. BLG-BE-243 bannered ✅ COMPLETE.

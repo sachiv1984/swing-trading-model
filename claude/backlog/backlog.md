@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-OPS-221 bannered ✅ COMPLETE: live source map returns 404); prior — 2026-12-14 (EPIC-02 PR #2361 CI, `2026-12-10__release-v9.19` — 1 new item added: BLG-QA-287); prior — 2026-12-14 (EPIC-02 PR review, `2026-12-10__release-v9.19` — 2 new items added: BLG-QA-286, BLG-BE-243; BLG-FE-357 raised to P2); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-BE-243 bannered ✅ COMPLETE: all 25 production US trades show the split, no backfill needed); prior — 2026-12-14 (v9.19 EPIC-02 post-merge — BLG-OPS-221 bannered ✅ COMPLETE: live source map returns 404); prior — 2026-12-14 (EPIC-02 PR #2361 CI, `2026-12-10__release-v9.19` — 1 new item added: BLG-QA-287); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8707,6 +8707,7 @@ At 320 CSS px (WCAG 2.2 SC 1.4.10 Reflow) two routes scroll sideways. On Signals
 ---
 
 ### BLG-BE-243 — Confirm the US price and currency split shows on production trades, and decide on a backfill
+✅ COMPLETE — 2026-12-14. Production read-only count run by the user (Human-Delegation, query supplied in session, output shared 2026-12-14), using the `backend/utils/fx_split.py` rules: **25 US closed trades, all 25 in "split shows"** (exits 2026-02-02 to 2026-09-30). None lacks an entry rate or another input, so no backfill decision is needed: the staging rows with no entry rate (3 of 3) are a staging-data artefact. AC 3 (backfilled trade check) does not apply.
 **Priority:** P3 (Low)
 **Type:** Backend engineering (data)
 **Owner:** Product Owner; Metrics Definitions & Analytics Owner; Head of Engineering
