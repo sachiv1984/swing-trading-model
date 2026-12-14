@@ -2,7 +2,7 @@
 **Class:** Class 2
 **Status:** Canonical
 **Version:** 1.40.0
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — v9.19.0 entry: portfolio_endpoints.md v2.15.1, position_endpoints.md v2.24.1, wording only); prior — 2026-11-27 (ST-14/ST-16/ST-17, EPIC-03, v9.18 — digest_endpoints.md v0.6–v0.8: `GET /digest/weekly` journal completion, red_flags_7d and loop; new `POST /digest/events`); prior — 2026-11-26 (ST-13, EPIC-02, v9.18 — trade_endpoints.md v2.7.0: `GET /trades` rules_followed / rules_broken); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — v9.19.0 entry: digest_endpoints.md v0.9, `alerts_dismissed_7d` wording); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — v9.19.0 entry: portfolio_endpoints.md v2.15.1, position_endpoints.md v2.24.1, wording only); prior — 2026-11-27 (ST-14/ST-16/ST-17, EPIC-03, v9.18 — digest_endpoints.md v0.6–v0.8: `GET /digest/weekly` journal completion, red_flags_7d and loop; new `POST /digest/events`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.19.0 (2026-12-10 — Release v9.19)
+
+### digest_endpoints.md — v0.9 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-36
+
+| Change | Details |
+|--------|---------|
+| Clarified field: GET /digest/weekly | `alerts_dismissed_7d` is the count of alerts raised in the last 7 days that are now read (as computed since it shipped); an alert raised earlier and read this week is not counted. No response or computation change (BLG-SPEC-205). |
 
 ### alerts_endpoints.md — v0.16 (UPDATED)
 

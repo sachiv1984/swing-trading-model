@@ -866,7 +866,8 @@
         "tests/e2e/split-to-confirm-notice.spec.js",
         "tests/test_requirements_resolve_pinned_python.py",
         "tests/test_split_to_confirm_notice.py",
-        "tests/test_split_to_confirm_notice_postgres.py"
+        "tests/test_split_to_confirm_notice_postgres.py",
+        "tests/test_weekly_digest_postgres.py"
       ],
       "stories": {
         "ST-32": {
@@ -971,7 +972,7 @@
         "ST-36": {
           "title": "\"Alerts Dismissed (7d)\" computation differs from its definition",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2353,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -981,13 +982,17 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/metrics_definitions.md#Weekly Digest Alert Counts",
+            "docs/specs/api_contracts/digest_endpoints.md#GET /digest/weekly",
+            "tests/test_weekly_digest_postgres.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-14 pass A — 1 done (database.py _fetch_weekly_digest_data: cutoff_7d = now_utc − 7 days, COUNT(read=TRUE) over created_at ≥ cutoff; notifications has no read time); 7 raised (definition vs computation → Metrics Definitions & Analytics Owner ruling 2026-12-14, the user, in session: change the definition, no read_at); 2 done (worked rows: raised+read inside counted; 6d23h counted; unread inside not; 7d1h read not; 30d read today not); 20 done (page copy '{n} marked read' under 'Alerts, last 7 days' already matches; link filter matches); 4,5(medium),6,8,11,17,19,21-24 N/A (no UI or behaviour change). Pass B — 3/18 done (real-Postgres test, rows by created_at intervals, 4 passed); 10 done (metrics_definitions v1.40.0 new section, digest_endpoints v0.9, openapi 3.58.1, api_changelog, router docstring); 13 done (contract field row read back). metrics_definitions.md is EPIC-03's shared file: section added before Appendix A, no overlap with EPIC-03 ST-21's scope."
         },
         "ST-37": {
           "title": "numpy 2.5 needs Python 3.12; check pinned bumps resolve on the pinned Python before they land",

@@ -2,7 +2,7 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.58.0
+  version: 3.58.1
   # v3.58.0 (2026-12-14, ST-32, EPIC-05, v9.19): notification and preference alert_type enums gain
   # split_to_confirm (BLG-BE-231); preferences default it to true. No new endpoint.
   # v3.57.1 (2026-12-14, EPIC-02 PR #2361 follow-up, v9.19, BLG-BE-242): GET /trades pnl, pnl_pct, pnl_percent nullable; a null pnl adds nothing to total_pnl and is not a win.
@@ -4542,7 +4542,7 @@ paths:
                       alerts_dismissed_7d:
                         type: integer
                         nullable: true
-                        description: Count of notifications marked read in the last 7 days; null when the query fails
+                        description: Count of notifications created in the last 7 days that are now read (not read in the last 7 days; notifications have no read time); null when the query fails
                       journal_completion_rate_current:
                         type: number
                         format: float

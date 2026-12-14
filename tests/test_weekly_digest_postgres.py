@@ -13,6 +13,9 @@ Postgres.
   either side of Monday 00:00 UTC (DATE, TIMESTAMP and TIMESTAMPTZ columns),
   with distinct (ticker, market) signals and distinct-day reviews; the
   `loop_events` CHECK rejects any other event type.
+- ST-36 (EPIC-05, v9.19, BLG-SPEC-205): `alerts_dismissed_7d` counts alerts
+  raised in the rolling 7 × 24h window that are now read (Metrics Definitions
+  owner ruling 2026-12-14); an old alert read inside the window is not counted.
 - A failed earlier query (a missing `portfolio_history` table) no longer
   aborts the transaction for the later ones: the journal fields still answer.
 
@@ -220,3 +223,25 @@ def test_loop_events_check_rejects_other_types(scratch):
         cur.execute("SELECT event_type FROM loop_events")
         assert [r["event_type"] for r in cur.fetchall()] == ["due_today_action"]
 
+
+def test_alerts_dismissed_counts_alerts_raised_in_the_window_that_are_now_read(scratch):
+    """ST-36 (BLG-SPEC-205): metrics_definitions.md §Weekly Digest Alert Counts.
+    Alerts are marked read now (inside the window); only those raised inside the
+    window count. There is no read time to count by: an old alert read this week
+    is not counted."""
+    database, conn = scratch
+    with conn.cursor() as cur:
+        cur.executemany(
+            "INSERT INTO notifications (created_at, read) VALUES (NOW() - %s::interval, %s)",
+            [
+                ("1 hour", True),             # raised and read inside: counted
+                ("6 days 23 hours", True),     # just inside the boundary: counted
+                ("2 days", False),             # inside, unread: raised only
+                ("7 days 1 hour", True),       # just outside, read this week: not counted
+                ("30 days", True),             # old alert read this week: not counted
+            ],
+        )
+    conn.commit()
+    digest = database.get_weekly_digest_data(conn=conn)
+    assert digest["alerts_fired_7d"] == 3
+    assert digest["alerts_dismissed_7d"] == 2

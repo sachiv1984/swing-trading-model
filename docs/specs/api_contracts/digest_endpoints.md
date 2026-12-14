@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.8
-**Last Updated:** 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — `GET /digest/weekly` gains `loop`; new `POST /digest/events`; `alerts_fired_7d`/`alerts_dismissed_7d` null on a failed query); prior — 2026-11-27 (ST-16, EPIC-03, v9.18, BLG-UX-12 — `GET /digest/weekly` gains `red_flags_7d`); prior — 2026-11-27 (ST-14, EPIC-03, v9.18, BLG-SPEC-204 — `GET /digest/weekly` gains `journal_completion_rate_*`, `closed_trades_total`, `closed_trades_total_7d_ago`; `compliance_score_*` deprecated); prior history retained — see prior entries in version control
+**Version:** 0.9
+**Last Updated:** 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — `alerts_dismissed_7d` stated as alerts raised in the last 7 days that are now read); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — `GET /digest/weekly` gains `loop`; new `POST /digest/events`; `alerts_fired_7d`/`alerts_dismissed_7d` null on a failed query); prior — 2026-11-27 (ST-16, EPIC-03, v9.18, BLG-UX-12 — `GET /digest/weekly` gains `red_flags_7d`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Sprint:** 2026-03-31__release-v2.4 — ST-08 (BLG-FEAT-14 BE component)
 **Signed off by:** Head of Specs Team
@@ -81,7 +81,7 @@ Response uses the standard success envelope from **conventions.md**.
 | `realised_pnl_7d` | float | Sum of `trade_history.pnl` for trades with `exit_date >= today − 7 days`. In GBP. |
 | `unrealised_pnl_delta_7d` | float \| null | Change in total unrealised P&L over 7 days: most recent `portfolio_history.unrealised_pnl` minus the closest snapshot on or before the 7-day cutoff. Null if insufficient snapshot history. |
 | `alerts_fired_7d` | integer \| null | Count of `notifications` rows created in the last 7 days. `null` when its query fails (v0.8; was 0). |
-| `alerts_dismissed_7d` | integer \| null | Count of `notifications` rows with `read = TRUE` created in the last 7 days. `null` when its query fails (v0.8; was 0). |
+| `alerts_dismissed_7d` | integer \| null | Count of `notifications` rows with `read = TRUE` created in the last 7 days: the alerts in `alerts_fired_7d` that are now read. An alert raised earlier and read this week is not counted; `notifications` has no read time (v0.9, `metrics_definitions.md` §Weekly Digest Alert Counts). `null` when its query fails (v0.8; was 0). |
 | `journal_completion_rate_current` | float \| null | Journal completion rate across all closed trades: `(trades_with_notes / total_trades) × 100`, 1 dp, range 0–100. Same formula and predicate as `GET /analytics/compliance-metrics` `journal_completion_rate` (`metrics_definitions.md` §Journal Completion Rate), so both surfaces show the same figure. `0.0` when there are no closed trades; read `closed_trades_total`. `null` when its query fails. (v0.6, ST-14) |
 | `journal_completion_rate_7d_ago` | float \| null | The same rate over trades with `exit_date` before the 7-day cutoff (baseline for trend), using today's notes. `0.0` when no trade closed before the cutoff; read `closed_trades_total_7d_ago`. `null` when its query fails. (v0.6, ST-14) |
 | `closed_trades_total` | integer \| null | Count of all `trade_history` rows: the denominator of `journal_completion_rate_current`. `0` means "no closed trades", not "no notes"; `null` (query failed) means unknown, never "none". (v0.6, ST-14) |
@@ -261,6 +261,7 @@ This endpoint is intended for internal cron/scheduled invocation only. The sched
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.9 | 2026-12-14 | v9.19 ST-36 (EPIC-05, BLG-SPEC-205): `alerts_dismissed_7d` is stated as the alerts raised in the last 7 days that are now read, as computed; the router docstring said "marked read in the last 7 days". Definition in `metrics_definitions.md` §Weekly Digest Alert Counts (Metrics Definitions & Analytics Owner ruling 2026-12-14). No response or computation change. |
 | 0.8 | 2026-11-27 | v9.18 ST-17 (EPIC-03, BLG-FEAT-103): `GET /digest/weekly` adds `loop` (this ISO week's five core-loop counts, per `metrics_definitions.md` §Core Loop Metrics, approved by the Metrics Definitions & Analytics Owner 2026-11-27, `ESC-EXEC-20261127-01`). New `POST /digest/events` records `weekly_digest_opened` and `due_today_action` in `loop_events` (DS-43); `dry_run` for the endpoint test. `alerts_fired_7d`/`alerts_dismissed_7d` are `null` (were 0) when their query fails. |
 | 0.7 | 2026-11-27 | v9.18 ST-16 (EPIC-03, BLG-UX-12): `GET /digest/weekly` adds `red_flags_7d` (`red_flag_events` created in the last 7 × 24h; null on a failed query), per the Product Owner decision of 2026-11-18. |
 | 0.6 | 2026-11-27 | v9.18 ST-14 (EPIC-03, BLG-SPEC-204): `GET /digest/weekly` adds `journal_completion_rate_current`, `journal_completion_rate_7d_ago`, `closed_trades_total` and `closed_trades_total_7d_ago`; `compliance_score_current`/`_7d_ago` kept as deprecated aliases with the same values. Each new field is `null` when its query fails (no longer read as 0), and a failed optional query is rolled back so later fields still compute. Predicate confirmed the same as `GET /analytics/compliance-metrics` (real-Postgres test). `closed_trades_total_7d_ago` per Metrics Definitions & Analytics Owner / Product Owner ruling 2026-11-27. |

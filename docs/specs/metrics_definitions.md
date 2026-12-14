@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.39.0
-**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — new §Price and Currency Effect (US Trades); owner approval ESC-EXEC-20261211-01); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — new §Core Loop Metrics: this ISO week's five loop counts; owner approval ESC-EXEC-20261127-01); prior — 2026-11-27 (ST-14, EPIC-03, v9.18, BLG-SPEC-204 — §Journal Completion Rate: also served by `GET /digest/weekly` as `journal_completion_rate_*` with its trade counts; no formula change); prior history retained — see prior entries in version control
+**Version:** 1.40.0
+**Last Updated:** 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — new §Weekly Digest Alert Counts; owner ruling 2026-12-14); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — new §Price and Currency Effect (US Trades); owner approval ESC-EXEC-20261211-01); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — new §Core Loop Metrics: this ISO week's five loop counts; owner approval ESC-EXEC-20261127-01); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -1680,6 +1680,40 @@ Week of Monday 23 Nov 2026 (`week_start` 2026-11-23T00:00Z):
 
 ---
 
+## Weekly Digest Alert Counts
+
+**Added:** v1.40.0 — ST-36 (EPIC-05, v9.19, BLG-SPEC-205)
+
+The Weekly Digest's alerts card (`weekly_digest.md` row 3) shows how many alerts were raised in the last 7 days and how many of those are now read. Served by `GET /digest/weekly` (`digest_endpoints.md` v0.9) as `alerts_fired_7d` and `alerts_dismissed_7d`.
+
+### Definition
+
+```
+window              = [as_of − 7 × 24h, as_of]          (rolling, UTC)
+alerts_fired_7d     = COUNT(notifications with created_at in window)
+alerts_dismissed_7d = COUNT(notifications with created_at in window AND read = TRUE)
+```
+
+- **Population:** every `notifications` row, any `alert_type`, sent or not.
+- **"Dismissed" means "now read", for alerts raised in the window.** It is not the number of alerts read in the last 7 days: `notifications` stores whether a row is read, not when. An alert raised 30 days ago and read today is not counted; an alert raised and read inside the window is. So `alerts_dismissed_7d ≤ alerts_fired_7d`, always.
+- **Why this definition (Metrics Definitions & Analytics Owner ruling, 2026-12-14):** it is what the query has computed since the field shipped, the page shows it as "{n} marked read" under "Alerts, last 7 days", and its link (`/notifications?since_days=7&read=true`) filters the Feed by the same raised date and read flag, so the number and the list it opens agree. Counting by a read time would need a new `read_at` column, undercount for a week after it ships, and no longer match that link. BLG-SPEC-205 recorded the mismatch: the router docstring said "marked read in the last 7 days".
+- **Null:** each is `null` when its query fails (`digest_endpoints.md` v0.8).
+
+### Manual check
+
+```sql
+SELECT COUNT(*) AS fired,
+       COUNT(*) FILTER (WHERE read) AS dismissed
+FROM notifications
+WHERE created_at >= now() - interval '7 days';
+```
+
+### Tests
+
+`tests/test_weekly_digest_postgres.py::test_alerts_dismissed_counts_alerts_raised_in_the_window_that_are_now_read` (real Postgres): rows either side of the boundary, and an old alert read this week, which is not counted.
+
+---
+
 ## Appendix A: Data Lineage (Referential)
 
 This Metrics Definitions document is the canonical source for **metric semantics and formulas**.
@@ -1727,6 +1761,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-14 | 1.40.0 | ST-36 (EPIC-05, v9.19, `BLG-SPEC-205`): new §Weekly Digest Alert Counts — `alerts_fired_7d` and `alerts_dismissed_7d` over a rolling 7 × 24h window by `created_at`; "dismissed" is alerts raised in the window that are now read, not alerts read in the window (no read time is stored). Definition changed to match the computation, not the reverse: Metrics Definitions & Analytics Owner ruling 2026-12-14 (the user, in session). | Sprint Execution Engine |
 | 2026-12-11 | 1.39.0 | ST-18 (EPIC-02, v9.19, `BLG-FEAT-102`): new §Price and Currency Effect (US Trades) — per `trade_history` row, price effect = exit value at the entry rate − cost before fees, fees = entry + exit fees, currency effect = `pnl` + fees − price effect (equal to gross proceeds − exit value at the entry rate up to 3p of rounding, so the parts add to `pnl` exactly); fₑ is the position's 6 dp `fx_rate` when linked, else `entry_fx_rate`; `null` when the entry rate is missing or ≤ 0; period totals over available rows with an excluded count; worked examples. Approved by the Metrics Definitions & Analytics Owner (the user in session, 2026-12-11, `ESC-EXEC-20261211-01`). | Sprint Execution Engine (ST-18) |
 | 2026-11-27 | 1.38.0 | ST-17 (EPIC-03, v9.18, `BLG-FEAT-103`): new §Core Loop Metrics — five step counts per ISO week in UTC (signals as distinct ticker and market, plans, entries, reflections by `created_at`, reviews as distinct UTC days with a `weekly_digest_opened` event), step-to-step rates for analysis only, the recorded-not-counted `due_today_action`, worked examples. Approved by the Metrics Definitions & Analytics Owner (the user in session, 2026-11-27, `ESC-EXEC-20261127-01`). | Sprint Execution Engine (ST-17) |
 | 2026-11-27 | 1.37.0 | ST-14 (EPIC-03, v9.18, `BLG-SPEC-204`): §Journal Completion Rate names its second surface, `GET /digest/weekly` (`journal_completion_rate_current`/`_7d_ago`, `closed_trades_total`, `closed_trades_total_7d_ago`; `compliance_score_*` deprecated aliases), confirms the same predicate as `get_compliance_core_counts`, and adds worked examples. No formula change. `closed_trades_total_7d_ago` per Metrics Definitions & Analytics Owner / Product Owner ruling (the user in session, 2026-11-27). | Sprint Execution Engine (ST-14) |
