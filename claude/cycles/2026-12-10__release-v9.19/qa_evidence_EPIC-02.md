@@ -58,15 +58,15 @@ Last Updated: 2026-12-14
 ## Merge Gate Confirmations
 
 - **QA sign-off:** Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3), 2026-12-14, above.
-- **Product Owner acceptance:** pending. The agent-mediated Product Owner review (⚠️ Approved with Comments) is posted on the PR; acceptance is recorded when the user confirms it.
+- **Product Owner acceptance:** Product Owner (the user, in session), 2026-12-14, PR #2361. Accepted as reviewed (⚠️ Approved with Comments), at head `523cc0ef` with all CI green on `cf61ef18`. This includes the post-sign-off changes (`dc034623` BLG-BE-242 null-P&L fix, `cf61ef18` test fixes and the BLG-QA-287 quarantine) and the three P2 items below.
 - **Merge:** for the user. Not merged by the engine.
 
 **P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** no P1.
 
 | Item | Priority | PO acceptance | DoQ acceptance | Rationale |
 |---|---|---|---|---|
-| BLG-FE-357 Signals card and two Performance rows overflow at 320 px | P2, v9.20 | Pending | Accepted 2026-12-14 (agent-mediated) | Already on `main` before this EPIC; the new ST-20 test exposed it and records it as a known failure. Not a regression from this branch. |
-| BLG-FE-339 SC-RF-08 restore race (quarantined here) | P2, v9.19 | Pending | Accepted 2026-12-14 (agent-mediated) | Filed at v9.18; fails on `main`; the quarantine moves its signal from every PR's E2E gate to the item |
-| BLG-QA-287 WCAG 2.2 Daily Position Monitor journey flake (quarantined here) | P2, v9.20 | Pending | Accepted 2026-12-14 (agent-mediated) | Fails on `main` too (run 48804607712); not caused by this diff. The quarantine moves its signal from every PR's E2E gate to the item |
+| BLG-FE-357 Signals card and two Performance rows overflow at 320 px | P2, v9.20 | Accepted 2026-12-14 (the user, in session) | Accepted 2026-12-14 (agent-mediated) | Already on `main` before this EPIC; the new ST-20 test exposed it and records it as a known failure. Not a regression from this branch. |
+| BLG-FE-339 SC-RF-08 restore race (quarantined here) | P2, v9.19 | Accepted 2026-12-14 (the user, in session) | Accepted 2026-12-14 (agent-mediated) | Filed at v9.18; fails on `main`; the quarantine moves its signal from every PR's E2E gate to the item |
+| BLG-QA-287 WCAG 2.2 Daily Position Monitor journey flake (quarantined here) | P2, v9.20 | Accepted 2026-12-14 (the user, in session) | Accepted 2026-12-14 (agent-mediated) | Fails on `main` too (run 48804607712); not caused by this diff. The quarantine moves its signal from every PR's E2E gate to the item |
 
 **Filed at the PR review (P3):** BLG-QA-286 (enforce the bundle budget), BLG-BE-243 (confirm the ST-18 split on production US trades; decide on a backfill). **Partly fixed in-branch:** BLG-BE-242, null-P&L half (`dc034623`); portfolio scoping stays open, so no ✅ banner.
