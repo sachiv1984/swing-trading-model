@@ -59,7 +59,7 @@ Last Updated: 2026-12-14
 
 - **QA sign-off:** Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3), 2026-12-14, above.
 - **Product Owner acceptance:** Product Owner (the user, in session), 2026-12-14, PR #2361. Accepted as reviewed (⚠️ Approved with Comments), at head `523cc0ef` with all CI green on `cf61ef18`. This includes the post-sign-off changes (`dc034623` BLG-BE-242 null-P&L fix, `cf61ef18` test fixes and the BLG-QA-287 quarantine) and the three P2 items below.
-- **Merge:** for the user. Not merged by the engine.
+- **Merge:** PR #2361 merged by the user (holder of the Director of Quality and Product Owner roles), 2026-12-14T09:30:48Z, merge commit `37ab1f1e`.
 
 **P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** no P1.
 

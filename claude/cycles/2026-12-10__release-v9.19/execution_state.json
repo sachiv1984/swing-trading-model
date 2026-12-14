@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-11T16:18:11Z",
+  "last_updated_utc": "2026-12-14T09:31:24Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -350,10 +350,10 @@
     },
     "EPIC-02": {
       "title": "Site Structure & Usability Phase 4, Stage 4: Speed and Polish (build-and-ship)",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
       "pr_number": 2361,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-02.md",
       "test_scenarios": [
@@ -380,7 +380,7 @@
         "ST-13": {
           "title": "Split the JavaScript bundle by route and drop duplicate libraries to meet the performance budget",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2330,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
@@ -408,7 +408,7 @@
         "ST-14": {
           "title": "Stop the Dashboard fetching the same data several times on load",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2331,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
@@ -431,7 +431,7 @@
         "ST-15": {
           "title": "Stop page headers starting invisible, so they do not delay the largest paint",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2332,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
@@ -454,7 +454,7 @@
         "ST-16": {
           "title": "Stop publishing the front-end source map on GitHub Pages",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2333,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
@@ -477,7 +477,7 @@
         "ST-17": {
           "title": "Remove the legacy placeholder data written to localStorage on every load",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2334,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
@@ -498,7 +498,7 @@
         "ST-18": {
           "title": "Separate price movement from currency movement in US trade P&L",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2335,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
@@ -526,7 +526,7 @@
         "ST-19": {
           "title": "Show on Positions whether each position is getting closer to its stop",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2336,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
@@ -549,7 +549,7 @@
         "ST-20": {
           "title": "Test the phone path: 320 px reflow on every route, and the Telegram-link → Dashboard journey on a mobile profile",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2337,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-02",
@@ -1138,10 +1138,10 @@
   },
   "merge_gate": {
     "epics_merged": [
-      "EPIC-01"
+      "EPIC-01",
+      "EPIC-02"
     ],
     "epics_pending": [
-      "EPIC-02",
       "EPIC-03",
       "EPIC-04",
       "EPIC-05",
@@ -1152,7 +1152,8 @@
   "process_notes": [
     "2026-12-10T15:20:11Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 42 stories recorded; GitHub issues #2318-#2359 pre-exist from sync gh (STEP 1, no gap). Committed to main with status Executing (v9.18 lesson, f4b642d3).",
     "2026-12-10T15:42:48Z ST-01/ST-02 committed together in 80c24329 (footer link is ST-01 AC 2 and ST-02's only AC); CLAUDE.md §2 two-story commit format used.",
-    "2026-12-11T16:18:11Z EPIC-02: ST-13 and ST-14 done (CI green on 6f886cb9). ST-13 needed a test-only follow-up after its first Playwright run (22 failures from specs that checked a page straight after domcontentloaded); ST-15/16/17 committed and pushed at a8d626a1, CI pending."
+    "2026-12-11T16:18:11Z EPIC-02: ST-13 and ST-14 done (CI green on 6f886cb9). ST-13 needed a test-only follow-up after its first Playwright run (22 failures from specs that checked a page straight after domcontentloaded); ST-15/16/17 committed and pushed at a8d626a1, CI pending.",
+    "2026-12-14T09:31:24Z EPIC-02 merged (PR #2361, merge commit 37ab1f1e, 2026-12-14T09:30:48Z) by the user. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (3c): no EPIC-03..06 branch exists yet, nothing to sync. Merge order: EPIC-02 merged second, ahead of the planned EPIC-01 → 06 → 04 → 03 → 05 → 02; later EPICs rebase on it (EPIC-03 metrics_definitions.md, EPIC-05 TradeHistory.js and visual baselines, toast callers and lazy route waits)."
   ],
   "sealed": false,
   "sealed_utc": null
