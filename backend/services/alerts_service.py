@@ -12,6 +12,9 @@ Alert types:
     evaluation run at or after 48h from the close (ST-04, EPIC-01, v9.6, BLG-FEAT-98).
     Not a configurable rule — it has no alert_rules row; it is governed only by the
     notification preference (email delivery, default OFF). The in-app feed row is always created.
+  - split_to_confirm: written once per detected stock split on an open position, by
+    split_service.detect_position_splits() when it records a new pending split (ST-32,
+    BLG-BE-231, EPIC-05, v9.19). Not a rule; a preference type with Telegram default ON.
 
 Delivery: FastAPI BackgroundTasks per ADR-003. Telegram delivery is a post-response background task.
 Re-delivery: on each evaluate call, notifications with delivered=false and delivery_attempts<3
@@ -51,15 +54,23 @@ ALERT_TYPES = [
 # reflection_reminder is deliberately NOT in ALERT_TYPES: ALERT_TYPES is the set of *rule* types
 # accepted by POST /alerts/rules and seeded into alert_rules, and reflection_reminder has no rule.
 # It is a *preference* type only (PREFERENCE_TYPES), and — unlike the four rule types — its
-# delivery preference defaults to OFF: a newly introduced alert type must not start notifying
-# the operator unasked.
+# delivery preference defaults to OFF. Rule for a new type: default Off unless the type reports
+# a paused safety control (ST-32, v9.19: split_to_confirm defaults On, because a detected split
+# pauses the position's stop until confirmed, strategy_rules.md §9.1).
 REFLECTION_REMINDER_TYPE = "reflection_reminder"
+# ST-32 (BLG-BE-231, EPIC-05, v9.19). Design: docs/design/2026-12-10__release-v9.19/
+# position-cues/decision_record.md §3.1–§3.2; notifications.md §Split to Confirm Row.
+SPLIT_TO_CONFIRM_TYPE = "split_to_confirm"
 REFLECTION_REMINDER_DELAY_HOURS = 48
 # Bounded look-back so the first run after deploy does not flood the feed with reminders for
 # every historic closed trade that never had a reflection (record §2.5 "not-a-nag").
 REFLECTION_REMINDER_LOOKBACK_DAYS = 30
-PREFERENCE_TYPES = ALERT_TYPES + [REFLECTION_REMINDER_TYPE]
-PREFERENCE_DEFAULTS = {**{t: True for t in ALERT_TYPES}, REFLECTION_REMINDER_TYPE: False}
+PREFERENCE_TYPES = ALERT_TYPES + [REFLECTION_REMINDER_TYPE, SPLIT_TO_CONFIRM_TYPE]
+PREFERENCE_DEFAULTS = {
+    **{t: True for t in ALERT_TYPES},
+    REFLECTION_REMINDER_TYPE: False,
+    SPLIT_TO_CONFIRM_TYPE: True,
+}
 
 # ST-03 (BLG-FE-318, EPIC-01, v9.18): delivery error strings that reach the UI. Telegram is
 # the only delivery channel; the pre-v9.18 strings said "email". Design source:
@@ -241,9 +252,10 @@ def ensure_alerts_tables():
                     ON price_alerts(portfolio_id, active)
             """)
 
-            # Extend notifications.alert_type CHECK to permit 'custom_price_alert' and
-            # 'reflection_reminder' (idempotent — only alters if not already extended;
-            # data_model.md v2.12->v2.13, and v9.6 ST-04 for reflection_reminder).
+            # Extend notifications.alert_type CHECK to permit 'custom_price_alert',
+            # 'reflection_reminder' and 'split_to_confirm' (idempotent — only alters if not
+            # already extended; data_model.md v2.12->v2.13, v9.6 ST-04 for reflection_reminder,
+            # DS-45 v9.19 ST-32 for split_to_confirm).
             cur.execute("""
                 SELECT pg_get_constraintdef(oid) AS def
                 FROM pg_constraint
@@ -254,13 +266,14 @@ def ensure_alerts_tables():
             existing_check = cur.fetchone()
             if (existing_check is None
                     or 'custom_price_alert' not in existing_check["def"]
-                    or REFLECTION_REMINDER_TYPE not in existing_check["def"]):
+                    or REFLECTION_REMINDER_TYPE not in existing_check["def"]
+                    or SPLIT_TO_CONFIRM_TYPE not in existing_check["def"]):
                 cur.execute("ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_alert_type_check")
                 cur.execute("""
                     ALTER TABLE notifications ADD CONSTRAINT notifications_alert_type_check CHECK (alert_type IN (
                         'stop_loss_approach', 'grace_period_warning',
                         'market_regime_change', 'daily_portfolio_summary',
-                        'custom_price_alert', 'reflection_reminder'
+                        'custom_price_alert', 'reflection_reminder', 'split_to_confirm'
                     ))
                 """)
 
@@ -278,7 +291,8 @@ def ensure_alerts_tables():
                   AND pg_get_constraintdef(oid) ILIKE '%alert_type%'
             """)
             pref_checks = cur.fetchall()
-            if not any(REFLECTION_REMINDER_TYPE in c["def"] for c in pref_checks):
+            # DS-45 (v9.19 ST-32): re-run once more to add 'split_to_confirm'.
+            if not any(SPLIT_TO_CONFIRM_TYPE in c["def"] for c in pref_checks):
                 for c in pref_checks:
                     if re.fullmatch(r"[A-Za-z0-9_]+", c["conname"]):
                         cur.execute(f'ALTER TABLE notification_preferences DROP CONSTRAINT IF EXISTS "{c["conname"]}"')
@@ -286,7 +300,7 @@ def ensure_alerts_tables():
                     ALTER TABLE notification_preferences ADD CONSTRAINT notification_preferences_alert_type_check CHECK (alert_type IN (
                         'stop_loss_approach', 'grace_period_warning',
                         'market_regime_change', 'daily_portfolio_summary',
-                        'reflection_reminder'
+                        'reflection_reminder', 'split_to_confirm'
                     ))
                 """)
 
@@ -297,6 +311,16 @@ def ensure_alerts_tables():
                 CREATE UNIQUE INDEX IF NOT EXISTS uq_notifications_reflection_reminder_trade
                     ON notifications ((context->>'trade_id'))
                     WHERE alert_type = 'reflection_reminder'
+            """)
+
+            # DS-45 (v9.19 ST-32): at most one split notice per position and split date, ever.
+            # create_pending_split_adjustment() already inserts once per split; this keeps a
+            # retry or a concurrent path from writing a second notice.
+            # Down migration: DROP INDEX IF EXISTS uq_notifications_split_to_confirm;
+            cur.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS uq_notifications_split_to_confirm
+                    ON notifications ((context->>'position_id'), (context->>'effective_date'))
+                    WHERE alert_type = 'split_to_confirm'
             """)
 
             # Down migration: DROP TABLE IF EXISTS alert_evaluations;
@@ -1039,6 +1063,90 @@ def _evaluate_reflection_reminders(cur, portfolio_id: str, prefs: Dict, enqueue_
     return summary
 
 
+def split_date_label(effective_date) -> str:
+    """'2026-12-14' or a date -> '14 Dec 2026', the format Positions shows (Head of UX & Design
+    ruling 2026-12-14, ST-32). Anything unparseable is returned as given."""
+    from datetime import date as _date
+    try:
+        d = effective_date if isinstance(effective_date, _date) else _date.fromisoformat(str(effective_date)[:10])
+    except (TypeError, ValueError):
+        return str(effective_date)
+    return f"{d.day} {d.strftime('%b %Y')}"
+
+
+def split_notice_text(ticker: str, ratio_label: str, effective_date) -> tuple:
+    """(title, message) of a split_to_confirm notice (notifications.md §Split to Confirm Row).
+    States the split and that the stop is paused; recommends nothing (§13.1, §13.2)."""
+    title = f"Split to confirm — {ticker}"
+    message = (f"{ticker}: a {ratio_label} split effective {split_date_label(effective_date)} was detected. "
+               "The stop is paused until the split is confirmed on Positions.")
+    return title, message
+
+
+def _start_delivery(notification_id: str) -> None:
+    """Deliver now without blocking the caller (a page load or the nightly run). The split
+    paths have no FastAPI BackgroundTasks; a daemon thread stands in for it (ADR-003). If it
+    fails, the next POST /alerts/evaluate re-delivers the unread row (up to 3 attempts)."""
+    import threading
+    threading.Thread(target=deliver_notification, args=(notification_id,), daemon=True).start()
+
+
+def record_split_notification(position: Dict, ratio_label: str, effective_date,
+                              start_delivery=None) -> Optional[str]:
+    """Write the one split_to_confirm notice for a newly recorded pending split (ST-32).
+
+    Called by split_service.detect_position_splits() only when
+    create_pending_split_adjustment() inserted a new row, so it runs once per split whichever
+    path (nightly, analyze, alerts, risk-off) records the split first. The partial unique index
+    uq_notifications_split_to_confirm backs this up. Telegram delivery follows the preference
+    (default On); with it Off the row is written already settled, like reflection_reminder, so
+    the re-delivery loop never sends it later. Returns the new id, or None when a notice for
+    this split already exists. Raises on a database error: the caller logs it and keeps the
+    split record."""
+    import json
+    portfolio_id = position.get("portfolio_id")
+    if not portfolio_id:
+        portfolio = get_portfolio()
+        portfolio_id = portfolio and portfolio.get("id")
+    if not portfolio_id:
+        raise ValueError("no portfolio for the split notice")
+    portfolio_id = str(portfolio_id)
+    ticker = position["ticker"]
+    effective = str(effective_date)[:10]
+    title, message = split_notice_text(ticker, ratio_label, effective)
+    context = {
+        "position_id": str(position["id"]),
+        "ticker": ticker,
+        "ratio_label": ratio_label,
+        "effective_date": effective,
+    }
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT email_enabled FROM notification_preferences WHERE portfolio_id = %s AND alert_type = %s",
+                (portfolio_id, SPLIT_TO_CONFIRM_TYPE),
+            )
+            pref = cur.fetchone()
+            telegram_on = PREFERENCE_DEFAULTS[SPLIT_TO_CONFIRM_TYPE] if pref is None else bool(pref["email_enabled"])
+            cur.execute("""
+                INSERT INTO notifications
+                    (portfolio_id, alert_type, title, message, context, delivered, delivery_error)
+                VALUES (%s, 'split_to_confirm', %s, %s, %s, %s, %s)
+                ON CONFLICT ((context->>'position_id'), (context->>'effective_date'))
+                    WHERE alert_type = 'split_to_confirm'
+                DO NOTHING
+                RETURNING id
+            """, (portfolio_id, title, message, json.dumps(context),
+                  not telegram_on, None if telegram_on else DELIVERY_ERROR_DISABLED))
+            created = cur.fetchone()
+    if created is None:
+        return None
+    notif_id = str(created["id"])
+    if telegram_on:
+        (start_delivery or _start_delivery)(notif_id)
+    return notif_id
+
+
 def _check_regime_change(portfolio_id: str) -> Optional[Dict]:
     """
     Return a notification payload if the market regime has transitioned to risk_off
@@ -1255,6 +1363,7 @@ def _build_email(notif) -> tuple:
         "market_regime_change":    "Market Regime Change",
         "daily_portfolio_summary": "Daily Portfolio Summary",
         "reflection_reminder":     "Reflection Reminder",
+        "split_to_confirm":        "Split to Confirm",
     }
     type_label = type_labels.get(alert_type, alert_type)
 

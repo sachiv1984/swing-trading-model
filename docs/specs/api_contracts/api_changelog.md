@@ -40,6 +40,26 @@ Rules:
 
 ## v9.19.0 (2026-12-10 — Release v9.19)
 
+### alerts_endpoints.md — v0.16 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-32
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /notifications | `alert_type` gains `split_to_confirm` (`context` = `{position_id, ticker, ratio_label, effective_date}`), written once per newly detected stock split on an open position (BLG-BE-231). |
+| Updated endpoint: GET /notifications/preferences | Six preference types; `split_to_confirm` defaults to `true` and is backfilled for already-seeded portfolios. |
+| Updated endpoint: PATCH /notifications/preferences | Accepts the `split_to_confirm` key. |
+
+### position_endpoints.md — v2.25.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-32
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /positions/nightly-stop-update | `splits` gains `notices_caught_up`: notices written for splits already pending with no `split_to_confirm` notice (BLG-BE-231). |
+
 ### portfolio_endpoints.md — v2.15.1 (UPDATED)
 
 **EPIC:** EPIC-01

@@ -30,6 +30,12 @@ const ALERT_META = {
     label: "Reflection Reminder",
     description: "Send to Telegram when a closed trade has no reflection after 48 hours",
   },
+  // ST-32 (EPIC-05, v9.19, BLG-BE-231): notifications.md §Preferences row. Defaults On
+  // (server-side): a detected split pauses the position's stop until confirmed.
+  split_to_confirm: {
+    label: "Split to Confirm",
+    description: "Notify when a stock split is detected on a held position and its stop is paused",
+  },
   daily_portfolio_summary: {
     label: "Daily Portfolio Summary",
     // v0.5, ST-02/EPIC-02/v7.7: differentiates this daily push notification

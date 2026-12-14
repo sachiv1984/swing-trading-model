@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.24.1
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — GET /positions/{position_id}/gap-risk gains data_status: ok | unavailable for its earnings input); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — new POST /positions/{position_id}/split-adjustment/confirm; split_pending/split_adjustments on GET /positions; exit 409 while a split is pending; nightly split detection); prior history retained — see prior entries in version control
+**Version:** 2.25.0
+**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — POST /positions/nightly-stop-update `splits` gains `notices_caught_up`; a newly recorded split writes one split_to_confirm notification); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — GET /positions/{position_id}/gap-risk gains data_status: ok | unavailable for its earnings input); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,7 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.25.0 | 2026-12-14 | ST-32 (BLG-BE-231, EPIC-05, v9.19): `POST /positions/nightly-stop-update` `splits` gains `notices_caught_up`; split detection writes one `split_to_confirm` notification per newly recorded split, and the nightly run catches up a missing notice for an already-pending split. `data_model.md` DS-45. |
 | 2.24.1 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only. Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 2.24.0 | 2026-11-24 | ST-33 (BLG-FE-294, EPIC-06, v9.18): `GET /positions/{position_id}/gap-risk` gains `data_status` (`ok` \| `unavailable`), the earnings input's own `data_status` from `GET /earnings/{ticker}`. `unavailable` means the earnings lookup failed: `flagged` is `false` (no data, no flag) and the Positions page shows a muted "Earnings: unknown" (`positions.md` v2.30 §Earnings Unknown). A UK position makes no lookup and is `ok`. Not a new trigger: §13 review Binding Conditions 1–7 unchanged. Additive. |
 | 2.23.0 | 2026-11-23 | ST-27 (BLG-BE-223, EPIC-05, v9.18; `strategy_rules.md` §9.1 v1.28): new `POST /positions/{position_id}/split-adjustment/confirm`. `GET /positions` gains `split_pending` and `split_adjustments`; `risk_off_exit` is `false` while a split is pending. `POST /positions/{position_id}/exit` returns `409` while a split is pending. `POST /positions/nightly-stop-update` detects splits first (`splits` summary) and skips pending positions (`"split to confirm"`). `GET /positions/analyze` recommends no exit and writes nothing for a pending position (`split_pending: true` on its action). `data_model.md` DS-42. |
@@ -292,13 +293,16 @@ No body required.
       "checked": 2,
       "detected": 0,
       "failed": [],
-      "pending": []
+      "pending": [],
+      "notices_caught_up": 0
     }
   }
 }
 ```
 
 *(v2.23.0, ST-27, BLG-BE-223)* Before the stop recompute, the run reads each open position's split history from Yahoo Finance and records any split effective after the entry date as pending (a split on the entry date is ignored: the position was bought post-split) (`strategy_rules.md` §9.1; `data_model.md` DS-42). `splits.pending` lists the new ones (`ticker`, `ratio`, `effective_date`); `splits.failed` the tickers whose lookup failed (never read as "no split"). A position with a pending split is `skipped` with reason `"split to confirm"`: its stop and ATR are not recalculated.
+
+*(v2.25.0, ST-32, BLG-BE-231)* Each newly recorded split writes one `split_to_confirm` notification (`alerts_endpoints.md` v0.16). This run (and only this one of the four detection paths) then writes the notice for any split that was already pending and has none: one recorded before v9.19, or one whose first notice write failed. `splits.notices_caught_up` counts those (integer). The notice's unique index makes the catch-up a no-op for a split that already has its notice.
 
 ### Errors
 

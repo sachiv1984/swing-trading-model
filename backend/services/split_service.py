@@ -112,6 +112,9 @@ def detect_position_splits(positions=None) -> Dict:
     reported and skipped; it is never read as "no split". Never raises.
     """
     summary = {"checked": 0, "detected": 0, "failed": [], "pending": []}
+    # ST-32: the nightly run (no positions passed) also writes the notice for any split
+    # that was already pending and has none (recorded before v9.19, or its first write failed).
+    catch_up = positions is None
     if positions is None:
         try:
             portfolio = get_portfolio()
@@ -151,10 +154,46 @@ def detect_position_splits(positions=None) -> Dict:
                         "ratio": ratio_label(event["ratio"]),
                         "effective_date": str(event["effective_date"]),
                     })
+                    _notify_split(pos, ratio_label(event["ratio"]), event["effective_date"])
             except Exception:
                 logger.warning("Could not record split for %s", pos["ticker"], exc_info=True)
                 summary["failed"].append(pos["ticker"])
+    if catch_up:
+        summary["notices_caught_up"] = _catch_up_split_notices(positions)
     return summary
+
+
+def _catch_up_split_notices(positions) -> int:
+    """ST-32 (pre-commit review): write the split_to_confirm notice for every open position
+    whose split was already pending when this run read it, if it has none yet. The notice's
+    unique index (DS-45) makes this a no-op for a split that has its notice, so it runs
+    once per nightly run. Covers splits recorded before v9.19 and a notice whose first
+    write failed. Returns the number of notices written. Never raises."""
+    written = 0
+    for pos in positions or []:
+        pending = pos.get("split_pending")
+        if pos.get("status", "open") != "open" or not pending:
+            continue
+        try:
+            label = pending.get("ratio_label") or ratio_label(pending["ratio"])
+        except Exception:
+            logger.warning("Split notice catch-up: unreadable ratio for %s", pos.get("ticker"), exc_info=True)
+            continue
+        if _notify_split(pos, label, pending.get("effective_date")):
+            written += 1
+    return written
+
+
+def _notify_split(position: Dict, label: str, effective_date) -> bool:
+    """ST-32 (BLG-BE-231, v9.19): one split_to_confirm notice per split. A failed write is
+    logged and never undoes the split record; detection stays "never raises". The nightly
+    catch-up (_catch_up_split_notices) retries a failed write. True when a notice was written."""
+    try:
+        from services.alerts_service import record_split_notification
+        return record_split_notification(position, label, effective_date) is not None
+    except Exception:
+        logger.warning("Could not write the split notice for %s", position.get("ticker"), exc_info=True)
+        return False
 
 
 def _native_entry(position: Dict, live_fx_rate: Optional[float]) -> Optional[float]:

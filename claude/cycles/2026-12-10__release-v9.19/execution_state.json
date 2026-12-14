@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-14T12:38:02Z",
+  "last_updated_utc": "2026-12-14T17:30:01Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -853,7 +853,7 @@
     },
     "EPIC-05": {
       "title": "Position, Test Reliability and Metric Fixes",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
       "pr_number": null,
       "pr_status": "none",
@@ -864,10 +864,10 @@
         "ST-32": {
           "title": "Tell the user when a stock split is detected on a held position",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2349,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -880,7 +880,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-14 pass A — 1 done (split_pending ratio_label/effective_date on GET /positions for every open position; portfolio_id on the position row); 7 done (four writers confirmed: main.py nightly, alerts _detect_splits_first, analyze, risk-off, all via detect_position_splits → create_pending_split_adjustment True once per row); 20 raised → Head of UX & Design ruling 2026-12-14 (the user, in session): the date reads 'd MMM yyyy' (14 Dec 2026) on the Today item and the notification, matching Positions; dashboard.md/notifications.md wording updated in-story; 8 done (no date window; Telegram sent on a background thread at detection, else retried by the next alert run); 17 done (feed, unread count, delivery status, re-delivery loop: pref-Off rows written settled like reflection_reminder); 19 done (?split= × pending/confirmed/unknown/closed; positions loading); 22 done (router Link, no preventDefault); 2,3,4,5(medium),6,11,18,21,23,24 done/N/A. Migration DS-45 (DS-44 left for EPIC-03 ST-21 per merge order) | First-time-right: 2026-12-14 pass B — 9 done (no own gaps open); 10 done (alerts_endpoints v0.16, openapi 3.58.0, api_changelog, data_model v2.75 DS-45, dashboard v4.14, notifications v0.18 in the same commit); 13 done (edited table rows' pipe counts read back); 15 done (all four detect_position_splits callers: one extra DB write only when a new split row is inserted); 16 N/A (no stored value changes meaning; splits pending at deploy get no notice, documented in DS-45); 22 done (router Links only; ?split= unknown/closed dropped); 18/19 re-run: fixtures from split_preview shape, ?split= × pending/confirmed/unknown asserted (SC-SPN-05..07); real-Postgres test of the ON CONFLICT target and re-delivery loop passes"
         },
         "ST-33": {
           "title": "Make Trade History restore the stored rules option every time",
@@ -888,7 +888,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2350,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -909,7 +909,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2351,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -930,7 +930,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2352,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -951,7 +951,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2353,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -972,7 +972,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2354,
-          "branch": null,
+          "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -1240,7 +1240,8 @@
     "2026-12-14T12:15:35Z EPIC-06 merge recorded: PR #2362 merged by sachiv1984 at 2026-12-14T12:15:09Z, merge commit 5766d0d1. EPIC-06 and ST-38..ST-42 set merged. Orphaned post-merge commit check: git log origin/main..origin/exec/2026-12-10__release-v9.19/EPIC-06 empty, nothing to reconcile. STEP 4 step 3c: no pending EPIC branch exists yet (EPIC-03/04/05 not started), no sibling sync needed.",
     "2026-12-14T12:24:53Z run sprint --epic EPIC-04: STEP 2 branch exec/2026-12-10__release-v9.19/EPIC-04 cut from main 5c7367e9. STEP 1: issues #2343–#2348 already recorded. Pass A rulings (user, 2026-12-14): ST-26 ship noindex and robots.txt, state the project-site limit, file a host-root item; ST-27/ST-28 keep all red_flag_events rows, trigger-based archiving review. ST-31 delegated in-session (DEL-20261214-01).",
     "2026-12-14T12:32:31Z EPIC-04: ST-26 (cc8c49e8), ST-27/ST-28 (67320301) and ST-30 (a4b884a7) set done; ST-29 staged awaiting its high code review; ST-31 blocked on DEL-20261214-01 (user running the production read in session).",
-    "2026-12-14T12:38:02Z EPIC-04: ST-29 done (3a844890); workflow_dispatch run 49287182058 on the EPIC branch against production succeeded and reported a real Yahoo-failure exceedance (Telegram advisory sent) → BLG-OPS-226 filed. Only ST-31 remains (blocked_backend, DEL-20261214-01)."
+    "2026-12-14T12:38:02Z EPIC-04: ST-29 done (3a844890); workflow_dispatch run 49287182058 on the EPIC branch against production succeeded and reported a real Yahoo-failure exceedance (Telegram advisory sent) → BLG-OPS-226 filed. Only ST-31 remains (blocked_backend, DEL-20261214-01).",
+    "2026-12-14T17:30:01Z EPIC-05 branch exec/2026-12-10__release-v9.19/EPIC-05 created from origin/main c288d687 (STEP 2); ST-32 started."
   ],
   "sealed": false,
   "sealed_utc": null

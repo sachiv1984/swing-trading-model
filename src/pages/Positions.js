@@ -1176,6 +1176,28 @@ export default function Positions() {
     navigate(location.pathname, { replace: true });
   }, [location.search, location.pathname, positions, navigate]);
 
+  // ST-32 (BLG-BE-231, v9.19): /#/Positions?split={id} (positions.md §Split Deep
+  // Link). An open position with a pending split opens its SplitConfirmDialog; on
+  // close, focus returns to the row's "Split detected — confirm adjustment" button.
+  // A split already confirmed acts as ?position= (row highlighted and expanded).
+  // Unknown or closed: ignored. The parameter is then dropped (replace navigation).
+  useEffect(() => {
+    const splitId = new URLSearchParams(location.search).get("split");
+    if (!splitId || !Array.isArray(positions)) return;
+    const target = positions.find((p) => String(p.id) === splitId && isOpenPosition(p));
+    if (target && isSplitPending(target)) {
+      const row = document.querySelector(`[data-position-id="${CSS.escape(String(target.id))}"]`);
+      const trigger = row?.querySelector(`[data-testid="split-detected-${CSS.escape(target.ticker)}"]`);
+      openSplitConfirm(target, trigger);
+    } else if (target) {
+      setHighlightedPositionId(String(target.id));
+      setExpandedIds((prev) => new Set(prev).add(String(target.id)));
+    }
+    navigate(location.pathname, { replace: true });
+    // openSplitConfirm only sets state and a ref; it is not a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search, location.pathname, positions, navigate]);
+
   useEffect(() => {
     if (!highlightedPositionId) return undefined;
     const el = document.querySelector(`[data-position-id="${CSS.escape(highlightedPositionId)}"]`);

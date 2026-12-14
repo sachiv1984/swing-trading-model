@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ShieldAlert, Clock, TrendingDown, BarChart2, Bell, NotebookPen, AlertTriangle } from "lucide-react";
+import { ShieldAlert, Clock, TrendingDown, BarChart2, Bell, NotebookPen, AlertTriangle, Split } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { createPageUrl } from "../../utils";
 import { formatDistanceToNow } from "date-fns";
@@ -12,6 +12,9 @@ const ICON_MAP = {
   custom_price_alert: { Icon: Bell, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-500/10" },
   // ST-04 (EPIC-01, v9.6, BLG-FEAT-98): journal/pencil glyph in the existing icon slot.
   reflection_reminder: { Icon: NotebookPen, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-500/10" },
+  // ST-32 (EPIC-05, v9.19, BLG-BE-231): a detected split pauses the stop; the amber slot
+  // the grace and price alerts already use.
+  split_to_confirm: { Icon: Split, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-500/10" },
 };
 
 function relativeTime(iso) {
@@ -110,6 +113,18 @@ export default function NotificationRow({ notification, onMarkRead }) {
               className="text-xs text-cyan-700 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 transition-colors"
             >
               Write reflection
+            </Link>
+          )}
+          {/* ST-32 (EPIC-05, v9.19, BLG-BE-231): notifications.md §Split to Confirm Row.
+              Positions opens the split dialog for ?split={position_id} while the split is
+              pending, and highlights the row once it is confirmed (positions.md §Split Deep Link). */}
+          {notification.alert_type === "split_to_confirm" && notification.context?.position_id && (
+            <Link
+              to={`${createPageUrl("Positions")}?split=${encodeURIComponent(notification.context.position_id)}`}
+              data-testid="notification-split-link"
+              className="text-xs text-cyan-700 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 transition-colors"
+            >
+              Review on Positions
             </Link>
           )}
           {notification._error && (
