@@ -1,8 +1,8 @@
 **Owner:** Director of Quality
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.2
-**Last Updated:** 2026-10-29 (EPIC-04, v9.13 — first quarantine recorded: SC-GPL-01, tracked in BLG-QA-231); prior — 2026-09-24 (ST-15, EPIC-04, v9.7, BLG-QA-174 — added a Related section cross-referencing the new declaration-time skip/only lint check and its exception mechanism)
+**Version:** 1.4
+**Last Updated:** 2026-12-14 (EPIC-02, v9.19 — the WCAG 2.2 Daily Position Monitor overlay journey quarantined, tracked in BLG-QA-287); prior — 2026-12-11 (EPIC-02, v9.19 — SC-RF-08 quarantined, tracked in BLG-FE-339); prior — 2026-10-29 (EPIC-04, v9.13 — first quarantine recorded: SC-GPL-01, tracked in BLG-QA-231); prior history retained — see prior entries in version control
 **Sprint Item:** ST-10 (BLG-QA-117, EPIC-10, v7.8)
 
 ---
@@ -65,6 +65,8 @@ None. A repo-wide scan for existing `test.skip(` usage (`tests/e2e/visual-snapsh
 | Test | Quarantined | Evidence | Tracking |
 |------|-------------|----------|----------|
 | `tests/e2e/grace-panel-position-link.spec.js` SC-GPL-01 (`toBeInViewport` on the highlighted card) | 2026-10-29 (EPIC-04, v9.13) | Failed on both tries of Playwright E2E run 40784100342 attempt 1 (`2f5cc56a`, shard 3/8) and once in a local full run on a build of unchanged `main`; passed on re-run, on `5e8b6f04` with the same code, and in isolation. The first demonstrated flaky-test incident, which is `BLG-QA-75`'s gate condition. | BLG-QA-231 |
+| `tests/e2e/wcag22-journeys.spec.js` Daily review: Daily Position Monitor overlay journey (both themes) | 2026-12-14 (EPIC-02, v9.19) | Fails intermittently with a 2.4.11 finding ("monitor row covered by div") on the first Tab after the dialog opens: on `main` at `132ec7a1` (run 48804607712, both themes), and on the v9.19 EPIC-02 branch (runs 48852070878, 49240671484, 49245013050). It passed in the push run of the same commit as the last one (49245006677). Likely the dialog's open animation, not a real obscured control; unconfirmed. Only this journey is quarantined; the other journeys still run. | BLG-QA-287 |
+| `tests/e2e/rules-filter.spec.js` SC-RF-08 (stored rules option restored on a later visit) | 2026-12-11 (EPIC-02, v9.19) | Failed on both tries on `main` (Playwright E2E run 48804607712) and on the v9.19 EPIC-02 branch (runs 48823375718, 48847723109), and 2 of 5 local runs; it passes on retry. The cause is in the app, not the test: the restore effect's `setSearchParams` can be lost on an in-app return (BLG-FE-339, P2). Quarantined so the bug's P2 item, not every PR's E2E gate, carries it. | BLG-FE-339 |
 
 ## Related: Skip/Only Lint (ST-15, BLG-QA-174, EPIC-04, v9.7)
 

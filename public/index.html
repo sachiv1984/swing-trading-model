@@ -12,6 +12,10 @@
          is not viable; script-src carries no such exception. The SPA redirect is an external file
          (spa-redirect.js, BLG-FE-325), so script-src is 'self' only: no inline <script> in this document. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; img-src 'self' data: blob:; font-src 'self' data:;" />
+    <!-- ST-14 (BLG-FE-316, v9.19): open the connection to the API origin while
+         the JS loads, so the first API request skips DNS, TCP and TLS.
+         crossorigin: API requests are CORS without credentials. -->
+    <link rel="preconnect" href="%REACT_APP_API_URL%" crossorigin />
     <title>Momentum Trading Assistant</title>
     <script defer src="%PUBLIC_URL%/spa-redirect.js"></script>
   </head>

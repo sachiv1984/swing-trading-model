@@ -61,6 +61,8 @@ services:
         value: "true"
       - key: PUBLIC_URL
         value: "/"             # Overrides homepage in package.json so asset paths resolve at root
+      - key: GENERATE_SOURCEMAP
+        value: "false"         # ST-16 (BLG-OPS-221, v9.19): no public source maps
     routes:
       - type: rewrite
         source: /*

@@ -1,11 +1,5 @@
-import { Toaster } from "./components/ui/toaster"
 import { Toaster as SonnerToaster } from "sonner"
-import NotificationPreferences from "./pages/NotificationPreferences"
-import Notifications from "./pages/Notifications"
-import NotificationsHistory from "./pages/NotificationsHistory"
-import Research from "./pages/Research"
-import TickerUniverse from "./pages/TickerUniverse"
-import StandingAlertHarness from "./pages/__StandingAlertHarness"
+import RouteBoundary, { lazyPage } from "./components/shared/RouteBoundary"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'framer-motion'
 import { usePrefersReducedMotion } from './lib/usePrefersReducedMotion'
@@ -13,17 +7,35 @@ import { queryClientInstance } from './lib/query-client'
 import NavigationTracker from './lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
 import { HashRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
-import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import UserNotRegisteredError from './components/UserNotRegisteredError';
+
+// navigation.md §Route Loading (ST-13, BLG-FE-315, v9.19): the routes App.js
+// declares itself are lazy chunks too, like the pages.config.js pages.
+const NotificationPreferences = lazyPage(() => import(/* webpackChunkName: "page-NotificationPreferences" */ "./pages/NotificationPreferences"));
+const Notifications = lazyPage(() => import(/* webpackChunkName: "page-Notifications" */ "./pages/Notifications"));
+const NotificationsHistory = lazyPage(() => import(/* webpackChunkName: "page-NotificationsHistory" */ "./pages/NotificationsHistory"));
+const Research = lazyPage(() => import(/* webpackChunkName: "page-Research" */ "./pages/Research"));
+const TickerUniverse = lazyPage(() => import(/* webpackChunkName: "page-TickerUniverse" */ "./pages/TickerUniverse"));
+const PageNotFound = lazyPage(() => import(/* webpackChunkName: "page-PageNotFound" */ "./lib/PageNotFound"));
+const StandingAlertHarness = lazyPage(() => import(/* webpackChunkName: "page-StandingAlertHarness" */ "./pages/__StandingAlertHarness"));
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
 const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
 
+// One RouteBoundary around the routed content, inside the Layout: the sidebar
+// and header are never suspended, and the fallback always sits in the content
+// area (navigation.md §Route Loading). Every route renders this same tree, so
+// React keeps the Layout and the boundary across navigations.
+const RoutedContent = ({ children }) => {
+  const location = useLocation();
+  return <RouteBoundary resetKey={location.pathname}>{children}</RouteBoundary>;
+};
+
 const LayoutWrapper = ({ children, currentPageName }) => Layout ?
-  <Layout currentPageName={currentPageName}>{children}</Layout>
-  : <>{children}</>;
+  <Layout currentPageName={currentPageName}><RoutedContent>{children}</RoutedContent></Layout>
+  : <RoutedContent>{children}</RoutedContent>;
 
 // performance.md §7 (ST-06, BLG-FE-259, v9.17): /Reports and
 // /PerformanceAnalytics redirect to their Performance section (replace),
@@ -151,8 +163,8 @@ const AuthenticatedApp = () => {
       } />
       {/* Test-only route (ST-04, EPIC-04, v7.7, BLG-FE-120) — see
           src/pages/__StandingAlertHarness.js header comment. No nav/palette entry. */}
-      <Route path="/__test/standing-alert" element={<StandingAlertHarness />} />
-      <Route path="*" element={<PageNotFound />} />
+      <Route path="/__test/standing-alert" element={<RoutedContent><StandingAlertHarness /></RoutedContent>} />
+      <Route path="*" element={<RoutedContent><PageNotFound /></RoutedContent>} />
     </Routes>
   );
 };
@@ -175,7 +187,8 @@ function App() {
             <NavigationTracker />
             <AuthenticatedApp />
           </Router>
-          <Toaster />
+          {/* One toast system: sonner (ST-13, BLG-FE-315, v9.19; polish-and-motion
+              record §8). The Radix toaster is removed. */}
           <SonnerToaster />
         </QueryClientProvider>
       </AuthProvider>

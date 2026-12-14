@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.5.2
-**Last Updated:** 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-300 — GET /analytics/metrics `summary.win_rate` and `total_pnl` are the period's real figures when `has_enough_data` is false; they were 0.0); prior — 2026-09-10 (ST-20, EPIC-04, v9.3, BLG-SPEC-76 — GET /analytics/tag-performance now cross-references new canonical docs/specs/trade_tagging_taxonomy.md); prior — 2026-08-11; prior history retained — see prior entries in version control
+**Version:** 2.6.0
+**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — `GET /analytics/metrics` `summary` gains the US price and currency split: `us_price_effect_gbp`, `us_fx_effect_gbp`, `us_fees_gbp`, `us_split_trade_count`, `us_split_excluded_count`); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-300 — GET /analytics/metrics `summary.win_rate` and `total_pnl` are the period's real figures when `has_enough_data` is false; they were 0.0); prior — 2026-09-10 (ST-20, EPIC-04, v9.3, BLG-SPEC-76 — GET /analytics/tag-performance now cross-references new canonical docs/specs/trade_tagging_taxonomy.md); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -104,7 +104,12 @@ Frontend staleness threshold: 4 hours (default, non-configurable in v2.3). If th
   "win_rate": 40.0,
   "total_pnl": 2.06,
   "has_enough_data": true,
-  "min_required": 10
+  "min_required": 10,
+  "us_price_effect_gbp": 160.00,
+  "us_fx_effect_gbp": -36.92,
+  "us_fees_gbp": 9.00,
+  "us_split_trade_count": 1,
+  "us_split_excluded_count": 0
 }
 ```
 
@@ -115,6 +120,11 @@ Frontend staleness threshold: 4 hours (default, non-configurable in v2.3). If th
 | `total_pnl` | float | Sum of all realised P&L in GBP. Always the period's real value, also when `has_enough_data` is false (v2.5.2; it was 0.0) |
 | `has_enough_data` | boolean | `false` when `total_trades < min_required`. When false, `summary` is still complete, `day_of_week` and `holding_periods` are still built, and `executive_metrics`, `advanced_metrics`, `market_comparison` and `consistency_metrics` return `{}`, `exit_reasons` and `monthly_data` return `[]`, and `top_performers` returns empty `winners`/`losers` lists. `trades_for_charts` is filled by the router either way |
 | `min_required` | integer | Minimum trades threshold from `settings.min_trades_for_analytics` |
+| `us_price_effect_gbp` | float \| null | *(v2.6.0, ST-18, BLG-FEAT-102)* Sum of `price_effect_gbp` over the period's closed US trades with the split available (`metrics_definitions.md` §Price and Currency Effect (US Trades)). Same period filter as `total_pnl` (`exit_date`). `null` when `us_split_trade_count` is 0. Returned also when `has_enough_data` is false |
+| `us_fx_effect_gbp` | float \| null | *(v2.6.0)* Sum of `fx_effect_gbp` over the same trades. `null` when `us_split_trade_count` is 0 |
+| `us_fees_gbp` | float \| null | *(v2.6.0)* Sum of `entry_fees + exit_fees` over the same trades (a positive cost). `us_price_effect_gbp + us_fx_effect_gbp − us_fees_gbp` equals those trades' summed `pnl`. `null` when `us_split_trade_count` is 0 |
+| `us_split_trade_count` | integer | *(v2.6.0)* US trades in the period with the split available |
+| `us_split_excluded_count` | integer | *(v2.6.0)* US trades in the period without it (no entry exchange rate, or an input column null) |
 
 ---
 
@@ -1000,6 +1010,7 @@ No parameters.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.6.0 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102): `GET /analytics/metrics` `summary` gains `us_price_effect_gbp`, `us_fx_effect_gbp`, `us_fees_gbp` (sums over the period's US trades with the split available; `null` when none) and `us_split_trade_count` / `us_split_excluded_count`, per `metrics_definitions.md` §Price and Currency Effect (US Trades) v1.39.0. Returned in both `has_enough_data` branches. Additive. |
 | 2.5.2 | 2026-11-16 | ST-06 (EPIC-02, v9.17, BLG-FE-300): below the minimum-trades threshold, `summary.win_rate` and `summary.total_pnl` now carry the period's real values instead of 0.0 (`analytics_service.py`); the field notes said they were the real percentage and sum. No field added or removed; OpenAPI unchanged. Product Owner decision, 2026-11-16. Tests: `tests/test_analytics_summary_below_minimum.py`. |
 | 2.5.1 | 2026-09-10 | ST-20 (EPIC-04, v9.3, BLG-SPEC-76): `GET /analytics/tag-performance` now cross-references the new canonical `docs/specs/trade_tagging_taxonomy.md` — no taxonomy documentation previously existed on the reporting side. No schema/behaviour change. |
 | 2.5.0 | 2026-08-11 | v8.6 ST-01 (BLG-FEAT-32, EPIC-01): Added `GET /analytics/trade-plan-completion-rate` — `plans_created`/`plans_completed`/`plans_abandoned`/`completion_rate` for the Performance Analytics page §21. `plans_completed` derived via the `trade_plans.position_id = trade_history.position_id` equijoin. API Contracts & Documentation Owner sign-off. |

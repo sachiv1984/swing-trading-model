@@ -68,7 +68,8 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
   const { data: settings } = useQuery({
     queryKey: ["settings"],
     queryFn: () => base44.entities.Settings.list(),
-    initialData: [],
+    // No initialData: with the app-wide 30 s staleTime (v9.19 ST-14) a seeded
+    // [] would count as fresh and GET /settings would never run.
   });
 
   const settingsData = useMemo(() => {

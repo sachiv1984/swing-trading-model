@@ -36,6 +36,7 @@ from services import portfolio_service
 from services.position_lifecycle_service import _native_entry
 from services.position_service import native_entry_price
 from services.trade_service import _compute_net_r
+from utils.fx_split import price_fx_split
 
 LIVE_FX = 1.30
 SHARES = 10
@@ -190,6 +191,38 @@ class TestNetRMultiple:
     def test_us_with_no_entry_rate_is_unknown_not_computed_at_1(self):
         # replay_service and reports_service already treat a NULL rate as unavailable.
         assert self._net_r("US", None) is None
+
+
+class TestPriceCurrencySplit:
+    """ST-18 (v9.19, BLG-FEAT-102): the US price and currency split divides the
+    native exit value by the entry rate. Matrix: UK, and US with the position's
+    6 dp fx_rate linked or not x trade_history.entry_fx_rate present or NULL.
+    A NULL US entry rate is unavailable, never computed at 1.0 (cf. BLG-BE-209)."""
+
+    def _split(self, market, entry_fx_rate, position_fx_rate):
+        # 10 shares, $100 -> $120, entry cost at the 6 dp rate, exit at 1.30, no fees.
+        rate = position_fx_rate or entry_fx_rate or 1.25
+        cost = round(10 * 100 / rate, 2)
+        gross = round(10 * 120 / 1.30, 2)
+        return price_fx_split({
+            "market": market, "shares": 10, "exit_price": 120.0, "entry_fx_rate": entry_fx_rate,
+            "position_fx_rate": position_fx_rate, "total_cost": cost, "entry_fees": 0, "exit_fees": 0,
+            "pnl": round(gross - cost, 2),
+        })
+
+    def test_uk_has_no_split(self):
+        assert self._split("UK", 1.0, 1.0) is None
+
+    def test_us_linked_position_uses_the_full_precision_rate(self):
+        # price effect = 10 x (120 - 100) / 1.253517 = 159.55
+        assert self._split("US", 1.2535, 1.253517)["price_effect_gbp"] == 159.55
+
+    def test_us_unlinked_uses_the_trade_rows_rate(self):
+        assert self._split("US", 1.25, None)["price_effect_gbp"] == 160.00
+
+    @pytest.mark.parametrize("position_fx_rate", [None, 1.25])
+    def test_us_with_no_entry_rate_is_unavailable_not_computed_at_1(self, position_fx_rate):
+        assert self._split("US", None, position_fx_rate) is None
 
 
 # Each entry is (file, number of inline copies). BLG-BE-208 replaces them with

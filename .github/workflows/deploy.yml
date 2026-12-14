@@ -42,7 +42,35 @@ jobs:
         # in CRA's precedence, so this is a build-step-only fix — it does not
         # touch .env.production or affect the Render deploys.
         PUBLIC_URL: /swing-trading-model
+        # ST-16 (BLG-OPS-221, EPIC-02, v9.19): no source maps on GitHub Pages.
+        # A public .map file hands anyone the readable front-end source; the
+        # app has no error tracker that needs them. The next step checks it.
+        GENERATE_SOURCEMAP: 'false'
       run: CI=false npm run build
+
+    # ST-16 (BLG-OPS-221): fail the deploy if any source map is about to be
+    # published, so a removed or overridden GENERATE_SOURCEMAP is caught here.
+    - name: Verify no source maps are published
+      run: |
+        maps=$(find build -name '*.map' | head -5)
+        if [ -n "$maps" ]; then
+          echo "::error::Source maps found in build/ (GENERATE_SOURCEMAP must be false for GitHub Pages, BLG-OPS-221):"
+          echo "$maps"
+          exit 1
+        fi
+        if [ ! -d build/static/js ]; then
+          echo "::error::build/static/js is missing; nothing was checked."
+          exit 1
+        fi
+        # The map comment form only (//# or /*# sourceMappingURL=), in every
+        # built JS, CSS and HTML file (index.html inlines the runtime chunk).
+        pointers=$(grep -rlE --include='*.js' --include='*.css' --include='*.html' '(//|/\*)# sourceMappingURL=' build | head -5)
+        if [ -n "$pointers" ]; then
+          echo "::error::Built files still point to a source map (sourceMappingURL):"
+          echo "$pointers"
+          exit 1
+        fi
+        echo "No source maps in build/ (GENERATE_SOURCEMAP=false)."
 
     # ST-16 (BLG-OPS-148, EPIC-03, v9.0): fails the deploy fast if a future
     # build regresses to root-relative (or otherwise wrong-subpath) asset

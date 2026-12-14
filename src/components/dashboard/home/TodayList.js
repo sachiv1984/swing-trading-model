@@ -11,6 +11,7 @@ import { isGraceEndingToday } from "../../../lib/positionUrgency";
 import { planThisUrl, PLAN_THIS_SIGNAL_STATUSES } from "../../../lib/planThis";
 import { formatCurrency, currencyForMarket } from "../../../lib/format";
 import { recordLoopEvent } from "../../../api/loopEvents";
+import { POSITIONS_QUERY_KEY, SIGNALS_QUERY_KEY, usePositionsQuery, useSignalsQuery } from "../../../hooks/useSharedQueries";
 
 // A click on a Today list item link records one "Due today action" (ST-17,
 // metrics_definitions.md §Core Loop Metrics): Review exit, a Grace or Stops
@@ -23,7 +24,7 @@ const logDueTodayAction = () => recordLoopEvent("due_today_action");
 // ST-10 (BLG-FE-254, EPIC-04, v9.17): the Stops moved group (TL-09/TL-10) reads
 // GET /positions' stop_last_moved_date/previous_stop (ST-09, BLG-BE-205).
 
-export const TODAY_QUERY_KEYS = ["today-market-status", "today-positions", "today-signals"];
+export const TODAY_QUERY_KEYS = [["today-market-status"], POSITIONS_QUERY_KEY, SIGNALS_QUERY_KEY];
 
 const MAX_ITEMS = 5;
 const MARKETS = [
@@ -208,16 +209,9 @@ export default function TodayList() {
     queryFn: () => api.market.getStatus(),
     retry: 1,
   });
-  const positionsQuery = useQuery({
-    queryKey: ["today-positions"],
-    queryFn: () => api.positions.list(),
-    retry: 1,
-  });
-  const signalsQuery = useQuery({
-    queryKey: ["today-signals"],
-    queryFn: () => api.signals.list(),
-    retry: 1,
-  });
+  // ST-14 (BLG-FE-316): the shared GET /positions and GET /signals queries.
+  const positionsQuery = usePositionsQuery();
+  const signalsQuery = useSignalsQuery();
 
   const queries = [marketQuery, positionsQuery, signalsQuery];
   const allFailed = queries.every((q) => q.isError);

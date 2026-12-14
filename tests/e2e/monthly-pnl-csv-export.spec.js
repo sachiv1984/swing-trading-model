@@ -14,7 +14,7 @@
  *   SC-MCSV-02  Clicking "Download CSV" fires GET /reports/monthly-pnl?format=csv
  *               and triggers a browser download named monthly-pnl.csv
  *   SC-MCSV-03  Button shows "Generating…" spinner state while the request is pending
- *   SC-MCSV-04  Error toast shown on failure — "CSV generation failed. Please try again."
+ *   SC-MCSV-04  Error toast shown on failure — "The CSV was not created. Try again in a moment."
  *   SC-MCSV-05  Empty months (zero closed trades) — button still enabled, download still fires
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
@@ -129,7 +129,7 @@ test('SC-MCSV-04: Error toast shown on CSV generation failure', async ({ page })
 
   await page.getByRole('button', { name: /download csv/i }).click();
 
-  await expect(page.getByText('CSV generation failed. Please try again.')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText('The CSV was not created. Try again in a moment.')).toBeVisible({ timeout: 5000 });
 });
 
 test('SC-MCSV-05: Empty months (zero closed trades) — CSV button still enabled, download still fires', async ({ page }) => {

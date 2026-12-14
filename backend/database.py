@@ -2485,12 +2485,15 @@ def get_trade_history_with_stops(portfolio_id: str) -> List[Dict]:
     Records without a linked position have stop_price_at_entry = NULL.
     ST-03 (EPIC-02, v6.0) — BLG-FEAT-20. ST-13 (v9.18) also selects the
     position row's created_at (position_created_at) for §Rules Followed.
+    ST-18 (v9.19) also selects the position's full-precision fx_rate
+    (position_fx_rate, DECIMAL(10,6)) for the US price and currency split.
     """
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """SELECT th.*, p.initial_stop AS stop_price_at_entry,
-                          p.created_at AS position_created_at
+                          p.created_at AS position_created_at,
+                          p.fx_rate AS position_fx_rate
                    FROM trade_history th
                    LEFT JOIN positions p ON th.position_id = p.id
                    WHERE th.portfolio_id = %s
@@ -6375,16 +6378,24 @@ def get_min_trades_for_analytics(conn=None) -> int:
 
 
 def get_trade_history_for_analytics_metrics(conn=None) -> list:
-    """Full trade_history rows (raw, unformatted) for GET /analytics/metrics."""
+    """Full trade_history rows (raw, unformatted) for GET /analytics/metrics.
+
+    ST-18 (v9.19): LEFT JOINs positions for the full-precision entry rate
+    (position_fx_rate) used by the US price and currency split; a row with no
+    linked position gets NULL and the split falls back to entry_fx_rate.
+    """
     def _fetch(c):
         with c.cursor() as cur:
             cur.execute("""
                 SELECT
-                    id, ticker, market, entry_date, exit_date, shares,
-                    entry_price, exit_price, pnl, pnl_pct, exit_reason,
-                    holding_days, entry_note, exit_note, tags
-                FROM trade_history
-                ORDER BY exit_date ASC
+                    th.id, th.ticker, th.market, th.entry_date, th.exit_date, th.shares,
+                    th.entry_price, th.exit_price, th.pnl, th.pnl_pct, th.exit_reason,
+                    th.holding_days, th.entry_note, th.exit_note, th.tags,
+                    th.entry_fx_rate, th.total_cost, th.entry_fees, th.exit_fees,
+                    p.fx_rate AS position_fx_rate
+                FROM trade_history th
+                LEFT JOIN positions p ON th.position_id = p.id
+                ORDER BY th.exit_date ASC
             """)
             return cur.fetchall()
     if conn is not None:

@@ -115,7 +115,8 @@ export default function Performance() {
   const { data: settingsRaw } = useQuery({
     queryKey: ["settings"],
     queryFn: () => api.settings.list(),
-    initialData: [],
+    // No initialData: with the app-wide 30 s staleTime (v9.19 ST-14) a seeded
+    // [] would count as fresh and GET /settings would never run.
   });
   // One minimum for both empty states: the server's own min_required, else the
   // settings value, else the default 10 (analytics_endpoints.md).
@@ -166,6 +167,7 @@ export default function Performance() {
       profitFactor: metrics?.profitFactor ?? 0,
       totalFees: chartTrades.reduce((s, t) => s + (t.fees || 0), 0),
       openPositions: openCount,
+      usSplit: summary.usSplit,
     };
   }, [chartTrades, summary, metrics, openCount]);
 

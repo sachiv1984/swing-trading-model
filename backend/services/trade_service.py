@@ -16,6 +16,7 @@ from database import (
     get_trade_history_with_stops, update_trade_costs, get_rules_followed_evidence,
 )
 from services.rules_followed import classify_rules
+from utils.fx_split import price_fx_split, trade_fees_gbp
 from utils.formatting import decimal_to_float
 
 logger = logging.getLogger(__name__)
@@ -96,9 +97,14 @@ def get_trade_history_with_stats() -> Dict:
         logger.warning("rules-followed evidence query failed; classifying every trade as not known", exc_info=True)
         rules_evidence = None
 
-    # Calculate statistics
-    total_pnl = sum(t.get('pnl', 0) for t in trades)
-    wins = len([t for t in trades if t.get('pnl', 0) > 0])
+    # Calculate statistics. trade_history.pnl is nullable (data_model.md): a
+    # row with no P&L is listed with pnl null, adds nothing to total_pnl and
+    # is not a win. win_rate keeps the metrics_definitions.md §Win Rate
+    # denominator, every closed trade (as Trade History computes it), so the
+    # row still counts there (BLG-BE-242, trade_endpoints.md v2.8.1).
+    known_pnl = [t['pnl'] for t in trades if t.get('pnl') is not None]
+    total_pnl = sum(known_pnl)
+    wins = len([p for p in known_pnl if p > 0])
     win_rate = (wins / len(trades)) * 100
     
     # Format trades for frontend
@@ -120,8 +126,10 @@ def get_trade_history_with_stats() -> Dict:
 
         commission_gbp = t.get('commission_gbp')
         spread_cost_gbp = t.get('spread_cost_gbp')
-        net_r_multiple = _compute_net_r(
-            pnl=t.get('pnl', 0),
+        pnl = t.get('pnl')
+        pnl_pct = t.get('pnl_pct')
+        net_r_multiple = None if pnl is None else _compute_net_r(
+            pnl=pnl,
             commission_gbp=float(commission_gbp) if commission_gbp is not None else None,
             spread_cost_gbp=float(spread_cost_gbp) if spread_cost_gbp is not None else None,
             entry_price=float(t.get('entry_price', 0)),
@@ -130,6 +138,11 @@ def get_trade_history_with_stats() -> Dict:
             market=t.get('market', 'UK'),
             entry_fx_rate=float(t['entry_fx_rate']) if t.get('entry_fx_rate') is not None else None,
         )
+
+        # ST-18 (BLG-FEAT-102): price and currency effect of a closed US trade,
+        # metrics_definitions.md §Price and Currency Effect (US Trades). None for UK
+        # and for a US row with no entry exchange rate.
+        fx_split = price_fx_split(t)
 
         if rules_evidence is None:
             rules_followed, rules_broken = None, []
@@ -145,9 +158,9 @@ def get_trade_history_with_stats() -> Dict:
             "shares": float(t.get('shares', 0)),
             "entry_price": round(float(t.get('entry_price', 0)), 2),
             "exit_price": round(float(t.get('exit_price', 0)), 2),
-            "pnl": round(t.get('pnl', 0), 2),
-            "pnl_pct": round(t.get('pnl_pct', 0), 2),
-            "pnl_percent": round(t.get('pnl_pct', 0), 2),
+            "pnl": round(pnl, 2) if pnl is not None else None,
+            "pnl_pct": round(pnl_pct, 2) if pnl_pct is not None else None,
+            "pnl_percent": round(pnl_pct, 2) if pnl_pct is not None else None,
             "holding_days": t.get('holding_days'),
             "exit_reason": t.get('exit_reason', 'Unknown'),
             "entry_note": t.get('entry_note'),
@@ -161,6 +174,9 @@ def get_trade_history_with_stats() -> Dict:
             "net_r_multiple": net_r_multiple,
             "rules_followed": rules_followed,
             "rules_broken": rules_broken,
+            "price_effect_gbp": fx_split["price_effect_gbp"] if fx_split else None,
+            "fx_effect_gbp": fx_split["fx_effect_gbp"] if fx_split else None,
+            "fees_gbp": trade_fees_gbp(t),
         })
 
     slippage_values = [t['slippage_pct'] for t in formatted_trades if t['slippage_pct'] is not None]

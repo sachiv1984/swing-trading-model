@@ -7,10 +7,10 @@ name: Lighthouse CI and Bundle Size
 #   the mobile and desktop profiles, median of 3 runs, against a production build
 #   served with the mock API on one origin (scripts/perf/mock_api_server.js). One
 #   origin because the app's CSP allows connect-src 'self' and https: only.
-# - scripts/perf/check_bundle_size.py reports gzipped JS against §3.3.
+# - scripts/perf/check_bundle_size.py reports gzipped JS against §3.3 (per route, from webpack stats).
 # Both REPORT the values in the job summary and do not fail on a budget miss
-# (§3.5): the single main bundle is over budget until Phase 4 stage 4
-# (BLG-FE-315/316/317). The job fails only if a measurement itself fails.
+# (§3.5; enforcement is a later Director of Quality decision). The job fails
+# only if a measurement itself fails.
 # Read-only: no comment, push or deploy, so no write permission is needed.
 
 on:
@@ -71,7 +71,9 @@ jobs:
           REACT_APP_DEV_FAKE_AUTH: 'true'
           DISABLE_ESLINT_PLUGIN: 'true'
           GENERATE_SOURCEMAP: 'false'
-        run: npm run build
+        # --stats writes build-perf/bundle-stats.json (webpack stats), which the
+        # bundle-size step reads for the per-route figure (performance_budget.md §3.3).
+        run: npm run build -- --stats
 
       - name: Bundle size (report only)
         env:
@@ -85,7 +87,7 @@ jobs:
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
           mkdir -p perf-results
-          python3 scripts/perf/check_bundle_size.py build-perf \
+          python3 scripts/perf/check_bundle_size.py build-perf --stats build-perf/bundle-stats.json \
             --summary "$GITHUB_STEP_SUMMARY" --json perf-results/bundle-size.json
 
       # Pinned tree (scripts/perf/lighthouse/package-lock.json), installed with npm ci:

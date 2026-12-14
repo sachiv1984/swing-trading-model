@@ -22,6 +22,7 @@ Run migration_add_position_id.sql to enable the JOIN fully.
 Contract: docs/specs/api_contracts/analytics_endpoints.md v2.2.0
 """
 
+from utils.fx_split import price_fx_split
 from fastapi import APIRouter, Query, HTTPException
 from fastapi.responses import JSONResponse
 from services.analytics_service import AnalyticsService
@@ -123,6 +124,9 @@ async def get_analytics_metrics(
                     'entry_note':   row['entry_note'],
                     'exit_note':    row['exit_note'],
                     'tags':         row['tags'],
+                    # ST-18 (BLG-FEAT-102): the US price and currency split, from
+                    # the raw row (before the coercions above turn NULL into 0).
+                    'fx_split':     price_fx_split(row),
                 })
 
             # ----------------------------------------------------------------

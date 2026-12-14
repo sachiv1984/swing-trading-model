@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
@@ -7,6 +8,7 @@ import { cn } from "../../lib/utils";
 import { api } from "../../api/base44Client";
 import { formatCurrency, formatR, currencyForMarket } from "../../lib/format";
 import { exitReasonLabel } from "../../constants/exitReasons";
+import { markAllStale } from "../../lib/query-client";
 
 // Spec: docs/specs/frontend/pages/trade_reflection.md v0.1
 // EPIC-01, ST-02, v1.9
@@ -31,6 +33,7 @@ function SummaryRow({ label, value }) {
 }
 
 export default function TradeReflectionModal({ trade, open, onClose }) {
+  const queryClient = useQueryClient();
   const [fields, setFields] = useState({
     trade_rationale: "",
     what_worked: "",
@@ -93,6 +96,11 @@ export default function TradeReflectionModal({ trade, open, onClose }) {
         discipline_assessment: fields.discipline_assessment || null,
         key_takeaway:          fields.key_takeaway || null,
       });
+      // v9.19 ST-14: this write is not a useMutation, so refresh by hand. The
+      // trade list on screen (Trade History, the journal) refetches; with the
+      // 30 s staleTime anything else cached is marked stale for its next view.
+      queryClient.invalidateQueries({ queryKey: ["trades"] });
+      markAllStale(queryClient);
       setSaved(true);
       setTimeout(() => { onClose(); }, 1200);
     } catch (e) {

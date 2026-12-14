@@ -1,15 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import { Clock } from "lucide-react";
-import { api } from "../../../api/base44Client";
 import DashboardCard from "./DashboardCard";
+import { usePositionsQuery } from "../../../hooks/useSharedQueries";
 import { isInGrace, minGraceDaysRemaining, nextEndsText } from "../../../lib/positionUrgency";
 
 export default function GracePeriodCard() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["home-grace-period"],
-    queryFn: () => api.positions.list(),
-    retry: 1,
-  });
+  // ST-14 (BLG-FE-316): the shared GET /positions query.
+  const { data, isLoading, error } = usePositionsQuery();
 
   const positions = Array.isArray(data) ? data : [];
   // dashboard.md v4.4 §4B and Card 3 (ST-10, BLG-FE-308): the one grace

@@ -13,7 +13,9 @@
  *   SC-FRM-06  Page not found: the Go Home button shows the ring on keyboard focus
  *   SC-FRM-07  Dashboard: the AI briefing's question input shows the ring
  *   SC-FRM-08  Journal red flags: event type and since filters show the ring
- *   SC-FRM-09  Reduced motion: the page header has no entrance animation (09b: it fades in without)
+ *   SC-FRM-09  Reduced motion: a framer-motion fade-in (the Signals "New Signals" card) does not
+ *              animate (09b: it fades in without). Retargeted in v9.19 ST-15: the page header no
+ *              longer animates at all (page-header-no-motion.spec.js).
  *   SC-FRM-10  Reduced motion: a heatmap tile does not scale on hover (10b: it does without)
  *
  * "Shows the ring" means the element carries the FOCUS_RING classes and, once
@@ -148,10 +150,11 @@ test('SC-FRM-08: Journal red flag filters show the shared focus ring', async ({ 
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('SC-FRM-09: with reduced motion the page header has no entrance animation', async ({ page }) => {
+  test('SC-FRM-09: with reduced motion a framer-motion fade-in does not animate', async ({ page }) => {
     // A jump from the initial style straight to 1 is not an animation; frames
     // part-way through a fade are.
-    const seen = await headerOpacities(page);
+    const seen = await fadeOpacities(page);
+    expect(seen.length).toBeGreaterThan(0);
     expect(seen.filter((o) => o > 0 && o < 1)).toEqual([]);
     expect(seen[seen.length - 1]).toBe(1);
   });
@@ -167,20 +170,22 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('SC-FRM-09b: without reduced motion the page header still fades in', async ({ page }) => {
+test('SC-FRM-09b: without reduced motion the same card still fades in', async ({ page }) => {
   // Shows SC-FRM-09 can fail: the same measurement sees the fade.
-  const seen = await headerOpacities(page);
+  const seen = await fadeOpacities(page);
   expect(seen.filter((o) => o > 0 && o < 1).length).toBeGreaterThan(0);
 });
 
-// PageHeader's motion.div starts at opacity 0, y -20. An init script samples the
-// wrapper of the first <h1> on every frame and returns the opacities seen, in order.
-async function headerOpacities(page) {
+// The Signals "New Signals" summary card is a motion.div that starts at opacity
+// 0, y 20 (Signals.js). An init script samples it on every frame and returns the
+// opacities seen, in order. (Until v9.19 ST-15 this measured PageHeader, which
+// no longer animates.)
+async function fadeOpacities(page) {
   await page.addInitScript(() => {
     window.__frmSeen = [];
     const tick = () => {
-      const h1 = document.querySelector('h1');
-      const el = h1 && h1.closest('.mb-8');
+      const label = [...document.querySelectorAll('p')].find((p) => p.textContent === 'New Signals');
+      const el = label && label.closest('.rounded-xl');
       if (el) window.__frmSeen.push(parseFloat(getComputedStyle(el).opacity));
       requestAnimationFrame(tick);
     };

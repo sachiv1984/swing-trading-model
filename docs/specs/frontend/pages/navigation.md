@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 2.9
-**Last Updated:** 2026-12-10 (ST-01/ST-02, EPIC-01, v9.19 — built; the help link also sits in the mobile drawer; the mobile brand is text-sm below sm); prior — 2026-12-10 (v9.19 design gate — ST-01/ST-02/ST-13: product name in tab titles; sidebar footer "How this works" link; new §How This Works Route; new §Route Loading); prior — 2026-11-27 (ST-16, EPIC-03, v9.18, BLG-UX-12 — Weekly Digest onward links built; realised P&L opens Performance on Last 7 Days); prior history retained — see prior entries in version control
+**Version:** 2.10
+**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §Route Loading built: page chunks named page-<Key>, the 404 and test routes lazy too, the chunk-failure line is an alert, clears when the route changes, and a later visit retries the chunk); prior — 2026-12-10 (ST-01/ST-02, EPIC-01, v9.19 — built; the help link also sits in the mobile drawer; the mobile brand is text-sm below sm); prior — 2026-12-10 (v9.19 design gate — ST-01/ST-02/ST-13: product name in tab titles; sidebar footer "How this works" link; new §How This Works Route; new §Route Loading); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-24__release-v2.3/sidebar-nav-groups/ux_spec.md
 **Design Source (v1.3 command palette):** docs/design/2026-07-17__release-v7.5/command-palette/ux_spec.md
@@ -194,8 +194,9 @@ The status column's v2.0 values came from a scan of in-page links in `src/pages/
 - Every routed page is loaded with `React.lazy`, inside **one** `Suspense` boundary around the routed content area. The sidebar and header are never suspended.
 - **Navigation between routes** runs as a React transition (React Router v7 default), so the previous page stays on screen until the next one renders. ST-13 must not opt out of transitions.
 - **Where the fallback would show** (first load of a lazy route, including a deep link): nothing for the first 200 ms, then `RouteFallback`, a page-shell skeleton (title bar, description line, three content blocks) with `role="status"`, `aria-busy="true"`, `aria-label="Loading page"`, `data-testid="route-fallback"`. Its pulse does not run under reduced motion.
-- **Chunk load failure:** the content area shows "This page couldn't load." with a "Reload" button (`data-testid="route-load-error"`); the sidebar stays usable.
+- **Chunk load failure:** the content area shows "This page couldn't load." with a "Reload" button (`data-testid="route-load-error"`, `role="alert"`); the sidebar stays usable. The line clears when the route changes, so another page opens normally, and coming back to the failed page requests its chunk again (no reload needed); it never retries while the line is showing. Only a chunk failure shows it: any other error inside a page is passed on unchanged.
 - Worked timings: the design record §9.3.
+- **Built (ST-13, v9.19):** `src/components/shared/RouteBoundary.js` (`RouteFallback`, `RouteLoadErrorBoundary`, `lazyPage`), mounted once per routed tree by `App.js`. Each page is its own chunk named `page-<Key>` (`pages.config.js` and the routes `App.js` declares, including the 404 page and the test-only harness), so the main bundle holds the Layout and shared libraries only. Tests: `tests/e2e/route-loading.spec.js` (SC-RL-01..06, chunk held or failed with `page.route()`), `src/components/shared/RouteBoundary.test.js`.
 
 ## Legacy Dashboard Route
 
@@ -352,6 +353,7 @@ First-session-only dismissible tooltip on the nav-bar search affordance. No moda
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.10 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315) built §Route Loading as specified; adds that the failure line is `role="alert"`, clears on a route change (a later visit retries the chunk), and shows only for a chunk failure (other page errors pass through). The 404 page and the test-only harness are lazy too. No rule change. |
 | 2.9 | 2026-12-10 | ST-01/ST-02 (EPIC-01, v9.19) build: §Sidebar Footer — the "How this works" link also sits at the foot of the mobile drawer, so phone users reach `/Help` without the palette; its hover no longer fades to a low-contrast grey. §Browser Tab Title note — the mobile header brand is `text-sm` below `sm` so "Momentum Trading Assistant" wraps inside the 64 px header at 320 px. Found by the ST-01 pre-commit code review. |
 | 2.8 | 2026-12-10 | v9.19 design gate. (ST-01, BLG-UX-16) §Browser Tab Title uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10); new §How This Works Route (`/Help`, `help.md`). (ST-02, BLG-FE-309) §Sidebar Footer: the dead "Docs" link becomes "How this works" → `/Help`. (ST-13, BLG-FE-315) new §Route Loading: lazy routes, one `Suspense` boundary, 200 ms delay before the skeleton, chunk-failure line. Design sources: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md`, `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §7 |
 | 2.7 | 2026-11-27 | ST-16 (EPIC-03, v9.18, BLG-UX-12) built the Weekly Digest onward links. The realised P&L link adds `period=last_7_days`, because Performance opens on Last Month and would show a different realised P&L (Head of UX & Design ruling, the user in session, 2026-11-27). |

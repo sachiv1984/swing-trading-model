@@ -18,7 +18,7 @@
  *   SC-CSV-02  Clicking "Download CSV" fires GET /reports/tax-year?format=csv&year=YYYY
  *              and triggers a browser download with the expected filename
  *   SC-CSV-03  Button shows "Generating…" spinner state while the request is pending
- *   SC-CSV-04  Error toast shown on failure — "CSV generation failed. Please try again."
+ *   SC-CSV-04  Error toast shown on failure — "The CSV was not created. Try again in a moment."
  *   SC-CSV-05  Empty year (zero closed trades) — button still enabled, download still fires
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
@@ -157,7 +157,7 @@ test('SC-CSV-04: Error toast shown on CSV generation failure', async ({ page }) 
 
   await page.getByRole('button', { name: /download csv/i }).click();
 
-  await expect(page.getByText('CSV generation failed. Please try again.')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText('The CSV was not created. Try again in a moment.')).toBeVisible({ timeout: 5000 });
 });
 
 test('SC-CSV-05: Empty year (zero closed trades) — CSV button still enabled, download still fires', async ({ page }) => {

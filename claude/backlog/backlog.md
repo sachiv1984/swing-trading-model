@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-11 (EPIC-01 PR review: BLG-QA-285 added; BLG-FE-349 marked complete (fixed in-branch); BLG-FE-342 core-form slice and BLG-FE-349 raised to P2); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-12, EPIC-01 — 9 new items added: BLG-FE-345 to BLG-FE-353); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-10, EPIC-01 — 1 new item added: BLG-OPS-225); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (EPIC-02 PR #2361 CI, `2026-12-10__release-v9.19` — 1 new item added: BLG-QA-287); prior — 2026-12-14 (EPIC-02 PR review, `2026-12-10__release-v9.19` — 2 new items added: BLG-QA-286, BLG-BE-243; BLG-FE-357 raised to P2); prior — 2026-12-11 (Sprint Execution `2026-12-10__release-v9.19` ST-20, EPIC-02 — 1 new item added: BLG-FE-357); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8141,6 +8141,7 @@ Trade History restores the stored rules option once on arrival: a mount effect c
 
 **Acceptance Criteria**
 - SC-RF-08 passes 20 consecutive local runs (`--repeat-each=20`)
+- The `FLAKY-QUARANTINE` `test.fixme` added to SC-RF-08 on 2026-12-11 (v9.19 EPIC-02; it failed on `main` run 48804607712) is removed, and its row in `docs/testing/flaky_test_quarantine_process.md` moves out of Quarantined
 - A unit or Playwright case shows the stored option survives arrival with no `?rules=` and is not overwritten with All
 
 ---
@@ -8550,5 +8551,203 @@ At 320 CSS px, text cut off with an ellipsis (`truncate`) cannot be read anywher
 **Acceptance Criteria**
 - A `workflow_dispatch` run on an `exec/**` branch with a modified tracked file outside `__snapshots__/` pushes the baselines; the run ID is recorded
 - A real rebase conflict still fails with its own message
+
+---
+
+### BLG-BE-241 — Add a batch earnings lookup so the Dashboard makes one earnings request
+**Priority:** P3 (Low)
+**Type:** Backend engineering (API)
+**Owner:** Head of Engineering
+**Source:** v9.19 ST-14 (EPIC-02, BLG-FE-316) scope bullet "batch the per-position earnings lookups into one request, if the API supports it (or file the API change)": the API has no batch form — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+The API has only `GET /earnings/{ticker}?market=` (`backend/routers/earnings.py`), so the Dashboard Earnings card (`src/components/dashboard/home/morning/EarningsAlertCard.js`) makes one request per open position. With ST-14's 30 s cache this happens once per Dashboard load after the cache expires, but it still grows with the number of open positions, while `GET /positions` and `GET /signals` are now one request each.
+
+**Scope**
+- Add a batch read, e.g. `GET /earnings?tickers=AAA:US,BBB:UK`, returning the same per-ticker shape as today, including each ticker's `data_status`
+- Contract in `docs/specs/api_contracts/` (`## GET /earnings`) and `docs/reference/openapi.yaml` in the same commit; register it in `backend/routers/test.py`, update the `src/pages/SystemStatus.js` fallback count and `SC-SS-01b`
+- Switch EarningsAlertCard to one query
+
+**Acceptance Criteria**
+- A Dashboard load with 3 open positions makes 1 earnings request (Playwright request count)
+- A ticker whose `data_status` is `unavailable` still shows the Earnings card's error state (SC-QD-04b holds)
+
+---
+
+### BLG-FE-355 — Stop the Dashboard briefing panel shifting the page when it appears
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (performance)
+**Owner:** Head of Engineering
+**Source:** v9.19 ST-13 (EPIC-02) Lighthouse comparison, runs 48801632918 (before) and 48817531964 (after) — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+The Dashboard's Cumulative Layout Shift is over the 0.1 target on both profiles (mobile 0.491 before ST-13, 0.318 after; desktop 0.127 / 0.156). Lighthouse attributes the shift in both runs to the briefing panel (`dashboard-briefing-panel`), which appears after the Today list once its cards have loaded and pushes the content below it down. CLS was 0.060 at the v9.18 baseline, before the quiet-day collapse (`dashboard.md` §3 Quiet-Day Collapse) made the panel's presence depend on loaded data.
+
+**Scope**
+- Reserve the panel's space while its cards load (a skeleton of the same height), or render it below the fold-sensitive content, so that showing or folding it does not move content already on screen
+- Keep the quiet-day rule: on a quiet day the panel still folds into the "Nothing to show" line
+- Re-record the Dashboard row in `performance_budget.md` §5.3
+
+**Acceptance Criteria**
+- Dashboard CLS ≤ 0.1 on mobile and desktop in the `lighthouse-ci.yml` run (median of 3)
+- The quiet-day specs (`dashboard-quiet-day.spec.js`) still pass
+
+---
+
+### BLG-FE-354 — Remove the one-time legacy localStorage clean-up
+**Priority:** P3 (Low)
+**Type:** Frontend (technical clean-up)
+**Owner:** Head of Engineering
+**Source:** v9.19 ST-17 (EPIC-02, BLG-FE-319): the clean-up is meant to run for one release only — 2026-12-11
+**Effort:** XS (<1 hour)
+**Provisional-Target:** v9.20
+
+**Problem**
+ST-17 replaced the old `initializeData` seed with `clearLegacyStorage()` (`src/lib/legacyStorage.js`, called from `src/index.js`), which removes `portfolio_data`, `position_data`, `settings_data` and `marketregime_data` on every load, so browsers that ran the old seed lose those keys. After one release every active browser has run it, and the code becomes dead weight on every load.
+
+**Scope**
+- Delete `src/lib/legacyStorage.js`, `src/lib/legacyStorage.test.js`, the call in `src/index.js` and `tests/e2e/legacy-storage-cleanup.spec.js`
+- Update any spec text that describes the clean-up as live
+
+**Acceptance Criteria**
+- None of the 4 key names appears in `src/`; the build passes
+- No spec describes the clean-up as live
+
+---
+
+### BLG-BE-242 — Scope the analytics trade read to the portfolio and stop a null P&L breaking Trade History
+**Priority:** P3 (Low)
+**Type:** Backend engineering (API)
+**Owner:** Head of Engineering
+**Source:** v9.19 ST-18 (EPIC-02, BLG-FEAT-102) pre-commit high code review — two faults already in the code, found while adding the US price and currency split — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+**Progress:** 2026-12-14 — the null-P&L half is fixed on the v9.19 EPIC-02 branch (PR #2361 review follow-up): `GET /trades` returns `null` `pnl`/`pnl_pct`, keeps the §Win Rate denominator, and Trade History and the Journal show "—" (`trade_endpoints.md` v2.8.1, `test_trade_service.py` TestNullPnl, SC-TNP-01..04). Open: the portfolio scoping of the analytics read.
+
+**Problem**
+`get_trade_history_for_analytics_metrics` (`backend/database.py`, feeds `GET /analytics/metrics`) reads every `trade_history` row with no `portfolio_id` filter, while `GET /trades` (`get_trade_history_with_stops`) filters by portfolio. With more than one portfolio row, Performance's `total_pnl` and the new `summary.us_*` totals include trades that Trade History does not list. Separately, `trade_history.pnl` is nullable, but `get_trade_history_with_stats` (`backend/services/trade_service.py`) does `sum(t.get('pnl', 0) …)` and `round(t.get('pnl', 0), 2)`, which raise `TypeError` on `None`, so one row with a null P&L makes `GET /trades` fail and Trade History show nothing.
+
+**Scope**
+- Filter the analytics read by the portfolio, as `GET /trades` does (or record that only one portfolio can exist, with the reason)
+- Treat a null `pnl` / `pnl_pct` explicitly in `GET /trades`: return `null` for that row (shown as "—", not £0.00) and leave it out of the stats
+- Update `trade_endpoints.md` / `analytics_endpoints.md` if a field can now be `null`
+
+**Acceptance Criteria**
+- With two portfolios, `GET /analytics/metrics` totals match the trades `GET /trades` lists (real-Postgres test)
+- A `trade_history` row with `pnl` NULL: `GET /trades` returns 200, the row's `pnl` is `null`, and the Trade History table shows "—" for it
+
+---
+
+### BLG-FE-356 — Say why a US trade's price and currency split is not available
+**Priority:** P4 (Minimal)
+**Type:** Frontend / UX (copy)
+**Owner:** Head of UX & Design; Head of Engineering
+**Source:** v9.19 ST-18 (EPIC-02, BLG-FEAT-102) pre-commit high code review — 2026-12-11
+**Effort:** XS (<1 hour)
+**Provisional-Target:** v9.20
+
+**Problem**
+The split is not available when the entry exchange rate is missing or ≤ 0, and also when any other input column (`shares`, `exit_price`, `total_cost`, `entry_fees`, `exit_fees`, `pnl`) is null (`backend/utils/fx_split.py`). The copy fixed by the design record always gives the first reason: "this trade has no entry exchange rate" (Trade History) and "… without an entry exchange rate are left out" (Performance). No current writer produces the other nulls (`exit_position()` writes every column; staging on 2026-12-11 had 0 such US rows), so the wording is right today but would be wrong for such a row.
+
+**Scope**
+- Either word both messages neutrally (e.g. "without the data needed for the split"), with Head of UX & Design approval, or have the server return the reason and show the matching text
+- Update `trade_history.md` §Price and Currency Effect and `performance.md` §5.1a
+
+**Acceptance Criteria**
+- A US row with an entry rate but a null fee column does not say it has no entry exchange rate (Playwright, both surfaces)
+
+---
+
+### BLG-FE-357 — Stop the Signals card and two Performance rows scrolling the page sideways on a 320 px phone
+**Priority:** P2 (Medium) — raised from P3 at the EPIC-02 PR review (2026-12-14): a WCAG 2.2 SC 1.4.10 failure, rated like the EPIC-01 WCAG items (BLG-FE-345, -350, -351)
+**Type:** Frontend / UX (reflow)
+**Owner:** Head of UX & Design; Head of Engineering
+**Source:** v9.19 ST-20 (EPIC-02, BLG-QA-272) — known failures when the 320 × 640 reflow test (`tests/e2e/phone-reflow.spec.js`, SC-PHR-01) was introduced — 2026-12-11
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+At 320 CSS px (WCAG 2.2 SC 1.4.10 Reflow) two routes scroll sideways. On Signals, a new signal's action row (`src/components/signals/SignalCard.js`, `flex gap-2`: Add to Watchlist and Dismiss) does not wrap, so the Dismiss button ends at 404 px. On Performance, the Tax year report's PDF/CSV button row (`src/components/performance/ReportViews.js`, `flex items-center gap-2`) ends at 332 px, and the Monthly heatmap legend (`src/components/analytics/MonthlyHeatmap.js`, `flex items-center justify-center gap-4`) at 329 px. The whole page then moves sideways under the user's thumb.
+
+**Scope**
+- Let each row wrap (or stack) below `sm`, keeping the order and touch targets
+- Remove `Signals` and `Performance` from `KNOWN_FAILURES` in `tests/e2e/phone-reflow.spec.js`
+
+**Acceptance Criteria**
+- SC-PHR-01 passes for Signals and Performance at 320 × 640 with no `test.fail()` marker
+- No change to the desktop layout (existing Signals and Performance specs pass)
+
+---
+
+### BLG-QA-286 — Turn on the JavaScript bundle budget check now that the route split has landed
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation (CI gate)
+**Owner:** Director of Quality; Head of Engineering
+**Source:** v9.19 EPIC-02 PR review (Director of Quality) — `performance_budget.md` says enforcement may be turned on "once the remaining Phase 4 stage 4 stories land", and with EPIC-02 they have — 2026-12-14
+**Effort:** XS (<1 hour)
+**Provisional-Target:** v9.20
+
+**Problem**
+`.github/workflows/lighthouse-ci.yml` runs `scripts/perf/check_bundle_size.py` in report-only mode: it fails only if a measurement fails, never on a budget miss (`performance_budget.md` §Report only). After ST-13 every bundle measure is within §3.3, but the main bundle has only 2.8 KB of headroom, so any shell change can push it over 200 KB with nothing failing. The 10 KB regression note also depends on someone reading the table.
+
+**Scope**
+- Run `check_bundle_size.py --enforce` in `lighthouse-ci.yml` for the §3.3 bundle measures (main ≤ 200 KB, app chunk ≤ 80 KB, JS one route loads ≤ 450 KB); Lighthouse lab values stay report-only unless the Director of Quality decides otherwise
+- Update `performance_budget.md` §Report only to say which measures now fail the PR
+
+**Acceptance Criteria**
+- A PR whose main bundle is over 200 KB gzip fails the Lighthouse CI bundle step (shown with a deliberate over-budget test build or a unit test of the enforce path in `tests/test_check_bundle_size.py`)
+- `main` passes the enforced check
+- `performance_budget.md` records the change and its date
+
+---
+
+### BLG-BE-243 — Confirm the US price and currency split shows on production trades, and decide on a backfill
+**Priority:** P3 (Low)
+**Type:** Backend engineering (data)
+**Owner:** Product Owner; Metrics Definitions & Analytics Owner; Head of Engineering
+**Source:** v9.19 EPIC-02 PR review (Product Owner) — ST-18 (BLG-FEAT-102) shows "not available" for every US trade on staging: the 3 staging US `trade_history` rows all have a null `entry_fx_rate` (read-only count, 2026-12-11) — 2026-12-14
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+ST-18's split needs the entry exchange rate (`positions.fx_rate` when the trade is linked to a position, else `trade_history.entry_fx_rate`). New US positions store a rate, so new trades get the split. But every US trade on staging lacks one, and nobody has checked production. If most production US trades lack it too, the Trade History block and the Performance line will say "not available" for most of the history the feature was built for, and the business value is not delivered until enough new US trades close.
+
+**Scope**
+- After the v9.19 deploy, with the user's dated go-ahead (Human-Delegation, read only), count production US closed trades with and without a usable entry rate (linked `positions.fx_rate` > 0, or `entry_fx_rate` > 0)
+- If a material share has none, the Product Owner decides between (a) a backfill from a historical GBP/USD rate for each trade's entry date, with its source recorded and the Metrics Definitions & Analytics Owner's approval in `metrics_definitions.md`, or (b) accepting "not available" for those trades, recorded with the reason
+- If (a): a dated, reversible migration through the usual data-change route
+
+**Acceptance Criteria**
+- The production count and the date are recorded in this item or in the v9.20 QA evidence
+- The decision ((a) or (b)) is recorded with its owner and date
+- If backfilled: a Playwright or API check shows the split on a backfilled US trade, and `test_fx_split.py` covers a backfilled-rate row
+
+---
+
+### BLG-QA-287 — Make the WCAG 2.2 Daily Position Monitor journey reliable and end its quarantine
+**Priority:** P2 (Medium)
+**Type:** QA / Test Automation (flaky test)
+**Owner:** QA & Testing Owner; Director of Quality
+**Source:** v9.19 EPIC-02 PR #2361 CI — the `wcag22-journeys.spec.js` Daily Position Monitor overlay journey (EPIC-01 ST-12) failed on `main` and on the EPIC-02 branch with unchanged code — 2026-12-14
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20
+
+**Problem**
+The overlay journey for the Daily Position Monitor sometimes reports a WCAG 2.4.11 finding, "`div[data-testid=monitor-row]` "Select RISK.L for exit" covered by div", on the first Tab after the dialog opens, and fails both tries. It failed on `main` at `132ec7a1` (run 48804607712, light and dark) and on the EPIC-02 branch (runs 48852070878, 49240671484, 49245013050), and passed in other runs of the same commits. The likely cause is that the check runs while the dialog's open animation still overlaps the row, but it is unconfirmed: it could also be a real intermittent obscuring (a sticky footer over the focused row). It was quarantined so it stops failing unrelated PRs, which leaves this journey's keyboard and focus checks unrun.
+
+**Scope**
+- Reproduce with `--repeat-each` and the trace; tell an animation overlap from a real obscured row (record which)
+- If animation: wait for the dialog's animations to finish (or for its final transform) before the Tab walk, in the journey or in `fixtures/wcag22-checks.js` for every overlay
+- If real: fix the Daily Position Monitor so a focused row is never covered, and add the case to KNOWN until then, with its own item
+- Remove the `FLAKY-QUARANTINE` `test.fixme` in `wcag22-journeys.spec.js` and move its row in `docs/testing/flaky_test_quarantine_process.md` out of Quarantined
+
+**Acceptance Criteria**
+- The Daily Position Monitor journey passes 20 consecutive local runs in both themes (`--repeat-each=20`)
+- The cause (animation or real) is recorded in this item
+- No `FLAKY-QUARANTINE` marker remains for this journey
 
 ---

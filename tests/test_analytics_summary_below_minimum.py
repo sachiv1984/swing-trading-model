@@ -44,7 +44,10 @@ def test_below_minimum_reports_real_win_rate_and_total_pnl(svc):
 
 def test_below_minimum_with_no_trades_is_zero_not_an_error(svc):
     s = _summary(svc, [])["summary"]
-    assert s == {"total_trades": 0, "win_rate": 0.0, "total_pnl": 0.0, "has_enough_data": False, "min_required": 10}
+    # ST-18 (v9.19, BLG-FEAT-102) adds the US price and currency split fields.
+    assert s == {"total_trades": 0, "win_rate": 0.0, "total_pnl": 0.0, "has_enough_data": False, "min_required": 10,
+                 "us_price_effect_gbp": None, "us_fx_effect_gbp": None, "us_fees_gbp": None,
+                 "us_split_trade_count": 0, "us_split_excluded_count": 0}
 
 
 def test_below_minimum_all_losses_and_break_even(svc):

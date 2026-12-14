@@ -1,14 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import { api } from "../../../../api/base44Client";
 import DashboardCard from "../DashboardCard";
+import { useSignalsQuery } from "../../../../hooks/useSharedQueries";
 
 export default function ScreenerHitsCard() {
-  const { data: signals = [], isLoading, error } = useQuery({
-    queryKey: ["morning-screener-hits"],
-    queryFn: () => api.signals.list(),
-    retry: 1,
-  });
+  // ST-14 (BLG-FE-316): the shared GET /signals query.
+  const { data: signals = [], isLoading, error } = useSignalsQuery();
 
   const newHits = Array.isArray(signals) ? signals.filter(s => s.status === "new").length : 0;
 

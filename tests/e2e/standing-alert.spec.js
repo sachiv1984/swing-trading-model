@@ -32,6 +32,9 @@ const { test, expect } = require('./fixtures/api-status-guard');
 async function gotoHarness(page) {
   await page.goto('/#/__test/standing-alert');
   await page.waitForLoadState('domcontentloaded');
+  // The harness is a lazy route chunk (v9.19 ST-13): wait for it to render
+  // before counting, or a count taken at once reads 0.
+  await expect(page.getByTestId('standing-alert').first()).toBeVisible({ timeout: 15000 });
 }
 
 test('SC-SA-01: renders each severity variant with distinct testid', async ({ page }) => {

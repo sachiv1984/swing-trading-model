@@ -20,4 +20,11 @@ module.exports = {
   ...baseConfig,
   testIgnore: undefined,
   testMatch: ['**/visual-regression-baselines.spec.js'],
+  // ST-20 (v9.19): the base config's phone-320 project has its own testMatch,
+  // which would override the one above and run the phone specs here. Baselines
+  // are desktop-only, so keep just the chromium project (without its phone
+  // testIgnore, which is irrelevant to this match).
+  projects: baseConfig.projects
+    .filter((p) => p.name === 'chromium')
+    .map(({ testIgnore, ...p }) => p),
 };

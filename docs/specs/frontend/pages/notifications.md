@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.16
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-32/BLG-BE-231: new split_to_confirm type, feed row and preference row (Telegram default On)); prior — 2026-11-19 (ST-04, EPIC-01, v9.18 — §Alert History Values staging check updated: real BARC.L/LGEN.L rows render in pounds); prior — 2026-11-19 (ST-04, EPIC-01, v9.18, BLG-FE-228 — §Alert History Values currency bullet records the trace: `.L` symbol → GBP, UK values in pounds; staging check result); prior history retained — see prior entries in version control
+**Version:** 0.17
+**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — "Mark all as read" failure toast moves to sonner, reworded to §Error Messages); prior — 2026-12-10 (v9.19 design gate — ST-32/BLG-BE-231: new split_to_confirm type, feed row and preference row (Telegram default On)); prior — 2026-11-19 (ST-04, EPIC-01, v9.18 — §Alert History Values staging check updated: real BARC.L/LGEN.L rows render in pounds); prior history retained — see prior entries in version control
 **Design Source (v0.9 reflection reminder):** docs/design/2026-09-21__release-v9.6/reflection-reminder/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-18__release-v2.1/notification-feed/ux_spec.md | docs/design/2026-03-18__release-v2.1/notification-preferences/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-threshold-customisation/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-history-table/ux_spec.md | docs/design/2026-03-24__release-v2.3/alert-nav-badge/ux_spec.md | docs/design/2026-07-17__release-v7.5/custom-price-alerts/ux_spec.md | docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md | docs/design/2026-07-24__release-v7.8/notification-accessibility-audit/decision_record.md
@@ -138,7 +138,7 @@ A new alert type, **`split_to_confirm`** (a preference type like `reflection_rem
 
 ### Mark as Read Behaviour
 - Per-item: optimistic update (remove indicator immediately); revert on API error + inline message `"Failed to mark as read."` below the item.
-- Mark all: optimistic update (remove all indicators); revert all on API error + toast `"Failed to mark all as read. Please try again."`
+- Mark all: optimistic update (remove all indicators); revert all on API error + error toast (`sonner`, 8 s) `"Notifications were not marked as read. Try again in a moment."` (v0.17, ST-13 v9.19: one toast system; wording per `design_system.md` §Error Messages)
 
 ### States
 
@@ -521,6 +521,7 @@ When the System nav group is collapsed, the badge count propagates to the group 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.17 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315): the "Mark all as read" failure toast is a `sonner` error toast (8 s) reading "Notifications were not marked as read. Try again in a moment." The Radix toaster is removed (one toast system); wording per `design_system.md` §Error Messages (Head of UX & Design ruling, 2026-12-11). |
 | 0.16 | 2026-12-10 | v9.19 design gate. (ST-32, BLG-BE-231) new alert type `split_to_confirm`: §Split to Confirm Row (title, message with ticker, ratio and date, "Review on Positions" link to `/Positions?split={position_id}`), written once per split where the pending split is recorded; preference row "Split to Confirm", Telegram default On (Product Owner approval at the design gate). Design source: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.1–§3.2 |
 | 0.15 | 2026-11-19 | (ST-04, BLG-FE-228) §Alert History Values staging-check result updated after the ST-35 data correction: real BARC.L/LGEN.L rows render in pounds. |
 | 0.14 | 2026-11-19 | (ST-04, EPIC-01, v9.18, BLG-FE-228) §Alert History Values: the currency bullet records the writer trace (`symbol` is the position ticker, `.L` kept for UK; prices native, UK pounds; rule `.L` → GBP else USD, `src/lib/alertHistoryValues.js`) and the 2026-11-19 staging check (no `.L` row yet; two UK seed positions lack the suffix, ST-35). |

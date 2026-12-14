@@ -22,10 +22,13 @@
  *                  SelectContent container's bg/border ARE overridden at
  *                  every page call site, but individual SelectItem elements
  *                  are not)
- *   - destructive: LIVE, unoverridden — Radix `useToast()` `variant:
- *                  "destructive"` (cva-driven class, not a literal
- *                  className override; e.g. Reports.js PDF/CSV download
- *                  failure toasts)
+ *   - destructive: NOT LIVE since v9.19 ST-13 (BLG-FE-315). Its only live
+ *                  call site was the Radix `useToast()` `variant:
+ *                  "destructive"` toast, removed when the app kept one toast
+ *                  system (sonner; polish-and-motion decision record §8).
+ *                  Button/Badge/Alert `destructive` variants have no caller
+ *                  (grep 2026-12-11). SC-TOK-03 now checks that the same PDF
+ *                  failure still reaches the user, as a sonner error toast.
  *   - popover:     (v9.15: WidgetLibrary.js removed by ST-12) WidgetLibrary.js DialogContent
  *                  (`bg-popover border-border`, not overridden). Already
  *                  covered by SC-MTC-05/06 in
@@ -68,8 +71,9 @@
  *   SC-TOK-02  accent  — TradeEntry.js "Link to Trade Plan" select: keyboard-
  *              highlighted SelectItem background resolves to the --accent
  *              token (differs from the item's unfocused background)
- *   SC-TOK-03  destructive — Reports.js PDF download failure toast:
- *              background/border resolve to the --destructive token
+ *   SC-TOK-03  (destructive) v9.19 ST-13 (BLG-FE-315): the token has no live
+ *              call site once the Radix toast went; now checks the PDF
+ *              download failure shows as a sonner error toast
  *   SC-TOK-04  (WidgetLibrary border) v9.15 ST-12 (BLG-FE-247): removed
  *              with the legacy widget Dashboard and WidgetLibrary.js.
  *   SC-TOK-05  secondary — TickerUniverse.js "Clear filters" badge:
@@ -172,13 +176,13 @@ test.describe('SC-TOK-02 — accent token (TradeEntry.js Select item highlight)'
   });
 });
 
-test.describe('SC-TOK-03 — destructive token (Reports.js download-failure toast)', () => {
+test.describe("SC-TOK-03 — download-failure toast (destructive token no longer live)", () => {
   async function gotoTaxYearTab(page) {
     await page.goto('/#/Performance?section=reports');
     await page.getByRole('tab', { name: 'Tax year' }).click();
   }
 
-  test('SC-TOK-03: PDF download failure toast resolves to the destructive token', async ({ page }) => {
+  test('SC-TOK-03: PDF download failure shows a sonner error toast (destructive token no longer live, ST-13 v9.19)', async ({ page }) => {
     await mockFallback(page);
     // Route-ordering advisory (shared_standards.md §18): generic handler
     // registered first, defers (route.fallback()) to the more-specific
@@ -198,14 +202,12 @@ test.describe('SC-TOK-03 — destructive token (Reports.js download-failure toas
     await gotoTaxYearTab(page);
     await page.getByRole('button', { name: /download pdf/i }).click();
 
-    // ui/toast.js's Toast root is a plain <div> with no ARIA role (no Radix
-    // Toast primitive wraps it here) — select by the literal `bg-destructive`
-    // class the `variant: "destructive"` cva branch applies, combined with
-    // the toast's own text, rather than a role that doesn't exist in the DOM.
-    const toast = page.locator('[class*="bg-destructive"]').filter({ hasText: /pdf generation failed/i });
-    await expect(toast).toBeVisible({ timeout: 8000 });
-    const bg = await toast.evaluate((el) => window.getComputedStyle(el).backgroundColor);
-    expect(TRANSPARENT_VALUES).not.toContain(bg);
+    // v9.19 ST-13: the Radix toast (and with it the last live `destructive`
+    // token call site) is gone; the failure is a sonner error toast worded to
+    // design_system.md §Error Messages (Head of UX & Design ruling 2026-12-11).
+    const toast = page.locator('[data-sonner-toast][data-type="error"]');
+    await expect(toast).toHaveText('The PDF was not created. Try again in a moment.', { timeout: 8000 });
+    await expect(page.locator('[class*="bg-destructive"]')).toHaveCount(0);
   });
 });
 

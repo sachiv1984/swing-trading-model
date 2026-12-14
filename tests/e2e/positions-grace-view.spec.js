@@ -179,8 +179,10 @@ test.describe('Single grace view (ST-04, BLG-FE-257)', () => {
     await page.goto('/#/Positions?grace=open');
     const view = page.getByTestId('grace-period-view');
     await expect(view).toBeVisible({ timeout: 10000 });
-    const inView = await view.getByText(DAY).count();
-    expect(inView).toBe(5);
+    // A retrying assertion, not a one-off count(): the cards can still be
+    // rendering when the view first shows (failed once on CI, run 49245013050).
+    const inView = 5;
+    await expect(view.getByText(DAY)).toHaveCount(inView);
     await expect(page.getByText(DAY)).toHaveCount(inView);
     // Table view, rows collapsed: still only the grace view.
     await page.getByRole('button', { name: 'Table view' }).click();

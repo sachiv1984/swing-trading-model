@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.38.0
-**Last Updated:** 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — new §Core Loop Metrics: this ISO week's five loop counts; owner approval ESC-EXEC-20261127-01); prior — 2026-11-27 (ST-14, EPIC-03, v9.18, BLG-SPEC-204 — §Journal Completion Rate: also served by `GET /digest/weekly` as `journal_completion_rate_*` with its trade counts; no formula change); prior — 2026-11-26 (ST-13, EPIC-02, v9.18, BLG-FE-320 — new §Rules Followed (per closed trade)); prior history retained — see prior entries in version control
+**Version:** 1.39.0
+**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — new §Price and Currency Effect (US Trades); owner approval ESC-EXEC-20261211-01); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — new §Core Loop Metrics: this ISO week's five loop counts; owner approval ESC-EXEC-20261127-01); prior — 2026-11-27 (ST-14, EPIC-03, v9.18, BLG-SPEC-204 — §Journal Completion Rate: also served by `GET /digest/weekly` as `journal_completion_rate_*` with its trade counts; no formula change); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -1143,6 +1143,91 @@ Both are logged per trade. Neither is included in P&L calculations — they are 
 
 ---
 
+## Price and Currency Effect (US Trades)
+
+**Added:** v1.39.0 — ST-18 (EPIC-02, v9.19, `BLG-FEAT-102`). Design source: `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md` §2.
+
+For a closed US trade, the GBP P&L mixes two things: the share price moving in dollars, and the pound–dollar rate moving between entry and exit. This splits one into the other. It is computed per `trade_history` row, so a partial exit is its own row with its own split.
+
+### Inputs (one `trade_history` row, `market = 'US'`)
+
+| Symbol | Column | Currency |
+|--------|--------|----------|
+| q | `shares` | — |
+| Pₓ | `exit_price` | USD (native) |
+| fₑ | the linked position's `positions.fx_rate` (DECIMAL(10,6)), else `entry_fx_rate` (NUMERIC(10,4)) | USD per £1 (the rate the entry cost was converted at) |
+| G | `gross_proceeds` (= q × Pₓ ÷ exit rate) | GBP |
+| C | `total_cost` (the entry cost of these shares, including entry fees) | GBP |
+| Fₑ, Fₓ | `entry_fees`, `exit_fees` | GBP |
+| P | `pnl` (= `net_proceeds` − `total_cost`) | GBP |
+
+### Canonical Formula
+
+```
+exit_value_at_entry_rate  V = q × Pₓ ÷ fₑ
+price_effect_gbp            = round(V − (C − Fₑ), 2)
+fees_gbp                    = round(Fₑ + Fₓ, 2)
+fx_effect_gbp               = P + fees_gbp − price_effect_gbp
+```
+
+- **Price effect:** what the trade made or lost in GBP had the exchange rate not moved. Since the entry cost before fees is q × Pₑ ÷ fₑ (`add_position()` converts at the stored rate), this is q × (Pₓ − Pₑ) ÷ fₑ.
+- **Currency effect:** the gain or loss from the pound–dollar rate moving between entry and exit. It equals G − V; it is computed as the remainder so that **price effect + currency effect − fees = `pnl` exactly**, to the penny, on every row and in every total. (Each stored column is rounded to 2 dp on its own, so G − V can differ from the remainder by up to £0.03; the remainder keeps the displayed parts adding up to the displayed P&L.)
+- **Fees** are both sides' fees, shown as a cost.
+
+**Sign convention:** signed GBP. Positive = gain. Fees are shown as a negative line.
+
+**Rate precision:** `add_position()` converts the entry cost at the position's `fx_rate`, kept to 6 dp; the trade row's `entry_fx_rate` keeps it to 4 dp. Dividing by the 4 dp copy puts up to about 4 × 10⁻⁵ of the exit value into the wrong part (for example −£0.21 price, +£0.21 currency on a $50,000 exit at an unchanged price and rate). So fₑ is the position's rate when the row's `position_id` links one, and `entry_fx_rate` otherwise.
+
+**Not available** (`null`, shown as "—", never 0) when `entry_fx_rate` is null or ≤ 0, or when `exit_price`, `total_cost`, `pnl`, `entry_fees` or `exit_fees` is null. UK trades have no currency effect: both fields are `null` and no split is shown.
+
+### Period Totals
+
+Over the closed US trades in the period (the same `exit_date` period filter as `summary.total_pnl`):
+
+```
+us_price_effect_gbp   = Σ price_effect_gbp     (rows where the split is available)
+us_fx_effect_gbp      = Σ fx_effect_gbp        (same rows)
+us_fees_gbp           = Σ fees_gbp             (same rows)
+us_split_trade_count  = number of those rows
+us_split_excluded_count = US rows in the period where the split is not available
+```
+
+The totals cover only the available rows, so `us_price_effect_gbp + us_fx_effect_gbp − us_fees_gbp` equals the sum of those rows' `pnl`, not the period's US P&L when rows are excluded; the excluded count is always shown with them.
+
+### Worked Example
+
+10 shares bought at $100.00 with £1 = $1.25: £800.00 plus £4.00 entry fees, `total_cost` £804.00. Sold at $120.00 with £1 = $1.30: `gross_proceeds` $1,200 ÷ 1.30 = £923.08, exit fees £5.00, `net_proceeds` £918.08, `pnl` £114.08.
+
+| Step | Value |
+|------|-------|
+| V = 10 × 120 ÷ 1.25 | £960.00 |
+| Price effect = 960.00 − (804.00 − 4.00) | **+£160.00** |
+| Fees = 4.00 + 5.00 | **£9.00** |
+| Currency effect = 114.08 + 9.00 − 160.00 | **−£36.92** (= 923.08 − 960.00: the dollar weakened, so each dollar of proceeds bought fewer pounds) |
+| Check: 160.00 − 36.92 − 9.00 | £114.08 = `pnl` ✓ |
+
+Price fell, currency rose (£1 = $1.30 → $1.20, $100 → $95, 10 shares, no fees): price effect −£38.46, currency effect +£60.90, P&L +£22.44. Same rate at entry and exit: currency effect £0.00.
+
+### Data Source
+
+| Field | Source |
+|-------|--------|
+| `price_effect_gbp`, `fx_effect_gbp`, `fees_gbp` (per trade; `fees_gbp` = `entry_fees + exit_fees` for every trade) | `GET /trades` → `trades[]` |
+| `us_price_effect_gbp`, `us_fx_effect_gbp`, `us_fees_gbp`, `us_split_trade_count`, `us_split_excluded_count` | `GET /analytics/metrics` → `summary` |
+
+Computed server-side from stored `trade_history` columns; the browser does not compute them. No schema change.
+
+**Row provenance:** every `trade_history` row comes from `exit_position()` (`backend/services/position_service.py`), which writes the native `exit_price` and the position's stored `fx_rate` as `entry_fx_rate` (null for a US position with none). The legacy `backend/portfolio_setup.py` path writes a local JSON file only, never `trade_history`.
+
+### Display
+
+- **Trade History** expanded row, US trades: "Price and currency" block — Price move, Currency move, Fees, P&L (`trade_history.md` §Price and Currency Effect).
+- **Performance** Analytics section: "US trades: price and currency" period line (`performance.md` §US Price and Currency Effect).
+
+Deterministic arithmetic on the user's own closed trades: no score and no advice (§13). "Currency move" describes what happened; it does not suggest hedging.
+
+---
+
 ## Thesis Adoption Rate
 
 **Added:** v1.12.0 — ST-08 (EPIC-03, v6.5, BLG-FEAT-41)
@@ -1642,6 +1727,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-11 | 1.39.0 | ST-18 (EPIC-02, v9.19, `BLG-FEAT-102`): new §Price and Currency Effect (US Trades) — per `trade_history` row, price effect = exit value at the entry rate − cost before fees, fees = entry + exit fees, currency effect = `pnl` + fees − price effect (equal to gross proceeds − exit value at the entry rate up to 3p of rounding, so the parts add to `pnl` exactly); fₑ is the position's 6 dp `fx_rate` when linked, else `entry_fx_rate`; `null` when the entry rate is missing or ≤ 0; period totals over available rows with an excluded count; worked examples. Approved by the Metrics Definitions & Analytics Owner (the user in session, 2026-12-11, `ESC-EXEC-20261211-01`). | Sprint Execution Engine (ST-18) |
 | 2026-11-27 | 1.38.0 | ST-17 (EPIC-03, v9.18, `BLG-FEAT-103`): new §Core Loop Metrics — five step counts per ISO week in UTC (signals as distinct ticker and market, plans, entries, reflections by `created_at`, reviews as distinct UTC days with a `weekly_digest_opened` event), step-to-step rates for analysis only, the recorded-not-counted `due_today_action`, worked examples. Approved by the Metrics Definitions & Analytics Owner (the user in session, 2026-11-27, `ESC-EXEC-20261127-01`). | Sprint Execution Engine (ST-17) |
 | 2026-11-27 | 1.37.0 | ST-14 (EPIC-03, v9.18, `BLG-SPEC-204`): §Journal Completion Rate names its second surface, `GET /digest/weekly` (`journal_completion_rate_current`/`_7d_ago`, `closed_trades_total`, `closed_trades_total_7d_ago`; `compliance_score_*` deprecated aliases), confirms the same predicate as `get_compliance_core_counts`, and adds worked examples. No formula change. `closed_trades_total_7d_ago` per Metrics Definitions & Analytics Owner / Product Owner ruling (the user in session, 2026-11-27). | Sprint Execution Engine (ST-14) |
 | 2026-11-26 | 1.36.0 | ST-13 (EPIC-02, v9.18, `BLG-FE-320`): new §Rules Followed (per closed trade) under Discipline & Compliance Metrics — `rules_followed` true/false/null and `rules_broken` on `GET /trades`, from `red_flag_events` by `position_id`, the linked plan's override acknowledgement and snapshot, and the 2026-11-04 pre-entry-check date. Definition approved by the Metrics Definitions & Analytics Owner (the user in session, 2026-11-24, `ESC-EXEC-20261124-03`), revised 2026-11-26 (`ESC-EXEC-20261126-02`: plan-time events join through `context.plan_id`; evidence date is `positions.created_at`; `ESC-EXEC-20261126-03`: `checklist_skipped` from the linked plan's last saved checklist, judgement items only). | Sprint Execution Engine (ST-13) |

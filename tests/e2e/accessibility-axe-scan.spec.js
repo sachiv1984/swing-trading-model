@@ -331,6 +331,11 @@ function describeNode(n) {
 test.describe('Standalone axe-core Accessibility Scan (ST-21)', () => {
   test.beforeEach(async ({ page }) => {
     await mockRoutes(page);
+    // The ⌘K hint toast appears 1200 ms after the Layout mounts. Since pages
+    // load as chunks (v9.19 ST-13), networkidle can land in its fade-in and
+    // axe reads the half-faded text as low contrast. It is not page content;
+    // turn it off as the theme blocks below already do.
+    await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   });
 
   test('DashboardHome has no serious/critical accessibility violations', { tag: ['@smoke'] }, async ({ page }) => {
@@ -437,7 +442,10 @@ async function expectThemeApplied(page, theme) {
 for (const theme of ['dark', 'light']) {
   test.describe(`Reports and Notifications axe scan — ${theme} theme (ST-19)`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
+      await page.addInitScript((t) => {
+        window.localStorage.setItem('theme', t);
+        window.localStorage.setItem('command-palette-tooltip-seen', 'true'); // ⌘K hint fade-in (see the ST-21 block)
+      }, theme);
       await mockRoutes(page);
       await mockSt19Routes(page);
     });
@@ -607,7 +615,10 @@ async function mockSt09PopulatedPositions(page) {
 
 test.describe('Shell pages axe scan — light theme (ST-09)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => window.localStorage.setItem('theme', 'light'));
+    await page.addInitScript(() => {
+      window.localStorage.setItem('theme', 'light');
+      window.localStorage.setItem('command-palette-tooltip-seen', 'true'); // ⌘K hint fade-in (see the ST-21 block)
+    });
     await mockRoutes(page);
   });
 
@@ -736,7 +747,10 @@ async function mockSt09Populated(page) {
 
 test.describe('Shell consumers axe scan, populated — light theme (ST-09)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => window.localStorage.setItem('theme', 'light'));
+    await page.addInitScript(() => {
+      window.localStorage.setItem('theme', 'light');
+      window.localStorage.setItem('command-palette-tooltip-seen', 'true'); // ⌘K hint fade-in (see the ST-21 block)
+    });
     await mockRoutes(page);
     await mockSt09Populated(page);
   });

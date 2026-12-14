@@ -1,7 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { Eye } from "lucide-react";
-import { api } from "../../../../api/base44Client";
 import DashboardCard from "../DashboardCard";
+import { usePositionsQuery } from "../../../../hooks/useSharedQueries";
 import { isGraceEndingWithin, isInGrace } from "../../../../lib/positionUrgency";
 
 // "Positions to Watch" (dashboard.md v4.4 §1A Cards table and §4B; ST-10,
@@ -10,11 +9,8 @@ import { isGraceEndingWithin, isInGrace } from "../../../../lib/positionUrgency"
 // grace_days_remaining ≤ 2. The "exit zone" wording (a strategy term for
 // something else) and the grace-period-alerts query are gone.
 export default function ExitZoneCard() {
-  const { data: positions = [], isLoading, error } = useQuery({
-    queryKey: ["morning-positions"],
-    queryFn: () => api.positions.list(),
-    retry: 1,
-  });
+  // ST-14 (BLG-FE-316): the shared GET /positions query.
+  const { data: positions = [], isLoading, error } = usePositionsQuery();
 
   const inGrace = Array.isArray(positions) ? positions.filter(isInGrace) : [];
   const total = inGrace.length;

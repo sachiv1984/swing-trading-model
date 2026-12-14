@@ -18,6 +18,7 @@ Key field mappings (snake_case → camelCase after frontend conversion):
   holding_periods:   period, trades, avg_pnl, win_rate (5 buckets always)
 """
 
+from utils.fx_split import us_split_totals
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from typing import Dict, List, Optional
@@ -61,6 +62,9 @@ class AnalyticsService:
         wins = [t for t in filtered if t.get("pnl", 0) > 0]
         total_pnl = sum(t.get("pnl", 0) for t in filtered)
         win_rate = round(len(wins) / total_trades * 100, 1) if total_trades else 0.0
+        # ST-18 (BLG-FEAT-102): US price and currency split over the same period
+        # filter as total_pnl (metrics_definitions.md §Price and Currency Effect).
+        us_split = us_split_totals(filtered)
 
         if not has_enough_data:
             return {
@@ -70,6 +74,7 @@ class AnalyticsService:
                     "total_pnl": round(total_pnl, 2),
                     "has_enough_data": False,
                     "min_required": min_trades,
+                    **us_split,
                 },
                 "executive_metrics": {},
                 "advanced_metrics": {},
@@ -92,6 +97,7 @@ class AnalyticsService:
                 "total_pnl": round(total_pnl, 2),
                 "has_enough_data": True,
                 "min_required": min_trades,
+                **us_split,
             },
             "executive_metrics": self._build_executive_metrics(filtered, filtered_history),
             "advanced_metrics": self._build_advanced_metrics(filtered, filtered_history),

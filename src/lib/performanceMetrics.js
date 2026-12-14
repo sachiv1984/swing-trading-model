@@ -47,6 +47,15 @@ export function toSummary(data) {
     winRate: num(s.win_rate),
     totalTrades: num(s.total_trades),
     minRequired: num(s.min_required),
+    // ST-18 (BLG-FEAT-102): the period's US price and currency split
+    // (metrics_definitions.md §Price and Currency Effect (US Trades)).
+    usSplit: {
+      price: num(s.us_price_effect_gbp),
+      fx: num(s.us_fx_effect_gbp),
+      fees: num(s.us_fees_gbp),
+      tradeCount: num(s.us_split_trade_count) ?? 0,
+      excludedCount: num(s.us_split_excluded_count) ?? 0,
+    },
     // has_enough_data is inside summary. A response without it counts as
     // enough only when it actually carries executive metrics, so an empty or
     // malformed body shows "Not enough trades" rather than blank KPIs.

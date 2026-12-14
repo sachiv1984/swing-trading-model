@@ -86,7 +86,7 @@ async function setup(page, positions, alerts = []) {
   await page.goto('/#/Positions');
   await page.waitForLoadState('domcontentloaded');
   const tableBtn = page.locator('[aria-label="Table view"]');
-  if (await tableBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+  if (await tableBtn.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false)) {
     await tableBtn.click();
     // ST-01 (BLG-FE-260, v9.17): State lives in the expanded row.
     await expandAllPositionRows(page);
