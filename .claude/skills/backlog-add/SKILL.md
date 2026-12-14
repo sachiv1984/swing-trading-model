@@ -28,6 +28,8 @@ Read `claude/backlog/backlog.md` in full **and** `claude/backlog/backlog_archive
 | BLG-UX-xx | UX / interaction design | BLG-UX-01 |
 | TEST-GAP-xxx | Test coverage gaps | TEST-GAP-EPIC-05-SLIP |
 
+**Also scan other branches (BLG-QA-279, ST-41, v9.19).** Run `git fetch origin` first, then read `claude/backlog/backlog.md` and `backlog_archive.md` on `origin/main` and on every open `origin/exec/<active_cycle>/*` branch (`git show <ref>:claude/backlog/backlog.md`), and take the maximum across all of them. Another open EPIC branch may already have filed the next number. `scripts/check_staged_backlog_ids.py` (pre-commit) blocks a commit that cites an unfiled ID or files an ID another open branch uses.
+
 Assign each new item ID = highest in its namespace + 1. Never reuse an ID even if the prior holder was archived.
 
 ## Step 2 — Determine namespace for each item

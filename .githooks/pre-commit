@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pre-commit hook — ST-10 (EPIC-10, v7.9, BLG-QA-125); extended ST-05 (EPIC-02, v7.10, BLG-SEC-22);
 # extended ST-23 (EPIC-05, v9.3, BLG-GOV-179); ST-31 (EPIC-05, v9.14, BLG-QA-238);
-# ST-23 (EPIC-04, v9.18, BLG-GOV-421)
+# ST-23 (EPIC-04, v9.18, BLG-GOV-421); ST-41 (EPIC-06, v9.19, BLG-QA-279)
 #
 # Blocks a commit that adds a new backend route without a matching
 # backend/routers/test.py registration. Setup: `git config core.hooksPath .githooks`
@@ -19,6 +19,11 @@ python3 scripts/check_router_test_registration.py
 # point at a missing execution_state.json (local mirror of
 # tests/test_state_execution_path_consistency.py, which only runs in CI).
 python3 scripts/check_staged_state_path.py
+
+# ST-41 (BLG-QA-279, EPIC-06, v9.19): every backlog ID the staged diff cites
+# exists in the staged backlog.md/backlog_archive.md, and a newly filed ID is
+# not already used on origin/main or another open exec/<active_cycle>/* branch.
+python3 scripts/check_staged_backlog_ids.py
 
 # ST-23 (BLG-GOV-421, EPIC-04, v9.18): the engine prompt size budget
 # (shared_standards.md §11) on the staged prompts. Before this, only the PR
