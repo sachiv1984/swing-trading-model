@@ -1,8 +1,8 @@
 **Owner:** QA & Testing Owner; Head of UX & Design
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-15 (ST-34, EPIC-05, v9.19, BLG-QA-281 — created)
+**Version:** 1.1
+**Last Updated:** 2026-12-15 (ST-34 CI fix — stop provenance wraps; ResearchTicker left out: viewport edge in CI); prior — 2026-12-15 (ST-34, EPIC-05, v9.19, BLG-QA-281 — created)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Created by:** ST-34 (BLG-QA-281, EPIC-05, v9.19)
 
@@ -16,8 +16,8 @@ axe reports text whose contrast it cannot decide (text on a gradient, a transluc
 
 ## Result on 2026-12-15
 
-- **58 of 99 scans are strict** (was 21). Every Positions scan is strict: `Positions`, `PositionsEmpty:light`, `PositionsPopulated:light`, `PositionsPopulatedTable:light`, and the Cash Management, Daily Monitor, Advisor chat (open and error) and Exit dialogs in both themes.
-- The full scan file passed locally (100 tests) with the widened set.
+- **56 of 99 scans are strict** (was 21). Every Positions scan is strict: `Positions`, `PositionsEmpty:light`, `PositionsPopulated:light`, `PositionsPopulatedTable:light`, and the Cash Management, Daily Monitor, Advisor chat (open and error) and Exit dialogs in both themes.
+- The full scan file passed locally (100 tests) with the widened set. CI on `f2c15b17` (Playwright run 49500875689) then failed 5 scans that passed locally, because CI's font is wider; see the last two rows of the fixes table.
 
 ## Fixes made in ST-34
 
@@ -27,6 +27,8 @@ axe reports text whose contrast it cannot decide (text on a gradient, a transluc
 | `PositionCard` corner glow (blurred 20% rose/emerald circle) painted over the Exit button | Light rose text under the glow: 4.34:1 (below AA) | Glow removed (Head of UX & Design ruling 2026-12-15); moving it behind the content fixed the contrast but axe still could not decide over a blurred layer |
 | Exit dialog cost breakdown on a translucent `dark:bg-slate-800/50` panel, scrolled out of view at 720 px | slate-400 on the composite 6.34:1; rose-400 6.04:1 | Panel solid `dark:bg-slate-800` (slate-400 5.71:1, rose-400 5.44:1) |
 | The Exit dialog's FX conversion row (`@ 1.xxxx`, `÷ x.xxxx = GBP`, US positions) had `opacity-75`, which axe did not flag | 3.85:1 dark, 3.81:1 light (below AA); found by the pre-commit code review | `opacity-75` removed: 5.71:1 dark, 6.92:1 light |
+| CI only: the stop provenance line ("ATR unavailable") ran past the right edge of the narrow stop box on a position card (Positions card view, Daily Monitor) | Not a colour fault: text outside its box, partly over the card border | `break-words hyphens-auto` on the provenance line, and the frozen-stop text in its own shrinkable span (a flex item does not shrink below its widest word; review finding) (`StopProvenance.js`). Guarded by SC-SCP-09 and the new SC-SCP-12 in `stop-cell-provenance.spec.js`, which widen the letters and assert the text stays in the tile: the old markup overflows by 21 px (and 31 px frozen) and fails |
+| CI only: "No trade plan for AAPL." on Research ticker sits at the viewport's bottom edge | axe reports text cut by the viewport as "partially overlaps" | None needed. `ResearchTicker:light` and `:dark` stay out of the strict set (rows below) |
 
 No other page-content node was measured below 4.5:1. Text dimmed with `opacity-*` is not something axe reports as incomplete, so a scan's "0 page content" does not clear it; BLG-FE-358 includes a grep for `opacity-` on text. The nodes in the table below are not yet measured; BLG-FE-358 measures them, fixes any below 4.5:1 and moves each scan into the strict set.
 
@@ -36,6 +38,8 @@ Counts are page-content nodes in the 2026-12-15 local run (app-shell nodes are l
 
 | Scan | Page-content nodes | Cause (axe's reason) |
 |------|--------------------|----------------------|
+| `ResearchTicker:dark` | 0 locally, 1 in CI | Viewport edge: the Trade Plan panel's first line sits at the bottom of the 720 px viewport in CI's font |
+| `ResearchTicker:light` | 0 locally, 1 in CI | Same as dark |
 | `AiJournalSummaryOpen:dark` | 13 | gradient 12, too short / non-text 1 |
 | `AiJournalSummaryOpen:light` | 14 | gradient 12, too short / non-text 1, overlap 1 |
 | `AlertHistoryRowExpanded:dark` | 24 | gradient 24 |

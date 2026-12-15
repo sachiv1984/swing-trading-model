@@ -15,10 +15,12 @@
  *   SC-SCP-07  Header explainer no longer claims "recalculated daily"
  * ST-15 (BLG-FE-202, EPIC-02, v9.12) — Frozen Stop Indicator (positions.md §Frozen Stop Indicator)
  *   SC-SCP-08  Table View — stop_frozen_reason post-grace shows the indicator in place of the provenance line, plus the tooltip row
- *   SC-SCP-09  Grid View — the same indicator in the Stop tile
+ *   SC-SCP-09  Grid View — the same indicator in the Stop tile; it wraps inside the tile (ST-34)
  *   SC-SCP-10  During grace no indicator shows, even with stop_frozen_reason set
  * ST-34 (BLG-QA-215, EPIC-05, v9.14) — UTC-to-local conversion of stop_calculated_at
  *   SC-SCP-11  Europe/London browser: a 21:15+00:00 timestamp shows as 22:15 BST in the tooltip
+ * ST-34 (BLG-QA-281, EPIC-05, v9.19) — text stays inside the narrow Stop tile
+ *   SC-SCP-12  Grid View — "ATR unavailable" wraps inside the Stop tile in a wider font
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/Positions'). Grid View
@@ -145,6 +147,19 @@ async function openStopDetails(page, ticker) {
   return tip;
 }
 
+// ST-34 (BLG-QA-281, EPIC-05, v9.19): how far a testid's text runs past the right
+// edge of its Stop tile (the parent div), after widening the letters to stand in
+// for CI's wider font. <= 0 means the text wraps inside the tile.
+async function overflowPastTile(page, testId) {
+  await page.addStyleTag({ content: `[data-testid="${testId}"]{letter-spacing:2.5px}` });
+  return page.getByTestId(testId).evaluate((el) => {
+    const tile = el.parentElement.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return Math.round(range.getBoundingClientRect().right - tile.right);
+  });
+}
+
 test('SC-SCP-01: provenance line shows the multiplier and ATR for profitable and losing rows', async ({ page }) => {
   await gotoPositionsTable(page, [makePosition(PROFITABLE), makePosition(LOSING)]);
 
@@ -210,6 +225,16 @@ test('SC-SCP-06: Grid View shows the provenance line and stop-details trigger in
   await expect(tip).toContainText('nightly update');
 });
 
+test('SC-SCP-12: Grid View — "ATR unavailable" wraps inside the Stop tile in a wider font', async ({ page }) => {
+  // ST-34 (BLG-QA-281): in CI's font this line ran past the tile's edge and the
+  // strict axe scan could not decide its contrast (Playwright run 49500875689).
+  await stubPositionsPage(page, [makePosition(NULLS)]);
+  await page.goto('/#/Positions');
+  await page.waitForSelector('text=NVDA', { timeout: 8000 });
+  await expect(page.getByTestId('stop-provenance')).toContainText('ATR unavailable');
+  expect(await overflowPastTile(page, 'stop-provenance')).toBeLessThanOrEqual(0);
+});
+
 test('SC-SCP-07: header explainer no longer claims ATR is recalculated daily', async ({ page }) => {
   await gotoPositionsTable(page, [makePosition(PROFITABLE)]);
 
@@ -247,6 +272,8 @@ test('SC-SCP-09: Grid View shows the frozen-stop indicator in the Stop tile', as
 
   await expect(page.getByTestId('stop-frozen-indicator')).toHaveText(FROZEN_TEXT);
   await expect(page.getByTestId('stop-provenance')).toHaveCount(0);
+  // ST-34 review: the indicator wraps inside the Stop tile too, even in a wider font.
+  expect(await overflowPastTile(page, 'stop-frozen-indicator')).toBeLessThanOrEqual(0);
 });
 
 test('SC-SCP-10: no frozen-stop indicator during grace', async ({ page }) => {

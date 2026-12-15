@@ -167,8 +167,6 @@ const STRICT_INCOMPLETE_CONTRAST = new Set([
   'ReportsMonthly:light',
   'ResearchLanding:dark',
   'ResearchLanding:light',
-  'ResearchTicker:dark',
-  'ResearchTicker:light',
   'Settings',
   'Settings:light',
   'StrategyVsBacktest:dark',
