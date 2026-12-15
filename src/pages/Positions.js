@@ -1229,9 +1229,13 @@ export default function Positions() {
         // Non-critical — skip reflection modal if trade fetch fails
       }
     },
+    // ST-21 (BLG-BE-228, v9.19): the ExitModal shows a failed exit inline
+    // (handleExit returns the promise), so there is no alert here.
     onError: (error) => {
       console.error("Exit failed:", error);
-      alert(`Failed to exit position: ${friendlyErrorMessage(error)}`);
+      // The exit may have been recorded (a lost response): show the current state.
+      queryClient.invalidateQueries({ queryKey: ["positions"] });
+      queryClient.invalidateQueries({ queryKey: ["portfolio"] });
     },
   });
 
@@ -1272,7 +1276,10 @@ export default function Positions() {
       return;
     }
 
-    exitMutation.mutate(exitData);
+    // ST-21 (BLG-BE-228, v9.19): return the promise, so ExitModal disables its
+    // button ("Exiting…") while the request runs. With mutate() the button
+    // stayed live and a second click recorded the INTC exit twice.
+    return exitMutation.mutateAsync(exitData);
   };
 
   const allPositions = positions || [];

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior — 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior — 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (ST-21, EPIC-03, `2026-12-10__release-v9.19` — 1 new item added: BLG-BE-244); prior — 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior — 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8880,6 +8880,28 @@ ST-18's split needs the entry exchange rate (`positions.fx_rate` when the trade 
 - The production count and the date are recorded in this item or in the v9.20 QA evidence
 - The decision ((a) or (b)) is recorded with its owner and date
 - If backfilled: a Playwright or API check shows the split on a backfilled US trade, and `test_fx_split.py` covers a backfilled-rate row
+
+---
+
+### BLG-BE-244 — Make the generic idempotency-key pattern stop overlapping requests
+**Priority:** P3 (Low)
+**Type:** Backend engineering
+**Owner:** Backend Engineering Patterns Owner
+**Source:** Sprint Execution, ST-21 / EPIC-03 of `2026-12-10__release-v9.19` (the INTC duplicate exit fix; `backend_engineering_patterns.md` v1.8 §Idempotency-key pattern) — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+`backend/utils/idempotency.py::replay_or_create()` looks the key up, runs `_create()`, then stores the key, each in its own transaction. Two overlapping requests with the same `idempotency_key` both miss the lookup and both create; `ON CONFLICT DO NOTHING` only decides whose response is cached. So `POST /portfolio/position` and `POST /trade-plans` are protected against a retry after a completed request, but not against a double submit, the case that duplicated the INTC exit. No frontend sends the key today, and the `idempotency_keys` table does not exist in production (2026-12-15), so nothing relies on it yet.
+
+**Scope**
+- Make the key check and the create one unit: claim the key with a unique insert before running `_create()` (in the same transaction, or with a pending marker the replay waits on), or apply the exit variant (the key stored on the created row and checked under a lock)
+- Update `backend_engineering_patterns.md` §Idempotency-key pattern to state the fixed behaviour
+
+**Acceptance Criteria**
+- A test against a real Postgres sends two overlapping same-key requests to each endpoint and finds one created resource
+- A completed request repeated with the same key still returns the cached response
+- §Idempotency-key pattern no longer lists the overlap limit
 
 ---
 

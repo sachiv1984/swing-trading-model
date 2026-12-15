@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.24.1
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — GET /positions/{position_id}/gap-risk gains data_status: ok | unavailable for its earnings input); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — new POST /positions/{position_id}/split-adjustment/confirm; split_pending/split_adjustments on GET /positions; exit 409 while a split is pending; nightly split detection); prior history retained — see prior entries in version control
+**Version:** 2.26.0
+**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — POST /positions/{position_id}/exit: optional idempotency_key makes a repeated submit record once (already_recorded on the replay); the exit is one locked transaction; new 409 for a position changed mid-exit. Numbered 2.26.0 because EPIC-05's branch holds 2.25.0); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — GET /positions/{position_id}/gap-risk gains data_status: ok | unavailable for its earnings input); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -458,7 +458,8 @@ User-confirmed exit using actual broker execution details.
 
 **Idempotency**
 
-- Mutating (non-idempotent). Repeating the request records additional exits.
+- Mutating. *(v2.26.0, ST-21, BLG-BE-228)* With an `idempotency_key`, a repeat of a recorded request (same `shares` when given, same `exit_price` and, for a US exit, `exit_fx_rate` within one unit in the 4th decimal place, same `exit_date` when given, same `exit_reason` and `exit_note`) records nothing and returns the first exit's result with `already_recorded: true`, before any other validation. A request under a recorded key with different details returns `409` and records nothing. Without one, repeating the request records another exit, unless the first was a full exit (then `400 Position already closed`).
+- The trade row, the position and cash are written in one transaction that locks the portfolio and position rows and re-checks the position under the lock. Two requests for the same position are recorded one after the other; one that read the position before the other committed gets `400 Position already closed` (full exit) or `409` (position changed). A failure anywhere writes nothing. Before v2.26.0 these were separate writes, and two submits 1.26 s apart recorded the INTC 2026-09-08 exit twice (`docs/ops/intc_duplicate_trade_history_20261215.md`).
 
 ### Request
 
@@ -496,6 +497,7 @@ User-confirmed exit using actual broker execution details.
   - `Partial Profit Taking`
 - `exit_fx_rate` (number): **required for US stocks**; ignored for UK stocks.
 - `exit_note` (string, max 500): journal note. Empty string treated as `null`.
+- `idempotency_key` (string, UUID): *(v2.26.0, ST-21)* the request key. The Exit dialog generates one each time it opens and sends it with every submit from that open, so a double click or a retry after a lost response is recorded once. Stored in `trade_history.idempotency_key` (unique, `data_model.md` DS-44). A value that is not a UUID returns `422`. A repeat for a position that has since closed by another exit returns `400 Position already closed`.
 
 ### Response (200)
 
@@ -527,6 +529,8 @@ Response uses the standard success envelope from **conventions.md**.
 }
 ```
 
+`already_recorded` *(v2.26.0, ST-21)*: present and `true` only on a replay (a repeat `idempotency_key`). The replay is built from the recorded trade row (`exit_price`, `shares`, proceeds, fees, `realized_pnl`, `exit_fx_rate`, `exit_date`), with `fee_breakdown` recomputed from that row at today's fee settings, `new_cash_balance` the current cash, and `is_partial_exit`/`remaining_shares` the position's current remaining shares, split-adjusted as the positions list shows them (the same as the first response unless a split was confirmed in between). A replayed full US exit does not sync the paper account a second time.
+
 ### Validation rules & constraints
 
 - `position_id` must identify an existing open position.
@@ -554,6 +558,9 @@ Errors use the standard error envelope from **conventions.md**. Each carries a `
 | `400` | `FX rate is required for US stock exits. Please provide the GBP/USD rate from your broker statement.` | US position without a positive `exit_fx_rate` |
 | `409` | `A stock split on this position is waiting for confirmation. Confirm the split on Positions first, so the exit is recorded in post-split shares and prices.` | *(v2.23.0, ST-27)* The position has a detected, unconfirmed split (`split_pending`) |
 | `400` | `exit_reason must be one of: …` | Invalid `exit_reason` (see Validation rules) |
+| `409` | `This position changed while the exit was being recorded. Reload Positions and check it before exiting again.` | *(v2.26.0, ST-21)* Another write changed the position's stored `shares`, `total_cost` or `fees_paid`, or a split was confirmed or detected, between this request reading it and taking the lock (e.g. a concurrent partial exit). A price or stop refresh does not count. Nothing was written |
+| `409` | `An exit was already recorded from this dialog with different details. Reload Positions and check it before recording another exit.` | *(v2.26.0, ST-21)* `idempotency_key` already recorded an exit with different `shares`, `exit_price`, `exit_fx_rate` (US), `exit_date`, `exit_reason` or `exit_note`. Nothing was written. The Exit dialog keeps its key, so further confirms from that open are refused too |
+| `422` | validation detail | *(v2.26.0, ST-21)* `idempotency_key` is not a UUID |
 
 ---
 

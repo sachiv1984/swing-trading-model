@@ -143,7 +143,8 @@ test.describe('Daily Position Monitor exit queue (ST-01)', () => {
     const error = page.getByTestId('exit-error');
     await expect(error).toBeVisible();
     await expect(error).toHaveAttribute('role', 'alert');
-    await expect(error).toContainText('Could not record the exit for STOP. Nothing was changed for this position.');
+    // ST-21 (v9.19): a 500 may have been recorded, so the copy does not claim nothing changed.
+    await expect(error).toContainText('The exit for STOP may not have been recorded. Confirm again to finish it: an exit already recorded will not be recorded twice.');
     await expect(error).toContainText('Price feed unavailable');
     await expect(page.getByRole('dialog')).toContainText('Exit Position');
     await expect(note).toHaveValue('Exited on the Monitor suggestion');

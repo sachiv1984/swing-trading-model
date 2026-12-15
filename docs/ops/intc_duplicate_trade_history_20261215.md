@@ -1,7 +1,7 @@
 **Owner:** Backend Engineering Patterns Owner; Data Model & Domain Schema Owner
 **Class:** Supporting Document (Class 5)
 **Status:** Active
-**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — cause recorded before the data fix)
+**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — Write-Path Fix updated to the built design); prior — 2026-12-15 (cause recorded before the data fix)
 
 # Duplicate INTC 2026-09-08 Trade History Row — Cause and Fix
 
@@ -54,8 +54,8 @@ Remove **row 1** (`6572f8da…`). Row 2 must be kept: `trade_debriefs` and `trad
 
 ## Write-Path Fix
 
-Ruled 2026-12-15 by the user (Backend Engineering Patterns Owner; Data Model & Domain Schema Owner): **a row lock plus a request key.**
+Ruled 2026-12-15 by the user (Backend Engineering Patterns Owner; Data Model & Domain Schema Owner): **a row lock plus a request key**, the key named `idempotency_key` (second ruling, same day, to match the field name of `backend_engineering_patterns.md` §Idempotency-key pattern).
 
-- `exit_position()` runs as one transaction that locks the position row (`SELECT … FOR UPDATE`), re-checks status and shares under the lock, then writes the trade row, the position and cash (`cash = cash + proceeds` in SQL). A second request waits for the first, then sees the position closed (full exit) or the reduced share count.
-- The exit request carries an optional `request_id`, generated once each time the Exit dialog opens and stored in a new unique `trade_history.request_id` column (DS-44). A repeated request with the same key records nothing new and returns the first result. This also stops a double-clicked partial exit; two genuine partial exits from separate dialog opens have different keys.
+- `exit_position()` writes the trade row, the position and cash inside `database.exit_transaction()`: one transaction that locks the portfolio row, then the position row (`SELECT … FOR UPDATE`), and re-checks the position's `status` and `updated_at` under the lock. Cash is re-read under the portfolio lock before it is credited. A second request waits for the first, then gets `400 Position already closed` (full exit) or `409` (position changed, e.g. a partial exit). A failure anywhere rolls the whole exit back.
+- The exit request carries an optional `idempotency_key`, generated once each time the Exit dialog opens and stored in a new unique `trade_history.idempotency_key` column (DS-44). A repeated request with the same key records nothing new and returns the first result. This also stops a double-clicked partial exit; two genuine partial exits from separate dialog opens have different keys.
 - The Positions page returns the exit promise to `ExitModal`, so the button is disabled while the request runs.
