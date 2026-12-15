@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.51
-**Last Updated:** 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 8 existing tracking item gets the action's target and `LL-*` Source (LL-v9.18-Release-02); STEP 12.6 keyword rationale moved to the changelog); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 8 size budget check before committing an immediate prompt change); prior — 2026-11-17 (AUD-2026-11-17-001/-004, Head of Specs Team ruling, user-directed — Carry-Forward age limit; STEP 0 cadence advisories also recorded in `closure_record.md` §1; four history passages moved to the changelog); prior history retained — see prior entries in version control
+**Version:** 2.52
+**Last Updated:** 2026-12-15 (sprint execution `2026-12-10__release-v9.19` ST-25, BLG-GOV-431 — new STEP 12.7: review 5–10 real outputs of each changed AI feature within 14 days of release; a missed review is a carried action); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 8 existing tracking item gets the action's target and `LL-*` Source (LL-v9.18-Release-02); STEP 12.6 keyword rationale moved to the changelog); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 8 size budget check before committing an immediate prompt change); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Process Reference:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); this prompt is the sole authority for the Post-Ship Closure Engine.
@@ -116,6 +116,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 - `claude/cycles/<cycle_id>/closure_record.md` (create at close)
 - `claude/cycles/<cycle_id>/closure_state.json` (create at STEP 0; update at batch checkpoints)
 - `.claude_current_state.json` (status update only)
+- `docs/governance/ai_output_review.md` (Register rows only — STEP 12.7)
 
 Sealed files — must not modify: `claude/cycles/<cycle_id>/verification_report.md`, `claude/cycles/<cycle_id>/sprint_close.md`, `claude/cycles/<cycle_id>/execution_state.json`, `claude/cycles/<cycle_id>/stage4_backlog_slice.md`, `claude/cycles/<cycle_id>/amendments/*/amended_backlog_slice.md`, `claude/cycles/<cycle_id>/sprint_backlog.md`, `claude/cycles/<cycle_id>/lessons_learnt.md`, `claude/cycles/<cycle_id>/lessons_learnt_cycle.md`, `claude/strategy/strategy_rules.md`, any governance document not listed above.
 
@@ -753,6 +754,16 @@ On completion: record subroutine outcome (rows archived, revival advisory, pipel
    - If no artefact exists: file (or confirm already filed, do not duplicate) a `BLG-GOV-*` backlog item via the standard new-item-addition write-scope exception, owned by **Head of Specs Team; PMO Lead** (the actual review's owning authority — this step does not conduct the review), naming the overdue gate date and every downstream item blocked on it. This makes the overdue review an actionable, tracked item rather than a silent recurring miss.
 
 On completion: record outcome (matches found, artefact-exists check, backlog item filed/confirmed or none needed) in closure_state.json `steps.step_12_6_ai_feature_usage_review_trigger`.
+
+---
+
+## STEP 12.7 — Real AI Output Review After Release (Mandatory, ST-25, BLG-GOV-431)
+
+**Origin:** four of v9.18 EPIC-07's six items (`BLG-BE-226`, `BLG-BE-227`, `BLG-AI-35`, `BLG-AI-36`) showed in the first real debriefs after `BLG-BE-152` shipped, and nobody looked for five weeks. Procedure, feature-to-review table and worked example: `docs/governance/ai_output_review.md`. Runs on every close.
+
+1. **Open.** For each AI feature whose prompt, output check or inputs a story in this release changed, add a Register row to that document: feature, stories, the §13 review it answers to (`strategy_rules.md` §13.5, plus §13.2 for AI text about the user's data), due 14 days after release, Open. 5–10 real production outputs are reviewed against it and recorded in `docs/ops/ai_output_review_<release>.md`. If the feature makes fewer than 5 on its own (e.g. the debrief), list an outstanding action in `closure_record.md` for the AI Compliance & Governance Officer to generate them in production.
+2. **Check.** Mark a row with a record Done. An Open row past its due date with no record is a missed review: record a carried action (`Closed_with_actions`; a `lessons_learnt_closure.md` Carry-Forward row) and file or confirm one `BLG-AI-*` item (owner AI Compliance & Governance Officer; STEP 12.6's new-item exception) naming the feature and due date. Never drop it.
+3. Record in `closure_state.json` `steps.step_12_7_ai_output_review` and one Advisory Summary line.
 
 ---
 
