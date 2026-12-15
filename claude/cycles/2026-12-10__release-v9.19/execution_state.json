@@ -575,10 +575,10 @@
     },
     "EPIC-03": {
       "title": "AI Output and Trade Data Correctness",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
       "pr_number": 2365,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-03.md",
       "test_scenarios": [
@@ -596,7 +596,7 @@
         "ST-21": {
           "title": "INTC 2026-09-08 trade appears twice in trade history",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2338,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
@@ -624,7 +624,7 @@
         "ST-22": {
           "title": "Debrief \"R achieved\" uses the position's starting stop but is compared with the plan's R target",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2339,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
@@ -649,7 +649,7 @@
         "ST-23": {
           "title": "Debrief number check leaves out the focus sentence on every trade that went to plan",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2340,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
@@ -674,7 +674,7 @@
         "ST-24": {
           "title": "Dashboard briefing \"Ask the AI\" sends the summary as a string, so every question is rejected",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2341,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
@@ -698,7 +698,7 @@
         "ST-25": {
           "title": "Review a sample of real output soon after any change to AI-generated text ships",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2342,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
@@ -1254,11 +1254,11 @@
     "epics_merged": [
       "EPIC-01",
       "EPIC-02",
+      "EPIC-03",
       "EPIC-04",
       "EPIC-06"
     ],
     "epics_pending": [
-      "EPIC-03",
       "EPIC-05"
     ],
     "all_merged": false

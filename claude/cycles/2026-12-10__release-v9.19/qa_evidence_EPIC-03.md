@@ -151,7 +151,7 @@ The prompt size baseline was raised from 74,592 to 75,750 bytes, with the reason
 
 - **Director of Quality QA sign-off:** agent-mediated: Sprint Execution Engine in the Director of Quality role, under the user's explicit direction in session, 2026-12-15 (DoQ Sign-Off above). Re-confirmed by the user, as Director of Quality, in session, 2026-12-15T17:36:19Z, after the PR #2365 review (⚠️ Approved with Comments) at head `73c2db36`: the review's two fixes (`ecbde842` gitleaks false-positive suppression, `0da79bbf` comment correction) are in, and all 59 PR checks pass, including Secret Scan (gitleaks). Not a separate human sign-off of the evidence above.
 - **Product Owner acceptance:** the user, as Product Owner, in session, 2026-12-15T17:36:19Z, PR #2365. Accepted as reviewed (⚠️ Approved with Comments), including the two post-merge ACs: ST-23 AC 3 (`DEL-20261215-03`, regenerate the six production debriefs) and ST-24 AC 1 (`BLG-FE-328`, staging answer from the Dashboard card). Recorded as a comment on PR #2365 by the engine at the user's instruction.
-- **Merge:** pending. The user merges; the engine does not.
+- **Merge:** PR #2365 merged by the user (`sachiv1984`, holder of the Director of Quality and Product Owner roles), 2026-12-15T17:55:57Z, merge commit `ea0cd0cf81729f5129a93e0178d8d34fc90561fc`.
 
 **P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** no P1.
 
