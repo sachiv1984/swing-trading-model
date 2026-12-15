@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-15T08:20:55Z",
+  "last_updated_utc": "2026-12-15T09:41:38Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -853,7 +853,7 @@
     },
     "EPIC-05": {
       "title": "Position, Test Reliability and Metric Fixes",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
       "pr_number": null,
       "pr_status": "none",
@@ -865,6 +865,7 @@
         "tests/e2e/dashboard-today-list.spec.js",
         "tests/e2e/rules-filter.spec.js",
         "tests/e2e/split-to-confirm-notice.spec.js",
+        "tests/e2e/stop-cell-provenance.spec.js",
         "tests/test_requirements_resolve_pinned_python.py",
         "tests/test_split_to_confirm_notice.py",
         "tests/test_split_to_confirm_notice_postgres.py",
@@ -931,16 +932,16 @@
         "ST-34": {
           "title": "Triage page-content incomplete colour-contrast on the non-strict axe scans and widen the strict set",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2351,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "eb4a231410daafd3850a9603a380fd9cd8557b29",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-15T09:34:26Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/frontend/design_system.md#Semantic Colour Tokens",
             "docs/specs/frontend/pages/reflections.md",
@@ -949,10 +950,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 4 done (scan log read for all 90 scans: 21 strict, 53 with page-content incomplete nodes; Positions scans = PositionsEmpty/Populated/PopulatedTable light, Cash/DailyMonitor/AdvisorChat/Exit dialogs light+dark); 2/measure done (dark card gradient slate-900→800: all text ≥4.5 at both ends except loss pill 4.49 at the slate-800 end; card glow over the Exit text 4.34 light-rose worst case, behind ≥4.79); 23 raised (22× 'bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800' → Head of UX & Design ruling 2026-12-14, the user, in session: shared app-card token, solid slate-900, all 22); 6 done (no test or spec asserts the old gradient; reflections.md container row updated); 5 medium review planned; 1,7,8,11,17-21,24 N/A (no data, copy or new state) | 2026-12-15 Head of UX & Design ruling (the user, in session): remove the PositionCard corner glow (behind-content fix left axe unable to decide). Pass B — 9 done (Exit-dialog fee panel solid in dark, fixed in-branch); 10/13 done (design_system v1.37, reflections.md v0.5, new docs/testing/axe_incomplete_contrast_triage.md; tables read back); 19/22 N/A; result: strict set 21 → 58 of 99 scans, every Positions scan strict, full scan file 100/100 locally; tall-viewport attempt for the Exit dialog reverted (it raised a new 'partially overlaps' node every run). Remaining 41 scans → BLG-FE-358. | High /code-review: 1 finding fixed in-branch (Exit dialog FX row opacity-75 → 3.8:1; removed). Page specs 212/212, exit specs 31/31, axe 100/100 locally."
+          "notes": "First-time-right: 2026-12-14 pass A — 4 done (scan log read for all 90 scans: 21 strict, 53 with page-content incomplete nodes; Positions scans = PositionsEmpty/Populated/PopulatedTable light, Cash/DailyMonitor/AdvisorChat/Exit dialogs light+dark); 2/measure done (dark card gradient slate-900→800: all text ≥4.5 at both ends except loss pill 4.49 at the slate-800 end; card glow over the Exit text 4.34 light-rose worst case, behind ≥4.79); 23 raised (22× 'bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800' → Head of UX & Design ruling 2026-12-14, the user, in session: shared app-card token, solid slate-900, all 22); 6 done (no test or spec asserts the old gradient; reflections.md container row updated); 5 medium review planned; 1,7,8,11,17-21,24 N/A (no data, copy or new state) | 2026-12-15 Head of UX & Design ruling (the user, in session): remove the PositionCard corner glow (behind-content fix left axe unable to decide). Pass B — 9 done (Exit-dialog fee panel solid in dark, fixed in-branch); 10/13 done (design_system v1.37, reflections.md v0.5, new docs/testing/axe_incomplete_contrast_triage.md; tables read back); 19/22 N/A; result: strict set 21 → 58 of 99 scans, every Positions scan strict, full scan file 100/100 locally; tall-viewport attempt for the Exit dialog reverted (it raised a new 'partially overlaps' node every run). Remaining 41 scans → BLG-FE-358. | High /code-review: 1 finding fixed in-branch (Exit dialog FX row opacity-75 → 3.8:1; removed). Page specs 212/212, exit specs 31/31, axe 100/100 locally. | Commits f2c15b17, 2444e933, eb4a2314. CI on f2c15b17 (Playwright 49500875689) failed 5 strict scans from CI's wider font: stop provenance overflowed its tile (fixed, wraps; SC-SCP-12 + SC-SCP-09 guards, fail on old markup) and ResearchTicker l/d text at the viewport edge (left out of strict, reason recorded; strict 56/99). CI on eb4a2314: all 11 workflows success (Playwright 49509124887, CI Pytest 49509124904). Deviation check: none; remaining 43 non-strict scans tracked by BLG-FE-358 per scope item 3."
         },
         "ST-35": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",
@@ -1219,6 +1220,7 @@
     "ST-31",
     "ST-32",
     "ST-33",
+    "ST-34",
     "ST-36",
     "ST-37",
     "ST-38",
