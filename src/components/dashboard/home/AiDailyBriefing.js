@@ -101,7 +101,10 @@ export default function AiDailyBriefing() {
     setChatError(null);
     setChatResponse(null);
     try {
-      const data = await api.ai.chat(chatQuestion.trim(), briefing?.summary || null);
+      // ST-24 (BLG-FE-328, v9.19): question only. POST /ai/chat `context` is
+      // {ticker, position_id} only; the briefing summary string was rejected
+      // (422) on every question. The chat builds the portfolio context itself.
+      const data = await api.ai.chat(chatQuestion.trim());
       setChatResponse(data.response);
     } catch {
       setChatError('Unable to get a response. Try again.');
@@ -246,7 +249,7 @@ export default function AiDailyBriefing() {
                   value={chatQuestion}
                   onChange={e => setChatQuestion(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && !chatLoading && sendChat()}
-                  placeholder="Ask about today's briefing…"
+                  placeholder="Ask about your portfolio…"
                   className={`flex-1 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-slate-900 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-500 focus:border-slate-400 ${FOCUS_RING}`}
                   disabled={chatLoading}
                   data-testid="briefing-chat-input"

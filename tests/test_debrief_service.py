@@ -347,7 +347,9 @@ _EX1_TRADE = {
     "pnl_pct": 15.80, "exit_reason": "Stop Loss Hit", "holding_days": 16,
 }
 _EX1_PLAN = {"planned_entry_price": 926.80, "planned_stop_price": 868.00, "r_target": 2.2, "status": "completed"}
-_EX1_POSITION = {"initial_stop": 868.00, "current_stop": 1055.00}
+# ST-22: the real MU position row (read-only production query, 2026-12-15):
+# initial_stop is the strategy's 5xATR stop, not the plan's $868.00.
+_EX1_POSITION = {"initial_stop": 702.85, "current_stop": 1055.00}
 
 _EX2_TRADE = {
     "id": "t-ex2", "portfolio_id": "pf-1", "position_id": "pos-ex2", "ticker": "WDC",
@@ -373,12 +375,16 @@ class TestDeriveTradeFigures:
         assert f["r_vs_target"] == -1.34
 
     def test_missing_initial_stop_leaves_r_not_computed(self):
-        # Binding condition 2: no R when entry - initial_stop is unavailable.
-        f = derive_trade_figures(_EX1_TRADE, _EX1_PLAN, None)
+        # Binding condition 2: no R when entry - stop is unavailable. ST-22:
+        # a plan stop would supply it, so this case has a plan without one.
+        plan = dict(_EX1_PLAN, planned_stop_price=None)
+        f = derive_trade_figures(_EX1_TRADE, plan, None)
         assert f["r_achieved"] is None and f["r_vs_target"] is None
+        assert f["r_basis"] is None
 
     def test_stop_at_or_above_entry_as_initial_stop_leaves_r_not_computed(self):
-        f = derive_trade_figures(_EX1_TRADE, _EX1_PLAN, {"initial_stop": 926.80, "current_stop": 1000.0})
+        plan = dict(_EX1_PLAN, planned_stop_price=None)
+        f = derive_trade_figures(_EX1_TRADE, plan, {"initial_stop": 926.80, "current_stop": 1000.0})
         assert f["r_achieved"] is None
 
     def test_losing_stop_out_is_not_a_trailing_stop(self):
@@ -398,7 +404,7 @@ class TestSummaryStatesRAndStopAtExit:
         f = derive_trade_figures(_EX1_TRADE, _EX1_PLAN, _EX1_POSITION)
         summary = _build_summary_text(_EX1_TRADE, _EX1_PLAN, f)
         assert "+2.24R against a 2.2R target" in summary
-        assert "trailing stop (raised from $868.00 to $1,055.00) was hit" in summary
+        assert "trailing stop (raised from $702.85 to $1,055.00) was hit" in summary
         assert "Entered at the planned $926.80" in summary
         # The entry price is not repeated when it matched the plan.
         assert summary.count("926.80") == 1
@@ -418,8 +424,9 @@ class TestSummaryStatesRAndStopAtExit:
         assert "contradict" not in summary.lower()
 
     def test_r_not_recorded_is_stated_when_initial_stop_missing(self):
-        f = derive_trade_figures(_EX1_TRADE, _EX1_PLAN, None)
-        summary = _build_summary_text(_EX1_TRADE, _EX1_PLAN, f)
+        plan = dict(_EX1_PLAN, planned_stop_price=None)
+        f = derive_trade_figures(_EX1_TRADE, plan, None)
+        summary = _build_summary_text(_EX1_TRADE, plan, f)
         assert "R achieved is not recorded" in summary
         assert "R against" not in summary
 
@@ -471,7 +478,7 @@ class TestPromptIncludesTrailingStopContext:
         mock_get_position.return_value = dict(_EX1_POSITION)
         mock_create_debrief.return_value = {
             "summary_text": "x", "focus_area_text": "y", "generation_status": "ok",
-            "model_version": "m", "prompt_version": "v1.1", "generated_at": None,
+            "model_version": "m", "prompt_version": "v1.2", "generated_at": None,
         }
         captured = {}
 
@@ -486,7 +493,7 @@ class TestPromptIncludesTrailingStopContext:
         user = captured["user"]
         assert "Exit reason: Stop Loss Hit" in user
         assert "Stop at exit: 1055.0" in user
-        assert "Initial stop: 868.0" in user
+        assert "Initial stop: 702.85" in user
         assert "Exit was a trailing stop above entry (computed): yes" in user
         assert "R achieved (computed): 2.24" in user
         assert "Holding days: 16" in user
@@ -495,4 +502,330 @@ class TestPromptIncludesTrailingStopContext:
         # derived R reaches the persisted debrief's compliance outcome.
         mock_get_position.assert_called_once_with("pos-ex1")
         assert mock_audit.call_args.kwargs["compliance_check_result"] == "pass"
-        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.1"
+        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.2"
+
+
+# ─── ST-22 (BLG-BE-226, v9.19) — R achieved and the R target on one basis ──
+# Ruling DEL-20261215-02 (Metrics Definitions & Analytics Owner, 2026-12-15).
+# Real production rows (read-only query, 2026-12-15): positions.initial_stop
+# is the 5xATR stop; trade_plans.planned_stop_price is the user's stop.
+
+_MU_TRADE = {"id": "t-mu", "portfolio_id": "pf-1", "position_id": "pos-mu", "ticker": "MU",
+             "market": "US", "entry_price": 926.80, "exit_price": 1058.60,
+             "exit_reason": "Stop Loss Hit", "holding_days": 16}
+_MU_PLAN = {"planned_entry_price": 926.80, "planned_stop_price": 868.00, "r_target": 2.2, "status": "completed"}
+_MU_POSITION = {"initial_stop": 702.85, "current_stop": 1010.73}
+
+
+class TestRMeasuredFromThePlanStop:
+    def test_mu_is_reported_against_its_target_from_the_plan_stop(self):
+        f = derive_trade_figures(_MU_TRADE, _MU_PLAN, _MU_POSITION)
+        # (1058.60 - 926.80) / (926.80 - 868.00) = 131.80 / 58.80 = 2.2415
+        assert f["r_achieved"] == 2.24
+        assert f["r_vs_target"] == 0.04
+        assert f["r_basis"] == "planned_stop" and f["r_stop"] == 868.00
+        summary = _build_summary_text(_MU_TRADE, _MU_PLAN, f)
+        assert "+2.24R against a 2.2R target, measured from your planned stop of $868.00" in summary
+        assert "0.59R" not in summary
+        # The planned stop is not repeated in the plan sentence.
+        assert summary.count("$868.00") == 1
+        # The trailing stop still starts from the position's own initial stop.
+        assert "raised from $702.85 to $1,010.73" in summary
+
+    @pytest.mark.parametrize("ticker,entry,exit_price,initial,planned,expected", [
+        ("SNDK", 1571.00, 1684.14, 1046.47, 1440.00, 0.86),
+        ("INTC", 93.14, 105.50, 60.83, 85.00, 1.52),
+    ])
+    def test_other_production_trades_use_the_plan_stop(self, ticker, entry, exit_price, initial, planned, expected):
+        trade = dict(_MU_TRADE, ticker=ticker, entry_price=entry, exit_price=exit_price)
+        plan = dict(_MU_PLAN, planned_entry_price=entry, planned_stop_price=planned)
+        f = derive_trade_figures(trade, plan, {"initial_stop": initial, "current_stop": initial})
+        assert f["r_achieved"] == expected
+
+    def test_a_trade_with_no_plan_keeps_its_initial_stop_r(self):
+        f = derive_trade_figures(_MU_TRADE, None, _MU_POSITION)
+        # 131.80 / 223.95 = 0.5885
+        assert f["r_achieved"] == 0.59
+        assert f["r_basis"] == "initial_stop"
+        summary = _build_summary_text(_MU_TRADE, None, f)
+        assert "+0.59R achieved" in summary
+        assert "measured from" not in summary
+
+    @pytest.mark.parametrize("plan_change", [
+        {"planned_stop_price": None},          # no plan stop
+        {"planned_stop_price": 926.80},        # plan stop at entry
+        {"planned_stop_price": 950.00},        # plan stop above entry
+        {"r_target": None},                    # no R target to compare with
+        {"r_target": 0},                       # placeholder target
+        {"planned_stop_price": 0},             # placeholder stop
+        {"planned_stop_price": -5.0},          # negative stop
+        {"status": "abandoned"},               # a plan that was never followed
+    ])
+    def test_a_plan_without_a_usable_stop_and_target_keeps_the_initial_stop(self, plan_change):
+        plan = dict(_MU_PLAN, **plan_change)
+        f = derive_trade_figures(_MU_TRADE, plan, _MU_POSITION)
+        assert f["r_achieved"] == 0.59
+        assert f["r_basis"] == "initial_stop"
+        assert "measured from" not in _build_summary_text(_MU_TRADE, plan, f)
+
+    def test_plan_stop_basis_needs_no_position_row(self):
+        f = derive_trade_figures(_MU_TRADE, _MU_PLAN, None)
+        assert f["r_achieved"] == 2.24 and f["r_basis"] == "planned_stop"
+
+    def test_a_losing_trade_on_the_plan_stop(self):
+        trade = dict(_MU_TRADE, exit_price=868.00, exit_reason="Manual Exit")
+        f = derive_trade_figures(trade, _MU_PLAN, _MU_POSITION)
+        assert f["r_achieved"] == -1.0
+        assert f["r_vs_target"] == -3.2
+
+
+@patch("services.debrief_service.create_claude_audit_entry")
+@patch("services.debrief_service.create_trade_debrief")
+@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_position_by_id")
+@patch("services.debrief_service.get_trade_plans_by_position")
+@patch("services.debrief_service.get_trade_by_id")
+@patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key")
+def test_focus_area_prompt_gets_the_same_plan_stop_figures(
+    mock_get_trade, mock_get_plans, mock_get_position, mock_red_flags, mock_create_debrief, mock_audit
+):
+    mock_get_trade.return_value = dict(_MU_TRADE, pnl=217.56, pnl_pct=15.80)
+    mock_get_plans.return_value = [dict(_MU_PLAN)]
+    mock_get_position.return_value = dict(_MU_POSITION)
+    mock_create_debrief.return_value = {
+        "summary_text": "x", "focus_area_text": "y", "generation_status": "ok",
+        "model_version": "m", "prompt_version": "v1.2", "generated_at": None,
+    }
+    captured = {}
+
+    def fake_call(system, user, *a, **k):
+        captured["user"] = user
+        return ("This trade reached 2.24R against its 2.2R target.", MagicMock(input_tokens=1, output_tokens=1))
+
+    with patch("services.debrief_service._call_claude", side_effect=fake_call):
+        generate_trade_debrief("t-mu")
+
+    user = captured["user"]
+    assert "R achieved (computed): 2.24" in user
+    assert "R achieved minus R target (computed): 0.04" in user
+    assert "R achieved is measured from (computed): the planned stop" in user
+    assert "0.59" not in user
+    assert "+2.24R against a 2.2R target, measured from your planned stop of $868.00" in str(mock_create_debrief.call_args)
+
+
+@pytest.mark.parametrize("plans,expected_stop", [
+    # The closed plan is chosen over a newer draft (no "completed" status exists).
+    ([{"status": "draft", "planned_stop_price": 900.0, "r_target": 2.2, "planned_entry_price": 926.80},
+      dict(_MU_PLAN, status="closed")], "$868.00"),
+    # An abandoned plan is passed over for one that was kept.
+    ([dict(_MU_PLAN, status="abandoned", planned_stop_price=900.0),
+      dict(_MU_PLAN, status="entry_conditions_set")], "$868.00"),
+])
+@patch("services.debrief_service.create_claude_audit_entry")
+@patch("services.debrief_service.create_trade_debrief")
+@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_position_by_id")
+@patch("services.debrief_service.get_trade_plans_by_position")
+@patch("services.debrief_service.get_trade_by_id")
+@patch("services.debrief_service.ANTHROPIC_API_KEY", "")
+def test_the_debrief_uses_the_traded_plan(
+    mock_get_trade, mock_get_plans, mock_get_position, mock_red_flags, mock_create_debrief, mock_audit,
+    plans, expected_stop,
+):
+    mock_get_trade.return_value = dict(_MU_TRADE, pnl=217.56, pnl_pct=15.80)
+    mock_get_plans.return_value = plans
+    mock_get_position.return_value = dict(_MU_POSITION)
+    mock_create_debrief.return_value = {"summary_text": "x", "generation_status": "ai_unavailable"}
+    generate_trade_debrief("t-mu")
+    assert f"measured from your planned stop of {expected_stop}" in str(mock_create_debrief.call_args)
+
+
+# ─── ST-23 (BLG-AI-35, v9.19) — numbers from the trade's own notes ────────
+# strategy_rules.md §13.2 (AI text that describes the user's data, naming the
+# post-trade debrief) and the §13.5 attestation row for the ST-06 §13 review
+# (decisions--2026-08-17__release-v8.9--ST-06-section13-review.md, CONDITIONAL),
+# Condition 2: numbers must be "taken directly from the trade_plans/
+# trade_history/SI-02 data passed into the prompt". entry_note/exit_note are
+# trade_history data passed into the prompt, so a number repeated from them is
+# sourced; a number calculated from them is not. Ruling 2026-12-15 (AI
+# Compliance & Governance Officer), docs/ops/debrief_numeric_check_failures_20261215.md.
+# §13.2's no-parameter-change rule is unaffected: the prescriptive scan runs
+# unchanged on every output.
+
+from services.debrief_service import note_numbers, unmatched_numbers  # noqa: E402
+
+# The real SNDK 2026-06-23 row (production, read-only, 2026-12-15).
+_SNDK = {
+    "entry_price": 1682.4, "exit_price": 2003.01, "pnl": 253.73, "pnl_pct": 20.14, "holding_days": 14,
+    "entry_note": "signal - momentum",
+    "exit_note": ("I entered at $1,682.40 on June 9 and sold at $2,003.01 on June 23 — a 19.1% gain in 14 days. "
+                  "SNDK surged on explosive earnings, analyst upgrades and an AI-driven NAND shortage. The stock "
+                  "peaked at $2,354.39, meaning I exited $351 below the high."),
+}
+_SNDK_SOURCE = {"entry_price": 1682.4, "exit_price": 2003.01, "pnl": 253.73, "pnl_pct": 20.14,
+                "holding_days": 14, "initial_stop": 1003.33, "stop_at_exit": 2048.82}
+
+
+class TestNoteNumbersAreSourced:
+    def test_only_amounts_and_percentages_are_taken_from_the_notes(self):
+        assert note_numbers(_SNDK) == {"$|1682.40", "$|2003.01", "%|19.1", "$|2354.39", "$|351"}
+
+    @pytest.mark.parametrize("text,ok", [
+        ("Peaked at $2,354.39.", True),
+        ("Peaked at 2354.39.", True),               # a decimal amount may be written bare
+        ("Peaked at £2,354.39.", False),            # never in another currency
+        ("A 19.1% gain.", True),
+        ("A 19.1 gain.", False),                    # the note's 19.1 is a percentage
+        ("A 19.1 % gain.", False),                  # spaced symbol: fails closed
+        ("Exited $351 below the high.", True),
+        ("Exited 351 below the high.", False),      # whole amount written bare: fails closed
+        ("It sold on June 23.", False),             # dates are not taken from the notes
+        ("A 23% gain.", False),
+        ("Held 23 trading days.", False),
+        ("Up 23 dollars.", False),
+        ("Up 23p.", False),
+        ("A 23\u2013day hold.", False),
+        ("Held 14 days.", True),                    # holding_days is a source value, not a note number
+        ("Held 9 days.", False),                    # "June 9" in the note does not count
+        ("Gave back $351 more than the peak.", True),      # "more" is not the "m" multiplier
+        ("Bought at $1,682.40, then sold.", True),        # thousands comma, trailing comma
+        ("It rallied 19.1% to $351 below the peak.", True),  # two plain numbers, not a range
+    ])
+    def test_a_note_number_needs_its_symbol(self, text, ok):
+        assert numeric_cross_check(text, _SNDK_SOURCE, note_numbers(_SNDK)) is ok
+
+    @pytest.mark.parametrize("note,text", [
+        ("Exited June 23 - shares looked weak", "It sold 23 shares."),        # fourth review pass
+        ("Sold on June 23, shares then fell 10%", "It sold 23 shares."),
+        ("Exited 2026-06-23 after earnings", "It took (23 trading days)."),
+        ("Entry 9/6, exit 23/6", "It took (6 weeks)."),
+        ("Bought at 23", "It gained at 23 dollars."),
+        ("Gave back $1.2k from the peak", "The stop sat $1.2 below the peak."),   # fifth review pass
+        ("Gave back $1.2k from the peak", "It held 1.2 weeks."),
+        ("A $2.4m position", "It rose $2.4."),
+        ("A $2.4 million position", "It held 2.4 weeks."),                    # sixth review pass
+        ("Gave back $1.2 k", "The stop sat $1.2 below."),
+        ("Range $1.2-1.5k", "The stop sat $1.2 below."),
+        ("A $3 bn company", "It rose $3."),
+        ("Stop was $1.2 below", "A $1.2k loss."),                             # multiplier in the output
+        ("Stop was $1.2 below", "A $1.2 million loss."),
+        ("Up 5%", "Up 5%pts."),
+        ("paid $1.2 slippage", "A $1.2-million position."),                  # seventh review pass
+        ("Up 19.1%", "Up 19.1%-points."),
+        ("paid $1.2 slippage", "A $1.2 MM position."),
+        ("paid $1.2 slippage", "A $1.2 mil position."),
+        ("paid $1.2 slippage", "A $1.2 b position."),
+        ("paid $1.2 slippage", "A $1.2 trillion position."),
+        ("paid $1.2 slippage", "A $1.2 thousands position."),
+        ("paid $1.2 slippage", "A $1.2 lakh position."),
+        ("paid $1.2 slippage", "Between $1.2\u2013$1.5k."),
+        ("paid $1.2 slippage", "Between $1.2 to 1.5k."),
+        ("paid $1.2 slippage", "Between $1.2/1.5k."),
+        ("a $19.10 stop", "Down 19.10 %."),
+        ("a $19.10 stop", "Down 19.10 percent."),
+        ("a $19.10 stop", "Down 19.10 cents."),
+        ("a $19.10 stop", "Down 19.10 bps."),
+        ("paid $1.2 slippage", "A $1.2 x return."),
+        ("adds at $12,13 and 14", "Added at $1,213."),                     # not thousands commas
+        ("risk 2,5% total", "Risk was 25%."),
+        ("gain $50, stop 19.1%", "A $-50 result."),                         # sign is compared
+        ("gain $50, stop 19.1%", "Down -19.1%."),
+        ("paid $1.2 slippage", "A $1.2\u200bk loss."),                      # invisible character
+        ("risk was $2.50 per share", "The stop sat 2.50 ATR below entry."),   # eighth review pass
+        ("risk was $2.50 per share", "It held 2.50 weeks."),
+        ("risk was $2.5 per share", "The stop sat 2.5 below entry."),         # one decimal: not bare
+    ])
+    def test_a_note_date_or_count_never_passes_as_another_quantity(self, note, text):
+        trade = {"entry_note": None, "exit_note": note}
+        assert not numeric_cross_check(text, _SNDK_SOURCE, note_numbers(trade))
+
+    def test_a_number_repeated_from_the_note_passes(self):
+        text = "The stock peaked at $2,354.39, $351 above where this trade exited."
+        assert not numeric_cross_check(text, _SNDK_SOURCE)          # before ST-23
+        assert numeric_cross_check(text, _SNDK_SOURCE, note_numbers(_SNDK))
+        assert unmatched_numbers(text, _SNDK_SOURCE, note_numbers(_SNDK)) == {"numeric": [], "r": []}
+
+    @pytest.mark.parametrize("calculated", [
+        "351.38",   # 2354.39 - 2003.01, calculated by the model in the reproduction
+        "2354.4",   # a rounding of a note number: note numbers pass only as written
+        "2354",
+        "19",
+        "671.99",   # 2354.39 - 1682.40
+    ])
+    def test_a_number_not_in_the_inputs_still_fails(self, calculated):
+        text = f"The stock peaked {calculated} above the exit."
+        assert not numeric_cross_check(text, _SNDK_SOURCE, note_numbers(_SNDK))
+        assert unmatched_numbers(text, _SNDK_SOURCE, note_numbers(_SNDK))["numeric"] == [calculated]
+
+    def test_computed_figures_keep_their_roundings(self):
+        # pnl_pct 20.14 still passes as 20.1 and 20 (source values, unchanged).
+        assert numeric_cross_check("A 20% gain, 20.1% exactly 20.14%.", _SNDK_SOURCE, note_numbers(_SNDK))
+
+    def test_an_r_multiple_from_a_note_still_fails_the_r_check(self):
+        trade = dict(_SNDK, exit_note="This was a 3.5R trade.")
+        source = dict(_SNDK_SOURCE, r_achieved=0.86, r_target=2.2, r_vs_target=-1.34)
+        text = "This was a 3.5R trade."
+        # An R multiple has no $/£/% symbol, so it is not taken from the note,
+        # and it still has to equal a computed R figure.
+        assert not numeric_cross_check(text, source, note_numbers(trade))
+        assert not r_value_check(text, source)
+        assert unmatched_numbers(text, source, note_numbers(trade)) == {"numeric": ["3.5"], "r": ["3.5"]}
+
+    def test_no_notes_adds_nothing(self):
+        assert note_numbers({"entry_note": None, "exit_note": ""}) == frozenset()
+
+    def test_unmatched_numbers_returns_numbers_not_text(self):
+        out = unmatched_numbers("Peak 351.38, then a 2.2R stop.", _SNDK_SOURCE)
+        assert out == {"numeric": ["351.38", "2.2"], "r": ["2.2"]}
+
+
+@pytest.mark.parametrize("model_text,shown", [
+    ("The stock peaked at $2,354.39 after this trade exited at $2,003.01.", True),   # note number
+    ("The stock peaked $351.38 above this trade's exit.", False),                     # calculated
+])
+@patch("services.debrief_service.create_claude_audit_entry")
+@patch("services.debrief_service.create_trade_debrief")
+@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_position_by_id")
+@patch("services.debrief_service.get_trade_plans_by_position")
+@patch("services.debrief_service.get_trade_by_id")
+@patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key")
+def test_generate_debrief_checks_against_the_trade_notes(
+    mock_get_trade, mock_get_plans, mock_get_position, mock_red_flags, mock_create_debrief, mock_audit,
+    model_text, shown, capsys,
+):
+    mock_get_trade.return_value = dict(_SNDK, id="t-sndk", portfolio_id="pf-1", position_id="pos-sndk",
+                                       ticker="SNDK", market="US", exit_reason="Trailing Stop")
+    mock_get_plans.return_value = []
+    mock_get_position.return_value = {"initial_stop": 1003.33, "current_stop": 2048.82}
+    mock_create_debrief.side_effect = lambda tid, pid, rec: rec
+    with patch("services.debrief_service._call_claude",
+               return_value=(model_text, MagicMock(input_tokens=1, output_tokens=1))):
+        generate_trade_debrief("t-sndk")
+    saved = mock_create_debrief.call_args.args[2]
+    assert bool(saved["focus_area_text"]) is shown
+    log = capsys.readouterr().out
+    if not shown:
+        assert saved["focus_area_omitted_reason"] == "numeric_cross_check_failed"
+        # The log names the number, never the sentence.
+        assert "['351.38']" in log
+        assert "peaked" not in log
+
+
+@pytest.mark.parametrize("note,text", [
+    ("down \u2212$120 on day one", "It was down \u2212$120 on day one."),     # typographic minus, both sides
+    ("down \u22125.2% on day one", "It was down \u22125.2%."),
+    ("pnl $-120", "A loss of -$120."),                                       # minus before or after the symbol
+    ("pnl -$120", "A loss of $-120."),
+    ("stopped at $250, or 2.5x the planned risk", "It stopped at $250, or 2.5x the planned risk."),
+    ("a $45.20 - 1x ATR stop", "The stop was $45.20."),                       # not a range: no size word
+    ("stopped at $250 and 3 points below", "It stopped at $250."),
+    ("target $45.20 to 50 percent", "The target was $45.20."),
+    ("peaked at $2,354.39", "It peaked at 2354.39 during the hold."),        # bare two-decimal amount
+])
+def test_a_correctly_repeated_note_amount_passes(note, text):
+    """ST-23 eighth review pass: realistic sentences repeating a note
+    amount must pass (2.5x, 3 and 50 are allowed source values here)."""
+    source = {"exit_price": 100.0, "r_achieved": 2.5, "holding_days": 3, "pnl_pct": 50}
+    trade = {"entry_note": note, "exit_note": None}
+    assert numeric_cross_check(text, source, note_numbers(trade)), unmatched_numbers(text, source, note_numbers(trade))

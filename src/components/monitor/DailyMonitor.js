@@ -63,7 +63,15 @@ export default function DailyMonitor({ positions, isLoading }) {
   const handleQueuedExit = async (exitPayload) => {
     const queue = exitQueue;
     // Throws on a network error or non-2xx; ExitModal keeps the queue and shows the error.
-    await base44.entities.Position.exit(exitPayload);
+    try {
+      await base44.entities.Position.exit(exitPayload);
+    } catch (error) {
+      // ST-21 (BLG-BE-228, v9.19): the exit may have been recorded (a lost
+      // response), so refresh what the page shows before the user retries.
+      queryClient.invalidateQueries({ queryKey: ["positions"] });
+      queryClient.invalidateQueries({ queryKey: ["allPositions"] });
+      throw error;
+    }
 
     queryClient.invalidateQueries({ queryKey: ["positions"] });
     queryClient.invalidateQueries({ queryKey: ["allPositions"] });

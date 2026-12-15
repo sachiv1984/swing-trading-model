@@ -36,6 +36,7 @@ than threading debrief generation into the live trade-close call chain.
 import hashlib
 import os
 import re
+import unicodedata
 import time
 from typing import Optional
 
@@ -60,7 +61,10 @@ MODEL_VERSION = CLAUDE_HAIKU_4_5  # pinned snapshot (ST-09, v9.11); was the floa
 # (agent-mediated): a figure computed deterministically here from recorded
 # trade data, passed to the model as a labelled input and added to
 # source_values, is "sourced verbatim".
-PROMPT_VERSION = "v1.1"
+# v1.2 (ST-22, BLG-BE-226, v9.19): R achieved is measured from the plan stop
+# when the linked plan has a stop below entry and an R target (ruling
+# DEL-20261215-02); the prompt is told which stop it was measured from.
+PROMPT_VERSION = "v1.2"
 _ENDPOINT = "POST /trades/{trade_id}/debrief"
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -126,17 +130,161 @@ def _allowed_number_strings(source_values: dict) -> set:
     return allowed
 
 
-def numeric_cross_check(text: str, source_values: dict) -> bool:
+_MULTIPLIER_RE = re.compile(
+    r"[\s\u00a0]*(?:[-\u2010-\u2015][\s\u00a0]*)?"
+    r"(?:%|(?:k|mm|m|mn|mil|bil|b|bn|tn|thousands?|millions?|billions?|trillions?|hundreds?|grand"
+    r"|lakhs?|crores?|pts?|points?|percent|per[\s\-]?cent|cents?|bps|basis|x|times)\b)",
+    re.IGNORECASE)
+_SIZE_RE = re.compile(
+    r"[\s\u00a0]*(?:[-\u2010-\u2015][\s\u00a0]*)?"
+    r"(?:k|mm|m|mn|mil|bil|b|bn|tn|thousands?|millions?|billions?|trillions?|hundreds?|grand|lakhs?|crores?)\b",
+    re.IGNORECASE)
+# A quantity word after a bare decimal: it is not a currency amount.
+_QUANTITY_WORD_RE = re.compile(
+    r"[\s\u00a0]*(?:[-\u2010-\u2015][\s\u00a0]*)?"
+    r"(?:atr|r|x|times|days?|weeks?|months?|years?|hours?|sessions?|shares?|lots?|contracts?|ticks?|multiples?)\b",
+    re.IGNORECASE)
+_RANGE_RE = re.compile(
+    r"[\s\u00a0]*(?:[-\u2010-\u2015/]|to\b|and\b|or\b)[\s\u00a0]*[£$]?(\d[\d,]*(?:\.\d+)?%?)", re.IGNORECASE)
+# A note number is taken only in plain form: thousands commas in groups of
+# three, so "$12,13" or a decimal comma ("2,5%") is skipped, not misread.
+_PLAIN_NOTE_NUMBER_RE = re.compile(r"[£$]?-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?")
+
+
+_MINUS_BEFORE_SYMBOL_RE = re.compile(r"(?<![\w.])-([£$])(?=\d)")
+
+
+def _visible(text: str) -> str:
+    """`text` without invisible format characters (zero-width space, soft
+    hyphen, joiners), which could hide a unit glued to a number; a
+    typographic minus read as "-", and a minus before the currency symbol
+    moved after it ("-$120" reads as "$-120"), so a sign reads the same way
+    in a note and in the output."""
+    t = "".join(ch for ch in (text or "") if unicodedata.category(ch) != "Cf")
+    return _MINUS_BEFORE_SYMBOL_RE.sub(r"\1-", t.replace("\u2212", "-"))
+
+
+def _scaled(text: str, end: int) -> bool:
+    """True when the number ending at `end` is not a plain amount: a letter
+    glued to it ("$1.2k", "5%pts"), a multiplier or unit word after it,
+    with or without a space or dash ("$2.4 million", "$1.2-million",
+    "19.10 %", "19.10 cents", "$1.2 x"), or it opens a range whose second
+    number carries a size ("$1.2-1.5k", "$1.2 to $1.5k", "$1.2/1.5k"; not
+    "$250 and 3 points"). Such a number is never matched as a note amount,
+    in the note or in the output."""
+    rest = text[end:end + 40]
+    if rest[:1].isalpha() or _MULTIPLIER_RE.match(rest):
+        return True
+    # A range scales its first number only when its second is scaled
+    # ("$1.2-1.5k"); "23% to $536" is two plain numbers.
+    m = _RANGE_RE.match(rest)
+    if not m:
+        return False
+    after = rest[m.end(1):]
+    return bool(_SIZE_RE.match(after))
+
+
+def _symbol(tok: str) -> str:
+    """"$" or "£" from a prefix, "%" from a suffix glued to the number,
+    else "" (no symbol)."""
+    t = tok.lstrip("-")
+    if t[:1] in ("$", "£"):
+        return t[:1]
+    return "%" if tok.endswith("%") else ""
+
+
+def note_numbers(trade: dict) -> frozenset:
+    """ST-23 (BLG-AI-35, v9.19): the amounts and percentages written in the
+    trade's own `entry_note`/`exit_note`, as "symbol|number" ("$|2354.39",
+    "%|19.1"). Ruling (AI Compliance & Governance Officer, 2026-12-15,
+    docs/ops/debrief_numeric_check_failures_20261215.md): the notes are
+    `trade_history` data passed into the prompt, so a number the model
+    repeats from them is sourced from the inputs (strategy_rules.md §13.2,
+    the post-trade debrief; §13.5 table, ST-06 §13 review Condition 2).
+
+    Only numbers the note marks with `$`, `£` or `%` count. A number with no
+    symbol (a date, a count, "14 days") is not taken from the notes at all,
+    so it cannot come back as a different quantity: this fails closed
+    rather than guess a unit from the words around it. No roundings are
+    added, so a number calculated from the notes still fails."""
+    found = set()
+    for field in ("entry_note", "exit_note"):
+        note = _visible(trade.get(field))
+        for m in _NUMBER_RE.finditer(note):
+            tok = m.group(0).rstrip(",")
+            end = m.start() + len(tok)
+            # "$1.2k", "$2.4 million", "$1.2-1.5k": not a plain amount; skip it.
+            if _scaled(note, end) or not _PLAIN_NOTE_NUMBER_RE.fullmatch(tok):
+                continue
+            sym = _symbol(tok)
+            norm = _normalize_number_token(tok)
+            if not sym or not norm or norm == "-":
+                continue
+            found.add(f"{sym}|{norm}")
+    return frozenset(found)
+
+
+def _from_notes(tok: str, norm: str, exact_numbers, after: str = "") -> bool:
+    """The output number has the note number's symbol; or it is a currency
+    amount with two decimals written bare ("2354.39" for "$2,354.39") and
+    no quantity word after it (`after`: "2.50 ATR", "2.50 weeks" fail),
+    which cannot be read as a date, a count or a multiple."""
+    if not exact_numbers:
+        return False
+    sym = _symbol(tok)
+    if sym:
+        return f"{sym}|{norm}" in exact_numbers      # the sign is compared too
+    if not re.fullmatch(r"-?\d+\.\d\d", norm) or _QUANTITY_WORD_RE.match(after):
+        return False
+    return any(f"{u}|{norm}" in exact_numbers for u in ("$", "£"))
+
+
+def unmatched_numbers(text: str, source_values: dict, exact_numbers=frozenset()) -> dict:
+    """ST-23 (BLG-AI-35, v9.19): the numbers in `text` that fail Condition 2
+    (strategy_rules.md §13.2, the post-trade debrief; §13.5 ST-06 review,
+    Condition 2 "numbers sourced from the inputs"), as normalized number
+    strings only -- never the sentence, so it can be logged.
+    {"numeric": [...], "r": [...]}: "numeric" fails numeric_cross_check,
+    "r" is an R multiple that fails r_value_check."""
+    if not text:
+        return {"numeric": [], "r": []}
+    text = _visible(text)
+    allowed = _allowed_number_strings(source_values)
+    numeric = []
+    for m in _NUMBER_RE.finditer(text):
+        tok = m.group(0).rstrip(",")
+        end = m.start() + len(tok)
+        norm = _normalize_number_token(tok)
+        if not norm or norm == "-" or norm in allowed:
+            continue
+        if _scaled(text, end) or not _from_notes(tok, norm, exact_numbers, text[end:end + 24]):
+            numeric.append(norm)
+    r_allowed = set()
+    for key in ("r_achieved", "r_target", "r_vs_target"):
+        v = _num(source_values.get(key))
+        if v is not None:
+            r_allowed.update({round(v, 2), round(abs(v), 2)})
+    r_bad = [tok for tok in _R_TOKEN_RE.findall(text)
+             if round(float(tok), 2) not in r_allowed and round(abs(float(tok)), 2) not in r_allowed]
+    return {"numeric": numeric, "r": r_bad}
+
+
+def numeric_cross_check(text: str, source_values: dict, exact_numbers=frozenset()) -> bool:
     """Condition 2/9: True if every numeric token in `text` matches a source value
-    (a PASS). False if any number is unaccounted for (a violation)."""
+    (a PASS). False if any number is unaccounted for (a violation).
+    `exact_numbers` (ST-23): the trade's own note amounts and percentages
+    (`note_numbers`), which pass only as written, with the same symbol."""
     if not text:
         return True
+    text = _visible(text)
     allowed = _allowed_number_strings(source_values)
-    for tok in _NUMBER_RE.findall(text):
+    for m in _NUMBER_RE.finditer(text):
+        tok = m.group(0).rstrip(",")
+        end = m.start() + len(tok)
         norm = _normalize_number_token(tok)
-        if not norm or norm == "-":
+        if not norm or norm == "-" or norm in allowed:
             continue
-        if norm not in allowed:
+        if _scaled(text, end) or not _from_notes(tok, norm, exact_numbers, text[end:end + 24]):
             return False
     return True
 
@@ -211,6 +359,7 @@ Stop at exit: {stop_at_exit}
 Exit was a trailing stop above entry (computed): {trailing_stop_exit}
 Entry slippage vs plan % (computed): {entry_slippage_pct}
 R achieved (computed): {r_achieved}
+R achieved is measured from (computed): {r_basis}
 R target: {r_target}
 R achieved minus R target (computed): {r_vs_target}
 Related recent journal flags for this ticker: {journal_context}
@@ -239,8 +388,11 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
     `exit_price` hold the native fill for US trades, matching
     `positions.initial_stop`/`current_stop`. R uses the canonical
     server-side formula (metrics_definitions.md, R-Multiple):
-    (exit - entry) / (entry - initial_stop). When `entry - initial_stop` is
-    missing, zero or negative, R is not computed (binding condition 2).
+    (exit - entry) / (entry - stop), where stop is the plan's stop when the
+    plan has one below entry and an R target (ST-22, `r_basis`
+    "planned_stop"), else positions.initial_stop ("initial_stop"). When
+    `entry - stop` is missing, zero or negative, R is not computed (binding
+    condition 2).
 
     `stop_at_exit` is `positions.current_stop`, the stop recorded when the
     position closed. For a partial exit of a still-open position it is the
@@ -255,9 +407,23 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
     r_target = _num(plan.get("r_target"))
     planned_entry = _num(plan.get("planned_entry_price"))
 
+    # ST-22 (BLG-BE-226, v9.19; ruling DEL-20261215-02): the plan's R target
+    # is measured from the plan's own stop, so when the plan has a stop below
+    # entry and an R target, R achieved uses that stop too. Otherwise the
+    # canonical positions.initial_stop (the strategy's 5xATR stop).
+    # An abandoned plan was never followed, and a stop or target of 0 or
+    # below is a placeholder (plan fields are not validated), so neither
+    # replaces the canonical stop.
+    planned_stop = _num(plan.get("planned_stop_price"))
+    if (plan.get("status") != "abandoned" and r_target is not None and r_target > 0
+            and planned_stop is not None and entry is not None and 0 < planned_stop < entry):
+        r_basis, r_stop = "planned_stop", planned_stop
+    else:
+        r_basis, r_stop = "initial_stop", initial_stop
+
     r_achieved = None
-    if entry is not None and exit_price is not None and initial_stop is not None:
-        risk = entry - initial_stop
+    if entry is not None and exit_price is not None and r_stop is not None:
+        risk = entry - r_stop
         if risk > 0:
             r_achieved = round((exit_price - entry) / risk, 2)
 
@@ -279,6 +445,8 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
         "r_achieved": r_achieved,
         "r_target": r_target,
         "r_vs_target": r_vs_target,
+        "r_basis": r_basis if r_achieved is not None else None,
+        "r_stop": r_stop if r_achieved is not None else None,
         "entry_slippage_pct": entry_slippage_pct,
         "trailing_stop_exit": trailing_stop_exit,
     }
@@ -350,7 +518,11 @@ def _build_summary_text(trade: dict, plan: Optional[dict], figures: Optional[dic
 
     # Sentence 2: R achieved against target, then P&L in GBP.
     result_parts = []
-    if r_achieved is not None and r_target is not None:
+    measured_from_plan = figures.get("r_basis") == "planned_stop"
+    if r_achieved is not None and r_target is not None and measured_from_plan:
+        result_parts.append(f"{_fmt_r(r_achieved)} against a {r_target:g}R target, measured from "
+                            f"your planned stop of {_fmt_price(figures['r_stop'], sym)}")
+    elif r_achieved is not None and r_target is not None:
         result_parts.append(f"{_fmt_r(r_achieved)} against a {r_target:g}R target")
     elif r_achieved is not None:
         result_parts.append(f"{_fmt_r(r_achieved)} achieved")
@@ -367,7 +539,8 @@ def _build_summary_text(trade: dict, plan: Optional[dict], figures: Optional[dic
     if plan:
         planned_stop = _num(plan.get("planned_stop_price"))
         plan_bits = []
-        if planned_stop is not None:
+        # The planned stop is already named in the R sentence when R uses it.
+        if planned_stop is not None and not measured_from_plan:
             plan_bits.append(f"a stop at {_fmt_price(planned_stop, sym)}")
         if r_target is not None and r_achieved is None:
             plan_bits.append(f"a {r_target:g}R target")
@@ -460,8 +633,15 @@ def generate_trade_debrief(trade_id: str) -> dict:
     plan = None
     if position_id and portfolio_id:
         plans = get_trade_plans_by_position(str(position_id), str(portfolio_id))
-        active_plans = [p for p in plans if p.get("status") in ("active", "completed", "draft")]
-        chosen = active_plans[0] if active_plans else (plans[0] if plans else None)
+        # ST-22 (v9.19): trade_plans.status has no "completed" (data_model.md
+        # Trade Plan Lifecycle), so the old ("active", "completed", "draft")
+        # filter missed every closed trade's plan and took the newest plan,
+        # abandoned or not. Prefer the plan that was traded, then any plan
+        # not abandoned, then any.
+        traded = [p for p in plans if p.get("status") in ("active", "closed")]
+        kept = [p for p in plans if p.get("status") != "abandoned"]
+        candidates = traded or kept or plans
+        chosen = candidates[0] if candidates else None
         plan = decimal_to_float(dict(chosen)) if chosen else None
 
     # ST-01 (BLG-BE-152, v9.11): read-only position lookup for the initial
@@ -519,6 +699,8 @@ def generate_trade_debrief(trade_id: str) -> dict:
         "entry_slippage_pct": figures["entry_slippage_pct"],
     }
     journal_context = _journal_context_for_trade(trade)
+    # ST-23: numbers in the trade's own notes, which reach the prompt above.
+    notes_numbers = note_numbers(trade)
 
     user_prompt = _FOCUS_AREA_USER_TEMPLATE.format(
         ticker=trade.get("ticker", "?"),
@@ -537,6 +719,8 @@ def generate_trade_debrief(trade_id: str) -> dict:
         r_achieved=_or_not_recorded(figures["r_achieved"]),
         r_target=source_values["r_target"] if source_values["r_target"] is not None else "not recorded",
         r_vs_target=_or_not_recorded(figures["r_vs_target"]),
+        r_basis={"planned_stop": "the planned stop", "initial_stop": "the initial stop"}.get(
+            figures["r_basis"], "not recorded"),
         journal_context=journal_context,
     )
 
@@ -571,7 +755,13 @@ def generate_trade_debrief(trade_id: str) -> dict:
 
         usage_for_audit = usage
         prescriptive_violation = scan_prescriptive(text)
-        numeric_ok = numeric_cross_check(text, source_values) and r_value_check(text, source_values)
+        numeric_ok = (numeric_cross_check(text, source_values, notes_numbers)
+                      and r_value_check(text, source_values))
+        if not numeric_ok:
+            # ST-23: numbers only, never the sentence (it is not shown or stored).
+            unmatched = unmatched_numbers(text, source_values, notes_numbers)
+            print(f"   debrief {trade_id} attempt {attempt}: numeric check failed; "
+                  f"unmatched numbers {unmatched['numeric']}, unmatched R {unmatched['r']}")
 
         if not prescriptive_violation and numeric_ok:
             focus_area_text = text

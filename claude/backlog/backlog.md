@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior — 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior — 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (PR #2365 review, EPIC-03, v9.19 — 1 new item: BLG-OPS-231); prior — 2026-12-15 (EPIC-03 PR, v9.19 — BLG-GOV-421 bannered ✅ COMPLETE, AC 3 met at PR #2362); prior — 2026-12-15 (ST-23, EPIC-03, v9.19 — 1 new item: BLG-AI-41); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2943,6 +2943,29 @@ After the v9.18 narrowing of the negation exemption, some genuine negations are 
 
 ---
 
+### BLG-AI-41 — Label what each number in the debrief prompt is, so the focus sentence states it correctly
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** ST-23 / EPIC-03, cycle `2026-12-10__release-v9.19` — local reproduction of six production debriefs (`docs/ops/debrief_numeric_check_failures_20261215.md`, After the Fix); filed on the user's direction as AI Compliance & Governance Officer — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+The focus-area prompt passes figures without saying what they are, so a sentence can pass the number check and still misstate the trade. DELL (exit 2026-09-24): the sentence repeats the exit note's "$24" loss (USD price move) while the recorded P&L, shown in the summary above it, is +£0.29 (GBP; the exchange rate moved). SNDK (exit 2026-06-23): the sentence calls the $2,048.82 stop at exit the exit price; the fill was $2,003.01. ST-23 lets numbers from the trade's own notes pass the check (ruling 2026-12-15), so v9.19 shows focus sentences on five more of the six sampled trades than before, which makes this more visible.
+
+**Scope**
+- In `_FOCUS_AREA_USER_TEMPLATE`, label P&L as GBP and P&L % as the GBP return, the exit price as the fill, the stop at exit as the stop level (not the fill), and the notes as the user's own words, so note figures are attributed to the note
+- Bump `PROMPT_VERSION`; update `trade_endpoints.md`
+- Re-run the ST-23 reproduction (six production rows, real model, numbers and §13.2 checks) before and after
+
+**Acceptance Criteria**
+- In the re-run, DELL's sentence does not call the trade a loss without saying it is the USD price move, and SNDK's does not give the stop level as the exit price
+- At least as many of the six show a focus sentence as at v9.19 (11 of 12 runs), and every shown sentence passes the §13.2 parameter-change check and the prescriptive scan
+- The number check is unchanged (no Condition 2 change)
+
+---
+
 ### BLG-GOV-389 — Decide whether the strategy-copy lint should fail CI, and whether the 200-day MA belongs in the constants module
 **Priority:** P3 (Low)
 **Type:** Governance Process / Strategy Conformance
@@ -5600,6 +5623,7 @@ When Release Planning §1.3a clears a gate in place, bound 2 of the `ESC-CLOSE-2
 ---
 
 ### BLG-GOV-421 — Enforce the prompt size budget on commits that go straight to main
+✅ COMPLETE — 2026-12-15 (AC 3 confirmed by the Sprint Execution Engine, the seal's Outstanding Action for v9.18 Carry-Forward #3). AC 1 and AC 2 shipped in v9.18 ST-23. AC 3: v9.18's post-ship closure (`f58acd2d`) raised no baseline, and the first later PR touching `claude/system/`, #2362 (EPIC-06, merge `5766d0d1`, 2026-12-14), passed with `git log f58acd2d..origin/main -- scripts/prompt_size_baseline.json` empty. The baseline raise in EPIC-03's PR (ST-25, `post_ship_closure.md` STEP 12.7) is for new content, not for that closure.
 **Priority:** P2 (Medium)
 **Type:** Governance Process
 **Owner:** Head of Specs Team; Head of Engineering
@@ -8042,6 +8066,27 @@ In November 2026, `POST /signals/generate` made 12,140 of core CRUD's 13,712 mar
 
 ---
 
+### BLG-OPS-231 — Run the secret scan before a PR opens, and stop example UUIDs failing it
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
+**Source:** PR #2365 review (EPIC-03, v9.19) — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+PR #2365 opened with Secret Scan (gitleaks) failing. The `generic-api-key` rule flagged a made-up UUID used as the example `idempotency_key` in `docs/reference/openapi.yaml` (commit `065cd63a`). It was a false positive, cleared with a `.gitleaksignore` fingerprint (`ecbde842`). The pre-commit hook skips the scan when gitleaks is not installed, which is the case in the agent execution environment, so the finding first showed in CI after the PR opened. This is the fourth fingerprint suppression of the same rule (after `5438ac65`, `38c1c24d` and `bf44f334`).
+
+**Scope**
+- Make gitleaks available to the agent execution environment, or add a pre-PR step in `execution_prompt.md` that runs the scan over `origin/main..HEAD` and halts when the tool is missing, rather than skipping silently
+- Decide (Cybersecurity & Trust Lead) whether `.gitleaks.toml` should allowlist UUID-shaped values for `generic-api-key` in `docs/reference/openapi.yaml` and `docs/specs/api_contracts/`, so a spec example does not need a per-commit fingerprint
+
+**Acceptance Criteria**
+- A branch containing a UUID example value is scanned before its PR opens, in the execution environment, and the result is visible before `gh pr create`
+- The allowlist decision is recorded with its owner and date; if adopted, a deliberately bad sample (a real-format API key in the same files) still fails the scan
+
+---
+
 ### BLG-QA-283 — Give the chart test-data seeds UK prices in pounds
 **Priority:** P3 (Low)
 **Type:** QA / Test Automation
@@ -8880,6 +8925,53 @@ ST-18's split needs the entry exchange rate (`positions.fx_rate` when the trade 
 - The production count and the date are recorded in this item or in the v9.20 QA evidence
 - The decision ((a) or (b)) is recorded with its owner and date
 - If backfilled: a Playwright or API check shows the split on a backfilled US trade, and `test_fx_split.py` covers a backfilled-rate row
+
+---
+
+### BLG-BE-244 — Make the generic idempotency-key pattern stop overlapping requests
+**Priority:** P3 (Low)
+**Type:** Backend engineering
+**Owner:** Backend Engineering Patterns Owner
+**Source:** Sprint Execution, ST-21 / EPIC-03 of `2026-12-10__release-v9.19` (the INTC duplicate exit fix; `backend_engineering_patterns.md` v1.8 §Idempotency-key pattern) — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+`backend/utils/idempotency.py::replay_or_create()` looks the key up, runs `_create()`, then stores the key, each in its own transaction. Two overlapping requests with the same `idempotency_key` both miss the lookup and both create; `ON CONFLICT DO NOTHING` only decides whose response is cached. So `POST /portfolio/position` and `POST /trade-plans` are protected against a retry after a completed request, but not against a double submit, the case that duplicated the INTC exit. No frontend sends the key today, and the `idempotency_keys` table does not exist in production (2026-12-15), so nothing relies on it yet.
+
+**Scope**
+- Make the key check and the create one unit: claim the key with a unique insert before running `_create()` (in the same transaction, or with a pending marker the replay waits on), or apply the exit variant (the key stored on the created row and checked under a lock)
+- Update `backend_engineering_patterns.md` §Idempotency-key pattern to state the fixed behaviour
+
+**Acceptance Criteria**
+- A test against a real Postgres sends two overlapping same-key requests to each endpoint and finds one created resource
+- A completed request repeated with the same key still returns the cached response
+- §Idempotency-key pattern no longer lists the overlap limit
+
+---
+
+### BLG-BE-245 — Make the Plan vs Reality panel compare R with the plan target on the plan's stop
+**Priority:** P2 (Medium)
+**Type:** Backend / Correctness
+**Owner:** Backend Engineering Patterns Owner; Metrics Definitions & Analytics Owner
+**Source:** ST-22 / EPIC-03, cycle `2026-12-10__release-v9.19` — R-basis ruling `DEL-20261215-02` (the user as Metrics Definitions & Analytics Owner): the panel is filed, not fixed in ST-22 — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+`plan_vs_reality_service.compute_plan_vs_reality()` computes `r_achieved` from `positions.initial_stop` (the strategy's 5×ATR stop) and `r_delta` against the plan's `r_target`, which is measured from the plan's own stop. The Trade History Plan vs Reality panel (`PlanVsReality.js`) therefore shows MU (exit 2026-09-30) at +0.59R, −1.61R vs a 2.2R target, where on the plan's stop it is +2.24R and the target was met. ST-22 fixed the same mismatch in the debrief (`metrics_definitions.md` §Debrief R Achieved Against the Plan Target, v1.41.0); the panel's figures are stored in `trade_history.plan_vs_reality` when the trade closes, so a fix also needs the stored rows recomputed.
+
+**Scope**
+- Apply the debrief basis to `compute_plan_vs_reality()`: the plan stop when the plan has an `r_target` and a stop below entry, else `positions.initial_stop`, and return which basis was used
+- Show the basis in the panel when it is the plan stop, in the debrief's wording
+- Recompute the stored `plan_vs_reality` for existing plan-linked trades (5 in production on 2026-12-15) with the owner's dated go-ahead, or state why not
+- Update `metrics_definitions.md`, the trade contract and the Trade History page spec
+
+**Acceptance Criteria**
+- MU (2026-09-30) shows +2.24R and +0.04R vs target in the panel, in a test built from its real figures
+- A trade with no plan, no plan stop, a plan stop at or above entry, or no R target keeps its current figures
+- The stored rows are recomputed, or the decision not to is recorded with its reason
+- The panel and the debrief show the same R achieved for the same trade
 
 ---
 

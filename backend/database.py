@@ -3,6 +3,7 @@ import re
 import logging
 import threading
 import functools
+import contextvars
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from contextlib import contextmanager
@@ -15,6 +16,7 @@ from decimal import Decimal
 import requests
 from urllib.parse import urlparse, urlencode, urlunparse, parse_qs
 from utils.upstream_call import get_timeout
+from utils.exit_idempotency import EXIT_POSITION_CHANGED_ERROR, ExitAlreadyRecorded
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +56,32 @@ def reset_ensure_once() -> None:
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+# ST-21 (BLG-BE-228, v9.19): the connection of the exit_transaction() in
+# progress on this thread or task, if any (see get_db()).
+_EXIT_TX_CONN: contextvars.ContextVar = contextvars.ContextVar("_EXIT_TX_CONN", default=None)
+
+
+class _SharedTxConn:
+    """The exit transaction's connection as get_db() hands it out: commit,
+    rollback and close do nothing (some writers, e.g. update_position(),
+    commit explicitly), so only exit_transaction() ends the transaction and
+    releases its row locks."""
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def commit(self):
+        return None
+
+    def rollback(self):
+        return None
+
+    def close(self):
+        return None
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
 if not DATABASE_URL:
     raise ValueError("DATABASE_URL environment variable not set")
 
@@ -69,7 +97,16 @@ def _clean_db_url(url: str) -> str:
 
 @contextmanager
 def get_db():
-    """Database connection context manager"""
+    """Database connection context manager.
+
+    Inside exit_transaction() (ST-21, v9.19) it yields that transaction's
+    connection and leaves commit, rollback and close to exit_transaction, so
+    the exit's existing writes run in one locked transaction.
+    """
+    shared = _EXIT_TX_CONN.get()
+    if shared is not None:
+        yield _SharedTxConn(shared)
+        return
     conn = psycopg2.connect(_clean_db_url(DATABASE_URL), cursor_factory=RealDictCursor)
     try:
         yield conn
@@ -627,7 +664,9 @@ def get_monthly_pnl_snapshots_in_range(portfolio_id: str, start_date, end_date) 
 
 
 def create_trade_history(portfolio_id: str, trade_data: Dict) -> Dict:
-    """Add a trade to history"""
+    """Add a trade to history. trade_data['idempotency_key'] (ST-21, DS-44) is
+    written only when set, so the insert works before DS-44 is applied."""
+    idempotency_key = trade_data.get('idempotency_key')
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -637,14 +676,17 @@ def create_trade_history(portfolio_id: str, trade_data: Dict) -> Dict:
                     net_proceeds, entry_fees, exit_fees, pnl, pnl_pct,
                     holding_days, exit_reason, entry_fx_rate, exit_fx_rate,
                     entry_note, exit_note, tags, fill_price, planned_entry_price,
-                    active_atr_multiplier, atr, grace_period_days, parameter_source
+                    active_atr_multiplier, atr, grace_period_days, parameter_source{idempotency_key_column}
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s{idempotency_key_value}
                 )
                 RETURNING *
-            """, (
+            """.format(
+                idempotency_key_column=", idempotency_key" if idempotency_key else "",
+                idempotency_key_value=", %s" if idempotency_key else "",
+            ), (
                 portfolio_id,
                 trade_data.get('position_id'),
                 trade_data.get('ticker'),
@@ -675,8 +717,146 @@ def create_trade_history(portfolio_id: str, trade_data: Dict) -> Dict:
                 trade_data.get('atr'),
                 trade_data.get('grace_period_days'),
                 trade_data.get('parameter_source'),
-            ))
+            ) + ((idempotency_key,) if idempotency_key else ()))
             return cur.fetchone()
+
+
+@ensure_once
+def ensure_trade_history_idempotency_key_column():
+    """DS-44 (data_model.md v2.74, ST-21, BLG-BE-228, v9.19): the exit's
+    request key. Unique, so one Exit dialog submit records one trade row;
+    NULL for rows written without a key (every row before v9.19)."""
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("ALTER TABLE trade_history ADD COLUMN IF NOT EXISTS idempotency_key UUID")
+            cur.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_history_idempotency_key "
+                "ON trade_history (idempotency_key)"
+            )
+
+
+# The stored columns an exit's figures depend on. The caller passes the values
+# it read, in stored units (a confirmed split's `split_original`), so they are
+# compared as stored, not converted back from an adjusted read.
+_EXIT_INPUT_FIELDS = ("shares", "total_cost", "fees_paid")
+
+
+def _exit_inputs_changed(locked: Dict, expected: Dict) -> bool:
+    for field in _EXIT_INPUT_FIELDS:
+        if field not in expected:
+            continue
+        before, now = expected[field], locked.get(field)
+        if before is None or now is None:
+            if before is not now:
+                return True
+            continue
+        if abs(float(now) - float(before)) > 1e-9:
+            return True
+    return False
+
+
+def find_recorded_exit(portfolio_id: str, position_id: str, idempotency_key: str):
+    """The exit already recorded under this key for this position, as an
+    ExitAlreadyRecorded (not raised), or None (ST-21, DS-44). Read before the
+    exit validates anything, so a retry after a lost response replays even
+    when the position has since changed. No lock: exit_transaction() repeats
+    the lookup under the lock for a request that overlaps the first."""
+    ensure_trade_history_idempotency_key_column()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT * FROM trade_history WHERE idempotency_key = %s AND position_id = %s",
+                (idempotency_key, position_id),
+            )
+            prior = cur.fetchone()
+            if not prior:
+                return None
+            cur.execute("SELECT cash FROM portfolios WHERE id = %s", (portfolio_id,))
+            portfolio = cur.fetchone()
+            cur.execute("SELECT status, shares FROM positions WHERE id = %s", (position_id,))
+            position = cur.fetchone() or {}
+    return ExitAlreadyRecorded(
+        dict(prior),
+        float(portfolio["cash"]) if portfolio and portfolio.get("cash") is not None else None,
+        position.get("status"),
+        float(position["shares"]) if position.get("shares") is not None else None,
+    )
+
+
+@contextmanager
+def exit_transaction(portfolio_id: str, position_id: str, expected: Optional[Dict] = None,
+                     idempotency_key: Optional[str] = None):
+    """One transaction for an exit's writes (ST-21, BLG-BE-228, v9.19).
+
+    Locks the portfolio row, then the position row (always in that order), and
+    re-checks the position under the lock, before the caller writes the trade
+    row, the position and cash through the usual functions (get_db() reuses
+    this connection). Commits when the block ends; rolls back on any error.
+
+    Raises, before anything is written:
+      ExitAlreadyRecorded -- idempotency_key is already on a trade row for this position
+      ValueError("Position not found")
+      ValueError("Position already closed")
+      ValueError(EXIT_POSITION_CHANGED_ERROR) -- the stored shares, total_cost
+        or fees_paid differ from `expected`, the stored values the caller's
+        exit figures were computed from, or the confirmed/pending split count
+        differs (a split confirmed or detected since the read). updated_at is not compared: the price
+        refresh rewrites it on every open position.
+    """
+    if _EXIT_TX_CONN.get() is not None:
+        raise RuntimeError("exit_transaction() cannot be nested")
+    conn = psycopg2.connect(_clean_db_url(DATABASE_URL), cursor_factory=RealDictCursor)
+    token = _EXIT_TX_CONN.set(conn)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT cash FROM portfolios WHERE id = %s FOR UPDATE", (portfolio_id,))
+            portfolio = cur.fetchone()
+            cur.execute(
+                "SELECT status, shares, total_cost, fees_paid FROM positions "
+                "WHERE id = %s AND portfolio_id = %s FOR UPDATE",
+                (position_id, portfolio_id),
+            )
+            locked = cur.fetchone()
+            if not locked:
+                raise ValueError("Position not found")
+            if idempotency_key:
+                cur.execute(
+                    "SELECT * FROM trade_history WHERE idempotency_key = %s AND position_id = %s",
+                    (idempotency_key, position_id),
+                )
+                prior = cur.fetchone()
+                if prior:
+                    raise ExitAlreadyRecorded(
+                        dict(prior),
+                        float(portfolio["cash"]) if portfolio and portfolio.get("cash") is not None else None,
+                        locked.get("status"),
+                        float(locked["shares"]) if locked.get("shares") is not None else None,
+                    )
+            if locked.get("status") == "closed":
+                raise ValueError("Position already closed")
+            if expected and _exit_inputs_changed(locked, expected):
+                raise ValueError(EXIT_POSITION_CHANGED_ERROR)
+            if expected and "split_confirmed" in expected:
+                cur.execute("SELECT to_regclass('position_split_adjustments') AS t")
+                if cur.fetchone()["t"] is not None:
+                    cur.execute(
+                        "SELECT COUNT(*) FILTER (WHERE confirmed_at IS NOT NULL) AS confirmed, "
+                        "COUNT(*) FILTER (WHERE confirmed_at IS NULL) AS pending "
+                        "FROM position_split_adjustments WHERE position_id = %s",
+                        (position_id,),
+                    )
+                    counts = cur.fetchone()
+                    if (int(counts["confirmed"]) != int(expected["split_confirmed"])
+                            or min(int(counts["pending"]), 1) != int(expected.get("split_pending", 0))):
+                        raise ValueError(EXIT_POSITION_CHANGED_ERROR)
+        yield conn
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        raise
+    finally:
+        _EXIT_TX_CONN.reset(token)
+        conn.close()
 
 
 def get_settings():
@@ -4444,6 +4624,9 @@ def create_pending_split_adjustment(position_id: str, ratio: float, effective_da
     ensure_position_split_adjustments_table()
     with get_db() as conn:
         with conn.cursor() as cur:
+            # ST-21: hold the position row lock, as exit_transaction() does, so a
+            # split cannot appear between an exit's split count and its commit.
+            cur.execute("SELECT id FROM positions WHERE id = %s FOR UPDATE", (position_id,))
             cur.execute(
                 """
                 INSERT INTO position_split_adjustments (position_id, ratio, effective_date, source)
@@ -4466,6 +4649,9 @@ def confirm_split_adjustment(adjustment_id: str, position_id: str, shares_before
     ensure_position_split_adjustments_table()
     with get_db() as conn:
         with conn.cursor() as cur:
+            # ST-21: hold the position row lock, as exit_transaction() does, so a
+            # split cannot appear between an exit's split count and its commit.
+            cur.execute("SELECT id FROM positions WHERE id = %s FOR UPDATE", (position_id,))
             cur.execute(
                 """
                 UPDATE position_split_adjustments

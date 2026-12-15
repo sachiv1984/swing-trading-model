@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.33
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)"); prior — 2026-12-10 (v9.19 design gate — ST-03: chat widget renamed Ask the AI, AI data note; ST-32: §Split Deep Link; ST-19: §Stop Direction decided, not built); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — two Known Deviations from Product Owner rulings: a failed earnings lookup is held 60 s; the expanded row shows "Unknown"); prior history retained — see prior entries in version control
+**Version:** 2.34
+**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — §Exit Submit: one key per dialog open; the Positions page shows "Exiting…" and a failed exit inline, no alert); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)"); prior — 2026-12-10 (v9.19 design gate — ST-03: chat widget renamed Ask the AI, AI data note; ST-32: §Split Deep Link; ST-19: §Stop Direction decided, not built); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
 **Design Source (v9.11 additions):** docs/design/2026-10-08__release-v9.11/grace-alert-calendar-days/decision_record.md
@@ -737,6 +737,24 @@ Tooltip structure, `aria-label` pattern, colour, stacking and clearing are uncha
 
 ---
 
+## Exit Submit (v2.34 — ST-21, BLG-BE-228)
+
+Applies to `ExitModal` wherever it opens: the Positions page and the Daily Position Monitor queue.
+
+- **One key per open:** each time the dialog opens it generates an `idempotency_key` (UUID, `src/lib/exitIdempotencyKey.js`) and sends it with every Confirm Exit from that open, including retries after a failure. The backend records an exit once per key and replays a recorded one when the confirm repeats it (`position_endpoints.md` v2.26.0; `data_model.md` DS-44), so a retry after a lost response closes the dialog as a success. A new open gets a new key, so two genuine identical exits from separate opens are both recorded. After an uncertain failure the page behind the dialog is refetched, so a user who closes and reopens sees what was recorded.
+- **In flight:** on both pages the confirm button reads "Exiting…" and is disabled until the request settles. Before v2.34 the Positions page did not wait for the request, so the button stayed live; a second click recorded the INTC 2026-09-08 exit twice (`docs/ops/intc_duplicate_trade_history_20261215.md`).
+- **Failure on the Positions page:** the same inline `exit-error` block as the Monitor queue, with the response `detail`. No `window.alert`. This closes `BLG-FE-241`.
+- **Failure copy, both pages** (wording ruled by the user, 2026-12-15). The first line depends on the answer; the response `detail` follows on a second line, except for the reused-key case:
+
+  | Answer | First line |
+  |--------|------------|
+  | `409` whose detail starts "An exit was already recorded from this dialog" | "An exit for {TICKER} was already recorded from this dialog, with different details. Close this dialog and check Positions before recording another exit." (no detail line) |
+  | Any other `4xx` (nothing was written) | "Could not record the exit for {TICKER}. Nothing was changed for this position." |
+  | `5xx`, timeout or dropped connection (may have been recorded) | "The exit for {TICKER} may not have been recorded. Confirm again to finish it: an exit already recorded will not be recorded twice." |
+
+  Once a failure in one open was uncertain, a later `4xx` in the same open (e.g. "Position already closed") uses the uncertain line too: it may follow a recorded exit. After any failure the positions (and, on Positions, portfolio) queries are refetched.
+- **Position changed mid-exit (`409`):** shown as a failure with the API's detail, "This position changed while the exit was being recorded. Reload Positions and check it before exiting again." Nothing was recorded.
+
 ## Daily Position Monitor Exit Queue (v2.20 — ST-01, BLG-FE-226)
 
 **Design source:** `docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md`
@@ -756,7 +774,7 @@ The Daily Position Monitor (Positions page header → **Daily Monitor** button, 
 | "Stop price hit" | "Stop Loss Hit" | "Pre-selected from the Daily Position Monitor: the price is at or below the trailing stop and the grace period has ended." *(v2.21 — ST-11)* |
 | "Market risk off" | "Risk-Off Signal" | "Pre-selected from the Daily Position Monitor: the {US\|UK} market is in a risk-off regime." |
 
-**Failure** (network error or non-2xx): `ExitModal` stays open with every entered value and the queue intact. An inline error appears at the top of the body: `AlertTriangle` + "Could not record the exit for {TICKER}. Nothing was changed for this position.", plus the response `detail` on a second line if present. `role="alert"`, `data-testid="exit-error"`, `text-rose-700 dark:text-rose-400` on `bg-rose-50 dark:bg-rose-500/10`, `border-rose-200 dark:border-rose-500/30`. The confirm button re-enables for a retry. While a submit is in flight it reads "Exiting…" and is disabled.
+**Failure** (network error or non-2xx): `ExitModal` stays open with every entered value and the queue intact. An inline error appears at the top of the body: `AlertTriangle` + "Could not record the exit for {TICKER}. Nothing was changed for this position." for a `4xx`, or the uncertain line in §Exit Submit for anything else *(v2.34)*, plus the response `detail` on a second line if present. `role="alert"`, `data-testid="exit-error"`, `text-rose-700 dark:text-rose-400` on `bg-rose-50 dark:bg-rose-500/10`, `border-rose-200 dark:border-rose-500/30`. The confirm button re-enables for a retry. While a submit is in flight it reads "Exiting…" and is disabled.
 
 **§13:** each exit is confirmed by the user, one position at a time. Nothing is submitted automatically.
 

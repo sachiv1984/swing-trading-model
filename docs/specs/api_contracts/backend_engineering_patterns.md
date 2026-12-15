@@ -1,8 +1,8 @@
 **Owner:** Backend Engineering Patterns Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Active
-**Version:** 1.7
-**Last Updated:** 2026-09-23 (ST-25, EPIC-06, v9.6, BLG-SPEC-145 — added cross-reference to the new lightweight Backend Decision Log); prior — 2026-09-09; prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — §Idempotency-key pattern: the exit records its key on the trade row under a row lock; the generic table cannot stop overlapping requests); prior — 2026-09-23 (ST-25, EPIC-06, v9.6, BLG-SPEC-145 — added cross-reference to the new lightweight Backend Decision Log); prior — 2026-09-09; prior history retained — see prior entries in version control; prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -194,6 +194,8 @@ def get_resource_endpoint(format: Optional[str] = None):
 
 **Known limitation, accepted for v7.10 scope:** the replayed response reflects the JSON-serialized form of what was originally sent to the client (via `json.dumps(..., default=str)`) — equivalent to what the original caller already received over the wire, not a live re-fetch of current resource state.
 
+**Exit variant, and a limit of the generic table (v1.8 — ST-21, EPIC-03, v9.19, BLG-BE-228):** `replay_or_create()` looks the key up, runs `_create()`, then stores the key, each in its own transaction. Two *overlapping* requests with the same key both miss the lookup and both run `_create()`; `ON CONFLICT DO NOTHING` only decides whose response is cached. So the table protects against a retry after a completed request, not a double click. `POST /positions/{position_id}/exit` therefore does not use it. Its `idempotency_key` (UUID) is stored on the trade row itself (`trade_history.idempotency_key`, unique, `data_model.md` DS-44), and the whole exit runs in `database.exit_transaction()`: lock the portfolio and position rows, look the key up under the lock, replay if found, otherwise write the trade row, position and cash, and commit once. Use this variant when the side effect itself must happen once: the key check and the write share one transaction and one lock. The gap for `POST /portfolio/position` and `POST /trade-plans` is tracked as BLG-BE-244.
+
 **Not applied to:** external, non-idempotent mutating calls this codebase makes to third parties (e.g. Alpaca paper-order sync) — that is a distinct problem (the *client-supplied* key pattern here protects *our* API surface from client retries; protecting an *outbound* call to Alpaca from network retries needs Alpaca's own `client_order_id` mechanism, tracked separately as `BLG-BE-80`).
 
 ---
@@ -249,6 +251,7 @@ def get_resource_endpoint(format: Optional[str] = None):
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.8 | 2026-12-15 | ST-21 (EPIC-03, v9.19, BLG-BE-228): §Idempotency-key pattern gains the exit variant: the key is stored on the created row (`trade_history.idempotency_key`, DS-44) and checked under a row lock in the same transaction as the write (`database.exit_transaction()`), because the generic table's check-then-store cannot stop two overlapping requests. Applied to `POST /positions/{position_id}/exit`. |
 | 1.6 | 2026-09-09 | ST-03 (EPIC-01, v9.3, BLG-BE-48): Add §Correlation-ID request tracing pattern — contextvars-based request correlation ID (`backend/utils/correlation_id.py`), propagated to every log line via a `logging.setLogRecordFactory()` override, assigned by `main.py::correlation_id_middleware` (registered outermost so it covers 401 rejections too). Documents a deviation from `structured_logging_standards.md`'s illustrative `request.state`-based sample (insufficient for service/database-layer log lines) and cross-references the pre-existing JSON-Lines-format gap (`BLG-BE-112`). Tested via `tests/test_correlation_id_propagation.py`. |
 | 1.5 | 2026-08-03 | ST-17 (EPIC-06, v8.1, BLG-BE-47): Add §Cursor-based pagination pattern for list endpoints — additive, opt-in-only keyset pagination via `backend/utils/pagination.py` (`encode_cursor`/`decode_cursor`/`cursor_where_clause`/`paginate_results`). Reference migration: `GET /trade-plans`. Tested via `tests/test_pagination.py` (pure-function coverage). Not required to retrofit all existing list endpoints in this item — the next 2 new/modified list endpoints are expected to follow this pattern. |
 | 1.4 | 2026-07-29 | ST-03 (EPIC-01, v7.10, BLG-BE-76): Add §Idempotency-key pattern for state-mutating POST endpoints — additive, opt-in-only (client-supplied key) dedup pattern via a generic `idempotency_keys` table and `utils/idempotency.py::replay_or_create`. Applied to `POST /portfolio/position` and `POST /trade-plans`; no change to behaviour when the key is absent (RISK-02). |

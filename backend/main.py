@@ -721,6 +721,7 @@ def get_portfolio_endpoint():
 # position cannot be found; every other ValueError is a 400 validation error
 # (position_endpoints.md §POST /positions/{position_id}/exit Errors).
 EXIT_NOT_FOUND_ERRORS = {"Position not found", "Portfolio not found"}
+from utils.exit_idempotency import EXIT_KEY_REUSED_ERROR, EXIT_POSITION_CHANGED_ERROR  # noqa: E402
 
 
 @app.post("/positions/{position_id}/exit")
@@ -737,15 +738,19 @@ def exit_position_endpoint(position_id: str, request: ExitPositionRequest):
             exit_date=request.exit_date,
             exit_reason=request.exit_reason,
             exit_fx_rate=request.exit_fx_rate,
-            exit_note=request.exit_note
+            exit_note=request.exit_note,
+            idempotency_key=str(request.idempotency_key) if request.idempotency_key else None,
         )
     except ValueError as e:
         status_code = 404 if str(e) in EXIT_NOT_FOUND_ERRORS else 400
         # ST-27 (BLG-BE-223, v9.18): a pending split is a state conflict.
-        if str(e) == SPLIT_PENDING_EXIT_ERROR:
+        # ST-21 (BLG-BE-228, v9.19): so is a position changed mid-exit.
+        if str(e) in (SPLIT_PENDING_EXIT_ERROR, EXIT_POSITION_CHANGED_ERROR, EXIT_KEY_REUSED_ERROR):
             status_code = 409
         raise HTTPException(status_code=status_code, detail=str(e))
-    if result.get("market") == "US" and not result.get("is_partial_exit"):
+    # A replayed request (already_recorded) synced the paper account the first time.
+    if (result.get("market") == "US" and not result.get("is_partial_exit")
+            and not result.get("already_recorded")):
         try:
             from services.alpaca_paper_sync_service import sync_close_paper_position
             sync_close_paper_position(result["ticker"])

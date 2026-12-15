@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogFooter,DialogDescription,} from "../ui/dialog";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -13,6 +13,7 @@ import { base44 } from "../../api/base44Client";
 import { cn } from "../../lib/utils";
 import { formatCurrency, formatPercent, currencyForMarket } from "../../lib/format";
 import { todayLocal } from "../../lib/localDate";
+import { exitFailureKind, newExitIdempotencyKey } from "../../lib/exitIdempotencyKey";
 
 // Optional props (v9.13 ST-01, positions.md §Daily Position Monitor Exit Queue):
 //   preselect — { reason, note }: explicit Exit Reason pre-selection that
@@ -38,12 +39,19 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
   const [preselectedReason, setPreselectedReason] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+  // ST-21 (BLG-BE-228, v9.19): one key per open, sent with every submit from
+  // it, so a repeated submit (a double click, a retry after a lost response)
+  // is recorded once (position_endpoints.md, POST /positions/{id}/exit).
+  const [idempotencyKey, setIdempotencyKey] = useState(() => newExitIdempotencyKey());
+  const uncertainSeen = useRef(false);
 
   // Seed/reset when position changes
   useEffect(() => {
     if (!position) return;
     setSubmitting(false);
     setSubmitError(null);
+    setIdempotencyKey(newExitIdempotencyKey());
+    uncertainSeen.current = false;
     const preselected = preselect?.reason || getExitCondition(position).reason;
     setPreselectedReason(preselected);
     setExitData({
@@ -228,6 +236,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
     // Build payload
     const exitPayload = {
       position_id: position.id,
+      idempotency_key: idempotencyKey,
       shares: parsedShares,
       exit_price: parsedPrice,
       exit_reason: exitData.exit_reason,
@@ -254,9 +263,14 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
       await result;
     } catch (error) {
       const detail = error?.data?.detail;
+      if (exitFailureKind(error) === "uncertain") uncertainSeen.current = true;
       setSubmitError({
         ticker: position.ticker,
         detail: typeof detail === "string" && detail.trim() ? detail : null,
+        // After an uncertain failure in this open, a later 4xx (e.g. "already
+        // closed") can follow a recorded exit, so "Nothing was changed" is
+        // never claimed again in this open.
+        kind: uncertainSeen.current && exitFailureKind(error) === "certain" ? "uncertain" : exitFailureKind(error),
       });
     } finally {
       setSubmitting(false);
@@ -300,8 +314,16 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                 >
                   <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
                   <div>
-                    <p>Could not record the exit for {submitError.ticker}. Nothing was changed for this position.</p>
-                    {submitError.detail && <p>{submitError.detail}</p>}
+                    {submitError.kind === "reused" && (
+                      <p>An exit for {submitError.ticker} was already recorded from this dialog, with different details. Close this dialog and check Positions before recording another exit.</p>
+                    )}
+                    {submitError.kind === "certain" && (
+                      <p>Could not record the exit for {submitError.ticker}. Nothing was changed for this position.</p>
+                    )}
+                    {submitError.kind === "uncertain" && (
+                      <p>The exit for {submitError.ticker} may not have been recorded. Confirm again to finish it: an exit already recorded will not be recorded twice.</p>
+                    )}
+                    {submitError.detail && submitError.kind !== "reused" && <p>{submitError.detail}</p>}
                   </div>
                 </div>
               )}
