@@ -575,11 +575,11 @@
     },
     "EPIC-03": {
       "title": "AI Output and Trade Data Correctness",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
       "pr_number": null,
       "pr_status": "none",
-      "qa_signed_off": false,
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-03.md",
       "test_scenarios": [
         "tests/test_exit_idempotency_postgres.py",
@@ -587,7 +587,10 @@
         "src/lib/exitIdempotencyKey.test.js",
         "tests/e2e/positions-exit-modal.spec.js (SC-PEM-02..05)",
         "tests/e2e/monitor-exit-queue.spec.js (SC-MEQ-02)",
-        "tests/test_debrief_service.py (TestRMeasuredFromThePlanStop, test_focus_area_prompt_gets_the_same_plan_stop_figures, test_the_debrief_uses_the_traded_plan)"
+        "tests/test_debrief_service.py (TestRMeasuredFromThePlanStop, test_focus_area_prompt_gets_the_same_plan_stop_figures, test_the_debrief_uses_the_traded_plan)",
+        "tests/test_debrief_service.py (TestNoteNumbersAreSourced, test_generate_debrief_checks_against_the_trade_notes)",
+        "tests/test_dashboard_ask_ai_contract.py",
+        "tests/e2e/ai-briefing-progressive-disclosure.spec.js (SC-PD-06)"
       ],
       "stories": {
         "ST-21": {
@@ -657,7 +660,9 @@
           "completed_utc": "2026-12-15T15:36:06Z",
           "acceptance_verified": true,
           "spec_references": [
-            "docs/ops/debrief_numeric_check_failures_20261215.md"
+            "claude/cycles/2026-12-10__release-v9.19/delegation_log.md#DEL-20261215-03",
+            "docs/ops/debrief_numeric_check_failures_20261215.md",
+            "docs/specs/api_contracts/trade_endpoints.md (v2.9.0)"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
