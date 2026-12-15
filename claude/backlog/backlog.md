@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-15 (ST-23, EPIC-03, v9.19 — 1 new item: BLG-AI-41); prior — 2026-12-15 (ST-22, EPIC-03, v9.19 — 1 new item: BLG-BE-245); prior — 2026-12-15 (ST-21, EPIC-03, `2026-12-10__release-v9.19` — 1 new item added: BLG-BE-244); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (EPIC-03 PR, v9.19 — BLG-GOV-421 bannered ✅ COMPLETE, AC 3 met at PR #2362); prior — 2026-12-15 (ST-23, EPIC-03, v9.19 — 1 new item: BLG-AI-41); prior — 2026-12-15 (ST-22, EPIC-03, v9.19 — 1 new item: BLG-BE-245); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5623,6 +5623,7 @@ When Release Planning §1.3a clears a gate in place, bound 2 of the `ESC-CLOSE-2
 ---
 
 ### BLG-GOV-421 — Enforce the prompt size budget on commits that go straight to main
+✅ COMPLETE — 2026-12-15 (AC 3 confirmed by the Sprint Execution Engine, the seal's Outstanding Action for v9.18 Carry-Forward #3). AC 1 and AC 2 shipped in v9.18 ST-23. AC 3: v9.18's post-ship closure (`f58acd2d`) raised no baseline, and the first later PR touching `claude/system/`, #2362 (EPIC-06, merge `5766d0d1`, 2026-12-14), passed with `git log f58acd2d..origin/main -- scripts/prompt_size_baseline.json` empty. The baseline raise in EPIC-03's PR (ST-25, `post_ship_closure.md` STEP 12.7) is for new content, not for that closure.
 **Priority:** P2 (Medium)
 **Type:** Governance Process
 **Owner:** Head of Specs Team; Head of Engineering
