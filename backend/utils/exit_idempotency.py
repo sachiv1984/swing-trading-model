@@ -16,8 +16,9 @@ EXIT_POSITION_CHANGED_ERROR = (
 
 
 # 409 when an idempotency_key already recorded an exit with different shares,
-# price or date (position_endpoints.md Errors). Nothing is written; the
-# frontend starts a new key after any 4xx.
+# price or date (position_endpoints.md Errors). Nothing is written. The Exit
+# dialog keeps its key for the rest of that open (positions.md, one key per
+# open), so a changed retry after a lost response gets this 409, not a second exit.
 EXIT_KEY_REUSED_ERROR = (
     "An exit was already recorded from this dialog with different details. "
     "Reload Positions and check it before recording another exit."
