@@ -90,11 +90,11 @@ CI: CI Pytest 49375241917 success. The new workflow first runs on this EPIC's PR
 
 ## DoQ Sign-Off
 
-- [ ] All acceptance criteria verified against canonical spec
-- [ ] No unresolved P0 or P1 deviations
-- [ ] Regression areas checked
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
 - [x] For any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object: N/A, no new direct URL construction
 - [x] Strategy values checked: N/A — no stop/grace/ATR/exit/sizing logic changed (ST-32 notifies about the existing split pause and changes no stop value)
-- Signed off by:
-- Date:
-- Comments:
+- Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3), on the user's explicit direction (2026-12-15)
+- Date: 2026-12-15
+- Comments: ST-32, ST-33, ST-34, ST-36 and ST-37 meet their ACs, with Playwright and pytest evidence above. All 11 CI workflows pass on `eb4a2314`. ST-35 went back to the backlog (BLG-QA-229, with a return note) because the staging API timed out; no AC is claimed for it. No deviations were filed. Follow-up: BLG-FE-358 (the 43 non-strict axe scans). The new requirements-resolve workflow (ST-37) first runs on this PR and must pass before merge. Merge order: after EPIC-03; DS-45 / data_model v2.75 leaves DS-44 to EPIC-03 (renumber at merge if EPIC-03 has no migration).
