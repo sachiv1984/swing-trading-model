@@ -581,7 +581,13 @@
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-03.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/test_exit_idempotency_postgres.py",
+        "tests/test_exit_idempotency_key.py",
+        "src/lib/exitIdempotencyKey.test.js",
+        "tests/e2e/positions-exit-modal.spec.js (SC-PEM-02..05)",
+        "tests/e2e/monitor-exit-queue.spec.js (SC-MEQ-02)"
+      ],
       "stories": {
         "ST-21": {
           "title": "INTC 2026-09-08 trade appears twice in trade history",
@@ -590,21 +596,26 @@
           "assigned_to": "human",
           "github_issue": 2338,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "065cd63a",
           "delegation_record_id": "DEL-20261215-01",
           "blocked_since_utc": "2026-12-15T11:00:39Z",
           "unblock_criteria": "User confirms the guarded production delete of trade_history 6572f8da ran and the duplicate query returns no rows (AC 2); the write-path fix (AC 3) is built by the engine meanwhile",
           "completed_utc": null,
           "acceptance_verified": false,
           "spec_references": [
-            "docs/ops/intc_duplicate_trade_history_20261215.md"
+            "docs/ops/intc_duplicate_trade_history_20261215.md",
+            "docs/specs/data_model.md (DS-44)",
+            "docs/specs/api_contracts/position_endpoints.md (v2.26.0)",
+            "docs/reference/openapi.yaml (v3.59.0)",
+            "docs/specs/frontend/pages/positions.md (v2.34)",
+            "docs/specs/api_contracts/backend_engineering_patterns.md (v1.8)"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "AC 3 write-path fix committed (065cd63a); AC 2 awaiting the user-run production delete",
           "sign_off_record": null,
-          "notes": "Cause recorded before any data change (AC 1): docs/ops/intc_duplicate_trade_history_20261215.md. Fix design ruled 2026-12-15 by the user (Backend Engineering Patterns Owner; Data Model & Domain Schema Owner): row lock plus request key (DS-44). Data fix go-ahead: the user, 2026-12-15. First-time-right: 2026-12-15 pass A - 1 done (trade_history GBP net_proceeds/native prices traced to exit_position); 7 done (one writer: position_service.exit_position; FK children trade_debriefs/trade_reflections ON DELETE CASCADE hang off the second row); 16 done (cash reconciles to 0.01, no cash fix); 17 done (readers of request_id: none besides the replay); 18 planned (fixtures from a real INTC row); 19 done (Positions and Daily Monitor both mount ExitModal); 2,3,4,6,8,11,20,21,23,24 N/A (no displayed value, threshold or copy change); 5 high review (shared exit path); raised: fix design and data go-ahead, both ruled same turn."
+          "notes": "Cause recorded before any data change (AC 1): docs/ops/intc_duplicate_trade_history_20261215.md. Fix design ruled 2026-12-15 by the user (Backend Engineering Patterns Owner; Data Model & Domain Schema Owner): row lock plus request key (DS-44). Data fix go-ahead: the user, 2026-12-15. First-time-right: 2026-12-15 pass A - 1 done (trade_history GBP net_proceeds/native prices traced to exit_position); 7 done (one writer: position_service.exit_position; FK children trade_debriefs/trade_reflections ON DELETE CASCADE hang off the second row); 16 done (cash reconciles to 0.01, no cash fix); 17 done (readers of request_id: none besides the replay); 18 planned (fixtures from a real INTC row); 19 done (Positions and Daily Monitor both mount ExitModal); 2,3,4,6,8,11,20,21,23,24 N/A (no displayed value, threshold or copy change); 5 high review (shared exit path); raised: fix design and data go-ahead, both ruled same turn. | First-time-right: 2026-12-15 pass B \u2014 9 done (5 high review passes; every finding fixed in-branch; BLG-BE-244 filed for the generic pattern only); 10 done (contract 2.26.0, openapi 3.59.0, DS-44, positions.md 2.34, patterns 1.8); 13 done (copy table read back); 18 done (DS-42-shaped split table, INTC-shaped rows); 19 done (5xx/4xx/409-reused rows asserted SC-PEM-02..05, SC-MEQ-02). BLG-FE-241 ACs met by this commit (filed v9.14, no banner; record in QA evidence)."
         },
         "ST-22": {
           "title": "Debrief \"R achieved\" uses the position's starting stop but is compared with the plan's R target",
