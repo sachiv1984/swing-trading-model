@@ -38,3 +38,20 @@ Last Updated: 2026-12-15
 - **Unblock criteria:** the user confirms the delete ran and the read-only duplicate query returns no rows; or the owner defers it, in which case AC 2 is `post-merge` and BLG-BE-228 stays open (sealed `sprint_backlog.md` ST-21 Staging-only ACs).
 - **Commit format required:** `[EPIC-03][ST-21] <description>` pushed to `exec/2026-12-10__release-v9.19/EPIC-03`
 - **Status:** Open
+
+## DEL-20261215-02
+
+- **ST Item:** ST-22 — Debrief "R achieved" uses the position's starting stop but is compared with the plan's R target
+- **EPIC:** EPIC-03
+- **Classification:** delegated_decision (basis ruling by the Metrics Definitions & Analytics Owner before the code change)
+- **Assigned to:** Metrics Definitions & Analytics Owner (the user)
+- **GitHub Issue:** #2339
+- **Branch:** exec/2026-12-10__release-v9.19/EPIC-03
+- **Delegated at:** 2026-12-15T13:51:02Z
+- **What is needed:** a ruling on which stop R achieved uses in the debrief when a plan exists. Evidence (read-only production query, 2026-12-15): `positions.initial_stop` is the strategy's 5×ATR stop (`INITIAL_ATR_MULTIPLIER = 5.0`, strategy_rules §5) set when the position is entered (INTC 5.00×; MU 5.30× and SNDK 5.62× against the since-refreshed stored ATR); the plan stop is the stop the user planned, and the plan's R target is measured from it. All 5 plan-linked production trades (6 rows, INTC duplicated) have a plan stop below entry and differ from the initial stop by over 1%. MU: +0.59R on $702.85, +2.24R on the plan's $868.00, against 2.2R.
+- **Ruling (the user, 2026-12-15, in session):** when the linked plan has a stop below entry and an R target, the debrief's R achieved and R vs target use the plan stop, and the summary names it ("+2.24R against a 2.2R target, measured from your planned stop of $868.00"); the focus-area prompt gets the same figures. A trade with no plan, or no usable plan stop, keeps the 5×ATR basis. Analytics (R distribution) stays on the canonical 5×ATR basis. The Trade History Plan vs Reality panel (stored `plan_vs_reality`, same mismatch) is filed as a backlog item, not fixed in ST-22.
+- **Spec reference:** `docs/specs/metrics_definitions.md` (new Debrief R vs plan target entry), the debrief spec
+- **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; a ruling, no workflow.
+- **Unblock criteria:** ruling recorded (met at delegation).
+- **Commit format required:** `[EPIC-03][ST-22] <description>` pushed to `exec/2026-12-10__release-v9.19/EPIC-03`
+- **Status:** Resolved — ruling given 2026-12-15T13:51:02Z
