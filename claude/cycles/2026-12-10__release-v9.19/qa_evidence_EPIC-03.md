@@ -144,3 +144,20 @@ The prompt size baseline was raised from 74,592 to 75,750 bytes, with the reason
 - Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
 - Date: 2026-12-15
 - Comments: Frontend-visible changes (ST-21, ST-24), so the autonomous class does not apply. Signed under the user's explicit direction in session, 2026-12-15. All five stories graded from their own evidence above. CI green at the branch head (`1356f6ac`) and on every story commit. Two ACs are post-merge as marked at the seal: ST-23 AC 3 (`BLG-AI-35`, `DEL-20261215-03`) and ST-24 AC 1 (`BLG-FE-328`). The story-level authority rulings are listed under QA test coverage and are cleared.
+
+---
+
+## Merge Gate Confirmations
+
+- **Director of Quality QA sign-off:** agent-mediated: Sprint Execution Engine in the Director of Quality role, under the user's explicit direction in session, 2026-12-15 (DoQ Sign-Off above). Re-confirmed by the user, as Director of Quality, in session, 2026-12-15T17:36:19Z, after the PR #2365 review (⚠️ Approved with Comments) at head `73c2db36`: the review's two fixes (`ecbde842` gitleaks false-positive suppression, `0da79bbf` comment correction) are in, and all 59 PR checks pass, including Secret Scan (gitleaks). Not a separate human sign-off of the evidence above.
+- **Product Owner acceptance:** the user, as Product Owner, in session, 2026-12-15T17:36:19Z, PR #2365. Accepted as reviewed (⚠️ Approved with Comments), including the two post-merge ACs: ST-23 AC 3 (`DEL-20261215-03`, regenerate the six production debriefs) and ST-24 AC 1 (`BLG-FE-328`, staging answer from the Dashboard card). Recorded as a comment on PR #2365 by the engine at the user's instruction.
+- **Merge:** pending. The user merges; the engine does not.
+
+**P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** no P1.
+
+| Item | Priority | PO acceptance | DoQ acceptance | Rationale |
+|---|---|---|---|---|
+| BLG-BE-245 Plan vs Reality R basis | P2, v9.20 | Accepted 2026-12-15 | Accepted 2026-12-15 | Pre-existing: the panel compares R on the initial stop with the plan target; ST-22's ruling covered the debrief only |
+| BLG-AI-41 label debrief prompt numbers | P2, v9.20 | Accepted 2026-12-15 | Accepted 2026-12-15 | Follow-up to ST-23's fail-closed rule (accepted narrowing); no Condition 2 leak remains |
+| BLG-BE-244 generic idempotency race | P3, v9.20 | Accepted 2026-12-15 | Accepted 2026-12-15 | Pre-existing in `utils/idempotency.py`; no frontend sends a key there and the table is not in production |
+| BLG-OPS-231 secret scan before PR open | P3, v9.20 | Accepted 2026-12-15 | Accepted 2026-12-15 | Found at the PR review; the finding itself was a false positive, suppressed in-branch |
