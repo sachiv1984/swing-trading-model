@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.40.0
-**Last Updated:** 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — new §Weekly Digest Alert Counts; owner ruling 2026-12-14); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — new §Price and Currency Effect (US Trades); owner approval ESC-EXEC-20261211-01); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — new §Core Loop Metrics: this ISO week's five loop counts; owner approval ESC-EXEC-20261127-01); prior history retained — see prior entries in version control
+**Version:** 1.41.0
+**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — new §Debrief R Achieved Against the Plan Target; ruling DEL-20261215-02; 1.40.0 is held by EPIC-05); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — new §Weekly Digest Alert Counts; owner ruling 2026-12-14); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — new §Price and Currency Effect (US Trades); owner approval ESC-EXEC-20261211-01); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -384,6 +384,41 @@ R = (exit_price − entry_price) / (entry_price − initial_stop_price)
 - **Metrics Definitions & Analytics Owner:** agent-mediated sign-off cleared 2026-07-09 (ST-08, EPIC-03, v6.8)
 
 ---
+
+## Debrief R Achieved Against the Plan Target
+
+**Added:** v1.41.0 — ST-22 (EPIC-03, v9.19, `BLG-BE-226`). Ruling: Metrics Definitions & Analytics Owner (the user in session, 2026-12-15, `DEL-20261215-02`).
+
+### Definition
+The R multiple the post-trade debrief (`POST /trades/{trade_id}/debrief`) states against the trade plan's R target. A plan's `r_target` is measured from the plan's own stop, so the debrief measures R achieved from the same stop whenever it can. This is not the canonical R-Multiple above, which analytics keeps using.
+
+### Formula
+```text
+R_debrief = (exit_price - entry_price) / (entry_price - stop)
+
+stop = trade_plans.planned_stop_price   when the linked plan is not abandoned,
+                                         r_target > 0 and
+                                         0 < planned_stop_price < entry_price
+     = positions.initial_stop            otherwise (canonical basis)
+```
+Rounded to 2 dp. R vs target = R_debrief − `r_target`, rounded to 2 dp. When `entry_price − stop` is missing, zero or negative, R is not computed.
+
+### Why the two stops differ
+`positions.initial_stop` is the strategy's initial stop, 5 × ATR below entry (`INITIAL_ATR_MULTIPLIER`, strategy_rules.md §5), set when the position is entered. `trade_plans.planned_stop_price` is the stop the user planned. On every plan-linked production trade read on 2026-12-15 (5 trades) the plan stop was well above the 5×ATR stop.
+
+### Worked examples (production figures)
+| Trade | Entry | Exit | 5×ATR stop | Plan stop | Canonical R | Debrief R | Target |
+|-------|-------|------|------------|-----------|-------------|-----------|--------|
+| MU, exit 2026-09-30 | $926.80 | $1,058.60 | $702.85 | $868.00 | +0.59R | +2.24R | 2.2R |
+| SNDK, exit 2026-09-28 | $1,571.00 | $1,684.14 | $1,046.47 | $1,440.00 | +0.22R | +0.86R | 2.2R |
+| INTC, exit 2026-09-08 | $93.14 | $105.50 | $60.83 | $85.00 | +0.38R | +1.52R | 2.2R |
+
+Boundary cases: no plan, an abandoned plan, a plan with no stop, a stop of 0 or below, a stop at or above entry, or no `r_target` (or one of 0 or below) — the debrief uses the canonical basis (MU: +0.59R). With several plans on one position the debrief reads the `active` or `closed` one, else the newest plan not abandoned. The debrief summary names the basis when it is the plan stop ("+2.24R against a 2.2R target, measured from your planned stop of $868.00"), and the focus-area prompt receives the same figures and basis.
+
+### Not changed
+- `GET /analytics/r-multiple-distribution` and every other analytics R figure: canonical basis.
+- The Trade History Plan vs Reality panel (`trade_history.plan_vs_reality`, stored at exit) still compares canonical R with the plan target; filed as `BLG-BE-245`.
+- Debriefs stored before `prompt_version` v1.2 keep their figures until regenerated.
 
 ## Cohort Metrics
 ### Definition
@@ -1761,6 +1796,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-15 | 1.41.0 | ST-22 (EPIC-03, v9.19, `BLG-BE-226`): new §Debrief R Achieved Against the Plan Target — the debrief measures R achieved from the plan stop when the linked plan has an `r_target` and a stop below entry, else from `positions.initial_stop`; canonical R and analytics unchanged; worked examples MU/SNDK/INTC. Numbered 1.41.0 because EPIC-05 (ST-36) holds 1.40.0 (CLAUDE.md §8 step 2a). Ruled by the Metrics Definitions & Analytics Owner (the user in session, 2026-12-15, `DEL-20261215-02`). | Sprint Execution Engine (ST-22) |
 | 2026-12-14 | 1.40.0 | ST-36 (EPIC-05, v9.19, `BLG-SPEC-205`): new §Weekly Digest Alert Counts — `alerts_fired_7d` and `alerts_dismissed_7d` over a rolling 7 × 24h window by `created_at`; "dismissed" is alerts raised in the window that are now read, not alerts read in the window (no read time is stored). Definition changed to match the computation, not the reverse: Metrics Definitions & Analytics Owner ruling 2026-12-14 (the user, in session). | Sprint Execution Engine |
 | 2026-12-11 | 1.39.0 | ST-18 (EPIC-02, v9.19, `BLG-FEAT-102`): new §Price and Currency Effect (US Trades) — per `trade_history` row, price effect = exit value at the entry rate − cost before fees, fees = entry + exit fees, currency effect = `pnl` + fees − price effect (equal to gross proceeds − exit value at the entry rate up to 3p of rounding, so the parts add to `pnl` exactly); fₑ is the position's 6 dp `fx_rate` when linked, else `entry_fx_rate`; `null` when the entry rate is missing or ≤ 0; period totals over available rows with an excluded count; worked examples. Approved by the Metrics Definitions & Analytics Owner (the user in session, 2026-12-11, `ESC-EXEC-20261211-01`). | Sprint Execution Engine (ST-18) |
 | 2026-11-27 | 1.38.0 | ST-17 (EPIC-03, v9.18, `BLG-FEAT-103`): new §Core Loop Metrics — five step counts per ISO week in UTC (signals as distinct ticker and market, plans, entries, reflections by `created_at`, reviews as distinct UTC days with a `weekly_digest_opened` event), step-to-step rates for analysis only, the recorded-not-counted `due_today_action`, worked examples. Approved by the Metrics Definitions & Analytics Owner (the user in session, 2026-11-27, `ESC-EXEC-20261127-01`). | Sprint Execution Engine (ST-17) |

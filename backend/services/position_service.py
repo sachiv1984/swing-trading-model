@@ -26,6 +26,9 @@ from database import (
     ensure_stop_last_moved_columns,
     create_position,
     update_portfolio_cash,
+    exit_transaction,
+    find_recorded_exit,
+    ensure_trade_history_idempotency_key_column,
     get_settings,
     create_trade_history,
     update_position_note,
@@ -41,7 +44,8 @@ from database import (
     mark_position_reviewed as db_mark_position_reviewed,
     create_position_audit_log_entry,
 )
-from utils.split_adjustments import stored_units_for_split, valuation_price
+from utils.split_adjustments import snap_shares, stored_units_for_split, valuation_price
+from utils.exit_idempotency import EXIT_KEY_REUSED_ERROR, ExitAlreadyRecorded, replay_matches
 from strategy_version_registry import get_current_strategy_version
 
 from utils.pricing import (
@@ -1357,10 +1361,17 @@ def exit_position(
     exit_date: Optional[str] = None,
     exit_reason: Optional[str] = None,
     exit_fx_rate: Optional[float] = None,
-    exit_note: Optional[str] = None
+    exit_note: Optional[str] = None,
+    idempotency_key: Optional[str] = None,
 ) -> Dict:
     """
     Exit a position (full or partial) and record in trade history
+
+    ST-21 (BLG-BE-228, v9.19): the trade row, the position and cash are written
+    in one transaction that locks the position (database.exit_transaction), so
+    two requests for the same exit cannot both pass the "already closed" check.
+    idempotency_key (the Exit dialog's key, DS-44) makes a repeated submit return
+    the first exit's result, with already_recorded: true, and write nothing.
     
     Args:
         position_id: UUID of position to exit
@@ -1409,6 +1420,24 @@ def exit_position(
     if not position:
         raise ValueError("Position not found")
     
+    # ST-21 (BLG-BE-228, v9.19): a repeat of a recorded exit is answered with
+    # the first result before anything is validated, since the position has
+    # changed since (closed, or fewer shares after a partial exit). A repeat
+    # that overlaps the first is caught again under the lock.
+    if idempotency_key:
+        try:
+            recorded = find_recorded_exit(portfolio_id, position_id, idempotency_key)
+        except Exception as e:
+            print(f"   ⚠️  idempotency_key lookup unavailable: {e}")
+            recorded = None
+        if isinstance(recorded, ExitAlreadyRecorded):
+            if not replay_matches(recorded.trade, shares, exit_price, exit_date,
+                                  exit_fx_rate, exit_reason, exit_note):
+                raise ValueError(EXIT_KEY_REUSED_ERROR)
+            print(f"   ↩︎ Exit request {idempotency_key} already recorded; returning the first result")
+            settings_list = get_settings()
+            return _replayed_exit_result(recorded, settings_list[0] if settings_list else None, position)
+
     if position['status'] == 'closed':
         raise ValueError("Position already closed")
 
@@ -1595,70 +1624,92 @@ def exit_position(
         **strategy_parameter_snapshot(position, holding_days),
     }
     
-    print(f"   💾 Creating trade history record...")
-    create_trade_history(portfolio_id, trade_data)
-    print(f"   ✓ Trade history created")
-    
-    # Determine if partial or full exit
-    is_partial_exit = exit_shares < total_shares
-    
-    if is_partial_exit:
-        # Partial exit - update position to reduce shares
-        remaining_shares = total_shares - exit_shares
-        # Exact remainder, not an independent re-round: total_cost/entry_fees
-        # are already 2dp (read back from a NUMERIC(12,2)/NUMERIC(10,2)
-        # column), and exit_total_cost/exit_entry_fees are already rounded
-        # above -- subtracting two already-2dp values needs no further
-        # rounding and is what makes the per-exit split telescope exactly
-        # (see the comment above exit_total_cost's computation).
-        remaining_cost = round(total_cost, 2) - exit_total_cost
-        remaining_fees = round(entry_fees, 2) - exit_entry_fees
-
-        print(f"   📝 Partial exit: {remaining_shares} shares remaining")
-
-        # ST-27 (BLG-BE-223, v9.18): after a confirmed split the row read here
-        # is in adjusted units; the stored columns stay in their original units.
-        update_position(position_id, stored_units_for_split(position, {
-            'shares': remaining_shares,
-            'total_cost': remaining_cost,
-            'fees_paid': remaining_fees
-        }))
-        
-        print(f"   ✓ Position updated: {remaining_shares} shares remaining")
-    else:
-        # Full exit - close the position
-        print(f"   💾 Full exit: closing position...")
-        
+    # ST-21 (BLG-BE-228, v9.19): DS-44 stores the request key. If the column
+    # cannot be added, the exit still runs under the lock without a key.
+    if idempotency_key:
         try:
-            update_position(position_id, {
-                'status': 'closed',
-                'exit_date': exit_date_str,
-                'exit_price': exit_price,
-                'exit_reason': reason
-            })
+            ensure_trade_history_idempotency_key_column()
+            trade_data['idempotency_key'] = idempotency_key
         except Exception as e:
-            if 'exit_date' in str(e) or 'UndefinedColumn' in str(e):
-                print(f"   ⚠️  Exit columns don't exist, updating status only")
-                update_position(position_id, {
-                    'status': 'closed'
-                })
+            print(f"   ⚠️  idempotency_key column unavailable, exiting without a key: {e}")
+            idempotency_key = None
+
+    is_partial_exit = exit_shares < total_shares
+
+    try:
+        # The stored values this exit's figures come from: a confirmed split's
+        # read is adjusted, and keeps the stored ones in split_original. The
+        # lock compares them as stored.
+        stored = position.get('split_original') or position
+        expected_inputs = {field: stored.get(field) for field in ('shares', 'total_cost', 'fees_paid')}
+        # A split confirmed or detected between the read and the lock changes
+        # the units this exit's figures are in (ST-27); the lock re-counts them.
+        # A read with no split rows in the portfolio carries no split keys: 0 and 0.
+        expected_inputs['split_confirmed'] = len(position.get('split_adjustments') or [])
+        expected_inputs['split_pending'] = 1 if position.get('split_pending') else 0
+        with exit_transaction(portfolio_id, position_id, expected_inputs, idempotency_key):
+            print(f"   💾 Creating trade history record...")
+            create_trade_history(portfolio_id, trade_data)
+            print(f"   ✓ Trade history created")
+
+            if is_partial_exit:
+                # Partial exit - update position to reduce shares
+                remaining_shares = total_shares - exit_shares
+                # Exact remainder, not an independent re-round: total_cost/entry_fees
+                # are already 2dp (read back from a NUMERIC(12,2)/NUMERIC(10,2)
+                # column), and exit_total_cost/exit_entry_fees are already rounded
+                # above -- subtracting two already-2dp values needs no further
+                # rounding and is what makes the per-exit split telescope exactly
+                # (see the comment above exit_total_cost's computation).
+                remaining_cost = round(total_cost, 2) - exit_total_cost
+                remaining_fees = round(entry_fees, 2) - exit_entry_fees
+
+                print(f"   📝 Partial exit: {remaining_shares} shares remaining")
+
+                # ST-27 (BLG-BE-223, v9.18): after a confirmed split the row read here
+                # is in adjusted units; the stored columns stay in their original units.
+                update_position(position_id, stored_units_for_split(position, {
+                    'shares': remaining_shares,
+                    'total_cost': remaining_cost,
+                    'fees_paid': remaining_fees
+                }))
+
+                print(f"   ✓ Position updated: {remaining_shares} shares remaining")
             else:
-                raise
+                # Full exit - close the position. (The pre-v9.19 fallback for
+                # missing exit columns is gone: a failed statement now aborts
+                # the whole exit transaction, and the columns exist.)
+                print(f"   💾 Full exit: closing position...")
+                update_position(position_id, {
+                    'status': 'closed',
+                    'exit_date': exit_date_str,
+                    'exit_price': exit_price,
+                    'exit_reason': reason
+                })
+                print(f"   ✓ Position closed")
 
-        print(f"   ✓ Position closed")
+            # Cash is re-read under the portfolio row lock, so a concurrent
+            # exit or cash movement is not overwritten.
+            locked_portfolio = get_portfolio() or portfolio
+            current_cash = float(locked_portfolio['cash'])
+            new_cash = current_cash + net_proceeds_gbp
+            update_portfolio_cash(portfolio_id, new_cash)
+    except ExitAlreadyRecorded as replay:
+        if not replay_matches(replay.trade, shares, exit_price, exit_date,
+                              exit_fx_rate, exit_reason, exit_note):
+            raise ValueError(EXIT_KEY_REUSED_ERROR)
+        print(f"   ↩︎ Exit request {idempotency_key} already recorded; returning the first result")
+        return _replayed_exit_result(replay, settings, position)
 
+    print(f"   ✓ Cash updated: £{current_cash:.2f} → £{new_cash:.2f}\n")
+
+    if not is_partial_exit:
         # ST-11 (BLG-BE-211, EPIC-05, v9.17): data_model.md §Trade Plan
         # Lifecycle — `active` → `closed` when the linked position closes.
         # Best-effort, like add_position()'s link step: a failure here must
         # not undo or block the exit. A partial exit leaves the plan `active`.
+        # Runs after the exit transaction commits.
         _close_linked_trade_plans(position_id, portfolio_id)
-
-    # Update portfolio cash
-    current_cash = float(portfolio['cash'])
-    new_cash = current_cash + net_proceeds_gbp
-    update_portfolio_cash(portfolio_id, new_cash)
-    
-    print(f"   ✓ Cash updated: £{current_cash:.2f} → £{new_cash:.2f}\n")
     
     return {
         "ticker": position['ticker'],
@@ -1677,6 +1728,53 @@ def exit_position(
         "is_partial_exit": is_partial_exit,
         "remaining_shares": round(total_shares - exit_shares, 4) if is_partial_exit else 0
     }
+
+def _replayed_exit_result(replay: ExitAlreadyRecorded, settings: Optional[Dict],
+                          position: Optional[Dict] = None) -> Dict:
+    """The response for a repeated exit request (ST-21, DS-44): built from the
+    trade row the first request wrote, so it shows what was recorded, plus the
+    current cash and position state. fee_breakdown is recomputed from that row
+    (it is not stored)."""
+    trade = decimal_to_float(dict(replay.trade))
+    exit_price = float(trade['exit_price'])
+    shares = float(trade['shares'])
+    fx_rate = float(trade.get('exit_fx_rate') or 1.0)
+    proceeds = calculate_exit_proceeds(
+        exit_price=exit_price,
+        shares=shares,
+        market=trade['market'],
+        exit_fx_rate=fx_rate,
+        settings=settings or {},
+    )
+    still_open = replay.position_status != 'closed'
+    # The position's current remaining shares, as the positions list shows them
+    # (split-adjusted by the splits confirmed now; the lock refuses an exit
+    # whose split count changed, so a split confirmed after the first exit
+    # is the only way this differs from the first response).
+    remaining = replay.position_shares or 0
+    factors = (position or {}).get('split_factors')
+    if factors:
+        remaining = snap_shares(remaining * factors['shares_factor'])
+    exit_date = trade.get('exit_date')
+    return {
+        "ticker": trade['ticker'],
+        "market": trade['market'],
+        "exit_price": round(exit_price, 2),
+        "shares": shares,
+        "gross_proceeds": round(float(trade.get('gross_proceeds') or 0), 2),
+        "exit_fees": round(float(trade.get('exit_fees') or 0), 2),
+        "fee_breakdown": proceeds['fee_breakdown'],
+        "net_proceeds": round(float(trade.get('net_proceeds') or 0), 2),
+        "realized_pnl": round(float(trade.get('pnl') or 0), 2),
+        "realized_pnl_pct": round(float(trade.get('pnl_pct') or 0), 2),
+        "new_cash_balance": round(replay.cash, 2) if replay.cash is not None else None,
+        "exit_fx_rate": fx_rate,
+        "exit_date": str(exit_date)[:10] if exit_date is not None else None,
+        "is_partial_exit": still_open,
+        "remaining_shares": round(remaining, 4) if still_open else 0,
+        "already_recorded": True,
+    }
+
 
 def update_note(position_id: str, entry_note: str) -> Dict:
     """

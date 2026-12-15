@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.14
-**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — Split to confirm item date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14); TL-02/TL-13/TL-14/TL-15/TL-16/TL-24 cover the new group; new TL-32 to TL-34); prior — 2026-12-11 (ST-14, EPIC-02, v9.19, BLG-FE-316 — §2 Shared Requests: one request each for GET /positions and GET /signals; 30 s cache; a write marks every query stale); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exits due sub-line drops "(§8)" (§1B, §1A, TL-22)); prior history retained — see prior entries in version control
+**Version:** 4.15
+**Last Updated:** 2026-12-15 (ST-24, EPIC-03, v9.19, BLG-FE-328 — §Card Body: the briefing card's Ask the AI posts the question only; placeholder "Ask about your portfolio…"; 4.14 is held by EPIC-05); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — Split to confirm item date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14); TL-02/TL-13/TL-14/TL-15/TL-16/TL-24 cover the new group; new TL-32 to TL-34); prior — 2026-12-11 (ST-14, EPIC-02, v9.19, BLG-FE-316 — §2 Shared Requests: one request each for GET /positions and GET /signals; 30 s cache; a write marks every query stale); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -490,6 +490,7 @@ Below header bar, above body — this is the first applied instance of the share
 |---------|---------|
 | Summary | `response.summary` — plain paragraph, 2–4 sentences |
 | Actions | `response.actions[]` — ordered list: type chip + bold ticker + description |
+| Ask the AI | *(v4.15, ST-24, BLG-FE-328)* A question box (placeholder "Ask about your portfolio…", `data-testid="briefing-chat-input"`) and send button. It posts `POST /ai/chat` with the question only (`{"question": …}`), like the floating Ask the AI widget: `context` accepts only `{ticker, position_id}` (`ai_endpoints.md`), and the chat builds the portfolio context itself, so the answer does not see the briefing's wording. Before v9.19 the card sent the summary string as `context`, which the API rejected, so every question showed "Unable to get a response. Try again." |
 
 **Action type chips:**
 
@@ -674,6 +675,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.15 | 2026-12-15 | ST-24 (EPIC-03, v9.19, BLG-FE-328): the AI Daily Briefing card's Ask the AI posts `POST /ai/chat` with the question only (it sent the summary string as `context`, rejected with 422, so every question failed); placeholder "Ask about your portfolio…" (was "Ask about today's briefing…"; the answer does not see the briefing's wording). Rulings: the user (Frontend Specifications & UX Owner; Backend Engineering Patterns Owner), 2026-12-15. Numbered 4.15 because EPIC-05 holds 4.14 (CLAUDE.md §8 step 2a). |
 | 4.14 | 2026-12-14 | ST-32 (EPIC-05, v9.19, BLG-BE-231): built §1B group 2 Split to confirm. The item's date reads `d MMM yyyy` ("14 Dec 2026"), as Positions shows it (Head of UX & Design ruling 2026-12-14, the user in session; the v4.9 worked example showed ISO). TL-02, TL-14 and TL-24 include the new group; new TL-32 to TL-34. Not a `due_today_action` (TL-31 lists the counted links; `metrics_definitions.md` §Core Loop Metrics unchanged). |
 | 4.13 | 2026-12-11 | ST-14 (EPIC-02, v9.19, BLG-FE-316): new §2 Shared Requests and Caching. One shared query each for `GET /positions` and `GET /signals` across the Dashboard elements (each requested once per load); app-wide 30 s staleTime and a write marks every query stale (Head of Engineering ruling 2026-12-11); Retry unchanged; per-position earnings requests kept (batch endpoint `BLG-BE-241`); API preconnect. Built in the same story. |
 | 4.12 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Exits due sub-line drops "(§8)" (§1B, §1A, TL-22). Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |

@@ -9,6 +9,9 @@
  *   SC-PD-03  Collapsing a section hides its content; expanding restores it (AC-01, AC-02)
  *   SC-PD-04  Default state is all sections expanded (AC-04)
  *   SC-PD-05  Collapse state persists across page reloads via localStorage (AC-03, AC-05)
+ *   SC-PD-06  Ask the AI posts only the question (tests/fixtures/dashboard_ask_ai_request.json, which
+ *             tests/test_dashboard_ask_ai_contract.py sends to the real route) and shows the answer;
+ *             placeholder "Ask about your portfolio…" (ST-24, BLG-FE-328, v9.19)
  *             Playwright: expand all → collapse market context → reload → verify still collapsed
  *
  * HashRouter: all navigation via page.goto('/#/…')
@@ -30,6 +33,7 @@ async function revealBriefing(page) {
 
 // v9.12 ST-24 (BLG-FE-210): axe color-contrast scoped to one badge.
 const AxeBuilder = require('@axe-core/playwright').default;
+const ASK_AI_REQUEST = require('../fixtures/dashboard_ask_ai_request.json');
 async function expectNoContrastViolation(page, selector) {
   // Wait out finite CSS/JS animations (dialog open, colour transitions), so axe
   // reads settled colours rather than a mid-fade frame.
@@ -285,4 +289,32 @@ test.describe('SC-PD-05 — Collapse state persists via localStorage (AC-05)', (
     await expect(page.getByTestId('section-toggle-chat_prompt')).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByTestId('section-content-chat_prompt')).toBeVisible({ timeout: 3000 });
   });
+});
+
+// ---------------------------------------------------------------------------
+// SC-PD-06 — Ask the AI sends the request the chat contract accepts (ST-24)
+// ---------------------------------------------------------------------------
+
+test('SC-PD-06: Ask the AI posts only the question and shows the answer', async ({ page }) => {
+  await stubRoutes(page);
+  const bodies = [];
+  await page.route('**/ai/chat', (route) => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ response: 'NVDA is closest to its stop.', advisory: true, model: 'm', answer_id: null }),
+    });
+  });
+  await loadDashboardWithBriefing(page);
+
+  const input = page.getByTestId('briefing-chat-input');
+  await expect(input).toHaveAttribute('placeholder', 'Ask about your portfolio…');
+  await input.fill(ASK_AI_REQUEST.question);
+  await page.getByTestId('briefing-chat-send').click();
+
+  await expect(page.getByText('NVDA is closest to its stop.')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText('Unable to get a response')).toHaveCount(0);
+  // The exact body the backend contract test accepts: no briefing summary as context.
+  expect(bodies).toEqual([ASK_AI_REQUEST.body]);
 });

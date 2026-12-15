@@ -306,6 +306,11 @@ export const base44 = {
           body.exit_note = requestData.exit_note;
         }
 
+        // ST-21 (BLG-BE-228, v9.19): the Exit dialog's key for this submit.
+        if (requestData.idempotency_key) {
+          body.idempotency_key = requestData.idempotency_key;
+        }
+
         console.log('Exit request body:', body); // Debug log
 
         const result = await doFetch(`/positions/${positionId}/exit`, {

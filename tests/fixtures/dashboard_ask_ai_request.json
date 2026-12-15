@@ -1,0 +1,5 @@
+{
+  "_comment": "ST-24 (BLG-FE-328, v9.19): the exact POST /ai/chat body the Dashboard briefing card sends for the question below. tests/e2e/ai-briefing-progressive-disclosure.spec.js (SC-PD-06) asserts the card posts this body; tests/test_dashboard_ask_ai_contract.py posts it to the real route. Keep the two in step by editing only this file.",
+  "question": "Which position is closest to its stop?",
+  "body": {"question": "Which position is closest to its stop?"}
+}

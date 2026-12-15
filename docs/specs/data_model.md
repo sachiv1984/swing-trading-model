@@ -4,7 +4,7 @@
 **Class:** Class 1
 **Status:** Canonical
 **Version:** 2.75
-**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — DS-42 (v2.72): new `position_split_adjustments` table; confirmed splits applied on read, entry fields unchanged); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -203,6 +203,7 @@ CREATE TABLE public.trade_history (
     atr NUMERIC(10, 4) NULL,
     grace_period_days INTEGER NULL,
     parameter_source VARCHAR(40) NULL,
+    idempotency_key UUID NULL,  -- DS-44: the exit's request key; uq_trade_history_idempotency_key
     CONSTRAINT trade_history_pkey PRIMARY KEY (id)
 );
 
@@ -210,6 +211,7 @@ CREATE INDEX idx_trade_history_portfolio ON public.trade_history USING btree (po
 CREATE INDEX idx_trade_history_ticker ON public.trade_history USING btree (ticker);
 CREATE INDEX idx_trade_history_tags ON public.trade_history USING gin (tags);
 CREATE INDEX idx_trade_history_position_id ON public.trade_history USING btree (position_id);
+CREATE UNIQUE INDEX uq_trade_history_idempotency_key ON public.trade_history USING btree (idempotency_key);
 ```
 
 ### Fields
@@ -246,6 +248,7 @@ CREATE INDEX idx_trade_history_position_id ON public.trade_history USING btree (
 | atr | NUMERIC(10,4) | YES | The position's stored ATR at exit (`positions.atr`). Added v2.56 (DS-29). |
 | grace_period_days | INTEGER | YES | Grace length in force at exit (§6.2 / §11: 10). Added v2.56 (DS-29). |
 | parameter_source | VARCHAR(40) | YES | Where the multiplier and grace length came from: `strategy_parameters.py@<version>` — `backend/strategy_parameters.py`, the single source of the fixed §11 values (named by the ST-16 ruling, `ESC-EXEC-20261008-01`), with the strategy version in force at exit (`strategy_version_registry.py`), e.g. `strategy_parameters.py@1.15`. Added v2.56 (DS-29). |
+| idempotency_key | UUID | YES | The exit request's key, sent by the Exit dialog (one per dialog open) in `POST /positions/{position_id}/exit`. Unique (`uq_trade_history_idempotency_key`; NULLs do not conflict), so a repeated submit is recorded once and replayed (only when its shares, price, US FX rate, date, reason and note match; otherwise `409`). `NULL` for an exit sent without a key and for every row before v9.19. Added v2.74 (DS-44). |
 
 ### Exit Reason Values
 
@@ -4011,6 +4014,63 @@ Expect 3 columns (`id`, `event_type`, `created_at`; none nullable). Counts are 0
 - Data Model & Domain Schema Owner: additive table, reversible, created at runtime by an idempotent ensure-function; no backfill; no existing table changed. Pending agent-mediated review at the EPIC-03 DoQ.
 - **Live Confirmation — staging and production:** pending, Human-Delegation deploy step (Infrastructure & Operations Owner).
 
+---
+
+## DS-44 — Add idempotency_key to trade_history (v2.74, 2026-12-15)
+
+**Story:** ST-21 (EPIC-03, v9.19) — `BLG-BE-228`. Cause record: `docs/ops/intc_duplicate_trade_history_20261215.md`. Contract: `position_endpoints.md` v2.26.0 (`POST /positions/{position_id}/exit` `idempotency_key`, `already_recorded`).
+
+**Rationale:** two exit requests for the INTC position, 1.26 s apart on 2026-09-22, both read it as open and both wrote a trade row. The exit now writes the trade row, the position and cash in one transaction that locks the portfolio and position rows (`database.exit_transaction()`), so a second full exit sees the position closed. That alone would still allow a double-submitted *partial* exit, because the position stays open. The Exit dialog therefore sends one key per open, stored here and unique, so a repeat is recorded once. Two genuine partial exits at the same price and date come from separate opens, with different keys, so no unique rule on the exit's own fields was used (it would reject them). The generic `idempotency_keys` table (§Idempotency Keys Table) was not used: it checks and stores the key in separate transactions around the work, so it cannot stop two overlapping requests.
+
+**Lock order:** an exit locks the portfolio row, then the position row, and re-checks the position's stored `shares`, `total_cost` and `fees_paid` and its confirmed and pending `position_split_adjustments` counts (DS-42). `create_pending_split_adjustment()` and `confirm_split_adjustment()` take the same position row lock first (no portfolio lock), so a split cannot be detected or confirmed between an exit's check and its commit.
+
+**Deploy order:** not a risk. `database.ensure_trade_history_idempotency_key_column()` runs the Up Migration on the first keyed exit per process. A keyed exit before the column exists still runs under the lock, without its key, if the column cannot be added. The production migration at deploy is a Human-Delegation step (Infrastructure & Operations Owner), not an AC.
+
+### Up Migration (v2.73 → v2.74)
+
+```sql
+ALTER TABLE trade_history ADD COLUMN IF NOT EXISTS idempotency_key UUID;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_history_idempotency_key
+    ON trade_history (idempotency_key);
+```
+
+No backfill: existing rows keep `NULL`, and NULLs do not conflict in a unique index.
+
+**Pre-check:** none needed. The column is new, so no existing value can conflict.
+
+### Down Migration (v2.74 → v2.73)
+
+```sql
+DROP INDEX IF EXISTS uq_trade_history_idempotency_key;
+ALTER TABLE trade_history DROP COLUMN IF EXISTS idempotency_key;
+```
+
+Roll back the code first: v2.74's exit path would add the column again. Dropping it loses only the keys; trade rows are unchanged. The lock in `exit_transaction()` needs no schema and stays.
+
+### Verification
+
+```sql
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_name = 'trade_history' AND column_name = 'idempotency_key';
+
+SELECT indexname, indexdef FROM pg_indexes
+WHERE tablename = 'trade_history' AND indexname = 'uq_trade_history_idempotency_key';
+
+SELECT position_id, exit_date, exit_price, shares, COUNT(*)
+FROM trade_history
+GROUP BY position_id, exit_date, exit_price, shares
+HAVING COUNT(*) > 1;
+```
+
+Expect one `uuid` nullable column, one unique index, and no rows from the duplicate query once the INTC duplicate is removed (DEL-20261215-01).
+
+**Sign-off:**
+- Data Model & Domain Schema Owner: design ruled by the user, 2026-12-15 (row lock plus key, named `idempotency_key`); additive nullable column, reversible, created by an idempotent ensure-function, no backfill. Pending agent-mediated review at the EPIC-03 DoQ.
+- **Live Confirmation — staging and production:** pending, Human-Delegation deploy step (Infrastructure & Operations Owner).
+
+---
+
 ## DS-45 — split_to_confirm alert type: CHECK extensions and one-per-split index (v2.75, 2026-12-14)
 
 **Story:** ST-32 (EPIC-05, v9.19) — `BLG-BE-231`. Contract: `alerts_endpoints.md` v0.16. Display: `notifications.md` §Split to Confirm Row, `dashboard.md` §1B, `positions.md` §Split Deep Link. Design: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.
@@ -4103,4 +4163,4 @@ Expect two constraints and one index. Run on real Postgres by `tests/test_split_
 
 **Document Version:** 2.75
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — DS-42 (v2.72): new `position_split_adjustments` table; confirmed splits applied on read, entry fields unchanged); prior history retained — see prior entries in version control
+**Last Review:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior history retained — see prior entries in version control

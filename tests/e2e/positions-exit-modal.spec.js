@@ -10,11 +10,18 @@
  *   SC-PEM-01  Confirm Exit sends POST /positions/{id}/exit with the expected body; the modal
  *              closes and the position leaves the open list
  *   SC-PEM-02  A failed exit (400 "Position already closed", ST-10's documented error) keeps the
- *              modal open and shows the error; the position stays in the open list
+ *              modal open and shows the inline exit-error block, with no window.alert; the
+ *              position stays in the open list (ST-21, v9.19: closes BLG-FE-241); a retry
+ *              from the same open sends the same idempotency_key
+ *   SC-PEM-03  While the exit request is in flight the button reads "Exiting…" and is disabled,
+ *              so a second click sends nothing: one POST (ST-21, BLG-BE-228, the INTC double exit)
+ *   SC-PEM-04  One idempotency_key (a UUID) per dialog open: a retry after an uncertain (5xx)
+ *              failure, whose copy says the exit may have been recorded, reuses it; a 4xx
+ *              after that keeps the uncertain copy; the next open sends a new one (ST-21, DS-44)
+ *   SC-PEM-05  A 409 for a key that already recorded a different exit shows the ruled
+ *              "already recorded" line, without the API detail, and keeps the key
  *
  * The Daily Position Monitor's exit path is covered separately by monitor-exit-queue.spec.js.
- * On the Positions page the error is shown with window.alert, not the modal's inline
- * exit-error block (BLG-FE-241), so SC-PEM-02 asserts the alert text.
  *
  * Infrastructure: Playwright page.route() network interception, under the suite's
  * API status guard. No live backend.
@@ -131,24 +138,129 @@ test('SC-PEM-01: Confirm Exit posts the exit, closes the modal and removes the p
 test('SC-PEM-02: a failed exit keeps the modal open and shows the error', async ({ page }) => {
   const state = { open: [POSITION] };
   let exitCalls = 0;
+  const keys = [];
   await stubPositionsPage(page, state);
   await page.route('**/positions/pos-pem-01/exit', (route) => {
     exitCalls += 1;
+    keys.push(route.request().postDataJSON().idempotency_key);
     return route.fulfill(json({ detail: 'Position already closed' }, 400));
   });
-  const alertMessage = new Promise((resolve) => {
-    page.once('dialog', async (dialog) => {
-      resolve(dialog.message());
-      await dialog.accept();
-    });
+  const alerts = [];
+  page.on('dialog', async (dialog) => {
+    alerts.push(dialog.message());
+    await dialog.dismiss();
   });
 
   const modal = await openExitModal(page);
   await modal.getByRole('button', { name: 'Confirm Exit' }).click();
 
-  expect(await alertMessage).toBe('Failed to exit position: Position already closed');
+  const error = modal.getByTestId('exit-error');
+  await expect(error).toBeVisible();
+  await expect(error).toHaveAttribute('role', 'alert');
+  await expect(error).toContainText('Could not record the exit for AAPL. Nothing was changed for this position.');
+  await expect(error).toContainText('Position already closed');
+  expect(alerts).toEqual([]);
   expect(exitCalls).toBe(1);
   await expect(modal).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Confirm Exit' })).toBeEnabled();
   await expect(page.getByText('1 active position', { exact: true })).toBeVisible();
+
+  // ST-21: a retry from the same open sends the same key.
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+  await expect.poll(() => exitCalls).toBe(2);
+  expect(keys[1]).toBe(keys[0]);
+});
+
+test('SC-PEM-03: Confirm Exit is disabled while the exit is in flight, so a second click sends nothing', async ({ page }) => {
+  const state = { open: [POSITION] };
+  let exitCalls = 0;
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await stubPositionsPage(page, state);
+  await page.route('**/positions/pos-pem-01/exit', async (route) => {
+    exitCalls += 1;
+    await held;
+    state.open = [];
+    return route.fulfill(json({ status: 'ok', data: { position_id: 'pos-pem-01', exit_price: 160, shares: 10 } }));
+  });
+
+  const modal = await openExitModal(page);
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+
+  const exiting = modal.getByRole('button', { name: 'Exiting…' });
+  await expect(exiting).toBeDisabled();
+  await exiting.click({ force: true });
+  await expect.poll(() => exitCalls).toBe(1);
+
+  release();
+  await expect(modal).toBeHidden({ timeout: 5000 });
+  expect(exitCalls).toBe(1);
+});
+
+test('SC-PEM-04: one idempotency_key per dialog open, reused on a retry', async ({ page }) => {
+  const state = { open: [POSITION] };
+  const keys = [];
+  let fail = true;
+  await stubPositionsPage(page, state);
+  await page.route('**/positions/pos-pem-01/exit', (route) => {
+    const body = route.request().postDataJSON();
+    keys.push(body.idempotency_key);
+    // First a 502 (may have been recorded), then a 400 for the retry.
+    if (fail && keys.length === 1) return route.fulfill(json({ detail: 'Bad gateway' }, 502));
+    if (fail) return route.fulfill(json({ detail: 'Position already closed' }, 400));
+    // A partial exit: the position stays open with fewer shares.
+    state.open = [{ ...POSITION, shares: 10 - body.shares }];
+    return route.fulfill(json({ status: 'ok', data: { position_id: 'pos-pem-01', exit_price: 160, shares: body.shares } }));
+  });
+
+  const modal = await openExitModal(page);
+  await modal.getByLabel('Shares to Exit').fill('4');
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+  const error = modal.getByTestId('exit-error');
+  await expect(error).toContainText('The exit for AAPL may not have been recorded. Confirm again to finish it: an exit already recorded will not be recorded twice.');
+  await expect(error).toContainText('Bad gateway');
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+  await expect.poll(() => keys.length).toBe(2);
+  // A 4xx after an uncertain failure in the same open may follow a recorded
+  // exit, so the copy stays uncertain rather than "Nothing was changed".
+  await expect(error).toContainText('Position already closed');
+  await expect(error).toContainText('may not have been recorded');
+  await expect(error).not.toContainText('Nothing was changed');
+
+  // Close and reopen: a new open sends a new key.
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  fail = false;
+  await page.getByRole('button', { name: 'Exit AAPL' }).click();
+  await expect(modal).toBeVisible();
+  await modal.getByLabel('Shares to Exit').fill('4');
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+  await expect(modal).toBeHidden({ timeout: 5000 });
+
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  expect(keys).toHaveLength(3);
+  keys.forEach((key) => expect(key).toMatch(uuid));
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});
+
+test('SC-PEM-05: a key that already recorded a different exit shows the "already recorded" line', async ({ page }) => {
+  const state = { open: [POSITION] };
+  const keys = [];
+  const reused = 'An exit was already recorded from this dialog with different details. Reload Positions and check it before recording another exit.';
+  await stubPositionsPage(page, state);
+  await page.route('**/positions/pos-pem-01/exit', (route) => {
+    keys.push(route.request().postDataJSON().idempotency_key);
+    return route.fulfill(json({ detail: reused }, 409));
+  });
+
+  const modal = await openExitModal(page);
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+  const error = modal.getByTestId('exit-error');
+  await expect(error).toContainText('An exit for AAPL was already recorded from this dialog, with different details. Close this dialog and check Positions before recording another exit.');
+  await expect(error).not.toContainText('Reload Positions');
+  await expect(error).not.toContainText('Nothing was changed');
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+  await expect.poll(() => keys.length).toBe(2);
+  expect(keys[1]).toBe(keys[0]);
 });

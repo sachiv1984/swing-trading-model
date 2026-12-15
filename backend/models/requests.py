@@ -4,6 +4,7 @@ Request Models for Trading Assistant API
 Pydantic models for validating incoming API requests.
 """
 
+from uuid import UUID
 from pydantic import BaseModel, validator
 from typing import Optional, List
 from datetime import datetime
@@ -129,3 +130,6 @@ class ExitPositionRequest(BaseModel):
     exit_reason: Optional[str] = "Manual Exit"
     exit_fx_rate: Optional[float] = None  # REQUIRED for US stocks, ignored for UK
     exit_note: Optional[str] = None
+    # ST-21 (BLG-BE-228, v9.19, DS-44): one key per Exit dialog open. A repeat
+    # with the same key returns the first exit's result and records nothing.
+    idempotency_key: Optional[UUID] = None
