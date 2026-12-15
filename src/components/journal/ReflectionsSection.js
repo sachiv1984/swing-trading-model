@@ -51,7 +51,7 @@ export default function ReflectionsSection({ ticker, onCount, onClearFilter }) {
     return (
       <div
         data-testid="reflections-empty"
-        className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-12 text-center"
+        className="rounded-2xl bg-app-card border border-app-line p-12 text-center"
       >
         <BookOpen className="w-10 h-10 text-app-muted mx-auto mb-3" />
         {filteredOut ? (
@@ -82,7 +82,7 @@ export default function ReflectionsSection({ ticker, onCount, onClearFilter }) {
             <div
               key={r.id}
               data-testid="reflection-card"
-              className="flex flex-col rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/5 transition-all"
+              className="flex flex-col rounded-2xl bg-app-card border border-app-line hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/5 transition-all"
             >
               <button
                 type="button"

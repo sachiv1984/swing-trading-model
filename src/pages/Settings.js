@@ -147,7 +147,7 @@ export default function Settings() {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-6"
+      className="rounded-2xl bg-app-card border border-app-line p-6"
     >
       <div className="flex items-center gap-3 mb-6">
         <div className={cn("p-2.5 rounded-xl", iconColor)}>

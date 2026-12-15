@@ -101,7 +101,7 @@ export default function StrategyCompliancePanel() {
   const { Icon } = config;
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line overflow-hidden">
+    <div className="rounded-2xl bg-app-card border border-app-line overflow-hidden">
       {/* Header — always visible */}
       <button
         type="button"

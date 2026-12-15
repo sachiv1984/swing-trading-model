@@ -3,10 +3,11 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.36
-**Last Updated:** 2026-12-11 (ST-15, EPIC-02, v9.19, BLG-FE-317 — §Accessibility motion guideline: page headers do not animate); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §Toast Notification Timing: one toast system, sonner; the Radix toaster is removed and its four error toasts reworded to §Error Messages); prior — 2026-12-11 (EPIC-01 PR review, Director of Quality — §Typography: native form controls inherit tabular numerals); prior history retained — see prior entries in version control
+**Version:** 1.37
+**Last Updated:** 2026-12-14 (ST-34, EPIC-05, v9.19, BLG-QA-281 — new `app-card` token replaces the dark card gradient; Head of UX & Design ruling 2026-12-14); prior — 2026-12-11 (ST-15, EPIC-02, v9.19, BLG-FE-317 — §Accessibility motion guideline: page headers do not animate); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §Toast Notification Timing: one toast system, sonner; the Radix toaster is removed and its four error toasts reworded to §Error Messages); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
 **v1.36 (ST-15, EPIC-02, v9.19, BLG-FE-317):** §Accessibility motion-vs-contrast guideline: `PageHeader` has no entrance animation (plain `div`, title at full opacity on first paint); the fades below the header are unchanged. Design source: `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §4.
+**v1.37 (ST-34, EPIC-05, v9.19, BLG-QA-281):** §Semantic Colour Tokens gains a ninth token, `app-card` (white / solid slate-900), for the themed card. It replaces the 22 `bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800` cards (Head of UX & Design ruling 2026-12-14): axe cannot judge text contrast over a gradient, and the loss pill measured 4.49:1 at the slate-800 end. Light theme unchanged except that the `PositionCard` corner glow is removed (ruling 2026-12-15).
 **v1.35 (ST-13, EPIC-02, v9.19, BLG-FE-315):** §Toast Notification Timing: one toast system (`sonner`, mounted once in `App.js`); the Radix toaster (`ui/toast.js`, `toaster.js`, `use-toast.js`) is removed. Its four error toasts (Notifications "mark all as read"; Performance PDF and two CSV downloads) now use `toast.error` at 8 s, worded to §Error Messages (Head of UX & Design ruling, the user in session, 2026-12-11). Design source: `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §8.
 **v1.34 (EPIC-01 PR review, v9.19, Director of Quality, 2026-12-11):** §Typography: native `input`, `select`, `textarea` and `button` inherit tabular numerals (the browser resets them).
 **v1.33 (ST-10, EPIC-01, v9.19, BLG-FE-322):** §Typography gains the tabular-numerals rule, built app-wide on `body` by ruling 2026-12-11; the Design Direction row no longer cites a stale count.
@@ -129,12 +130,13 @@ Skeleton placeholders keep their own pair, `bg-slate-300/60 dark:bg-slate-700/60
 
 Built in ST-09 (EPIC-03, v9.16).
 
-These are single-class tokens for the eight shell roles. Each maps to a pair already measured in §Light-Theme Colour Tokens, so no new colours are introduced. They are defined as CSS custom properties on `:root` and `.dark` in `src/index.css`, and exposed in `tailwind.config.js` under an `app` namespace. The namespace keeps them apart from shadcn's `--background`, `--card` and `--border`.
+These are single-class tokens for the nine shell roles. Each maps to a pair already measured in §Light-Theme Colour Tokens, so no new colours are introduced. They are defined as CSS custom properties on `:root` and `.dark` in `src/index.css`, and exposed in `tailwind.config.js` under an `app` namespace. The namespace keeps them apart from shadcn's `--background`, `--card` and `--border`.
 
 | Token | Role | Light | Dark |
 |-------|------|-------|------|
 | `app-surface` | Page base (`body`) | slate-100 `#f1f5f9` | slate-950 `#020617` |
 | `app-raised` | Card and table shell | white `#ffffff` | `rgb(30 41 59 / 0.5)` (slate-800/50) |
+| `app-card` | Themed page card (v1.37) | white `#ffffff` | slate-900 `#0f172a`, solid |
 | `app-fg` | Primary text and typed input text | slate-900 `#0f172a` | white `#ffffff` |
 | `app-muted` | Secondary and label text | slate-600 `#475569` | slate-400 `#94a3b8` |
 | `app-line` | Borders and dividers | slate-200 `#e2e8f0` | `rgb(51 65 85 / 0.5)` (slate-700/50) |
@@ -143,13 +145,14 @@ These are single-class tokens for the eight shell roles. Each maps to a pair alr
 | `app-warning` | Warning and information text | amber-700 `#b45309` | amber-400 `#fbbf24` |
 
 **Rules:**
-1. Use as `bg-app-surface`, `bg-app-raised`, `text-app-fg`, `text-app-muted`, `border-app-line`, `text-app-positive`, `text-app-negative` and `text-app-warning`. A token class themes itself, so it takes no `dark:` partner.
+1. Use as `bg-app-surface`, `bg-app-raised`, `bg-app-card`, `text-app-fg`, `text-app-muted`, `border-app-line`, `text-app-positive`, `text-app-negative` and `text-app-warning`. A token class themes itself, so it takes no `dark:` partner.
 2. Opacity modifiers (`bg-app-raised/70`) are not supported. A surface that needs a different alpha keeps an explicit `light dark:dark` pair.
 3. Rule 2 of §Light-Theme Colour Tokens still applies: `app-positive` and `app-warning` pass only on white, slate-50 and slate-100.
 4. Filled badges keep their fixed fills (rule 4 above) and are not tokenised.
 5. **Converted in ST-09:** `body` (`bg-app-surface text-app-fg`), `DashboardCard` (`bg-app-raised border-app-line`; title `app-fg`, sub-label `app-muted`), `DataTable` (container `bg-app-raised border-app-line`; header cells `app-muted`, body cells `app-fg`, dividers `app-line`) and `PageHeader` (title `app-fg`, subtitle `app-muted`). Content inside these shells moved to tokens or pairs in ST-08 (v9.17, `BLG-FE-265`; §Page Colour Token Sweep below). Explicit pairs remain valid where no token covers the role. New code uses the tokens for these eight roles.
 6. **`PageHeader` title:** solid `text-app-fg`. The earlier gradient-clipped title (`bg-clip-text text-transparent`) is removed; axe `color-contrast` cannot measure gradient text.
-7. **Hover fills** on the converted shells (`DashboardCard`, `DataTable` rows) and the `DataTable` header band keep explicit pairs (`hover:bg-slate-50 dark:hover:bg-slate-800/70`, `bg-slate-50 dark:bg-slate-800/50`), per rule 2.
+7. **Card surface (v1.37, ST-34, Head of UX & Design ruling 2026-12-14):** a themed page card uses `bg-app-card`, not a dark gradient. axe `color-contrast` cannot judge text over a gradient, so it reports it as incomplete; every text pair on the solid slate-900 measures at least 5.40:1 (the loss pill, rose-400 on rose-500/20). Do not add a new gradient or blurred decorative layer behind text. The `PositionCard` corner glow (a blurred 20% rose/emerald circle) is removed for the same reason (ruling 2026-12-15): it sat over the Exit button (4.34:1 in light). The Exit dialog's cost breakdown panel is solid `dark:bg-slate-800` (was `/50`), so its text is decided when scrolled out of view.
+8. **Hover fills** on the converted shells (`DashboardCard`, `DataTable` rows) and the `DataTable` header band keep explicit pairs (`hover:bg-slate-50 dark:hover:bg-slate-800/70`, `bg-slate-50 dark:bg-slate-800/50`), per rule 2.
 
 **Content fixes made in ST-09 (design record §5).** Once the shells turned white in the light theme, the light-theme axe scans found dark-only content inside them on the four AC pages. Each element was fixed with an explicit pair or a token; the shell list was not widened:
 - `DataState` empty and error headings: `text-slate-900 dark:text-white`. `DataState` is shared, so this reaches every consumer; consumers inside a container dark in both themes rely on that container's `dark` class (review pass 4, below).
@@ -188,7 +191,7 @@ Verified by the light-theme scans in `tests/e2e/accessibility-axe-scan.spec.js` 
 | 300-shade text | the 800 shade paired with it |
 | `bg-slate-800/50` | `bg-app-raised` |
 | `bg-slate-900` / `bg-slate-800` / `bg-slate-700` | `bg-white` / `bg-slate-100` / `bg-slate-200` paired with the dark value; with an alpha, `bg-slate-50` (`-100` for slate-700) |
-| `bg-gradient-to-* from-slate-900 to-slate-800` | `bg-white dark:bg-gradient-to-* dark:from-slate-900 dark:to-slate-800` |
+| `bg-gradient-to-* from-slate-900 to-slate-800` | `bg-white dark:bg-gradient-to-* dark:from-slate-900 dark:to-slate-800` (v1.37: now `bg-app-card`) |
 | `border-slate-700/50`, `divide-slate-700/50` | `border-app-line`, `divide-app-line` |
 | Other `border-slate-600`–`-800` | `border-slate-200` (`-300` for slate-600) paired with the dark value |
 | `hover:` variants of the above | the same light value under `hover:`, paired with `dark:hover:` |

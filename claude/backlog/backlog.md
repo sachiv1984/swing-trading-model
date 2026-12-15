@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior — 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior — 2026-12-14 (ST-29, EPIC-04, `2026-12-10__release-v9.19` — 1 new item added: BLG-OPS-226); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-14 (ST-34, EPIC-05, `2026-12-10__release-v9.19` — 1 new item added: BLG-FE-358); prior — 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior — 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8905,5 +8905,29 @@ The overlay journey for the Daily Position Monitor sometimes reports a WCAG 2.4.
 - The Daily Position Monitor journey passes 20 consecutive local runs in both themes (`--repeat-each=20`)
 - The cause (animation or real) is recorded in this item
 - No `FLAKY-QUARANTINE` marker remains for this journey
+
+---
+
+### BLG-FE-358 — Let axe decide contrast on the remaining non-strict scans (gradients, charts, overlaps)
+**Priority:** P3 (Low)
+**Type:** Frontend / Accessibility
+**Owner:** Head of UX & Design; QA & Testing Owner
+**Source:** ST-34 (EPIC-05, `2026-12-10__release-v9.19`, BLG-QA-281) — 2026-12-14
+**Effort:** M (~2d)
+**Provisional-Target:** TBD
+
+**Problem**
+After ST-34, 52 axe scans are in `STRICT_INCOMPLETE_CONTRAST` (`tests/e2e/accessibility-axe-scan.spec.js`). The rest still log page-content `color-contrast` nodes that axe cannot decide, and their real contrast is unmeasured. On 2026-12-14 the causes were: text over other background gradients (~390 nodes: Performance, Heatmap detail, Signals, Notification Preferences and History, Alert History row, AI Journal Summary, Risk Dashboard dark, System Status, Trade History and Calendar, Setup Thesis Digest, Research landing dark); text over chart or image nodes (~230: Performance, Heatmap detail, Settings AI spend trend, Risk Dashboard); text overlapped by another element (~60: Screener, Help, Replay result, Reports tax year, Trade History, Heatmap, Performance); too-short or non-text content (~30). Per-scan counts are in `docs/testing/axe_incomplete_contrast_triage.md`.
+
+**Scope**
+- For each scan in the triage table, measure the real contrast of its nodes in both themes and fix any below 4.5:1
+- Give text a solid background (the `app-card` token, `design_system.md` v1.37) or move the overlapping element, so axe can decide
+- Add each scan to `STRICT_INCOMPLETE_CONTRAST` once its log shows "0 page content"; record an exemption for chart tick text if axe cannot decide SVG text over a plot
+- Grep `src` for `opacity-` on text containers and measure each (ST-34 review found an `opacity-75` row at 3.8:1 that axe did not report)
+
+**Acceptance Criteria**
+- Every scan in the triage table is strict or has a recorded reason
+- Every node measured below 4.5:1 is fixed
+- `docs/testing/axe_incomplete_contrast_triage.md` is updated
 
 ---

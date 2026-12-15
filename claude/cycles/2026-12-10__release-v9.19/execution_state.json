@@ -861,6 +861,7 @@
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-05.md",
       "test_scenarios": [
         "src/lib/rulesFilter.test.js",
+        "tests/e2e/accessibility-axe-scan.spec.js",
         "tests/e2e/dashboard-today-list.spec.js",
         "tests/e2e/rules-filter.spec.js",
         "tests/e2e/split-to-confirm-notice.spec.js",
@@ -940,13 +941,18 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/design_system.md#Semantic Colour Tokens",
+            "docs/specs/frontend/pages/reflections.md",
+            "docs/testing/axe_incomplete_contrast_triage.md",
+            "tests/e2e/accessibility-axe-scan.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 4 done (scan log read for all 90 scans: 21 strict, 53 with page-content incomplete nodes; Positions scans = PositionsEmpty/Populated/PopulatedTable light, Cash/DailyMonitor/AdvisorChat/Exit dialogs light+dark); 2/measure done (dark card gradient slate-900→800: all text ≥4.5 at both ends except loss pill 4.49 at the slate-800 end; card glow over the Exit text 4.34 light-rose worst case, behind ≥4.79); 23 raised (22× 'bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800' → Head of UX & Design ruling 2026-12-14, the user, in session: shared app-card token, solid slate-900, all 22); 6 done (no test or spec asserts the old gradient; reflections.md container row updated); 5 medium review planned; 1,7,8,11,17-21,24 N/A (no data, copy or new state)"
+          "notes": "First-time-right: 2026-12-14 pass A — 4 done (scan log read for all 90 scans: 21 strict, 53 with page-content incomplete nodes; Positions scans = PositionsEmpty/Populated/PopulatedTable light, Cash/DailyMonitor/AdvisorChat/Exit dialogs light+dark); 2/measure done (dark card gradient slate-900→800: all text ≥4.5 at both ends except loss pill 4.49 at the slate-800 end; card glow over the Exit text 4.34 light-rose worst case, behind ≥4.79); 23 raised (22× 'bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800' → Head of UX & Design ruling 2026-12-14, the user, in session: shared app-card token, solid slate-900, all 22); 6 done (no test or spec asserts the old gradient; reflections.md container row updated); 5 medium review planned; 1,7,8,11,17-21,24 N/A (no data, copy or new state) | 2026-12-15 Head of UX & Design ruling (the user, in session): remove the PositionCard corner glow (behind-content fix left axe unable to decide). Pass B — 9 done (Exit-dialog fee panel solid in dark, fixed in-branch); 10/13 done (design_system v1.37, reflections.md v0.5, new docs/testing/axe_incomplete_contrast_triage.md; tables read back); 19/22 N/A; result: strict set 21 → 58 of 99 scans, every Positions scan strict, full scan file 100/100 locally; tall-viewport attempt for the Exit dialog reverted (it raised a new 'partially overlaps' node every run). Remaining 41 scans → BLG-FE-358. | High /code-review: 1 finding fixed in-branch (Exit dialog FX row opacity-75 → 3.8:1; removed). Page specs 212/212, exit specs 31/31, axe 100/100 locally."
         },
         "ST-35": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",

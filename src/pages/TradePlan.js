@@ -960,7 +960,7 @@ export default function TradePlan() {
 
       <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-6 print:block">
       <SectionIndex sections={planSections} className="lg:order-2" ready={formPopulated} />
-      <div className="lg:order-1 min-w-0 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-6 space-y-8">
+      <div className="lg:order-1 min-w-0 rounded-2xl bg-app-card border border-app-line p-6 space-y-8">
 
         <PlanSection id="basics">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

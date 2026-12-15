@@ -139,7 +139,7 @@ export default function Notifications() {
       </div>
 
       <NotificationTabBar />
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line divide-y divide-app-line">
+      <div className="rounded-2xl bg-app-card border border-app-line divide-y divide-app-line">
         <DataState
           loading={loading}
           error={loadError}
