@@ -586,7 +586,8 @@
         "tests/test_exit_idempotency_key.py",
         "src/lib/exitIdempotencyKey.test.js",
         "tests/e2e/positions-exit-modal.spec.js (SC-PEM-02..05)",
-        "tests/e2e/monitor-exit-queue.spec.js (SC-MEQ-02)"
+        "tests/e2e/monitor-exit-queue.spec.js (SC-MEQ-02)",
+        "tests/test_debrief_service.py (TestRMeasuredFromThePlanStop, test_focus_area_prompt_gets_the_same_plan_stop_figures, test_the_debrief_uses_the_traded_plan)"
       ],
       "stories": {
         "ST-21": {
@@ -620,25 +621,27 @@
         "ST-22": {
           "title": "Debrief \"R achieved\" uses the position's starting stop but is compared with the plan's R target",
           "classification": "delegated_decision",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2339,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "1e419b6a",
           "delegation_record_id": "DEL-20261215-02",
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-15T14:03:57Z",
+          "acceptance_verified": true,
           "spec_references": [
-            "claude/cycles/2026-12-10__release-v9.19/delegation_log.md#DEL-20261215-02"
+            "claude/cycles/2026-12-10__release-v9.19/delegation_log.md#DEL-20261215-02",
+            "docs/specs/metrics_definitions.md#debrief-r-achieved-against-the-plan-target (v1.41.0)",
+            "docs/specs/api_contracts/trade_endpoints.md (v2.9.0)"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": "Basis ruling recorded (AC 1)",
+          "deviations_filed": true,
+          "last_completed_substep": "Committed and pushed; all 4 ACs verified by tests/test_debrief_service.py",
           "sign_off_record": null,
-          "notes": "Basis ruling recorded before the code change (AC 1), the user as Metrics Definitions & Analytics Owner, 2026-12-15 (DEL-20261215-02): with a linked plan whose stop is below entry and an R target, the debrief's R achieved and R vs target use the plan stop and the summary names it; no plan or no usable plan stop keeps the 5xATR positions.initial_stop basis; analytics R distribution unchanged; Plan vs Reality panel filed, not fixed here. Cause: positions.initial_stop is the strategy's 5xATR stop (INITIAL_ATR_MULTIPLIER 5.0), the plan stop is user-entered (read-only production query: 5 plan-linked trades, all differ). | First-time-right: 2026-12-15 pass A \u2014 1 done (both stops native, from positions.initial_stop and trade_plans.planned_stop_price; 5/5 plan-linked production trades have both, every plan stop below entry); 2 done (surfaces: debrief summary, focus-area prompt, Plan vs Reality panel -> filed per ruling, R distribution unchanged; boundary cases plan stop = entry, above entry, null, no r_target, no plan); 7 raised (premise 'R target and R achieved share a stop' false -> ruled 2026-12-15); 16 done (stored debriefs keep old figures until regenerated; PROMPT_VERSION v1.1 -> v1.2 tells them apart; reported to the user); 17 done (readers of r_achieved: summary, prompt, source_values, r_value_check); 18 raised (existing MU fixture sets initial_stop = plan stop 868; real row is 702.85 -> fixture corrected in this story); 20 done (summary copy in the ruling); 3,4,5 (medium review),6,8,11,19,21-24 N/A (backend-only, no UI, no time rule)."
+          "notes": "Basis ruling recorded before the code change (AC 1), the user as Metrics Definitions & Analytics Owner, 2026-12-15 (DEL-20261215-02): with a linked plan whose stop is below entry and an R target, the debrief's R achieved and R vs target use the plan stop and the summary names it; no plan or no usable plan stop keeps the 5xATR positions.initial_stop basis; analytics R distribution unchanged; Plan vs Reality panel filed, not fixed here. Cause: positions.initial_stop is the strategy's 5xATR stop (INITIAL_ATR_MULTIPLIER 5.0), the plan stop is user-entered (read-only production query: 5 plan-linked trades, all differ). | First-time-right: 2026-12-15 pass A \u2014 1 done (both stops native, from positions.initial_stop and trade_plans.planned_stop_price; 5/5 plan-linked production trades have both, every plan stop below entry); 2 done (surfaces: debrief summary, focus-area prompt, Plan vs Reality panel -> filed per ruling, R distribution unchanged; boundary cases plan stop = entry, above entry, null, no r_target, no plan); 7 raised (premise 'R target and R achieved share a stop' false -> ruled 2026-12-15); 16 done (stored debriefs keep old figures until regenerated; PROMPT_VERSION v1.1 -> v1.2 tells them apart; reported to the user); 17 done (readers of r_achieved: summary, prompt, source_values, r_value_check); 18 raised (existing MU fixture sets initial_stop = plan stop 868; real row is 702.85 -> fixture corrected in this story); 20 done (summary copy in the ruling); 3,4,5 (medium review),6,8,11,19,21-24 N/A (backend-only, no UI, no time rule). | First-time-right: 2026-12-15 pass B \u2014 9 done (2 review findings fixed in-branch; plan chooser 'completed' fault fixed, one-class, same file); 10 done (metrics 1.41.0, trade_endpoints 2.9.0, api_changelog; no shape change so no openapi); 13 done (worked-examples table read back); 18 done (MU fixture now the real 702.85 row). Filed BLG-BE-245 per ruling."
         },
         "ST-23": {
           "title": "Debrief number check leaves out the focus sentence on every trade that went to plan",
@@ -1200,7 +1203,8 @@
     "ST-39",
     "ST-40",
     "ST-41",
-    "ST-42"
+    "ST-42",
+    "ST-22"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
