@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-15T09:46:59Z",
+  "last_updated_utc": "2026-12-15T09:56:12Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -1024,7 +1024,7 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy) | First-time-right: 2026-12-14 pass B — 3 re-run for real: current pins resolve for 3.11 (62 packages, numpy 2.4.6); numpy==2.5.3 sample fails with 'No matching distribution found' (exit 1); 10 done (cadence doc v1.1 names step 3a; Held Pins table records numpy for the Q1 2027 review); 13 done (Held Pins table read back, 8 pipes each row). | CI for 5aa15c56: CI Pytest Suite 49375241917 success. ci_pending: requirements-resolve-pinned-python.yml triggers on PRs to main/develop and pushes to them, so its first run is the EPIC-05 PR; the same check ran for real locally (pass, and numpy==2.5.3 fails). Deviation check: none."
+          "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy) | First-time-right: 2026-12-14 pass B — 3 re-run for real: current pins resolve for 3.11 (62 packages, numpy 2.4.6); numpy==2.5.3 sample fails with 'No matching distribution found' (exit 1); 10 done (cadence doc v1.1 names step 3a; Held Pins table records numpy for the Q1 2027 review); 13 done (Held Pins table read back, 8 pipes each row). | CI for 5aa15c56: CI Pytest Suite 49375241917 success. ci_pending: requirements-resolve-pinned-python.yml triggers on PRs to main/develop and pushes to them, so its first run is the EPIC-05 PR; the same check ran for real locally (pass, and numpy==2.5.3 fails). Deviation check: none. | ci_pending resolved 2026-12-15T09:56:12Z: the new workflow's first run on PR #2364 passed (run 49511385253 success)."
         }
       }
     },
