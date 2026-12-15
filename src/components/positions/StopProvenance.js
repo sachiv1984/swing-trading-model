@@ -53,8 +53,9 @@ export function StopFrozenIndicator() {
     >
       <PauseCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
       {/* ST-34 review: its own shrinkable span, so the words wrap inside a narrow
-          stop box (a flex item will not shrink below its widest word). */}
-      <span className="min-w-0 break-words hyphens-auto">Stop frozen · ATR unavailable</span>
+          stop box (a flex item will not shrink below its widest word).
+          overflow-wrap:anywhere keeps it inside in any font (CI's is wider). */}
+      <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">Stop frozen · ATR unavailable</span>
     </span>
   );
 }
@@ -65,7 +66,7 @@ export function StopProvenanceLine({ position, currency }) {
   return (
     // ST-34 (BLG-QA-281): wraps inside the narrow stop box on a position card; in
     // CI's font "ATR unavailable" ran past the box edge, and axe could not decide it.
-    <span className="text-xs font-normal text-slate-600 dark:text-slate-400 break-words hyphens-auto" data-testid="stop-provenance">
+    <span className="text-xs font-normal text-slate-600 dark:text-slate-400 hyphens-auto [overflow-wrap:anywhere]" data-testid="stop-provenance">
       {stopProvenanceText(position, currency)}
     </span>
   );
