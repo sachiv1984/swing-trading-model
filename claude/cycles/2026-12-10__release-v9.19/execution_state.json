@@ -593,16 +593,16 @@
         "ST-21": {
           "title": "INTC 2026-09-08 trade appears twice in trade history",
           "classification": "delegated_backend",
-          "status": "blocked_backend",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2338,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
           "commit_sha": "065cd63a",
           "delegation_record_id": "DEL-20261215-01",
-          "blocked_since_utc": "2026-12-15T11:00:39Z",
+          "blocked_since_utc": null,
           "unblock_criteria": "User confirms the guarded production delete of trade_history 6572f8da ran and the duplicate query returns no rows (AC 2); the write-path fix (AC 3) is built by the engine meanwhile",
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-15T14:23:14Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/ops/intc_duplicate_trade_history_20261215.md",
             "docs/specs/data_model.md (DS-44)",
@@ -613,10 +613,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": "AC 3 write-path fix committed (065cd63a); AC 2 awaiting the user-run production delete",
+          "deviations_filed": true,
+          "last_completed_substep": "AC 1 cause record (cec8acb5); AC 3 write-path fix (065cd63a); AC 2 production delete run by the user and confirmed read-only",
           "sign_off_record": null,
-          "notes": "Cause recorded before any data change (AC 1): docs/ops/intc_duplicate_trade_history_20261215.md. Fix design ruled 2026-12-15 by the user (Backend Engineering Patterns Owner; Data Model & Domain Schema Owner): row lock plus request key (DS-44). Data fix go-ahead: the user, 2026-12-15. First-time-right: 2026-12-15 pass A - 1 done (trade_history GBP net_proceeds/native prices traced to exit_position); 7 done (one writer: position_service.exit_position; FK children trade_debriefs/trade_reflections ON DELETE CASCADE hang off the second row); 16 done (cash reconciles to 0.01, no cash fix); 17 done (readers of request_id: none besides the replay); 18 planned (fixtures from a real INTC row); 19 done (Positions and Daily Monitor both mount ExitModal); 2,3,4,6,8,11,20,21,23,24 N/A (no displayed value, threshold or copy change); 5 high review (shared exit path); raised: fix design and data go-ahead, both ruled same turn. | First-time-right: 2026-12-15 pass B \u2014 9 done (5 high review passes; every finding fixed in-branch; BLG-BE-244 filed for the generic pattern only); 10 done (contract 2.26.0, openapi 3.59.0, DS-44, positions.md 2.34, patterns 1.8); 13 done (copy table read back); 18 done (DS-42-shaped split table, INTC-shaped rows); 19 done (5xx/4xx/409-reused rows asserted SC-PEM-02..05, SC-MEQ-02). BLG-FE-241 ACs met by this commit (filed v9.14, no banner; record in QA evidence)."
+          "notes": "Cause recorded before any data change (AC 1): docs/ops/intc_duplicate_trade_history_20261215.md. Fix design ruled 2026-12-15 by the user (Backend Engineering Patterns Owner; Data Model & Domain Schema Owner): row lock plus request key (DS-44). Data fix go-ahead: the user, 2026-12-15. First-time-right: 2026-12-15 pass A - 1 done (trade_history GBP net_proceeds/native prices traced to exit_position); 7 done (one writer: position_service.exit_position; FK children trade_debriefs/trade_reflections ON DELETE CASCADE hang off the second row); 16 done (cash reconciles to 0.01, no cash fix); 17 done (readers of request_id: none besides the replay); 18 planned (fixtures from a real INTC row); 19 done (Positions and Daily Monitor both mount ExitModal); 2,3,4,6,8,11,20,21,23,24 N/A (no displayed value, threshold or copy change); 5 high review (shared exit path); raised: fix design and data go-ahead, both ruled same turn. | First-time-right: 2026-12-15 pass B \u2014 9 done (5 high review passes; every finding fixed in-branch; BLG-BE-244 filed for the generic pattern only); 10 done (contract 2.26.0, openapi 3.59.0, DS-44, positions.md 2.34, patterns 1.8); 13 done (copy table read back); 18 done (DS-42-shaped split table, INTC-shaped rows); 19 done (5xx/4xx/409-reused rows asserted SC-PEM-02..05, SC-MEQ-02). BLG-FE-241 ACs met by this commit (filed v9.14, no banner; record in QA evidence). | AC 2 met 2026-12-15T14:23:14Z: the user ran the guarded delete (one row, 6572f8da); read-only duplicate query returns no rows; kept row cad2bd50 has 1 debrief, 1 reflection. DEL-20261215-01 resolved. No deviation."
         },
         "ST-22": {
           "title": "Debrief \"R achieved\" uses the position's starting stop but is compared with the plan's R target",
@@ -646,7 +646,7 @@
         "ST-23": {
           "title": "Debrief number check leaves out the focus sentence on every trade that went to plan",
           "classification": "delegated_backend",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2340,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
@@ -660,9 +660,9 @@
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "Reproduction method ruled; numbers-only logging written",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Reproduction ruled 2026-12-15 by the user (AI Compliance & Governance Officer): the failing numbers (AC 1) come from a local run of the real generate_trade_debrief() over the six production rows (read-only) with the user's Anthropic key in a 0600 scratch file, never printed; only numbers are recorded. Regenerating the six production debriefs stays a Human-Delegation step after deploy. | First-time-right: 2026-12-15 pass A \u2014 1 done (inputs: trade_history row incl. entry_note/exit_note, plan, position stops, red-flag events; notes and flags reach the prompt but not source_values); 3 done (unmatched_numbers table-tested with the fix); 7 raised (premise 'every number comes from figures' \u2014 notes are trade_history data passed into the prompt, which Condition 2 names; data decides, raise if the fix needs more); 14 done (cause named only from the recorded numbers); 16 done (stored debriefs regenerate after deploy, Human-Delegation); 17 done (readers: the check, the log line, the audit row result); 18 done (production rows, not hand-built); 2,4,5 (high review, AI compliance path),6,8,11,19-24 N/A (backend-only, no UI)."
         },
         "ST-24": {
           "title": "Dashboard briefing \"Ask the AI\" sends the summary as a string, so every question is rejected",
@@ -1168,9 +1168,7 @@
       }
     }
   },
-  "blocked_items": [
-    "ST-21"
-  ],
+  "blocked_items": [],
   "delegated_items": [],
   "completed_items": [
     "ST-01",
@@ -1204,7 +1202,8 @@
     "ST-40",
     "ST-41",
     "ST-42",
-    "ST-22"
+    "ST-22",
+    "ST-21"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {

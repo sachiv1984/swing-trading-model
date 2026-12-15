@@ -52,6 +52,8 @@ So removing the duplicate row needs no cash correction.
 
 Remove **row 1** (`6572f8da…`). Row 2 must be kept: `trade_debriefs` and `trade_reflections` reference it with `ON DELETE CASCADE`, so deleting it would also delete the debrief and the reflection. Go-ahead: the user (Product Owner), 2026-12-15, in session. Human-Delegation `DEL-20261215-01`; the engine's production connection is read-only.
 
+**Done 2026-12-15:** the user ran the guarded delete (returned row `6572f8da…` only). Read-only check afterwards: the duplicate query returns no rows; the kept row `cad2bd50…` keeps its debrief and reflection. Cash needed no change (credited once).
+
 ## Write-Path Fix
 
 Ruled 2026-12-15 by the user (Backend Engineering Patterns Owner; Data Model & Domain Schema Owner): **a row lock plus a request key**, the key named `idempotency_key` (second ruling, same day, to match the field name of `backend_engineering_patterns.md` §Idempotency-key pattern).

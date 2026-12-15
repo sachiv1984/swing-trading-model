@@ -37,7 +37,7 @@ Last Updated: 2026-12-15
 - **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; the change is run by hand, no GitHub Actions workflow is involved.
 - **Unblock criteria:** the user confirms the delete ran and the read-only duplicate query returns no rows; or the owner defers it, in which case AC 2 is `post-merge` and BLG-BE-228 stays open (sealed `sprint_backlog.md` ST-21 Staging-only ACs).
 - **Commit format required:** `[EPIC-03][ST-21] <description>` pushed to `exec/2026-12-10__release-v9.19/EPIC-03`
-- **Status:** Open
+- **Status:** Resolved — 2026-12-15T14:23:14Z. The user ran the guarded delete in the Supabase SQL editor; it returned one row (`6572f8da-c8d5-4065-b089-2e02560fe5ae`, INTC, 2026-09-08). Read-only confirmation by the engine: the duplicate query returns no rows, and the kept row `cad2bd50-60f9-4ca0-8783-bcc46c4a2e1f` keeps its 1 debrief and 1 reflection.
 
 ## DEL-20261215-02
 
