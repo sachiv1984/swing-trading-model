@@ -693,7 +693,7 @@
         "ST-25": {
           "title": "Review a sample of real output soon after any change to AI-generated text ships",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2342,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
@@ -709,7 +709,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Rulings 2026-12-15 (the user, Head of Specs Team / AI Compliance & Governance Officer): post-ship closure new STEP 12.7 (size baseline raised, reason in prompt_change_log); procedure and worked example in a linked docs page; review within 14 days of release; the AI Compliance & Governance Officer generates on-demand outputs in production; record at docs/ops/ai_output_review_<release>.md. First-time-right: 2026-12-15 pass A \u2014 7 done (grep claude/system and CLAUDE.md for an existing real-output review rule: none; STEP 12.6 is the usage/cost trigger, not output review; post-ship \u00a75 write scope gains the register path; backlog filing uses STEP 12.6's new-item exception); 24 done (prompt size: post_ship_closure.md 74,207 of a 74,592 baseline, raise in the same commit); 1 done (feature \u2192 \u00a713 review from strategy_rules.md \u00a713.5; ai_feature_touchpoint_register.md v1.0 is stale, not used); 18 done (worked example figures from BLG-BE-226 and ST-22: MU initial stop $702.85, plan stop $868.00, +0.59R vs +2.24R against 2.2R; BLG-BE-152 in production 2026-10-12, v9.11 ST-01, PR #1968); version collision check: EPIC-05 holds post_ship_closure 2.51 and OPERATIONAL_GUIDE 4.270, same as main, so 2.52/4.271 are free; 2,3,4,8,11,17,19-21,23 N/A (governance text, no UI or data)."
         }
       }
     },
