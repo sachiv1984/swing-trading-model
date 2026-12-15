@@ -638,3 +638,194 @@ def test_the_debrief_uses_the_traded_plan(
     mock_create_debrief.return_value = {"summary_text": "x", "generation_status": "ai_unavailable"}
     generate_trade_debrief("t-mu")
     assert f"measured from your planned stop of {expected_stop}" in str(mock_create_debrief.call_args)
+
+
+# ─── ST-23 (BLG-AI-35, v9.19) — numbers from the trade's own notes ────────
+# strategy_rules.md §13.2 (AI text that describes the user's data, naming the
+# post-trade debrief) and the §13.5 attestation row for the ST-06 §13 review
+# (decisions--2026-08-17__release-v8.9--ST-06-section13-review.md, CONDITIONAL),
+# Condition 2: numbers must be "taken directly from the trade_plans/
+# trade_history/SI-02 data passed into the prompt". entry_note/exit_note are
+# trade_history data passed into the prompt, so a number repeated from them is
+# sourced; a number calculated from them is not. Ruling 2026-12-15 (AI
+# Compliance & Governance Officer), docs/ops/debrief_numeric_check_failures_20261215.md.
+# §13.2's no-parameter-change rule is unaffected: the prescriptive scan runs
+# unchanged on every output.
+
+from services.debrief_service import note_numbers, unmatched_numbers  # noqa: E402
+
+# The real SNDK 2026-06-23 row (production, read-only, 2026-12-15).
+_SNDK = {
+    "entry_price": 1682.4, "exit_price": 2003.01, "pnl": 253.73, "pnl_pct": 20.14, "holding_days": 14,
+    "entry_note": "signal - momentum",
+    "exit_note": ("I entered at $1,682.40 on June 9 and sold at $2,003.01 on June 23 — a 19.1% gain in 14 days. "
+                  "SNDK surged on explosive earnings, analyst upgrades and an AI-driven NAND shortage. The stock "
+                  "peaked at $2,354.39, meaning I exited $351 below the high."),
+}
+_SNDK_SOURCE = {"entry_price": 1682.4, "exit_price": 2003.01, "pnl": 253.73, "pnl_pct": 20.14,
+                "holding_days": 14, "initial_stop": 1003.33, "stop_at_exit": 2048.82}
+
+
+class TestNoteNumbersAreSourced:
+    def test_only_amounts_and_percentages_are_taken_from_the_notes(self):
+        assert note_numbers(_SNDK) == {"$|1682.40", "$|2003.01", "%|19.1", "$|2354.39", "$|351"}
+
+    @pytest.mark.parametrize("text,ok", [
+        ("Peaked at $2,354.39.", True),
+        ("Peaked at 2354.39.", True),               # a decimal amount may be written bare
+        ("Peaked at £2,354.39.", False),            # never in another currency
+        ("A 19.1% gain.", True),
+        ("A 19.1 gain.", False),                    # the note's 19.1 is a percentage
+        ("A 19.1 % gain.", False),                  # spaced symbol: fails closed
+        ("Exited $351 below the high.", True),
+        ("Exited 351 below the high.", False),      # whole amount written bare: fails closed
+        ("It sold on June 23.", False),             # dates are not taken from the notes
+        ("A 23% gain.", False),
+        ("Held 23 trading days.", False),
+        ("Up 23 dollars.", False),
+        ("Up 23p.", False),
+        ("A 23\u2013day hold.", False),
+        ("Held 14 days.", True),                    # holding_days is a source value, not a note number
+        ("Held 9 days.", False),                    # "June 9" in the note does not count
+        ("Gave back $351 more than the peak.", True),      # "more" is not the "m" multiplier
+        ("Bought at $1,682.40, then sold.", True),        # thousands comma, trailing comma
+        ("It rallied 19.1% to $351 below the peak.", True),  # two plain numbers, not a range
+    ])
+    def test_a_note_number_needs_its_symbol(self, text, ok):
+        assert numeric_cross_check(text, _SNDK_SOURCE, note_numbers(_SNDK)) is ok
+
+    @pytest.mark.parametrize("note,text", [
+        ("Exited June 23 - shares looked weak", "It sold 23 shares."),        # fourth review pass
+        ("Sold on June 23, shares then fell 10%", "It sold 23 shares."),
+        ("Exited 2026-06-23 after earnings", "It took (23 trading days)."),
+        ("Entry 9/6, exit 23/6", "It took (6 weeks)."),
+        ("Bought at 23", "It gained at 23 dollars."),
+        ("Gave back $1.2k from the peak", "The stop sat $1.2 below the peak."),   # fifth review pass
+        ("Gave back $1.2k from the peak", "It held 1.2 weeks."),
+        ("A $2.4m position", "It rose $2.4."),
+        ("A $2.4 million position", "It held 2.4 weeks."),                    # sixth review pass
+        ("Gave back $1.2 k", "The stop sat $1.2 below."),
+        ("Range $1.2-1.5k", "The stop sat $1.2 below."),
+        ("A $3 bn company", "It rose $3."),
+        ("Stop was $1.2 below", "A $1.2k loss."),                             # multiplier in the output
+        ("Stop was $1.2 below", "A $1.2 million loss."),
+        ("Up 5%", "Up 5%pts."),
+        ("paid $1.2 slippage", "A $1.2-million position."),                  # seventh review pass
+        ("Up 19.1%", "Up 19.1%-points."),
+        ("paid $1.2 slippage", "A $1.2 MM position."),
+        ("paid $1.2 slippage", "A $1.2 mil position."),
+        ("paid $1.2 slippage", "A $1.2 b position."),
+        ("paid $1.2 slippage", "A $1.2 trillion position."),
+        ("paid $1.2 slippage", "A $1.2 thousands position."),
+        ("paid $1.2 slippage", "A $1.2 lakh position."),
+        ("paid $1.2 slippage", "Between $1.2\u2013$1.5k."),
+        ("paid $1.2 slippage", "Between $1.2 to 1.5k."),
+        ("paid $1.2 slippage", "Between $1.2/1.5k."),
+        ("a $19.10 stop", "Down 19.10 %."),
+        ("a $19.10 stop", "Down 19.10 percent."),
+        ("a $19.10 stop", "Down 19.10 cents."),
+        ("a $19.10 stop", "Down 19.10 bps."),
+        ("paid $1.2 slippage", "A $1.2 x return."),
+        ("adds at $12,13 and 14", "Added at $1,213."),                     # not thousands commas
+        ("risk 2,5% total", "Risk was 25%."),
+        ("gain $50, stop 19.1%", "A $-50 result."),                         # sign is compared
+        ("gain $50, stop 19.1%", "Down -19.1%."),
+        ("paid $1.2 slippage", "A $1.2\u200bk loss."),                      # invisible character
+        ("risk was $2.50 per share", "The stop sat 2.50 ATR below entry."),   # eighth review pass
+        ("risk was $2.50 per share", "It held 2.50 weeks."),
+        ("risk was $2.5 per share", "The stop sat 2.5 below entry."),         # one decimal: not bare
+    ])
+    def test_a_note_date_or_count_never_passes_as_another_quantity(self, note, text):
+        trade = {"entry_note": None, "exit_note": note}
+        assert not numeric_cross_check(text, _SNDK_SOURCE, note_numbers(trade))
+
+    def test_a_number_repeated_from_the_note_passes(self):
+        text = "The stock peaked at $2,354.39, $351 above where this trade exited."
+        assert not numeric_cross_check(text, _SNDK_SOURCE)          # before ST-23
+        assert numeric_cross_check(text, _SNDK_SOURCE, note_numbers(_SNDK))
+        assert unmatched_numbers(text, _SNDK_SOURCE, note_numbers(_SNDK)) == {"numeric": [], "r": []}
+
+    @pytest.mark.parametrize("calculated", [
+        "351.38",   # 2354.39 - 2003.01, calculated by the model in the reproduction
+        "2354.4",   # a rounding of a note number: note numbers pass only as written
+        "2354",
+        "19",
+        "671.99",   # 2354.39 - 1682.40
+    ])
+    def test_a_number_not_in_the_inputs_still_fails(self, calculated):
+        text = f"The stock peaked {calculated} above the exit."
+        assert not numeric_cross_check(text, _SNDK_SOURCE, note_numbers(_SNDK))
+        assert unmatched_numbers(text, _SNDK_SOURCE, note_numbers(_SNDK))["numeric"] == [calculated]
+
+    def test_computed_figures_keep_their_roundings(self):
+        # pnl_pct 20.14 still passes as 20.1 and 20 (source values, unchanged).
+        assert numeric_cross_check("A 20% gain, 20.1% exactly 20.14%.", _SNDK_SOURCE, note_numbers(_SNDK))
+
+    def test_an_r_multiple_from_a_note_still_fails_the_r_check(self):
+        trade = dict(_SNDK, exit_note="This was a 3.5R trade.")
+        source = dict(_SNDK_SOURCE, r_achieved=0.86, r_target=2.2, r_vs_target=-1.34)
+        text = "This was a 3.5R trade."
+        # An R multiple has no $/£/% symbol, so it is not taken from the note,
+        # and it still has to equal a computed R figure.
+        assert not numeric_cross_check(text, source, note_numbers(trade))
+        assert not r_value_check(text, source)
+        assert unmatched_numbers(text, source, note_numbers(trade)) == {"numeric": ["3.5"], "r": ["3.5"]}
+
+    def test_no_notes_adds_nothing(self):
+        assert note_numbers({"entry_note": None, "exit_note": ""}) == frozenset()
+
+    def test_unmatched_numbers_returns_numbers_not_text(self):
+        out = unmatched_numbers("Peak 351.38, then a 2.2R stop.", _SNDK_SOURCE)
+        assert out == {"numeric": ["351.38", "2.2"], "r": ["2.2"]}
+
+
+@pytest.mark.parametrize("model_text,shown", [
+    ("The stock peaked at $2,354.39 after this trade exited at $2,003.01.", True),   # note number
+    ("The stock peaked $351.38 above this trade's exit.", False),                     # calculated
+])
+@patch("services.debrief_service.create_claude_audit_entry")
+@patch("services.debrief_service.create_trade_debrief")
+@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_position_by_id")
+@patch("services.debrief_service.get_trade_plans_by_position")
+@patch("services.debrief_service.get_trade_by_id")
+@patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key")
+def test_generate_debrief_checks_against_the_trade_notes(
+    mock_get_trade, mock_get_plans, mock_get_position, mock_red_flags, mock_create_debrief, mock_audit,
+    model_text, shown, capsys,
+):
+    mock_get_trade.return_value = dict(_SNDK, id="t-sndk", portfolio_id="pf-1", position_id="pos-sndk",
+                                       ticker="SNDK", market="US", exit_reason="Trailing Stop")
+    mock_get_plans.return_value = []
+    mock_get_position.return_value = {"initial_stop": 1003.33, "current_stop": 2048.82}
+    mock_create_debrief.side_effect = lambda tid, pid, rec: rec
+    with patch("services.debrief_service._call_claude",
+               return_value=(model_text, MagicMock(input_tokens=1, output_tokens=1))):
+        generate_trade_debrief("t-sndk")
+    saved = mock_create_debrief.call_args.args[2]
+    assert bool(saved["focus_area_text"]) is shown
+    log = capsys.readouterr().out
+    if not shown:
+        assert saved["focus_area_omitted_reason"] == "numeric_cross_check_failed"
+        # The log names the number, never the sentence.
+        assert "['351.38']" in log
+        assert "peaked" not in log
+
+
+@pytest.mark.parametrize("note,text", [
+    ("down \u2212$120 on day one", "It was down \u2212$120 on day one."),     # typographic minus, both sides
+    ("down \u22125.2% on day one", "It was down \u22125.2%."),
+    ("pnl $-120", "A loss of -$120."),                                       # minus before or after the symbol
+    ("pnl -$120", "A loss of $-120."),
+    ("stopped at $250, or 2.5x the planned risk", "It stopped at $250, or 2.5x the planned risk."),
+    ("a $45.20 - 1x ATR stop", "The stop was $45.20."),                       # not a range: no size word
+    ("stopped at $250 and 3 points below", "It stopped at $250."),
+    ("target $45.20 to 50 percent", "The target was $45.20."),
+    ("peaked at $2,354.39", "It peaked at 2354.39 during the hold."),        # bare two-decimal amount
+])
+def test_a_correctly_repeated_note_amount_passes(note, text):
+    """ST-23 eighth review pass: realistic sentences repeating a note
+    amount must pass (2.5x, 3 and 50 are allowed source values here)."""
+    source = {"exit_price": 100.0, "r_achieved": 2.5, "holding_days": 3, "pnl_pct": 50}
+    trade = {"entry_note": note, "exit_note": None}
+    assert numeric_cross_check(text, source, note_numbers(trade)), unmatched_numbers(text, source, note_numbers(trade))

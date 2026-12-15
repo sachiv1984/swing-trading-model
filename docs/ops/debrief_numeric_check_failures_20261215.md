@@ -43,10 +43,27 @@ INTC 2026-09-08 showed a focus sentence in both runs at `v1.2`. Its stored `v1.1
 
 ## Ruling
 
-The user, as AI Compliance & Governance Officer, 2026-12-15, in session: a number that appears in the trade's own `entry_note` or `exit_note` passes the check, exactly as written (no extra roundings). Calculated numbers still fail. The prompt is unchanged; the prescriptive scan and the `strategy_rules.md` §13.2 check are untouched.
+The user, as AI Compliance & Governance Officer, 2026-12-15, in session: a number that appears in the trade's own `entry_note` or `exit_note` passes the check, exactly as written (no extra roundings); narrowed the same day to numbers the note marks with `$`, `£` or `%` (see After the Fix). Calculated numbers still fail. The prompt is unchanged; the prescriptive scan and the `strategy_rules.md` §13.2 check are untouched.
 
 This sits within Condition 2 of the ST-06 §13 review (`docs/product/decisions/decisions--2026-08-17__release-v8.9--ST-06-section13-review.md`, attested CONDITIONAL in the `strategy_rules.md` §13.5 table): numbers "taken directly from the `trade_plans`/`trade_history`/SI-02 data passed into the prompt". The notes are `trade_history` data passed into the prompt.
 
 ## After the Fix
 
-Recorded with the fix commit (same method, two runs per trade).
+Same method, two runs per trade, with `note_numbers()` passed to the check:
+
+| Trade (exit) | Run 1 | Run 2 |
+|--------------|-------|-------|
+| WDC 2026-06-22 | No focus sentence (2.4; then 0.39 — both calculated) | Shown |
+| SNDK 2026-06-23 | Shown | Shown on regeneration (first attempt: 14.9, calculated) |
+| INTC 2026-07-01 | Shown | Shown |
+| WDC 2026-08-24 | Shown | Shown |
+| INTC 2026-09-08 | Shown | Shown |
+| DELL 2026-09-24 | Shown on regeneration (first attempt: 8.0; the note has "$8") | Shown |
+
+11 of 12 runs show a focus sentence (2 of 12 before); every trade shows one in at least one run. The numbers that still fail are calculated by the model, or a rewritten form of a note number, as the ruling intends.
+
+A third run kept the shown sentences locally for the §13.2 reading: all six passed `ai_service.parameter_change_failures()` (the §13.2 check used by the briefing and chat) and the prescriptive scan, and none suggested changing stops, sizing or setups. Two observations for the owner, neither a Condition 2 failure: DELL's sentence repeats the note's "$24" loss (USD) while the recorded P&L is +£0.29 (GBP, the exchange rate moved); SNDK's says its trailing stop "exit at 2048.82", which is the stop at exit, not the $2,003.01 fill.
+
+**Narrowed rule (after the runs; the user, as AI Compliance & Governance Officer, 2026-12-15):** four code review passes each found a way a date or count in a note ("June 23") could pass back as a different quantity ("23%", "23 trading days", "23 shares") under rules that guessed a number's unit from nearby words. The ruling was narrowed to fail closed: only numbers the note marks with `$`, `£` or `%` are taken from the notes, and the output must carry the same symbol; a currency amount with decimals ("2,354.39") may be written bare, since it cannot be a date or a count. Dates, counts and other numbers in the notes do not count. Every number in the six shown sentences of the §13.2 run still passes (checked with `unmatched_numbers()` on those sentences). The model was not re-run (the key had been deleted); attempts that repeat a date from a note ("June 30", "September 18" in the runs above) now fail and regenerate, so the shown count may be somewhat below 11 of 12.
+
+Regenerating the six production debriefs is a Human-Delegation step after deploy (`sprint_backlog.md` ST-23 note).

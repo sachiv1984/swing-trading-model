@@ -43,11 +43,12 @@ Rules:
 ### trade_endpoints.md — v2.9.0 (UPDATED)
 
 **EPIC:** EPIC-03
-**ST:** ST-22
+**ST:** ST-22, ST-23
 
 | Change | Details |
 |--------|---------|
 | Updated endpoint: POST /trades/{trade_id}/debrief | `summary_text` measures R achieved from the plan stop when the linked plan has a stop below entry and an R target, and names it ("measured from your planned stop of $868.00"); otherwise from `positions.initial_stop` as before (ruling DEL-20261215-02, BLG-BE-226). `prompt_version` v1.1 → v1.2. Response schema unchanged. |
+| Updated endpoint: POST /trades/{trade_id}/debrief (ST-23) | The focus-area number check also accepts numbers the trade's own `entry_note`/`exit_note` marks with `$`, `£` or `%`, exactly as written with the same symbol (BLG-AI-35; ruling 2026-12-15). Calculated numbers still fail. Response schema unchanged. |
 
 ### position_endpoints.md — v2.26.0 (UPDATED)
 

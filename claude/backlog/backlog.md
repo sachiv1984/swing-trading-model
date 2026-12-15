@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19 — 1 new item: BLG-BE-245); prior — 2026-12-15 (ST-21, EPIC-03, `2026-12-10__release-v9.19` — 1 new item added: BLG-BE-244); prior — 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (ST-23, EPIC-03, v9.19 — 1 new item: BLG-AI-41); prior — 2026-12-15 (ST-22, EPIC-03, v9.19 — 1 new item: BLG-BE-245); prior — 2026-12-15 (ST-21, EPIC-03, `2026-12-10__release-v9.19` — 1 new item added: BLG-BE-244); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2940,6 +2940,29 @@ After the v9.18 narrowing of the negation exemption, some genuine negations are 
 - The ruling is recorded before the code change
 - Each sentence above gets the ruled result, in a test
 - Every existing briefing, chat and journal-summary test keeps its result
+
+---
+
+### BLG-AI-41 — Label what each number in the debrief prompt is, so the focus sentence states it correctly
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** ST-23 / EPIC-03, cycle `2026-12-10__release-v9.19` — local reproduction of six production debriefs (`docs/ops/debrief_numeric_check_failures_20261215.md`, After the Fix); filed on the user's direction as AI Compliance & Governance Officer — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+The focus-area prompt passes figures without saying what they are, so a sentence can pass the number check and still misstate the trade. DELL (exit 2026-09-24): the sentence repeats the exit note's "$24" loss (USD price move) while the recorded P&L, shown in the summary above it, is +£0.29 (GBP; the exchange rate moved). SNDK (exit 2026-06-23): the sentence calls the $2,048.82 stop at exit the exit price; the fill was $2,003.01. ST-23 lets numbers from the trade's own notes pass the check (ruling 2026-12-15), so v9.19 shows focus sentences on five more of the six sampled trades than before, which makes this more visible.
+
+**Scope**
+- In `_FOCUS_AREA_USER_TEMPLATE`, label P&L as GBP and P&L % as the GBP return, the exit price as the fill, the stop at exit as the stop level (not the fill), and the notes as the user's own words, so note figures are attributed to the note
+- Bump `PROMPT_VERSION`; update `trade_endpoints.md`
+- Re-run the ST-23 reproduction (six production rows, real model, numbers and §13.2 checks) before and after
+
+**Acceptance Criteria**
+- In the re-run, DELL's sentence does not call the trade a loss without saying it is the USD price move, and SNDK's does not give the stop level as the exit price
+- At least as many of the six show a focus sentence as at v9.19 (11 of 12 runs), and every shown sentence passes the §13.2 parameter-change check and the prescriptive scan
+- The number check is unchanged (no Condition 2 change)
 
 ---
 
