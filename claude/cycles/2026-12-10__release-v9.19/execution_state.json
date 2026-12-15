@@ -656,13 +656,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/ops/debrief_numeric_check_failures_20261215.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": "Reproduction method ruled; numbers-only logging written",
+          "last_completed_substep": "AC 1: failing numbers recorded before the fix; fix ruled",
           "sign_off_record": null,
-          "notes": "Reproduction ruled 2026-12-15 by the user (AI Compliance & Governance Officer): the failing numbers (AC 1) come from a local run of the real generate_trade_debrief() over the six production rows (read-only) with the user's Anthropic key in a 0600 scratch file, never printed; only numbers are recorded. Regenerating the six production debriefs stays a Human-Delegation step after deploy. | First-time-right: 2026-12-15 pass A \u2014 1 done (inputs: trade_history row incl. entry_note/exit_note, plan, position stops, red-flag events; notes and flags reach the prompt but not source_values); 3 done (unmatched_numbers table-tested with the fix); 7 raised (premise 'every number comes from figures' \u2014 notes are trade_history data passed into the prompt, which Condition 2 names; data decides, raise if the fix needs more); 14 done (cause named only from the recorded numbers); 16 done (stored debriefs regenerate after deploy, Human-Delegation); 17 done (readers: the check, the log line, the audit row result); 18 done (production rows, not hand-built); 2,4,5 (high review, AI compliance path),6,8,11,19-24 N/A (backend-only, no UI)."
+          "notes": "Reproduction ruled 2026-12-15 by the user (AI Compliance & Governance Officer): the failing numbers (AC 1) come from a local run of the real generate_trade_debrief() over the six production rows (read-only) with the user's Anthropic key in a 0600 scratch file, never printed; only numbers are recorded. Regenerating the six production debriefs stays a Human-Delegation step after deploy. | First-time-right: 2026-12-15 pass A \u2014 1 done (inputs: trade_history row incl. entry_note/exit_note, plan, position stops, red-flag events; notes and flags reach the prompt but not source_values); 3 done (unmatched_numbers table-tested with the fix); 7 raised (premise 'every number comes from figures' \u2014 notes are trade_history data passed into the prompt, which Condition 2 names; data decides, raise if the fix needs more); 14 done (cause named only from the recorded numbers); 16 done (stored debriefs regenerate after deploy, Human-Delegation); 17 done (readers: the check, the log line, the audit row result); 18 done (production rows, not hand-built); 2,4,5 (high review, AI compliance path),6,8,11,19-24 N/A (backend-only, no UI). | AC 1 met 2026-12-15: failing numbers for the six trades recorded in docs/ops/debrief_numeric_check_failures_20261215.md (33/38 from the trade's own notes; 5 model-calculated). Fix ruled 2026-12-15 by the user (AI Compliance & Governance Officer): numbers in the trade's own entry/exit note pass exactly as written; calculated numbers still fail; prompt unchanged."
         },
         "ST-24": {
           "title": "Dashboard briefing \"Ask the AI\" sends the summary as a string, so every question is rejected",
