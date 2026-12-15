@@ -98,3 +98,9 @@ CI: CI Pytest 49375241917 success. The new workflow first runs on this EPIC's PR
 - Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3), on the user's explicit direction (2026-12-15)
 - Date: 2026-12-15
 - Comments: ST-32, ST-33, ST-34, ST-36 and ST-37 meet their ACs, with Playwright and pytest evidence above. All 11 CI workflows pass on `eb4a2314`. ST-35 went back to the backlog (BLG-QA-229, with a return note) because the staging API timed out; no AC is claimed for it. No deviations were filed. Follow-up: BLG-FE-358 (the 43 non-strict axe scans). The new requirements-resolve workflow (ST-37) first runs on this PR and must pass before merge. Merge order: after EPIC-03; DS-45 / data_model v2.75 leaves DS-44 to EPIC-03 (renumber at merge if EPIC-03 has no migration).
+
+## Merge Gate Confirmations
+
+- **Director of Quality QA sign-off:** agent-mediated: Sprint Execution Engine in the Director of Quality role, under the user's explicit direction in session, 2026-12-15T10:52:44Z (DoQ Sign-Off above; PR #2364 review comment). Not a separate human sign-off.
+- **Product Owner acceptance:** the user, as Product Owner, in session, 2026-12-15T10:52:44Z. Recorded as a comment on PR #2364 by the engine at the user's instruction. ST-35 is excluded (returned to backlog, BLG-QA-229).
+- **Merge:** held by the user until EPIC-03 is done (merge order EPIC-03 before EPIC-05; DS-44/DS-45). Pending.
