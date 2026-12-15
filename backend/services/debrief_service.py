@@ -60,7 +60,10 @@ MODEL_VERSION = CLAUDE_HAIKU_4_5  # pinned snapshot (ST-09, v9.11); was the floa
 # (agent-mediated): a figure computed deterministically here from recorded
 # trade data, passed to the model as a labelled input and added to
 # source_values, is "sourced verbatim".
-PROMPT_VERSION = "v1.1"
+# v1.2 (ST-22, BLG-BE-226, v9.19): R achieved is measured from the plan stop
+# when the linked plan has a stop below entry and an R target (ruling
+# DEL-20261215-02); the prompt is told which stop it was measured from.
+PROMPT_VERSION = "v1.2"
 _ENDPOINT = "POST /trades/{trade_id}/debrief"
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -211,6 +214,7 @@ Stop at exit: {stop_at_exit}
 Exit was a trailing stop above entry (computed): {trailing_stop_exit}
 Entry slippage vs plan % (computed): {entry_slippage_pct}
 R achieved (computed): {r_achieved}
+R achieved is measured from (computed): {r_basis}
 R target: {r_target}
 R achieved minus R target (computed): {r_vs_target}
 Related recent journal flags for this ticker: {journal_context}
@@ -239,8 +243,11 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
     `exit_price` hold the native fill for US trades, matching
     `positions.initial_stop`/`current_stop`. R uses the canonical
     server-side formula (metrics_definitions.md, R-Multiple):
-    (exit - entry) / (entry - initial_stop). When `entry - initial_stop` is
-    missing, zero or negative, R is not computed (binding condition 2).
+    (exit - entry) / (entry - stop), where stop is the plan's stop when the
+    plan has one below entry and an R target (ST-22, `r_basis`
+    "planned_stop"), else positions.initial_stop ("initial_stop"). When
+    `entry - stop` is missing, zero or negative, R is not computed (binding
+    condition 2).
 
     `stop_at_exit` is `positions.current_stop`, the stop recorded when the
     position closed. For a partial exit of a still-open position it is the
@@ -255,9 +262,23 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
     r_target = _num(plan.get("r_target"))
     planned_entry = _num(plan.get("planned_entry_price"))
 
+    # ST-22 (BLG-BE-226, v9.19; ruling DEL-20261215-02): the plan's R target
+    # is measured from the plan's own stop, so when the plan has a stop below
+    # entry and an R target, R achieved uses that stop too. Otherwise the
+    # canonical positions.initial_stop (the strategy's 5xATR stop).
+    # An abandoned plan was never followed, and a stop or target of 0 or
+    # below is a placeholder (plan fields are not validated), so neither
+    # replaces the canonical stop.
+    planned_stop = _num(plan.get("planned_stop_price"))
+    if (plan.get("status") != "abandoned" and r_target is not None and r_target > 0
+            and planned_stop is not None and entry is not None and 0 < planned_stop < entry):
+        r_basis, r_stop = "planned_stop", planned_stop
+    else:
+        r_basis, r_stop = "initial_stop", initial_stop
+
     r_achieved = None
-    if entry is not None and exit_price is not None and initial_stop is not None:
-        risk = entry - initial_stop
+    if entry is not None and exit_price is not None and r_stop is not None:
+        risk = entry - r_stop
         if risk > 0:
             r_achieved = round((exit_price - entry) / risk, 2)
 
@@ -279,6 +300,8 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
         "r_achieved": r_achieved,
         "r_target": r_target,
         "r_vs_target": r_vs_target,
+        "r_basis": r_basis if r_achieved is not None else None,
+        "r_stop": r_stop if r_achieved is not None else None,
         "entry_slippage_pct": entry_slippage_pct,
         "trailing_stop_exit": trailing_stop_exit,
     }
@@ -350,7 +373,11 @@ def _build_summary_text(trade: dict, plan: Optional[dict], figures: Optional[dic
 
     # Sentence 2: R achieved against target, then P&L in GBP.
     result_parts = []
-    if r_achieved is not None and r_target is not None:
+    measured_from_plan = figures.get("r_basis") == "planned_stop"
+    if r_achieved is not None and r_target is not None and measured_from_plan:
+        result_parts.append(f"{_fmt_r(r_achieved)} against a {r_target:g}R target, measured from "
+                            f"your planned stop of {_fmt_price(figures['r_stop'], sym)}")
+    elif r_achieved is not None and r_target is not None:
         result_parts.append(f"{_fmt_r(r_achieved)} against a {r_target:g}R target")
     elif r_achieved is not None:
         result_parts.append(f"{_fmt_r(r_achieved)} achieved")
@@ -367,7 +394,8 @@ def _build_summary_text(trade: dict, plan: Optional[dict], figures: Optional[dic
     if plan:
         planned_stop = _num(plan.get("planned_stop_price"))
         plan_bits = []
-        if planned_stop is not None:
+        # The planned stop is already named in the R sentence when R uses it.
+        if planned_stop is not None and not measured_from_plan:
             plan_bits.append(f"a stop at {_fmt_price(planned_stop, sym)}")
         if r_target is not None and r_achieved is None:
             plan_bits.append(f"a {r_target:g}R target")
@@ -460,8 +488,15 @@ def generate_trade_debrief(trade_id: str) -> dict:
     plan = None
     if position_id and portfolio_id:
         plans = get_trade_plans_by_position(str(position_id), str(portfolio_id))
-        active_plans = [p for p in plans if p.get("status") in ("active", "completed", "draft")]
-        chosen = active_plans[0] if active_plans else (plans[0] if plans else None)
+        # ST-22 (v9.19): trade_plans.status has no "completed" (data_model.md
+        # Trade Plan Lifecycle), so the old ("active", "completed", "draft")
+        # filter missed every closed trade's plan and took the newest plan,
+        # abandoned or not. Prefer the plan that was traded, then any plan
+        # not abandoned, then any.
+        traded = [p for p in plans if p.get("status") in ("active", "closed")]
+        kept = [p for p in plans if p.get("status") != "abandoned"]
+        candidates = traded or kept or plans
+        chosen = candidates[0] if candidates else None
         plan = decimal_to_float(dict(chosen)) if chosen else None
 
     # ST-01 (BLG-BE-152, v9.11): read-only position lookup for the initial
@@ -537,6 +572,8 @@ def generate_trade_debrief(trade_id: str) -> dict:
         r_achieved=_or_not_recorded(figures["r_achieved"]),
         r_target=source_values["r_target"] if source_values["r_target"] is not None else "not recorded",
         r_vs_target=_or_not_recorded(figures["r_vs_target"]),
+        r_basis={"planned_stop": "the planned stop", "initial_stop": "the initial stop"}.get(
+            figures["r_basis"], "not recorded"),
         journal_context=journal_context,
     )
 

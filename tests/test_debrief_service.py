@@ -347,7 +347,9 @@ _EX1_TRADE = {
     "pnl_pct": 15.80, "exit_reason": "Stop Loss Hit", "holding_days": 16,
 }
 _EX1_PLAN = {"planned_entry_price": 926.80, "planned_stop_price": 868.00, "r_target": 2.2, "status": "completed"}
-_EX1_POSITION = {"initial_stop": 868.00, "current_stop": 1055.00}
+# ST-22: the real MU position row (read-only production query, 2026-12-15):
+# initial_stop is the strategy's 5xATR stop, not the plan's $868.00.
+_EX1_POSITION = {"initial_stop": 702.85, "current_stop": 1055.00}
 
 _EX2_TRADE = {
     "id": "t-ex2", "portfolio_id": "pf-1", "position_id": "pos-ex2", "ticker": "WDC",
@@ -373,12 +375,16 @@ class TestDeriveTradeFigures:
         assert f["r_vs_target"] == -1.34
 
     def test_missing_initial_stop_leaves_r_not_computed(self):
-        # Binding condition 2: no R when entry - initial_stop is unavailable.
-        f = derive_trade_figures(_EX1_TRADE, _EX1_PLAN, None)
+        # Binding condition 2: no R when entry - stop is unavailable. ST-22:
+        # a plan stop would supply it, so this case has a plan without one.
+        plan = dict(_EX1_PLAN, planned_stop_price=None)
+        f = derive_trade_figures(_EX1_TRADE, plan, None)
         assert f["r_achieved"] is None and f["r_vs_target"] is None
+        assert f["r_basis"] is None
 
     def test_stop_at_or_above_entry_as_initial_stop_leaves_r_not_computed(self):
-        f = derive_trade_figures(_EX1_TRADE, _EX1_PLAN, {"initial_stop": 926.80, "current_stop": 1000.0})
+        plan = dict(_EX1_PLAN, planned_stop_price=None)
+        f = derive_trade_figures(_EX1_TRADE, plan, {"initial_stop": 926.80, "current_stop": 1000.0})
         assert f["r_achieved"] is None
 
     def test_losing_stop_out_is_not_a_trailing_stop(self):
@@ -398,7 +404,7 @@ class TestSummaryStatesRAndStopAtExit:
         f = derive_trade_figures(_EX1_TRADE, _EX1_PLAN, _EX1_POSITION)
         summary = _build_summary_text(_EX1_TRADE, _EX1_PLAN, f)
         assert "+2.24R against a 2.2R target" in summary
-        assert "trailing stop (raised from $868.00 to $1,055.00) was hit" in summary
+        assert "trailing stop (raised from $702.85 to $1,055.00) was hit" in summary
         assert "Entered at the planned $926.80" in summary
         # The entry price is not repeated when it matched the plan.
         assert summary.count("926.80") == 1
@@ -418,8 +424,9 @@ class TestSummaryStatesRAndStopAtExit:
         assert "contradict" not in summary.lower()
 
     def test_r_not_recorded_is_stated_when_initial_stop_missing(self):
-        f = derive_trade_figures(_EX1_TRADE, _EX1_PLAN, None)
-        summary = _build_summary_text(_EX1_TRADE, _EX1_PLAN, f)
+        plan = dict(_EX1_PLAN, planned_stop_price=None)
+        f = derive_trade_figures(_EX1_TRADE, plan, None)
+        summary = _build_summary_text(_EX1_TRADE, plan, f)
         assert "R achieved is not recorded" in summary
         assert "R against" not in summary
 
@@ -471,7 +478,7 @@ class TestPromptIncludesTrailingStopContext:
         mock_get_position.return_value = dict(_EX1_POSITION)
         mock_create_debrief.return_value = {
             "summary_text": "x", "focus_area_text": "y", "generation_status": "ok",
-            "model_version": "m", "prompt_version": "v1.1", "generated_at": None,
+            "model_version": "m", "prompt_version": "v1.2", "generated_at": None,
         }
         captured = {}
 
@@ -486,7 +493,7 @@ class TestPromptIncludesTrailingStopContext:
         user = captured["user"]
         assert "Exit reason: Stop Loss Hit" in user
         assert "Stop at exit: 1055.0" in user
-        assert "Initial stop: 868.0" in user
+        assert "Initial stop: 702.85" in user
         assert "Exit was a trailing stop above entry (computed): yes" in user
         assert "R achieved (computed): 2.24" in user
         assert "Holding days: 16" in user
@@ -495,4 +502,139 @@ class TestPromptIncludesTrailingStopContext:
         # derived R reaches the persisted debrief's compliance outcome.
         mock_get_position.assert_called_once_with("pos-ex1")
         assert mock_audit.call_args.kwargs["compliance_check_result"] == "pass"
-        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.1"
+        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.2"
+
+
+# ─── ST-22 (BLG-BE-226, v9.19) — R achieved and the R target on one basis ──
+# Ruling DEL-20261215-02 (Metrics Definitions & Analytics Owner, 2026-12-15).
+# Real production rows (read-only query, 2026-12-15): positions.initial_stop
+# is the 5xATR stop; trade_plans.planned_stop_price is the user's stop.
+
+_MU_TRADE = {"id": "t-mu", "portfolio_id": "pf-1", "position_id": "pos-mu", "ticker": "MU",
+             "market": "US", "entry_price": 926.80, "exit_price": 1058.60,
+             "exit_reason": "Stop Loss Hit", "holding_days": 16}
+_MU_PLAN = {"planned_entry_price": 926.80, "planned_stop_price": 868.00, "r_target": 2.2, "status": "completed"}
+_MU_POSITION = {"initial_stop": 702.85, "current_stop": 1010.73}
+
+
+class TestRMeasuredFromThePlanStop:
+    def test_mu_is_reported_against_its_target_from_the_plan_stop(self):
+        f = derive_trade_figures(_MU_TRADE, _MU_PLAN, _MU_POSITION)
+        # (1058.60 - 926.80) / (926.80 - 868.00) = 131.80 / 58.80 = 2.2415
+        assert f["r_achieved"] == 2.24
+        assert f["r_vs_target"] == 0.04
+        assert f["r_basis"] == "planned_stop" and f["r_stop"] == 868.00
+        summary = _build_summary_text(_MU_TRADE, _MU_PLAN, f)
+        assert "+2.24R against a 2.2R target, measured from your planned stop of $868.00" in summary
+        assert "0.59R" not in summary
+        # The planned stop is not repeated in the plan sentence.
+        assert summary.count("$868.00") == 1
+        # The trailing stop still starts from the position's own initial stop.
+        assert "raised from $702.85 to $1,010.73" in summary
+
+    @pytest.mark.parametrize("ticker,entry,exit_price,initial,planned,expected", [
+        ("SNDK", 1571.00, 1684.14, 1046.47, 1440.00, 0.86),
+        ("INTC", 93.14, 105.50, 60.83, 85.00, 1.52),
+    ])
+    def test_other_production_trades_use_the_plan_stop(self, ticker, entry, exit_price, initial, planned, expected):
+        trade = dict(_MU_TRADE, ticker=ticker, entry_price=entry, exit_price=exit_price)
+        plan = dict(_MU_PLAN, planned_entry_price=entry, planned_stop_price=planned)
+        f = derive_trade_figures(trade, plan, {"initial_stop": initial, "current_stop": initial})
+        assert f["r_achieved"] == expected
+
+    def test_a_trade_with_no_plan_keeps_its_initial_stop_r(self):
+        f = derive_trade_figures(_MU_TRADE, None, _MU_POSITION)
+        # 131.80 / 223.95 = 0.5885
+        assert f["r_achieved"] == 0.59
+        assert f["r_basis"] == "initial_stop"
+        summary = _build_summary_text(_MU_TRADE, None, f)
+        assert "+0.59R achieved" in summary
+        assert "measured from" not in summary
+
+    @pytest.mark.parametrize("plan_change", [
+        {"planned_stop_price": None},          # no plan stop
+        {"planned_stop_price": 926.80},        # plan stop at entry
+        {"planned_stop_price": 950.00},        # plan stop above entry
+        {"r_target": None},                    # no R target to compare with
+        {"r_target": 0},                       # placeholder target
+        {"planned_stop_price": 0},             # placeholder stop
+        {"planned_stop_price": -5.0},          # negative stop
+        {"status": "abandoned"},               # a plan that was never followed
+    ])
+    def test_a_plan_without_a_usable_stop_and_target_keeps_the_initial_stop(self, plan_change):
+        plan = dict(_MU_PLAN, **plan_change)
+        f = derive_trade_figures(_MU_TRADE, plan, _MU_POSITION)
+        assert f["r_achieved"] == 0.59
+        assert f["r_basis"] == "initial_stop"
+        assert "measured from" not in _build_summary_text(_MU_TRADE, plan, f)
+
+    def test_plan_stop_basis_needs_no_position_row(self):
+        f = derive_trade_figures(_MU_TRADE, _MU_PLAN, None)
+        assert f["r_achieved"] == 2.24 and f["r_basis"] == "planned_stop"
+
+    def test_a_losing_trade_on_the_plan_stop(self):
+        trade = dict(_MU_TRADE, exit_price=868.00, exit_reason="Manual Exit")
+        f = derive_trade_figures(trade, _MU_PLAN, _MU_POSITION)
+        assert f["r_achieved"] == -1.0
+        assert f["r_vs_target"] == -3.2
+
+
+@patch("services.debrief_service.create_claude_audit_entry")
+@patch("services.debrief_service.create_trade_debrief")
+@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_position_by_id")
+@patch("services.debrief_service.get_trade_plans_by_position")
+@patch("services.debrief_service.get_trade_by_id")
+@patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key")
+def test_focus_area_prompt_gets_the_same_plan_stop_figures(
+    mock_get_trade, mock_get_plans, mock_get_position, mock_red_flags, mock_create_debrief, mock_audit
+):
+    mock_get_trade.return_value = dict(_MU_TRADE, pnl=217.56, pnl_pct=15.80)
+    mock_get_plans.return_value = [dict(_MU_PLAN)]
+    mock_get_position.return_value = dict(_MU_POSITION)
+    mock_create_debrief.return_value = {
+        "summary_text": "x", "focus_area_text": "y", "generation_status": "ok",
+        "model_version": "m", "prompt_version": "v1.2", "generated_at": None,
+    }
+    captured = {}
+
+    def fake_call(system, user, *a, **k):
+        captured["user"] = user
+        return ("This trade reached 2.24R against its 2.2R target.", MagicMock(input_tokens=1, output_tokens=1))
+
+    with patch("services.debrief_service._call_claude", side_effect=fake_call):
+        generate_trade_debrief("t-mu")
+
+    user = captured["user"]
+    assert "R achieved (computed): 2.24" in user
+    assert "R achieved minus R target (computed): 0.04" in user
+    assert "R achieved is measured from (computed): the planned stop" in user
+    assert "0.59" not in user
+    assert "+2.24R against a 2.2R target, measured from your planned stop of $868.00" in str(mock_create_debrief.call_args)
+
+
+@pytest.mark.parametrize("plans,expected_stop", [
+    # The closed plan is chosen over a newer draft (no "completed" status exists).
+    ([{"status": "draft", "planned_stop_price": 900.0, "r_target": 2.2, "planned_entry_price": 926.80},
+      dict(_MU_PLAN, status="closed")], "$868.00"),
+    # An abandoned plan is passed over for one that was kept.
+    ([dict(_MU_PLAN, status="abandoned", planned_stop_price=900.0),
+      dict(_MU_PLAN, status="entry_conditions_set")], "$868.00"),
+])
+@patch("services.debrief_service.create_claude_audit_entry")
+@patch("services.debrief_service.create_trade_debrief")
+@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_position_by_id")
+@patch("services.debrief_service.get_trade_plans_by_position")
+@patch("services.debrief_service.get_trade_by_id")
+@patch("services.debrief_service.ANTHROPIC_API_KEY", "")
+def test_the_debrief_uses_the_traded_plan(
+    mock_get_trade, mock_get_plans, mock_get_position, mock_red_flags, mock_create_debrief, mock_audit,
+    plans, expected_stop,
+):
+    mock_get_trade.return_value = dict(_MU_TRADE, pnl=217.56, pnl_pct=15.80)
+    mock_get_plans.return_value = plans
+    mock_get_position.return_value = dict(_MU_POSITION)
+    mock_create_debrief.return_value = {"summary_text": "x", "generation_status": "ai_unavailable"}
+    generate_trade_debrief("t-mu")
+    assert f"measured from your planned stop of {expected_stop}" in str(mock_create_debrief.call_args)

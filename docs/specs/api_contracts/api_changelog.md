@@ -2,7 +2,7 @@
 **Class:** Class 2
 **Status:** Canonical
 **Version:** 1.40.0
-**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — v9.19.0 entry: position_endpoints.md v2.26.0, exit idempotency_key); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — v9.19.0 entry: portfolio_endpoints.md v2.15.1, position_endpoints.md v2.24.1, wording only); prior — 2026-11-27 (ST-14/ST-16/ST-17, EPIC-03, v9.18 — digest_endpoints.md v0.6–v0.8: `GET /digest/weekly` journal completion, red_flags_7d and loop; new `POST /digest/events`); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — v9.19.0 entry: trade_endpoints.md v2.9.0, debrief R basis); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — v9.19.0 entry: position_endpoints.md v2.26.0, exit idempotency_key); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — v9.19.0 entry: portfolio_endpoints.md v2.15.1, position_endpoints.md v2.24.1, wording only); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.19.0 (2026-12-10 — Release v9.19)
+
+### trade_endpoints.md — v2.9.0 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-22
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /trades/{trade_id}/debrief | `summary_text` measures R achieved from the plan stop when the linked plan has a stop below entry and an R target, and names it ("measured from your planned stop of $868.00"); otherwise from `positions.initial_stop` as before (ruling DEL-20261215-02, BLG-BE-226). `prompt_version` v1.1 → v1.2. Response schema unchanged. |
 
 ### position_endpoints.md — v2.26.0 (UPDATED)
 

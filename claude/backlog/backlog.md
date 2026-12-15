@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-15 (ST-21, EPIC-03, `2026-12-10__release-v9.19` — 1 new item added: BLG-BE-244); prior — 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior — 2026-12-14 (ST-31, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-227, BLG-SEC-51); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19 — 1 new item: BLG-BE-245); prior — 2026-12-15 (ST-21, EPIC-03, `2026-12-10__release-v9.19` — 1 new item added: BLG-BE-244); prior — 2026-12-14 (PR #2363 review, EPIC-04, `2026-12-10__release-v9.19` — 2 new items added: BLG-OPS-228, BLG-OPS-229); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8902,6 +8902,31 @@ ST-18's split needs the entry exchange rate (`positions.fx_rate` when the trade 
 - A test against a real Postgres sends two overlapping same-key requests to each endpoint and finds one created resource
 - A completed request repeated with the same key still returns the cached response
 - §Idempotency-key pattern no longer lists the overlap limit
+
+---
+
+### BLG-BE-245 — Make the Plan vs Reality panel compare R with the plan target on the plan's stop
+**Priority:** P2 (Medium)
+**Type:** Backend / Correctness
+**Owner:** Backend Engineering Patterns Owner; Metrics Definitions & Analytics Owner
+**Source:** ST-22 / EPIC-03, cycle `2026-12-10__release-v9.19` — R-basis ruling `DEL-20261215-02` (the user as Metrics Definitions & Analytics Owner): the panel is filed, not fixed in ST-22 — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+`plan_vs_reality_service.compute_plan_vs_reality()` computes `r_achieved` from `positions.initial_stop` (the strategy's 5×ATR stop) and `r_delta` against the plan's `r_target`, which is measured from the plan's own stop. The Trade History Plan vs Reality panel (`PlanVsReality.js`) therefore shows MU (exit 2026-09-30) at +0.59R, −1.61R vs a 2.2R target, where on the plan's stop it is +2.24R and the target was met. ST-22 fixed the same mismatch in the debrief (`metrics_definitions.md` §Debrief R Achieved Against the Plan Target, v1.41.0); the panel's figures are stored in `trade_history.plan_vs_reality` when the trade closes, so a fix also needs the stored rows recomputed.
+
+**Scope**
+- Apply the debrief basis to `compute_plan_vs_reality()`: the plan stop when the plan has an `r_target` and a stop below entry, else `positions.initial_stop`, and return which basis was used
+- Show the basis in the panel when it is the plan stop, in the debrief's wording
+- Recompute the stored `plan_vs_reality` for existing plan-linked trades (5 in production on 2026-12-15) with the owner's dated go-ahead, or state why not
+- Update `metrics_definitions.md`, the trade contract and the Trade History page spec
+
+**Acceptance Criteria**
+- MU (2026-09-30) shows +2.24R and +0.04R vs target in the panel, in a test built from its real figures
+- A trade with no plan, no plan stop, a plan stop at or above entry, or no R target keeps its current figures
+- The stored rows are recomputed, or the decision not to is recorded with its reason
+- The panel and the debrief show the same R achieved for the same trade
 
 ---
 
