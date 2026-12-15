@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-14T19:42:04Z",
+  "last_updated_utc": "2026-12-15T08:20:55Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -904,7 +904,7 @@
         "ST-33": {
           "title": "Make Trade History restore the stored rules option every time",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2350,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -912,8 +912,8 @@
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-14T19:09:06Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/frontend/pages/trade_history.md#Rules Filter",
             "docs/testing/flaky_test_quarantine_process.md#Released from quarantine",
@@ -922,15 +922,15 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": "3.1.A.push",
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1/7 done (cause traced: the save effect writes rules 'all' on the arrival render before the restore's setSearchParams lands; other setSearchParams build from the render's params); 3 done (restore decision as pure functions in src/lib/rulesFilter.js with table-driven tests); 19 done (arrival × ?rules= present/absent/invalid × stored broken/all/missing/invalid; user picks All before restore lands; preset apply; Clear filters; ?reflect= and ticker clear keep ?rules=); slice AC + BLG-FE-339's third AC (remove SC-RF-08 FLAKY-QUARANTINE fixme, move its quarantine row) in scope; 2,4,5(medium),6,8,11,17,18,20-24 N/A (no new value, copy or data) | First-time-right: 2026-12-14 pass B — 3 done (rulesToRestore/effectiveRules table tests; SC-RF-09 fails on the pre-fix build: first stored write was 'all'); 9 done; 10 N/A (behaviour now matches trade_history.md §Rules Filter; no spec change); 13 done (quarantine table read back); 19 re-run: SC-RF-08/09 20/20 each, 221/221 Trade History-related scenarios pass locally (rules-filter, reflection-reminder ?reflect=, onward-links ?ticker=, saved-filters, journal, axe) | Pass B re-run after review: 3 rounds of medium /code-review, 3 findings all fixed in-branch (live-hash URL updates, self-healing restore, no stale fallback on a hash route); SC-RF-10 added (fails on the first fix); 08/09/10 20/20 each, 122 related scenarios pass."
+          "notes": "First-time-right: 2026-12-14 pass A — 1/7 done (cause traced: the save effect writes rules 'all' on the arrival render before the restore's setSearchParams lands; other setSearchParams build from the render's params); 3 done (restore decision as pure functions in src/lib/rulesFilter.js with table-driven tests); 19 done (arrival × ?rules= present/absent/invalid × stored broken/all/missing/invalid; user picks All before restore lands; preset apply; Clear filters; ?reflect= and ticker clear keep ?rules=); slice AC + BLG-FE-339's third AC (remove SC-RF-08 FLAKY-QUARANTINE fixme, move its quarantine row) in scope; 2,4,5(medium),6,8,11,17,18,20-24 N/A (no new value, copy or data) | First-time-right: 2026-12-14 pass B — 3 done (rulesToRestore/effectiveRules table tests; SC-RF-09 fails on the pre-fix build: first stored write was 'all'); 9 done; 10 N/A (behaviour now matches trade_history.md §Rules Filter; no spec change); 13 done (quarantine table read back); 19 re-run: SC-RF-08/09 20/20 each, 221/221 Trade History-related scenarios pass locally (rules-filter, reflection-reminder ?reflect=, onward-links ?ticker=, saved-filters, journal, axe) | Pass B re-run after review: 3 rounds of medium /code-review, 3 findings all fixed in-branch (live-hash URL updates, self-healing restore, no stale fallback on a hash route); SC-RF-10 added (fails on the first fix); 08/09/10 20/20 each, 122 related scenarios pass. | CI for 7d084f4a: all workflows success — Playwright E2E 49368965063, CI Pytest Suite 49368965224. Deviation check: none (BLG-FE-339 ACs met: SC-RF-08 20/20 un-quarantined, row moved, SC-RF-09)."
         },
         "ST-34": {
           "title": "Triage page-content incomplete colour-contrast on the non-strict axe scans and widen the strict set",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2351,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -946,7 +946,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-14 pass A — 4 done (scan log read for all 90 scans: 21 strict, 53 with page-content incomplete nodes; Positions scans = PositionsEmpty/Populated/PopulatedTable light, Cash/DailyMonitor/AdvisorChat/Exit dialogs light+dark); 2/measure done (dark card gradient slate-900→800: all text ≥4.5 at both ends except loss pill 4.49 at the slate-800 end; card glow over the Exit text 4.34 light-rose worst case, behind ≥4.79); 23 raised (22× 'bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800' → Head of UX & Design ruling 2026-12-14, the user, in session: shared app-card token, solid slate-900, all 22); 6 done (no test or spec asserts the old gradient; reflections.md container row updated); 5 medium review planned; 1,7,8,11,17-21,24 N/A (no data, copy or new state)"
         },
         "ST-35": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",
@@ -972,16 +972,16 @@
         "ST-36": {
           "title": "\"Alerts Dismissed (7d)\" computation differs from its definition",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2353,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "d6a1e8323a9548543b4b18d5c2a8ce9243fb3427",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-14T19:46:51Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/metrics_definitions.md#Weekly Digest Alert Counts",
             "docs/specs/api_contracts/digest_endpoints.md#GET /digest/weekly",
@@ -989,15 +989,15 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1 done (database.py _fetch_weekly_digest_data: cutoff_7d = now_utc − 7 days, COUNT(read=TRUE) over created_at ≥ cutoff; notifications has no read time); 7 raised (definition vs computation → Metrics Definitions & Analytics Owner ruling 2026-12-14, the user, in session: change the definition, no read_at); 2 done (worked rows: raised+read inside counted; 6d23h counted; unread inside not; 7d1h read not; 30d read today not); 20 done (page copy '{n} marked read' under 'Alerts, last 7 days' already matches; link filter matches); 4,5(medium),6,8,11,17,19,21-24 N/A (no UI or behaviour change). Pass B — 3/18 done (real-Postgres test, rows by created_at intervals, 4 passed); 10 done (metrics_definitions v1.40.0 new section, digest_endpoints v0.9, openapi 3.58.1, api_changelog, router docstring); 13 done (contract field row read back). metrics_definitions.md is EPIC-03's shared file: section added before Appendix A, no overlap with EPIC-03 ST-21's scope."
+          "notes": "First-time-right: 2026-12-14 pass A — 1 done (database.py _fetch_weekly_digest_data: cutoff_7d = now_utc − 7 days, COUNT(read=TRUE) over created_at ≥ cutoff; notifications has no read time); 7 raised (definition vs computation → Metrics Definitions & Analytics Owner ruling 2026-12-14, the user, in session: change the definition, no read_at); 2 done (worked rows: raised+read inside counted; 6d23h counted; unread inside not; 7d1h read not; 30d read today not); 20 done (page copy '{n} marked read' under 'Alerts, last 7 days' already matches; link filter matches); 4,5(medium),6,8,11,17,19,21-24 N/A (no UI or behaviour change). Pass B — 3/18 done (real-Postgres test, rows by created_at intervals, 4 passed); 10 done (metrics_definitions v1.40.0 new section, digest_endpoints v0.9, openapi 3.58.1, api_changelog, router docstring); 13 done (contract field row read back). metrics_definitions.md is EPIC-03's shared file: section added before Appendix A, no overlap with EPIC-03 ST-21's scope. | CI for d6a1e832: CI Pytest Suite 49376724986 success (Playwright path-filtered: no src/tests/e2e change). Deviation check: none (definition changed by owner ruling; unit test with an old alert read inside the window)."
         },
         "ST-37": {
           "title": "numpy 2.5 needs Python 3.12; check pinned bumps resolve on the pinned Python before they land",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2354,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -1005,8 +1005,8 @@
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-14T19:39:29Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/ops/dependency_upgrade_cadence.md#Review Procedure",
             "docs/ops/dependency_upgrade_cadence.md#Held Pins",
@@ -1014,10 +1014,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": "3.1.A.push",
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy) | First-time-right: 2026-12-14 pass B — 3 re-run for real: current pins resolve for 3.11 (62 packages, numpy 2.4.6); numpy==2.5.3 sample fails with 'No matching distribution found' (exit 1); 10 done (cadence doc v1.1 names step 3a; Held Pins table records numpy for the Q1 2027 review); 13 done (Held Pins table read back, 8 pipes each row)."
+          "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy) | First-time-right: 2026-12-14 pass B — 3 re-run for real: current pins resolve for 3.11 (62 packages, numpy 2.4.6); numpy==2.5.3 sample fails with 'No matching distribution found' (exit 1); 10 done (cadence doc v1.1 names step 3a; Held Pins table records numpy for the Q1 2027 review); 13 done (Held Pins table read back, 8 pipes each row). | CI for 5aa15c56: CI Pytest Suite 49375241917 success. ci_pending: requirements-resolve-pinned-python.yml triggers on PRs to main/develop and pushes to them, so its first run is the EPIC-05 PR; the same check ran for real locally (pass, and numpy==2.5.3 fails). Deviation check: none."
         }
       }
     },
@@ -1212,6 +1212,9 @@
     "ST-30",
     "ST-31",
     "ST-32",
+    "ST-33",
+    "ST-36",
+    "ST-37",
     "ST-38",
     "ST-39",
     "ST-40",
