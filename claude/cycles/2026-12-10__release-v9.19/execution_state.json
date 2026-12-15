@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-10T15:20:11Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-15T09:41:38Z",
+  "last_updated_utc": "2026-12-15T09:46:59Z",
   "epics": {
     "EPIC-01": {
       "title": "Site Structure & Usability Phase 4, Stage 3: Clarity (build-and-ship)",
@@ -855,8 +855,8 @@
       "title": "Position, Test Reliability and Metric Fixes",
       "status": "done",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2364,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-05.md",
       "test_scenarios": [
