@@ -55,3 +55,20 @@ Last Updated: 2026-12-15
 - **Unblock criteria:** ruling recorded (met at delegation).
 - **Commit format required:** `[EPIC-03][ST-22] <description>` pushed to `exec/2026-12-10__release-v9.19/EPIC-03`
 - **Status:** Resolved — ruling given 2026-12-15T13:51:02Z
+
+## DEL-20261215-03
+
+- **ST Item:** ST-23 — Debrief focus sentence withheld: the number check fails on numbers taken from the trade's own notes
+- **EPIC:** EPIC-03
+- **Classification:** human_delegation (production regeneration after deploy; AC 3 production part)
+- **Assigned to:** Infrastructure & Operations Owner (the user)
+- **GitHub Issue:** #2340
+- **Branch:** exec/2026-12-10__release-v9.19/EPIC-03
+- **Delegated at:** 2026-12-15T15:36:31Z
+- **What is needed:** after `39cbca10` is deployed to production, regenerate the debrief for each of the six production trades in `docs/ops/debrief_numeric_check_failures_20261215.md` (WDC 2026-06-22, SNDK 2026-06-23, INTC 2026-07-01, WDC 2026-08-24, INTC 2026-09-08, DELL 2026-09-24) from Trade History, then confirm with a read-only query that `trade_debriefs.generation_status` is `complete` with a focus sentence on most of them. The local reproduction (real model, production rows read-only) showed a focus sentence on 11 of 12 runs under the digits-only rule; the narrowed symbol rule may show somewhat fewer.
+- **Rulings recorded:** note numbers pass exactly as written (the user, AI Compliance & Governance Officer, 2026-12-15); narrowed the same day to numbers the note marks with `$`, `£` or `%`, same symbol, after four review passes found date/count leaks.
+- **Spec reference:** `docs/specs/api_contracts/trade_endpoints.md` v2.9.0 (generation_status), `docs/ops/debrief_numeric_check_failures_20261215.md`
+- **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; a manual regeneration through the app, no workflow.
+- **Unblock criteria:** six debriefs regenerated after deploy and the read-only check recorded in the ops record. Post-merge; does not block the EPIC-03 PR.
+- **Commit format required:** `[EPIC-03][ST-23] <description>` (or a post-merge `[GOVERNANCE]` record)
+- **Status:** Pending — post-deploy

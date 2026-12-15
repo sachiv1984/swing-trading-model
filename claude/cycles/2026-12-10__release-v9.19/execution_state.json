@@ -646,25 +646,25 @@
         "ST-23": {
           "title": "Debrief number check leaves out the focus sentence on every trade that went to plan",
           "classification": "delegated_backend",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2340,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "39cbca10778b91c5d0560bd01824c5872bd57ebe",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-15T15:36:06Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/ops/debrief_numeric_check_failures_20261215.md"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": "AC 1: failing numbers recorded before the fix; fix ruled",
           "sign_off_record": null,
-          "notes": "Reproduction ruled 2026-12-15 by the user (AI Compliance & Governance Officer): the failing numbers (AC 1) come from a local run of the real generate_trade_debrief() over the six production rows (read-only) with the user's Anthropic key in a 0600 scratch file, never printed; only numbers are recorded. Regenerating the six production debriefs stays a Human-Delegation step after deploy. | First-time-right: 2026-12-15 pass A \u2014 1 done (inputs: trade_history row incl. entry_note/exit_note, plan, position stops, red-flag events; notes and flags reach the prompt but not source_values); 3 done (unmatched_numbers table-tested with the fix); 7 raised (premise 'every number comes from figures' \u2014 notes are trade_history data passed into the prompt, which Condition 2 names; data decides, raise if the fix needs more); 14 done (cause named only from the recorded numbers); 16 done (stored debriefs regenerate after deploy, Human-Delegation); 17 done (readers: the check, the log line, the audit row result); 18 done (production rows, not hand-built); 2,4,5 (high review, AI compliance path),6,8,11,19-24 N/A (backend-only, no UI). | AC 1 met 2026-12-15: failing numbers for the six trades recorded in docs/ops/debrief_numeric_check_failures_20261215.md (33/38 from the trade's own notes; 5 model-calculated). Fix ruled 2026-12-15 by the user (AI Compliance & Governance Officer): numbers in the trade's own entry/exit note pass exactly as written; calculated numbers still fail; prompt unchanged."
+          "notes": "Reproduction ruled 2026-12-15 by the user (AI Compliance & Governance Officer): the failing numbers (AC 1) come from a local run of the real generate_trade_debrief() over the six production rows (read-only) with the user's Anthropic key in a 0600 scratch file, never printed; only numbers are recorded. Regenerating the six production debriefs stays a Human-Delegation step after deploy. | First-time-right: 2026-12-15 pass A \u2014 1 done (inputs: trade_history row incl. entry_note/exit_note, plan, position stops, red-flag events; notes and flags reach the prompt but not source_values); 3 done (unmatched_numbers table-tested with the fix); 7 raised (premise 'every number comes from figures' \u2014 notes are trade_history data passed into the prompt, which Condition 2 names; data decides, raise if the fix needs more); 14 done (cause named only from the recorded numbers); 16 done (stored debriefs regenerate after deploy, Human-Delegation); 17 done (readers: the check, the log line, the audit row result); 18 done (production rows, not hand-built); 2,4,5 (high review, AI compliance path),6,8,11,19-24 N/A (backend-only, no UI). | AC 1 met 2026-12-15: failing numbers for the six trades recorded in docs/ops/debrief_numeric_check_failures_20261215.md (33/38 from the trade's own notes; 5 model-calculated). Fix ruled 2026-12-15 by the user (AI Compliance & Governance Officer): numbers in the trade's own entry/exit note pass exactly as written; calculated numbers still fail; prompt unchanged. | First-time-right: 2026-12-15 pass B \u2014 9 done (all eight high review passes fixed in-commit, none filed; BLG-AI-41 filed for the prompt-labelling observation, outside this story); 10 done (trade_endpoints 2.9.0, api_changelog, ops record synced to the narrowed rule); 13 done (tables read back); 18 done (real SNDK note, six real sentences rechecked after each pass); 12/14/16 N/A (no stored values change meaning; regeneration is DEL-20261215-03). Done at 39cbca10: note $/\u00a3/% amounts pass exactly as written (ruling narrowed by the user 2026-12-15). AC 1 ops record a2412a41; AC 2 tests in tests/test_debrief_service.py; AC 3 local reproduction 11/12 shown, \u00a713.2 checks pass; production regeneration post-deploy, DEL-20261215-03."
         },
         "ST-24": {
           "title": "Dashboard briefing \"Ask the AI\" sends the summary as a string, so every question is rejected",
@@ -1205,7 +1205,8 @@
     "ST-41",
     "ST-42",
     "ST-22",
-    "ST-21"
+    "ST-21",
+    "ST-23"
   ],
   "open_escalations": {
     "ESC-EXEC-20261210-01": {
