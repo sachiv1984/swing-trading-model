@@ -885,10 +885,10 @@
     },
     "EPIC-05": {
       "title": "Position, Test Reliability and Metric Fixes",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
       "pr_number": 2364,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-05.md",
       "test_scenarios": [
@@ -907,7 +907,7 @@
         "ST-32": {
           "title": "Tell the user when a stock split is detected on a held position",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2349,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -922,7 +922,7 @@
             "docs/specs/frontend/pages/dashboard.md#Groups and order",
             "docs/specs/frontend/pages/positions.md#Split Deep Link",
             "docs/specs/api_contracts/alerts_endpoints.md#Alert types",
-            "docs/specs/data_model.md#DS-45 — split_to_confirm alert type: CHECK extensions and one-per-split index (v2.75, 2026-12-14)",
+            "docs/specs/data_model.md#DS-45 \u2014 split_to_confirm alert type: CHECK extensions and one-per-split index (v2.75, 2026-12-14)",
             "tests/test_split_to_confirm_notice.py",
             "tests/test_split_to_confirm_notice_postgres.py",
             "tests/e2e/split-to-confirm-notice.spec.js",
@@ -933,12 +933,12 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1 done (split_pending ratio_label/effective_date on GET /positions for every open position; portfolio_id on the position row); 7 done (four writers confirmed: main.py nightly, alerts _detect_splits_first, analyze, risk-off, all via detect_position_splits → create_pending_split_adjustment True once per row); 20 raised → Head of UX & Design ruling 2026-12-14 (the user, in session): the date reads 'd MMM yyyy' (14 Dec 2026) on the Today item and the notification, matching Positions; dashboard.md/notifications.md wording updated in-story; 8 done (no date window; Telegram sent on a background thread at detection, else retried by the next alert run); 17 done (feed, unread count, delivery status, re-delivery loop: pref-Off rows written settled like reflection_reminder); 19 done (?split= × pending/confirmed/unknown/closed; positions loading); 22 done (router Link, no preventDefault); 2,3,4,5(medium),6,11,18,21,23,24 done/N/A. Migration DS-45 (DS-44 left for EPIC-03 ST-21 per merge order) | First-time-right: 2026-12-14 pass B — 9 done (no own gaps open); 10 done (alerts_endpoints v0.16, openapi 3.58.0, api_changelog, data_model v2.75 DS-45, dashboard v4.14, notifications v0.18 in the same commit); 13 done (edited table rows' pipe counts read back); 15 done (all four detect_position_splits callers: one extra DB write only when a new split row is inserted); 16 N/A (no stored value changes meaning; splits pending at deploy get no notice, documented in DS-45); 22 done (router Links only; ?split= unknown/closed dropped); 18/19 re-run: fixtures from split_preview shape, ?split= × pending/confirmed/unknown asserted (SC-SPN-05..07); real-Postgres test of the ON CONFLICT target and re-delivery loop passes | CI for 1d410117: all 11 workflows success — Playwright E2E 49354424800, CI Pytest Suite 49354424986, Frontend Production Build 49354424810. Deviation check: none (the date-format change is a Head of UX & Design ruling, written into dashboard.md v4.14 and notifications.md v0.18; the nightly catch-up from the pre-commit review is in alerts_endpoints v0.16, position_endpoints v2.25.0 and DS-45). AC 1 (one notice naming ticker, ratio, date): tests/test_split_to_confirm_notice.py + postgres test; AC 2 (Today list while pending, not after): SC-TL-32/33; AC 3 (§13.1/§13.2, no recommendation): copy test + SC-SPN-01."
+          "notes": "First-time-right: 2026-12-14 pass A \u2014 1 done (split_pending ratio_label/effective_date on GET /positions for every open position; portfolio_id on the position row); 7 done (four writers confirmed: main.py nightly, alerts _detect_splits_first, analyze, risk-off, all via detect_position_splits \u2192 create_pending_split_adjustment True once per row); 20 raised \u2192 Head of UX & Design ruling 2026-12-14 (the user, in session): the date reads 'd MMM yyyy' (14 Dec 2026) on the Today item and the notification, matching Positions; dashboard.md/notifications.md wording updated in-story; 8 done (no date window; Telegram sent on a background thread at detection, else retried by the next alert run); 17 done (feed, unread count, delivery status, re-delivery loop: pref-Off rows written settled like reflection_reminder); 19 done (?split= \u00d7 pending/confirmed/unknown/closed; positions loading); 22 done (router Link, no preventDefault); 2,3,4,5(medium),6,11,18,21,23,24 done/N/A. Migration DS-45 (DS-44 left for EPIC-03 ST-21 per merge order) | First-time-right: 2026-12-14 pass B \u2014 9 done (no own gaps open); 10 done (alerts_endpoints v0.16, openapi 3.58.0, api_changelog, data_model v2.75 DS-45, dashboard v4.14, notifications v0.18 in the same commit); 13 done (edited table rows' pipe counts read back); 15 done (all four detect_position_splits callers: one extra DB write only when a new split row is inserted); 16 N/A (no stored value changes meaning; splits pending at deploy get no notice, documented in DS-45); 22 done (router Links only; ?split= unknown/closed dropped); 18/19 re-run: fixtures from split_preview shape, ?split= \u00d7 pending/confirmed/unknown asserted (SC-SPN-05..07); real-Postgres test of the ON CONFLICT target and re-delivery loop passes | CI for 1d410117: all 11 workflows success \u2014 Playwright E2E 49354424800, CI Pytest Suite 49354424986, Frontend Production Build 49354424810. Deviation check: none (the date-format change is a Head of UX & Design ruling, written into dashboard.md v4.14 and notifications.md v0.18; the nightly catch-up from the pre-commit review is in alerts_endpoints v0.16, position_endpoints v2.25.0 and DS-45). AC 1 (one notice naming ticker, ratio, date): tests/test_split_to_confirm_notice.py + postgres test; AC 2 (Today list while pending, not after): SC-TL-32/33; AC 3 (\u00a713.1/\u00a713.2, no recommendation): copy test + SC-SPN-01."
         },
         "ST-33": {
           "title": "Make Trade History restore the stored rules option every time",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2350,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -959,12 +959,12 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1/7 done (cause traced: the save effect writes rules 'all' on the arrival render before the restore's setSearchParams lands; other setSearchParams build from the render's params); 3 done (restore decision as pure functions in src/lib/rulesFilter.js with table-driven tests); 19 done (arrival × ?rules= present/absent/invalid × stored broken/all/missing/invalid; user picks All before restore lands; preset apply; Clear filters; ?reflect= and ticker clear keep ?rules=); slice AC + BLG-FE-339's third AC (remove SC-RF-08 FLAKY-QUARANTINE fixme, move its quarantine row) in scope; 2,4,5(medium),6,8,11,17,18,20-24 N/A (no new value, copy or data) | First-time-right: 2026-12-14 pass B — 3 done (rulesToRestore/effectiveRules table tests; SC-RF-09 fails on the pre-fix build: first stored write was 'all'); 9 done; 10 N/A (behaviour now matches trade_history.md §Rules Filter; no spec change); 13 done (quarantine table read back); 19 re-run: SC-RF-08/09 20/20 each, 221/221 Trade History-related scenarios pass locally (rules-filter, reflection-reminder ?reflect=, onward-links ?ticker=, saved-filters, journal, axe) | Pass B re-run after review: 3 rounds of medium /code-review, 3 findings all fixed in-branch (live-hash URL updates, self-healing restore, no stale fallback on a hash route); SC-RF-10 added (fails on the first fix); 08/09/10 20/20 each, 122 related scenarios pass. | CI for 7d084f4a: all workflows success — Playwright E2E 49368965063, CI Pytest Suite 49368965224. Deviation check: none (BLG-FE-339 ACs met: SC-RF-08 20/20 un-quarantined, row moved, SC-RF-09)."
+          "notes": "First-time-right: 2026-12-14 pass A \u2014 1/7 done (cause traced: the save effect writes rules 'all' on the arrival render before the restore's setSearchParams lands; other setSearchParams build from the render's params); 3 done (restore decision as pure functions in src/lib/rulesFilter.js with table-driven tests); 19 done (arrival \u00d7 ?rules= present/absent/invalid \u00d7 stored broken/all/missing/invalid; user picks All before restore lands; preset apply; Clear filters; ?reflect= and ticker clear keep ?rules=); slice AC + BLG-FE-339's third AC (remove SC-RF-08 FLAKY-QUARANTINE fixme, move its quarantine row) in scope; 2,4,5(medium),6,8,11,17,18,20-24 N/A (no new value, copy or data) | First-time-right: 2026-12-14 pass B \u2014 3 done (rulesToRestore/effectiveRules table tests; SC-RF-09 fails on the pre-fix build: first stored write was 'all'); 9 done; 10 N/A (behaviour now matches trade_history.md \u00a7Rules Filter; no spec change); 13 done (quarantine table read back); 19 re-run: SC-RF-08/09 20/20 each, 221/221 Trade History-related scenarios pass locally (rules-filter, reflection-reminder ?reflect=, onward-links ?ticker=, saved-filters, journal, axe) | Pass B re-run after review: 3 rounds of medium /code-review, 3 findings all fixed in-branch (live-hash URL updates, self-healing restore, no stale fallback on a hash route); SC-RF-10 added (fails on the first fix); 08/09/10 20/20 each, 122 related scenarios pass. | CI for 7d084f4a: all workflows success \u2014 Playwright E2E 49368965063, CI Pytest Suite 49368965224. Deviation check: none (BLG-FE-339 ACs met: SC-RF-08 20/20 un-quarantined, row moved, SC-RF-09)."
         },
         "ST-34": {
           "title": "Triage page-content incomplete colour-contrast on the non-strict axe scans and widen the strict set",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2351,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -985,7 +985,7 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 4 done (scan log read for all 90 scans: 21 strict, 53 with page-content incomplete nodes; Positions scans = PositionsEmpty/Populated/PopulatedTable light, Cash/DailyMonitor/AdvisorChat/Exit dialogs light+dark); 2/measure done (dark card gradient slate-900→800: all text ≥4.5 at both ends except loss pill 4.49 at the slate-800 end; card glow over the Exit text 4.34 light-rose worst case, behind ≥4.79); 23 raised (22× 'bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800' → Head of UX & Design ruling 2026-12-14, the user, in session: shared app-card token, solid slate-900, all 22); 6 done (no test or spec asserts the old gradient; reflections.md container row updated); 5 medium review planned; 1,7,8,11,17-21,24 N/A (no data, copy or new state) | 2026-12-15 Head of UX & Design ruling (the user, in session): remove the PositionCard corner glow (behind-content fix left axe unable to decide). Pass B — 9 done (Exit-dialog fee panel solid in dark, fixed in-branch); 10/13 done (design_system v1.37, reflections.md v0.5, new docs/testing/axe_incomplete_contrast_triage.md; tables read back); 19/22 N/A; result: strict set 21 → 58 of 99 scans, every Positions scan strict, full scan file 100/100 locally; tall-viewport attempt for the Exit dialog reverted (it raised a new 'partially overlaps' node every run). Remaining 41 scans → BLG-FE-358. | High /code-review: 1 finding fixed in-branch (Exit dialog FX row opacity-75 → 3.8:1; removed). Page specs 212/212, exit specs 31/31, axe 100/100 locally. | Commits f2c15b17, 2444e933, eb4a2314. CI on f2c15b17 (Playwright 49500875689) failed 5 strict scans from CI's wider font: stop provenance overflowed its tile (fixed, wraps; SC-SCP-12 + SC-SCP-09 guards, fail on old markup) and ResearchTicker l/d text at the viewport edge (left out of strict, reason recorded; strict 56/99). CI on eb4a2314: all 11 workflows success (Playwright 49509124887, CI Pytest 49509124904). Deviation check: none; remaining 43 non-strict scans tracked by BLG-FE-358 per scope item 3."
+          "notes": "First-time-right: 2026-12-14 pass A \u2014 4 done (scan log read for all 90 scans: 21 strict, 53 with page-content incomplete nodes; Positions scans = PositionsEmpty/Populated/PopulatedTable light, Cash/DailyMonitor/AdvisorChat/Exit dialogs light+dark); 2/measure done (dark card gradient slate-900\u2192800: all text \u22654.5 at both ends except loss pill 4.49 at the slate-800 end; card glow over the Exit text 4.34 light-rose worst case, behind \u22654.79); 23 raised (22\u00d7 'bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800' \u2192 Head of UX & Design ruling 2026-12-14, the user, in session: shared app-card token, solid slate-900, all 22); 6 done (no test or spec asserts the old gradient; reflections.md container row updated); 5 medium review planned; 1,7,8,11,17-21,24 N/A (no data, copy or new state) | 2026-12-15 Head of UX & Design ruling (the user, in session): remove the PositionCard corner glow (behind-content fix left axe unable to decide). Pass B \u2014 9 done (Exit-dialog fee panel solid in dark, fixed in-branch); 10/13 done (design_system v1.37, reflections.md v0.5, new docs/testing/axe_incomplete_contrast_triage.md; tables read back); 19/22 N/A; result: strict set 21 \u2192 58 of 99 scans, every Positions scan strict, full scan file 100/100 locally; tall-viewport attempt for the Exit dialog reverted (it raised a new 'partially overlaps' node every run). Remaining 41 scans \u2192 BLG-FE-358. | High /code-review: 1 finding fixed in-branch (Exit dialog FX row opacity-75 \u2192 3.8:1; removed). Page specs 212/212, exit specs 31/31, axe 100/100 locally. | Commits f2c15b17, 2444e933, eb4a2314. CI on f2c15b17 (Playwright 49500875689) failed 5 strict scans from CI's wider font: stop provenance overflowed its tile (fixed, wraps; SC-SCP-12 + SC-SCP-09 guards, fail on old markup) and ResearchTicker l/d text at the viewport edge (left out of strict, reason recorded; strict 56/99). CI on eb4a2314: all 11 workflows success (Playwright 49509124887, CI Pytest 49509124904). Deviation check: none; remaining 43 non-strict scans tracked by BLG-FE-358 per scope item 3."
         },
         "ST-35": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",
@@ -1006,12 +1006,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "2026-12-14: user approved the two read-only staging reads (AskUserQuestion, in session) and the post-merge deferral if no position is stamped. DB read at 2026-12-14T19:41:23Z (read-only transaction, metrics_definitions.md §Stop Freshness manual-check query): BARC.L and LGEN.L open, both stop_calculated_at NULL — no age to compare (same as 2026-10-27). GET /positions/stop-freshness on trading-assistant-api-staging timed out after 90 s. Returned to backlog in flight (STEP 5.2 note, AUD-2026-05-27-003); BLG-QA-229 return note written in the same commit."
+          "notes": "2026-12-14: user approved the two read-only staging reads (AskUserQuestion, in session) and the post-merge deferral if no position is stamped. DB read at 2026-12-14T19:41:23Z (read-only transaction, metrics_definitions.md \u00a7Stop Freshness manual-check query): BARC.L and LGEN.L open, both stop_calculated_at NULL \u2014 no age to compare (same as 2026-10-27). GET /positions/stop-freshness on trading-assistant-api-staging timed out after 90 s. Returned to backlog in flight (STEP 5.2 note, AUD-2026-05-27-003); BLG-QA-229 return note written in the same commit."
         },
         "ST-36": {
           "title": "\"Alerts Dismissed (7d)\" computation differs from its definition",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2353,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -1031,12 +1031,12 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1 done (database.py _fetch_weekly_digest_data: cutoff_7d = now_utc − 7 days, COUNT(read=TRUE) over created_at ≥ cutoff; notifications has no read time); 7 raised (definition vs computation → Metrics Definitions & Analytics Owner ruling 2026-12-14, the user, in session: change the definition, no read_at); 2 done (worked rows: raised+read inside counted; 6d23h counted; unread inside not; 7d1h read not; 30d read today not); 20 done (page copy '{n} marked read' under 'Alerts, last 7 days' already matches; link filter matches); 4,5(medium),6,8,11,17,19,21-24 N/A (no UI or behaviour change). Pass B — 3/18 done (real-Postgres test, rows by created_at intervals, 4 passed); 10 done (metrics_definitions v1.40.0 new section, digest_endpoints v0.9, openapi 3.58.1, api_changelog, router docstring); 13 done (contract field row read back). metrics_definitions.md is EPIC-03's shared file: section added before Appendix A, no overlap with EPIC-03 ST-21's scope. | CI for d6a1e832: CI Pytest Suite 49376724986 success (Playwright path-filtered: no src/tests/e2e change). Deviation check: none (definition changed by owner ruling; unit test with an old alert read inside the window)."
+          "notes": "First-time-right: 2026-12-14 pass A \u2014 1 done (database.py _fetch_weekly_digest_data: cutoff_7d = now_utc \u2212 7 days, COUNT(read=TRUE) over created_at \u2265 cutoff; notifications has no read time); 7 raised (definition vs computation \u2192 Metrics Definitions & Analytics Owner ruling 2026-12-14, the user, in session: change the definition, no read_at); 2 done (worked rows: raised+read inside counted; 6d23h counted; unread inside not; 7d1h read not; 30d read today not); 20 done (page copy '{n} marked read' under 'Alerts, last 7 days' already matches; link filter matches); 4,5(medium),6,8,11,17,19,21-24 N/A (no UI or behaviour change). Pass B \u2014 3/18 done (real-Postgres test, rows by created_at intervals, 4 passed); 10 done (metrics_definitions v1.40.0 new section, digest_endpoints v0.9, openapi 3.58.1, api_changelog, router docstring); 13 done (contract field row read back). metrics_definitions.md is EPIC-03's shared file: section added before Appendix A, no overlap with EPIC-03 ST-21's scope. | CI for d6a1e832: CI Pytest Suite 49376724986 success (Playwright path-filtered: no src/tests/e2e change). Deviation check: none (definition changed by owner ruling; unit test with an old alert read inside the window)."
         },
         "ST-37": {
           "title": "numpy 2.5 needs Python 3.12; check pinned bumps resolve on the pinned Python before they land",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2354,
           "branch": "exec/2026-12-10__release-v9.19/EPIC-05",
@@ -1056,7 +1056,7 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-14 pass A — 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass — both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable — stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy) | First-time-right: 2026-12-14 pass B — 3 re-run for real: current pins resolve for 3.11 (62 packages, numpy 2.4.6); numpy==2.5.3 sample fails with 'No matching distribution found' (exit 1); 10 done (cadence doc v1.1 names step 3a; Held Pins table records numpy for the Q1 2027 review); 13 done (Held Pins table read back, 8 pipes each row). | CI for 5aa15c56: CI Pytest Suite 49375241917 success. ci_pending: requirements-resolve-pinned-python.yml triggers on PRs to main/develop and pushes to them, so its first run is the EPIC-05 PR; the same check ran for real locally (pass, and numpy==2.5.3 fails). Deviation check: none. | ci_pending resolved 2026-12-15T09:56:12Z: the new workflow's first run on PR #2364 passed (run 49511385253 success)."
+          "notes": "First-time-right: 2026-12-14 pass A \u2014 1 done (pin is backend/.python-version 3.11.0 = render.yaml PYTHON_VERSION 3.11.0 = 36 CI setup-python '3.11'; check reads the file, so one source); 3 done (script fails on a bad sample: numpy==2.5.3 must fail, current pins must pass \u2014 both run for real, recorded); 7 done (no other writer of the pin); 24 done (AC 'a requirements change' read literally: the workflow runs on every PR touching backend/requirements*.txt, backend/.python-version, the script or the workflow, and on every push to main; pip --python-version needs --only-binary=:all:, so an sdist-only pin is reported as unresolvable \u2014 stated in the script and failure text); 9 done (workflow_dispatch not needed: PR trigger, first run is this PR); 2,4,5(medium),6,8,11,17-23 N/A (no UI, data or copy) | First-time-right: 2026-12-14 pass B \u2014 3 re-run for real: current pins resolve for 3.11 (62 packages, numpy 2.4.6); numpy==2.5.3 sample fails with 'No matching distribution found' (exit 1); 10 done (cadence doc v1.1 names step 3a; Held Pins table records numpy for the Q1 2027 review); 13 done (Held Pins table read back, 8 pipes each row). | CI for 5aa15c56: CI Pytest Suite 49375241917 success. ci_pending: requirements-resolve-pinned-python.yml triggers on PRs to main/develop and pushes to them, so its first run is the EPIC-05 PR; the same check ran for real locally (pass, and numpy==2.5.3 fails). Deviation check: none. | ci_pending resolved 2026-12-15T09:56:12Z: the new workflow's first run on PR #2364 passed (run 49511385253 success)."
         }
       }
     },
@@ -1300,12 +1300,11 @@
       "EPIC-02",
       "EPIC-03",
       "EPIC-04",
+      "EPIC-05",
       "EPIC-06"
     ],
-    "epics_pending": [
-      "EPIC-05"
-    ],
-    "all_merged": false
+    "epics_pending": [],
+    "all_merged": true
   },
   "process_notes": [
     "2026-12-10T15:20:11Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 42 stories recorded; GitHub issues #2318-#2359 pre-exist from sync gh (STEP 1, no gap). Committed to main with status Executing (v9.18 lesson, f4b642d3).",
@@ -1321,7 +1320,7 @@
     "2026-12-14T12:15:35Z EPIC-06 merge recorded: PR #2362 merged by sachiv1984 at 2026-12-14T12:15:09Z, merge commit 5766d0d1. EPIC-06 and ST-38..ST-42 set merged. Orphaned post-merge commit check: git log origin/main..origin/exec/2026-12-10__release-v9.19/EPIC-06 empty, nothing to reconcile. STEP 4 step 3c: no pending EPIC branch exists yet (EPIC-03/04/05 not started), no sibling sync needed.",
     "2026-12-14T12:24:53Z run sprint --epic EPIC-04: STEP 2 branch exec/2026-12-10__release-v9.19/EPIC-04 cut from main 5c7367e9. STEP 1: issues #2343\u2013#2348 already recorded. Pass A rulings (user, 2026-12-14): ST-26 ship noindex and robots.txt, state the project-site limit, file a host-root item; ST-27/ST-28 keep all red_flag_events rows, trigger-based archiving review. ST-31 delegated in-session (DEL-20261214-01).",
     "2026-12-14T12:32:31Z EPIC-04: ST-26 (cc8c49e8), ST-27/ST-28 (67320301) and ST-30 (a4b884a7) set done; ST-29 staged awaiting its high code review; ST-31 blocked on DEL-20261214-01 (user running the production read in session).",
-    "2026-12-14T12:38:02Z EPIC-04: ST-29 done (3a844890); workflow_dispatch run 49287182058 on the EPIC branch against production succeeded and reported a real Yahoo-failure exceedance (Telegram advisory sent) → BLG-OPS-226 filed. Only ST-31 remains (blocked_backend, DEL-20261214-01).",
+    "2026-12-14T12:38:02Z EPIC-04: ST-29 done (3a844890); workflow_dispatch run 49287182058 on the EPIC branch against production succeeded and reported a real Yahoo-failure exceedance (Telegram advisory sent) \u2192 BLG-OPS-226 filed. Only ST-31 remains (blocked_backend, DEL-20261214-01).",
     "2026-12-14T17:30:01Z EPIC-05 branch exec/2026-12-10__release-v9.19/EPIC-05 created from origin/main c288d687 (STEP 2); ST-32 started."
   ],
   "sealed": false,
