@@ -485,7 +485,9 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
 
               {/* Breakdown */}
               {exitData.exit_price && exitData.shares ? (
-                <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 space-y-2">
+                <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/50 space-y-2">
+                  {/* ST-34 (BLG-QA-281): solid in dark (was slate-800/50) so axe can decide
+                      the fee text when it is scrolled out of view (slate-400 5.71:1). */}
                   <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
                     Exit Cost Breakdown
                   </p>
@@ -530,7 +532,8 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                             {formatCurrency(netProceeds, { currency: "USD" })}
                           </span>
                         </div>
-                        <div className="flex justify-between text-xs opacity-75">
+                        {/* ST-34 review: no opacity (opacity-75 put this row at 3.8:1 in both themes). */}
+                        <div className="flex justify-between text-xs">
                           <span className="text-slate-600 dark:text-slate-400">
                             @ 1.{(exitFxRate - 1).toFixed(4).substring(2)}
                           </span>

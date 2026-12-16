@@ -294,7 +294,8 @@ class TestPreferenceModel(unittest.TestCase):
         # POST /alerts/rules validates against ALERT_TYPES — the reminder has no rule.
         self.assertNotIn("reflection_reminder", alerts_service.ALERT_TYPES)
         self.assertIn("reflection_reminder", alerts_service.PREFERENCE_TYPES)
-        self.assertEqual(len(alerts_service.PREFERENCE_TYPES), len(alerts_service.ALERT_TYPES) + 1)
+        # + reflection_reminder and, since v9.19 ST-32, split_to_confirm (both preference-only).
+        self.assertEqual(len(alerts_service.PREFERENCE_TYPES), len(alerts_service.ALERT_TYPES) + 2)
 
     def test_defaults_existing_types_on_new_type_off(self):
         d = alerts_service.PREFERENCE_DEFAULTS
@@ -358,7 +359,8 @@ class TestPreferenceModel(unittest.TestCase):
 class TestEnsureTablesMigration(unittest.TestCase):
     """ensure_alerts_tables(): CHECK extension for the two alert_type constraints + unique index."""
 
-    NOTIF_OK = {"def": "CHECK (alert_type IN ('custom_price_alert', 'reflection_reminder'))"}
+    # v9.19 ST-32 (DS-45): "already extended" now also includes split_to_confirm.
+    NOTIF_OK = {"def": "CHECK (alert_type IN ('custom_price_alert', 'reflection_reminder', 'split_to_confirm'))"}
 
     def _run(self, pref_checks):
         cur = MagicMock()
@@ -381,7 +383,8 @@ class TestEnsureTablesMigration(unittest.TestCase):
         self.assertIn("'reflection_reminder'", add[0])
 
     def test_already_extended_preferences_check_is_left_alone(self):
-        ok = {"conname": "notification_preferences_alert_type_check", "def": "CHECK (alert_type IN ('reflection_reminder'))"}
+        ok = {"conname": "notification_preferences_alert_type_check",
+              "def": "CHECK (alert_type IN ('reflection_reminder', 'split_to_confirm'))"}
         sql = self._run([ok])
         self.assertFalse(any("notification_preferences DROP CONSTRAINT" in q or
                              "ADD CONSTRAINT notification_preferences_alert_type_check" in q for q in sql))

@@ -257,7 +257,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
 
   if (!trades || trades.length === 0) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-slate-200 dark:border-slate-700/50 p-12 text-center">
+      <div className="rounded-2xl bg-app-card border border-slate-200 dark:border-slate-700/50 p-12 text-center">
         <p className="text-slate-600 dark:text-slate-400">No trade history yet</p>
       </div>
     );

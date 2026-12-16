@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.4
-**Last Updated:** 2026-11-16 (ST-05, EPIC-02, v9.17, BLG-FE-258 — §2, §3 and §10 superseded by `journal.md`: the reflections are the Journal page's Reflections section; the card body is the modal button and "View trade" is a sibling footer link); prior — 2026-10-16 (v9.13 design gate — ST-03/BLG-FE-227: §5.2 Exit Reason Badge uses the shared exit-reason vocabulary and light/dark badge tokens); prior — 2026-07-06
+**Version:** 0.5
+**Last Updated:** 2026-12-14 (ST-34, EPIC-05, v9.19, BLG-QA-281 — empty-state container uses `bg-app-card`); prior — 2026-11-16 (ST-05, EPIC-02, v9.17, BLG-FE-258 — §2, §3 and §10 superseded by `journal.md`: the reflections are the Journal page's Reflections section; the card body is the modal button and "View trade" is a sibling footer link); prior — 2026-10-16 (v9.13 design gate — ST-03/BLG-FE-227: §5.2 Exit Reason Badge uses the shared exit-reason vocabulary and light/dark badge tokens); prior history retained — see prior entries in version control
 **Design Source (v0.3 exit-reason badges):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v6.7
@@ -138,7 +138,7 @@ Shown when no closed trades match the current search (or no trades at all):
 |---------|------|
 | Icon | `BookOpen` (Lucide), `text-slate-600` |
 | Message | "No closed trades yet — close a trade to write your first reflection." |
-| Container | Full-width card: `bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700/50 p-12 text-center` |
+| Container | Full-width card: `bg-app-card border border-app-line p-12 text-center` (v0.5; `design_system.md` v1.37 `app-card`) |
 
 ---
 
@@ -187,6 +187,7 @@ The modal spec is documented separately in `trade_reflection.md`.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.5 | 2026-12-14 | ST-34 (EPIC-05, v9.19, BLG-QA-281): empty-state container reads `bg-app-card border-app-line`, as built (the dark gradient was themed in v9.17 and is now the `app-card` token, `design_system.md` v1.37). |
 | 0.4 | 2026-11-16 | ST-05 (EPIC-02, v9.17, BLG-FE-258), per `journal.md` §2: §2, §3 and §10 carry a "superseded by `journal.md`" note. The page becomes the Journal's Reflections section; the card body button plus a sibling "View trade" footer link replaces the single card button; the shared ticker filter replaces the search bar; a filtered-empty message is added. Card fields, empty (no trades), loading and modal behaviour unchanged. |
 | 0.3 | 2026-10-16 | v9.13 design gate (ST-03, EPIC-01, BLG-FE-227): §5.2 Exit Reason Badge maps the six stored values (legacy keys as aliases) to short labels and light/dark badge tokens from the shared exit-reason module. Design source: `docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md`. Head of UX & Design sign-off: 2026-10-16. Product Owner approved: 2026-10-16. Head of Specs Team confirmed. |
 | 0.2 | 2026-07-06 | v6.7 design gate — R-Multiple N/A / loading-dash text contrast fix (ST-01/ST-02, BLG-FE-87/BLG-FE-88): `text-slate-500` → `text-slate-600 dark:text-slate-400` (bare class failed 3.07–4.24:1 dark-theme and had no light-mode companion). Icon-only usages (§6 empty-state `BookOpen`, §7 loading-spinner `Loader2`) are out of scope per the design decision record's §5 scope boundary — not text, not remediated this cycle. Design source: `docs/design/2026-07-06__release-v6.7/secondary-text-contrast/ux_spec.md`. Head of UX & Design sign-off: 2026-07-06. Head of Specs Team confirmed. |

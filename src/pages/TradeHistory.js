@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api, apiFetch } from "../api/base44Client";
@@ -17,7 +17,7 @@ import TradeReflectionModal from "../components/trades/TradeReflectionModal";
 import { formatCurrency, formatPercent } from "../lib/format";
 import { motion } from "framer-motion";
 import { localDateString } from "../lib/localDate";
-import { RULES_OPTIONS, matchesRules, parseRulesParam, rulesCounts } from "../lib/rulesFilter";
+import { RULES_OPTIONS, effectiveRules, matchesRules, parseRulesParam, rulesCounts, rulesToRestore } from "../lib/rulesFilter";
 import { AiDataNote } from "../components/shared/AiDisclaimer";
 import { FOCUS_RING } from "../lib/focusRing";
 
@@ -114,22 +114,47 @@ export default function TradeHistory() {
   const tickerParamBase = tickerParam.replace(/\.L$/, "");
   // trade_history.md v1.18 §Rules Filter (ST-13, BLG-FE-320): the rules option
   // lives in ?rules=followed|broken|unknown (absent = All), set by replace.
-  const rulesFilter = parseRulesParam(searchParams.get("rules"));
+  // It is kept with the other device-local filters (ST-13 review): ?rules= wins;
+  // with none, the stored option is restored once on arrival. An envelope saved
+  // before v9.18 has no `rules` (All).
+  // ST-33 (BLG-FE-339, EPIC-05, v9.19): the restore is held in state from the first
+  // render until the URL carries it, so the page shows it at once and the save
+  // effect never writes All over it (the race SC-RF-08 caught). Every URL update
+  // starts from the live URL, not this render's params: react-router 7 hands a
+  // functional update the params of the render it was made in, so two updates in
+  // one commit (the restore and the ?reflect= cleanup) would drop each other's
+  // change. HashRouter writes the hash synchronously, so it is always current.
+  const urlRules = searchParams.get("rules");
+  const [pendingRestore, setPendingRestore] = useState(() => rulesToRestore(urlRules, loadStoredFilters()?.rules));
+  const rulesFilter = effectiveRules(urlRules, pendingRestore);
+  const updateSearchParams = (change) =>
+    setSearchParams((prev) => {
+      // A hash route with no "?" has no params (prev may still hold removed ones).
+      const hash = typeof window !== "undefined" ? window.location.hash : "";
+      const at = hash.indexOf("?");
+      let next;
+      if (hash.startsWith("#/")) next = new URLSearchParams(at >= 0 ? hash.slice(at + 1) : "");
+      else next = new URLSearchParams(prev);
+      change(next);
+      return next;
+    }, { replace: true });
   const setRulesFilter = (value) => {
-    const next = new URLSearchParams(searchParams);
-    if (value === "all") next.delete("rules");
-    else next.set("rules", value);
-    setSearchParams(next, { replace: true });
+    setPendingRestore(null);
+    updateSearchParams((next) => {
+      if (value === "all") next.delete("rules");
+      else next.set("rules", value);
+    });
   };
-  // The rules option is kept with the other device-local filters (ST-13 review):
-  // ?rules= wins; with none, the stored option is restored once on arrival.
-  // An envelope saved before v9.18 has no `rules` (All).
-  const storedRules = useRef(loadStoredFilters()?.rules);
+  // Until the URL carries the restore, (re)apply it; once it does, drop the hold.
+  // Re-applying (not one attempt on mount) keeps the page and the URL in step.
   useEffect(() => {
-    const stored = parseRulesParam(storedRules.current);
-    if (!searchParams.get("rules") && stored !== "all") setRulesFilter(stored);
+    if (urlRules) {
+      if (pendingRestore) setPendingRestore(null);
+    } else if (pendingRestore) {
+      updateSearchParams((next) => { if (!next.get("rules")) next.set("rules", pendingRestore); });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [urlRules, pendingRestore]);
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -140,19 +165,13 @@ export default function TradeHistory() {
       // ignore — localStorage unavailable (e.g. private browsing)
     }
   }, [filters, selectedTags, rulesFilter]);
-  const clearTickerParam = () => {
-    const next = new URLSearchParams(searchParams);
-    next.delete("ticker");
-    setSearchParams(next, { replace: true });
-  };
+  const clearTickerParam = () => updateSearchParams((next) => next.delete("ticker"));
   const [reflectionTrade, setReflectionTrade] = useState(null);
   useEffect(() => {
     if (!reflectId || isLoading) return;
     const match = trades.find((t) => String(t.id) === reflectId);
     if (match) setReflectionTrade(match);
-    const next = new URLSearchParams(searchParams);
-    next.delete("reflect");
-    setSearchParams(next, { replace: true });
+    updateSearchParams((next) => next.delete("reflect"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reflectId, isLoading, tradesData]);
 
@@ -200,10 +219,11 @@ export default function TradeHistory() {
   const clearAllFilters = () => {
     setFilters({ market: "all", result: "all", dateFrom: "", dateTo: "" });
     setSelectedTags([]);
-    const next = new URLSearchParams(searchParams);
-    next.delete("rules");
-    next.delete("ticker");
-    setSearchParams(next, { replace: true });
+    setPendingRestore(null);
+    updateSearchParams((next) => {
+      next.delete("rules");
+      next.delete("ticker");
+    });
   };
 
   // ── Summary stats ─────────────────────────────────────────────────────────

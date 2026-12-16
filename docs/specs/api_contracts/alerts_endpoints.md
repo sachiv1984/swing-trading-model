@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.15
-**Last Updated:** 2026-11-19 (ST-03, EPIC-01, v9.18, BLG-FE-318 — GET /notifications items gain derived `delivery_status` and `delivery_reason`; Telegram unconfigured now recorded as not delivered with 'Telegram not configured'; 'email disabled' → 'Telegram off for this alert type'); prior — 2026-11-04 (ST-19, EPIC-03, v9.15, BLG-BE-170 — POST /price-alerts rounds threshold_price to 4 dp before de-dup, insert and fallback; Idempotency note now names DS-28's unique index); prior — 2026-10-01 (ST-09, EPIC-02, v9.9, BLG-OPS-174 — POST /price-alerts's Idempotency subsection updated: a double-submit of the same active (ticker, condition, threshold_price) now returns the existing alert instead of the previously-undefined duplicate-creation behaviour); prior history retained — see prior entries in version control
+**Version:** 0.16
+**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — new `split_to_confirm` alert type: a preference type with Telegram default On, written once per detected stock split; preferences cover six types); prior — 2026-11-19 (ST-03, EPIC-01, v9.18, BLG-FE-318 — GET /notifications items gain derived `delivery_status` and `delivery_reason`; Telegram unconfigured now recorded as not delivered with 'Telegram not configured'; 'email disabled' → 'Telegram off for this alert type'); prior — 2026-11-04 (ST-19, EPIC-03, v9.15, BLG-BE-170 — POST /price-alerts rounds threshold_price to 4 dp before de-dup, insert and fallback; Idempotency note now names DS-28's unique index); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **ADR Reference:** `docs/adr/ADR-003-notification-delivery-architecture.md` — FastAPI BackgroundTasks delivery architecture
 **Design Gate:** `claude/cycles/2026-03-18__release-v2.1/` — EPIC-02
@@ -46,6 +46,7 @@ The FastAPI router must declare `/notifications/mark-all-read` **before** `/noti
 | `market_regime_change` | Market regime transitions to risk-off | `GET /market/status` regime changes to `risk_off` |
 | `daily_portfolio_summary` | Daily portfolio digest | Scheduled trigger (once per day per portfolio) |
 | `reflection_reminder` | Reminder to complete a trade reflection (v0.8, ST-04/BLG-FEAT-98) | A closed trade with **no saved reflection** whose close was recorded ≥ 48 h ago (bounded to the last 30 days), on the first `POST /alerts/evaluate` run at or after that mark. **Not a rule type:** it has no `alert_rules` row, is not accepted by `POST /alerts/rules`, and is governed only by its notification preference (`email_enabled`, **default `false`**). The in-app feed row is always created. |
+| `split_to_confirm` | A stock split detected on a held position; its stop is paused until the split is confirmed (v0.16, ST-32/BLG-BE-231) | Written by `detect_position_splits()` when it records a **new** pending split (`create_pending_split_adjustment()` inserted a row), whichever path records it first: the nightly `POST /positions/nightly-stop-update`, `POST /alerts/evaluate` (split check before stop alerts), `GET /positions/analyze` and the risk-off update. Exactly one row per position and split date, ever (partial unique index `uq_notifications_split_to_confirm`, DS-45). **Not a rule type:** no `alert_rules` row, not accepted by `POST /alerts/rules`; governed only by its notification preference (`email_enabled`, **default `true`**: it reports a paused safety control, `strategy_rules.md` §9.1). The in-app feed row is always created; with the preference on, Telegram delivery starts at once on a background thread and an undelivered row is retried by the next `POST /alerts/evaluate`; with it off the row is written settled (`delivered = true`, `'Telegram off for this alert type'`). A failed write is logged and never undoes the split record; the nightly run (`POST /positions/nightly-stop-update`) writes the notice for any pending split that has none, which also covers splits recorded before v0.16. Title `"Split to confirm — {TICKER}"`; message `"{TICKER}: a {ratio_label} split effective {d MMM yyyy} was detected. The stop is paused until the split is confirmed on Positions."`; `context` = `{position_id, ticker, ratio_label, effective_date}` (`effective_date` ISO). |
 
 Global response envelopes, error shape, and conventions are defined in **conventions.md** and apply unless explicitly stated otherwise.
 
@@ -667,7 +668,7 @@ Return the notification feed for the portfolio, newest first. Supports page-base
 | Field | Type | Nullable | Description |
 |-------|------|----------|-------------|
 | `id` | UUID | No | Notification identifier |
-| `alert_type` | string | No | `stop_loss_approach` \| `grace_period_warning` \| `market_regime_change` \| `daily_portfolio_summary` \| `custom_price_alert` \| `reflection_reminder` (v0.8, ST-04/BLG-FEAT-98; `context` = `{trade_id, ticker, exit_date}`) (doc-currency correction, ST-09 EPIC-02 v8.8 — `custom_price_alert` has existed since v0.5/ST-02/v7.5/BLG-FE-116 but was missed here) |
+| `alert_type` | string | No | `stop_loss_approach` \| `grace_period_warning` \| `market_regime_change` \| `daily_portfolio_summary` \| `custom_price_alert` \| `reflection_reminder` (v0.8, ST-04/BLG-FEAT-98; `context` = `{trade_id, ticker, exit_date}`) \| `split_to_confirm` (v0.16, ST-32/BLG-BE-231; `context` = `{position_id, ticker, ratio_label, effective_date}`) (doc-currency correction, ST-09 EPIC-02 v8.8 — `custom_price_alert` has existed since v0.5/ST-02/v7.5/BLG-FE-116 but was missed here) |
 | `title` | string | No | Human-readable alert title (e.g. `"Stop Loss Approach — AAPL"`) |
 | `message` | string | No | One-line description of the event |
 | `read` | boolean | No | `false` for unread; `true` after mark-read |
@@ -807,7 +808,7 @@ No body required.
 
 **Purpose**
 
-Return notification preferences for all five preference types (the four rule types plus `reflection_reminder`, v0.8). If any type has no row yet (first use, or a portfolio seeded before v0.8), the backend seeds the missing rows with their defaults — the four rule types email-enabled, `reflection_reminder` **disabled** — before returning.
+Return notification preferences for all six preference types (the four rule types plus `reflection_reminder`, v0.8, and `split_to_confirm`, v0.16). If any type has no row yet (first use, or a portfolio seeded before v0.8 or v0.16), the backend seeds the missing rows with their defaults — the four rule types and `split_to_confirm` enabled, `reflection_reminder` **disabled** — before returning.
 
 **Method & Path**
 
@@ -857,9 +858,9 @@ No parameters.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `preferences` | array | One entry per preference type. Always 5 items (v0.8; previously 4). |
+| `preferences` | array | One entry per preference type. Always 6 items (v0.16; 5 from v0.8, 4 before). |
 | `alert_type` | string | Alert type key |
-| `email_enabled` | boolean | `true` = send email when this alert type triggers; `false` = suppress email. Governs delivery only — the in-app feed row is always created. `reflection_reminder` defaults to `false`. |
+| `email_enabled` | boolean | `true` = send email when this alert type triggers; `false` = suppress email. Governs delivery only — the in-app feed row is always created. `reflection_reminder` defaults to `false`; `split_to_confirm` defaults to `true` (v0.16). |
 
 #### Error Responses
 
@@ -896,7 +897,7 @@ A JSON object where each key is an alert type and the value is a preferences upd
 
 #### Validation rules
 
-- All keys must be valid preference type keys: the four rule types plus `reflection_reminder` (v0.8). (`POST /alerts/rules` still accepts only the four rule types.)
+- All keys must be valid preference type keys: the four rule types plus `reflection_reminder` (v0.8) and `split_to_confirm` (v0.16). (`POST /alerts/rules` still accepts only the four rule types.)
 - At least one key must be present.
 - `email_enabled` must be a boolean.
 
@@ -1009,7 +1010,7 @@ All tables defined below are specified in full in `docs/specs/data_model.md §8`
 | `alert_evaluations` | Audit log of every rule evaluation (v0.3) |
 | `price_alerts` | User-defined, per-ticker threshold alerts (v0.5, ST-02/BLG-FE-116) |
 
-`notifications` and `notification_preferences` `alert_type` CHECK constraints, and a partial unique index enforcing one `reflection_reminder` per `trade_id`, were extended at v0.8 (DS-19, `data_model.md` v2.37). The reflection-reminder step also reads `trade_history` and `trade_reflections`, and `POST /trades/{id}/reflection` (`trades` contract) marks that trade's unread reminder read as a side effect.
+`notifications` and `notification_preferences` `alert_type` CHECK constraints, and a partial unique index enforcing one `reflection_reminder` per `trade_id`, were extended at v0.8 (DS-19, `data_model.md` v2.37), and again at v0.16 for `split_to_confirm`, with a partial unique index enforcing one `split_to_confirm` per position and split date (DS-45, `data_model.md` v2.75). The reflection-reminder step also reads `trade_history` and `trade_reflections`, and `POST /trades/{id}/reflection` (`trades` contract) marks that trade's unread reminder read as a side effect.
 
 Delivery tracking columns on `notifications` (`delivered`, `delivery_attempted_at`, `delivery_attempts`, `delivery_error`) implement the retry model specified in ADR-003.
 
@@ -1033,6 +1034,7 @@ Delivery tracking columns on `notifications` (`delivered`, `delivery_attempted_a
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.16 | 2026-12-14 | ST-32 (v9.19, EPIC-05, BLG-BE-231): Added the `split_to_confirm` alert type — a preference type with no rule, written by `detect_position_splits()` once per newly recorded pending split (all four detection paths), Telegram default **on**. `GET/PATCH /notifications/preferences` cover six types and backfill the new row (on) for already-seeded portfolios. `GET /notifications` `alert_type` gains `split_to_confirm` (`context` = `{position_id, ticker, ratio_label, effective_date}`). DS-45. Date in the message per the Head of UX & Design ruling 2026-12-14 (`d MMM yyyy`, as Positions). Design source: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.1–§3.2. No new endpoint. |
 | 0.15 | 2026-11-19 | ST-03 (v9.18, EPIC-01, BLG-FE-318): `GET /notifications` items gain derived `delivery_status` (`sent \| not_requested \| pending \| not_sent`) and `delivery_reason` (`telegram_not_configured \| delivery_failed \| null`); §Delivery status derivation added; `PATCH /notifications/{id}` returns them too; the re-delivery cap is one constant (3). Unconfigured Telegram is recorded `delivered = false`, `'Telegram not configured'` (was `true`, `'email not configured'`); the reflection reminder's preference-off error is `'Telegram off for this alert type'` (was `'email disabled'`). "Email" wording replaced by Telegram (field `email_enabled` unchanged). Design source: `docs/design/2026-11-18__release-v9.18/alert-delivery-truth/decision_record.md` §2–§3; `delivery_reason` and the legacy-row rule ruled 2026-11-19 (API Contracts & Documentation Owner, Head of UX & Design — the user, in session). |
 | 0.14 | 2026-11-04 | ST-19 (v9.15, EPIC-03, BLG-BE-170): `POST /price-alerts` rounds `threshold_price` to 4 dp (half away from zero) before the de-dup SELECT, the insert and the unique-violation fallback SELECT, so a 5+ dp threshold resubmit returns the existing alert instead of `500`. If the fallback still finds no row, a clear error is raised rather than serialising `None`. A threshold that rounds to 0, or is not finite (NaN/infinity), returns `400`. Also corrected the Idempotency note, which still said no DB-level unique constraint existed (DS-28 added one at v9.11). No request or response shape change, so no `openapi.yaml` change. |
 | 0.10 | 2026-09-24 | ST-10 (v9.7, EPIC-03, BLG-BE-124): Generic alert re-delivery (`POST /alerts/evaluate`) now also requires `read = false`, in addition to the existing `delivered = false` and `delivery_attempts < 3` — a notification the operator has already read in the feed is never re-enqueued for delivery just because its earlier delivery attempt failed. Unread, undelivered notifications are still retried up to 3 times (unchanged). No new endpoint. |

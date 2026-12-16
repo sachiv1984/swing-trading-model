@@ -266,7 +266,7 @@ export default function Research() {
       )}
 
       {/* Price and Signal */}
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-6">
+      <div className="rounded-2xl bg-app-card border border-app-line p-6">
         <h2 className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-4">
           Price &amp; Signal
         </h2>
@@ -334,7 +334,7 @@ export default function Research() {
       </div>
 
       {/* Prospective Heat */}
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-6">
+      <div className="rounded-2xl bg-app-card border border-app-line p-6">
         <h2 className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-4">
           Prospective heat at entry
         </h2>
@@ -366,7 +366,7 @@ export default function Research() {
       <SetupQualityScorePanel ticker={ticker} />
 
       {/* Trade Plan Context Panel */}
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-6">
+      <div className="rounded-2xl bg-app-card border border-app-line p-6">
         <h2 className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-4">
           Trade Plan
         </h2>
@@ -437,7 +437,7 @@ export default function Research() {
       </div>
 
       {/* Recent News */}
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-6">
+      <div className="rounded-2xl bg-app-card border border-app-line p-6">
         <h2 className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-4">
           Recent News
         </h2>

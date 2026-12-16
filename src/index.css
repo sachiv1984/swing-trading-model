@@ -39,6 +39,7 @@
        colours. Exposed as Tailwind `app-*` colours in tailwind.config.js. */
     --app-surface: #f1f5f9;           /* slate-100 */
     --app-raised: #ffffff;            /* white */
+    --app-card: #ffffff;              /* white; ST-34: themed card surface */
     --app-fg: #0f172a;                /* slate-900 */
     --app-muted: #475569;             /* slate-600 */
     --app-line: #e2e8f0;              /* slate-200 */
@@ -75,6 +76,7 @@
 
     --app-surface: #020617;           /* slate-950 */
     --app-raised: rgb(30 41 59 / 0.5);  /* slate-800/50 */
+    --app-card: #0f172a;              /* slate-900, solid: axe cannot judge text on the old gradient (ST-34) */
     --app-fg: #ffffff;                /* white */
     --app-muted: #94a3b8;             /* slate-400 */
     --app-line: rgb(51 65 85 / 0.5);  /* slate-700/50 */

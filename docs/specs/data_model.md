@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.74
-**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — DS-42 (v2.72): new `position_split_adjustments` table; confirmed splits applied on read, entry fields unchanged); prior history retained — see prior entries in version control
+**Version:** 2.75
+**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -499,7 +499,8 @@ CREATE TABLE notifications (
         'market_regime_change',
         'daily_portfolio_summary',
         'custom_price_alert',
-        'reflection_reminder'
+        'reflection_reminder',
+        'split_to_confirm'          -- DS-45 (v2.75)
     )),
     title VARCHAR(255) NOT NULL,
     message TEXT NOT NULL,
@@ -518,6 +519,10 @@ CREATE INDEX idx_notifications_read ON notifications(portfolio_id, read);
 -- DS-19 (v2.37): at most one reflection_reminder per trade, ever.
 CREATE UNIQUE INDEX uq_notifications_reflection_reminder_trade
     ON notifications ((context->>'trade_id')) WHERE alert_type = 'reflection_reminder';
+-- DS-45 (v2.75): at most one split_to_confirm per position and split date, ever.
+CREATE UNIQUE INDEX uq_notifications_split_to_confirm
+    ON notifications ((context->>'position_id'), (context->>'effective_date'))
+    WHERE alert_type = 'split_to_confirm';
 ```
 
 ### Fields
@@ -554,12 +559,13 @@ CREATE UNIQUE INDEX uq_notifications_reflection_reminder_trade
 | `market_regime_change` | `regime` (value: `"risk_off"`) |
 | `daily_portfolio_summary` | `portfolio_value_gbp`, `open_position_count`, `unrealised_pnl_gbp` |
 | `reflection_reminder` | `trade_id` (UUID string), `ticker`, `exit_date` (ISO date) — v2.37, DS-19 |
+| `split_to_confirm` | `position_id` (UUID string), `ticker`, `ratio_label` (e.g. `"2:1"`), `effective_date` (ISO date) — v2.75, DS-45 |
 
 ---
 
 ## 10. Notification Preferences Table
 
-Per-alert-type email delivery preferences. One row per alert type per portfolio. Seeded automatically on first `GET /notifications/preferences` call; a preference type introduced later (v2.37: `reflection_reminder`, seeded `email_enabled = FALSE` — every other type defaults TRUE) is backfilled for already-seeded portfolios on the next `GET`.
+Per-alert-type email delivery preferences. One row per alert type per portfolio. Seeded automatically on first `GET /notifications/preferences` call; a preference type introduced later (v2.37: `reflection_reminder`, seeded `email_enabled = FALSE`; v2.75: `split_to_confirm`, seeded `TRUE` — every type except `reflection_reminder` defaults TRUE) is backfilled for already-seeded portfolios on the next `GET`.
 
 ```sql
 CREATE TABLE notification_preferences (
@@ -570,7 +576,8 @@ CREATE TABLE notification_preferences (
         'grace_period_warning',
         'market_regime_change',
         'daily_portfolio_summary',
-        'reflection_reminder'
+        'reflection_reminder',
+        'split_to_confirm'          -- DS-45 (v2.75)
     )),
     email_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -4064,6 +4071,62 @@ Expect one `uuid` nullable column, one unique index, and no rows from the duplic
 
 ---
 
+## DS-45 — split_to_confirm alert type: CHECK extensions and one-per-split index (v2.75, 2026-12-14)
+
+**Story:** ST-32 (EPIC-05, v9.19) — `BLG-BE-231`. Contract: `alerts_endpoints.md` v0.16. Display: `notifications.md` §Split to Confirm Row, `dashboard.md` §1B, `positions.md` §Split Deep Link. Design: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.
+
+**Rationale:** a detected stock split pauses the position's stop until the user confirms it (`strategy_rules.md` §9.1). `detect_position_splits()` now writes one `split_to_confirm` notification when it records a new pending split. Both `alert_type` CHECKs must accept the type, and the index makes "one notice per split" a database rule, whichever detection path runs first.
+
+**Numbering:** DS-44 is left for EPIC-03's ST-21 in this cycle (merge order EPIC-03 → EPIC-05, `sprint_backlog.md` §Merge Order). If EPIC-03 merges without a migration, this one is renumbered DS-44 (v2.74) at the merge (CLAUDE.md §8 step 2a).
+
+**Deploy order:** not a risk. `ensure_alerts_tables()` runs at startup and applies the Up Migration idempotently (it drops and re-adds each CHECK only when the definition lacks `split_to_confirm`). Until it has run, a split notice insert fails the CHECK; the failure is logged, the split record is kept, and the next nightly run writes the notice.
+
+### Up Migration (v2.73 → v2.75)
+
+```sql
+ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_alert_type_check;
+ALTER TABLE notifications ADD CONSTRAINT notifications_alert_type_check CHECK (alert_type IN (
+    'stop_loss_approach', 'grace_period_warning', 'market_regime_change',
+    'daily_portfolio_summary', 'custom_price_alert', 'reflection_reminder', 'split_to_confirm'));
+-- notification_preferences: the CHECK is found by its definition (any name), dropped and re-added:
+ALTER TABLE notification_preferences ADD CONSTRAINT notification_preferences_alert_type_check CHECK (alert_type IN (
+    'stop_loss_approach', 'grace_period_warning', 'market_regime_change',
+    'daily_portfolio_summary', 'reflection_reminder', 'split_to_confirm'));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_notifications_split_to_confirm
+    ON notifications ((context->>'position_id'), (context->>'effective_date'))
+    WHERE alert_type = 'split_to_confirm';
+```
+
+No SQL backfill. Splits already pending at deploy get their notice from the first nightly run after deploy: `detect_position_splits()` on the nightly path writes the notice for any pending split that has none (the unique index makes it a no-op otherwise). The same pass retries a notice whose first write failed. Preference rows are backfilled `email_enabled = TRUE` on the next `GET /notifications/preferences`; until then the default (`TRUE`) applies.
+
+### Down Migration (v2.75 → v2.73)
+
+```sql
+DROP INDEX IF EXISTS uq_notifications_split_to_confirm;
+DELETE FROM notifications WHERE alert_type = 'split_to_confirm';
+DELETE FROM notification_preferences WHERE alert_type = 'split_to_confirm';
+-- then restore both CHECKs without 'split_to_confirm' (DS-19 shape)
+```
+
+Roll back the code first: v2.75's `ensure_alerts_tables()` would re-add the type.
+
+### Verification
+
+```sql
+SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint
+WHERE conrelid IN ('notifications'::regclass, 'notification_preferences'::regclass) AND contype = 'c'
+  AND pg_get_constraintdef(oid) ILIKE '%split_to_confirm%';
+SELECT indexname FROM pg_indexes WHERE indexname = 'uq_notifications_split_to_confirm';
+```
+
+Expect two constraints and one index. Run on real Postgres by `tests/test_split_to_confirm_notice_postgres.py` (from the v9.18 shape).
+
+**Sign-off:**
+- Data Model & Domain Schema Owner: additive CHECK values and an index, reversible, applied by the existing idempotent ensure-function; no existing row changes. Pending agent-mediated review at the EPIC-05 DoQ.
+- **Live Confirmation — staging and production:** pending, Human-Delegation deploy step (Infrastructure & Operations Owner).
+
+---
+
 ## Drift Detector Triage (2026-10-13, v2.60)
 
 **Story:** ST-34 (EPIC-05, `2026-10-12__release-v9.12`), BLG-SPEC-178. Triage of the findings `scripts/check_data_model_drift.py` reported on its first run (ST-28, v9.9, 2026-10-01) beyond the 5 known divergence classes.
@@ -4098,6 +4161,6 @@ Expect one `uuid` nullable column, one unique index, and no rows from the duplic
 
 ---
 
-**Document Version:** 2.73
+**Document Version:** 2.75
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior — 2026-11-23 (ST-27, EPIC-05, v9.18, BLG-BE-223 — DS-42 (v2.72): new `position_split_adjustments` table; confirmed splits applied on read, entry fields unchanged); prior history retained — see prior entries in version control
+**Last Review:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior history retained — see prior entries in version control

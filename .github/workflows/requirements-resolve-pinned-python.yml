@@ -1,0 +1,43 @@
+name: Requirements Resolve on Pinned Python
+
+# [EPIC-05][ST-37] (BLG-TECH-24, v9.19) — A pinned bump that needs a newer Python than
+# backend/.python-version (3.11.0; render.yaml and CI use the same) installs in a newer
+# local venv but fails the Render build and CI. In v9.12 numpy 2.5.3 (Python >= 3.12)
+# did exactly that. This resolves backend/requirements*.txt, with every dependency, for
+# the pinned Python before merge (scripts/check_requirements_resolve_pinned_python.py;
+# unit-tested by tests/test_requirements_resolve_pinned_python.py).
+#
+# Runs on every PR that changes a requirements file, the pin, the script or this
+# workflow, and on every push to main/develop (a merge can combine two clean changes).
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'backend/requirements*.txt'
+      - 'backend/.python-version'
+      - 'scripts/check_requirements_resolve_pinned_python.py'
+      - '.github/workflows/requirements-resolve-pinned-python.yml'
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  requirements-resolve-pinned-python:
+    name: Requirements resolve on pinned Python (ST-37)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Resolve backend requirements for backend/.python-version
+        run: python3 scripts/check_requirements_resolve_pinned_python.py

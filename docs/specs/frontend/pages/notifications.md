@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.17
-**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — "Mark all as read" failure toast moves to sonner, reworded to §Error Messages); prior — 2026-12-10 (v9.19 design gate — ST-32/BLG-BE-231: new split_to_confirm type, feed row and preference row (Telegram default On)); prior — 2026-11-19 (ST-04, EPIC-01, v9.18 — §Alert History Values staging check updated: real BARC.L/LGEN.L rows render in pounds); prior history retained — see prior entries in version control
+**Version:** 0.18
+**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — §Split to Confirm Row built; the message date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14)); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — "Mark all as read" failure toast moves to sonner, reworded to §Error Messages); prior — 2026-12-10 (v9.19 design gate — ST-32/BLG-BE-231: new split_to_confirm type, feed row and preference row (Telegram default On)); prior history retained — see prior entries in version control
 **Design Source (v0.9 reflection reminder):** docs/design/2026-09-21__release-v9.6/reflection-reminder/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-18__release-v2.1/notification-feed/ux_spec.md | docs/design/2026-03-18__release-v2.1/notification-preferences/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-threshold-customisation/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-history-table/ux_spec.md | docs/design/2026-03-24__release-v2.3/alert-nav-badge/ux_spec.md | docs/design/2026-07-17__release-v7.5/custom-price-alerts/ux_spec.md | docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md | docs/design/2026-07-24__release-v7.8/notification-accessibility-audit/decision_record.md
@@ -127,10 +127,10 @@ A new alert type, **`split_to_confirm`** (a preference type like `reflection_rem
 | Element | Content |
 |---------|---------|
 | Title | `"Split to confirm — {TICKER}"` |
-| Message | `"{TICKER}: a {ratio_label} split effective {effective_date} was detected. The stop is paused until the split is confirmed on Positions."` |
+| Message | `"{TICKER}: a {ratio_label} split effective {effective_date} was detected. The stop is paused until the split is confirmed on Positions."` — `effective_date` reads `d MMM yyyy`, e.g. "14 Dec 2026", as Positions shows it (v0.18, Head of UX & Design ruling 2026-12-14). The same text is sent to Telegram |
 | Action link | **"Review on Positions"** → `/Positions?split={position_id}` (`positions.md` §Split Deep Link) |
 
-**Rules:** written by `detect_position_splits()` when it inserts a new pending split, so exactly one row per split whichever path detects it (nightly run, analyze, alerts, risk-off update). A failed write is logged and does not undo the split record.
+**Rules:** written by `detect_position_splits()` when it inserts a new pending split, so exactly one row per split whichever path detects it (nightly run, analyze, alerts, risk-off update). A failed write is logged and does not undo the split record; the next nightly run writes the notice for any pending split that has none (also splits pending before v9.19).
 
 **Telegram default On:** unlike Reflection Reminder, this type defaults On, because it exists for a user who is not opening the app while a stop is paused (`strategy_rules.md` §9.1).
 
@@ -521,6 +521,7 @@ When the System nav group is collapsed, the badge count propagates to the group 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.18 | 2026-12-14 | ST-32 (EPIC-05, v9.19, BLG-BE-231): §Split to Confirm Row built (`alerts_endpoints.md` v0.16, DS-45). The message date reads `d MMM yyyy`, as Positions (Head of UX & Design ruling 2026-12-14, the user in session). Feed icon: the `Split` glyph in the existing icon slot. |
 | 0.17 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315): the "Mark all as read" failure toast is a `sonner` error toast (8 s) reading "Notifications were not marked as read. Try again in a moment." The Radix toaster is removed (one toast system); wording per `design_system.md` §Error Messages (Head of UX & Design ruling, 2026-12-11). |
 | 0.16 | 2026-12-10 | v9.19 design gate. (ST-32, BLG-BE-231) new alert type `split_to_confirm`: §Split to Confirm Row (title, message with ticker, ratio and date, "Review on Positions" link to `/Positions?split={position_id}`), written once per split where the pending split is recorded; preference row "Split to Confirm", Telegram default On (Product Owner approval at the design gate). Design source: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.1–§3.2 |
 | 0.15 | 2026-11-19 | (ST-04, BLG-FE-228) §Alert History Values staging-check result updated after the ST-35 data correction: real BARC.L/LGEN.L rows render in pounds. |

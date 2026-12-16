@@ -14,6 +14,9 @@
  *   SC-RF-05         A combination with no trades shows "No trades match these filters." and Clear filters
  *   SC-RF-06         The rules option is saved with a preset and restored when it is applied
  *   SC-RF-08         The rules option is kept with the stored filters and restored on a later visit (review fix)
+ *   SC-RF-09         Arriving with no ?rules= shows the stored option from the start and never stores All
+ *                    (ST-33, BLG-FE-339, EPIC-05, v9.19)
+ *   SC-RF-10         A ?reflect= arrival with the trades cached keeps the restored rules option (ST-33 review)
  *   SC-RF-07         axe: the filter and the counts have no violation and every contrast check rated (light, dark)
  *
  * Fixture shape: GET /trades rows as backend/services/trade_service.py writes them, with the
@@ -43,6 +46,13 @@ const TRADES = [
   trade('t-unk', 'UNKA', 'US', null, []),
   LEGACY_BASE, // an older payload with no rules fields at all
 ];
+
+// The rules option in the stored filter envelope (tradeHistory.filters), or null.
+async function storedRules(page) {
+  return page.evaluate(() => {
+    try { return JSON.parse(window.localStorage.getItem('tradeHistory.filters')).data.rules ?? null; } catch (e) { return null; }
+  });
+}
 
 async function mockTradeHistory(page, { presets = [], onSavePreset } = {}) {
   await page.route(new RegExp(`${API}/`), (route) => route.fulfill(json({ status: 'ok', data: [] })));
@@ -164,7 +174,7 @@ test('SC-RF-06: the rules option is saved with a preset and restored when applie
 });
 
 test('SC-RF-08: the rules option is kept with the stored filters and restored on a later visit', async ({ page }) => {
-  test.fixme(true, 'FLAKY-QUARANTINE: the stored rules option is intermittently not restored on return (app restore race, not the test); failed on main run 48804607712 and EPIC-02 runs 48823375718 / 48847723109, 2 of 5 locally — tracked in BLG-FE-339');
+  // ST-33 (BLG-FE-339, EPIC-05, v9.19): un-quarantined. The restore no longer races the save.
   await mockTradeHistory(page);
   // Not gotoTradeHistory: its init script clears the stored filters on every navigation.
   await page.goto('/#/TradeHistory');
@@ -173,6 +183,8 @@ test('SC-RF-08: the rules option is kept with the stored filters and restored on
   await expect(page.getByTestId('rules-summary')).toBeVisible({ timeout: 15000 });
   await page.getByTestId('rules-filter-broken').click();
   await expect(page).toHaveURL(/rules=broken/);
+  // Deterministic: the stored envelope holds the option before the page is left.
+  await expect.poll(() => storedRules(page)).toBe('broken');
   // Leave and come back by the sidebar route, with no query string. Journal
   // renders on the catch-all mock (Positions does not: it needs an array).
   await page.goto('/#/Journal');
@@ -181,6 +193,56 @@ test('SC-RF-08: the rules option is kept with the stored filters and restored on
   await expect(page.getByTestId('rules-filter-broken')).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
   await expect(page).toHaveURL(/rules=broken/);
   await expect.poll(async () => await rowTickers(page)).toEqual(['BRKA']);
+  // Not overwritten with All on arrival.
+  expect(await storedRules(page)).toBe('broken');
+});
+
+test('SC-RF-09: arriving with no ?rules= shows the stored option at once and never stores All', async ({ page }) => {
+  // ST-33 (BLG-FE-339): watch every write to the envelope from the first script on.
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('rf09-seeded')) {
+      sessionStorage.setItem('rf09-seeded', '1');
+      localStorage.setItem('tradeHistory.filters', JSON.stringify({ version: 1, data: {
+        filters: { market: 'all', result: 'all', dateFrom: '', dateTo: '' }, selectedTags: [], rules: 'broken',
+      } }));
+    }
+    window.__rulesWrites = [];
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'tradeHistory.filters') {
+        try { window.__rulesWrites.push(JSON.parse(value).data.rules); } catch (e) { window.__rulesWrites.push('unparseable'); }
+      }
+      return set.call(this, key, value);
+    };
+  });
+  await mockTradeHistory(page);
+  await page.goto('/#/TradeHistory');
+  await expect(page.getByTestId('rules-filter-broken')).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 });
+  await expect(page).toHaveURL(/rules=broken/);
+  await expect.poll(async () => await rowTickers(page)).toEqual(['BRKA']);
+  const writes = await page.evaluate(() => window.__rulesWrites);
+  expect(writes.length).toBeGreaterThan(0);
+  expect(writes.every((w) => w === 'broken')).toBe(true);
+});
+
+test('SC-RF-10: a ?reflect= arrival with the trades cached keeps the restored rules option', async ({ page }) => {
+  // ST-33 review: the restore and the ?reflect= clean-up run in the same commit when
+  // the trades are cached; each URL update must start from the live URL.
+  await mockTradeHistory(page);
+  await page.goto('/#/TradeHistory');
+  await page.evaluate(() => window.localStorage.removeItem('tradeHistory.filters'));
+  await page.reload();
+  await expect(page.getByTestId('rules-summary')).toBeVisible({ timeout: 15000 });
+  await page.getByTestId('rules-filter-broken').click();
+  await expect.poll(() => storedRules(page)).toBe('broken');
+  // In-app moves (hash only), so the trades stay cached and the page mounts loaded.
+  await page.evaluate(() => { window.location.hash = '#/Journal'; });
+  await expect(page.getByRole('heading', { level: 1, name: 'Journal', exact: true })).toBeVisible({ timeout: 15000 });
+  await page.evaluate(() => { window.location.hash = '#/TradeHistory?reflect=t-brk'; });
+  await expect(page.getByRole('dialog', { name: 'Trade Reflection — BRKA' })).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/rules=broken/);
+  expect(page.url()).not.toContain('reflect=');
+  await expect(page.getByTestId('rules-filter-broken')).toHaveAttribute('aria-pressed', 'true');
 });
 
 for (const theme of ['light', 'dark']) {

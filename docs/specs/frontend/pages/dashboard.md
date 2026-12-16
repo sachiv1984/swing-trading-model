@@ -4,7 +4,7 @@
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
 **Version:** 4.15
-**Last Updated:** 2026-12-15 (ST-24, EPIC-03, v9.19, BLG-FE-328 — §Card Body: the briefing card's Ask the AI posts the question only; placeholder "Ask about your portfolio…"; 4.14 is held by EPIC-05); prior — 2026-12-11 (ST-14, EPIC-02, v9.19, BLG-FE-316 — §2 Shared Requests: one request each for GET /positions and GET /signals; 30 s cache; a write marks every query stale); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exits due sub-line drops "(§8)" (§1B, §1A, TL-22)); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (ST-24, EPIC-03, v9.19, BLG-FE-328 — §Card Body: the briefing card's Ask the AI posts the question only; placeholder "Ask about your portfolio…"; 4.14 is held by EPIC-05); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — Split to confirm item date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14); TL-02/TL-13/TL-14/TL-15/TL-16/TL-24 cover the new group; new TL-32 to TL-34); prior — 2026-12-11 (ST-14, EPIC-02, v9.19, BLG-FE-316 — §2 Shared Requests: one request each for GET /positions and GET /signals; 30 s cache; a write marks every query stale); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -61,7 +61,7 @@ The list has six groups, always in this order *(v4.9: Split to confirm added as 
 | Order | Group | Data source | Item | Item order | Link |
 |-------|-------|-------------|------|------------|------|
 | 1 | **Market regime** | `GET /market/status` (as Card 4 today) | One row per market: "US (SPY)" and "UK (FTSE)", with the regime badge RISK-ON ✓, RISK-OFF ✗ or UNKNOWN ? (the v3.10 unknown state, its accessible description and tooltip unchanged) | US, then UK | Row links to `/Signals` |
-| 2 | **Split to confirm** *(v4.9, ST-32, BLG-BE-231)* | `GET /positions`: open positions with `split_pending` not null (the shared `isSplitPending`, `src/lib/exitCondition.js`) | Ticker · "{ratio_label} split on {effective_date} — stop paused" · "Review split" link | A–Z by ticker | "Review split" → `/Positions?split={position_id}` (`positions.md` §Split Deep Link), `aria-label="Review split for {TICKER}"`, `data-testid="today-split-{ticker}"` |
+| 2 | **Split to confirm** *(v4.9, ST-32, BLG-BE-231)* | `GET /positions`: open positions with `split_pending` not null (the shared `isSplitPending`, `src/lib/exitCondition.js`) | Ticker · "{ratio_label} split on {effective_date} — stop paused" · "Review split" link. `effective_date` reads `d MMM yyyy` (e.g. "14 Dec 2026"), as Positions shows it (v4.14, Head of UX & Design ruling 2026-12-14) | A–Z by ticker | "Review split" → `/Positions?split={position_id}` (`positions.md` §Split Deep Link), `aria-label="Review split for {TICKER}"`, `data-testid="today-split-{ticker}"` |
 | 3 | **Exits due** | `GET /positions`, filtered by the shared `getExitCondition` predicate (`positions.md` §Exit Dialog Pre-Selection and Deep Link): a post-grace stop breach or `risk_off_exit` | Ticker · reason pill ("RISK OFF" `#1E40AF` or "STOP REACHED" `#EA580C`, existing pills) · "Review exit" link | Risk-off first, then stop reached (the predicate's own precedence); A–Z by ticker within each | "Review exit" → `/Positions?exit={position_id}`, `aria-label="Review exit for {TICKER}"` |
 | 4 | **Grace ends today** | `GET /positions`: open positions in grace with `grace_days_remaining = 1` (Day 10 of 10, `positions.md` §Grace Period Alert Zone day convention) | Ticker · "Grace ends today — the trailing stop applies from the next session" | A–Z by ticker | Row links to `/Positions?position={position_id}` |
 | 5 | **Stops moved** | `GET /positions` field `stop_last_moved_date` and `previous_stop` (new, read-only; see Data dependency) | Ticker · "Stop moved from {previous} to {current}" in the position's native currency | A–Z by ticker | Row links to `/Positions?position={position_id}` |
@@ -124,7 +124,7 @@ The five Morning Briefing cards, the AI Daily Briefing, Cards 1, 2, 3 and 5, Gat
 | ID | Behaviour | Test |
 |----|-----------|------|
 | TL-01 | The Today list is the first element after the page title | Playwright: `today-list` precedes every other card in DOM order |
-| TL-02 | Groups render in the order regime, exits, grace, stops, signals | Playwright with all five populated (stops after `BLG-BE-205`) |
+| TL-02 | Groups render in the order regime, splits, exits, grace, stops, signals (v4.14: splits added) | Playwright with all six populated |
 | TL-03 | Market regime always shows US then UK, with RISK-ON/RISK-OFF/UNKNOWN badges; UNKNOWN keeps its accessible description | Playwright with a mocked unknown SPY |
 | TL-04 | A regime row links to `/Signals` | Playwright click |
 | TL-05 | Exits due lists exactly the positions the `getExitCondition` predicate selects (in-grace breaches excluded) | Playwright: one post-grace breach, one in-grace breach, one risk-off, one healthy → 2 rows |
@@ -136,7 +136,7 @@ The five Morning Briefing cards, the AI Daily Briefing, Cards 1, 2, 3 and 5, Gat
 | TL-11 | New signals lists today's signals in API order with no rank or score text | Playwright: three signals in a given order render in that order; no digit-only rank cell |
 | TL-12 | "Research" links to `/research/{ticker}` | Playwright |
 | TL-13 | An empty group (other than regime) is not rendered | Playwright with no signals → no `today-group-signals` |
-| TL-14 | Quiet day: no exits, grace endings, stops or signals → only `today-quiet`, reading exactly "Nothing due today · US {badge} · UK {badge}" with both regime badges | Playwright |
+| TL-14 | Quiet day: no pending splits, exits, grace endings, stops or signals → only `today-quiet`, reading exactly "Nothing due today · US {badge} · UK {badge}" with both regime badges | Playwright |
 | TL-15 | Loading: each group shows one skeleton row until its source resolves; resolved groups render while others still load; no spinner | Playwright with one delayed response |
 | TL-16 | A failed source shows "Couldn't load {group}." with Retry; other groups render; Retry refetches only that source | Playwright: `GET /signals` 500 |
 | TL-17 | All sources failing shows "Today's list is unavailable." with Retry | Playwright: all three 500 |
@@ -146,7 +146,7 @@ The five Morning Briefing cards, the AI Daily Briefing, Cards 1, 2, 3 and 5, Gat
 | TL-21 | Each group header except Market regime shows the group name and its count, e.g. "Exits due · 2". The Market regime header reads exactly "Market regime" (v4.1) | Playwright |
 | TL-22 | Exits due shows the sub-line "These positions meet a strategy exit condition. Nothing is exited automatically." | Playwright |
 | TL-23 | Grace ends today lists exactly the open positions in grace with `grace_days_remaining = 1`, A–Z, each linking to `/Positions?position={id}` | Playwright: remaining 1, 2 and null → 1 row |
-| TL-24 | More than 5 items in Grace ends today, Stops moved or New signals: 5 rows and "+N more" (→ `/Positions`, `/Positions`, `/Signals`) | Playwright with 7 in each (stops after `BLG-BE-205`) |
+| TL-24 | More than 5 items in Split to confirm, Grace ends today, Stops moved or New signals: 5 rows and "+N more" (→ `/Positions`, `/Positions`, `/Positions`, `/Signals`) | Playwright with 7 in each (v4.14: splits added) |
 | TL-25 | The quiet-day line is not shown while any source has failed | Playwright: `GET /signals` 500, no exits or grace endings → error line, no `today-quiet` |
 | TL-26 | A failed `GET /positions` shows error lines for Exits due, Grace ends today and Stops moved; a failed `GET /market/status` shows the regime error line | Playwright |
 | TL-27 | Mobile (375px): groups stack full width in the same order | Playwright at 375px |
@@ -154,6 +154,9 @@ The five Morning Briefing cards, the AI Daily Briefing, Cards 1, 2, 3 and 5, Gat
 | TL-29 | New signals uses Card 4's date filter (local `signal_date`, or `created_date` starting with it) and counts every status | Playwright with one signal of each status dated today and one dated yesterday |
 | TL-30 | *(v4.4, ST-11)* A New signals row with status `new` or `watchlisted` shows "Plan this", which opens Trade Plan pre-filled with the signal's ticker and market; rows with other statuses show only "Research"; "Plan this" is a link, so TL-19 still holds | Playwright: statuses `new`, `entered`, `watchlisted` → "Plan this" on the first and third; click opens `/TradePlan` with ticker and market filled |
 | TL-31 | *(v4.8, ST-17)* A click on a Today list item link (Review exit, a Grace ends today or Stops moved row, Research, Plan this) writes one `due_today_action` event (`POST /digest/events`, `metrics_definitions.md` §Core Loop Metrics) and navigates as before; the regime rows and "+N more" links write nothing. The write is fire-and-forget: it never prevents, delays or changes the navigation, and a failed write shows nothing | Playwright: each of the four links sends exactly one `due_today_action` POST and lands on its target; a regime row and an overflow link send none |
+| TL-32 | *(v4.14, ST-32)* Split to confirm lists exactly the open positions with `split_pending`, A–Z, each reading "{TICKER} {ratio_label} split on {d MMM yyyy} — stop paused" with a "Review split" link (accessible name "Review split for {TICKER}") to `/Positions?split={id}`; a pending-split position is not in Exits due | Playwright: two pending (NVDA, AAPL) and one healthy → AAPL then NVDA; a pending split below its stop is not in Exits due |
+| TL-33 | *(v4.14, ST-32)* After the split is confirmed (no `split_pending`), the item is gone on the next load | Playwright |
+| TL-34 | *(v4.14, ST-32)* "Review split" opens Positions' split dialog for that position (`positions.md` §Split Deep Link) | Playwright |
 
 
 ### Known Deviations
@@ -673,6 +676,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 | Version | Date | Change |
 |---------|------|--------|
 | 4.15 | 2026-12-15 | ST-24 (EPIC-03, v9.19, BLG-FE-328): the AI Daily Briefing card's Ask the AI posts `POST /ai/chat` with the question only (it sent the summary string as `context`, rejected with 422, so every question failed); placeholder "Ask about your portfolio…" (was "Ask about today's briefing…"; the answer does not see the briefing's wording). Rulings: the user (Frontend Specifications & UX Owner; Backend Engineering Patterns Owner), 2026-12-15. Numbered 4.15 because EPIC-05 holds 4.14 (CLAUDE.md §8 step 2a). |
+| 4.14 | 2026-12-14 | ST-32 (EPIC-05, v9.19, BLG-BE-231): built §1B group 2 Split to confirm. The item's date reads `d MMM yyyy` ("14 Dec 2026"), as Positions shows it (Head of UX & Design ruling 2026-12-14, the user in session; the v4.9 worked example showed ISO). TL-02, TL-14 and TL-24 include the new group; new TL-32 to TL-34. Not a `due_today_action` (TL-31 lists the counted links; `metrics_definitions.md` §Core Loop Metrics unchanged). |
 | 4.13 | 2026-12-11 | ST-14 (EPIC-02, v9.19, BLG-FE-316): new §2 Shared Requests and Caching. One shared query each for `GET /positions` and `GET /signals` across the Dashboard elements (each requested once per load); app-wide 30 s staleTime and a write marks every query stale (Head of Engineering ruling 2026-12-11); Retry unchanged; per-position earnings requests kept (batch endpoint `BLG-BE-241`); API preconnect. Built in the same story. |
 | 4.12 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Exits due sub-line drops "(§8)" (§1B, §1A, TL-22). Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 4.11 | 2026-12-10 | ST-07 (EPIC-01, v9.19, BLG-FE-313): new §3 Heading Outline. Morning Briefing and the four top-level cards are `h2` (ruling 2026-12-10: the scope said `h3` for every card); briefing cards, Today's Briefing and Due today group labels are `h3`. Styles unchanged. |

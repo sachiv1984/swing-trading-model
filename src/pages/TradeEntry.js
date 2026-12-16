@@ -512,7 +512,7 @@ export default function TradeEntry() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-slate-200 dark:border-slate-700/50 p-6"
+        className="rounded-2xl bg-app-card border border-slate-200 dark:border-slate-700/50 p-6"
       >
         <div className="space-y-6">
           {!planPrefill && linkablePlans.length > 0 && (
@@ -826,7 +826,7 @@ export default function TradeEntry() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-slate-200 dark:border-slate-700/50 p-6"
+          className="rounded-2xl bg-app-card border border-slate-200 dark:border-slate-700/50 p-6"
         >
           <div className="flex items-center gap-2 mb-4">
             <div className="p-2 rounded-lg bg-cyan-500/20">

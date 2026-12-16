@@ -1,7 +1,8 @@
 /**
  * Dashboard "Today" list — ST-06 (BLG-FE-254, EPIC-02, v9.16)
  *
- * Spec: docs/specs/frontend/pages/dashboard.md v4.0 §1B (TL-01..TL-29); TL-30 (v4.4); TL-31 (v4.8, ST-17)
+ * Spec: docs/specs/frontend/pages/dashboard.md v4.0 §1B (TL-01..TL-29); TL-30 (v4.4); TL-31 (v4.8, ST-17);
+ *       TL-32..TL-34 and the Split to confirm group in TL-02/15/24/26 (v4.14, ST-32, EPIC-05, v9.19, BLG-BE-231)
  * Design brief: docs/design/2026-11-03__release-v9.15/site-structure-phase1/decision_record.md §2.2
  *
  * Every scenario runs in the dark and the light theme. TL-09 and TL-10 (Stops moved) were added by
@@ -63,6 +64,18 @@ const moved = (ticker, date, previous, current, market = 'US') => pos({
   ticker, market, stop_last_moved_date: date, previous_stop: previous,
   current_trailing_stop_native: current, stop_price_native: current,
 });
+// GET /positions split_pending (split_service.split_preview shape). ST-32.
+const splitPending = (ticker, ratioLabel = '2:1', effective = '2026-11-06', overrides = {}) => pos({
+  ticker,
+  split_pending: {
+    id: `split-${ticker}`, ratio: 2, ratio_label: ratioLabel, effective_date: effective, source: 'yahoo',
+    detected_at: '2026-11-06T22:30:00+00:00', shares_before: 10, shares_after: 20, shares_after_exact: 20,
+    shares_after_is_whole: true, entry_before: 200, entry_after: 100, stop_before: 180, stop_after: 90,
+    cost_before: 2000, cost_after: 2000,
+  },
+  split_adjustments: [],
+  ...overrides,
+});
 const graceLeft = (ticker, n) => pos({ ticker, grace_period: n != null, grace_days_remaining: n });
 const signal = (ticker, overrides = {}) => ({
   id: `sig-${ticker}`, ticker, market: 'US', status: 'new', signal_date: TODAY, rank: 1, ...overrides,
@@ -123,9 +136,9 @@ for (const theme of ['dark', 'light']) {
       expect(firstAfterTitle).toEqual({ followsTitle: true, beforeBriefing: true });
     });
 
-    test(`SC-TL-02 (${theme}): the groups render in the order regime, exits, grace, stops, signals`, async ({ page }) => {
+    test(`SC-TL-02 (${theme}): the groups render in the order regime, splits, exits, grace, stops, signals`, async ({ page }) => {
       await mockSources(page, {
-        positions: { body: [riskOff('RSK'), graceLeft('GRC', 1), moved('MOV', TODAY, 80, 85)] },
+        positions: { body: [riskOff('RSK'), graceLeft('GRC', 1), moved('MOV', TODAY, 80, 85), splitPending('SPL')] },
         signals: { body: [signal('SIG')] },
       });
       await gotoDashboard(page);
@@ -133,7 +146,7 @@ for (const theme of ['dark', 'light']) {
       const order = await list(page).locator('[data-testid^="today-group-"]').evaluateAll(
         (els) => els.map((e) => e.getAttribute('data-testid'))
       );
-      expect(order).toEqual(['today-group-regime', 'today-group-exits', 'today-group-grace', 'today-group-stops', 'today-group-signals']);
+      expect(order).toEqual(['today-group-regime', 'today-group-splits', 'today-group-exits', 'today-group-grace', 'today-group-stops', 'today-group-signals']);
     });
 
     test(`SC-TL-03/04 (${theme}): regime shows US then UK with badges; UNKNOWN keeps its description; rows link to Signals`, async ({ page }) => {
@@ -252,7 +265,7 @@ for (const theme of ['dark', 'light']) {
       });
       await page.goto('/#/DashboardHome');
       await expect(list(page)).toBeVisible({ timeout: 10000 });
-      for (const g of ['regime', 'exits', 'grace', 'stops', 'signals']) {
+      for (const g of ['regime', 'splits', 'exits', 'grace', 'stops', 'signals']) {
         await expect(page.getByTestId(`today-skeleton-${g}`)).toHaveCount(1);
       }
       await expect(page.getByTestId('today-quiet')).toHaveCount(0);
@@ -321,10 +334,60 @@ for (const theme of ['dark', 'light']) {
       await expect(page.getByTestId('today-overflow-signals')).toHaveAttribute('href', '#/Signals');
     });
 
+    test(`SC-TL-32 (${theme}): split to confirm lists pending splits A–Z with the split, the paused stop and "Review split"; never in exits due`, async ({ page }) => {
+      // NVDA's split is pending with its live price below the stored (pre-split) stop: no exit.
+      await mockSources(page, {
+        positions: { body: [
+          splitPending('NVDA', '10:1', '2026-11-05', { current_price: 85, current_price_native: 85 }),
+          pos({ ticker: 'OKK' }),
+          splitPending('AAPL'),
+        ] },
+      });
+      await gotoDashboard(page);
+      const splits = group(page, 'splits');
+      await expect(splits.getByTestId('today-header')).toHaveText('Split to confirm · 2');
+      const rows = splits.locator('[data-testid^="today-item-splits-"]');
+      await expect(rows).toHaveCount(2);
+      await expect(rows.nth(0)).toHaveAttribute('data-testid', 'today-item-splits-AAPL');
+      await expect(rows.nth(0)).toContainText('2:1 split on 6 Nov 2026 — stop paused');
+      await expect(rows.nth(1)).toHaveAttribute('data-testid', 'today-item-splits-NVDA');
+      await expect(rows.nth(1)).toContainText('10:1 split on 5 Nov 2026 — stop paused');
+      const link = splits.getByRole('link', { name: 'Review split for AAPL' });
+      await expect(link).toHaveAttribute('href', '#/Positions?split=pos-AAPL');
+      await expect(splits.getByTestId('today-split-NVDA')).toHaveAttribute('href', '#/Positions?split=pos-NVDA');
+      await expect(group(page, 'exits')).toHaveCount(0);
+      await expect(page.getByTestId('today-quiet')).toHaveCount(0);
+    });
+
+    test(`SC-TL-33 (${theme}): once the split is confirmed the item is gone and the day can be quiet`, async ({ page }) => {
+      await mockSources(page, { positions: { body: [pos({ ticker: 'AAPL', split_pending: null, split_adjustments: [{ id: 'split-AAPL' }] })] } });
+      await gotoDashboard(page);
+      await expect(page.getByTestId('today-quiet')).toBeVisible();
+      await expect(group(page, 'splits')).toHaveCount(0);
+    });
+
+    test(`SC-TL-34 (${theme}): "Review split" opens Positions' split dialog for that position`, async ({ page }) => {
+      await mockSources(page, { positions: { body: [splitPending('AAPL')] } });
+      await page.route(`${API}/positions/grace-period-alerts`, (r) => r.fulfill(json({ status: 'ok', data: [] })));
+      await gotoDashboard(page);
+      await list(page).getByRole('link', { name: 'Review split for AAPL' }).click();
+      const dialog = page.getByTestId('split-confirm-dialog');
+      await expect(dialog.getByRole('heading', { name: 'Confirm AAPL 2:1 split' })).toBeVisible({ timeout: 8000 });
+    });
+
+    test(`SC-TL-24b (${theme}): split to confirm caps at 5 with "+N more" to Positions`, async ({ page }) => {
+      await mockSources(page, { positions: { body: ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((t) => splitPending(`P${t}`)) } });
+      await gotoDashboard(page);
+      await expect(group(page, 'splits').locator('[data-testid^="today-item-splits-"]')).toHaveCount(5);
+      await expect(page.getByTestId('today-overflow-splits')).toHaveText('+2 more');
+      await expect(page.getByTestId('today-overflow-splits')).toHaveAttribute('href', '#/Positions');
+    });
+
     test(`SC-TL-26 (${theme}): a failed GET /positions and a failed GET /market/status show their error lines`, async ({ page }) => {
       await mockSources(page, { market: { fail: true }, positions: { fail: true }, signals: { body: [signal('SIG')] } });
       await gotoDashboard(page);
-      await expect(page.getByTestId('today-error-exits')).toContainText("Couldn't load Exits due.", { timeout: 15000 });
+      await expect(page.getByTestId('today-error-splits')).toContainText("Couldn't load Split to confirm.", { timeout: 15000 });
+      await expect(page.getByTestId('today-error-exits')).toContainText("Couldn't load Exits due.");
       await expect(page.getByTestId('today-error-grace')).toContainText("Couldn't load Grace ends today.");
       await expect(page.getByTestId('today-error-stops')).toContainText("Couldn't load Stops moved.");
       await expect(page.getByTestId('today-error-regime')).toContainText("Couldn't load Market regime.");

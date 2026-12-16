@@ -72,6 +72,8 @@ module.exports = {
         app: {
           surface: 'var(--app-surface)',
           raised: 'var(--app-raised)',
+          // ST-34 (BLG-QA-281, v9.19): the themed card (was a dark gradient).
+          card: 'var(--app-card)',
           fg: 'var(--app-fg)',
           muted: 'var(--app-muted)',
           line: 'var(--app-line)',

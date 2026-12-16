@@ -6,7 +6,8 @@ import { api } from "../../../api/base44Client";
 import { Skeleton } from "../../ui/skeleton";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../../ui/tooltip";
 import { REGIME_RISK_ON, REGIME_UNKNOWN, regimeStatusOf, unknownRegimeExplanation } from "../../../lib/regime";
-import { getExitCondition } from "../../../lib/exitCondition";
+import { getExitCondition, isSplitPending } from "../../../lib/exitCondition";
+import { formatSplitDate } from "../../positions/SplitConfirmDialog";
 import { isGraceEndingToday } from "../../../lib/positionUrgency";
 import { planThisUrl, PLAN_THIS_SIGNAL_STATUSES } from "../../../lib/planThis";
 import { formatCurrency, currencyForMarket } from "../../../lib/format";
@@ -33,6 +34,7 @@ const MARKETS = [
 ];
 const GROUP_NAMES = {
   regime: "Market regime",
+  splits: "Split to confirm",
   exits: "Exits due",
   grace: "Grace ends today",
   stops: "Stops moved",
@@ -154,6 +156,19 @@ function capped(items) {
 
 const byTicker = (a, b) => String(a.ticker || "").localeCompare(String(b.ticker || ""));
 
+// dashboard.md v4.14 §1B group 2 (ST-32, BLG-BE-231): open positions whose detected
+// split is not yet confirmed, A–Z. getExitCondition returns nothing for these, so a
+// position is in Split to confirm or Exits due, never both.
+export function selectSplitsToConfirm(positions) {
+  return positions.filter((p) => p.status !== "closed" && isSplitPending(p)).sort(byTicker);
+}
+
+// "{ratio_label} split on {d MMM yyyy} — stop paused" (Head of UX & Design ruling
+// 2026-12-14: the date reads as on Positions). States the split; recommends nothing (§13).
+export function splitToConfirmText(split) {
+  return `${split.ratio_label} split on ${formatSplitDate(split.effective_date)} — stop paused`;
+}
+
 export function selectExitsDue(positions) {
   const rows = positions
     .map((p) => ({ position: p, condition: getExitCondition(p) }))
@@ -222,12 +237,13 @@ export default function TodayList() {
   const regimes = MARKETS.map((m) => ({ market: m, status: regimeStatusOf(mktData?.[m.field]) }));
 
   const positions = Array.isArray(positionsQuery.data) ? positionsQuery.data : [];
+  const splits = selectSplitsToConfirm(positions);
   const exits = selectExitsDue(positions);
   const grace = selectGraceEndsToday(positions);
   const stops = selectStopsMoved(positions, stopsMovedWindow());
   const signals = selectTodaySignals(Array.isArray(signalsQuery.data) ? signalsQuery.data : [], today);
 
-  const isQuiet = allResolved && !anyFailed && exits.length === 0 && grace.length === 0 && stops.length === 0 && signals.length === 0;
+  const isQuiet = allResolved && !anyFailed && splits.length === 0 && exits.length === 0 && grace.length === 0 && stops.length === 0 && signals.length === 0;
 
   const retryAll = () => queries.forEach((q) => q.refetch());
 
@@ -283,21 +299,54 @@ export default function TodayList() {
           </div>
         )}
 
-        {/* 2. Exits due, 3. Grace ends today and 4. Stops moved: GET /positions */}
+        {/* 2. Split to confirm, 3. Exits due, 4. Grace ends today and 5. Stops moved: GET /positions */}
         {positionsQuery.isLoading ? (
           <>
+            <SkeletonGroup group="splits" />
             <SkeletonGroup group="exits" />
             <SkeletonGroup group="grace" />
             <SkeletonGroup group="stops" />
           </>
         ) : positionsQuery.isError ? (
           <>
+            <ErrorGroup group="splits" onRetry={() => positionsQuery.refetch()} />
             <ErrorGroup group="exits" onRetry={() => positionsQuery.refetch()} />
             <ErrorGroup group="grace" onRetry={() => positionsQuery.refetch()} />
             <ErrorGroup group="stops" onRetry={() => positionsQuery.refetch()} />
           </>
         ) : (
           <>
+            {splits.length > 0 && (() => {
+              const { shown, overflow } = capped(splits);
+              return (
+                <div data-testid="today-group-splits" className="space-y-1">
+                  <GroupHeader name={GROUP_NAMES.splits} count={splits.length} />
+                  <ul className="space-y-1">
+                    {shown.map((position) => (
+                      <li
+                        key={position.id}
+                        data-testid={`today-item-splits-${position.ticker}`}
+                        className="flex items-center gap-3 text-sm"
+                      >
+                        <span className={`font-semibold ${TEXT}`}>{position.ticker}</span>
+                        <span className={MUTED}>{splitToConfirmText(position.split_pending)}</span>
+                        {/* Not a due_today_action: TL-31 and metrics_definitions.md §Core Loop
+                            Metrics list the links that count. */}
+                        <Link
+                          to={`/Positions?split=${encodeURIComponent(position.id)}`}
+                          aria-label={`Review split for ${position.ticker}`}
+                          data-testid={`today-split-${position.ticker}`}
+                          className={`ml-auto ${LINK}`}
+                        >
+                          Review split
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Overflow group="splits" count={overflow} to="/Positions" />
+                </div>
+              );
+            })()}
             {exits.length > 0 && (() => {
               const { shown, overflow } = capped(exits);
               return (
@@ -355,7 +404,7 @@ export default function TodayList() {
           </>
         )}
 
-        {/* 5. New signals: GET /signals, API order, no rank shown */}
+        {/* 6. New signals: GET /signals, API order, no rank shown */}
         {signalsQuery.isLoading ? (
           <SkeletonGroup group="signals" />
         ) : signalsQuery.isError ? (

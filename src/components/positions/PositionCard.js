@@ -169,7 +169,7 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
       data-highlighted={highlighted ? "true" : undefined}
       className={cn(
         "relative overflow-hidden rounded-2xl border p-5 transition-colors",
-        "bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 backdrop-blur-sm",
+        "bg-app-card backdrop-blur-sm",
         "border-app-line hover:border-slate-300 dark:hover:border-slate-600/50",
         // ST-22 (BLG-FE-207, v9.12): ?position={id} deep-link highlight (positions.md §Position Deep Link)
         highlighted && "ring-2 ring-cyan-500"
@@ -332,11 +332,9 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
         </Button>
       </div>
       
-      {/* Subtle glow */}
-      <div className={cn(
-        "absolute -bottom-10 -right-10 w-32 h-32 rounded-full blur-3xl opacity-20",
-        isProfit ? "bg-emerald-500" : "bg-rose-500"
-      )} />
+      {/* ST-34 (BLG-QA-281): the decorative corner glow is removed (Head of UX & Design
+          ruling 2026-12-15): it tinted the Exit text to 4.34:1 and axe cannot decide
+          contrast over a blurred layer. */}
 
       {/* Note Modal */}
       <Dialog open={showNoteModal} onOpenChange={setShowNoteModal}>

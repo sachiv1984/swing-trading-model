@@ -144,7 +144,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
     return (
       <div
         data-testid="notes-empty"
-        className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-12 text-center"
+        className="rounded-2xl bg-app-card border border-app-line p-12 text-center"
       >
         <NotebookPen className="w-10 h-10 text-app-muted mx-auto mb-3" />
         <p className="text-slate-600 dark:text-slate-400 mb-4">
@@ -163,7 +163,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-4 space-y-4">
+      <div className="rounded-2xl bg-app-card border border-app-line p-4 space-y-4">
         {/* Search */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-app-muted" />
@@ -278,7 +278,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
         {filteredPositions.length === 0 ? (
           <div
             data-testid="notes-no-match"
-            className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-12 text-center"
+            className="rounded-2xl bg-app-card border border-app-line p-12 text-center"
           >
             <p className="text-slate-600 dark:text-slate-400">No positions match your filters.</p>
             <Button variant="outline" size="sm" className="mt-3" onClick={clearFilters}>
@@ -302,7 +302,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
                 data-testid="position-note-card"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 border border-app-line p-5"
+                className="rounded-2xl bg-app-card border border-app-line p-5"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between mb-4">

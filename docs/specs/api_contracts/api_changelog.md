@@ -2,7 +2,7 @@
 **Class:** Class 2
 **Status:** Canonical
 **Version:** 1.40.0
-**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — v9.19.0 entry: trade_endpoints.md v2.9.0, debrief R basis); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — v9.19.0 entry: position_endpoints.md v2.26.0, exit idempotency_key); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — v9.19.0 entry: portfolio_endpoints.md v2.15.1, position_endpoints.md v2.24.1, wording only); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — v9.19.0 entry: trade_endpoints.md v2.9.0, debrief R basis); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — v9.19.0 entry: digest_endpoints.md v0.9, `alerts_dismissed_7d` wording); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — v9.19.0 entry: position_endpoints.md v2.26.0, exit idempotency_key); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -58,6 +58,35 @@ Rules:
 | Change | Details |
 |--------|---------|
 | Updated endpoint: POST /positions/{position_id}/exit | Optional `idempotency_key` (UUID): a repeat of a recorded request writes nothing and returns the first result with `already_recorded: true`. The trade row, position and cash are written in one locked transaction; a position changed mid-exit returns `409`. Stops the duplicate exit behind the INTC 2026-09-08 double row (BLG-BE-228). Numbered v2.26.0: EPIC-05's branch holds v2.25.0. |
+
+### digest_endpoints.md — v0.9 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-36
+
+| Change | Details |
+|--------|---------|
+| Clarified field: GET /digest/weekly | `alerts_dismissed_7d` is the count of alerts raised in the last 7 days that are now read (as computed since it shipped); an alert raised earlier and read this week is not counted. No response or computation change (BLG-SPEC-205). |
+
+### alerts_endpoints.md — v0.16 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-32
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /notifications | `alert_type` gains `split_to_confirm` (`context` = `{position_id, ticker, ratio_label, effective_date}`), written once per newly detected stock split on an open position (BLG-BE-231). |
+| Updated endpoint: GET /notifications/preferences | Six preference types; `split_to_confirm` defaults to `true` and is backfilled for already-seeded portfolios. |
+| Updated endpoint: PATCH /notifications/preferences | Accepts the `split_to_confirm` key. |
+
+### position_endpoints.md — v2.25.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-32
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /positions/nightly-stop-update | `splits` gains `notices_caught_up`: notices written for splits already pending with no `split_to_confirm` notice (BLG-BE-231). |
 
 ### portfolio_endpoints.md — v2.15.1 (UPDATED)
 

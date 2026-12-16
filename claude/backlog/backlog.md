@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-15 (PR #2365 review, EPIC-03, v9.19 — 1 new item: BLG-OPS-231); prior — 2026-12-15 (EPIC-03 PR, v9.19 — BLG-GOV-421 bannered ✅ COMPLETE, AC 3 met at PR #2362); prior — 2026-12-15 (ST-23, EPIC-03, v9.19 — 1 new item: BLG-AI-41); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-15 (PR #2365 review, EPIC-03, v9.19 — 1 new item: BLG-OPS-231); prior — 2026-12-15 (PR #2364 review, EPIC-05, `2026-12-10__release-v9.19` — 2 new items added: BLG-QA-288, BLG-OPS-230); prior — 2026-12-15 (EPIC-03 PR, v9.19 — BLG-GOV-421 bannered ✅ COMPLETE, AC 3 met at PR #2362); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -3301,6 +3301,7 @@ ST-37 (BLG-SPEC-184) added a default-mismatch class to `scripts/check_data_model
 **Source:** EPIC-02 agent-mediated DoQ review (Director of Quality role), ST-10, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
 **Effort:** XS (<1h)
 **Provisional-Target:** v9.15 (retargeted 2026-11-03 from v9.14, PMO Lead with the item owners, user-directed; post-ship closure `2026-10-29__release-v9.14` §6 row 5)
+**Return note:** ST-35 returned to backlog from `2026-12-10__release-v9.19` (EPIC-05) on 2026-12-14: the read-only staging check (user-approved) found both open positions (BARC.L, LGEN.L) still with NULL `stop_calculated_at` at 2026-12-14T19:41:23Z, so no age could be compared; the staging API timed out. Repeat once a staging position is stamped.
 
 **Problem**
 ST-10's AC 2 asks for the System Status Stop Freshness value to match a recorded manual check. The 2026-10-27 staging check (`qa_evidence_EPIC-02.md`, `DEL-20261017-01`) matched only the empty state: both open staging positions (BARC, LGEN) had a NULL `stop_calculated_at`, so the median and maximum age and the oldest ticker were never compared with the database. The age calculation on real `TIMESTAMPTZ` values from the driver is unchecked on a deployed environment. Staging stamps come only from the on-load path after grace, because `nightly-stop-update.yml` calls `API_URL`, not `STAGING_API_URL`.
@@ -8996,5 +8997,73 @@ The overlay journey for the Daily Position Monitor sometimes reports a WCAG 2.4.
 - The Daily Position Monitor journey passes 20 consecutive local runs in both themes (`--repeat-each=20`)
 - The cause (animation or real) is recorded in this item
 - No `FLAKY-QUARANTINE` marker remains for this journey
+
+---
+
+### BLG-FE-358 — Let axe decide contrast on the remaining non-strict scans (gradients, charts, overlaps)
+**Priority:** P3 (Low)
+**Type:** Frontend / Accessibility
+**Owner:** Head of UX & Design; QA & Testing Owner
+**Source:** ST-34 (EPIC-05, `2026-12-10__release-v9.19`, BLG-QA-281) — 2026-12-14
+**Effort:** M (~2d)
+**Provisional-Target:** TBD
+
+**Problem**
+After ST-34, 56 of 99 axe scans are in `STRICT_INCOMPLETE_CONTRAST` (`tests/e2e/accessibility-axe-scan.spec.js`). The rest still log page-content `color-contrast` nodes that axe cannot decide, and their real contrast is unmeasured. On 2026-12-14 the causes were: text over other background gradients (~390 nodes: Performance, Heatmap detail, Signals, Notification Preferences and History, Alert History row, AI Journal Summary, Risk Dashboard dark, System Status, Trade History and Calendar, Setup Thesis Digest, Research landing dark); text over chart or image nodes (~230: Performance, Heatmap detail, Settings AI spend trend, Risk Dashboard); text overlapped by another element (~60: Screener, Help, Replay result, Reports tax year, Trade History, Heatmap, Performance); too-short or non-text content (~30). Per-scan counts are in `docs/testing/axe_incomplete_contrast_triage.md`.
+
+**Scope**
+- For each scan in the triage table, measure the real contrast of its nodes in both themes and fix any below 4.5:1
+- Give text a solid background (the `app-card` token, `design_system.md` v1.37) or move the overlapping element, so axe can decide
+- Add each scan to `STRICT_INCOMPLETE_CONTRAST` once its log shows "0 page content"; record an exemption for chart tick text if axe cannot decide SVG text over a plot
+- Grep `src` for `opacity-` on text containers and measure each (ST-34 review found an `opacity-75` row at 3.8:1 that axe did not report)
+
+**Acceptance Criteria**
+- Every scan in the triage table is strict or has a recorded reason
+- Every node measured below 4.5:1 is fixed
+- `docs/testing/axe_incomplete_contrast_triage.md` is updated
+
+---
+
+### BLG-QA-288 — Add dark-theme axe scans of the populated Positions card and table views
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Head of UX & Design
+**Source:** PR #2364 review (EPIC-05, `2026-12-10__release-v9.19`, Director of Quality), on ST-34 — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+ST-34 changed the dark card surface from a gradient to the solid `app-card` token and removed the card glow. But `tests/e2e/accessibility-axe-scan.spec.js` has no dark-theme scan of a populated Positions page. `PositionsPopulated`, `PositionsPopulatedTable` and `PositionsEmpty` run in light only, and the `Positions` smoke scan runs in dark against an empty list. Dark is the app's default theme (`src/Layout.js`), so the cards ST-34 changed are axe-checked only in the theme most users don't see.
+
+**Scope**
+- Add `PositionsPopulated:dark` and `PositionsPopulatedTable:dark`, using the same populated fixtures as the light scans plus a frozen stop and a pending split
+- Add both to `STRICT_INCOMPLETE_CONTRAST`
+- Fix any node they find, or file it
+
+**Acceptance Criteria**
+- Both scans exist, are in `STRICT_INCOMPLETE_CONTRAST` and pass in CI
+- Every page-content node measured below 4.5:1 is fixed or has a filed item
+
+---
+
+### BLG-OPS-230 — Make the pinned-Python requirements check block merges
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner; Head of Engineering
+**Source:** PR #2364 review (EPIC-05, `2026-12-10__release-v9.19`, Director of Quality and Product Owner), on ST-37 — 2026-12-15
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+ST-37 added `.github/workflows/requirements-resolve-pinned-python.yml`, which fails when a requirements change does not resolve on the Python in `backend/.python-version`. It is not one of `main`'s required status checks. Those are `verify_governance`, Pytest Phase A, Endpoint Coverage Report, OpenAPI Drift Detection and Non-Registry Dependency Check. So a PR whose run fails can still be merged, and catching it relies on the reviewer noticing. The workflow is also path-filtered: if it were made required as it stands, a PR that touches no requirements file would wait for a check that never runs.
+
+**Scope**
+- Replace the `pull_request` paths filter with a job that always runs and exits early (passing) when no requirements file, pin, script or workflow changed, or use a paths-filter step inside the job
+- Add the check to `main`'s required status checks
+- Optional: read the version through `actions/setup-python`'s `python-version-file: backend/.python-version` instead of the hard-coded `'3.11'`
+
+**Acceptance Criteria**
+- A PR whose requirements do not resolve on the pinned Python cannot be merged
+- A PR that touches no requirements file still gets a passing check
 
 ---
