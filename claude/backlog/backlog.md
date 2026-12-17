@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` §6 dispositions, user-directed — 105 stale-tagged open items retargeted to v9.20 by the PMO Lead; ACs added to `BLG-GOV-200` and `BLG-GOV-201`); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 12, `GROOM-20261217-01` — 44 completed items archived to `backlog_archive.md`; 1 new item: BLG-SPEC-245 (spec-debt deep review)); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 3/8 — 1 new item: BLG-GOV-435; `BLG-OPS-231` Source gains `LL-v9.19-P3-04`; 31 shipped source items and `BLG-FE-241` (met by ST-21) bannered ✅ COMPLETE; `BLG-GOV-430`, `BLG-GOV-433` kept open (case (i)) with remainder estimates); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (session — 1 new item added: BLG-SPEC-246, from ST-03 EPIC-01 v9.20); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` §6 dispositions, user-directed — 105 stale-tagged open items retargeted to v9.20 by the PMO Lead; ACs added to `BLG-GOV-200` and `BLG-GOV-201`); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 12, `GROOM-20261217-01` — 44 completed items archived to `backlog_archive.md`; 1 new item: BLG-SPEC-245 (spec-debt deep review)); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8259,5 +8259,27 @@ ST-37 added `.github/workflows/requirements-resolve-pinned-python.yml`, which fa
 **Acceptance Criteria**
 - A PR whose requirements do not resolve on the pinned Python cannot be merged
 - A PR that touches no requirements file still gets a passing check
+
+---
+
+### BLG-SPEC-246 — Build or retire the Strategy vs backtest P&L bar chart in strategy_benchmark.md §5.2
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** Frontend Specifications & UX Documentation Owner; Product Owner
+**Source:** ST-03 (EPIC-01, v9.20, BLG-FE-350) — the page's §Chart Text Alternatives line named "the P&L bar chart (Panel 1)", which the page does not render; line corrected in-story — 2026-12-17
+**Effort:** S (~0.5d to retire the section; M to build the chart)
+**Provisional-Target:** v9.21
+
+**Problem**
+`docs/specs/frontend/pages/strategy_benchmark.md` §5.2 specifies a Panel 1 "PnL Bar Chart" (grouped bars per year, backtest vs actual, profit/loss colours, legend, tooltip, no-data placeholder), and §4.5 "Realized Metric Isolation" refers to it. The Strategy vs backtest section (`src/pages/StrategyBenchmark.js`) renders no such chart: Panel 1 is stat cards only, and the page's one chart is the backtest R-multiple comparison (§7.6). The spec describes UI that does not exist, which misled the v9.20 design gate's chart inventory.
+
+**Scope**
+- Product Owner decides: build the chart, or retire §5.2.
+- If retired: remove §5.2 and the §4.5 reference, and add a change-log row.
+- If built: implement §5.2 with its text alternative per `design_system.md` §Accessibility (chart text alternatives: `title`, `desc` summary, `ChartDataToggle`), plus Playwright coverage.
+
+**Acceptance Criteria**
+- `strategy_benchmark.md` and the rendered page agree: either both have the Panel 1 P&L chart or neither mentions it (grep for "PnL bar chart" / "P&L bar chart" in the spec).
+- If built: the chart passes the wcag22 1.1.1 check and has a summary and Show data table asserted in Playwright, recorded in the executing cycle's QA evidence log.
 
 ---

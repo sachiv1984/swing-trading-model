@@ -2,6 +2,13 @@ import { useMemo } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
 import { motion } from "framer-motion";
 import { formatCurrency } from "../../lib/format";
+import { rangeSummary } from "../../lib/chartSummary";
+import ChartDataToggle from "../ui/ChartDataToggle";
+
+// ST-03 (EPIC-01, v9.20, BLG-FE-350): text alternative (design_system.md §Accessibility).
+const CHART_NAME = "Portfolio Growth";
+const longDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const signedGbp = (v) => formatCurrency(v, { signed: true });
 
 export default function PortfolioGrowthChart({ positions, period, periodDates }) {
   const chartData = useMemo(() => {
@@ -55,6 +62,9 @@ export default function PortfolioGrowthChart({ positions, period, periodDates })
     return data;
   }, [positions, periodDates]);
 
+  const summary = rangeSummary({
+    what: "Cumulative P&L", points: chartData, label: (d) => longDate(d.fullDate), value: (d) => d.pnl, format: signedGbp,
+  });
   const maxPnL = Math.max(...chartData.map(d => d.pnl), 0);
   const minPnL = Math.min(...chartData.map(d => d.pnl), 0);
 
@@ -79,7 +89,7 @@ export default function PortfolioGrowthChart({ positions, period, periodDates })
 
       <div className="h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+          <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }} title={CHART_NAME} desc={summary ?? undefined}>
             <defs>
               <linearGradient id="pnlGradientPositive" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.4} />
@@ -138,6 +148,15 @@ export default function PortfolioGrowthChart({ positions, period, periodDates })
           </AreaChart>
         </ResponsiveContainer>
       </div>
+      <ChartDataToggle
+        name={CHART_NAME}
+        testId="portfolio-growth-data"
+        columns={[
+          { key: "fullDate", header: "Date", format: (v) => longDate(v) },
+          { key: "pnl", header: "Cumulative P&L", format: (v) => signedGbp(v), align: "right" },
+        ]}
+        rows={chartData}
+      />
     </motion.div>
   );
 }

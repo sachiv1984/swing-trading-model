@@ -1,3 +1,5 @@
+import { extremesSummary } from "../../lib/chartSummary";
+import ChartDataToggle from "../ui/ChartDataToggle";
 import {
   BarChart,
   Bar,
@@ -23,6 +25,9 @@ import {
 // axe does not check SVG text, so accessibility-axe-scan.spec.js asserts the
 // tick colour directly.
 const BAR_COLOUR = "#3b82f6"; // blue-500
+// ST-03 (EPIC-01, v9.20, BLG-FE-350): text alternative; "$x.xx" as the tooltip.
+const CHART_NAME = "Spend by release cycle";
+const usd = (v) => `$${Number(v).toFixed(2)}`;
 
 function SpendTrendTooltip({ active, payload, label }) {
   if (!active || !payload || payload.length === 0) return null;
@@ -39,6 +44,10 @@ function SpendTrendTooltip({ active, payload, label }) {
 
 export default function AiSpendTrendChart({ data = [] }) {
   if (!data || data.length === 0) return null;
+  const summary = extremesSummary({
+    what: "AI spend by release cycle", points: data, label: (d) => d.version, value: (d) => d.spend_usd,
+    format: usd, unit: "release cycle", units: "release cycles",
+  });
 
   return (
     <div className="mt-4" data-testid="ai-spend-trend-chart">
@@ -46,6 +55,8 @@ export default function AiSpendTrendChart({ data = [] }) {
       <ResponsiveContainer width="100%" height={180}>
         <BarChart
           data={data}
+          title={CHART_NAME}
+          desc={summary ?? undefined}
           margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
           barCategoryGap="30%"
         >
@@ -71,6 +82,15 @@ export default function AiSpendTrendChart({ data = [] }) {
           <Bar dataKey="spend_usd" fill={BAR_COLOUR} radius={[4, 4, 0, 0]} maxBarSize={48} />
         </BarChart>
       </ResponsiveContainer>
+      <ChartDataToggle
+        name={CHART_NAME}
+        testId="ai-spend-trend-data"
+        columns={[
+          { key: "version", header: "Release cycle" },
+          { key: "spend_usd", header: "Spend", format: (v) => usd(v), align: "right" },
+        ]}
+        rows={data}
+      />
     </div>
   );
 }

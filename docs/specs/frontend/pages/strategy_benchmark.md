@@ -388,7 +388,7 @@ All endpoints must be documented in `docs/reference/openapi.yaml` and `docs/spec
 
 **Design source:** `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md` §3 (approved 2026-12-17). Rule recorded in `design_system.md` §Accessibility in-story.
 
-Charts on this page: the P&L bar chart (Panel 1).
+Charts on this page: the R-multiple distribution in the Backtest Rule Change results (§7.6), the only chart the page renders. It has no visible title, so its name, "R-multiple distribution, candidate vs live", is passed as the chart's `title`; its summary gives each rule set's fullest range; its table has one row per R range with Candidate and Live columns. (The Panel 1 P&L bar chart in §5.2 is not built; this line named it until ST-03 corrected it. Build or retire: BLG-SPEC-246.)
 
 - **Name:** each chart's accessible name is its visible card title (`title`, or `aria-labelledby` on the wrapper).
 - **Summary:** one sentence, "{What} from {start} to {end}: {headline}.", computed from the data the chart draws, formatted as the tooltip formats it. No description while the chart is loading, empty or in error; the existing state text is the alternative.

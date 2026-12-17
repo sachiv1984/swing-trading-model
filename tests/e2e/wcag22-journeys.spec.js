@@ -38,7 +38,6 @@ const { JOURNEY_PAGES, JOURNEY_OVERLAYS, mockCore } = require('./fixtures/wcag22
 // whose fit at 320 px depends on the machine's fonts: it was seen with the CI
 // runner's fonts but not with every local set, so it does not fail as stale.
 const FONT = true;
-const chart = (heading) => [`chart with no text alternative: div in "${heading}"`, 'BLG-FE-350'];
 const PERFORMANCE_REFLOW = [
   ['scrolls sideways at 320px: ul "SummaryReportsAnalytics', 'BLG-FE-352'],
   ['scrolls sideways at 320px: div "Day of WeekMonthlyHolding', 'BLG-FE-352'],
@@ -48,7 +47,6 @@ const FOCUS_RETURN = ['focus not returned', 'BLG-FE-346'];
 const SUBMIT_DISABLED = ['submit disabled while invalid', 'BLG-FE-342'];
 const KNOWN = {
   'Positions (table)': { '1.4.10': [['cut off at 320px: div "Strategy Compliance', 'BLG-FE-353', 1, FONT]] },
-  'Risk Dashboard': { '1.1.1': [chart('Sector & Regime Exposure Trend')] },
   Notifications: {
     '1.4.10': [
       ['cut off at 320px: p "Daily Portfolio Summary"', 'BLG-FE-353'],
@@ -67,18 +65,15 @@ const KNOWN = {
   Signals: {
     '1.4.10': [
       ['wider than 320px: a[data-testid=signal-plan-this-', 'BLG-FE-347', 2, FONT],
-      ['wider than 320px: div "Entered"', 'BLG-FE-347', 1, FONT],
     ],
     '1.4.12': [['clips after spacing: span "All Markets"', 'BLG-FE-348']],
   },
   'Trade Plan': { '1.4.10': [['scrolls sideways at 320px: ul "BasicsSignal and setup', 'BLG-FE-352']] },
   'Performance summary': {
     '1.4.10': PERFORMANCE_REFLOW,
-    '1.1.1': [chart('Portfolio Growth'), chart('Underwater Equity Curve'), chart('Time-Based Analysis'), chart('Win Rate by Month')],
   },
   'Performance analytics': {
     '1.4.10': [...PERFORMANCE_REFLOW, ['cut off at 320px: div "R-Multiple Analysis', 'BLG-FE-353', 1, FONT]],
-    '1.1.1': [chart('Portfolio Growth'), chart('Underwater Equity Curve'), chart('Time-Based Analysis'), chart('R-Multiple Analysis'), chart('Win Rate by Month')],
   },
   Journal: { '1.4.10': [['scrolls sideways at 320px: div[data-testid=journal-tabs]', 'BLG-FE-352']] },
   'Exit Position dialog': { '2.4.3': [FOCUS_RETURN] },

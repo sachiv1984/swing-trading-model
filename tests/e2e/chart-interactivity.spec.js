@@ -270,13 +270,13 @@ test.describe('SC-CHART-IX-02 — Underwater Equity Curve: Zoom', () => {
     await page.waitForTimeout(300);
 
     // Chart should still be visible (no crash, no empty state from over-zoom)
-    await expect(page.locator('text=Underwater Equity Curve')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Underwater Equity Curve' })).toBeVisible();
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible();
 
     // Further zoom in attempts should not crash or remove the chart
     await page.locator('button[title="Zoom in"]').click();
     await page.locator('button[title="Zoom in"]').click();
-    await expect(page.locator('text=Underwater Equity Curve')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Underwater Equity Curve' })).toBeVisible();
   });
 
   // SC-CHART-IX-02e — Reset restores full range
@@ -324,7 +324,7 @@ test.describe('SC-CHART-IX-03 — Underwater Equity Curve: Pan', () => {
     await page.waitForTimeout(200);
 
     // Chart still visible after pan — no crash
-    await expect(page.locator('text=Underwater Equity Curve')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Underwater Equity Curve' })).toBeVisible();
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible();
   });
 
@@ -348,7 +348,7 @@ test.describe('SC-CHART-IX-03 — Underwater Equity Curve: Pan', () => {
 
     // Still not zoomed — Reset remains hidden
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toHaveCount(0);
-    await expect(page.locator('text=Underwater Equity Curve')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Underwater Equity Curve' })).toBeVisible();
   });
 
 });
@@ -380,7 +380,7 @@ test.describe('SC-CHART-IX-04 — Underwater Equity Curve: Hover Tooltip', () =>
     // Tooltip content: date text, drawdown%, Current: £, Peak: £
     // We check at least one tooltip-like element appeared (may be other cards)
     // Non-visual: just verify no crash and chart remains intact
-    await expect(page.locator('text=Underwater Equity Curve')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Underwater Equity Curve' })).toBeVisible();
     await expect(page.locator('text=% Below Peak Equity')).toBeVisible();
   });
 
@@ -403,7 +403,7 @@ test.describe('SC-CHART-IX-04 — Underwater Equity Curve: Hover Tooltip', () =>
     }
 
     // No crash — chart and controls remain intact
-    await expect(page.locator('text=Underwater Equity Curve')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Underwater Equity Curve' })).toBeVisible();
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible();
   });
 
@@ -420,7 +420,7 @@ test.describe('SC-CHART-IX-05 — R-Multiple Analysis: Bar Hover Tooltip', () =>
     await setupAnalytics(page);
 
     // Wait for R-Multiple Analysis section to render
-    await expect(page.locator('text=R-Multiple Analysis')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: 'R-Multiple Analysis' })).toBeVisible({ timeout: 10000 });
 
     // Hover over bars in the distribution chart (Recharts BarChart)
     const rMultipleSection = page.locator('[class*="rounded-2xl"]').filter({ hasText: 'R-Multiple Analysis' }).first();
@@ -445,7 +445,7 @@ test.describe('SC-CHART-IX-05 — R-Multiple Analysis: Bar Hover Tooltip', () =>
   test('SC-CHART-IX-05b: all 7 R-multiple buckets rendered in BarChart', async ({ page }) => {
     await setupAnalytics(page);
 
-    await expect(page.locator('text=R-Multiple Analysis')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: 'R-Multiple Analysis' })).toBeVisible({ timeout: 10000 });
 
     // The bar chart XAxis renders 7 bucket labels
     // Recharts renders tick text as <tspan> inside <text> SVG elements
@@ -470,7 +470,7 @@ test.describe('SC-CHART-IX-05 — R-Multiple Analysis: Bar Hover Tooltip', () =>
   test('SC-CHART-IX-05c: bucket percentages sum to 100% (±1 rounding)', async ({ page }) => {
     await setupAnalytics(page);
 
-    await expect(page.locator('text=R-Multiple Analysis')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: 'R-Multiple Analysis' })).toBeVisible({ timeout: 10000 });
 
     // Evaluate bucket percentages in the page context
     // The CustomBarTooltip formula: Math.round((count / total) * 100)

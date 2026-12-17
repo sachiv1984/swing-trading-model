@@ -3,6 +3,11 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, Res
 import { TrendingUp, Loader2, AlertCircle } from "lucide-react";
 import { api } from "../../api/base44Client";
 import { formatPercent, formatR } from "../../lib/format";
+import { distributionSummary } from "../../lib/chartSummary";
+import ChartDataToggle from "../ui/ChartDataToggle";
+
+// ST-03 (EPIC-01, v9.20, BLG-FE-350): text alternative.
+const CHART_NAME = "R-Multiple Distribution";
 
 const getBarColor = (range) => {
   if (!range) return "#64748b";
@@ -84,7 +89,12 @@ export default function RMultipleDistribution() {
 
             {/* Histogram */}
             <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={data.buckets} margin={{ top: 8, right: 8, left: 0, bottom: 40 }}>
+              <BarChart
+                data={data.buckets}
+                margin={{ top: 8, right: 8, left: 0, bottom: 40 }}
+                title={CHART_NAME}
+                desc={distributionSummary({ what: "R-multiple distribution", points: data.buckets, label: (b) => b.range, count: (b) => b.count }) ?? undefined}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
                 <XAxis
                   dataKey="range"
@@ -122,6 +132,23 @@ export default function RMultipleDistribution() {
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            <ChartDataToggle
+              name={CHART_NAME}
+              testId="r-multiple-distribution-data"
+              className="!mt-2"
+              columns={[
+                { key: "range", header: "R range" },
+                { key: "count", header: "Trades", align: "right" },
+                {
+                  key: "pct", header: "% of closed trades", align: "right",
+                  format: (_, b) => {
+                    const total = data.buckets.reduce((sum, x) => sum + x.count, 0);
+                    return `${total > 0 ? Math.round((b.count / total) * 100) : 0}%`;
+                  },
+                },
+              ]}
+              rows={data.buckets}
+            />
           </div>
         )}
       </div>

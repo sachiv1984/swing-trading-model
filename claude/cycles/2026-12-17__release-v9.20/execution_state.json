@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-17T17:14:47Z",
+  "last_updated_utc": "2026-12-17T18:04:58Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -81,7 +81,7 @@
         "ST-03": {
           "title": "Give every chart a text alternative",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2369,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -91,18 +91,27 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md",
+            "docs/specs/frontend/design_system.md#Accessibility",
+            "docs/specs/frontend/pages/performance.md#Chart Text Alternatives (v9.20 design gate)",
+            "docs/specs/frontend/pages/risk_dashboard.md#Chart Text Alternatives (v9.20 design gate)",
+            "docs/specs/frontend/pages/settings.md#Chart Text Alternatives (v9.20 design gate)",
+            "docs/specs/frontend/pages/strategy_benchmark.md#Chart Text Alternatives (v9.20 design gate)",
+            "tests/e2e/chart-text-alternatives.spec.js",
+            "tests/e2e/wcag22-journeys.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.build",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-17 pass A — 1 done (no new field: each summary and table is built from the props the chart already draws; units as each tooltip: GBP signed P&L, % at the tooltip's dp, USD spend, R-bucket counts; sector exposure %); 2 done (worked examples per helper: 0 points -> no desc and no toggle, 1 point -> '… on {date}: {value}.', ties keep the first, gaps skipped not read as 0, all-equal -> 'in each'; one surface per chart); 3 done (src/lib/chartSummary.js with 23 table-driven unit tests: null, missing, numeric string, non-numeric, 0, negative, ties); 4 done (Performance summary/analytics journey fixtures populated; Risk/Settings/backtest have their own populated mocks in the new spec; empty state covered by SC-CTA-07); 5 high (new shared ChartDataToggle and chartSummary); 6 done (collision grep: SVG <title>/<desc> text is matched by getByText/text=, so every loose locator on a chart page with a chart name or summary phrase was found and scoped: chart-interactivity x9, sector-regime-exposure-trend x2, ai-usage-costs x1); 7 raised-and-fixed (strategy_benchmark.md §Chart Text Alternatives named 'the P&L bar chart (Panel 1)', which is not built: §5.2 specifies it but the page renders no such chart; the one chart is the backtest R-multiple comparison (§7.6), so the line is corrected in-story and the unbuilt §5.2 chart is filed); 8 done (dates shown as each chart's own data: ISO week starts on Risk, 'd Mon yyyy' on Performance; Underwater summary covers the whole series, not the zoomed window); 19 done (inputs that change after render: period filter, Time-Based tab, Underwater zoom; summary and table recompute from the same data per render; zoom does not change them); 20 done (copy read in each edge case: days/holding periods with no trades are left out of the summary and shown '—' in the table rather than '£0.00'); 21 N/A (nothing replaced); 11,17,18,23,24 N/A (no stored state, no sweep)."
         },
         "ST-04": {
           "title": "Stop the Signals card and two Performance rows scrolling the page sideways on a 320 px phone",
           "classification": "autonomous",
-          "status": "done",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2370,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -110,8 +119,8 @@
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": "2026-12-17T17:08:52Z",
-          "acceptance_verified": true,
+          "completed_utc": null,
+          "acceptance_verified": false,
           "spec_references": [
             "docs/specs/frontend/pages/signals.md#320 px Reflow (v9.20 design gate)",
             "docs/specs/frontend/pages/performance.md#320 px Reflow (v9.20 design gate)",
@@ -121,9 +130,9 @@
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
-          "last_completed_substep": "3.1.A.done",
+          "last_completed_substep": "3.1.A.fix",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-17 pass A — 4 done (phone-reflow and journey fixtures populate a new signal card with Plan this, the Tax year report and the All Time heatmap); 21 N/A (nothing replaced); 7 done (design record names 2 signal buttons; a new card also shows Plan this between them, so all three stack in order; signals.md v0.12); 24 done (AC 2 'existing Signals and Performance specs' = signal-card, performance, reports-performance-tab, tax-year-*, sector-heatmap: 42 passed); 1,2,3,5(medium),6,8,11,17,18,19,20,23 N/A (class-only layout change). | First-time-right: 2026-12-17 pass B — 9 done (the fix also cleared 5 wcag22 KNOWN reflow entries: BLG-FE-347 Dismiss, Download PDF, <-£500; BLG-FE-352 Entry Analysis, Holding Period, which came from the widened page; removed as stale); 10 done; 13 done. | CI 7b2bd868: CI Pytest 50109979676, Lighthouse 50109979822, build, smoke all success; ci_pending: 50109979539 (Playwright). Deviation check: none (signals.md v0.12 records the third button)."
+          "notes": "First-time-right: 2026-12-17 pass A — 4 done (phone-reflow and journey fixtures populate a new signal card with Plan this, the Tax year report and the All Time heatmap); 21 N/A (nothing replaced); 7 done (design record names 2 signal buttons; a new card also shows Plan this between them, so all three stack in order; signals.md v0.12); 24 done (AC 2 'existing Signals and Performance specs' = signal-card, performance, reports-performance-tab, tax-year-*, sector-heatmap: 42 passed); 1,2,3,5(medium),6,8,11,17,18,19,20,23 N/A (class-only layout change). | First-time-right: 2026-12-17 pass B — 9 done (the fix also cleared 5 wcag22 KNOWN reflow entries: BLG-FE-347 Dismiss, Download PDF, <-£500; BLG-FE-352 Entry Analysis, Holding Period, which came from the widened page; removed as stale); 10 done; 13 done. | CI 7b2bd868: CI Pytest 50109979676, Lighthouse 50109979822, build, smoke all success; ci_pending: 50109979539 (Playwright). Deviation check: none (signals.md v0.12 records the third button). | CI result: Playwright 50109979539 (7b2bd868) and 50111286398 (acf8bb57) failed one test, SC-PHR-01 Signals at 320 px: with the CI runner's fonts the status badge 'Entered' ends at 324 px (local fonts fit, so the local run passed). ST-04 reopened (done -> in_progress) and taken off completed_items. Fix: the Signal card header row wraps (flex-wrap, min-w-0), so the badge drops below a long ticker; the matching wcag22 FONT entry ('wider than 320px: div \"Entered\"') is removed as fixed. Lands in the ST-03 commit; done once that commit's Playwright run passes."
         },
         "ST-05": {
           "title": "Bring the Exit dialog, Trade Plan and Trade Entry forms into line with the error-message standard",
@@ -174,7 +183,7 @@
           "assigned_to": "engine",
           "github_issue": 2373,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "acf8bb5784ef99b0d4bccdc40fed5c0bb7cf5b8d",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
@@ -190,7 +199,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "Verify-only (addendum: shipped at v9.17 ST-05, BLG-FE-258). AC met on current code: src/components/journal/ReflectionsSection.js:49-73 shows 'No closed trades match {TICKER}.' with a 'Clear filter' button when trades.length > 0 and the filter matches none, and the 'No closed trades yet' text only when there are no closed trades. Playwright: SC-JNL-07 (tests/e2e/journal.spec.js:309) fills 'ZZZ' with 3 closed trades and asserts the no-match text and Clear filter; SC-JNL-07b asserts the empty-list text. Both passed in this branch's Playwright run 50102468731 (ddef9316) and locally (2 passed, 2026-12-17). No build. First-time-right: 2026-12-17 pass A — all checks N/A (no code change; verify-only per addendum)."
+          "notes": "Verify-only (addendum: shipped at v9.17 ST-05, BLG-FE-258). AC met on current code: src/components/journal/ReflectionsSection.js:49-73 shows 'No closed trades match {TICKER}.' with a 'Clear filter' button when trades.length > 0 and the filter matches none, and the 'No closed trades yet' text only when there are no closed trades. Playwright: SC-JNL-07 (tests/e2e/journal.spec.js:309) fills 'ZZZ' with 3 closed trades and asserts the no-match text and Clear filter; SC-JNL-07b asserts the empty-list text. Both passed in this branch's Playwright run 50102468731 (ddef9316) and locally (2 passed, 2026-12-17). No build. First-time-right: 2026-12-17 pass A — all checks N/A (no code change; verify-only per addendum). | CI acf8bb57: Playwright 50111286398 — the SC-CBF and SC-JNL scenarios passed; the run failed only on SC-PHR-01 Signals (ST-04's, CI fonts). Every other workflow success. ci_pending: the next commit's Playwright run (the workflow must conclude success before done)."
         },
         "ST-08": {
           "title": "Assert the ST-25 colour changes that have no Playwright coverage",
@@ -199,7 +208,7 @@
           "assigned_to": "engine",
           "github_issue": 2374,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "acf8bb5784ef99b0d4bccdc40fed5c0bb7cf5b8d",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
@@ -214,7 +223,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-17 pass A — 7 done (re-read current classes: 8 hover:bg-rose-700 uses = the seven §2.2 confirm buttons + Cash withdraw; deposit still bg-emerald-700 hover:bg-emerald-800; Refresh Health is now text-app-fg, which is #ffffff in dark (index.css --app-fg), so 'white text' still holds; v9.19 ST-09 changed only gradient primary buttons, none of these); 24 done (AC 'each listed state': 7 hovers + deposit/withdraw fills, hovers and white text + Refresh Health dark text, each in both themes where the AC says so); 18 done (existing page mocks reused: routed-pages-populated, api-mocks price alerts, custom-price-alerts preferences payload); 3 done (axe scoped color-contrast at rest and while hovered); 1,2,4,5,6,8,11,17,19,20,21,23 N/A (test-only). | First-time-right: 2026-12-17 pass B — 9 done (two setup faults in the new scenarios fixed before commit: open Select hid the confirm; price-alert page needed its preference mocks); 19 N/A; scenario-ID check OK."
+          "notes": "First-time-right: 2026-12-17 pass A — 7 done (re-read current classes: 8 hover:bg-rose-700 uses = the seven §2.2 confirm buttons + Cash withdraw; deposit still bg-emerald-700 hover:bg-emerald-800; Refresh Health is now text-app-fg, which is #ffffff in dark (index.css --app-fg), so 'white text' still holds; v9.19 ST-09 changed only gradient primary buttons, none of these); 24 done (AC 'each listed state': 7 hovers + deposit/withdraw fills, hovers and white text + Refresh Health dark text, each in both themes where the AC says so); 18 done (existing page mocks reused: routed-pages-populated, api-mocks price alerts, custom-price-alerts preferences payload); 3 done (axe scoped color-contrast at rest and while hovered); 1,2,4,5,6,8,11,17,19,20,21,23 N/A (test-only). | First-time-right: 2026-12-17 pass B — 9 done (two setup faults in the new scenarios fixed before commit: open Select hid the confirm; price-alert page needed its preference mocks); 19 N/A; scenario-ID check OK. | CI acf8bb57: Playwright 50111286398 — the SC-CBF and SC-JNL scenarios passed; the run failed only on SC-PHR-01 Signals (ST-04's, CI fonts). Every other workflow success. ci_pending: the next commit's Playwright run (the workflow must conclude success before done)."
         }
       }
     },
@@ -871,8 +880,7 @@
   "delegated_items": [],
   "completed_items": [
     "ST-01",
-    "ST-02",
-    "ST-04"
+    "ST-02"
   ],
   "open_escalations": {},
   "merge_gate": {

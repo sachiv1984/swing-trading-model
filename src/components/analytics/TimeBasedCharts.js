@@ -1,9 +1,55 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ScatterChart, Scatter, ReferenceLine, Line, ComposedChart } from "recharts";
+import { formatCurrency, formatPercent } from "../../lib/format";
+import { extremesSummary, joinSummary } from "../../lib/chartSummary";
+import ChartDataToggle from "../ui/ChartDataToggle";
+
+// ST-03 (EPIC-01, v9.20, BLG-FE-350): each tab's chart has a name ("Time-Based
+// Analysis: {tab}"), a one-sentence summary and "Show data" (design_system.md
+// §Accessibility). Days and holding periods with no trades are left out of the
+// summary, so an empty bar is never named the lowest.
+const NAME = "Time-Based Analysis";
+const gbp = (v) => formatCurrency(v, { signed: true });
+const withTrades = (rows) => (rows || []).filter((r) => r.trades > 0);
+const monthLabel = (ym) => {
+  const [y, m] = String(ym).split("-");
+  const d = new Date(Number(y), Number(m) - 1, 1);
+  return Number.isNaN(d.getTime()) ? String(ym) : d.toLocaleString("en-GB", { month: "short", year: "numeric" });
+};
+
+function entrySummary(points) {
+  const pts = (points || []).filter((p) => typeof p.pnl === "number" && Number.isFinite(p.pnl));
+  if (pts.length === 0) return null;
+  const uk = pts.filter((p) => p.market === "UK").length;
+  const us = pts.filter((p) => p.market === "US").length;
+  const lo = Math.min(...pts.map((p) => p.pnl));
+  const hi = Math.max(...pts.map((p) => p.pnl));
+  const trades = pts.length === 1 ? "1 trade" : `${pts.length} trades`;
+  const range = lo === hi ? `P&L ${gbp(lo)}` : `P&L from ${gbp(lo)} to ${gbp(hi)}`;
+  return `Entry price against P&L for ${trades} (${uk} UK, ${us} US): ${range}.`;
+}
 
 export default function TimeBasedCharts({ dayOfWeekData, monthlyData, holdingPeriodData, entryExitData }) {
   const [activeTab, setActiveTab] = useState("day");
+
+  const daySummary = extremesSummary({
+    what: "Average P&L by exit day", points: withTrades(dayOfWeekData), label: (d) => d.day, value: (d) => d.avgPnl,
+    format: gbp, unit: "day with trades", units: "days with trades", prep: "on",
+  });
+  const months = monthlyData || [];
+  const monthSummary = joinSummary(
+    extremesSummary({
+      what: "Monthly P&L", points: months, label: (d) => monthLabel(d.month), value: (d) => d.pnl,
+      format: gbp, unit: "month", units: "months",
+    }),
+    months.length > 0 ? `Cumulative P&L ends at ${gbp(months[months.length - 1].cumulative)}.` : null,
+  ) || null;
+  const holdingSummary = extremesSummary({
+    what: "Average P&L by holding period", points: withTrades(holdingPeriodData), label: (d) => d.period, value: (d) => d.avgPnl,
+    format: gbp, unit: "holding period with trades", units: "holding periods with trades",
+  });
+  const entrySummaryText = entrySummary(entryExitData);
 
   return (
     <div className="rounded-2xl bg-app-raised border border-app-line p-6 backdrop-blur-sm">
@@ -20,7 +66,7 @@ export default function TimeBasedCharts({ dayOfWeekData, monthlyData, holdingPer
 
         <TabsContent value="day" className="space-y-4">
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={dayOfWeekData}>
+            <BarChart data={dayOfWeekData} title={`${NAME}: Day of Week`} desc={daySummary ?? undefined}>
               <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
               <XAxis dataKey="day" stroke="#94a3b8" />
               <YAxis stroke="#94a3b8" />
@@ -32,6 +78,16 @@ export default function TimeBasedCharts({ dayOfWeekData, monthlyData, holdingPer
               <Bar dataKey="avgPnl" fill="#06b6d4" name="Avg P&L" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          <ChartDataToggle
+            name={`${NAME}: Day of Week`}
+            testId="time-day-data"
+            columns={[
+              { key: "day", header: "Exit day" },
+              { key: "avgPnl", header: "Avg P&L", format: (v, r) => (r.trades > 0 ? gbp(v) : "—"), align: "right" },
+              { key: "trades", header: "Trades", align: "right" },
+            ]}
+            rows={dayOfWeekData}
+          />
           {/* ST-12 (BLG-FE-94, EPIC-04, v8.5): grid-cols-3 sm:grid-cols-5 --
               a fixed 5-column grid with no mobile breakpoint left each cell
               (day label + trade count) too narrow on common mobile
@@ -53,7 +109,7 @@ export default function TimeBasedCharts({ dayOfWeekData, monthlyData, holdingPer
 
         <TabsContent value="month" className="space-y-4">
           <ResponsiveContainer width="100%" height={300}>
-            <ComposedChart data={monthlyData}>
+            <ComposedChart data={monthlyData} title={`${NAME}: Monthly`} desc={monthSummary ?? undefined}>
               <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
               <XAxis dataKey="month" stroke="#94a3b8" angle={-45} textAnchor="end" height={80} />
               <YAxis yAxisId="left" stroke="#94a3b8" />
@@ -67,11 +123,22 @@ export default function TimeBasedCharts({ dayOfWeekData, monthlyData, holdingPer
               <Line yAxisId="right" type="monotone" dataKey="cumulative" stroke="#8b5cf6" strokeWidth={2} name="Cumulative P&L" />
             </ComposedChart>
           </ResponsiveContainer>
+          <ChartDataToggle
+            name={`${NAME}: Monthly`}
+            testId="time-month-data"
+            columns={[
+              { key: "month", header: "Month", format: (v) => monthLabel(v) },
+              { key: "pnl", header: "Monthly P&L", format: (v) => gbp(v), align: "right" },
+              { key: "cumulative", header: "Cumulative P&L", format: (v) => gbp(v), align: "right" },
+              { key: "trades", header: "Trades", align: "right" },
+            ]}
+            rows={monthlyData}
+          />
         </TabsContent>
 
         <TabsContent value="holding" className="space-y-4">
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={holdingPeriodData}>
+            <BarChart data={holdingPeriodData} title={`${NAME}: Holding Period`} desc={holdingSummary ?? undefined}>
               <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
               <XAxis dataKey="period" stroke="#94a3b8" />
               <YAxis stroke="#94a3b8" />
@@ -83,6 +150,17 @@ export default function TimeBasedCharts({ dayOfWeekData, monthlyData, holdingPer
               <Bar dataKey="avgPnl" fill="#10b981" name="Avg P&L" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          <ChartDataToggle
+            name={`${NAME}: Holding Period`}
+            testId="time-holding-data"
+            columns={[
+              { key: "period", header: "Holding period" },
+              { key: "avgPnl", header: "Avg P&L", format: (v, r) => (r.trades > 0 ? gbp(v) : "—"), align: "right" },
+              { key: "trades", header: "Trades", align: "right" },
+              { key: "winRate", header: "Win rate", format: (v, r) => (r.trades > 0 ? formatPercent(Number(v), { dp: 0 }) : "—"), align: "right" },
+            ]}
+            rows={holdingPeriodData}
+          />
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs text-center">
             {holdingPeriodData.map((period, idx) => (
               <div key={idx} className="p-2 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
@@ -96,7 +174,7 @@ export default function TimeBasedCharts({ dayOfWeekData, monthlyData, holdingPer
 
         <TabsContent value="entry" className="space-y-4">
           <ResponsiveContainer width="100%" height={300}>
-            <ScatterChart>
+            <ScatterChart title={`${NAME}: Entry Analysis`} desc={entrySummaryText ?? undefined}>
               <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
               <XAxis type="number" dataKey="entryPrice" name="Entry Price" stroke="#94a3b8" />
               <YAxis type="number" dataKey="pnl" name="P&L" stroke="#94a3b8" />
@@ -110,6 +188,17 @@ export default function TimeBasedCharts({ dayOfWeekData, monthlyData, holdingPer
               <Scatter name="US" data={entryExitData.filter(d => d.market === 'US')} fill="#8b5cf6" />
             </ScatterChart>
           </ResponsiveContainer>
+          <ChartDataToggle
+            name={`${NAME}: Entry Analysis`}
+            testId="time-entry-data"
+            columns={[
+              { key: "ticker", header: "Ticker" },
+              { key: "market", header: "Market" },
+              { key: "entryPrice", header: "Entry price", format: (v) => (typeof v === "number" ? v.toFixed(2) : "—"), align: "right" },
+              { key: "pnl", header: "P&L", format: (v) => gbp(v), align: "right" },
+            ]}
+            rows={entryExitData}
+          />
           <div className="flex items-center justify-center gap-6 text-xs">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-cyan-500" />

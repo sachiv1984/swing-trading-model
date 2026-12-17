@@ -175,7 +175,8 @@ test('SC-AIC-06: spend trend chart renders below the current-month figure', asyn
   await expect(page.getByText('$7.42')).toBeVisible({ timeout: 5000 });
   const chart = page.locator('[data-testid="ai-spend-trend-chart"]');
   await expect(chart).toBeVisible({ timeout: 5000 });
-  await expect(chart.getByText('Spend by release cycle')).toBeVisible();
+  // ST-03 (v9.20): the chart's SVG <title> and <desc> repeat this text; match the visible caption.
+  await expect(chart.getByRole('paragraph').filter({ hasText: 'Spend by release cycle' })).toBeVisible();
 });
 
 test('SC-AIC-07: spend trend loading state shows an independent skeleton', async ({ page }) => {
