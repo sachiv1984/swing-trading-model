@@ -2,7 +2,7 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-12-10 (Release Planning `2026-12-10__release-v9.19` §1.4c — v9.19 row appended); prior — 2026-11-18 (Release Planning `2026-11-18__release-v9.18` §1.4c — v9.18 row appended); prior — 2026-11-11 (Release Planning `2026-11-11__release-v9.17` §1.4c — v9.17 row appended); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (Release Planning `2026-12-17__release-v9.20` §1.4c — v9.20 row appended); prior — 2026-12-10 (Release Planning `2026-12-10__release-v9.19` §1.4c — v9.19 row appended); prior — 2026-11-18 (Release Planning `2026-11-18__release-v9.18` §1.4c — v9.18 row appended); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -41,5 +41,6 @@ This file holds one row per release for the ready (ungated) backlog pool at Rele
 | v9.17 | `2026-11-11__release-v9.17` | 180 / 90.75 | 20 / 27.95 | 160 / 62.80 | 28 | 62.75 | +6.05 | +3.08 | N/A — pool growing | run_manifest.md `**Result:**` (calibrated; first run of §1.4c step 1b, which seats the 7 Phase 3 P3 items and `BLG-BE-205`, 19.50d; no Product Owner override; excludes 8 ungated items not ready, 9.80d) |
 | v9.18 | `2026-11-18__release-v9.18` | 233 / 110.35 | 40 / 27.95 | 193 / 82.40 | 28 | 82.35 | +19.60 | +11.62 | N/A — pool growing | run_manifest.md `**Result:**` (calibrated; §1.4c step 0 holds the 20 Phase 4 stage 3–4 items, 16.25d, outside the pool; selected includes a 1-item / 0.15d Product Owner override; excludes 9 ungated items not ready, 9.95d; 102 items, 65.35d, filed since 2026-11-11, 15 of them by the 2026-11-18 idea intake) |
 | v9.19 | `2026-12-10__release-v9.19` | 271 / 125.30 | 42 / 27.95 | 229 / 97.35 | 28 | 97.30 | +14.95 | +13.53 | N/A — pool growing | run_manifest.md `**Result:**` (calibrated; §1.4c step 0 holds `BLG-SEC-48`, 1.50d; step 1b seats all 20 Phase 4 stage 3–4 items, 16.25d, released from v9.18's hold; selected includes a 1-item / 0.15d override from v9.18 Carry-Forward #1; excludes 9 ungated items not ready, 10.30d; 68 items, 32.70d, filed since 2026-11-18; 3 gates cleared this run, 3.00d) |
+| v9.20 | `2026-12-17__release-v9.20` | 273 / 129.05 | 36 / 27.95 | 237 / 101.10 | 28 | 101.05 | +3.75 | +12.77 | N/A — pool growing | run_manifest.md `**Result:**` (calibrated; no §1.4c step 0 hold; P2 tier seats 15 items incl. `BLG-SEC-48` and `BLG-FE-342`'s 3-form P2 part, 1.5d of 3.5d, whose 2.0d P3 remainder stays in the leftover; selected includes a 3-item / 1.15d override from v9.19 closure §6 rows 4 and 6; excludes 8 ungated items not ready, 3.90d; `BLG-GOV-200`/`201` ready for the first time, 2.50d; 43 items, 23.65d, filed since 2026-12-10, net of v9.19's 41 shipped items) |
 
 **Backfill note:** the v9.8–v9.12 Δ, Rolling Δ and Runway values were computed when this file was created, from the recorded figures only, using the Appendix F method with no look-ahead. The v9.3–v9.7 values match Appendix F's backfill table.

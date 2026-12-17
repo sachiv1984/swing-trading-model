@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.13
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Strategy Parameters caption and helper text drop the § references); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: page description matches the read-only strategy block); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: Screener universe row links to Ticker Universe); prior history retained — see prior entries in version control
+**Version:** 1.14
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives for the AI spend trend chart); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Strategy Parameters caption and helper text drop the § references); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: page description matches the read-only strategy block); prior history retained — see prior entries in version control
 **Design Source (§1 Strategy Parameter Editability):** docs/design/2026-10-06__release-v9.10/stop-parameter-settings-presentation/decision_record.md
 **Design Source (§6a AI Spend Trend Chart):** docs/design/2026-07-24__release-v7.8/ai-spend-trend-chart/ux_spec.md
 **Design Source (§6 AI Usage & Costs):** docs/design/2026-07-20__release-v7.6/consolidated-ai-cost-view/ux_spec.md (v1.1 addendum)
@@ -325,10 +325,24 @@ Every settings write appends a change-log row (field, old value, new value, time
 
 ---
 
+## Chart Text Alternatives (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md` §3 (approved 2026-12-17). Rule recorded in `design_system.md` §Accessibility in-story.
+
+Charts on this page: AI spend trend (§6a).
+
+- **Name:** each chart's accessible name is its visible card title (`title`, or `aria-labelledby` on the wrapper).
+- **Summary:** one sentence, "{What} from {start} to {end}: {headline}.", computed from the data the chart draws, formatted as the tooltip formats it. No description while the chart is loading, empty or in error; the existing state text is the alternative.
+- **Show data:** under the chart, right-aligned, a `text-xs` ghost button "Show data" / "Hide data" (`aria-expanded`, `aria-controls`), collapsed by default and not remembered. It reveals a table: x value column plus one column per series, one row per point, `max-h-64 overflow-auto`, sticky header, in a `role="region"` labelled "{chart name} data" with `tabIndex={0}`.
+- Recharts' keyboard `accessibilityLayer` stays on.
+
+---
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.14 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.13 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Strategy Parameters caption and helper text drop the § references. Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 1.12 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): page description "Set fees, risk limits and preferences. Strategy parameters are shown for reference." (was "Configure your strategy parameters and preferences", which contradicted the read-only strategy block). Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 8 |
 | 1.11 | 2026-11-18 | v9.18 design gate (ST-08, BLG-FE-323): §3 Preferences gains the "Screener universe" row linking to Ticker Universe, now a Settings detail page. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |

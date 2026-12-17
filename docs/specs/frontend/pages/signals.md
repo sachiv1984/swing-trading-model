@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.10
-**Last Updated:** 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — new §Resolved Card States: no fade on cards that are not new; the status badge shows the state; Product Owner ratification 2026-11-17); prior — 2026-11-06 (v9.16 design gate — ST-07/BLG-FE-255: "Plan this" on new and watchlisted signal cards); prior — 2026-11-03 (v9.15 design gate — ST-07/BLG-FE-219: new §Signal Card Cost and Sizing Reason); prior history retained — see prior entries in version control
+**Version:** 0.11
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-04/BLG-FE-357: §320 px Reflow, the signal card action row stacks below sm); prior — 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — new §Resolved Card States: no fade on cards that are not new; the status badge shows the state; Product Owner ratification 2026-11-17); prior — 2026-11-06 (v9.16 design gate — ST-07/BLG-FE-255: "Plan this" on new and watchlisted signal cards); prior history retained — see prior entries in version control
 **Design Source (v0.9 Plan this):** docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v0.7 market status bar):** docs/design/2026-10-29__release-v9.14/market-regime-unknown/decision_record.md, docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md
 **Design Source (v0.5 rebalance interim label):** docs/design/2026-10-16__release-v9.13/rebalance-exit-interim-label/decision_record.md
@@ -224,10 +224,19 @@ The frontend must not calculate or derive signal scores, rankings, or fields. Al
 
 ---
 
+## 320 px Reflow (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md` §4 (approved 2026-12-17).
+
+The signal card action row (Add to Watchlist, Dismiss) is `flex flex-col gap-2` below `sm`: buttons stack full width, Add to Watchlist first, `h-11` kept. From `sm` up it stays a `flex gap-2` row. Desktop layout unchanged.
+
+---
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.11 | 2026-12-17 | v9.20 design gate — ST-04 (BLG-FE-357): §320 px Reflow. Design source: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.10 | 2026-11-17 | ST-08 (EPIC-03, v9.17, BLG-FE-265), semantic colour token sweep: new §Resolved Card States under §Signal Card Actions. Cards that are not new are no longer faded (`opacity-60`, and `opacity-80` for Cannot Size): the fade put card text and filled badges below WCAG AA 4.5:1 in the light theme and also dimmed actionable Month-End Exit cards. The status badge shows the state. Product Owner ratification 2026-11-17, on the Head of UX & Design recommendation (agent-mediated, PR #2262), extending the 2026-11-17 Trade Plans ruling. AA-safe de-emphasis follow-up: `BLG-FE-306`. |
 | 0.9 | 2026-11-06 | v9.16 design gate — new §"Plan this" Action under §Signal Card Actions (ST-07, EPIC-02, BLG-FE-255): a secondary "Plan this" button on new and watchlisted cards opens a pre-filled, unsaved Trade Plan with the signal's context. It does not change status. Design source: `docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md`. |
 | 0.8 | 2026-11-03 | v9.15 design gate — new §Signal Card Cost and Sizing Reason (ST-07, BLG-FE-219): cost label "Total cost (incl. fees)"; the two zero-ATR `reason` strings in plain English. Design source: `docs/design/2026-11-03__release-v9.15/signal-card-cost-and-sizing-reason/decision_record.md`. Head of UX & Design + Product Owner approved. |

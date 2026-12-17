@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.23
-**Last Updated:** 2026-12-14 (EPIC-02 PR #2361 follow-up, v9.19, BLG-BE-242 — a trade with no stored P&L shows "—" in a neutral tone, no arrow); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — Fees line reads `fees_gbp` from `GET /trades`); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — the AI data note is hidden while either AI surface loads or generates); prior history retained — see prior entries in version control
+**Version:** 1.24
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-01/ST-02 keyboard sorting and row expansion; ST-16 Plan vs Reality R basis; ST-17 debrief stop wording; ST-28 Rebalance Exit badge); prior — 2026-12-14 (EPIC-02 PR #2361 follow-up, v9.19, BLG-BE-242 — a trade with no stored P&L shows "—" in a neutral tone, no arrow); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — Fees line reads `fees_gbp` from `GET /trades`); prior history retained — see prior entries in version control
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.15 Debrief Regenerate):** docs/design/2026-10-08__release-v9.11/debrief-regenerate-feedback/decision_record.md
@@ -479,6 +479,7 @@ One module, `src/constants/exitReasons.js`, is the only frontend source of exit-
 | "Manual Exit" | Manual Exit | Manual | violet |
 | "Target Reached" | Target Reached | Target | emerald |
 | "Partial Profit Taking" | Partial Profit Taking | Partial | blue |
+| "Rebalance Exit" | Rebalance Exit | Rebalance | teal *(v1.24; §8.4 Month-end rebalance exit; design source `docs/design/2026-12-17__release-v9.20/rebalance-exit-reason/decision_record.md`; contrast light 6.73:1, dark 6.17:1)* |
 
 - **Legacy aliases** resolve first: `stop_hit`; `manual`, `manual_exit`; `target`, `target_reached`; `market_regime`, `risk_off`, `risk_off_signal`; `trailing_stop`; `partial`, `partial_profit_taking`.
 - **Unknown** values are shown as stored with the slate badge. **Null** shows "—".
@@ -638,10 +639,36 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 ---
 
+## Keyboard Sorting and Row Expansion (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md` §2–§3 (approved 2026-12-17).
+
+- **Sortable headers:** each sortable column header holds a `<button type="button">` (shared `SortableHeader`) with `FOCUS_RING`, the existing label classes and the existing arrow icon (`aria-hidden`). Enter and Space sort. The `th` carries `aria-sort="ascending"` or `"descending"` only on the column that decides the order; unsorted columns carry no attribute. The table's own sort cycling is unchanged.
+- **Row expansion:** a row with notes has a chevron `<button type="button" aria-expanded aria-controls="{detail row id}" aria-label="Show notes for {TICKER} trade exited {date}">` with `FOCUS_RING`; the detail row carries that `id`. The row click still toggles for the mouse; the button stops propagation. Rows with nothing to expand have no chevron. Tab order in a row: chevron, then the Research link.
+
+## Plan vs Reality R Basis (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/trade-figures/decision_record.md` §2 (approved 2026-12-17).
+
+- The panel uses the debrief's plan choice and R basis through one shared helper: plan stop when the plan is not abandoned, has `r_target > 0` and `0 < planned_stop_price < entry_price`; otherwise `positions.initial_stop`. Plan choice: `active` or `closed` first, then any not `abandoned`, then any.
+- `GET /trades/{trade_id}/plan-vs-reality` returns `r_basis` (`"planned_stop" | "initial_stop" | null`) and `r_stop`.
+- When `r_basis = "planned_stop"`, under the R Achieved value, `text-xs text-app-muted`: "Measured from your planned stop of {price}" (native currency). Otherwise no basis line.
+- The panel and the debrief show the same R achieved for the same trade. Worked examples: decision record §2.5.
+
+## Debrief Summary Stop Wording (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/trade-figures/decision_record.md` §3 (approved 2026-12-17).
+
+- The summary names a stop as hit only when the exit reason is a stop exit and `exit_price ≤ stop_at_exit × (1 + T)`, `T` set by the Metrics Definitions & Analytics Owner in `metrics_definitions.md`. Both the trailing and the plain stop sentences follow this.
+- Otherwise sentence 1 reads "… exited at {exit} ({exit reason label}) …", naming no stop. Worked examples: decision record §3.3 (INTC 2026-09-08 not counted; DELL 2026-09-24 counted).
+
+---
+
 ## Change Log
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.24 | 2026-12-17 | v9.20 design gate. ST-01 (BLG-FE-345) and ST-02 (BLG-FE-351): §Keyboard Sorting and Row Expansion. ST-16 (BLG-BE-245): §Plan vs Reality R Basis (debrief's plan choice and basis; basis line). ST-17 (BLG-BE-246): §Debrief Summary Stop Wording. ST-28 (BLG-SPEC-206): §Exit Reason Labels and Badges gains "Rebalance Exit" (teal, Product Owner decision 2026-12-17). Design sources: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/`, `trade-figures/`, `rebalance-exit-reason/`. Approved by Head of UX & Design + Product Owner. |
 | 1.23 | 2026-12-14 | EPIC-02 PR #2361 follow-up (v9.19, BLG-BE-242, null-P&L half): a row with no stored P&L shows "—" in the neutral tone with no arrow; before, `GET /trades` failed with a 500 for such a row. |
 | 1.22 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102) build: the Fees line reads `GET /trades` `fees_gbp` (new, `trade_endpoints.md` v2.8.0) because the endpoint returns no fee columns; reconciliation is exact by the remainder rule (`metrics_definitions.md` v1.39.0). Playwright SC-USFX-01–03, 07. |
 | 1.21 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18) build: one rule for both AI surfaces — the AI data note is hidden while the journal summary or the debrief loads or generates, and shown in ready, empty and error states (design record §7.4). Raised by the pre-commit code review, which found the two surfaces differed. |

@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.18
-**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — §Split to Confirm Row built; the message date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14)); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — "Mark all as read" failure toast moves to sonner, reworded to §Error Messages); prior — 2026-12-10 (v9.19 design gate — ST-32/BLG-BE-231: new split_to_confirm type, feed row and preference row (Telegram default On)); prior history retained — see prior entries in version control
+**Version:** 0.19
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-25/BLG-BE-183 grace warning numbers the entry day as Day 1; ST-26/BLG-BE-184 Daily Portfolio Summary gains five figures); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — §Split to Confirm Row built; the message date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14)); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — "Mark all as read" failure toast moves to sonner, reworded to §Error Messages); prior history retained — see prior entries in version control
 **Design Source (v0.9 reflection reminder):** docs/design/2026-09-21__release-v9.6/reflection-reminder/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-18__release-v2.1/notification-feed/ux_spec.md | docs/design/2026-03-18__release-v2.1/notification-preferences/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-threshold-customisation/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-history-table/ux_spec.md | docs/design/2026-03-24__release-v2.3/alert-nav-badge/ux_spec.md | docs/design/2026-07-17__release-v7.5/custom-price-alerts/ux_spec.md | docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md | docs/design/2026-07-24__release-v7.8/notification-accessibility-audit/decision_record.md
@@ -182,7 +182,7 @@ A list of alert types with a per-type "Send to Telegram" toggle. No Save button 
 | Alert Type | Description | Send to Telegram |
 |------------|-------------|--------------|
 | Stop Loss Approach | Notify when current stop is within threshold % of price | On / Off |
-| Grace Period Warning | Notify on days 8–9 of the grace period | On / Off |
+| Grace Period Warning | Notify on the last 2 days of the grace period *(v0.19: built from `GRACE_WARNING_DAYS`; was "days 8–9")* | On / Off |
 | Market Regime Change | Notify when market regime transitions to risk-off | On / Off |
 | Daily Portfolio Summary | Receive a daily digest of portfolio status | On / Off |
 | Reflection Reminder | Send to Telegram when a closed trade has no reflection after 48 hours | On / Off (**default Off**, v0.9) |
@@ -216,7 +216,7 @@ Displayed below the Telegram Alerts section under a sub-heading: **"Alert Thresh
 | Alert Type | Threshold Label | Unit | Default | Validation |
 |------------|----------------|------|---------|------------|
 | Stop Loss Approach | "Notify when within ___ % of stop" | % (positive number) | 5 | Min: 0.1, Max: 50, 1 decimal place |
-| Grace Period Warning | Fixed (days 8–9) | — | — | Not configurable |
+| Grace Period Warning | Fixed (last 2 days) | — | — | Not configurable |
 | Market Regime Change | Event-triggered | — | — | Not configurable |
 | Daily Portfolio Summary | None | — | — | Not configurable |
 
@@ -368,11 +368,11 @@ Design source: `docs/design/2026-11-18__release-v9.18/alert-delivery-truth/decis
 | Rule type | Keys written | Compact text |
 |-----------|--------------|--------------|
 | `stop_loss_approach` | `stop_price`, `current_price`, `gap_pct`, `threshold_pct` | "Price {current_price} · Stop {stop_price} · Gap {gap_pct}%" |
-| `grace_period_warning` | `holding_days`, `min_hold_days`, `days_remaining` | "Day {holding_days} of {min_hold_days} · {days_remaining} day(s) left" |
+| `grace_period_warning` | `holding_days`, `min_hold_days`, `days_remaining`; `grace_day` *(v0.19)* | "Day {holding_days + 1} of {min_hold_days} · {days_remaining} day(s) left" *(v0.19: entry day is Day 1, as Positions; `holding_days + 1` so older rows read correctly)* |
 | `market_regime_change` | `spy_risk_on`, `ftse_risk_on` (`{}` when not triggered) | "US {RISK-ON \| RISK-OFF \| UNKNOWN} · UK {…}" (true / false / null); `{}` → "—" |
-| `daily_portfolio_summary` | `open_positions` | "{open_positions} open position(s)" |
+| `daily_portfolio_summary` | `open_positions`; *(v0.19)* `unrealised_pnl_gbp`, `pnl_change_gbp`, `pnl_change_since`, `near_stop_count`, `near_stop_threshold_pct`, `grace_ending_count`, `stale_price_count` | "{open_positions} open · {unrealised} unrealised · {change} since {date} · {near_stop} near stop · {grace} grace ending" (rows written before v0.19 carry only `open_positions` and show "{open_positions} open position(s)") |
 
-- **Expanded labels:** Stop price, Current price, Gap to stop, Threshold, Days held, Grace period (days), Days left, US regime, UK regime, Open positions. Unknown keys keep the title-cased fallback.
+- **Expanded labels:** Stop price, Current price, Gap to stop, Threshold, Days held, Grace period (days), Days left, Grace day, US regime, UK regime, Open positions, Unrealised P&L (GBP), Change (GBP), Change since, Near stop, Near-stop threshold, Grace ending ≤2 days, Prices not updated. Unknown keys keep the title-cased fallback.
 - **Currency:** prices use the row's market currency, not always USD. *(v0.14, ST-04 trace)* `symbol` is the position's `ticker`, which keeps the `.L` suffix for UK (`position_service.add_position` appends it; `data_model.md` positions.ticker), and the prices are the position's native `current_price`/`current_stop`, so UK values are pounds. Rule: `symbol` ending `.L` (any case) → GBP, otherwise USD (`src/lib/alertHistoryValues.js` `currencyForSymbol`). Staging check (read-only, user-authorised, 2026-11-19): the two UK seed positions lacked the suffix (`BLG-OPS-205`, ST-35), so the user corrected them to `BARC.L`/`LGEN.L` and ran an evaluation at 14:12Z; the new rows (BARC.L price 2.18, stop 1.9; LGEN.L 2.52, 2.2) render "Price £2.18 · Stop £1.90 · Gap 12.8%" and "Price £2.52 · Stop £2.20 · Gap 12.7%". The 8 older rows written under the bare tickers still show `$` (not rewritten).
 - Test: each of the four types shows its compact fields (unit or Playwright, ST-04).
 
@@ -517,10 +517,38 @@ When the System nav group is collapsed, the badge count propagates to the group 
 
 ---
 
+## Grace Period Warning Message (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/notification-content/decision_record.md` §2 (approved 2026-12-17).
+
+The warning fires on `holding_days` 8 and 9 (unchanged). It numbers the entry day as Day 1, as Positions and the grace view do: `grace_day = holding_days + 1`.
+
+| Days left | Message |
+|-----------|---------|
+| 2 | "{TICKER}: grace period ends tomorrow (day 9 of 10)." |
+| 1 | "{TICKER}: grace period ends today (day 10 of 10)." |
+
+Day numbers come from `grace_day` and `GRACE_PERIOD_DAYS`. Worked examples across all five surfaces, with time boundaries: decision record §2.5.
+
+## Daily Portfolio Summary Message (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/notification-content/decision_record.md` §3 (approved 2026-12-17). Product Owner decision 2026-12-17: the day's change is the change in deposit-adjusted total P&L since the latest snapshot dated before today (within 7 days).
+
+"Daily summary for {Wed 17 Dec}: {4} open positions · unrealised P&L {+£1,234.56} · change since {Tue 16 Dec} {−£210.00} · {1} near its stop (within {5}%) · {1} grace period ending within 2 days."
+
+- Numeric only; no narrative text.
+- Null money figures show "—" ("change since last reading —" when no snapshot in 7 days).
+- 0 open positions: "Daily summary for {date}: 0 open positions."
+- Stale prices: append " · {n} price(s) not updated today".
+- Sources, null cases and dependent states: decision record §3.2, §3.6.
+
+---
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.19 | 2026-12-17 | v9.20 design gate — ST-25 (BLG-BE-183): §Grace Period Warning Message, preference and rule rows say "last 2 days", Alert History reads Day {holding_days + 1}. ST-26 (BLG-BE-184): §Daily Portfolio Summary Message and its Alert History keys. Design source: `docs/design/2026-12-17__release-v9.20/notification-content/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.18 | 2026-12-14 | ST-32 (EPIC-05, v9.19, BLG-BE-231): §Split to Confirm Row built (`alerts_endpoints.md` v0.16, DS-45). The message date reads `d MMM yyyy`, as Positions (Head of UX & Design ruling 2026-12-14, the user in session). Feed icon: the `Split` glyph in the existing icon slot. |
 | 0.17 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315): the "Mark all as read" failure toast is a `sonner` error toast (8 s) reading "Notifications were not marked as read. Try again in a moment." The Radix toaster is removed (one toast system); wording per `design_system.md` §Error Messages (Head of UX & Design ruling, 2026-12-11). |
 | 0.16 | 2026-12-10 | v9.19 design gate. (ST-32, BLG-BE-231) new alert type `split_to_confirm`: §Split to Confirm Row (title, message with ticker, ratio and date, "Review on Positions" link to `/Positions?split={position_id}`), written once per split where the pending split is recorded; preference row "Split to Confirm", Telegram default On (Product Owner approval at the design gate). Design source: `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §3.1–§3.2 |

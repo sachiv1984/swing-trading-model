@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Active
-**Version:** 0.1.16
-**Last Updated:** 2026-11-11 (v9.17 design gate — ST-04/BLG-FE-257: §5 Grace Period panel becomes a count and a link to the single grace view on Positions); prior — 2026-11-02 (ST-47, EPIC-07, v9.14, BLG-SPEC-189 — §5.1 and §6.1 name only fields `GET /portfolio` returns: `grace_period`, `display_status`); prior — 2026-10-29 (v9.14 design gate — ST-04/ST-05: new §2a FX Rate Source Notice; ST-08/BLG-FE-214: §6.6 stale marker focusable with an accessible description); prior history retained — see prior entries in version control
+**Version:** 0.1.17
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior — 2026-11-11 (v9.17 design gate — ST-04/BLG-FE-257: §5 Grace Period panel becomes a count and a link to the single grace view on Positions); prior — 2026-11-02 (ST-47, EPIC-07, v9.14, BLG-SPEC-189 — §5.1 and §6.1 name only fields `GET /portfolio` returns: `grace_period`, `display_status`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v0.1.14):** docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md, docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md
 **Design Source (v0.1.12):** docs/design/2026-10-08__release-v9.11/risk-price-integrity/decision_record.md
@@ -456,10 +456,24 @@ The following deviations were identified at v1.8 sprint execution and accepted f
 
 ---
 
+## Chart Text Alternatives (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md` §3 (approved 2026-12-17). Rule recorded in `design_system.md` §Accessibility in-story.
+
+Charts on this page: Sector & regime exposure trend.
+
+- **Name:** each chart's accessible name is its visible card title (`title`, or `aria-labelledby` on the wrapper).
+- **Summary:** one sentence, "{What} from {start} to {end}: {headline}.", computed from the data the chart draws, formatted as the tooltip formats it. No description while the chart is loading, empty or in error; the existing state text is the alternative.
+- **Show data:** under the chart, right-aligned, a `text-xs` ghost button "Show data" / "Hide data" (`aria-expanded`, `aria-controls`), collapsed by default and not remembered. It reveals a table: x value column plus one column per series, one row per point, `max-h-64 overflow-auto`, sticky header, in a `role="region"` labelled "{chart name} data" with `tabIndex={0}`.
+- Recharts' keyboard `accessibilityLayer` stays on.
+
+---
+
 ## Change Log
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.1.17 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.1.16 | 2026-11-11 | v9.17 design gate. (ST-04, BLG-FE-257) §5 Grace Period Status Panel: the per-position rows are removed; the panel shows its heading, the count badge, "Next ends in {n} day(s)" and a "View grace periods on Positions" link to `/Positions?grace=open` (`positions.md` v2.25 §Grace Period View, the only per-position grace detail). §5.3–§5.4 retire with the rows. §6 "Not enforced (grace)" cells unchanged. Design source: `docs/design/2026-11-11__release-v9.17/positions-decision-first/decision_record.md` §5.3. Approved: Head of UX & Design and Product Owner, 2026-11-11. |
 | 0.1.15 | 2026-11-02 | ST-47 (EPIC-07, v9.14, BLG-SPEC-189): §5.1 grace panel source is `grace_period = true`, not `status = "GRACE"` (a value `GET /portfolio` never returns); §6.1 states that `display_status` drives the State badge, with §6.2 State column and §6.3 header renamed to match. Wording only: matches the shipped `GracePeriodPanel.js` and `PositionRiskTable.js`, no behaviour change. Head of Specs Team confirmed. |
 | 0.1.14 | 2026-10-29 | v9.14 design gate. (ST-04/ST-05, BLG-BE-194/BLG-BE-169) new §2a FX Rate Source Notice under the heading when the FX rate is last-known or the fixed fallback. (ST-08, BLG-FE-214) §6.6 marker becomes a focusable button with the explanation as its accessible description and a hover/focus/tap tooltip, new copy with a next step, and the light-theme amber pair. Design sources: `docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md`, `docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md`. Head of UX & Design sign-off: 2026-10-29. Product Owner approved: 2026-10-29. Head of Specs Team confirmed. |

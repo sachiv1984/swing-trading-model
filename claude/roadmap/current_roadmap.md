@@ -1,7 +1,7 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-17 (Product Owner, user-directed — Next planned release named v9.20; scope set at `plan release v9.20`); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 2 — v9.19 ✅ Complete; Next planned release → [TBD]; Phase 4 stages 3–4 marked shipped; §8 v9.19 row added); prior — 2026-12-10 (Release Planning `2026-12-10__release-v9.19` STEP 5 — execution notes added under the §1 Next planned release line, `RA:v9.19`); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (Release Planning `2026-12-17__release-v9.20` STEP 5 — execution notes added under the §1 Next planned release line, `RA:v9.20`); prior — 2026-12-17 (Product Owner, user-directed — Next planned release named v9.20; scope set at `plan release v9.20`); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 2 — v9.19 ✅ Complete; Next planned release → [TBD]; Phase 4 stages 3–4 marked shipped; §8 v9.19 row added); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-11-18 (cycle 2026-11-18__scheduled — Standard tier, CPS=N/A (0 active initiatives, 20th consecutive cycle); STEP -1.5 clean (all 5 deferred patches from 2026-11-03 applied); full-roster intake IW-20261118-01 (27 ideas → 15 backlog items, 2 rejected); PO adopted the 2026-11-17 re-review §14 as the Site Structure & Usability Phase 4 brief (BLG-UX-21) and killed the 4 initiatives the ST-45 sunset review flagged; PVR 0.355 (Advisory, 2nd reading); Skill-Silo 60.2% pooled (above ceiling, sustained-failure clause applies); STEP 8.1 Option (a), v9.18 section added; DL-089, DL-090)
 
 > ⚠️ **Standing Notice:** This document records product intent and prioritisation thinking. All implementation detail (formulas, schemas, endpoint paths) is illustrative and indicative only. Before any feature moves to implementation, the relevant canonical specifications must be authored or updated by the appropriate domain owner. This document must not be cited as canonical intent.
@@ -12,6 +12,16 @@
 
 **v9.19** — Site Structure & Usability, Phase 4 (stages 3–4) and v9.18 follow-ups — ✅ Complete — Shipped 2026-12-17 — cycle: 2026-12-10__release-v9.19
 **Next planned release:** v9.20 (named by the Product Owner 2026-12-17, user-directed, after post-ship closure `2026-12-10__release-v9.19`; theme and scope not yet set — the §3 Phase 4 programme plan (DL-089) places the conditional access remedy `BLG-SEC-48` at v9.20, and 105 stale-tagged backlog items were retargeted to v9.20 at that closure; scope is set at `plan release v9.20`)
+
+<!-- roadmap-annotation-marker: RA:v9.20:2026-12-17__release-v9.20 -->
+
+**Execution notes (added by Release Planning Engine):**
+- Cycle: 2026-12-17__release-v9.20
+- Plan published: 2026-12-17
+- Cycle folder: claude/cycles/2026-12-17__release-v9.20/
+- Backlog slice: claude/cycles/2026-12-17__release-v9.20/stage4_backlog_slice.md
+- Status at annotation: Committed
+- Theme: Access control, accessibility and correctness follow-ups. Seats the DL-089 conditional access remedy `BLG-SEC-48` (the Phase 4 programme plan's last open row) and every ready P2, including the 13 accepted v9.19 P2s (`BLG-FE-342` by its three-form P2 part), and the v9.19 closure's two overdue deviation fixes (`BLG-FE-277`, `BLG-BE-215`) by override; 36 stories, 27.95 days, 6 EPICs. Planned without the rebalance v9.19 Carry-Forward #4 asked for, on the Product Owner's confirmation (§-1.2, 2026-12-17). Annotated on the §1 line because v9.20 has no §3 section (STEP 5 no-section rule)
 
 <!-- roadmap-annotation-marker: RA:v9.19:2026-12-10__release-v9.19 -->
 
