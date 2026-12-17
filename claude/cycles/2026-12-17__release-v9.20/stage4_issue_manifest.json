@@ -1,0 +1,578 @@
+[
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-01",
+  "story_id": "ST-01",
+  "s2_id": "S2-01",
+  "source": "BLG-FE-345",
+  "title": "Make sortable table column headers work from the keyboard",
+  "priority": "P2",
+  "effort": "S (~0.5 day)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-01",
+  "story_id": "ST-02",
+  "s2_id": "S2-02",
+  "source": "BLG-FE-351",
+  "title": "Let Trade History rows expand from the keyboard",
+  "priority": "P2",
+  "effort": "S (~0.5 day)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-01",
+  "story_id": "ST-03",
+  "s2_id": "S2-03",
+  "source": "BLG-FE-350",
+  "title": "Give every chart a text alternative",
+  "priority": "P2",
+  "effort": "M (~1-2 days)",
+  "planning_estimate_days": 1.5,
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-01",
+  "story_id": "ST-04",
+  "s2_id": "S2-04",
+  "source": "BLG-FE-357",
+  "title": "Stop the Signals card and two Performance rows scrolling the page sideways on a 320 px phone",
+  "priority": "P2",
+  "effort": "S (~0.5 day)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-01",
+  "story_id": "ST-05",
+  "s2_id": "S2-05",
+  "source": "BLG-FE-342",
+  "title": "Bring the Exit dialog, Trade Plan and Trade Entry forms into line with the error-message standard",
+  "priority": "P2",
+  "effort": "L (~3–4 days; can be split per form)",
+  "planning_estimate_days": 1.5,
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-01",
+  "story_id": "ST-06",
+  "s2_id": "S2-06",
+  "source": "BLG-QA-287",
+  "title": "Make the WCAG 2.2 Daily Position Monitor journey reliable and end its quarantine",
+  "priority": "P2",
+  "effort": "S (~0.5 day)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-01",
+  "story_id": "ST-07",
+  "s2_id": "S2-07",
+  "source": "BLG-FE-229",
+  "title": "Trade Reflections says \"No closed trades yet\" when a ticker search has no match",
+  "priority": "P3",
+  "effort": "XS (~0.25 day)",
+  "planning_estimate_days": 0.25,
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-01",
+  "story_id": "ST-08",
+  "s2_id": "S2-08",
+  "source": "BLG-QA-232",
+  "title": "Assert the ST-25 colour changes that have no Playwright coverage",
+  "priority": "P3",
+  "effort": "S (~0.5 day)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-01",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-02",
+  "story_id": "ST-09",
+  "s2_id": "S2-09",
+  "source": "BLG-SEC-48",
+  "title": "Put access control in front of the front end and the API",
+  "priority": "P2",
+  "effort": "M (~1–2 days)",
+  "planning_estimate_days": 2.5,
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-02",
+  "story_id": "ST-10",
+  "s2_id": "S2-10",
+  "source": "BLG-SEC-51",
+  "title": "Add the read-only Supabase MCP sign-in to the credential register",
+  "priority": "P2",
+  "effort": "XS (<1h)",
+  "planning_estimate_days": 0.15,
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-02",
+  "story_id": "ST-11",
+  "s2_id": "S2-11",
+  "source": "BLG-BE-247",
+  "title": "Turn on row-level security for every table the backend creates, and check it in CI",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-02",
+  "story_id": "ST-12",
+  "s2_id": "S2-12",
+  "source": "BLG-FE-230",
+  "title": "Remove dead Base44 client methods and the unused bearer-token path",
+  "priority": "P3",
+  "effort": "S (~0.5 day)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-02",
+  "story_id": "ST-13",
+  "s2_id": "S2-13",
+  "source": "BLG-OPS-231",
+  "title": "Run the secret scan before a PR opens, and stop example UUIDs failing it",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-02",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-03",
+  "story_id": "ST-14",
+  "s2_id": "S2-14",
+  "source": "BLG-AI-41",
+  "title": "Label what each number in the debrief prompt is, so the focus sentence states it correctly",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-03",
+  "story_id": "ST-15",
+  "s2_id": "S2-15",
+  "source": "BLG-AI-42",
+  "title": "Give the chat the market regime and label the risk-off flag it reads",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-03",
+  "story_id": "ST-16",
+  "s2_id": "S2-16",
+  "source": "BLG-BE-245",
+  "title": "Make the Plan vs Reality panel compare R with the plan target on the plan's stop",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-03",
+  "story_id": "ST-17",
+  "s2_id": "S2-17",
+  "source": "BLG-BE-246",
+  "title": "Stop the debrief summary saying a stop was hit when the exit was far above it",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-03",
+  "story_id": "ST-18",
+  "s2_id": "S2-18",
+  "source": "BLG-AI-30",
+  "title": "Journal summary check: form (6) noun false positives and reported-speech gaps",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-03",
+  "story_id": "ST-19",
+  "s2_id": "S2-19",
+  "source": "BLG-AI-31",
+  "title": "Journal summary check: past-tense \"cut\" and abbreviation or line-break sentence ends",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-03",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-04",
+  "story_id": "ST-20",
+  "s2_id": "S2-20",
+  "source": "BLG-OPS-226",
+  "title": "Find why Yahoo failures rose to 286 a week, 13 times the baseline",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-04",
+  "story_id": "ST-21",
+  "s2_id": "S2-21",
+  "source": "BLG-OPS-227",
+  "title": "Correct the hosting docs that say production is on Render Starter, and keep the free instance awake for the scheduled checks",
+  "priority": "P2",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-04",
+  "story_id": "ST-22",
+  "s2_id": "S2-22",
+  "source": "BLG-OPS-53",
+  "title": "Application log retention policy expansion (Supabase + claude_audit_log)",
+  "priority": "P3",
+  "effort": "S (~1 day)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-04",
+  "story_id": "ST-23",
+  "s2_id": "S2-23",
+  "source": "BLG-OPS-208",
+  "title": "Re-run the production database storage snapshot quarterly",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "planning_estimate_days": 0.15,
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-04",
+  "story_id": "ST-24",
+  "s2_id": "S2-24",
+  "source": "BLG-SPEC-208",
+  "title": "First live run of check_data_model_drift.py's default-mismatch comparison",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-04",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-05",
+  "story_id": "ST-25",
+  "s2_id": "S2-25",
+  "source": "BLG-BE-183",
+  "title": "Grace-period warning numbers days differently from the Positions page",
+  "priority": "P3",
+  "effort": "XS (~0.5 day)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-05",
+  "story_id": "ST-26",
+  "s2_id": "S2-26",
+  "source": "BLG-BE-184",
+  "title": "Daily Portfolio Summary notification carries only an open-position count",
+  "priority": "P3",
+  "effort": "S (~1 day)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-05",
+  "story_id": "ST-27",
+  "s2_id": "S2-27",
+  "source": "BLG-BE-185",
+  "title": "Log and count failed red-flag override writes instead of discarding them",
+  "priority": "P3",
+  "effort": "XS (~0.25 day)",
+  "planning_estimate_days": 0.25,
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-05",
+  "story_id": "ST-28",
+  "s2_id": "S2-28",
+  "source": "BLG-SPEC-206",
+  "title": "Add a seventh exit_reason, \"Rebalance Exit\", for §8.4 exits",
+  "priority": "P3",
+  "effort": "S (~1 day)",
+  "planning_estimate_days": 1.0,
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-05",
+  "story_id": "ST-29",
+  "s2_id": "S2-29",
+  "source": "BLG-FE-277",
+  "title": "Trade Plan edit: clear the stored pre-entry snapshot when the form has no result",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-05",
+  "story_id": "ST-30",
+  "s2_id": "S2-30",
+  "source": "BLG-BE-215",
+  "title": "Give the Positions grace view a trade plan link for every in-grace position",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-05",
+  "story_id": "ST-31",
+  "s2_id": "S2-31",
+  "source": "BLG-QA-230",
+  "title": "Add Playwright coverage for 15 uncovered state-changing actions",
+  "priority": "P3",
+  "effort": "M (~1-2 days)",
+  "planning_estimate_days": 1.5,
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-05",
+  "story_id": "ST-32",
+  "s2_id": "S2-32",
+  "source": "BLG-QA-231",
+  "title": "Fix the intermittent viewport check in the grace-panel deep-link test",
+  "priority": "P3",
+  "effort": "S (~0.5 day)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-05",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-06",
+  "story_id": "ST-33",
+  "s2_id": "S2-33",
+  "source": "BLG-GOV-435",
+  "title": "Fail unfiled cycle escalations and unmerged stories under a merged EPIC in the execution state check",
+  "priority": "P3",
+  "effort": "S (~0.5d)",
+  "planning_estimate_days": 0.5,
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-06",
+  "story_id": "ST-34",
+  "s2_id": "S2-34",
+  "source": "BLG-GOV-200",
+  "title": "Skill-Silo rolling-average automation",
+  "priority": "P3",
+  "effort": "S (~0.5-2 days)",
+  "planning_estimate_days": 1.25,
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-06",
+  "story_id": "ST-35",
+  "s2_id": "S2-35",
+  "source": "BLG-GOV-201",
+  "title": "QA evidence log template consolidation",
+  "priority": "P3",
+  "effort": "S (~0.5-2 days)",
+  "planning_estimate_days": 1.25,
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ },
+ {
+  "cycle": "2026-12-17__release-v9.20",
+  "epic": "EPIC-06",
+  "story_id": "ST-36",
+  "s2_id": "S2-36",
+  "source": "BLG-SPEC-245",
+  "title": "Register the Help page spec in the Specs Index",
+  "priority": "P3",
+  "effort": "XS (<1h)",
+  "planning_estimate_days": 0.15,
+  "labels": [
+   "sprint",
+   "EPIC-06",
+   "cycle:2026-12-17__release-v9.20"
+  ]
+ }
+]
