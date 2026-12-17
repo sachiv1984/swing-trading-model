@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Built (`BLG-FE-259`, ST-06, v9.17)
-**Version:** 1.6
-**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — §5.1a US price and currency group built; shown only past the analytics minimum); prior — 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — tab title uses the product name "Momentum Trading Assistant"); prior — 2026-12-10 (v9.19 design gate — ST-18/BLG-FEAT-102: US price and currency effect period group; ST-05: print export headings); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-01 keyboard sorting (trade report table, Tag Performance); ST-03 chart text alternatives; ST-04 320 px reflow rows); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — §5.1a US price and currency group built; shown only past the analytics minimum); prior — 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — tab title uses the product name "Momentum Trading Assistant"); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-11-11__release-v9.17/performance-page-brief/decision_record.md §2
 **Builds on:** `reports.md` v0.26, `analytics.md` v2.3, `navigation.md` v2.3, `glossary.md` v1.4, `docs/specs/metrics_definitions.md` v1.35.0, the shared `SectionIndex` (`long-page-section-index` decision record §2; `trade_plan.md` §5g)
@@ -183,10 +183,38 @@ At 390 px the page has no page-level horizontal scroll. The section index is the
 | PF-13 | Both exports still open/produce as today | Playwright (retargeted export scenarios) |
 | PF-14 | Axe: no violation on the page shell, section index and Reports tablist, light and dark | Playwright + axe |
 
+## Keyboard Sorting (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md` §2 (approved 2026-12-17).
+
+The trade report table (`ReportViews.js`) and Tag Performance (Count, Win rate, P&L) use the shared `SortableHeader`: a `<button type="button">` inside the `th` with `FOCUS_RING`, the existing sort icon (`aria-hidden`), and `aria-sort` on the active column only. Sort cycling is unchanged.
+
+## 320 px Reflow (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md` §4 (approved 2026-12-17).
+
+- Tax year report buttons (Download PDF, CSV): `flex flex-wrap items-center gap-2`; they wrap below `sm`, order kept.
+- Monthly heatmap legend: `flex flex-wrap items-center justify-center gap-x-4 gap-y-2`.
+- Desktop layout unchanged.
+
+## Chart Text Alternatives (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md` §3 (approved 2026-12-17). Rule recorded in `design_system.md` §Accessibility in-story.
+
+Charts on this page: Portfolio growth; Underwater equity curve; the four Time-based analysis charts; R-multiple analysis; R-multiple distribution; Win rate by month (the Monthly heatmap is an HTML grid with text in each cell, out of scope).
+
+- **Name:** each chart's accessible name is its visible card title (`title`, or `aria-labelledby` on the wrapper).
+- **Summary:** one sentence, "{What} from {start} to {end}: {headline}.", computed from the data the chart draws, formatted as the tooltip formats it. No description while the chart is loading, empty or in error; the existing state text is the alternative.
+- **Show data:** under the chart, right-aligned, a `text-xs` ghost button "Show data" / "Hide data" (`aria-expanded`, `aria-controls`), collapsed by default and not remembered. It reveals a table: x value column plus one column per series, one row per point, `max-h-64 overflow-auto`, sticky header, in a `role="region"` labelled "{chart name} data" with `tabIndex={0}`.
+- Recharts' keyboard `accessibilityLayer` stays on.
+
+---
+
 ## 11. Change Log
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.7 | 2026-12-17 | v9.20 design gate — ST-01 (BLG-FE-345): §Keyboard Sorting. ST-03 (BLG-FE-350): §Chart Text Alternatives (collapsed "Show data", Product Owner decision 2026-12-17). ST-04 (BLG-FE-357): §320 px Reflow. Design sources: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md`, `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.6 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102) build: §5.1a group built in the Performance Summary card; shown only past the analytics minimum (as the card is); figures straight from `summary.us_*`. |
 | 1.5 | 2026-12-10 | ST-01 (EPIC-01, v9.19, BLG-UX-16): the tab title in §2 and PF-01 uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10; `navigation.md` v2.8 §Browser Tab Title). No behaviour change. |
 | 1.4 | 2026-12-10 | v9.19 design gate. (ST-18, BLG-FEAT-102) §5.1 new row and §5.3 US Price and Currency Effect: a period group in the Analytics Performance Summary from `GET /analytics/metrics` `summary.us_*`. (ST-05, BLG-FE-310) the Export PDF headings become "Summary" and "What stands out". Design sources: `docs/design/2026-12-10__release-v9.19/us-trade-fx-split/decision_record.md` §4.2, `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 11 |

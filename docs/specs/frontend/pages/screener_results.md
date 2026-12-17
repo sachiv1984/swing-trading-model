@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.12
-**Last Updated:** 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — Known Deviations row: a failed earnings lookup is held 60 s, Product Owner ruling); prior — 2026-11-18 (v9.18 design gate — ST-33/BLG-FE-294: Earnings Unknown; no UK lookups); prior — 2026-11-06 (v9.16 design gate — ST-07/BLG-FE-255: "Plan this" on every result row); prior history retained — see prior entries in version control
+**Version:** 1.13
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-01/BLG-FE-345: §Keyboard Sorting on the Price, ATR and Signal headers); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — Known Deviations row: a failed earnings lookup is held 60 s, Product Owner ruling); prior — 2026-11-18 (v9.18 design gate — ST-33/BLG-FE-294: Earnings Unknown; no UK lookups); prior history retained — see prior entries in version control
 **Design Source (v1.11 Plan this):** docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.10 button fills):** docs/design/2026-10-16__release-v9.13/coloured-button-fills/decision_record.md
 **Design Source (v1.8 column architecture):** docs/design/2026-09-28__release-v9.8/screener-watchlist-shared-column-definitions/decision_record.md
@@ -341,10 +341,19 @@ This spec covers all DS-02 interaction patterns:
 
 ---
 
+## Keyboard Sorting (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md` §2 (approved 2026-12-17).
+
+The Price, ATR and Signal headers use the shared `SortableHeader` (replacing `Screener.js` `SortHeader`): a `<button type="button">` inside the `th` with `FOCUS_RING`, the existing chevrons (`aria-hidden`), and `aria-sort` on the active column only. Enter and Space sort; the sort cycling is unchanged.
+
+---
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.13 | 2026-12-17 | v9.20 design gate — ST-01 (BLG-FE-345): §Keyboard Sorting. Design source: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.12 | 2026-11-18 | v9.18 design gate (ST-33, BLG-FE-294): Earnings column shows "Unknown" for a failed lookup, not cached; UK rows make no lookup (decision recorded here, per the story's AC). Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.11 | 2026-11-06 | v9.16 design gate — new §11.1 "Plan this" (ST-07, EPIC-02, BLG-FE-255): on every result row, after "Research", opens a pre-filled, unsaved Trade Plan (ticker, market, entry price). Design source: `docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md`. |
 | 1.10 | 2026-10-16 | v9.13 design gate — ST-25 (EPIC-04, BLG-FE-221): "Add to Watchlist" and the empty-state Scan button are `bg-emerald-700 hover:bg-emerald-800 text-white`. Their authored `bg-emerald-600` never rendered and fails AA with white text. Design source: `docs/design/2026-10-16__release-v9.13/coloured-button-fills/decision_record.md`. Head of UX & Design sign-off: 2026-10-16. Product Owner approved: 2026-10-16. Head of Specs Team confirmed. |

@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.34
-**Last Updated:** 2026-12-10 (ST-05, EPIC-01, v9.19, BLG-FE-310 — §Regime at Entry Display: `unknown` → "Unknown" by ruling; loading and failed-status states); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5"); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: Regime at Entry shows a label, not the raw stored value); prior history retained — see prior entries in version control
+**Version:** 1.35
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-05/BLG-FE-342: §Validation and Error Summary per design_system.md §Error Messages); prior — 2026-12-10 (ST-05, EPIC-01, v9.19, BLG-FE-310 — §Regime at Entry Display: `unknown` → "Unknown" by ruling; loading and failed-status states); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5"); prior history retained — see prior entries in version control
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -797,10 +797,28 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 *(v1.34, ST-05, EPIC-01, v9.19)* `unknown` gets a label too: the page itself produces and saves it when index data is unavailable (`regimeStatusOf`), so as stored text it would show the raw code. Ruling: Frontend Specifications & UX Documentation Owner (the user in session), 2026-12-10. The value is trimmed and matched in any case. While `GET /market/status` loads and nothing is stored, the field shows "loading…"; once it has answered (or failed) with no value, it shows "—".
 
+## Validation and Error Summary (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md` §2, §3.2 (approved 2026-12-17). Standard: `design_system.md` §Error Messages 1–4.
+
+- **Save Plan / Update Plan stays enabled** except while a request is in flight. A blocked submit shows the shared `ErrorSummary` ("There is a problem", one link per invalid field, `role="alert"`, focused on submit) at the top of the form, and each invalid field's message below it with `aria-invalid="true"` and `aria-describedby="{field id}-error"`.
+- **Messages:**
+
+| Field | Condition | Message |
+|-------|-----------|---------|
+| Ticker | empty | "Enter a ticker to save the plan." |
+| Abandon reason (abandon dialog, single field, no summary) | fewer than 10 characters | "Enter a reason of at least 10 characters." |
+
+- Any other guard that disables Save today gets a row here, in this pattern, before it is built (the slice names four guards; the story lists them).
+- **Server refusal:** field messages inline with the summary when the server names fields; otherwise above the Save button with `role="alert"`: "The plan was not saved. Try again in a moment." What the user typed is kept.
+
+---
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.35 | 2026-12-17 | v9.20 design gate — ST-05 (BLG-FE-342, P2 part): §Validation and Error Summary. Design source: `docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.34 | 2026-12-10 | ST-05 (EPIC-01, v9.19, BLG-FE-310): §Regime at Entry Display gains the `unknown` row ("Unknown", ruling 2026-12-10) and the loading and failed-status states. Built in `src/lib/regime.js` `regimeLabel`. |
 | 1.33 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 1.32 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): new §Regime at Entry Display: `risk_on`/`risk_off` show as "Risk-on"/"Risk-off" with the plan's market, case-insensitive; other values as stored; empty shows "—". Stored value unchanged. Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 5, §4.3 |

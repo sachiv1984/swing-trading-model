@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.13
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: description says what the section shows); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: becomes Performance's Strategy vs backtest section; §3a retired); prior — 2026-11-16 (ST-07, EPIC-02, v9.17, BLG-FE-263 — §3a Section Index built; build notes); prior history retained — see prior entries in version control
+**Version:** 0.14
+**Last Updated:** 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: description says what the section shows); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: becomes Performance's Strategy vs backtest section; §3a retired); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v7.7
 **EPIC:** EPIC-01
@@ -384,10 +384,24 @@ All endpoints must be documented in `docs/reference/openapi.yaml` and `docs/spec
 
 ---
 
+## Chart Text Alternatives (v9.20 design gate)
+
+**Design source:** `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md` §3 (approved 2026-12-17). Rule recorded in `design_system.md` §Accessibility in-story.
+
+Charts on this page: the P&L bar chart (Panel 1).
+
+- **Name:** each chart's accessible name is its visible card title (`title`, or `aria-labelledby` on the wrapper).
+- **Summary:** one sentence, "{What} from {start} to {end}: {headline}.", computed from the data the chart draws, formatted as the tooltip formats it. No description while the chart is loading, empty or in error; the existing state text is the alternative.
+- **Show data:** under the chart, right-aligned, a `text-xs` ghost button "Show data" / "Hide data" (`aria-expanded`, `aria-controls`), collapsed by default and not remembered. It reveals a table: x value column plus one column per series, one row per point, `max-h-64 overflow-auto`, sticky header, in a `role="region"` labelled "{chart name} data" with `tabIndex={0}`.
+- Recharts' keyboard `accessibilityLayer` stays on.
+
+---
+
 ## 11. Change Log
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.14 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.13 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): description "How your live trades compare with the backtest of the same rules" (was "Compare live trading vs backtest"). Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 9 |
 | 0.12 | 2026-11-18 | v9.18 design gate (ST-08, BLG-FE-323): the page becomes Performance's "Strategy vs backtest" section. §2 header replaced by the section heading and intro; §3 filter bar not sticky; §3a section index retired; content otherwise unchanged. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 0.11 | 2026-11-16 | ST-07 (EPIC-02, v9.17, BLG-FE-263): §3a built. Build notes added: only rendered panels are listed, the jumped-to section stays current near the end of the page, the load-time jump waits for data, sticky offset under the mobile header. No change to the section list or labels. |
