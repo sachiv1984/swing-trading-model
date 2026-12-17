@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.18
-**Last Updated:** 2026-10-08 (Sprint execution 2026-10-08__release-v9.11 EPIC-06/ST-36, BLG-GOV-370 — added the conditional 'Strategy values checked' DoQ line: stop/grace/ATR/exit/sizing values and formulas checked against strategy_rules.md §5–§11, sections cited); prior — 2026-09-29 (Sprint execution 2026-09-28__release-v9.8 EPIC-03/ST-14, BLG-QA-183 — added an AI-Touching Story Evidence Addendum: standard evidence shape recording prompt-template version and a boundary-language sample, closing the gap where AI-touching stories like BLG-AI-06 reached sign-off with no fixed place to look for this); prior — 2026-09-22 (Sprint execution 2026-09-21__release-v9.6 EPIC-05/ST-19, BLG-QA-172 — added a Flaky-Test Disposition Addendum: retry/quarantine/fix-now decision framework, cross-referenced against the existing quarantine mechanism and tracking item); prior history retained — see prior entries in version control
+**Version:** 1.19
+**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — Result column note: a story whose only open ACs are seal-marked post-merge is graded `Pass`, with no qualifier (LL-v9.19-P4-01)); prior — 2026-10-08 (Sprint execution 2026-10-08__release-v9.11 EPIC-06/ST-36, BLG-GOV-370 — added the conditional 'Strategy values checked' DoQ line: stop/grace/ATR/exit/sizing values and formulas checked against strategy_rules.md §5–§11, sections cited); prior — 2026-09-29 (Sprint execution 2026-09-28__release-v9.8 EPIC-03/ST-14, BLG-QA-183 — added an AI-Touching Story Evidence Addendum: standard evidence shape recording prompt-template version and a boundary-language sample, closing the gap where AI-touching stories like BLG-AI-06 reached sign-off with no fixed place to look for this); prior history retained — see prior entries in version control
 
 # QA Evidence Template
 
@@ -31,7 +31,7 @@ Last Updated: <date>
 |---------|----------------|----------------|---------------------|--------|------------|
 | ST-xx | <spec file#section> | <one line> | <criteria text> | Pass / Fail | None / DEV-ref |
 
-*(Result column: use "Pass", "Pass with notes", "Fail", "Pass_with_deviation", or "Pass, escalation open". "Pending DoQ" and "Awaiting QA" are pre-signing placeholders only — must be updated to "Pass"/"Fail" before sign-off block is completed.)*
+*(Result column: use "Pass", "Pass with notes", "Fail", "Pass_with_deviation", or "Pass, escalation open". "Pending DoQ" and "Awaiting QA" are pre-signing placeholders only — must be updated to "Pass"/"Fail" before sign-off block is completed. A story whose only open ACs were marked `post-merge` at seal is graded `Pass` (or `Pass with notes`), with the tracking item named in Comments (LL-v9.13-P3-03). Do not add a qualifier to the Result value (LL-v9.19-P4-01).)*
 
 > **`Pass_with_deviation` (added v1.13, LL-v9.2-P4-01):** use when an AC was narrowed or partially unmet, the gap is disclosed transparently in this row's own comment/notes (not fabricated or silently omitted), and a confirmed backlog item tracks the remaining gap. The `Deviations` cell must name that backlog item. Treated as functionally equivalent to `Pass with notes` for verification purposes — not a `Fail` — and defaults to P3 severity unless the gap is later assessed as core-behaviour-incomplete. See `delivery_verification_prompt.md` §2.1.
 

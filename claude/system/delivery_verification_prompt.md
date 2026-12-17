@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.19
-**Last Updated:** 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 3 item 3: a P3 `DEV-*` accepted as-is by Owner ruling, with no remainder, needs no backlog item (LL-v9.18-P4-02)); prior — 2026-11-11 (post-ship closure `2026-11-06__release-v9.16` STEP 8 — STEP 2.1: a `Pass_with_deviation` gap met before this run is registered `Resolved post-merge` (LL-v9.16-P4-01)); prior — 2026-11-06 (post-ship closure `2026-11-03__release-v9.15` STEP 8 — STEP 1 accepts `deferred_at_planning` as an outcome, with the same backlog check as `returned_to_backlog` (LL-v9.15-P4-01)); prior history retained — see prior entries in version control
+**Version:** 3.20
+**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — STEP 4.1: a filed item's AC names the executing cycle's QA evidence log, not this cycle's sealed files (LL-v9.19-Release-03)); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 3 item 3: a P3 `DEV-*` accepted as-is by Owner ruling, with no remainder, needs no backlog item (LL-v9.18-P4-02)); prior — 2026-11-11 (post-ship closure `2026-11-06__release-v9.16` STEP 8 — STEP 2.1: a `Pass_with_deviation` gap met before this run is registered `Resolved post-merge` (LL-v9.16-P4-01)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -324,6 +324,8 @@ Check `sprint_close.md` for:
 For each:
 1. Confirm `backlog.md` entry exists with `cycle_id` reference. If missing: add it now (permitted write).
 2. Record in `verification_report.md` §5.
+
+**Where a filed item's evidence goes (LL-v9.19-Release-03):** any item this engine files must ask for its result in the QA evidence log of the cycle that executes it, never in this cycle's files: they are sealed at post-ship closure. `BLG-OPS-224` (filed at v9.18 verification) named v9.18's `delegation_log.md` and could be met only through its fallback wording.
 
 ### 4.2 Deferred Execution Blockers Review
 

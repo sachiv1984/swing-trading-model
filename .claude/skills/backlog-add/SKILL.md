@@ -62,7 +62,7 @@ For each item, collect the following. Infer as much as possible from the user's 
 | Provisional-Target | Yes | vX.Y — use the next release after current if unsure |
 | Problem | Yes | 2–4 sentences: what is broken or missing, and why it matters |
 | Scope | Yes | Bullet list of what will actually be done |
-| Acceptance Criteria | Yes | Bullet list of verifiable, observable outcomes |
+| Acceptance Criteria | Yes | Bullet list of verifiable, observable outcomes. Where evidence must be recorded, name the QA evidence log of the cycle that will execute the item, never a file of the cycle filing it (sealed at its post-ship closure; LL-v9.19-Release-03) |
 | Depends on | No | Other BLG-xxx items; only include if a hard dependency exists |
 
 Draft the full item and show it to the user for confirmation before writing to the file. If adding multiple items, show all drafts together.

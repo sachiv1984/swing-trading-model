@@ -81,6 +81,7 @@ The register now holds **34 records**: the 27 from the eighth run, the §4.2.1 e
 - Signed off by: Post-Ship Closure Engine (agent-mediated, Director of Quality role — §5.3)
 - Date: 2026-11-11
 - Comments: Ninth consolidation review, cadence-triggered (3rd Post-Ship Closure invocation since 2026-10-29). Pending human confirmation.
+- Confirmed by: Director of Quality (the user, in session), 2026-12-17, at post-ship closure `2026-12-10__release-v9.19`. Recommendation 1 is closed: the owner marked Appendix E Item 4 Resolved the same day (`metrics_definitions.md` v1.41.1).
   - The register grows from 27 to 34. Four new `DEV-*` records came from v9.16, including `DEV-v9.16-ST27-01`, added by this closure. The others are two `metrics_definitions.md` Appendix E items and one `strategy_rules.md` §4.2.1 entry.
   - Two `strategy_rules.md` deviations and Appendix E Item 3 were resolved by their own stories in the window.
   - Finding 1, a status drift on Appendix E Item 4, is routed to its spec owner.

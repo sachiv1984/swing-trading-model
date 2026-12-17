@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.52
-**Last Updated:** 2026-12-15 (sprint execution `2026-12-10__release-v9.19` ST-25, BLG-GOV-431 — new STEP 12.7: review 5–10 real outputs of each changed AI feature within 14 days of release; a missed review is a carried action); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 8 existing tracking item gets the action's target and `LL-*` Source (LL-v9.18-Release-02); STEP 12.6 keyword rationale moved to the changelog); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 8 size budget check before committing an immediate prompt change); prior history retained — see prior entries in version control
+**Version:** 2.53
+**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — STEP 9 §6: the Carry-Forward age limit also applies to carried Outstanding Actions rows (LL-v9.19-Closure-01)); prior — 2026-12-15 (sprint execution `2026-12-10__release-v9.19` ST-25, BLG-GOV-431 — new STEP 12.7: review 5–10 real outputs of each changed AI feature within 14 days of release; a missed review is a carried action); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 8 existing tracking item gets the action's target and `LL-*` Source (LL-v9.18-Release-02); STEP 12.6 keyword rationale moved to the changelog); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Process Reference:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); this prompt is the sole authority for the Post-Ship Closure Engine.
@@ -353,11 +353,11 @@ For every ST item in `execution_state.json` with status `done` or `merged`:
   - **(i) Keep open** when any unmet AC is tracked only by an escalation or only by the source item itself. Leave the status as-is and record the disposition under the closure record's §6 Outstanding Actions, naming the outstanding scope and its tracking escalation/reference. Otherwise STEP 12 (`groom backlog`) could archive the item the same session and drop the escalation from tracking (`BLG-GOV-264`/`ESC-EXEC-20260818-02`, `BLG-GOV-178`/`ESC-EXEC-20260910-01`).
   - **(ii) Banner the source** when every unmet AC has moved to a named follow-up backlog item filed this cycle: mark it ✅ COMPLETE, naming each follow-up item and the AC it carries, so no AC is tracked twice. Example: `BLG-AI-23` (v9.15 ST-24), whose whole remainder moved to `BLG-AI-27`.
   - If follow-up items cover only some unmet ACs, case (i) applies; record which ACs they cover.
-  - **Remainder estimate (LL-v9.17-Release-02, applied v9.17 post-ship closure):** for every item kept open under case (i), add a dated note directly under its `**Effort:**` field giving the estimate for the open remainder only (for example `*Remainder estimate 2026-11-17: ~0.5d (TL-09/TL-10 only), post-ship closure <cycle_id>.*`). Leave the original Effort value in place. Release Planning and `workforce_capacity.md`'s "the item's own day figure wins" rule use this note as the item's day figure. At `2026-11-11__release-v9.17` Release Planning, `BLG-FE-254` still read L (~3-4 days) for about 0.5d of remaining work.
+  - **Remainder estimate (LL-v9.17-Release-02, applied v9.17 post-ship closure):** for every item kept open under case (i), add a dated note directly under its `**Effort:**` field giving the estimate for the open remainder only (for example `*Remainder estimate 2026-11-17: ~0.5d (TL-09/TL-10 only), post-ship closure <cycle_id>.*`). Leave the original Effort value in place. Release Planning and `workforce_capacity.md`'s "the item's own day figure wins" rule use this note as the item's day figure.
 
 - **Planning-deferred items with no work left (LL-v9.15-Release-02, applied v9.15 post-ship closure):** for every `execution_state.json.deferred_at_planning` entry whose recorded reason is that the item is already met, or is superseded by a story that merged this cycle, add the ✅ COMPLETE banner to its backlog item as well, naming the reason and the superseding story. Otherwise the item re-enters the next Release Planning ready pool (`BLG-GOV-185` precedent). Leave an item open if the deferral was for any other reason.
 
-- **Banner on a Known Deviations backlog reference (LL-v9.16-Closure-01, applied v9.16 post-ship closure):** whenever this step banners an item ✅ COMPLETE without a story that fixed it (a planning-deferred item above, or a split-achievability case (ii) source item), grep `docs/` and `claude/strategy/` for the item ID. If it is the backlog reference of a Known Deviations entry that is still open, record a closure record §6 action for that spec's owner to mark the entry resolved, citing the banner. A story that fixes a deviation updates its spec in the same commit, but a banner touches only `backlog.md`, so nothing else updates the spec. Found by the ninth deviation consolidation review (`docs/governance/deviation_consolidation_review_2026-11-11.md` Finding 1): `metrics_definitions.md` Appendix E Item 4 still read Open after `BLG-FE-240` was bannered at the v9.15 closure.
+- **Banner on a Known Deviations backlog reference (LL-v9.16-Closure-01, applied v9.16 post-ship closure):** whenever this step banners an item ✅ COMPLETE without a story that fixed it (a planning-deferred item above, or a split-achievability case (ii) source item), grep `docs/` and `claude/strategy/` for the item ID. If it is the backlog reference of a Known Deviations entry that is still open, record a closure record §6 action for that spec's owner to mark the entry resolved, citing the banner. A story that fixes a deviation updates its spec in the same commit, but a banner touches only `backlog.md`, so nothing else updates the spec.
 
 ### 3.2 Confirm Phase 4 additions are present
 
@@ -531,7 +531,7 @@ For each item in Section 6 (Pending Spec Work) and Section 7 (Open Compliance Is
 
 From `verification_report.md §6` (Test Coverage Assessment) and `qa_evidence_EPIC-xx.md` notes: identify any new spec gaps or compliance issues surfaced during this delivery that are not yet in the Specs Index.
 - Add each as a new entry in the appropriate section.
-- **Spec registry check (LL-v9.17-Closure-01, applied v9.17 post-ship closure):** run `python3 scripts/check_specs_index_freshness.py`. Record every ADDITIONS entry (a live `docs/specs/` file this index does not reference) in this cycle's Test Coverage Gaps section, and add a closure record §6 action for the Head of Specs Team to register it. Do not edit §8b here: the script asks for Head of Specs Team review first. At `2026-11-11__release-v9.17`, ST-05 and ST-06 created `journal.md` and `performance.md`, and nothing registered either file.
+- **Spec registry check (LL-v9.17-Closure-01, applied v9.17 post-ship closure):** run `python3 scripts/check_specs_index_freshness.py`. Record every ADDITIONS entry (a live `docs/specs/` file this index does not reference) in this cycle's Test Coverage Gaps section, and add a closure record §6 action for the Head of Specs Team to register it. Do not edit §8b here: the script asks for Head of Specs Team review first.
 
 ### 7.3 TSG backlog reconciliation (AUD-2026-06-22-005)
 
@@ -664,6 +664,8 @@ Closure run: <ISO-8601 UTC>
 | 1 | \<description\> | \<role\> | \<date or "Before next cycle"\> | \<escalation path\> | *(complete when resolved)* |
 
 If there are no outstanding actions: write "None — all steps completed."
+
+**Age limit for carried rows (LL-v9.19-Closure-01):** apply STEP 8.5's Carry-Forward age limit to §6 rows too. A row carried unchanged into a 4th closure gets one owner disposition in this run: done, dropped (dated reason) or converted to a backlog item.
 
 **§7 — Closure Confirmation**
 ```

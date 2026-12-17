@@ -64,6 +64,8 @@ Post-ship closure STEP 12.7 adds a row per AI feature changed in the release and
 
 | Release | AI feature | Stories | §13 review | Due | Status | Record |
 |---------|------------|---------|------------|-----|--------|--------|
+| v9.19 (shipped 2026-12-17) | Post-trade debrief (`POST /trades/{trade_id}/debrief`) | ST-22 (R basis, prompt v1.2), ST-23 (number check) | ST-06 review (v8.9, conditional), including Condition 2; §13.2 | 2026-12-31 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production; the six debriefs regenerated for ST-23 AC 3 on 2026-12-17 may count, closure record §6) |
+| v9.19 (shipped 2026-12-17) | Daily briefing and chat (`POST /ai/daily-briefing`, `POST /ai/chat`) | ST-24 (briefing card's chat context now reaches the model) | BLG-FEAT-50/51 review (v6.2); §13.2 | 2026-12-31 | Open | — |
 
 ## Changelog
 

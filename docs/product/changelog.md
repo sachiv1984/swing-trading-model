@@ -3,11 +3,95 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 — v9.18 entry added); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 — v9.17 entry added); prior — 2026-11-11 (post-ship closure 2026-11-06__release-v9.16 — v9.16 entry added); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 — v9.19 entry added); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 — v9.18 entry added); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 — v9.17 entry added); prior history retained — see prior entries in version control
 
 > This document is a human-maintained record of what was shipped in each product version and when. It records delivery milestones and notable decisions. It is not an immutable system record — for point-in-time system status reports, see `docs/operations/status_reports/`.
 
 > **Authoring convention — `User Impact` column (added v8.8, ST-13, BLG-FE-161):** each `### Changes shipped` table row carries a `User Impact` cell in addition to `Description`. Write `User Impact` only for EPICs that changed something a user can see, click, or notice the effect of — one to two sentences, present tense (or implied second person), no ticket IDs, no implementation nouns (endpoint/table/component names). Leave it `—` for backend/infra/governance/test-coverage rows with no user-facing effect. `Description` is retained unchanged as the engineering record — it is not replaced. `GET /changelog/latest` sources the in-app "What's New" panel from `User Impact` only; rows with a blank/`—` cell are excluded from that feed entirely (`docs/specs/api_contracts/changelog_endpoints.md`).
+
+---
+
+## v9.19 — Site Structure & Usability, Phase 4 (stages 3–4) and v9.18 follow-ups — 2026-12-17
+Cycle: 2026-12-10__release-v9.19
+Verified: Verified_with_deviations
+Verification report: claude/cycles/2026-12-10__release-v9.19/verification_report.md
+
+### Changes shipped
+| EPIC | Description | User Impact | Spec sections updated |
+|------|-------------|-------------|----------------------|
+| EPIC-01 | Site Structure & Usability Phase 4, Stage 3 — Clarity — one product name, a "How this works" help route with core terms and a "Where your data goes" note; the dead sidebar "Docs" link fixed; two misleading labels fixed; one rule for strategy-rule (§) references in visible copy (plain words, § in a tooltip); plain-language copy fixes; an error-message standard adopted; Dashboard section titles marked up as headings; visible focus rings and reduced-motion support; one solid primary button style; tabular numerals for every price, P&L, R and % figure; the CI accessibility scan widened to WCAG 2.2 AA, dialogs and transient states; a dated manual WCAG 2.2 AA keyboard, screen-reader and reflow pass | The app now uses one name and has a "How this works" page that explains its core terms and where your data goes. Copy across the app uses plain words instead of rule numbers. Every control shows a clear focus ring, motion respects your reduced-motion setting, and figures line up in columns because every digit is the same width. | `help.md#3. Layout`, `#3.4 Where your data goes`; `navigation.md#How This Works Route`, `#Browser Tab Title`, `#Sidebar Footer and Height`; `glossary.md#UI Labels`, `#Strategy-rule references`; `dashboard.md#Advisory Label`, `#Heading Outline`; `positions.md#Ask the AI Widget`; `trade_plan.md#Regime at Entry Display`; `design_system.md#Error Messages`, `#Hover & Focus States`, `#Buttons`, `#Typography`, `#Accessibility`; `wcag22_manual_pass_v9.19.md` |
+| EPIC-02 | Site Structure & Usability Phase 4, Stage 4 — Speed and Polish — the JavaScript bundle split by route with duplicate libraries dropped, within the performance budget; the Dashboard's duplicate requests on load shared and cached; page headers no longer start invisible; the front-end source map no longer published; the legacy localStorage placeholder seed removed; US trade P&L split into price movement and currency movement (`GET /trades` gains `price_effect_gbp`/`fx_effect_gbp`, `GET /analytics/metrics` a US summary split); the Positions stop-distance trend decided (build in `BLG-BE-240`); the phone path tested at 320 px on every route and from a Telegram link to the Dashboard | Pages load faster: each page downloads only its own code, and the Dashboard no longer asks for the same data several times. For US trades, Trade History and Performance now show how much of your P&L came from the share price and how much from the dollar–pound exchange rate. | `navigation.md#Route Loading`; `performance_budget.md#3.3`; `design_system.md#Toast Notification Timing`; `dashboard.md#Shared Requests and Caching`; `credential_policy.md`; `metrics_definitions.md`; `trade_endpoints.md`; `analytics_endpoints.md`; `openapi.yaml`; `trade_history.md`; `performance.md`; `positions.md` |
+| EPIC-06 | Governance Process Fixes — sprint start commits `execution_state.json` to `main` with `Executing`; the execution state check fails future-dated and round-number timestamps; Release Planning gains a seating tier for items a rebalance commits outside a programme phase; a commit-time check that every backlog ID the diff mentions exists; the strategy-copy lint made a failing CI check, with the 200-day MA moved into the constants module | — | `execution_prompt.md#STEP 0`, `#9.2`; `release_planning_prompt.md#1.4c`; `roadmap_prompt.md#STEP 8.1`; `backlog-add/SKILL.md#Step 1`; `strategy-copy.yml` |
+| EPIC-04 | Data Retention, Discoverability and Production Operations — `noindex` and a disallow-all robots.txt on the front end; a red flag events retention policy and archiving strategy; the weekly market-data volume check no longer times out on the production report; the v9.18 tables confirmed on production; the cost-by-feature-area report populated with November 2026 production data | — | `credential_policy.md#1.1`; `red_flag_events_retention_policy.md#1`, `#3`, `#4`; `data_pipeline_cost_baseline.md#5`; `data_model.md#DS-42`, `#DS-43`; `cost_by_feature_area.md#5`, `#6` |
+| EPIC-03 | AI Output and Trade Data Correctness — one trade history row per exit, with the duplicate INTC row removed from production (DS-44); the debrief's "R achieved" measured against the plan's stop so it matches the plan's R target; the debrief number check no longer drops the focus sentence on trades that went to plan; the Dashboard briefing's "Ask the AI" sends its context in the right shape; a review of real AI output within 14 days of any release that changes AI-generated text | Each exit now appears once in Trade History. The trade debrief compares the R you achieved with your plan on the same basis, and it again gives a focus point on trades that went to plan. Questions asked from the Dashboard briefing now get an answer. | `data_model.md#DS-44`; `position_endpoints.md`; `openapi.yaml`; `positions.md`; `backend_engineering_patterns.md`; `metrics_definitions.md#Debrief R Achieved Against the Plan Target`; `trade_endpoints.md`; `ai_endpoints.md`; `dashboard.md`; `strategy_rules.md#13.5`; `post_ship_closure.md#STEP 12.7`; `ai_output_review.md` |
+| EPIC-05 | Position, Test Reliability and Metric Fixes — a "Split to confirm" notice when a stock split is detected on a held position (DS-45); Trade History restores the stored rules option every time (SC-RF-08 released from quarantine); page-content incomplete colour-contrast triaged and the strict axe set widened; "Alerts Dismissed (7d)" computed to its definition; pinned dependency bumps checked against the pinned Python | If a stock you hold splits, you now get a notice on the Dashboard and in Notifications that links straight to the position to confirm it. Trade History keeps your rules filter choice every time you return, and the weekly digest's dismissed-alerts count matches its definition. | `notifications.md#Split to Confirm Row`; `dashboard.md#Groups and order`; `positions.md#Split Deep Link`; `alerts_endpoints.md#Alert types`; `data_model.md#DS-45`; `trade_history.md#Rules Filter`; `design_system.md#Semantic Colour Tokens`; `reflections.md`; `metrics_definitions.md#Weekly Digest Alert Counts`; `digest_endpoints.md#GET /digest/weekly`; `dependency_upgrade_cadence.md` |
+
+### Deviations accepted
+| Ref | Priority | Description | Accepted by |
+|-----|----------|-------------|-------------|
+| BLG-FE-345, BLG-FE-350, BLG-FE-351 (ST-12 found defects) | P2 | Sortable table headers not operable by keyboard; charts have no text alternative; Trade History rows cannot be expanded by keyboard. Pre-existing | PO + DoQ (2026-12-11) |
+| BLG-FE-342 (ST-06 found defect) | P2 | The core forms do not yet meet the new error-message standard (also covers TSG-v919-01) | PO + DoQ (2026-12-11) |
+| BLG-FE-357 (ST-20 found defect) | P2 | Signals card and two Performance rows overflow at 320 px. Pre-existing | PO + DoQ (2026-12-14) |
+| BLG-QA-287 (EPIC-02 CI) | P2 | WCAG 2.2 Daily Position Monitor journey flake (quarantined) | PO + DoQ (2026-12-14) |
+| BLG-BE-245 (ST-22 found defect) | P2 | Plan vs Reality panel compares R on the initial stop with the plan target. Pre-existing | PO + DoQ (2026-12-15) |
+| BLG-AI-41 (ST-23 follow-up) | P2 | Label the numbers in the debrief prompt | PO + DoQ (2026-12-15) |
+| BLG-BE-246 (ST-23 found defect) | P2 | Debrief summary names an untrailed stop as hit. Pre-existing | PO + DoQ (2026-12-17T11:26:41Z) |
+| BLG-AI-42 (ST-24 found defect) | P2 | Chat has no market regime and reads the raw risk-off flag. Pre-existing | PO + DoQ (2026-12-17T11:26:41Z) |
+| BLG-OPS-226 (ST-29 found condition) | P2 | Yahoo failures at 13 times the baseline | PO + DoQ (2026-12-17T11:26:41Z) |
+| BLG-OPS-227 (ST-29, ST-31 found defect) | P2 | Hosting docs say Render Starter; production is on the free plan | PO + DoQ (2026-12-17T11:26:41Z) |
+| BLG-SEC-51 (ST-31 follow-up) | P2 | Read-only Supabase MCP sign-in missing from the credential register | PO + DoQ (2026-12-17T11:26:41Z) |
+
+Two further P2s were closed in the cycle and carry nothing: `BLG-FE-339` (SC-RF-08 restore race, accepted 2026-12-14, fixed by ST-33) and `BLG-FE-349` (a gain shown in the loss colour, fixed on the EPIC-01 branch before merge).
+
+1 minor deviation (P3) — see `verification_report.md §4`: ST-12's screen-reader listen-through (`BLG-QA-285`), met 2026-12-17 and resolved post-merge.
+
+### Tech backlog items shipped
+- [ST-01] [U] One product name; "How this works" help route with core terms (BLG-UX-16)
+- [ST-02] [U] Sidebar "Docs" link that pointed nowhere fixed (BLG-FE-309)
+- [ST-03] [U] "Where your data goes" note; two misleading labels fixed (BLG-UX-18)
+- [ST-04] [U] One rule for strategy-rule (§) references in visible copy (BLG-UX-14)
+- [ST-05] [U] Plain-language copy fixes from the content review (BLG-FE-310)
+- [ST-06] [P] Error-message standard adopted; the form build follows in BLG-FE-342 (BLG-SPEC-240)
+- [ST-07] [U] Dashboard section titles marked up as headings (BLG-FE-313)
+- [ST-08] [U] Visible focus ring on custom controls; reduced motion respected (BLG-FE-314)
+- [ST-09] [U] Decorative gradient buttons replaced by one solid primary button (BLG-FE-321)
+- [ST-10] [U] Tabular numerals for every price, P&L, R and % figure (BLG-FE-322)
+- [ST-11] [D] CI accessibility scan widened to WCAG 2.2, dialogs and transient states (BLG-QA-269)
+- [ST-12] [D] Manual WCAG 2.2 AA keyboard, screen-reader and reflow pass recorded (BLG-QA-270)
+- [ST-13] [U] JavaScript bundle split by route; duplicate libraries dropped (BLG-FE-315)
+- [ST-14] [U] Dashboard no longer fetches the same data several times on load (BLG-FE-316)
+- [ST-15] [U] Page headers no longer start invisible (BLG-FE-317)
+- [ST-16] [D] Front-end source map no longer published (BLG-OPS-221)
+- [ST-17] [D] Legacy localStorage placeholder seed removed (BLG-FE-319)
+- [ST-18] [U] US trade P&L split into price and currency movement (BLG-FEAT-102)
+- [ST-19] [P] Positions stop-distance trend decided; the build follows in BLG-BE-240 (BLG-UX-20)
+- [ST-20] [D] Phone path tested: 320 px reflow and the Telegram-link → Dashboard journey (BLG-QA-272)
+- [ST-21] [U] One trade history row per exit; production INTC duplicate removed (BLG-BE-228)
+- [ST-22] [U] Debrief "R achieved" measured against the plan's stop (BLG-BE-226)
+- [ST-23] [U] Debrief focus sentence kept on trades that went to plan (BLG-AI-35)
+- [ST-24] [U] Dashboard briefing "Ask the AI" answers questions again (BLG-FE-328)
+- [ST-25] [G] Real AI output reviewed within 14 days of a release that changes it (BLG-GOV-431)
+- [ST-26] [D] `noindex` and a disallow-all robots.txt on the front end (BLG-SEC-49)
+- [ST-27] [D] Red flag events retention policy (BLG-BE-24)
+- [ST-28] [D] Red flag events archiving strategy (BLG-OPS-41)
+- [ST-29] [D] Weekly market-data volume check no longer times out on production (BLG-OPS-223)
+- [ST-30] [D] v9.18 tables confirmed on production (BLG-OPS-224)
+- [ST-31] [D] Cost-by-feature-area report populated with November 2026 production data (BLG-OPS-201)
+- [ST-32] [U] "Split to confirm" notice when a split is detected on a held position (BLG-BE-231)
+- [ST-33] [U] Trade History restores the stored rules option every time (BLG-FE-339)
+- [ST-34] [D] Incomplete colour-contrast triaged; strict axe set widened (BLG-QA-281)
+- [ST-36] [U] "Alerts Dismissed (7d)" computed to its definition (BLG-SPEC-205)
+- [ST-37] [D] Pinned dependency bumps checked against the pinned Python (BLG-TECH-24)
+- [ST-38] [G] Sprint start commits `execution_state.json` with `Executing`; AC 2 open until the v9.20 sprint start (BLG-GOV-430)
+- [ST-39] [G] Execution state check fails future-dated and round-number timestamps (BLG-GOV-432)
+- [ST-40] [G] Release Planning seating tier for rebalance-committed items; AC 2 open until the next run (BLG-GOV-433)
+- [ST-41] [G] Commit-time check that every backlog ID mentioned exists (BLG-QA-279)
+- [ST-42] [G] Strategy-copy lint fails CI; 200-day MA moved into the constants module (BLG-GOV-389)
+
+ST-35 (Stop Freshness manual check, `BLG-QA-229`) was returned to the backlog and did not ship.
+
+Sign-off: Product Owner — 2026-12-17
+QA sign-off: Director of Quality — 2026-12-17
 
 ---
 

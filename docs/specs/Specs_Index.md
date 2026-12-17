@@ -4,7 +4,7 @@
 **Purpose:** Single map of canonical product truth
 **Audience:** Product, Engineering, Analytics, Strategy
 **Status:** Authoritative
-**Last Updated:** 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 STEP 7 — §58 Test Coverage Gaps (v9.18) added; STEP 7.3 sweep: 5 Open TSG entries checked, 1 resolved (TSG-v9.12-02)); prior — 2026-11-17 (Head of Specs Team, BLG-SPEC-221 — `journal.md` and `performance.md` registered in §8b; placeholder QA-evidence filename mentions rewritten; freshness check exits 0); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 STEP 7 — §57 Test Coverage Gaps (v9.17) added; STEP 7.3 sweep: 5 Open TSG entries checked, 0 resolved); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 7 — §59 Test Coverage Gaps (v9.19) added; STEP 7.3 sweep: 4 Open TSG entries checked, 0 resolved; the Help page spec flagged for registration); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 STEP 7 — §58 Test Coverage Gaps (v9.18) added; STEP 7.3 sweep: 5 Open TSG entries checked, 1 resolved (TSG-v9.12-02)); prior — 2026-11-17 (Head of Specs Team, BLG-SPEC-221 — `journal.md` and `performance.md` registered in §8b; placeholder QA-evidence filename mentions rewritten; freshness check exits 0); prior history retained — see prior entries in version control
 
 ---
 
@@ -1533,6 +1533,22 @@ Identified during delivery verification (`verification_report.md §6`): **0 new 
 
 **TSG backlog reconciliation (§7.3 — full-document sweep):** Scanned every `### N.N TSG-*` entry for `**Status:** Open` before adding §58. 5 Open entries found (TSG-v9.12-02, TSG-v9.13-01..03, TSG-v9.14-01). `BLG-QA-226` shipped this cycle (ST-38), so TSG-v9.12-02 is marked RESOLVED; the other four (`BLG-QA-229`, `BLG-QA-232`, `BLG-QA-230`, `BLG-QA-239`) are still open. 1 resolved.
 
+
+## 59. Test Coverage Gaps — v9.19 (2026-12-10__release-v9.19)
+
+Identified during delivery verification (`verification_report.md §6`): **1 new test coverage gap, already covered by an existing backlog item.** All referenced `test_scenarios` files across the 6 EPICs exist on disk and are cited in their EPIC's QA evidence log.
+
+| gap_id | EPIC | Description | Disposition |
+|--------|------|-------------|-------------|
+| TSG-v919-01 | EPIC-01 | `wcag22_manual_pass_v9.19.md` Journey 4 (weekly review) cells for WCAG 3.3.1/3.3.3 are inferred, not exercised: no test submits the Trade reflection form against `design_system.md#Error Messages` | `backlog_item_created`: existing `BLG-FE-342` (P2, v9.20), whose AC requires a Playwright check per form, including the Trade reflection form. No duplicate filed |
+| TSG-v919-02 | EPIC-06 | No `test_scenarios` beyond unit tests | `not_applicable` (autonomous, governance/backend-only class) |
+
+**Spec registry check (STEP 7.2):** `scripts/check_specs_index_freshness.py` reports 1 ADDITION: the Help page spec under `docs/specs/frontend/pages/` (file `help`, created by v9.19 ST-01, the "How this works" page) is not referenced in this index. It is named here without its file extension on purpose, so the check keeps reporting it until it is registered. Not registered here: the script asks for Head of Specs Team review first. Recorded as a closure record §6 action for the Head of Specs Team to register it in §8b.
+
+**Endpoint coverage drift check (STEP 6 advisory):** PASSED, no drift (`scripts/check_api_performance_baseline_drift.py` PASSED). v9.19 added no route; ST-18 added response fields only.
+
+**TSG backlog reconciliation (§7.3 — full-document sweep):** Scanned every `### N.N TSG-*` entry for `**Status:** Open` before adding §59. 4 Open entries found (TSG-v9.13-01..03, TSG-v9.14-01). Their items (`BLG-QA-229`, `BLG-QA-232`, `BLG-QA-230`, `BLG-QA-239`) are all still open; `BLG-QA-229` was v9.19 ST-35, returned to the backlog in flight. 0 resolved.
+
 ---
 
 ## 12. Guiding Principle
@@ -1548,6 +1564,7 @@ Identified during delivery verification (`verification_report.md §6`): **0 new 
 
 | Date | Change |
 |------|--------|
+| 2026-12-17 | Post-ship closure `2026-12-10__release-v9.19` STEP 7: §59 Test Coverage Gaps (v9.19) added (TSG-v919-01 covered by `BLG-FE-342`; TSG-v919-02 not applicable); STEP 7.3 sweep 4 Open, 0 resolved; freshness check found the Help page spec unregistered (Head of Specs Team action). |
 | 2026-12-10 | Post-ship closure `2026-11-18__release-v9.18` STEP 7: §58 Test Coverage Gaps (v9.18) added (0 new gaps); TSG-v9.12-02 marked RESOLVED (`BLG-QA-226`, ST-38); freshness check PASSED. |
 | 2026-11-17 | Head of Specs Team (`BLG-SPEC-221`, user-directed after post-ship closure `2026-11-11__release-v9.17`): §8b Frontend — Pages registers `journal.md` and `performance.md`; 11 placeholder QA-evidence filename mentions (EPIC-xx) rewritten as `qa_evidence_EPIC-<nn>.md` so the freshness check no longer reads them as a missing file; §57 registry gap marked resolved. `check_specs_index_freshness.py` exits 0. |
 | 2026-11-17 | Post-ship closure `2026-11-11__release-v9.17` — §57 Test Coverage Gaps (v9.17) added: 0 new gaps (remainders tracked by `BLG-QA-263`, `264`, `266`, `267` and `BLG-TECH-35`); spec registry gap recorded (`journal.md`, `performance.md` not yet in §8b, Head of Specs Team review); endpoint coverage drift check PASSED, no new routes; full-document TSG sweep: 5 Open entries checked, 0 resolved; §6/§7: no items resolved by this delivery. |

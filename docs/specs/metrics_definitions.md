@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.41.0
-**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — new §Debrief R Achieved Against the Plan Target; ruling DEL-20261215-02; 1.40.0 is held by EPIC-05); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — new §Weekly Digest Alert Counts; owner ruling 2026-12-14); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — new §Price and Currency Effect (US Trades); owner approval ESC-EXEC-20261211-01); prior history retained — see prior entries in version control
+**Version:** 1.41.1
+**Last Updated:** 2026-12-17 (owner ruling at post-ship closure `2026-12-10__release-v9.19` — Appendix E Backlog Item 4 marked Resolved, superseded by v9.15 ST-12; status only); prior — 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — new §Debrief R Achieved Against the Plan Target; ruling DEL-20261215-02; 1.40.0 is held by EPIC-05); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — new §Weekly Digest Alert Counts; owner ruling 2026-12-14); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -1796,6 +1796,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-17 | 1.41.1 | Appendix E Backlog Item 4 (`BLG-FE-240`) marked Resolved: superseded by v9.15 ST-12, which removed the legacy Dashboard that held both widgets. Status only; no definition change. Owner ruling at post-ship closure `2026-12-10__release-v9.19` (deviation consolidation reviews 2026-11-11 and 2026-12-17, Finding 1). | Metrics Definitions & Analytics Owner (the user, in session) |
 | 2026-12-15 | 1.41.0 | ST-22 (EPIC-03, v9.19, `BLG-BE-226`): new §Debrief R Achieved Against the Plan Target — the debrief measures R achieved from the plan stop when the linked plan has an `r_target` and a stop below entry, else from `positions.initial_stop`; canonical R and analytics unchanged; worked examples MU/SNDK/INTC. Numbered 1.41.0 because EPIC-05 (ST-36) holds 1.40.0 (CLAUDE.md §8 step 2a). Ruled by the Metrics Definitions & Analytics Owner (the user in session, 2026-12-15, `DEL-20261215-02`). | Sprint Execution Engine (ST-22) |
 | 2026-12-14 | 1.40.0 | ST-36 (EPIC-05, v9.19, `BLG-SPEC-205`): new §Weekly Digest Alert Counts — `alerts_fired_7d` and `alerts_dismissed_7d` over a rolling 7 × 24h window by `created_at`; "dismissed" is alerts raised in the window that are now read, not alerts read in the window (no read time is stored). Definition changed to match the computation, not the reverse: Metrics Definitions & Analytics Owner ruling 2026-12-14 (the user, in session). | Sprint Execution Engine |
 | 2026-12-11 | 1.39.0 | ST-18 (EPIC-02, v9.19, `BLG-FEAT-102`): new §Price and Currency Effect (US Trades) — per `trade_history` row, price effect = exit value at the entry rate − cost before fees, fees = entry + exit fees, currency effect = `pnl` + fees − price effect (equal to gross proceeds − exit value at the entry rate up to 3p of rounding, so the parts add to `pnl` exactly); fₑ is the position's 6 dp `fx_rate` when linked, else `entry_fx_rate`; `null` when the entry rate is missing or ≤ 0; period totals over available rows with an excluded count; worked examples. Approved by the Metrics Definitions & Analytics Owner (the user in session, 2026-12-11, `ESC-EXEC-20261211-01`). | Sprint Execution Engine (ST-18) |
@@ -1892,7 +1893,9 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ---
 
 ### Backlog Item 4 — Dashboard win-rate widgets are fed from open positions only
-**Status: Open — Known Deviation (accepted P2, 2026-11-02)**
+**Status: ✅ RESOLVED — 2026-12-17 (superseded: v9.15 ST-12 removed the legacy Dashboard, `BLG-FE-240` bannered at post-ship closure `2026-11-03__release-v9.15`)**
+
+**Resolution:** Both widgets existed only on the legacy `src/pages/Dashboard.js`, which v9.15 ST-12 removed; the file is absent on `main` and no `src/` file references `WinRateWidget` or `win_rate_chart`, so the defect left with the page. No metric definition changes. Marked resolved by the Metrics Definitions & Analytics Owner (the user, in session, 2026-12-17) at post-ship closure `2026-12-10__release-v9.19`, closing deviation consolidation reviews 2026-11-11 Finding 1 and 2026-12-17 Finding 1.
 
 **Description:** `src/pages/Dashboard.js` builds its closed-trade list by filtering `GET /positions` for `status = "closed"`, but that endpoint returns open positions only. The `win_rate` widget therefore always shows 0%, and the `win_rate_chart` widget renders from undefined `winRate`/`wins`/`losses` props. Pre-existing; found by the ST-50 win rate surface consistency check (`docs/specs/metrics/win_rate_surface_consistency_2026-11-02.md`, cycle `2026-10-29__release-v9.14`).
 

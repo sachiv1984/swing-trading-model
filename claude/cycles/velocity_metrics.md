@@ -3,7 +3,7 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.4
-**Last Updated:** 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 — v9.18 row added, rolling average window advanced to v9.13–v9.18); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 — v9.17 row added, rolling average window advanced to v9.12–v9.17); prior — 2026-11-11 (post-ship closure 2026-11-06__release-v9.16 — v9.16 row added, rolling average window advanced to v9.11–v9.16); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 — v9.19 row added, rolling average window advanced to v9.14–v9.19); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 — v9.18 row added, rolling average window advanced to v9.13–v9.18); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 — v9.17 row added, rolling average window advanced to v9.12–v9.17); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Created by:** ST-13 (BLG-GOV-09, v2.4)
 ---
@@ -134,7 +134,9 @@
 
 | v9.18 | 40      | 40        | 1.00     | All 40 stories done across 7 EPICs (Site Structure & Usability Phase 4 stage 1 correct-and-safe build-and-ship, stage 2 home page & navigation build-and-ship, stage 2 weekly review loop build-and-ship, first-time-right checks, position data correctness, market-data reliability & CI, AI output boundary), sized to 27.95 days (top of capacity band, "use full capacity"); conditional ST-32 gate passed; 0 deferred at planning, 0 returned. Verified_with_deviations |
 
-**Rolling 6-cycle average (v9.13–v9.18):** 1.00 (0.996: five cycles at 1.00 and v9.15 at 0.977)
+| v9.19 | 42      | 41        | 0.98     | 41 of 42 stories done across 6 EPICs (Site Structure & Usability Phase 4 stage 3 clarity build-and-ship, stage 4 speed and polish build-and-ship, AI output and trade data correctness, data retention/discoverability/production operations, position/test reliability/metric fixes, governance process fixes); ST-35 (Stop Freshness manual check, `BLG-QA-229`) returned in flight — no staging position had a stamped `stop_calculated_at`; Verified_with_deviations (13 accepted open P2s) |
+
+**Rolling 6-cycle average (v9.14–v9.19):** 0.99 (0.992: four cycles at 1.00, v9.15 at 0.977 and v9.19 at 0.976)
 
 ---
 
