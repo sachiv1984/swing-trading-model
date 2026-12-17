@@ -129,7 +129,11 @@ jobs:
             git commit -m "$COMMIT_TAG Regenerate visual snapshot baselines on CI runner ($(date -u +%Y-%m-%d))"
             # Rebase onto any commit pushed to this branch while the job ran,
             # fetching only this branch (a bare pull fetches every branch).
-            if ! git pull --rebase origin "$BRANCH"; then
+            # --autostash (v9.20 ST-03): files the test run leaves modified
+            # outside __snapshots__ made the rebase refuse to start, reported
+            # as a conflict (run 50128361933). They are not committed.
+            git status --short
+            if ! git pull --rebase --autostash origin "$BRANCH"; then
               git rebase --abort || true
               echo "::error::Rebase onto origin/$BRANCH conflicted (the branch's baselines changed during this run). Nothing was pushed; the regenerated PNGs are in the updated-visual-snapshots artifact."
               exit 1
