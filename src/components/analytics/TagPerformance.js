@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpDown, TrendingUp } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { formatCurrency, formatPercent } from "../../lib/format";
+import SortableHeader, { sortState } from "../ui/SortableHeader";
 
 export default function TagPerformance({ trades }) {
   const [sortBy, setSortBy] = useState("pnl");
@@ -90,33 +91,36 @@ export default function TagPerformance({ trades }) {
               <th className="px-6 py-4 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                 Tag
               </th>
-              <th
-                className="px-6 py-4 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
-                onClick={() => handleSort("count")}
-              >
-                <div className="flex items-center justify-end gap-1">
-                  Count
-                  <ArrowUpDown className="w-3 h-3" />
-                </div>
-              </th>
-              <th
-                className="px-6 py-4 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
-                onClick={() => handleSort("winRate")}
-              >
-                <div className="flex items-center justify-end gap-1">
-                  Win Rate
-                  <ArrowUpDown className="w-3 h-3" />
-                </div>
-              </th>
-              <th
-                className="px-6 py-4 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
-                onClick={() => handleSort("pnl")}
-              >
-                <div className="flex items-center justify-end gap-1">
-                  Total P&L
-                  <ArrowUpDown className="w-3 h-3" />
-                </div>
-              </th>
+              {/* ST-01 (EPIC-01, v9.20, BLG-FE-345): keyboard-operable header */}
+              <SortableHeader
+                label="Count"
+                state={sortState(sortBy === "count", sortDir)}
+                onActivate={() => handleSort("count")}
+                className="text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                buttonClassName="px-6 py-4 hover:text-slate-700 dark:hover:text-slate-300"
+                align="right"
+                icon={<ArrowUpDown className="w-3 h-3" />}
+              />
+              {/* ST-01 (EPIC-01, v9.20, BLG-FE-345): keyboard-operable header */}
+              <SortableHeader
+                label="Win Rate"
+                state={sortState(sortBy === "winRate", sortDir)}
+                onActivate={() => handleSort("winRate")}
+                className="text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                buttonClassName="px-6 py-4 hover:text-slate-700 dark:hover:text-slate-300"
+                align="right"
+                icon={<ArrowUpDown className="w-3 h-3" />}
+              />
+              {/* ST-01 (EPIC-01, v9.20, BLG-FE-345): keyboard-operable header */}
+              <SortableHeader
+                label="Total P&L"
+                state={sortState(sortBy === "pnl", sortDir)}
+                onActivate={() => handleSort("pnl")}
+                className="text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                buttonClassName="px-6 py-4 hover:text-slate-700 dark:hover:text-slate-300"
+                align="right"
+                icon={<ArrowUpDown className="w-3 h-3" />}
+              />
               <th className="px-6 py-4 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                 Avg P&L
               </th>

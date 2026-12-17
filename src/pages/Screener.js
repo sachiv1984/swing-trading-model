@@ -29,6 +29,7 @@ import {
   BarChart2,
 } from "lucide-react";
 import { FOCUS_RING } from "../lib/focusRing";
+import SortableHeader, { sortState } from "../components/ui/SortableHeader";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 const POLL_INTERVAL_MS = 5000;
@@ -413,26 +414,27 @@ function NewsPanel({ ticker, cache, onClose }) {
 // Sort header cell
 // ---------------------------------------------------------------------------
 
+// ST-01 (EPIC-01, v9.20, BLG-FE-345): the shared SortableHeader puts a
+// keyboard-operable button in the cell and sets aria-sort on the sorted column.
 function SortHeader({ label, field, current, dir, onSort, className }) {
   const active = current === field;
   return (
-    <th
+    <SortableHeader
+      label={label}
+      state={sortState(active, dir)}
+      onActivate={() => onSort(field)}
       className={cn(
-        "px-3 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider cursor-pointer select-none whitespace-nowrap",
+        "text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap",
         active && "text-app-fg",
         className
       )}
-      onClick={() => onSort(field)}
-    >
-      <span className="flex items-center gap-1">
-        {label}
-        {active ? (
-          dir === "asc" ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />
-        ) : (
-          <ChevronDown className="w-3 h-3 opacity-30" />
-        )}
-      </span>
-    </th>
+      buttonClassName="px-3 py-3"
+      icon={active ? (
+        dir === "asc" ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />
+      ) : (
+        <ChevronDown className="w-3 h-3 opacity-30" />
+      )}
+    />
   );
 }
 

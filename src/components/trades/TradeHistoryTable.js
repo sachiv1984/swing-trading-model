@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { TrendingUp, TrendingDown, ChevronDown, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Search } from "lucide-react";
 import { DataTable, TableHeader, TableHead, TableBody, TableRow, TableCell } from "../ui/DataTable";
+import SortableHeader, { sortState } from "../ui/SortableHeader";
 import { cn } from "../../lib/utils";
 import PlanVsReality from "./PlanVsReality";
 import TradeDebrief from "./TradeDebrief";
@@ -106,16 +107,19 @@ const TD_CLASS = "px-2";
 
 export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
   const [expandedRows, setExpandedRows] = useState(new Set());
-  // ST-11: New sort states — Entry Date, Exit Date (default DESC), P&L, P&L%, Days Held
-  const [entryDateSort, setEntryDateSort] = useState(SORT_NONE);
-  const [exitDateSort,  setExitDateSort]  = useState(SORT_DESC);   // default: newest first
-  const [pnlSort,       setPnlSort]       = useState(SORT_NONE);
-  const [pnlPctSort,    setPnlPctSort]    = useState(SORT_NONE);
-  const [daysHeldSort,  setDaysHeldSort]  = useState(SORT_NONE);
-  // Existing sort states
-  const [rSort, setRSort] = useState(SORT_NONE);
-  const [slippageSort, setSlippageSort] = useState(SORT_NONE);
-  const [feeDragSort, setFeeDragSort] = useState(SORT_NONE);
+  // ST-01 (EPIC-01, v9.20, BLG-FE-345; Product Owner ruling 2026-12-17): one
+  // sorted column at a time, as on the Screener, Reports and Tag Performance
+  // tables. Sorting a column clears the others, so the header just chosen
+  // always decides the order. Each column cycles none -> ascending ->
+  // descending -> none. With no column sorted the rows keep the API's order,
+  // which is Exit Date newest first (the default sort).
+  const [sort, setSort] = useState({ key: "exit_date", dir: SORT_DESC });
+  const activateSort = (key) => setSort(prev => {
+    if (prev.key !== key) return { key, dir: SORT_ASC };
+    if (prev.dir === SORT_ASC) return { key, dir: SORT_DESC };
+    return { key: null, dir: SORT_NONE };
+  });
+  const stateOf = (key) => sortState(sort.key === key, sort.dir);
 
   // Build a lookup map: trade id → R-multiple value (or null)
   // Joined by trade id, as spec requires (D2a).
@@ -135,125 +139,35 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
     });
   };
 
-  const cycleRSort = () => {
-    setRSort(prev =>
-      prev === SORT_NONE ? SORT_ASC :
-      prev === SORT_ASC  ? SORT_DESC :
-      SORT_NONE
-    );
-  };
-
-  const cycleSlippageSort = () => {
-    setSlippageSort(prev =>
-      prev === SORT_NONE ? SORT_ASC :
-      prev === SORT_ASC  ? SORT_DESC :
-      SORT_NONE
-    );
-  };
-
-  const cycleFeeSort = () => {
-    setFeeDragSort(prev =>
-      prev === SORT_NONE ? SORT_ASC :
-      prev === SORT_ASC  ? SORT_DESC :
-      SORT_NONE
-    );
-  };
-
-  // ST-11 cycle helpers
-  const cycle = (setter) => setter(prev =>
-    prev === SORT_NONE ? SORT_ASC :
-    prev === SORT_ASC  ? SORT_DESC :
-    SORT_NONE
-  );
-
-  // Apply sorts in priority order (last applied wins).
-  // Spec (F-12): null/"—" values sort to the end in both directions.
+  // Spec (F-12): null/"—" values sort to the end in both directions, for the
+  // columns that already did so. P&L and % P&L keep their null-as-zero order.
   const displayTrades = useMemo(() => {
-    let result = trades;
-
-    // ST-11: Entry Date sort
-    if (entryDateSort !== SORT_NONE) {
-      result = [...result].sort((a, b) => {
-        const cmp = a.entry_date < b.entry_date ? -1 : a.entry_date > b.entry_date ? 1 : 0;
-        return entryDateSort === SORT_ASC ? cmp : -cmp;
-      });
-    }
-
-    // ST-11: Exit Date sort (default SORT_DESC — most recent first)
-    if (exitDateSort !== SORT_NONE) {
-      result = [...result].sort((a, b) => {
-        const cmp = a.exit_date < b.exit_date ? -1 : a.exit_date > b.exit_date ? 1 : 0;
-        return exitDateSort === SORT_ASC ? cmp : -cmp;
-      });
-    }
-
-    // ST-11: P&L GBP sort
-    if (pnlSort !== SORT_NONE) {
-      result = [...result].sort((a, b) =>
-        pnlSort === SORT_ASC ? (a.pnl ?? 0) - (b.pnl ?? 0) : (b.pnl ?? 0) - (a.pnl ?? 0)
-      );
-    }
-
-    // ST-11: P&L % sort
-    if (pnlPctSort !== SORT_NONE) {
-      result = [...result].sort((a, b) =>
-        pnlPctSort === SORT_ASC
-          ? (a.pnl_pct ?? 0) - (b.pnl_pct ?? 0)
-          : (b.pnl_pct ?? 0) - (a.pnl_pct ?? 0)
-      );
-    }
-
-    // ST-11: Days Held sort — null to end
-    if (daysHeldSort !== SORT_NONE) {
-      result = [...result].sort((a, b) => {
-        const da = a.holding_days ?? null;
-        const db = b.holding_days ?? null;
-        if (da === null && db === null) return 0;
-        if (da === null) return 1;
-        if (db === null) return -1;
-        return daysHeldSort === SORT_ASC ? da - db : db - da;
-      });
-    }
-
-    // Existing: R-multiple sort
-    if (rSort !== SORT_NONE) {
-      result = [...result].sort((a, b) => {
-        const ra = rMap.get(String(a.id ?? ""));
-        const rb = rMap.get(String(b.id ?? ""));
-        if (ra === null && rb === null) return 0;
-        if (ra === null) return 1;
-        if (rb === null) return -1;
-        return rSort === SORT_ASC ? ra - rb : rb - ra;
-      });
-    }
-
-    // Existing: Slippage sort
-    if (slippageSort !== SORT_NONE) {
-      result = [...result].sort((a, b) => {
-        const sa = a.slippage_pct ?? null;
-        const sb = b.slippage_pct ?? null;
-        if (sa === null && sb === null) return 0;
-        if (sa === null) return 1;
-        if (sb === null) return -1;
-        return slippageSort === SORT_ASC ? sa - sb : sb - sa;
-      });
-    }
-
-    // Existing: Fee Drag sort
-    if (feeDragSort !== SORT_NONE) {
-      result = [...result].sort((a, b) => {
-        const fa = a.fee_drag_pct ?? null;
-        const fb = b.fee_drag_pct ?? null;
-        if (fa === null && fb === null) return 0;
-        if (fa === null) return 1;
-        if (fb === null) return -1;
-        return feeDragSort === SORT_ASC ? fa - fb : fb - fa;
-      });
-    }
-
-    return result;
-  }, [trades, entryDateSort, exitDateSort, pnlSort, pnlPctSort, daysHeldSort,
-      rSort, rMap, slippageSort, feeDragSort]);
+    if (!sort.key || sort.dir === SORT_NONE) return trades;
+    const sign = sort.dir === SORT_ASC ? 1 : -1;
+    const nullsLast = (get) => (a, b) => {
+      const va = get(a) ?? null;
+      const vb = get(b) ?? null;
+      if (va === null && vb === null) return 0;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      return sign * (va - vb);
+    };
+    const byString = (field) => (a, b) => {
+      const cmp = a[field] < b[field] ? -1 : a[field] > b[field] ? 1 : 0;
+      return sign * cmp;
+    };
+    const comparators = {
+      entry_date:   byString("entry_date"),
+      exit_date:    byString("exit_date"),
+      pnl:          (a, b) => sign * ((a.pnl ?? 0) - (b.pnl ?? 0)),
+      pnl_pct:      (a, b) => sign * ((a.pnl_pct ?? 0) - (b.pnl_pct ?? 0)),
+      holding_days: nullsLast((t) => t.holding_days),
+      r_multiple:   nullsLast((t) => rMap.get(String(t.id ?? ""))),
+      slippage_pct: nullsLast((t) => t.slippage_pct),
+      fee_drag_pct: nullsLast((t) => t.fee_drag_pct),
+    };
+    return [...trades].sort(comparators[sort.key]);
+  }, [trades, sort, rMap]);
 
   if (!trades || trades.length === 0) {
     return (
@@ -263,82 +177,51 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
     );
   }
 
-  // Sort icon helper — returns an arrow icon component for a given sort state
+  // Sort icon helper — returns an arrow icon for a column's sort state
   const SortIcon = ({ state, color = "text-cyan-700 dark:text-cyan-400" }) => {
-    if (state === SORT_ASC)  return <ArrowUp   className={`w-3 h-3 ml-1 inline ${color}`} />;
-    if (state === SORT_DESC) return <ArrowDown  className={`w-3 h-3 ml-1 inline ${color}`} />;
+    if (state === "ascending")  return <ArrowUp   className={`w-3 h-3 ml-1 inline ${color}`} />;
+    if (state === "descending") return <ArrowDown  className={`w-3 h-3 ml-1 inline ${color}`} />;
     return <ArrowUpDown className="w-3 h-3 ml-1 inline text-app-muted" />;
   };
 
-  // Aliases for backwards compatibility with existing sort icons
-  const RSortIcon       = () => <SortIcon state={rSort} />;
-  const SlippageSortIcon = () => <SortIcon state={slippageSort} />;
-  const FeeDragSortIcon  = () => <SortIcon state={feeDragSort} color="text-amber-700 dark:text-amber-400" />;
+  // ST-01 (v9.20): every sortable header is a SortableHeader (keyboard button,
+  // aria-sort on the sorted column). The cell padding moves onto the button.
+  const sortHeader = (key, label, { right = false, title, color } = {}) => {
+    const state = stateOf(key);
+    return (
+      <SortableHeader
+        as={TableHead}
+        label={label}
+        state={state}
+        onActivate={() => activateSort(key)}
+        className={cn(TH_CLASS, right && "text-right")}
+        buttonClassName="px-2 py-4"
+        align={right ? "right" : "left"}
+        title={title}
+        icon={<SortIcon state={state} color={color} />}
+        data-testid={`trade-history-sort-${key}`}
+      />
+    );
+  };
 
   return (
     <DataTable>
       {/* ST-10: Trade History-specific header override — font-semibold text-slate-300 tracking-wide */}
       <TableHeader>
         <TableHead className={TH_CLASS}>Ticker</TableHead>
-        {/* ST-11: Entry Date — sortable */}
-        <TableHead
-          className={cn(TH_CLASS, "cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors")}
-          onClick={() => cycle(setEntryDateSort)}
-        >
-          Entry Date <SortIcon state={entryDateSort} />
-        </TableHead>
-        {/* ST-11: Exit Date — sortable, default DESC (newest first) */}
-        <TableHead
-          className={cn(TH_CLASS, "cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors")}
-          onClick={() => cycle(setExitDateSort)}
-        >
-          Exit Date <SortIcon state={exitDateSort} />
-        </TableHead>
-        {/* ST-11: P&L GBP — sortable */}
-        <TableHead
-          className={cn(TH_CLASS, "text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors")}
-          onClick={() => cycle(setPnlSort)}
-        >
-          P&L <SortIcon state={pnlSort} />
-        </TableHead>
-        {/* ST-11: P&L % — sortable */}
-        <TableHead
-          className={cn(TH_CLASS, "text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors")}
-          onClick={() => cycle(setPnlPctSort)}
-        >
-          % P&L <SortIcon state={pnlPctSort} />
-        </TableHead>
+        {sortHeader("entry_date", "Entry Date")}
+        {/* Exit Date — default sort, descending (newest first) */}
+        {sortHeader("exit_date", "Exit Date")}
+        {sortHeader("pnl", "P&L", { right: true })}
+        {sortHeader("pnl_pct", "% P&L", { right: true })}
         <TableHead className={TH_CLASS}>Exit Reason</TableHead>
-        {/* ST-11: Days Held — analytical, hidden below 2xl */}
-        <TableHead
-          className={cn(TH_CLASS, "text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors")}
-          onClick={() => cycle(setDaysHeldSort)}
-        >
-          Days <SortIcon state={daysHeldSort} />
-        </TableHead>
-        {/* ST-14: Slippage column — analytical, hidden below 2xl */}
-        <TableHead
-          className={cn(TH_CLASS, "text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors")}
-          onClick={cycleSlippageSort}
-          title="Entry deviation: fill price vs limit price at entry. Null when fill price not recorded."
-        >
-          Slippage <SlippageSortIcon />
-        </TableHead>
-        {/* ST-09: Fee Drag % column — analytical, hidden below 2xl */}
-        <TableHead
-          className={cn(TH_CLASS, "text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors")}
-          onClick={cycleFeeSort}
-          title="Fee Drag % = Exit fees / Gross proceeds × 100. Measures the proportion of gross sale proceeds consumed by broker exit fees."
-        >
-          Fee Drag % <FeeDragSortIcon />
-        </TableHead>
-        {/* BLG-FEAT-02: R-Multiple column — analytical, hidden below 2xl */}
-        <TableHead
-          className={cn(TH_CLASS, "text-right cursor-pointer select-none hover:text-slate-900 dark:hover:text-white transition-colors")}
-          onClick={cycleRSort}
-        >
-          R-Multiple <RSortIcon />
-        </TableHead>
+        {sortHeader("holding_days", "Days", { right: true })}
+        {/* ST-14: Slippage column */}
+        {sortHeader("slippage_pct", "Slippage", { right: true, title: "Entry deviation: fill price vs limit price at entry. Null when fill price not recorded." })}
+        {/* ST-09: Fee Drag % column */}
+        {sortHeader("fee_drag_pct", "Fee Drag %", { right: true, color: "text-amber-700 dark:text-amber-400", title: "Fee Drag % = Exit fees / Gross proceeds × 100. Measures the proportion of gross sale proceeds consumed by broker exit fees." })}
+        {/* BLG-FEAT-02: R-Multiple column */}
+        {sortHeader("r_multiple", "R-Multiple", { right: true })}
         {/* ST-03 (EPIC-02, v6.0): Net R column — visible only when trade has cost data */}
         <TableHead
           className={cn(TH_CLASS, "text-right")}

@@ -38,7 +38,6 @@ const { JOURNEY_PAGES, JOURNEY_OVERLAYS, mockCore } = require('./fixtures/wcag22
 // whose fit at 320 px depends on the machine's fonts: it was seen with the CI
 // runner's fonts but not with every local set, so it does not fail as stale.
 const FONT = true;
-const th = (name) => [`clickable but not focusable: th "${name}`, 'BLG-FE-345'];
 const chart = (heading) => [`chart with no text alternative: div in "${heading}"`, 'BLG-FE-350'];
 const PERFORMANCE_REFLOW = [
   ['wider than 320px: div "Download PDF', 'BLG-FE-347'],
@@ -69,8 +68,6 @@ const KNOWN = {
       ['cut off at 320px: span "All Results"', 'BLG-FE-353', 1, FONT],
     ],
     '2.1.1': [
-      th('Entry Date'), th('Exit Date'), th('P&L'), th('% P&L'), th('Days'), th('Entry deviation'),
-      th('Fee Drag'), th('R-Multiple'),
       ['clickable but not focusable: tr "AAPL', 'BLG-FE-351'], ['clickable but not focusable: tr "VOD', 'BLG-FE-351'],
     ],
   },
@@ -82,14 +79,12 @@ const KNOWN = {
     ],
     '1.4.12': [['clips after spacing: span "All Markets"', 'BLG-FE-348']],
   },
-  Screener: { '2.1.1': [th('Price'), th('ATR'), th('Signal')] },
   'Trade Plan': { '1.4.10': [['scrolls sideways at 320px: ul "BasicsSignal and setup', 'BLG-FE-352']] },
   'Performance summary': {
     '1.4.10': PERFORMANCE_REFLOW,
     '1.1.1': [chart('Portfolio Growth'), chart('Underwater Equity Curve'), chart('Time-Based Analysis'), chart('Win Rate by Month')],
   },
   'Performance analytics': {
-    '2.1.1': [th('Count'), th('Win Rate'), th('Total P&L')],
     '1.4.10': [...PERFORMANCE_REFLOW, ['cut off at 320px: div "R-Multiple Analysis', 'BLG-FE-353', 1, FONT]],
     '1.1.1': [chart('Portfolio Growth'), chart('Underwater Equity Curve'), chart('Time-Based Analysis'), chart('R-Multiple Analysis'), chart('Win Rate by Month')],
   },
