@@ -121,10 +121,8 @@ const ROUTES = [
 // Routes that scroll sideways at 320 px when this spec was introduced (ST-20,
 // 2026-12-11), each with the backlog item that fixes it. Remove an entry when
 // its fix lands.
-const KNOWN_FAILURES = {
-  Signals: 'BLG-FE-357: a new signal card\'s action row (Add to Watchlist, Dismiss) does not wrap',
-  Performance: 'BLG-FE-357: the Tax year PDF/CSV button row and the Monthly heatmap legend do not wrap',
-};
+// Signals and Performance removed at v9.20 ST-04 (BLG-FE-357): both now reflow at 320 px.
+const KNOWN_FAILURES = {};
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));

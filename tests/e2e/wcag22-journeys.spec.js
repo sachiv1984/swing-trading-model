@@ -40,12 +40,8 @@ const { JOURNEY_PAGES, JOURNEY_OVERLAYS, mockCore } = require('./fixtures/wcag22
 const FONT = true;
 const chart = (heading) => [`chart with no text alternative: div in "${heading}"`, 'BLG-FE-350'];
 const PERFORMANCE_REFLOW = [
-  ['wider than 320px: div "Download PDF', 'BLG-FE-347'],
-  ['wider than 320px: div "<-£500"', 'BLG-FE-347'],
   ['scrolls sideways at 320px: ul "SummaryReportsAnalytics', 'BLG-FE-352'],
   ['scrolls sideways at 320px: div "Day of WeekMonthlyHolding', 'BLG-FE-352'],
-  ['"Entry Analysis"', 'BLG-FE-352'],
-  ['"Holding Period"', 'BLG-FE-352'],
   ['scrolls sideways at 320px: div[data-testid=performance-report-tabs]', 'BLG-FE-352', 1, FONT],
 ];
 const FOCUS_RETURN = ['focus not returned', 'BLG-FE-346'];
@@ -70,7 +66,6 @@ const KNOWN = {
   },
   Signals: {
     '1.4.10': [
-      ['wider than 320px: button "Dismiss"', 'BLG-FE-347'],
       ['wider than 320px: a[data-testid=signal-plan-this-', 'BLG-FE-347', 2, FONT],
       ['wider than 320px: div "Entered"', 'BLG-FE-347', 1, FONT],
     ],

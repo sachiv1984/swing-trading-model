@@ -186,7 +186,8 @@ export function TaxYearReport({ onViewMonthly }) {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-2">
+        {/* ST-04 (EPIC-01, v9.20, BLG-FE-357): wraps onto a second line when needed (1.4.10). */}
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={handlePdfDownload}
             disabled={pdfGenerating}

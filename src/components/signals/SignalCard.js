@@ -190,8 +190,10 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
       )}
 
       {/* Action Buttons - Only for NEW signals */}
+      {/* ST-04 (EPIC-01, v9.20, BLG-FE-357): below sm the actions stack, full width,
+          Add to Watchlist first, so a 320 px phone does not scroll sideways (1.4.10). */}
       {isNew && (
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Button
             onClick={() => onAddToWatchlist(signal)}
             disabled={isAddingToWatchlist}

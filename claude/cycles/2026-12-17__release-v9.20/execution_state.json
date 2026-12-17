@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-17T16:49:38Z",
+  "last_updated_utc": "2026-12-17T17:06:45Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -18,6 +18,7 @@
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-01.md",
       "test_scenarios": [
         "tests/e2e/keyboard-sortable-headers.spec.js",
+        "tests/e2e/phone-reflow.spec.js",
         "tests/e2e/trade-history-row-toggle-keyboard.spec.js",
         "tests/e2e/wcag22-journeys.spec.js"
       ],
@@ -48,21 +49,21 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-17 pass A — 7 raised (design record premise 'Trade History handlers reset the other columns' false: 8 independent sort states, Entry Date had no visible effect under the default Exit Date sort → Product Owner ruled one sorted column, 2026-12-17; trade_history.md v1.25); 6 done (only screener-watchlist-csv-export clicks a sort header, by columnheader name, still works); 5 high (new shared SortableHeader); 24 done (AC 'each listed header' = every sortable column in the 4 BLG-FE-345 tables, 27 headers, all walked in the spec); 21 done (behaviour change accepted by ruling); 1,2,3,8,11,17,18,19,20,23 N/A (no data, lib, state or copy change). | First-time-right: 2026-12-17 pass B — 9 done (R-Multiple undefined sort fixed in-file); 10 done (trade_history.md v1.25 in the commit); 13 done (Change Log and §Sortable Columns read back); 18 done (journey fixtures reused, rows from the writing services' shapes); 22 N/A (no links or sections). | CI ddef9316: Playwright success (run 50102468731), CI Pytest success (50102468978), Frontend build success; ci_pending: 50102468977 (Lighthouse failed at Chrome launch, 'waiting for dynamic debugging port' — infrastructure; re-run requested). Deviation check: none (implementation matches keyboard-and-reflow §2 and trade_history.md v1.25)."
+          "notes": "First-time-right: 2026-12-17 pass A — 7 raised (design record premise 'Trade History handlers reset the other columns' false: 8 independent sort states, Entry Date had no visible effect under the default Exit Date sort → Product Owner ruled one sorted column, 2026-12-17; trade_history.md v1.25); 6 done (only screener-watchlist-csv-export clicks a sort header, by columnheader name, still works); 5 high (new shared SortableHeader); 24 done (AC 'each listed header' = every sortable column in the 4 BLG-FE-345 tables, 27 headers, all walked in the spec); 21 done (behaviour change accepted by ruling); 1,2,3,8,11,17,18,19,20,23 N/A (no data, lib, state or copy change). | First-time-right: 2026-12-17 pass B — 9 done (R-Multiple undefined sort fixed in-file); 10 done (trade_history.md v1.25 in the commit); 13 done (Change Log and §Sortable Columns read back); 18 done (journey fixtures reused, rows from the writing services' shapes); 22 N/A (no links or sections). | CI ddef9316: Playwright success (run 50102468731), CI Pytest success (50102468978), Frontend build success; Lighthouse 50102468977 failed at Chrome launch (infrastructure; its re-run was cancelled by the next push); cleared by Lighthouse run 50106389280 success on b8a16dec, which contains this story's code. Deviation check: none (implementation matches keyboard-and-reflow §2 and trade_history.md v1.25)."
         },
         "ST-02": {
           "title": "Let Trade History rows expand from the keyboard",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2368,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "b8a16dec8ba17875ea702aa4f9bf283597241811",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-17T16:52:08Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/frontend/pages/trade_history.md#Keyboard Sorting and Row Expansion",
             "docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md",
@@ -70,10 +71,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-17 pass A — 20 raised (approved label 'Show notes for…' is false for rows with no notes; every row with a trade id expands to the Trade Journal → Product Owner ruled 'Show trade journal for {TICKER}, exited {date}', 2026-12-17; trade_history.md v1.26); 6 done (5 specs expand rows by clicking ticker text, which still toggles via the row; all pass locally); 4 done (journey fixture rows: one with notes and tags, one with none); 5 medium; 1,2,3,7,8,11,17,18,19,21,23,24 N/A (no data, lib or state change). | First-time-right: 2026-12-17 pass B — 9 done; 10 done (spec v1.26 in commit); 13 done; 22 N/A."
+          "notes": "First-time-right: 2026-12-17 pass A — 20 raised (approved label 'Show notes for…' is false for rows with no notes; every row with a trade id expands to the Trade Journal → Product Owner ruled 'Show trade journal for {TICKER}, exited {date}', 2026-12-17; trade_history.md v1.26); 6 done (5 specs expand rows by clicking ticker text, which still toggles via the row; all pass locally); 4 done (journey fixture rows: one with notes and tags, one with none); 5 medium; 1,2,3,7,8,11,17,18,19,21,23,24 N/A (no data, lib or state change). | First-time-right: 2026-12-17 pass B — 9 done; 10 done (spec v1.26 in commit); 13 done; 22 N/A. | CI b8a16dec: every workflow success (Playwright 50106389359, Lighthouse 50106389280). Deviation check: none (label wording per Product Owner ruling recorded in trade_history.md v1.26)."
         },
         "ST-03": {
           "title": "Give every chart a text alternative",
@@ -99,7 +100,7 @@
         "ST-04": {
           "title": "Stop the Signals card and two Performance rows scrolling the page sideways on a 320 px phone",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2370,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -109,13 +110,18 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/signals.md#320 px Reflow (v9.20 design gate)",
+            "docs/specs/frontend/pages/performance.md#320 px Reflow (v9.20 design gate)",
+            "docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md",
+            "tests/e2e/phone-reflow.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-17 pass A — 4 done (phone-reflow and journey fixtures populate a new signal card with Plan this, the Tax year report and the All Time heatmap); 21 N/A (nothing replaced); 7 done (design record names 2 signal buttons; a new card also shows Plan this between them, so all three stack in order; signals.md v0.12); 24 done (AC 2 'existing Signals and Performance specs' = signal-card, performance, reports-performance-tab, tax-year-*, sector-heatmap: 42 passed); 1,2,3,5(medium),6,8,11,17,18,19,20,23 N/A (class-only layout change). | First-time-right: 2026-12-17 pass B — 9 done (the fix also cleared 5 wcag22 KNOWN reflow entries: BLG-FE-347 Dismiss, Download PDF, <-£500; BLG-FE-352 Entry Analysis, Holding Period, which came from the widened page; removed as stale); 10 done; 13 done."
         },
         "ST-05": {
           "title": "Bring the Exit dialog, Trade Plan and Trade Entry forms into line with the error-message standard",
@@ -855,7 +861,8 @@
   "blocked_items": [],
   "delegated_items": [],
   "completed_items": [
-    "ST-01"
+    "ST-01",
+    "ST-02"
   ],
   "open_escalations": {},
   "merge_gate": {
@@ -872,7 +879,8 @@
   },
   "process_notes": [
     "2026-12-17T16:03:30Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 36 stories recorded with sealed delegation classes; GitHub issues #2367-#2402 pre-exist from sync gh (STEP 1, no gap). Per-story spec_references are populated as each EPIC executes. Committed to main with status Executing (BLG-GOV-430).",
-    "2026-12-17T16:49:38Z ST-01 done at ddef9316; Lighthouse failed at Chrome launch (infrastructure) and was re-run; other workflows green."
+    "2026-12-17T16:49:38Z ST-01 done at ddef9316; Lighthouse failed at Chrome launch (infrastructure) and was re-run; other workflows green.",
+    "2026-12-17T17:06:45Z ST-02 done at b8a16dec (all CI green); its Lighthouse run also clears ST-01's infrastructure failure."
   ],
   "sealed": false,
   "sealed_utc": null
