@@ -9,7 +9,7 @@
 
 ## Sprint: 2026-12-10__release-v9.19
 **Date:** 2026-12-17
-**Status:** Sprint_Complete — pending verification
+**Status:** Verified_with_deviations — 2026-12-17
 
 ### Capabilities now live (merged this sprint)
 

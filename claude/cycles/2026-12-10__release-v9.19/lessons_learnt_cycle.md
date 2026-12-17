@@ -61,3 +61,40 @@ Items: 4
 | 2 | Post-merge ACs still open: `BLG-GOV-430` (ST-38 AC 2, the next sprint start) and `BLG-GOV-433` (ST-40 AC 2, the next Release Planning run) | Record and banner each when met. Do not re-grade ST-38 or ST-40 | Release Planning; Sprint Execution |
 | 3 | ST-35 was returned (`BLG-QA-229`) because no staging position has a stamped `stop_calculated_at`, and `GET /positions/stop-freshness` timed out on staging | Seat `BLG-QA-229` only once a staging position is stamped, or pair it with a story that makes staging run the nightly position jobs (`BLG-OPS-232`) | Release Planning |
 | 4 | Shipped source items are not all bannered yet: the source items of the 41 merged stories, plus `BLG-FE-241`, whose ACs ST-21 met | Banner them at post-ship closure STEP 3.1, and leave them out of v9.20 candidate selection | Post-Ship Closure |
+
+---
+
+## Phase 4
+
+**Phase:** Delivery Verification
+**Cycle:** 2026-12-10__release-v9.19
+**Section anchor:** `## Phase 4` (stable — cycle_id in field above, not in header)
+**Filed:** 2026-12-17
+**Reviewed by:** PMO Lead
+**Invocation context:** invoking_routine `delivery_verification_prompt.md` (STEP 8.5); cycle_id `2026-12-10__release-v9.19`; phase Phase 4; prior_cycle_id `2026-11-18__release-v9.18`.
+**Prior cycle checked:** 2026-11-18__release-v9.18 (`lessons_learnt_cycle.md` `## Phase 4`). It filed 2 friction items. Each was re-checked by patch ID against `prompt_change_log.md` as of this run, and the named target file was read directly (BLG-GOV-312, LL-v9.1-Closure-01):
+1. **`LL-v9.18-P4-01`: planned production migrations at deploy were never tracked.** **Applied:** `execution_prompt.md` v3.97→v3.98 (`prompt_change_log.md` 2026-12-10). STEP 5.0's "Planned delegations" paragraph (line 916) now reads the sealed plan's Human-Delegation rows. It held this cycle: `sprint_close.md` gives a terminal outcome for all three planned delegations (ST-21, ST-23, ST-31). **Resolved; not a recurrence.**
+2. **`LL-v9.18-P4-02`: STEP 3's P3 rule had no path for a deviation accepted as-is.** **Applied:** `delivery_verification_prompt.md` v3.18→v3.19 (`prompt_change_log.md` 2026-12-10). STEP 3 item 3 now carries the rule. It was not exercised this cycle (no `DEV-*` filed). **Resolved; not a recurrence.**
+
+| friction_item | phase | type | classification | action | owner | target_date |
+|---------------|-------|------|----------------|--------|-------|-------------|
+| **A story with a seal-marked post-merge AC was graded with a made-up result value.** ST-16 is recorded `Pass (post-merge part tracked)` in `qa_evidence_EPIC-02.md`, which is not one of the values `qa_evidence_template.md` lists. The template says nothing about how to grade a story whose only open AC was marked `post-merge` at seal. That rule (graded on its in-sprint ACs, LL-v9.13-P3-03) lives only in `delivery_verification_prompt.md` STEP 2.1. **Blast radius:** one grade read by interpretation. No outcome changed (`BLG-OPS-221` was met in-cycle). Recovery cost: about 5 minutes at STEP 2.1. Propagation path: later EPICs may invent other labels, and a stricter run could flag them as unrecognised. | Phase 4 | E | defer | **Deferred patch.** File: `claude/system/templates/qa_evidence_template.md`. Section: the Result column note (line 34). Change: add "A story whose only open ACs were marked `post-merge` at seal is graded `Pass` (or `Pass with notes`); name the tracking item in Comments (LL-v9.13-P3-03). Do not add a qualifier to the Result value." Patch ID `LL-v9.19-P4-01`. | Head of Specs Team | Post-ship closure `2026-12-10__release-v9.19` |
+| **Sprint close listed a found P2 as open after another story in the same cycle had fixed it.** `BLG-FE-339` (SC-RF-08 restore race) was accepted on EPIC-02 as a quarantined flake. It was also ST-33's source item, fixed and un-quarantined on EPIC-05 (`7d084f4a`, 2026-12-14). `sprint_close.md`'s found-defect table still marks it **Open**, the "Fourteen found P2s are open" count includes it, and Phase 3 Carry-Forward #1 tells Release Planning to seat it in v9.20 as a quarantined flake. **Blast radius:** one stale item in the v9.20 candidate list and an overstated open-P2 count. Caught here by checking the slice's `**Source:**` lines. Recovery cost: about 10 minutes. Propagation path: Release Planning could re-seat a fixed item or count it against v9.20 capacity. | Phase 4 | C | defer | **Deferred patch.** File: `claude/system/execution_prompt.md`. Section: STEP 5 sprint close, "Deviations filed this sprint" found-defect table. Change: before marking a found P1/P2 `Open`, check whether it is the `**Source:**` of any story merged this cycle; if it is, mark it `Fixed by ST-xx (<sha>)` and leave it out of the open count and the carry-forward. Patch ID `LL-v9.19-P4-02`. This run's §4 already records `BLG-FE-339` as resolved in-cycle. Post-ship closure should correct Phase 3 Carry-Forward #1 when it reads it. | Head of Specs Team; PMO Lead | Post-ship closure `2026-12-10__release-v9.19` |
+
+**What worked well:**
+- Every preflight gate passed on the first invocation, for the eighth cycle running. All six QA evidence logs were signed, dated and carried Merge Gate Confirmations, and GitHub confirmed all six PRs `MERGED` at their recorded times.
+- The five P2 acceptances that were missing at merge were caught and recorded at sprint close (Phase 3 friction item 2), before this run. §4 needed no new acceptance and no question to the user beyond the §9 sign-off.
+- Every seal-marked post-merge AC that could be met in-cycle was met and bannered before verification, including ST-12's `Pass_with_deviation` gap (`BLG-QA-285`, 2026-12-17). LL-v9.16-P4-01's `Resolved post-merge` path was used as written.
+- All 53 `test_scenarios` references resolved on disk. The only test gap (ST-12 Journey 4's inferred 3.3.1/3.3.3 cells) was already covered by an existing item's AC (`BLG-FE-342`), so no duplicate backlog item was filed.
+- The System Status Report needed only the routine status-line update.
+
+**Recurrence Notes:**
+- Both v9.18 Phase 4 rows are dispositioned **Applied** above (AUD-2026-10-08-004 row-completeness). None was carried.
+- Scope-gap check (AUD-2026-11-03-004): item 1 targets `qa_evidence_template.md`, which had no patch in the last 3 cycles (v1.18, 2026-10-08), so it is new. Item 2 targets `execution_prompt.md` STEP 5's found-defect table. The patches there in the last 3 cycles (`LL-v9.18-P4-01` at STEP 5.0, and ST-38/ST-39 at STEP 0 and §9.2) target other sections, so it is new. It is related to Phase 3 friction item 2 (P2 acceptance missing at close) in being a sprint-close found-defect bookkeeping gap. The mechanism differs (acceptance missing versus a fix not reconciled), so it is not a recurrence. The Head of Specs Team may want to fold both into one STEP 5 found-defect reconciliation step.
+- Observation, not a friction item: `BLG-BE-247` (P2, RLS on runtime-created tables) was filed in-cycle from a Supabase advisor review, not from a story. It appears in this report's §5 so that it is not missed, but sprint close has no section for in-cycle filings outside stories.
+
+Severity calls were not contested. The DoQ sign-offs, `sprint_close.md` and this run agree on P3 for ST-12's gap and P2 for every found defect. The user, acting as Director of Quality and Product Owner, gave the §9 sign-off in one step (2026-12-17). The pre-seal gate (LL-v2.4-DV-01) held.
+
+### Phase 4 Recurrence Escalations
+
+None.
