@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { TrendingUp, TrendingDown, ChevronDown, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Search } from "lucide-react";
 import { DataTable, TableHeader, TableHead, TableBody, TableRow, TableCell } from "../ui/DataTable";
 import SortableHeader, { sortState } from "../ui/SortableHeader";
+import { FOCUS_RING } from "../../lib/focusRing";
 import { cn } from "../../lib/utils";
 import PlanVsReality from "./PlanVsReality";
 import TradeDebrief from "./TradeDebrief";
@@ -245,6 +246,9 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
           const hasNotes  = trade.entry_note || trade.exit_note;
           const hasTags   = trade.tags && trade.tags.length > 0;
           const hasExpandableContent = hasNotes || hasTags || !!trade.id;
+          const detailRowId = `trade-history-detail-${tradeId}`;
+          const tickerLabel = trade.ticker?.replace(".L", "") ?? "";
+          const exitLabel   = format(new Date(trade.exit_date), "d MMM yy");
 
           // R-multiple for this row
           const rVal    = rMap.get(String(tradeId)) ?? null;
@@ -261,10 +265,24 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
                 {/* Ticker + market */}
                 <TableCell className={TD_CLASS}>
                   <div className="flex items-center gap-2">
+                    {/* ST-02 (EPIC-01, v9.20, BLG-FE-351): the chevron is a disclosure
+                        button (the Alert History pattern), so Tab reaches it and Enter
+                        and Space open the Trade Journal row. It stops propagation, so
+                        one mouse click toggles once; the row click still toggles. */}
                     {hasExpandableContent && (
-                      isExpanded
-                        ? <ChevronDown  className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-                        : <ChevronRight className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={detailRowId}
+                        aria-label={`Show trade journal for ${tickerLabel}, exited ${exitLabel}`}
+                        onClick={(e) => { e.stopPropagation(); toggleRow(tradeId); }}
+                        data-testid="trade-row-toggle"
+                        className={cn("inline-flex items-center justify-center w-6 h-6 -ml-1 rounded text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white", FOCUS_RING)}
+                      >
+                        {isExpanded
+                          ? <ChevronDown  className="w-4 h-4" aria-hidden="true" />
+                          : <ChevronRight className="w-4 h-4" aria-hidden="true" />}
+                      </button>
                     )}
                     <span className="font-medium text-slate-900 dark:text-white">{trade.ticker?.replace(".L", "")}</span>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
@@ -366,7 +384,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
 
               {/* Expanded journal row — colSpan 11 (ST-03 added Net R column) */}
               {isExpanded && hasExpandableContent && (
-                <TableRow key={`${tradeId}-details`} className="bg-slate-50 dark:bg-slate-900/50 border-t-2 border-slate-200 dark:border-slate-700/50">
+                <TableRow key={`${tradeId}-details`} id={detailRowId} className="bg-slate-50 dark:bg-slate-900/50 border-t-2 border-slate-200 dark:border-slate-700/50">
                   <TableCell colSpan={11} className="!p-0">
                     <div className="w-full px-6 py-5 space-y-5">
                       <div className="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-700/50">

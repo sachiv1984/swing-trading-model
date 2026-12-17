@@ -67,9 +67,6 @@ const KNOWN = {
       ['cut off at 320px: span "All Markets"', 'BLG-FE-353', 1, FONT],
       ['cut off at 320px: span "All Results"', 'BLG-FE-353', 1, FONT],
     ],
-    '2.1.1': [
-      ['clickable but not focusable: tr "AAPL', 'BLG-FE-351'], ['clickable but not focusable: tr "VOD', 'BLG-FE-351'],
-    ],
   },
   Signals: {
     '1.4.10': [
