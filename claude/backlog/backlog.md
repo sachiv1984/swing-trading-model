@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-17 (BLG-QA-285 bannered ✅ COMPLETE — screen-reader listen-through recorded); prior — 2026-12-17 (ST-24 staging check, v9.19 — 2 new items: BLG-AI-42, BLG-OPS-232; BLG-FE-328 bannered ✅ COMPLETE); prior — 2026-12-17 (DEL-20261215-03 review, ST-23, v9.19 — 1 new item: BLG-BE-246; BLG-AI-35 bannered ✅ COMPLETE); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (session, v9.19 — 1 new item: BLG-BE-247, RLS on runtime-created tables); prior — 2026-12-17 (BLG-QA-285 bannered ✅ COMPLETE — screen-reader listen-through recorded); prior — 2026-12-17 (ST-24 staging check, v9.19 — 2 new items: BLG-AI-42, BLG-OPS-232; BLG-FE-328 bannered ✅ COMPLETE); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9043,6 +9043,30 @@ The regenerated INTC 2026-09-08 debrief says "exited at $105.50 when the stop at
 - A test built from INTC 2026-09-08's real figures produces a summary that does not say the $60.83 stop was hit
 - A trade that exits at or just under its stop (DELL 2026-09-24's figures) still says the stop was hit
 - The count of affected production trades is recorded in this item or the ops record
+
+---
+
+### BLG-BE-247 — Turn on row-level security for every table the backend creates, and check it in CI
+**Priority:** P2 (Medium)
+**Type:** Backend / Security
+**Owner:** Cybersecurity & Trust Lead; Data Model & Domain Schema Owner; Backend Engineering Patterns Owner
+**Source:** Supabase security advisor remediation, the user in session — 2026-12-17
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+On 2026-12-17 production had row-level security (RLS) off on 41 of 44 public tables, so Supabase's public REST API (the `anon` and `authenticated` roles) could read and write them with the project's public key. The user turned RLS on for all 41 by hand (no policies; the backend connects as `postgres`, which owns every table and has `rolbypassrls`, so the app is unaffected). But the backend creates tables at runtime: 29 `CREATE TABLE IF NOT EXISTS` statements in `backend/database.py` and 12 elsewhere in `backend/`. Any table first created that way after 2026-12-17, on production, staging or a new environment, starts with RLS off, and the exposure returns without anyone noticing. Staging was not checked.
+
+**Scope**
+- Make every runtime `CREATE TABLE` also run `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` (one shared helper, idempotent), including the 12 creators outside `database.py`
+- Add a CI check (script plus test) that fails when a backend `CREATE TABLE` has no matching RLS step
+- Run the same check on staging's Supabase project and enable RLS there if needed (Human-Delegation; read-only query first)
+- Record the decision in `data_model.md`: every public table has RLS on with no policies; access is only through the backend's `postgres` role; a policy is added only if a table is ever served through the Supabase client API
+
+**Acceptance Criteria**
+- A test creates each table through its `ensure_*` function on a scratch Postgres and finds `relrowsecurity = true` on all of them
+- The CI check fails on a deliberately added `CREATE TABLE` with no RLS step, and passes on the current backend
+- `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity;` returns no rows on production and staging, with the date of each read recorded
 
 ---
 
