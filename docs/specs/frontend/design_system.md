@@ -3,10 +3,11 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.38
-**Last Updated:** 2026-12-17 (ST-03, EPIC-01, v9.20, BLG-FE-350 — §Accessibility: chart text alternatives rule, approved by the Head of UX & Design 2026-12-17); prior — 2026-12-14 (ST-34, EPIC-05, v9.19, BLG-QA-281 — new `app-card` token replaces the dark card gradient; Head of UX & Design ruling 2026-12-14); prior — 2026-12-11 (ST-15, EPIC-02, v9.19, BLG-FE-317 — §Accessibility motion guideline: page headers do not animate); prior history retained — see prior entries in version control
+**Version:** 1.39
+**Last Updated:** 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Error Messages 5: Exit dialog, Trade Plan and Trade Entry removed; shared `ErrorSummary` named); prior — 2026-12-17 (ST-03, EPIC-01, v9.20, BLG-FE-350 — §Accessibility: chart text alternatives rule, approved by the Head of UX & Design 2026-12-17); prior — 2026-12-14 (ST-34, EPIC-05, v9.19, BLG-QA-281 — new `app-card` token replaces the dark card gradient; Head of UX & Design ruling 2026-12-14); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
 **v1.36 (ST-15, EPIC-02, v9.19, BLG-FE-317):** §Accessibility motion-vs-contrast guideline: `PageHeader` has no entrance animation (plain `div`, title at full opacity on first paint); the fades below the header are unchanged. Design source: `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §4.
+**v1.39 (ST-05, EPIC-01, v9.20, BLG-FE-342):** §Error Messages 5 drops the Exit dialog, Trade Plan and Trade Entry, which now meet §1–§4 with the shared `ErrorSummary` component.
 **v1.38 (ST-03, EPIC-01, v9.20, BLG-FE-350):** §Accessibility gains the chart text alternatives rule: every chart has a name (`title`), a one-sentence summary (`desc`, from `src/lib/chartSummary.js`) and a "Show data" table (`ChartDataToggle`). Head of UX & Design approval 2026-12-17.
 
 **v1.37 (ST-34, EPIC-05, v9.19, BLG-QA-281):** §Semantic Colour Tokens gains a ninth token, `app-card` (white / solid slate-900), for the themed card. It replaces the 22 `bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800` cards (Head of UX & Design ruling 2026-12-14): axe cannot judge text contrast over a gradient, and the loss pill measured 4.49:1 at the slate-800 end. Light theme unchanged except that the `PositionCard` corner glow is removed (ruling 2026-12-15).
@@ -577,14 +578,11 @@ Design source: `docs/design/2026-08-05__release-v8.3/form-validation-error-messa
 
 #### 5. Forms that do not yet meet this standard
 
-Inventory of `src/` on 2026-12-10 (branch `exec/2026-12-10__release-v9.19/EPIC-01`), every component with form inputs that the user submits. "Summary" applies only where §2 requires one. Later stories bring each form into line (tracked by `BLG-FE-342`); this table is the list they work from.
+Inventory of `src/` on 2026-12-10 (branch `exec/2026-12-10__release-v9.19/EPIC-01`), every component with form inputs that the user submits. "Summary" applies only where §2 requires one. Later stories bring each form into line (tracked by `BLG-FE-342`); this table is the list they work from. *(v1.39, ST-05, EPIC-01, v9.20: the Exit dialog, Trade Plan and Trade Entry meet the standard and are removed; they use the shared `ErrorSummary` (`src/components/ui/ErrorSummary.js`, with `FieldError` and `fieldErrorProps`), which the forms below reuse.)*
 
 | Form (file) | Gaps against this standard |
 |-------------|----------------------------|
 | Settings (`Settings.js`) | Blocked save shows the toast "Please fix the errors below before saving" instead of a summary; inline field errors have no `aria-invalid`/`aria-describedby`; server messages pass through with "Value error, " stripped but otherwise raw, with the fallback "Invalid value"; save failure only in a toast ("…please check your values and try again"). `BLG-UX-06` covers one save-time case. |
-| Exit dialog (`ExitModal.js`) | The submit is disabled while fields are incomplete, with no field message; no `aria-invalid`; no summary. The whole-form submit error is shown in the dialog with `role="alert"` (meets §4). |
-| Trade Plan (`TradePlan.js`) | Four submit guards disable the button without saying why; the one inline message ("Reason must be at least 10 characters.") has no `aria-invalid`/`aria-describedby`; no summary. |
-| Trade Entry (`TradeEntry.js`) | Nearest to the standard (`aria-invalid` and described messages on the FX and ATR fields). Gaps: a save failure shows only in a toast; the other fields are not marked; no summary. Risk % and entry-date labels are `BLG-FE-286`. |
 | Alert thresholds (`AlertThresholdsSection.js`) | Inline validation message with no `aria-invalid`/`aria-describedby`; save failure "Failed to save alert rule. Please try again." breaks §3. |
 | Custom price alerts (`CustomPriceAlertsSection.js`) | Messages "Invalid format. Use 1–10 alphanumeric characters." and "Ticker is required." break §3 ("invalid"; no fix stated); no `aria-invalid`/`aria-describedby`. |
 | Cash Management (`CashManagementModal.js`) | A failed transaction shows only in a toast, with raw server text possible; amount validation by disabled button only. |

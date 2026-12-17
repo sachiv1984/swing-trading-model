@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-17 (session — 1 new item added: BLG-SPEC-246, from ST-03 EPIC-01 v9.20); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` §6 dispositions, user-directed — 105 stale-tagged open items retargeted to v9.20 by the PMO Lead; ACs added to `BLG-GOV-200` and `BLG-GOV-201`); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 12, `GROOM-20261217-01` — 44 completed items archived to `backlog_archive.md`; 1 new item: BLG-SPEC-245 (spec-debt deep review)); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (ST-05, EPIC-01, v9.20 — BLG-FE-342 narrowed to the nine forms still in design_system.md §Error Messages 5); prior — 2026-12-17 (session — 1 new item added: BLG-SPEC-246, from ST-03 EPIC-01 v9.20); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` §6 dispositions, user-directed — 105 stale-tagged open items retargeted to v9.20 by the PMO Lead; ACs added to `BLG-GOV-200` and `BLG-GOV-201`); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7669,24 +7669,24 @@ Nine primitives in `src/components/ui/` (`button.js`, `input.js`, `textarea.js`,
 
 ---
 
-### BLG-FE-342 — Bring the 12 forms listed in the error-message standard into line with it
-**Priority:** P2 (Medium) for the Exit dialog, Trade Plan and Trade Entry; P3 (Low) for the other nine forms (raised by the Product Owner, EPIC-01 PR review, 2026-12-11: those three are on the core journeys, where ST-12 recorded 3.3.1/3.3.3 Fail)
+### BLG-FE-342 — Bring the nine remaining forms listed in the error-message standard into line with it
+**Priority:** P3 (Low) (the P2 part — Exit dialog, Trade Plan and Trade Entry, raised by the Product Owner at the v9.19 EPIC-01 PR review, 2026-12-11 — shipped in v9.20 ST-05)
 **Type:** Frontend / UX
 **Owner:** Frontend Specifications & UX Documentation Owner; Head of Engineering
-**Source:** ST-06 (EPIC-01, v9.19, `BLG-SPEC-240`) — `design_system.md` v1.30 §Error Messages, approved by the Head of UX & Design 2026-12-10 (`ESC-EXEC-20261210-01`, option (a)) — 2026-12-10
-**Effort:** L (~3–4 days; can be split per form)
-**Provisional-Target:** v9.20 for the Exit dialog, Trade Plan and Trade Entry; TBD for the rest
+**Source:** ST-06 (EPIC-01, v9.19, `BLG-SPEC-240`) — `design_system.md` v1.30 §Error Messages, approved by the Head of UX & Design 2026-12-10 (`ESC-EXEC-20261210-01`, option (a)) — 2026-12-10; narrowed to nine forms by ST-05 (EPIC-01, v9.20) — 2026-12-17
+**Effort:** L (~2–3 days; can be split per form)
+**Provisional-Target:** TBD
 
 **Problem**
-`design_system.md` v1.30 §Error Messages sets one error standard (an inline message per field with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, plain wording with no "invalid" or "please", form errors not only in toasts, and a submit that is not disabled to signal invalid input). Its §5 lists 12 forms that do not meet it: Settings, Exit dialog, Trade Plan, Trade Entry, Alert thresholds, Custom price alerts, Cash Management, Ticker Universe add, Watchlist entry, Saved filters, Split confirmation and Trade reflection. Until they are fixed, the app keeps the mixed error handling the re-review found (§9.1, §13.2), and screen-reader users are not told which field failed or why.
+`design_system.md` §Error Messages sets one error standard (an inline message per field with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, plain wording with no "invalid" or "please", form errors not only in toasts, and a submit that is not disabled to signal invalid input). Its §5 lists nine forms that do not meet it: Settings, Alert thresholds, Custom price alerts, Cash Management, Ticker Universe add, Watchlist entry, Saved filters, Split confirmation and Trade reflection. Until they are fixed, the app keeps the mixed error handling the re-review found (§9.1, §13.2), and screen-reader users are not told which field failed or why. (v9.20 ST-05 brought the Exit dialog, Trade Plan and Trade Entry into line and built the shared `ErrorSummary` component, `src/components/ui/ErrorSummary.js`, for these forms to reuse.)
 
 **Scope**
-- For each listed form: inline messages with `aria-invalid` and `aria-describedby`; an error summary with focus move for multi-field forms; an enabled submit; wording per §Error Messages 3; whole-form failures shown in the form, not only in a toast
+- For each of the nine forms: inline messages with `aria-invalid` and `aria-describedby` (`fieldErrorProps`, `FieldError`); an error summary with focus move for multi-field forms (`ErrorSummary`); an enabled submit; wording per §Error Messages 3; whole-form failures shown in the form, not only in a toast
 - Cross-reference `BLG-UX-06` (one Settings save-time case) and fold it in if it is still open
 - Remove each form's row from §Error Messages 5 as it is fixed
 
 **Acceptance Criteria**
-- Each listed form meets §Error Messages 1–4 (Playwright per form: a blocked submit shows the summary, focus moves to it, each summary link focuses its field, and the field has `aria-invalid="true"`)
+- Each of the nine forms meets §Error Messages 1–4 (Playwright per form: a blocked submit shows the summary, focus moves to it, each summary link focuses its field, and the field has `aria-invalid="true"`), recorded in the executing cycle's QA evidence log
 - §Error Messages 5 lists no form
 
 ---

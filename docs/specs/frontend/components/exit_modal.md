@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.2
-**Last Updated:** 2026-11-03 (v9.15 design gate — ST-03/BLG-FE-246: FX input label "FX rate — USD per £1 (GBP/USD)" with hint); prior — 2026-03-18; prior history retained — see prior entries in version control
+**Version:** 1.3
+**Last Updated:** 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Error Messages: per-field messages, error summary, Confirm Exit stays enabled); prior — 2026-11-03 (v9.15 design gate — ST-03/BLG-FE-246: FX input label "FX rate — USD per £1 (GBP/USD)" with hint); prior — 2026-03-18; prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Purpose & Usage Context
@@ -85,15 +85,21 @@ Dropdown options include:
   - Max 500 characters  
 
 ### Error Messages
-Displayed inline or as a field‑highlight:
-- “Insufficient shares”  
-- “FX rate required”  
-- “Exit price required”  
-- “Exit date cannot be before entry date”  
+*(v1.3, ST-05, EPIC-01, v9.20, BLG-FE-342. Design source: `docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md` §2, §3.1; standard: `design_system.md` §Error Messages 1–4.)*
+
+**Confirm Exit stays enabled**; it is disabled only while the exit request is in flight. Pressing it with an invalid field shows the shared `ErrorSummary` at the top of the dialog body ("There is a problem", one link per invalid field in field order, `role="alert"`), moves focus to the summary, and shows each field's message below it. Each invalid field has `aria-invalid="true"` and `aria-describedby` pointing at its message (`{field id}-error`, after the FX hint on the FX field). Following a summary link focuses its field. Messages first show on a submit attempt, then update as the user types; the summary disappears when every field is valid. Opening the dialog for another position starts clean.
+
+| Field | Condition | Message |
+|-------|-----------|---------|
+| Shares to Exit | empty, 0, or more than held | "Enter between 0.01 and {held} shares." |
+| Exit Price | empty, 0 or below | "Enter an exit price above 0." |
+| FX rate (US only) | empty, 0 or below | "Enter the FX rate (USD per £1) to save a US exit." |
+
+Not checked in the dialog today: the exit date against the entry date and the note's 500-character limit (Validation Rules above); neither has a message.
 
 ### API Error Handling
 If submission fails:
-- Modal shows error banner  
+- Modal shows error banner inside the dialog, `role="alert"` (unchanged in v1.3; meets `design_system.md` §Error Messages 4)  
 - Modal remains open so the user doesn’t lose input  
 - Retry action is available  
 

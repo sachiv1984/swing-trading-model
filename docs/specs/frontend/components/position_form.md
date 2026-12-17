@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.16
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — system stop captions drop "(§5)"; the no-valid-stop caption ends with a next step); prior — 2026-11-23 (ST-31, EPIC-05, v9.18, BLG-FE-225 — §ATR (14-day): the preview is cached per ticker and market for 5 minutes); prior — 2026-11-06 (v9.16 design gate — ST-05/BLG-FE-271: §Pre-Entry Checks plan-linked rows re-run the checks when the plan's snapshot is over 24 hours old or holds an unacknowledged WARN/FAIL); prior history retained — see prior entries in version control
+**Version:** 1.17
+**Last Updated:** 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Validation Errors: error summary and per-field messages; Create Position stays enabled; save failure in the form, not a toast); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — system stop captions drop "(§5)"; the no-valid-stop caption ends with a next step); prior — 2026-11-23 (ST-31, EPIC-05, v9.18, BLG-FE-225 — §ATR (14-day): the preview is cached per ticker and market for 5 minutes); prior history retained — see prior entries in version control
+**Design Source (v1.17):** docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md §2, §3.3
 **Design Source (v1.14):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md
 **Design Source (v1.12):** docs/design/2026-11-03__release-v9.15/trade-entry-pre-entry-checks/decision_record.md, docs/design/2026-11-03__release-v9.15/trade-entry-fx-rate/decision_record.md
 **Design Source (v1.10):** docs/design/2026-10-16__release-v9.13/initial-stop-at-or-below-zero/decision_record.md
@@ -348,10 +349,28 @@ All validation failures show inline error messages:
 - Entry note exceeding character limit
 - Typed ATR implausible: `5 × ATR ≥ entry price` (v1.9, ST-18). See §ATR (14-day).
 - Fetched ATR puts the stop at or below zero (v1.10, ST-06; Branch A ruled v1.11). See §Initial Stop.
-- These two are the only validations that disable submit. An unacknowledged WARN/FAIL pre-entry check also disables it (§Pre-Entry Checks, v1.13). That is an acknowledgement, not a validation error.
+- *(v1.17, ST-05, v9.20)* No validation disables Create Position any more; it is disabled only while the request is in flight (`design_system.md` §Error Messages 2). The two rules above and an unacknowledged WARN/FAIL pre-entry check now block the submit with a message instead.
+
+#### Error summary and messages (v1.17, ST-05, EPIC-01, v9.20, BLG-FE-342)
+
+Design source: `docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md` §2, §3.3. Pressing Create Position with any check below failing shows the shared `ErrorSummary` above the form card ("There is a problem", one link per failing field in page order, `role="alert"`), moves focus to it, and shows each message below its field with `aria-invalid="true"` and `aria-describedby`. Following a link focuses the field. Messages first show on a submit attempt, then update as the user types; the summary disappears when all pass.
+
+| Field (id) | Condition | Message |
+|------------|-----------|---------|
+| Ticker (`trade-entry-ticker`) | empty | "Enter a ticker." |
+| Fill Price (`trade-entry-price`) | empty, 0 or below | "Enter an entry price above 0." |
+| FX rate, US (`trade-entry-fx-rate`) | missing, 0 or below | "FX rate missing for US trades. Enter the rate to save." (unchanged) |
+| ATR (`trade-entry-atr`) | typed ATR implausible | the existing §ATR (14-day) message (unchanged; it does not say "invalid") |
+| ATR (`trade-entry-atr`) | fetched ATR puts the stop at or below zero | "The stop works out at 0 or below. Check the entry price and ATR." (the Initial Stop panel's "No valid stop" explanation stays) |
+| Number of Shares (`trade-entry-shares`) | empty, 0 or below | "Enter a number of shares above 0." |
+| Pre-entry acknowledgement (`trade-entry-pre-entry-ack`) | required and not ticked | "Confirm you have read the pre-entry checks." The Pre-Entry Checks panel opens so the box can take focus. Before a submit attempt the hint "Tick the acknowledgement in Pre-Entry Checks to save." shows under the button, as before. |
 
 ### Error Banner
-Shown when the API request to create a position fails.
+Shown when the API request to create a position fails: above Create Position, `role="alert"`, and what the user typed is kept (v1.17, ST-05; it was a toast only). A success toast stays.
+- The server refused with a reason (HTTP 400, e.g. insufficient funds): "The position was not added." with the server's reason on the next line.
+- Any other failure (network, 5xx, no reason given): "The position was not added. Try again in a moment."
+
+Wording ruling: Head of UX & Design (the user in session), 2026-12-17 — the reason replaces "Try again in a moment" when the server gives one, because retrying does not help a refusal such as insufficient funds.
 
 ---
 

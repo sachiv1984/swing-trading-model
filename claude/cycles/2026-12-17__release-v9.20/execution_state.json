@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-17T18:04:58Z",
+  "last_updated_utc": "2026-12-17T19:04:46Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -137,7 +137,7 @@
         "ST-05": {
           "title": "Bring the Exit dialog, Trade Plan and Trade Entry forms into line with the error-message standard",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2371,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -147,13 +147,21 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md",
+            "docs/specs/frontend/design_system.md#Error Messages",
+            "docs/specs/frontend/components/exit_modal.md#Error Messages",
+            "docs/specs/frontend/components/position_form.md#Validation Errors",
+            "docs/specs/frontend/pages/trade_plan.md#Validation and Error Summary (v9.20 design gate)",
+            "tests/e2e/form-error-summary.spec.js",
+            "tests/e2e/wcag22-journeys.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.build",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-17 pass A — 7 done (spec premises checked against code: Save Plan's guards are ticker-empty and in-flight, Abandon's are reason<10 and in-flight — the slice's 'four guards', listed in trade_plan.md v1.36; exit_modal.md listed an exit-date-before-entry and a 500-char note rule that nothing enforces, recorded as unchecked; Trade Plan create/update treated any HTTP answer as a save (apiFetch does not throw), so a refusal showed 'saved' — fixed, the decision's refusal line needs it); 20 raised (Trade Entry save failure: the approved 'Try again in a moment' misleads for a 400 refusal such as insufficient funds → Head of UX & Design ruling 2026-12-17, the user: server reason under 'The position was not added.' for a 400, else the approved line; position_form.md v1.17 §Error Banner); 2 done (worked examples: exit shares 0/0.01/held/held+1/empty, price 0/0.01/empty; summary none/one/several/all fixed; messages after the first submit, then live); 19 done (inputs changing after display: position change resets the Exit dialog, market UK/US adds or drops the FX row, a late pre-entry result adds the ack row and opens the panel, ATR preview arriving late moves the stop row, a pending request disables only then); 6 done (collision grep: old copy 'Must be between', 'Price must be greater', 'Reason must be at least', the Insufficient-funds toast and every toBeDisabled on the three submits — SC-TP-04, SC-E03-14/15b, SC-TAU-02/04, SC-TAP-06/07/08, SC-CASH-06 updated); 5 high (new shared ErrorSummary); 4 done (journey fixtures; FES spec uses the journey mocks); 17 N/A (no stored state); 1,3,8,11,18,21,23,24 N/A (no data field, no src/lib module, no time rule, nothing replaced). | First-time-right: 2026-12-17 pass B — 9 done (high review found 4 pre-entry scenarios still expecting a disabled Create Position, SC-TEPC-04/05/11/13: fixed in this commit; the Trade Plan refusal-as-save bug fixed in-file); 10 done (exit_modal.md v1.3, position_form.md v1.17, trade_plan.md v1.36, design_system.md v1.39 §Error Messages 5, BLG-FE-342 narrowed to nine forms, in this commit); 13 done (design_system §5 table read back: 9 rows, 4 pipes each); 19 done (asserted: summary none/one/several/fixed, US FX row, ack row, 5xx and 400 save failures); 22 N/A. Tests: form-error-summary SC-FES-01..06 (6 passed); journeys 3.3.1 for the three forms pass with their KNOWN entries removed; related suites 223 passed + the 4 fixed scenarios 18/18."
         },
         "ST-06": {
           "title": "Make the WCAG 2.2 Daily Position Monitor journey reliable and end its quarantine",

@@ -44,7 +44,6 @@ const PERFORMANCE_REFLOW = [
   ['scrolls sideways at 320px: div[data-testid=performance-report-tabs]', 'BLG-FE-352', 1, FONT],
 ];
 const FOCUS_RETURN = ['focus not returned', 'BLG-FE-346'];
-const SUBMIT_DISABLED = ['submit disabled while invalid', 'BLG-FE-342'];
 const KNOWN = {
   'Positions (table)': { '1.4.10': [['cut off at 320px: div "Strategy Compliance', 'BLG-FE-353', 1, FONT]] },
   Notifications: {
@@ -77,13 +76,10 @@ const KNOWN = {
   },
   Journal: { '1.4.10': [['scrolls sideways at 320px: div[data-testid=journal-tabs]', 'BLG-FE-352']] },
   'Exit Position dialog': { '2.4.3': [FOCUS_RETURN] },
-  'Exit Position form': { '3.3.1': [SUBMIT_DISABLED] },
   'Daily Position Monitor': { '2.4.3': [FOCUS_RETURN] },
   'Screener add-to-watchlist panel': { '2.4.3': [FOCUS_RETURN] },
   'Ask the AI chat': { '2.4.3': [FOCUS_RETURN] },
   'Command palette': { '2.4.3': [FOCUS_RETURN] },
-  'Trade Plan form': { '3.3.1': [SUBMIT_DISABLED] },
-  'Trade Entry form': { '3.3.1': [SUBMIT_DISABLED] },
 };
 
 const DESKTOP = { width: 1280, height: 800 };
@@ -305,10 +301,10 @@ test.describe('WCAG 2.2 journeys — command palette and first-visit tip (ST-12)
 });
 
 // 3.3.1 / 3.3.3: submitting a journey form with a required field empty must
-// name the field and the problem in text, linked to the field. The forms the
-// journeys use are listed as non-conforming in design_system.md §Error
-// Messages 5 and tracked by BLG-FE-342; a form that starts to pass fails this
-// test until its KNOWN entry is removed.
+// name the field and the problem in text, linked to the field. The three
+// journey forms meet design_system.md §Error Messages since v9.20 ST-05, so
+// none has a KNOWN entry; tests/e2e/form-error-summary.spec.js checks each
+// form's summary, focus and links.
 // [name, route, open (returns the form's scope), submit button name]
 const FORMS = [
   ['Exit Position form', '/#/positions', async (page) => {

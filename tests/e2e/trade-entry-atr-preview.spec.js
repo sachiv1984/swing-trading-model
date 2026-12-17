@@ -13,7 +13,7 @@
  *   SC-TAP-04  A typed ATR takes precedence: the hint hides and the typed ATR drives the stop
  *   SC-TAP-05  The submitted payload carries a blank ATR when only the preview was used
  *   SC-TAP-06  ST-06 (EPIC-02, v9.13, BLG-BE-180): a preview ATR where 5 × ATR ≥ entry shows "No valid stop",
- *              never a negative or zero stop, explains why, shows Risk "—" and disables Create Position
+ *              never a negative or zero stop, explains why, shows Risk "—" and blocks Create Position (v9.20 ST-05: an enabled button that shows the error summary)
  *              (position_form.md v1.11 §Initial Stop, Branch A — ESC-EXEC-20261017-02)
  *   SC-TAP-07  ST-06: the boundary 5 × ATR == entry is also "No valid stop"
  *   SC-TAP-08  ST-06: a 400 at save (ATR moved between preview and save) shows the server's message
@@ -182,7 +182,7 @@ test('SC-TAP-05: the payload submits a blank ATR when only the preview was used'
 // Backend: tests/test_add_position_stop_handling.py TestFetchedAtrRejected.
 // ---------------------------------------------------------------------------
 
-test('SC-TAP-06: a preview ATR with 5 × ATR above entry shows "No valid stop", Risk "—", and disables submit', async ({ page }) => {
+test('SC-TAP-06: a preview ATR with 5 × ATR above entry shows "No valid stop", Risk "—", and blocks submit with a summary', async ({ page }) => {
   await mockFallback(page);
   await mockAtrPreview(page, { atr: 25 }); // 100 − 5 × 25 = −25
   await gotoTradeEntry(page);
@@ -200,7 +200,12 @@ test('SC-TAP-06: a preview ATR with 5 × ATR above entry shows "No valid stop", 
   await expect(page.getByTestId('system-initial-stop')).not.toContainText('£0.00');
   await expect(page.getByTestId('risk-to-stop')).toHaveText('—');
   await expect(page.getByTestId('sizing-empty-hint')).toBeVisible();
-  await expect(page.getByRole('button', { name: /create position/i })).toBeDisabled();
+  // ST-05 (v9.20): Create Position stays enabled; pressing it names the stop, linked to the ATR field.
+  await page.getByRole('button', { name: /create position/i }).click();
+  await expect(page.getByTestId('trade-entry-error-summary').getByRole('link'))
+    .toHaveText(['The stop works out at 0 or below. Check the entry price and ATR.']);
+  await expect(page.locator('#trade-entry-atr')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#trade-entry-atr-error')).toHaveText('The stop works out at 0 or below. Check the entry price and ATR.');
 });
 
 test('SC-TAP-07: the boundary 5 × ATR == entry is also "No valid stop"', async ({ page }) => {
@@ -211,7 +216,8 @@ test('SC-TAP-07: the boundary 5 × ATR == entry is also "No valid stop"', async 
 
   await expect(page.getByTestId('system-initial-stop-value')).toHaveText('No valid stop');
   await expect(page.getByTestId('initial-stop-invalid')).toBeVisible();
-  await expect(page.getByRole('button', { name: /create position/i })).toBeDisabled();
+  await page.getByRole('button', { name: /create position/i }).click();
+  await expect(page.getByTestId('trade-entry-error-summary')).toContainText('The stop works out at 0 or below.');
 });
 
 test('SC-TAP-08: a 400 at save (the ATR moved after the preview) shows the server message', async ({ page }) => {
@@ -227,7 +233,8 @@ test('SC-TAP-08: a 400 at save (the ATR moved after the preview) shows the serve
   await expect(page.getByTestId('system-initial-stop-value')).toHaveText('£90.00');
 
   await page.getByRole('button', { name: /create position/i }).click();
-  await expect(page.getByText(/The position was not recorded\. Check the entry price/)).toBeVisible({ timeout: 8000 });
+  // ST-05 (v9.20): the 400 reason shows in the form, under "The position was not added."
+  await expect(page.getByTestId('trade-entry-save-error')).toContainText(/The position was not recorded\. Check the entry price/, { timeout: 8000 });
 });
 
 test('SC-TAP-09: entering the same ticker twice within the staleTime makes one ATR request', async ({ page }) => {

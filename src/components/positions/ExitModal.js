@@ -14,6 +14,7 @@ import { cn } from "../../lib/utils";
 import { formatCurrency, formatPercent, currencyForMarket } from "../../lib/format";
 import { todayLocal } from "../../lib/localDate";
 import { exitFailureKind, newExitIdempotencyKey } from "../../lib/exitIdempotencyKey";
+import ErrorSummary, { FieldError, fieldErrorProps } from "../ui/ErrorSummary";
 
 // Optional props (v9.13 ST-01, positions.md §Daily Position Monitor Exit Queue):
 //   preselect — { reason, note }: explicit Exit Reason pre-selection that
@@ -44,12 +45,22 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
   // is recorded once (position_endpoints.md, POST /positions/{id}/exit).
   const [idempotencyKey, setIdempotencyKey] = useState(() => newExitIdempotencyKey());
   const uncertainSeen = useRef(false);
+  // ST-05 (BLG-FE-342, v9.20; form-errors decision record §3.1): Confirm Exit
+  // stays enabled; a blocked submit shows the messages and the summary, then
+  // they update live as the user types.
+  const [attempted, setAttempted] = useState(false);
+  const [focusSummary, setFocusSummary] = useState(0);
+  const summaryRef = useRef(null);
+  useEffect(() => {
+    if (focusSummary && summaryRef.current) summaryRef.current.focus();
+  }, [focusSummary]);
 
   // Seed/reset when position changes
   useEffect(() => {
     if (!position) return;
     setSubmitting(false);
     setSubmitError(null);
+    setAttempted(false);
     setIdempotencyKey(newExitIdempotencyKey());
     uncertainSeen.current = false;
     const preselected = preselect?.reason || getExitCondition(position).reason;
@@ -103,7 +114,24 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
   const isValidShares =
     !!position && exitShares > 0 && exitShares <= Number(position.shares || 0);
   const isValidPrice = exitPrice > 0;
-  const canSubmit = !!position && isValidShares && isValidPrice && !submitting;
+  const rawFxRate = Number(exitData.exit_fx_rate);
+  const isValidFxRate =
+    !position || position.market !== "US" ||
+    (String(exitData.exit_fx_rate).trim() !== "" && Number.isFinite(rawFxRate) && rawFxRate > 0);
+  const canSubmit = !!position && isValidShares && isValidPrice && isValidFxRate && !submitting;
+
+  const sharesId = `${fieldId}-shares`;
+  const priceId = `${fieldId}-price`;
+  const fxId = `${fieldId}-fx-rate`;
+  const fieldErrors = {
+    [sharesId]: position && !isValidShares ? `Enter between 0.01 and ${position.shares} shares.` : null,
+    [priceId]: position && !isValidPrice ? "Enter an exit price above 0." : null,
+    [fxId]: position && !isValidFxRate ? "Enter the FX rate (USD per £1) to save a US exit." : null,
+  };
+  const shownError = (id) => (attempted ? fieldErrors[id] : null);
+  const summaryErrors = attempted
+    ? [sharesId, priceId, fxId].filter((id) => fieldErrors[id]).map((id) => ({ fieldId: id, message: fieldErrors[id] }))
+    : [];
 
   // === EXIT PROCEEDS CALCULATION ===
   
@@ -207,13 +235,10 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
 
   // Actions - FIX: Ensure proper number conversion and validation
   const handleConfirm = async () => {
-    if (!canSubmit || !position) {
-      console.error("Invalid exit data:", { 
-        exitShares, 
-        exitPrice, 
-        canSubmit,
-        exitData 
-      });
+    if (!position || submitting) return;
+    if (!canSubmit) {
+      setAttempted(true);
+      setFocusSummary((n) => n + 1);
       return;
     }
     
@@ -328,6 +353,8 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                 </div>
               )}
 
+              <ErrorSummary errors={summaryErrors} summaryRef={summaryRef} testId="exit-error-summary" />
+
               {/* Top summary */}
               <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 grid grid-cols-3 gap-3 text-center">
                 <div>
@@ -352,7 +379,8 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                   <div className="space-y-1">
                     <Label htmlFor={`${fieldId}-shares`} className="text-xs text-slate-600 dark:text-slate-400">Shares to Exit</Label>
                     <Input
-                      id={`${fieldId}-shares`}
+                      id={sharesId}
+                      {...fieldErrorProps(sharesId, shownError(sharesId))}
                       type="number"
                       step="0.01"
                       min="0.01"
@@ -363,18 +391,15 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                       }
                       className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9"
                     />
-                    {!isValidShares && exitData.shares && (
-                      <p className="text-xs text-rose-700 dark:text-rose-400 mt-1">
-                        Must be between 0.01 and {position.shares}
-                      </p>
-                    )}
+                    <FieldError fieldId={sharesId} message={shownError(sharesId)} />
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor={`${fieldId}-price`} className="text-xs text-slate-600 dark:text-slate-400">
                       Exit Price ({currencySymbol})
                     </Label>
                     <Input
-                      id={`${fieldId}-price`}
+                      id={priceId}
+                      {...fieldErrorProps(priceId, shownError(priceId))}
                       type="number"
                       step="0.01"
                       min="0.01"
@@ -384,11 +409,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                       }
                       className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9"
                     />
-                    {!isValidPrice && exitData.exit_price && (
-                      <p className="text-xs text-rose-700 dark:text-rose-400 mt-1">
-                        Price must be greater than 0
-                      </p>
-                    )}
+                    <FieldError fieldId={priceId} message={shownError(priceId)} />
                   </div>
                 </div>
 
@@ -410,8 +431,8 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                       {/* ST-03 (BLG-FE-246, v9.15): one FX label and hint on every FX input */}
                       <Label htmlFor={`${fieldId}-fx-rate`} className="text-xs text-slate-600 dark:text-slate-400">FX rate — USD per £1 (GBP/USD)</Label>
                       <Input
-                        id={`${fieldId}-fx-rate`}
-                        aria-describedby={`${fieldId}-fx-rate-hint`}
+                        id={fxId}
+                        {...fieldErrorProps(fxId, shownError(fxId), `${fieldId}-fx-rate-hint`)}
                         type="number"
                         step="0.0001"
                         min="0.0001"
@@ -425,6 +446,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                         className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9"
                       />
                       <p id={`${fieldId}-fx-rate-hint`} data-testid="fx-rate-hint" className="text-xs text-slate-600 dark:text-slate-400">How many US dollars £1 buys.</p>
+                      <FieldError fieldId={fxId} message={shownError(fxId)} />
                     </div>
                   ) : null}
                 </div>
@@ -586,7 +608,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
           <Button
             onClick={handleConfirm}
             className="bg-rose-600 hover:bg-rose-700 text-white"
-            disabled={!canSubmit}
+            disabled={submitting}
           >
             {submitting ? "Exiting…" : "Confirm Exit"}
           </Button>

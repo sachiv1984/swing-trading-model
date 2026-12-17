@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.35
-**Last Updated:** 2026-12-17 (v9.20 design gate — ST-05/BLG-FE-342: §Validation and Error Summary per design_system.md §Error Messages); prior — 2026-12-10 (ST-05, EPIC-01, v9.19, BLG-FE-310 — §Regime at Entry Display: `unknown` → "Unknown" by ruling; loading and failed-status states); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5"); prior history retained — see prior entries in version control
+**Version:** 1.36
+**Last Updated:** 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Validation and Error Summary built; the four Save/Abandon guards listed); prior — 2026-12-17 (v9.20 design gate — ST-05/BLG-FE-342: §Validation and Error Summary per design_system.md §Error Messages); prior — 2026-12-10 (ST-05, EPIC-01, v9.19, BLG-FE-310 — §Regime at Entry Display: `unknown` → "Unknown" by ruling; loading and failed-status states); prior history retained — see prior entries in version control
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -810,7 +810,9 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 | Abandon reason (abandon dialog, single field, no summary) | fewer than 10 characters | "Enter a reason of at least 10 characters." |
 
 - Any other guard that disables Save today gets a row here, in this pattern, before it is built (the slice names four guards; the story lists them).
+- **The four guards (listed in ST-05, 2026-12-17):** Save Plan was disabled when the ticker was empty or a save was in flight; Abandon Plan was disabled when the reason had fewer than 10 characters or the abandon request was in flight. The two in-flight guards stay (`design_system.md` §Error Messages 2); the two input guards are the two rows above. No other guard disables Save.
 - **Server refusal:** field messages inline with the summary when the server names fields; otherwise above the Save button with `role="alert"`: "The plan was not saved. Try again in a moment." What the user typed is kept.
+- **Build notes (ST-05, v9.20):** the Ticker input has id `trade-plan-ticker` and its label is tied to it. Save Plan / Update Plan is disabled only while saving. A save the server refuses (any non-2xx answer) or a network failure shows the "not saved" line; before ST-05 a refusal read as a save. The server does not name fields for a plan save today, so the line is the only refusal message. In the abandon dialog, Abandon Plan stays enabled: pressed with a short reason, it shows the message under the reason (`aria-invalid`, `aria-describedby`) and focuses the field; the message also shows when the field loses focus, as before.
 
 ---
 
@@ -818,6 +820,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.36 | 2026-12-17 | ST-05 (EPIC-01, v9.20, BLG-FE-342): §Validation and Error Summary built: the four guards listed (two input guards become messages, two in-flight guards stay), build notes (ticker id, refusal handling, abandon dialog). Playwright: SC-TP-04, SC-E03-14, SC-E03-15b, `tests/e2e/form-error-summary.spec.js`. |
 | 1.35 | 2026-12-17 | v9.20 design gate — ST-05 (BLG-FE-342, P2 part): §Validation and Error Summary. Design source: `docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.34 | 2026-12-10 | ST-05 (EPIC-01, v9.19, BLG-FE-310): §Regime at Entry Display gains the `unknown` row ("Unknown", ruling 2026-12-10) and the loading and failed-status states. Built in `src/lib/regime.js` `regimeLabel`. |
 | 1.33 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Suggested-size line drops "§4.1" (BLG-UX-09 copy part); stored-stop line drops "; §5". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |

@@ -65,8 +65,14 @@ export default function PreEntryValidationPanel({
   onWarningsChange,
   onResultChange,
   acknowledgementResetReason = null,
+  // ST-05 (BLG-FE-342, v9.20): Trade Entry names the acknowledgement in its
+  // error summary; the box gets this id and, while ackError is set, the
+  // message and aria-invalid. The panel opens so the box can take focus.
+  ackId,
+  ackError = null,
 }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsedState, setCollapsed] = useState(false);
+  const collapsed = collapsedState && !ackError;
   const hasInputs = !!ticker && !!quantity && Number(quantity) > 0;
 
   const { data, isLoading, isError, dataUpdatedAt } = useQuery({
@@ -173,6 +179,9 @@ export default function PreEntryValidationPanel({
             <label className="flex items-center gap-2 mt-3 cursor-pointer">
               <input
                 type="checkbox"
+                id={ackId}
+                aria-invalid={ackError ? "true" : undefined}
+                aria-describedby={ackError && ackId ? `${ackId}-error` : undefined}
                 data-testid="override-acknowledgement-checkbox"
                 checked={overrideAcknowledged || false}
                 onChange={(e) => onOverrideChange(e.target.checked)}
@@ -180,6 +189,9 @@ export default function PreEntryValidationPanel({
               />
               <span className="text-xs text-amber-700 dark:text-amber-400">I acknowledge the advisory warnings</span>
             </label>
+          )}
+          {hasWarnings && ackError && ackId && (
+            <p id={`${ackId}-error`} className="mt-1 text-xs text-rose-700 dark:text-rose-400">{ackError}</p>
           )}
           {hasWarnings && RESET_NOTE_TEXT[acknowledgementResetReason] && !overrideAcknowledged && (
             <p

@@ -251,21 +251,35 @@ test('SC-TP-03c: a failed market status shows "—", not a loading state that ne
 });
 
 // ---------------------------------------------------------------------------
-// SC-TP-04 — Save button disabled when ticker is empty
+// SC-TP-04 — Save with an empty ticker shows the error summary (ST-05, v9.20)
 // ---------------------------------------------------------------------------
 
-test('SC-TP-04: Save Plan button is disabled when ticker field is empty', async ({ page }) => {
+test('SC-TP-04: Save Plan with an empty ticker shows the error summary and the ticker message', async ({ page }) => {
   await mockFallback(page);
   await mockMarketStatus(page);
+  let posts = 0;
+  await page.route(`${API}/trade-plans`, (route) => {
+    if (route.request().method() === 'POST') posts += 1;
+    return route.fallback();
+  });
   await gotoTradePlan(page);
 
-  // No ticker passed — button should be disabled
+  // trade_plan.md v1.36 §Validation and Error Summary: Save stays enabled.
   const saveBtn = page.getByRole('button', { name: /save plan/i });
-  await expect(saveBtn).toBeDisabled({ timeout: 5000 });
+  await expect(saveBtn).toBeEnabled({ timeout: 5000 });
+  await saveBtn.click();
+  const summary = page.getByTestId('trade-plan-error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole('link')).toHaveText(['Enter a ticker to save the plan.']);
+  const ticker = page.locator('#trade-plan-ticker');
+  await expect(ticker).toHaveAttribute('aria-invalid', 'true');
+  await expect(ticker).toHaveAttribute('aria-describedby', 'trade-plan-ticker-error');
+  expect(posts).toBe(0);
 
-  // Entering a ticker enables the button
-  await page.locator('input[placeholder*="AAPL"]').fill('MSFT');
-  await expect(saveBtn).toBeEnabled({ timeout: 3000 });
+  // Typing a ticker clears the message and the summary.
+  await ticker.fill('MSFT');
+  await expect(summary).toHaveCount(0);
+  await expect(ticker).not.toHaveAttribute('aria-invalid', 'true');
 });
 
 // ---------------------------------------------------------------------------

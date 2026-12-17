@@ -164,7 +164,7 @@ test('SC-TEPC-03: the n shortcut from Positions shows the pre-entry checks', asy
   await expectPanelResults(page);
 });
 
-test('SC-TEPC-04: a risk-off FAIL disables Submit until acknowledged, and the save records the override', async ({ page }) => {
+test('SC-TEPC-04: a risk-off FAIL blocks Submit until acknowledged, and the save records the override', async ({ page }) => {
   let body = null;
   await mockFallback(page);
   await mockValidation(page, { checks: RISK_OFF_CHECKS, advisory: 'fail' });
@@ -176,13 +176,25 @@ test('SC-TEPC-04: a risk-off FAIL disables Submit until acknowledged, and the sa
   await expect(regime).toHaveAttribute('data-status', 'fail', { timeout: 10000 });
   await expect(regime).toContainText('✗');
 
-  await expect(submit(page)).toBeDisabled();
+  // ST-05 (v9.20, position_form.md v1.17): Submit stays enabled; the hint
+  // shows until a submit attempt, which names the acknowledgement instead.
+  await expect(submit(page)).toBeEnabled();
   const helper = page.getByTestId('pre-entry-ack-required');
   await expect(helper).toHaveText('Tick the acknowledgement in Pre-Entry Checks to save.');
   await expect(submit(page)).toHaveAttribute('aria-describedby', 'pre-entry-ack-required');
+  await submit(page).click();
+  const summary = page.getByTestId('trade-entry-error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole('link')).toHaveText(['Confirm you have read the pre-entry checks.']);
+  const box = page.getByTestId('override-acknowledgement-checkbox');
+  await expect(box).toHaveAttribute('aria-invalid', 'true');
+  await summary.getByRole('link').click();
+  await expect(box).toBeFocused();
+  expect(body).toBeNull();
 
-  await page.getByTestId('override-acknowledgement-checkbox').check();
+  await box.check();
   await expect(helper).toHaveCount(0);
+  await expect(summary).toHaveCount(0);
   await expect(submit(page)).toBeEnabled();
 
   await submit(page).click();
@@ -200,7 +212,7 @@ test('SC-TEPC-05: an unknown regime FAILs, is never shown as a pass, and needs t
   await expect(regime).toHaveAttribute('data-status', 'fail', { timeout: 10000 });
   await expect(regime).toContainText('unknown');
   await expect(regime).not.toContainText('✓');
-  await expect(submit(page)).toBeDisabled();
+  await expect(submit(page)).toBeEnabled(); // ST-05: blocked with a message, not disabled
   await expect(page.getByTestId('pre-entry-ack-required')).toBeVisible();
 
   await page.getByTestId('override-acknowledgement-checkbox').check();
@@ -320,7 +332,7 @@ test('SC-TEPC-11: a fresh FAIL snapshot the plan did not acknowledge re-runs the
   await expect(page.getByTestId('pre-entry-checks-panel')).toHaveCount(1);
   await expect(page.getByTestId('pre-entry-checks-on-plan')).toHaveCount(0);
   await expect(page.getByTestId('pre-entry-check-regime_gate')).toHaveAttribute('data-status', 'fail', { timeout: 10000 });
-  await expect(submit(page)).toBeDisabled();
+  await expect(submit(page)).toBeEnabled(); // ST-05: blocked with a message, not disabled
   await expect(page.getByTestId('pre-entry-ack-required')).toBeVisible();
 
   await page.getByTestId('override-acknowledgement-checkbox').check();
@@ -351,7 +363,8 @@ test('SC-TEPC-13: a snapshot captured 25 hours earlier is stale and the checks r
   await expect(page.getByTestId('pre-entry-checks-panel')).toHaveCount(1);
   await expect(page.getByTestId('pre-entry-checks-on-plan')).toHaveCount(0);
   await expect(page.getByTestId('pre-entry-check-regime_gate')).toHaveAttribute('data-status', 'fail', { timeout: 10000 });
-  await expect(submit(page)).toBeDisabled();
+  // ST-05: the acknowledgement is required, shown by the hint (Submit stays enabled).
+  await expect(page.getByTestId('pre-entry-ack-required')).toBeVisible();
 });
 
 test('SC-TEPC-14: a linked plan with no snapshot shows the panel without a reason line', async ({ page }) => {
