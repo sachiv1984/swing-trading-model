@@ -67,3 +67,23 @@ A third run kept the shown sentences locally for the §13.2 reading: all six pas
 **Narrowed rule (after the runs; the user, as AI Compliance & Governance Officer, 2026-12-15):** four code review passes each found a way a date or count in a note ("June 23") could pass back as a different quantity ("23%", "23 trading days", "23 shares") under rules that guessed a number's unit from nearby words. The ruling was narrowed to fail closed: only numbers the note marks with `$`, `£` or `%` are taken from the notes, and the output must carry the same symbol; a currency amount with decimals ("2,354.39") may be written bare, since it cannot be a date or a count. Dates, counts and other numbers in the notes do not count. Every number in the six shown sentences of the §13.2 run still passes (checked with `unmatched_numbers()` on those sentences). The model was not re-run (the key had been deleted); attempts that repeat a date from a note ("June 30", "September 18" in the runs above) now fail and regenerate, so the shown count may be somewhat below 11 of 12.
 
 Regenerating the six production debriefs is a Human-Delegation step after deploy (`sprint_backlog.md` ST-23 note).
+
+## Production Regeneration Result
+
+On 2026-12-17 the user regenerated the six debriefs on production, after deploy (`DEL-20261215-03`).
+
+| Trade (exit) | Focus sentence shown |
+|--------------|----------------------|
+| WDC 2026-06-22 | Yes |
+| SNDK 2026-06-23 | No |
+| INTC 2026-07-01 | Yes |
+| WDC 2026-08-24 | Yes |
+| INTC 2026-09-08 | Yes |
+| DELL 2026-09-24 | Yes |
+
+5 of 6 show a focus sentence (none of the six showed one before the fix, apart from INTC 2026-09-08), so ST-23 AC 3 is met. Each number in the five sentences is either a source value (R, R gap, slippage, P&L %) or a number the trade's own note marks with `$` or `%` ("an extra ~$62 per share", "$8"). The production log line for SNDK's failed attempts lists the unmatched numbers; it was not read for this record.
+
+Two observations, neither a Condition 2 failure:
+- DELL writes the plan stop as "500.0" (the raw prompt value, no `$`). Prompt labelling is BLG-AI-41.
+- INTC 2026-09-08's summary sentence (deterministic, not model output) says "exited at $105.50 when the stop at $60.83 was hit". The position's `current_stop` was never trailed: it equals `initial_stop`, $60.83 (read-only check, 2026-12-17). Filed as BLG-BE-246.
+

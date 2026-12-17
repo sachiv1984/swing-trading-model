@@ -66,6 +66,7 @@ Last Updated: 2026-12-15
 - Local result after the fix (digits-only rule): 11 of 12 runs showed a focus sentence.
 - All six shown sentences pass the §13.2 checks, and still pass under the final symbol rule.
 - The production regeneration is `DEL-20261215-03`, after deploy.
+- **Production result (2026-12-17, `DEL-20261215-03` Resolved): AC 3 met.** 5 of the 6 regenerated debriefs show a focus sentence; SNDK 2026-06-23 shows none. Each number in the five sentences is a source value or a `$`/`%`-marked note number. One defect in the deterministic summary (not the AI text) filed as `BLG-BE-246`.
 
 `BLG-AI-41` (P2, v9.20) was filed for prompt labelling. DELL shows a "$24 loss" beside a +£0.29 P&L; SNDK calls the stop the exit.
 

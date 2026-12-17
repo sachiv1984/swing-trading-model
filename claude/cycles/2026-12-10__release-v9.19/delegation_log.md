@@ -71,4 +71,4 @@ Last Updated: 2026-12-15
 - **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; a manual regeneration through the app, no workflow.
 - **Unblock criteria:** six debriefs regenerated after deploy and the read-only check recorded in the ops record. Post-merge; does not block the EPIC-03 PR.
 - **Commit format required:** `[EPIC-03][ST-23] <description>` (or a post-merge `[GOVERNANCE]` record)
-- **Status:** Pending — post-deploy
+- **Status:** Resolved — 2026-12-17. The user regenerated the six debriefs on production after deploy and pasted the results in session. 5 of 6 show a focus sentence (WDC 2026-06-22, INTC 2026-07-01, WDC 2026-08-24, INTC 2026-09-08, DELL 2026-09-24); SNDK 2026-06-23 shows none. ST-23 AC 3 ("most of the six") met. Every number in the five focus sentences is a source value or a `$`/`%`-marked note number (e.g. "an extra ~$62 per share", "$8"). Review finding filed as BLG-BE-246 (the summary names an untrailed stop as hit: INTC 2026-09-08, read-only check 2026-12-17).
