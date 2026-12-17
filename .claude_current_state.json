@@ -4,7 +4,7 @@
   "status": "Closed",
   "prior_status": "Verified",
   "engine": "Post-Ship Closure",
-  "last_updated_utc": "2026-12-17T12:15:59Z",
+  "last_updated_utc": "2026-12-17T12:21:43Z",
   "execution_state_path": "claude/cycles/2026-12-10__release-v9.19/execution_state.json",
   "backlog_slice_path": "claude/cycles/2026-12-10__release-v9.19/stage4_backlog_slice.md",
   "design_gate_required": true,
@@ -49,7 +49,7 @@
   "last_audit_overall_score": 77,
   "last_audit_open_items": 0,
   "last_audit_cycle_count": 94,
-  "next_release": "v9.19",
+  "next_release": "v9.20",
   "prior_cycle": "2026-12-10__release-v9.19",
   "lifecycle_schema": "claude/system/lifecycle_schema.json",
   "schema_version": "1.0",
@@ -920,5 +920,5 @@
     "cycle_id": "2026-11-06__release-v9.16",
     "published_utc": "2026-11-06T17:18:06Z"
   },
-  "_next_release_note": "Set 2026-12-10 by release_planning_prompt.md STEP 9 from --version at `plan release v9.19` (cycle 2026-12-10__release-v9.19). Prior: named v9.19 by explicit Product Owner direction (user, in session) after post-ship closure 2026-11-18__release-v9.18."
+  "_next_release_note": "Set 2026-12-17 by explicit Product Owner direction (user, in session) after post-ship closure 2026-12-10__release-v9.19. Owner per state_field_owners.json is release_planning_prompt.md STEP 9, which re-stamps it from --version at `plan release v9.20`."
 }
