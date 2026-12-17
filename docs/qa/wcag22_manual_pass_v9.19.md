@@ -1,8 +1,8 @@
 **Owner:** QA & Testing Owner; Head of UX & Design
 **Class:** Planning Document (Class 4)
-**Status:** Active — automated pass recorded; screen-reader listen-through outstanding
-**Version:** 1.2
-**Last Updated:** 2026-12-11 (EPIC-01 PR review: inferred cells marked, listen-through tracked as BLG-QA-285, BLG-FE-349 fixed, chat renamed Ask the AI); prior — 2026-12-11 (automated pass recorded per the ST-12 ruling; manual part cut to a screen-reader listen-through, ST-12, EPIC-01, v9.19); prior — 2026-12-11 (run sheet prepared, ST-12, BLG-QA-270); prior history retained — see prior entries in version control
+**Status:** Active — automated pass and screen-reader listen-through recorded
+**Version:** 1.3
+**Last Updated:** 2026-12-17 (screen-reader listen-through recorded: Windows Narrator, all journeys pass except chart announcements, BLG-FE-350; BLG-QA-285); prior — 2026-12-11 (EPIC-01 PR review: inferred cells marked, listen-through tracked as BLG-QA-285, BLG-FE-349 fixed, chat renamed Ask the AI); prior — 2026-12-11 (automated pass recorded per the ST-12 ruling; manual part cut to a screen-reader listen-through, ST-12, EPIC-01, v9.19); prior history retained — see prior entries in version control
 **Cycle:** 2026-12-10__release-v9.19 (ST-12, BLG-QA-270)
 
 ---
@@ -123,24 +123,24 @@ Weekly Digest (`/#/WeeklyDigest`) → Performance (`/#/Performance`, Summary) �
 
 ## Screen-reader listen-through
 
-**Outstanding; tracked as BLG-QA-285.** A person runs this once, for 20–30 minutes, with VoiceOver (macOS) or NVDA (Windows), on staging, in either theme. It covers only what automation cannot hear. Record any failure as a backlog item and add its ID below.
+**Recorded 2026-12-17 (BLG-QA-285).** A person runs this once, for 20–30 minutes, with VoiceOver (macOS) or NVDA (Windows), on staging, in either theme. It covers only what automation cannot hear. Record any failure as a backlog item and add its ID below.
 
 | Field | Value |
 |-------|-------|
-| Date | |
-| Tester | |
-| Screen reader and version | |
-| Browser and OS | |
+| Date | 2026-12-17 |
+| Tester | The user (QA & Testing Owner), in session |
+| Screen reader and version | Windows Narrator (version not recorded). The method names VoiceOver or NVDA; Narrator was used instead, at the tester's choice |
+| Browser and OS | Windows; browser not recorded |
 
 | Journey | Listen for | Result (Pass/Fail) | Notes | Item |
 |---------|------------|--------------------|-------|------|
-| Daily review | Dashboard headings read in order (h1 → h2 → h3); Positions table announces column headers with each cell; the Daily Position Monitor announces its title when it opens | | | |
-| Exit | The Exit dialog announces "Exit Position" and each field's label; after confirming, the success message is announced | | | |
-| Signal to entry | Signal cards read ticker, price and stop in a sensible order; the Trade Plan checklist announces each item and its checked state | | | |
-| Weekly review | Performance section index and tabs announce the selected tab; the heatmap month detail announces its title; charts are announced (expected to fail until BLG-FE-350 ships) | | | |
+| Daily review | Dashboard headings read in order (h1 → h2 → h3); Positions table announces column headers with each cell; the Daily Position Monitor announces its title when it opens | Pass |  |  |
+| Exit | The Exit dialog announces "Exit Position" and each field's label; after confirming, the success message is announced | Pass |  |  |
+| Signal to entry | Signal cards read ticker, price and stop in a sensible order; the Trade Plan checklist announces each item and its checked state | Pass |  |  |
+| Weekly review | Performance section index and tabs announce the selected tab; the heatmap month detail announces its title; charts are announced (expected to fail until BLG-FE-350 ships) | Fail | Charts are not announced, as expected; the other checks in this row pass | BLG-FE-350 |
 
 ## Sign-off
 
 - Automated pass recorded with a backlog item for every failure: ☑ (2026-12-11)
-- Screen-reader listen-through recorded: ☐
+- Screen-reader listen-through recorded: ☑ (2026-12-17; one expected failure, BLG-FE-350)
 - Once the listen-through is recorded, add its date to the ST-12 row of `claude/cycles/2026-12-10__release-v9.19/qa_evidence_EPIC-01.md`.

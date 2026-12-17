@@ -32,7 +32,7 @@ Last Updated: 2026-12-11
 **QA test coverage:**
 - Scenarios run: the files listed under Test scenarios used; local runs per story recorded in each story's `execution_state.json` notes.
 - Regression areas checked: Dashboard, Positions, Trade Plan, Trade Entry, Trade History, Performance (analytics, reports, strategy vs backtest), Signals, Screener, Watchlist, Notification Preferences, Journal, System Status, Research, the app shell (sidebar, help links), all routed pages under axe in both themes.
-- Known deviations: ST-12 Pass_with_deviation — the screen-reader listen-through is outstanding (BLG-QA-285). No other story has a deviation. Rulings and incidental backlog items are noted per row.
+- Known deviations: ST-12 Pass_with_deviation — the screen-reader listen-through is outstanding (BLG-QA-285). **Update 2026-12-17:** the listen-through was run by the user with Windows Narrator on staging (`docs/qa/wcag22_manual_pass_v9.19.md` v1.3): Daily review, Exit and Signal to entry pass; Weekly review fails only on chart announcements, the expected BLG-FE-350 failure. BLG-QA-285 complete. No other story has a deviation. Rulings and incidental backlog items are noted per row.
 
 **Rulings recorded during the EPIC (the user, holding the named role, in session):** ST-03 question wording (2026-12-10); ST-06 option (a), Head of UX & Design (2026-12-10); ST-07 top-level cards h2 (2026-12-10); ST-05 `unknown` label and Research landing placement (2026-12-10); ST-09 neutral selected state (2026-12-11); ST-10 app-wide tabular numerals (2026-12-11); ST-12 automate the WCAG 2.2 pass with a short screen-reader listen-through, QA & Testing Owner / Head of UX & Design (2026-12-11). BLG-FE-343 filed by user choice (2026-12-10).
 

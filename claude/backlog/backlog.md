@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-17 (ST-24 staging check, v9.19 — 2 new items: BLG-AI-42, BLG-OPS-232; BLG-FE-328 bannered ✅ COMPLETE); prior — 2026-12-17 (DEL-20261215-03 review, ST-23, v9.19 — 1 new item: BLG-BE-246; BLG-AI-35 bannered ✅ COMPLETE); prior — 2026-12-15 (PR #2365 review, EPIC-03, v9.19 — 1 new item: BLG-OPS-231); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (BLG-QA-285 bannered ✅ COMPLETE — screen-reader listen-through recorded); prior — 2026-12-17 (ST-24 staging check, v9.19 — 2 new items: BLG-AI-42, BLG-OPS-232; BLG-FE-328 bannered ✅ COMPLETE); prior — 2026-12-17 (DEL-20261215-03 review, ST-23, v9.19 — 1 new item: BLG-BE-246; BLG-AI-35 bannered ✅ COMPLETE); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8281,6 +8281,7 @@ The expanded row's "Not known (no entry check recorded)" (`trade_history.md` §R
 ---
 
 ### BLG-QA-285 — Run the screen-reader listen-through of the four core journeys
+✅ COMPLETE — 2026-12-17. The user ran the listen-through on staging with Windows Narrator (the scope named VoiceOver or NVDA; Narrator meets the AC "the screen reader used"). Three journeys pass; Weekly review fails only on chart announcements (BLG-FE-350, already filed). Date cited in `qa_evidence_EPIC-01.md` (ST-12). Record: `docs/qa/wcag22_manual_pass_v9.19.md` v1.3.
 **Priority:** P3 (Low)
 **Type:** QA / Accessibility
 **Owner:** QA & Testing Owner; Head of UX & Design
