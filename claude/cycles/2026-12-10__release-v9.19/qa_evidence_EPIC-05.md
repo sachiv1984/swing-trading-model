@@ -104,3 +104,5 @@ CI: CI Pytest 49375241917 success. The new workflow first runs on this EPIC's PR
 - **Director of Quality QA sign-off:** agent-mediated: Sprint Execution Engine in the Director of Quality role, under the user's explicit direction in session, 2026-12-15T10:52:44Z (DoQ Sign-Off above; PR #2364 review comment). Not a separate human sign-off.
 - **Product Owner acceptance:** the user, as Product Owner, in session, 2026-12-15T10:52:44Z. Recorded as a comment on PR #2364 by the engine at the user's instruction. ST-35 is excluded (returned to backlog, BLG-QA-229).
 - **Merge:** PR #2364 merged by the user (`sachiv1984`, holder of the Director of Quality and Product Owner roles), 2026-12-16T08:06:11Z, merge commit `3abd5f7dd13f2094e21b4c79676c0f04b635ec97`, after EPIC-03 (merge order held; main merged in with §8 conflict resolution at `e79924c4`).
+
+**P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** none. The items filed (BLG-QA-288, BLG-OPS-230) are P3, and BLG-FE-358 (P3) was fixed in-branch. Recorded at sprint close, 2026-12-17.

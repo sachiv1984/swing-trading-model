@@ -6683,6 +6683,7 @@ The Dashboard has one `h1` and one `h2` ("Due today"). Its other visible section
 ---
 
 ### BLG-QA-270 — Run one manual keyboard, screen-reader and reflow pass against WCAG 2.2 AA
+✅ COMPLETE — 2026-12-17 (sprint close), shipped by v9.19 ST-12 (EPIC-01, PR #2360, merge `132ec7a1`). AC met, recorded in `qa_evidence_EPIC-01.md`: the dated per-criterion, per-journey record `docs/qa/wcag22_manual_pass_v9.19.md` (automated checks by the 2026-12-11 ruling, plus the screen-reader listen-through run 2026-12-17, BLG-QA-285); every failure has a backlog item (BLG-FE-342, BLG-FE-345 to BLG-FE-353).
 **Priority:** P3 (Low)
 **Type:** QA / Accessibility testing
 **Owner:** QA & Testing Owner; Head of UX & Design
@@ -7556,6 +7557,7 @@ In the 2026-11-20 sample, the deterministic summary shows stops that cannot be r
 ---
 
 ### BLG-BE-228 — INTC 2026-09-08 trade appears twice in trade history
+✅ COMPLETE — 2026-12-17 (sprint close), shipped by v9.19 ST-21 (EPIC-03, PR #2365, merge `ea0cd0cf`). All ACs met, recorded in `qa_evidence_EPIC-03.md` §Record each exit once: cause recorded before the data change (`docs/ops/intc_duplicate_trade_history_20261215.md`); the user ran the guarded production delete on 2026-12-15 and the duplicate query returns no rows (`DEL-20261215-01`); the write-path fix `065cd63a` with `tests/test_exit_idempotency_postgres.py`.
 **Priority:** P2 (Medium)
 **Type:** Backend / Data Integrity
 **Owner:** Backend Engineering Patterns Owner; Data Model & Domain Schema Owner
@@ -7985,6 +7987,7 @@ ST-33 added `data_status: ok | unavailable` to `get_earnings()`. Two other calle
 ---
 
 ### BLG-OPS-223 — Stop the weekly market-data volume check timing out on the production report
+✅ COMPLETE — 2026-12-17 (sprint close), shipped by v9.19 ST-29 (EPIC-04, PR #2363, merge `49c13532`). Both ACs met, recorded in `qa_evidence_EPIC-04.md`: `workflow_dispatch` run 49287182058 against production concluded success and reported a real exceedance (Yahoo failures 286 vs 21, filed as BLG-OPS-226); its log records the report call's duration (0.7 s). Fix `3a844890`.
 **Priority:** P2 (Medium)
 **Type:** Operations / Infrastructure
 **Owner:** Infrastructure & Operations Owner

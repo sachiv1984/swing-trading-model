@@ -96,3 +96,12 @@ The rows were passed through `scripts/cost_by_feature_area.py`'s own `partition(
 - **Product Owner acceptance:** the user, as Product Owner, in session, 2026-12-14T17:02:25Z. Recorded as a comment on PR #2363 by the engine at the user's instruction.
 - **Merge:** the user (`sachiv1984`), PR #2363, 2026-12-14T17:17:02Z, merge commit `49c135320fc65b8d704a17fd09f5f23ff796576b`.
 
+**P1/P2 found defects filed during this EPIC (LL-v9.16-P3-05):** no P1. The three P2s had no acceptance record at the merge; the user accepted them at sprint close (LL-v9.15-P4-02), 2026-12-17T11:26:41Z.
+
+| Item | Priority | PO acceptance | DoQ acceptance | Rationale |
+|---|---|---|---|---|
+| BLG-OPS-226 Yahoo failures at 13 times the baseline | P2 | Accepted 2026-12-17 (the user, in session, sprint close) | Accepted 2026-12-17 (the user, in session, sprint close) | A real production condition that ST-29's check found, as designed; not caused by EPIC-04 |
+| BLG-SEC-51 add the read-only Supabase MCP sign-in to the credential register | P2 | Accepted 2026-12-17 (the user, in session, sprint close) | Accepted 2026-12-17 (the user, in session, sprint close) | A register gap from setting up ST-31's production read; no code defect |
+| BLG-OPS-227 hosting docs say Render Starter, production is on the free plan | P2 | Accepted 2026-12-17 (the user, in session, sprint close) | Accepted 2026-12-17 (the user, in session, sprint close) | A docs error that predates this cycle |
+
+All three stay open at P2 for v9.20 grooming.
