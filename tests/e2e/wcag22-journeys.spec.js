@@ -191,7 +191,6 @@ for (const theme of ['light', 'dark']) {
     for (const o of JOURNEY_OVERLAYS) {
       test(`${o.journey}: ${o.name} opens, releases and returns focus by keyboard (${theme})`, async ({ page }, testInfo) => {
         test.setTimeout(90000);
-        test.fixme(o.name === 'Daily Position Monitor', 'FLAKY-QUARANTINE: an intermittent 2.4.11 finding (a monitor row covered by a div on the first Tab after opening) fails this journey on main (run 48804607712) and on v9.19 EPIC-02 (runs 48852070878, 49240671484, 49245013050) — tracked in BLG-QA-287');
         await setTheme(page, theme);
         await checks.install(page);
         await o.mock(page);
@@ -474,6 +473,29 @@ test.describe('WCAG 2.2 journeys — detector negative controls (ST-12)', () => 
     const walk = await checks.tabWalk(page, { max: 20 });
     expect(walk.cycle).toContain('loop one');
     expect((await checks.unreachedByTab(page, walk)).join()).toContain('Never reached');
+  });
+
+  test('a modal opening with inherited pointer-events: none is not read as covered (BLG-QA-287)', async ({ page }) => {
+    // Radix's first frame after opening: body pointer-events none, overlay auto,
+    // dialog content not yet auto. The overlay is painted beneath the content.
+    const modal = (banner) => `
+      <div style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);pointer-events:auto"></div>
+      <div role="dialog" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;width:400px;padding:24px;background:#fff">
+        <button id="row">Select RISK.L for exit</button> <button id="close">Close</button>
+      </div>${banner ? '<div id="banner" style="position:fixed;left:0;right:0;top:0;height:100%;z-index:60;background:#fff;pointer-events:auto">Banner</div>' : ''}`;
+    await load(page, modal(false), DESKTOP);
+    await page.evaluate(() => { document.body.style.pointerEvents = 'none'; });
+    for (const id of ['row', 'close']) {
+      await page.locator(`#${id}`).focus();
+      expect((await page.evaluate(() => window.__wcag.focusStop())).obscuredBy).toBeNull();
+      // The forced style is put back.
+      expect(await page.locator(`#${id}`).evaluate((el) => el.style.pointerEvents)).toBe('');
+    }
+    // A real cover over the same dialog is still found.
+    await load(page, modal(true), DESKTOP);
+    await page.evaluate(() => { document.body.style.pointerEvents = 'none'; });
+    await page.locator('#row').focus();
+    expect((await page.evaluate(() => window.__wcag.focusStop())).obscuredBy).toContain('banner');
   });
 
   test('the detectors find nothing on the good twin', async ({ page }) => {

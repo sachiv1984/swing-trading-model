@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-17 (ST-05, EPIC-01, v9.20 — BLG-FE-342 narrowed to the nine forms still in design_system.md §Error Messages 5); prior — 2026-12-17 (session — 1 new item added: BLG-SPEC-246, from ST-03 EPIC-01 v9.20); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` §6 dispositions, user-directed — 105 stale-tagged open items retargeted to v9.20 by the PMO Lead; ACs added to `BLG-GOV-200` and `BLG-GOV-201`); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (ST-06, EPIC-01, v9.20 — BLG-QA-287 cause recorded: a wcag22 detector artifact, quarantine ended); prior — 2026-12-17 (ST-05, EPIC-01, v9.20 — BLG-FE-342 narrowed to the nine forms still in design_system.md §Error Messages 5); prior — 2026-12-17 (session — 1 new item added: BLG-SPEC-246, from ST-03 EPIC-01 v9.20); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8191,6 +8191,9 @@ The overlay journey for the Daily Position Monitor sometimes reports a WCAG 2.4.
 - The Daily Position Monitor journey passes 20 consecutive local runs in both themes (`--repeat-each=20`)
 - The cause (animation or real) is recorded in this item
 - No `FLAKY-QUARANTINE` marker remains for this journey
+
+**Notes**
+- 2026-12-17 (ST-06, EPIC-01, v9.20): **cause recorded — neither animation nor a real obscured row; a detector artifact.** Radix's modal sets `body { pointer-events: none }` in an effect and gives the dialog `pointer-events: auto` one render later. In between (measured ~67 ms locally) the dialog inherits `none`, so `elementFromPoint` at the focused row skipped it and hit the overlay beneath, which `focusStop` read as a cover. Forcing that state reproduces the CI strings exactly. Nothing was visually covered: pointer-events does not affect painting. Fixed in `tests/e2e/fixtures/wcag22-checks.js` `focusStop` (hit-tests the focused element with pointer-events forced on, for every overlay), with a negative control; the quarantine is removed and the journey passed 20/20 per theme locally after the fix.
 
 ---
 

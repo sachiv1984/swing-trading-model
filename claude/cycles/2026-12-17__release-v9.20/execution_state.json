@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-17T19:04:46Z",
+  "last_updated_utc": "2026-12-17T19:32:32Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -166,7 +166,7 @@
         "ST-06": {
           "title": "Make the WCAG 2.2 Daily Position Monitor journey reliable and end its quarantine",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2372,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -176,13 +176,17 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/testing/flaky_test_quarantine_process.md",
+            "tests/e2e/fixtures/wcag22-checks.js",
+            "tests/e2e/wcag22-journeys.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.build",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-17 pass A — 14 done (reproduced before naming a cause: 40/40 local passes, 16/16 at 4x/8x CPU throttle; CI error-context from runs 48804607712 and 49245013050 show the first and second Tab stops 'covered by div'; MutationObserver probe measured the Radix window — dialog computed pointer-events none for ~67 ms after open, body none; forcing that state reproduced the CI strings exactly); 7 done (the item's two causes, animation or a real cover, were both wrong — the detector's hit-test skips an inherited pointer-events none dialog; the item's 'animation' branch put the fix in wcag22-checks.js for every overlay, which is where this fix goes); 3 done (the detector change has a negative control in both directions: inherited-none dialog → no finding, real fixed banner → found); 1,2,4,8,11,17-21,23 N/A (test tooling only, no src change); 24 done (CI runs the same fixture). | First-time-right: 2026-12-17 pass B — 9 done; 10 done (quarantine doc row moved to Released, BLG-QA-287 Notes record the cause); 13 done (both quarantine tables read back: 5 and 6 pipes per row); 19 N/A. Tests: wcag22-journeys 44 passed; Monitor journey 20/20 per theme after the fix (--repeat-each=20 --retries=0)."
         },
         "ST-07": {
           "title": "Trade Reflections says \"No closed trades yet\" when a ticker search has no match",
