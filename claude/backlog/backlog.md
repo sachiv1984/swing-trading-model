@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-17 (DEL-20261215-03 review, ST-23, v9.19 — 1 new item: BLG-BE-246; BLG-AI-35 bannered ✅ COMPLETE); prior — 2026-12-15 (PR #2365 review, EPIC-03, v9.19 — 1 new item: BLG-OPS-231); prior — 2026-12-15 (PR #2364 review, EPIC-05, `2026-12-10__release-v9.19` — 2 new items added: BLG-QA-288, BLG-OPS-230); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-17 (ST-24 staging check, v9.19 — 2 new items: BLG-AI-42, BLG-OPS-232; BLG-FE-328 bannered ✅ COMPLETE); prior — 2026-12-17 (DEL-20261215-03 review, ST-23, v9.19 — 1 new item: BLG-BE-246; BLG-AI-35 bannered ✅ COMPLETE); prior — 2026-12-15 (PR #2365 review, EPIC-03, v9.19 — 1 new item: BLG-OPS-231); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2964,6 +2964,29 @@ The focus-area prompt passes figures without saying what they are, so a sentence
 - In the re-run, DELL's sentence does not call the trade a loss without saying it is the USD price move, and SNDK's does not give the stop level as the exit price
 - At least as many of the six show a focus sentence as at v9.19 (11 of 12 runs), and every shown sentence passes the §13.2 parameter-change check and the prescriptive scan
 - The number check is unchanged (no Condition 2 change)
+
+---
+
+### BLG-AI-42 — Give the chat the market regime and label the risk-off flag it reads
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** ST-24 staging check review (EPIC-03, v9.19), the user in session — 2026-12-17
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+Asked "should i exit if regime is off?" on staging, the chat answered "both BARC.L and LGEN.L show risk_off = False, so neither triggers an exit", while the Dashboard briefing above it said the FTSE was below its 200-day average (Risk-Off). `ai_chat()` in `backend/services/ai_service.py` gives the model each position as `risk_off={risk_off}` (the raw `positions.risk_off_exit` flag, set only by the nightly risk-off job) and no market regime line at all. So the model cannot see the regime the user is asking about, quotes an internal field name to the user, and infers the exit rule from the field name. On production the flag is maintained, but the context still has no regime and no label.
+
+**Scope**
+- Add a market regime line to the chat context (US: SPY vs 200-day MA, UK: FTSE vs 200-day MA, risk-on / risk-off / unknown), from the same source the daily briefing uses
+- Replace `risk_off=` with a labelled line, e.g. "market risk-off exit (strategy_rules.md §8.2): flagged / not flagged, as of the last risk-off run"
+- Bump `CHAT_PROMPT_VERSION` and update `ai_endpoints.md`; name the §13 review the chat answers to (the post-release STEP 12.7 review applies)
+
+**Acceptance Criteria**
+- A test asserts the chat context carries the regime for each market with an open position, and no raw `risk_off=` field
+- With a risk-off regime and a position flagged, the context states both; with a stale (unflagged) position in a risk-off market, the context shows the regime so the two can be told apart
+- 5 real chat answers to regime questions are reviewed after release (STEP 12.7) and recorded in `docs/governance/ai_output_review.md`
 
 ---
 
@@ -7238,6 +7261,7 @@ With `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHAT_ID` unset, Notification Preferences 
 ---
 
 ### BLG-FE-328 — Dashboard briefing "Ask the AI" sends the summary as a string, so every question is rejected
+✅ COMPLETE — 2026-12-17, shipped by v9.19 ST-24 (EPIC-03, PR #2365, merge `ea0cd0cf`). Both ACs met: contract test 200/422 and SC-PD-06 in-sprint; on staging (2026-12-17) the user asked two questions from the Dashboard briefing card and got model answers. A first attempt that morning failed with no `POST /ai/chat` audit row (the request never reached the model call; not reproduced). Answer review: BLG-AI-42, BLG-OPS-232.
 **Priority:** P2 (Medium)
 **Type:** Frontend / Correctness
 **Owner:** Frontend Specifications & UX Owner; Backend Engineering Patterns Owner
@@ -8086,6 +8110,26 @@ PR #2365 opened with Secret Scan (gitleaks) failing. The `generic-api-key` rule 
 **Acceptance Criteria**
 - A branch containing a UUID example value is scanned before its PR opens, in the execution environment, and the result is visible before `gh pr create`
 - The allowlist decision is recorded with its owner and date; if adopted, a deliberately bad sample (a real-format API key in the same files) still fails the scan
+
+---
+
+### BLG-OPS-232 — Run the nightly position jobs against staging, or say on staging that they do not run
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner; QA & Testing Owner
+**Source:** ST-24 staging check review (EPIC-03, v9.19) — 2026-12-17
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+`risk-off-alerts.yml`, `nightly-stop-update.yml` and `alert-evaluation.yml` call `secrets.API_URL`, which is production only. On staging the risk-off flag is never set and stops are never recalculated: on 2026-12-17 staging's briefing read the FTSE as Risk-Off while both UK positions showed `risk_off_exit = false` and "stop not recalculated since entry", and the chat repeated the stale flag. Staging checks of AI output, exits and stops therefore test stale state, and look like product defects.
+
+**Scope**
+- Add a staging target to the three workflows (a matrix over production and staging, with `STAGING_API_URL`/`STAGING_API_KEY` secrets), or a separate staging schedule
+- If the staging runs are not wanted (cost, free-tier sleep), document in `docs/infrastructure/staging_setup.md` that these jobs do not run there, and how to trigger them by hand before a staging check
+
+**Acceptance Criteria**
+- After one scheduled or manual run against staging, staging's open positions have `risk_off_exit` matching the current regime and a non-NULL `stop_calculated_at`; or the runbook states the manual trigger, and it has been used once with the run ID recorded
 
 ---
 

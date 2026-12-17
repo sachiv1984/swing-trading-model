@@ -84,6 +84,7 @@ Last Updated: 2026-12-15
 - 56 briefing-related Playwright scenarios passed locally on a production build.
 
 **AC 1 (seal-marked staging, post-merge, tracked by `BLG-FE-328`):** a question asked from the card gets a model answer on staging.
+- **Staging result (2026-12-17): AC 1 met.** The user asked two questions from the Dashboard briefing card on staging and got model answers. A first attempt that morning showed the card error; the staging audit log has no `POST /ai/chat` row for it, so it failed before the model call (not reproduced). The answer review filed `BLG-AI-42` (the chat has no market regime and reads the raw risk-off flag) and `BLG-OPS-232` (the nightly position jobs do not run against staging).
 
 **Review:** medium, clean. The locator check flagged SC-AB-01, SC-E03-02 and SC-E03-06; `getByText` does not match a placeholder, so they are unchanged.
 
