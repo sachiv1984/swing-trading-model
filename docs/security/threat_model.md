@@ -2,7 +2,7 @@
 **Class:** Class 2 (Reference Document / Security Policy)
 **Status:** Active
 **Version:** 1.2
-**Last Updated:** 2026-12-18 (ST-09/ST-11, EPIC-02, v9.20 — access layer (BLG-SEC-48) and Supabase REST/RLS (BLG-BE-247) attack-surface rows; mitigation line); prior — 2026-11-19 (BLG-FE-325 — React SPA row: script-src is 'self' only; the redirect script is an external file and the built page is checked against its CSP); prior — 2026-07-09 (initial version, ST-17, BLG-OPS-71); prior history retained — see prior entries in version control; prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-18 (ST-09/ST-11, EPIC-02, v9.20 — access layer (BLG-SEC-48) and Supabase REST/RLS (BLG-BE-247) attack-surface rows; mitigation line); prior — 2026-11-19 (BLG-FE-325 — React SPA row: script-src is 'self' only; the redirect script is an external file and the built page is checked against its CSP); prior — 2026-07-09 (initial version, ST-17, BLG-OPS-71); prior history retained — see prior entries in version control
 **Story:** ST-17 (BLG-OPS-71, EPIC-03, v6.8)
 
 ---

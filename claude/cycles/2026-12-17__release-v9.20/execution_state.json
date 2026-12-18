@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T14:34:58Z",
+  "last_updated_utc": "2026-12-18T14:41:33Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -249,7 +249,7 @@
       "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
       "pr_number": null,
       "pr_status": "none",
-      "qa_signed_off": false,
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-02.md",
       "test_scenarios": [
         "edge/worker.test.mjs",
