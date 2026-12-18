@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T09:54:35Z",
+  "last_updated_utc": "2026-12-18T12:57:28Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -263,14 +263,14 @@
         "ST-09": {
           "title": "Put access control in front of the front end and the API",
           "classification": "delegated_backend",
-          "status": "not_started",
+          "status": "blocked_backend",
           "assigned_to": "human",
           "github_issue": 2375,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
-          "commit_sha": null,
-          "delegation_record_id": null,
-          "blocked_since_utc": null,
-          "unblock_criteria": null,
+          "commit_sha": "1d9d1fc5552463568a59bb1a2380b1ff629c0f16",
+          "delegation_record_id": "DEL-20261218-01",
+          "blocked_since_utc": "2026-12-18T12:57:28Z",
+          "unblock_criteria": "Owner completes docs/ops/access_control_runbook.md §3 and the §5 checks are recorded with dates (AC 1–2); then the engine records credential_policy.md §1.1 as in place, 2026-10-15 acceptance ended (AC 3). If not met in-sprint: AC 1–2 post-merge, tracked by BLG-SEC-48.",
           "completed_utc": null,
           "acceptance_verified": false,
           "spec_references": [
@@ -282,7 +282,7 @@
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 1 done (every production API caller traced: runbook §4 inventory, 28 workflows classified); 7 raised (Access on workers.dev free plan is a premise only the owner can confirm → DEL-20261218-01 step 1, escalate if false); 8 done (Access session expiry → Head of UX & Design ruling 2026-12-18: no app change, 1-month session); 17 done (readers of the new 403: /health and OPTIONS exempt; staging unchanged as the secret is unset there); 24 done (wrangler pinned via edge/package-lock.json, npm ci in deploy.yml; Worker tests in CI on edge/** changes) | First-time-right: 2026-12-18 pass B — 9 done (code-review high: 1 important + 3 nits + 1 pre-existing, all fixed in this commit: System Status self-tests (routers/test.py, POST /test/endpoints and GET /test/quick-health) now send the edge secret, and quick-health the API key it always lacked; Worker refetches certs once on an unknown kid; Worker refuses (403) rather than throws on malformed signature/certs; runbook step 6 proves the GitHub secret after the lock); 10 done (runbook, threat model, deploy runbook, credential policy updated with the code); 13 done (threat model and deploy runbook tables read back); 18 done (Worker tests use real RS256 keys and a real-format JWKS; 4 new tests fail on the pre-fix Worker)"
         },
@@ -312,14 +312,14 @@
         "ST-11": {
           "title": "Turn on row-level security for every table the backend creates, and check it in CI",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "blocked_backend",
           "assigned_to": "engine",
           "github_issue": 2377,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
-          "commit_sha": null,
-          "delegation_record_id": null,
-          "blocked_since_utc": null,
-          "unblock_criteria": null,
+          "commit_sha": "0a95af800b80bd9b9b3cb5fe73a93a3d1c23ca53",
+          "delegation_record_id": "DEL-20261218-02",
+          "blocked_since_utc": "2026-12-18T12:57:28Z",
+          "unblock_criteria": "Owner runs ALTER ROLE readonly_staging BYPASSRLS then the enable block on staging; engine re-checks read-only (0 rows with RLS off; readonly_staging still reads rows). Production AC 3 is post-merge, tracked by BLG-BE-247.",
           "completed_utc": null,
           "acceptance_verified": false,
           "spec_references": [
@@ -331,9 +331,9 @@
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A — 7 raised (premise: backend role owns every table; staging owner read 2026-12-18T10:06:27Z with PO permission: all 41 owned by postgres; sandbox role readonly_staging cannot ALTER, so the staging enable becomes Human-Delegation); 3 done (check fails on bad multi-line/single-line samples, quiet on current backend, unseen forms in docstring); 5 high review planned (shared helper across 7 modules); 17 done (no Supabase client or anon readers in src/backend); 24 done (AC 3 'every public table' covers migration tables: DS-46 manual ALTER path); 1,2,4,6,8,11,18-21,23 N/A (no displayed values or UI). | 2026-12-18T09:58:43Z staging read (PO permission in session): 39 of 41 public tables with RLS off. | First-time-right: 2026-12-18 pass B — 9 done (code-review high finding in own check script fixed, not filed: an RLS step before the CREATE or in a nested branch no longer counts; 3 new unit tests); 10 done (data_model.md DS-46 staged with the code); 13 done (data_model tables read back); 18 done (real Postgres, scratch PG 18: every ensure_* table ends with relrowsecurity true; both tests fail with enable_rls disabled); 24 done (CI job runs the same script over the same backend tree as local; check fails on HEAD database.py, passes on the branch)"
+          "notes": "First-time-right: 2026-12-18 pass A — 7 raised (premise: backend role owns every table; staging owner read 2026-12-18T10:06:27Z with PO permission: all 41 owned by postgres; sandbox role readonly_staging cannot ALTER, so the staging enable becomes Human-Delegation); 3 done (check fails on bad multi-line/single-line samples, quiet on current backend, unseen forms in docstring); 5 high review planned (shared helper across 7 modules); 17 done (no Supabase client or anon readers in src/backend); 24 done (AC 3 'every public table' covers migration tables: DS-46 manual ALTER path); 1,2,4,6,8,11,18-21,23 N/A (no displayed values or UI). | 2026-12-18T09:58:43Z staging read (PO permission in session): 39 of 41 public tables with RLS off. | First-time-right: 2026-12-18 pass B — 9 done (code-review high finding in own check script fixed, not filed: an RLS step before the CREATE or in a nested branch no longer counts; 3 new unit tests); 10 done (data_model.md DS-46 staged with the code); 13 done (data_model tables read back); 18 done (real Postgres, scratch PG 18: every ensure_* table ends with relrowsecurity true; both tests fail with enable_rls disabled); 24 done (CI job runs the same script over the same backend tree as local; check fails on HEAD database.py, passes on the branch) | AC 1 met (scratch PG 18 test, 2/2); AC 2 met (check fails on HEAD database.py and on the bad sample, passes on the branch; CI green at 0a95af80)."
         },
         "ST-12": {
           "title": "Remove dead Base44 client methods and the unused bearer-token path",
@@ -945,8 +945,14 @@
       }
     }
   },
-  "blocked_items": [],
-  "delegated_items": [],
+  "blocked_items": [
+    "ST-09",
+    "ST-11"
+  ],
+  "delegated_items": [
+    "ST-09",
+    "ST-11"
+  ],
   "completed_items": [
     "ST-01",
     "ST-02",

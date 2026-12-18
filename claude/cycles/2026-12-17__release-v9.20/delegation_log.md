@@ -45,7 +45,7 @@ Last Updated: 2026-12-18
 - **Assigned to:** Cybersecurity & Trust Lead (the user)
 - **GitHub Issue:** #2379
 - **Branch:** exec/2026-12-17__release-v9.20/EPIC-02
-- **Delegated at:** 2026-12-18 (asked in session with the other EPIC-02 rulings)
+- **Delegated at:** 2026-12-18 (asked in session with the other EPIC-02 rulings; exact time not recorded)
 - **What is needed:** a ruling on whether the `generic-api-key` rule should let a bare UUID through in API spec files. Evidence: example and fixture UUIDs in `docs/reference/openapi.yaml` and `docs/specs/api_contracts/*.md` failed CI Secret Scan (v9.18 and v9.19 precedents, each fixed by a `.gitleaksignore` fingerprint after the PR had opened). Options: adopt a narrow allowlist (UUID-shaped values only, the two spec paths only, `generic-api-key` only); or keep per-finding fingerprints.
 - **Ruling (the user, 2026-12-18, in session):** adopt the allowlist. Scope as above: a value that is exactly a UUID, in `docs/reference/openapi.yaml` or `docs/specs/api_contracts/*.md`, for `generic-api-key` only. Every other rule still runs on those files, and a real-format key in them still fails (`tests/test_gitleaks_uuid_allowlist.py`, run in CI by `secret-scanning.yml` job `uuid-allowlist-proof`).
 - **Spec reference:** `.gitleaks.toml` (`[[rules.allowlists]]` under `generic-api-key`); `claude/system/execution_prompt.md` §3.2.B Pre-PR secret scan
