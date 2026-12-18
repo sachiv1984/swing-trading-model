@@ -1,0 +1,18 @@
+# Access-layer Worker (ST-09, EPIC-02, v9.20, BLG-SEC-48).
+# Deployed by .github/workflows/deploy.yml (`wrangler deploy`), which passes
+# API_ORIGIN, ACCESS_TEAM_DOMAIN and ACCESS_AUD with --var from GitHub
+# repository variables. EDGE_SHARED_SECRET is a Worker secret set once by the
+# owner (`npx wrangler secret put EDGE_SHARED_SECRET`); it never enters git.
+# Runbook: docs/ops/access_control_runbook.md.
+name = "swing-trading-model"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "../build"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# The Worker checks the Access JWT before any file is served, so a static
+# asset is never served past a misconfigured or disabled Access policy.
+run_worker_first = true

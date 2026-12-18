@@ -1,7 +1,7 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 3)
 **Status:** Active
-**Last Updated:** 2026-10-30 (ST-43, BLG-SEC-43, EPIC-06, v9.14 — §5 and the service-name notes point at the per-environment CORS allow-list); prior — 2026-09-29 (ST-18, BLG-OPS-170, EPIC-04, v9.8 — §8 gains a pre-approved query-pattern allow-list for governed-session gate re-checks); prior — 2026-09-22 (ST-15, BLG-OPS-163, EPIC-04, v9.6 — §8 cross-references `docs/ops/github_actions_secrets_ownership_map.md`); prior history retained — see prior entries in version control.
+**Last Updated:** 2026-12-18 (ST-11, BLG-BE-247, EPIC-02, v9.20 — `readonly_staging` needs `BYPASSRLS` once RLS is on, or it reads no rows); prior — 2026-10-30 (ST-43, BLG-SEC-43, EPIC-06, v9.14 — §5 and the service-name notes point at the per-environment CORS allow-list); prior — 2026-09-29 (ST-18, BLG-OPS-170, EPIC-04, v9.8 — §8 gains a pre-approved query-pattern allow-list for governed-session gate re-checks); prior history retained — see prior entries in version control
 **Cycle:** 2026-03-15__release-v1.10 (ST-01); 2026-09-15__release-v9.5 (ST-14)
 
 ---
@@ -210,7 +210,10 @@ CREATE ROLE readonly_staging WITH LOGIN PASSWORD '<a-strong-password>';
 GRANT USAGE ON SCHEMA public TO readonly_staging;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO readonly_staging;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO readonly_staging;
+ALTER ROLE readonly_staging BYPASSRLS;
 ```
+**Row-level security (added 2026-12-18, ST-11, BLG-BE-247, v9.20):** every `public` table has RLS on with no policies (`data_model.md` DS-46). Without `BYPASSRLS` this role reads no rows, with no error, so counts read through it would be silently 0. `BYPASSRLS` does not widen what it may do: it is still `SELECT` only.
+
 The last line ensures the grant also applies to any tables added after this role is created, not just what existed at provisioning time.
 
 **Delivery mechanism:** the connection string (`postgresql://readonly_staging:<password>@<staging-host>:5432/postgres`) is set as a `DATABASE_URL` environment variable in the shell that launches the Claude Code session — never as a GitHub Actions repo secret (those are never readable by an interactive session, only by workflow runs) and never pasted as chat text or committed to the repo. A Claude Code session must be freshly started (not merely resumed in an already-running process, and not just a new terminal tab) after the environment variable changes, since env vars are fixed at process start.

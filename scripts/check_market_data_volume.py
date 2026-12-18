@@ -73,6 +73,13 @@ class CheckError(Exception):
 _SERVICE_RE = re.compile(r"\(`([a-z_]+)`\)")
 
 
+def _edge_headers():
+    """X-Edge-Secret for the production API behind the access layer (ST-09,
+    BLG-SEC-48): set from EDGE_SHARED_SECRET when the workflow provides it."""
+    secret = os.environ.get("EDGE_SHARED_SECRET")
+    return {"X-Edge-Secret": secret} if secret else {}
+
+
 def _number(cell):
     cleaned = cell.replace("*", "").replace("$", "").replace(",", "").strip()
     try:
@@ -168,7 +175,7 @@ def fetch_weekly_report(api_url, api_key, timeout=REPORT_TIMEOUT_S):
     started = time.monotonic()
     try:
         resp = requests.get(url, params={"window": "weekly"},
-                            headers={"X-API-Key": api_key}, timeout=timeout)
+                            headers={"X-API-Key": api_key, **_edge_headers()}, timeout=timeout)
     except requests.RequestException as exc:
         print(f"[INFO] report call GET /ops/api-call-attribution?window=weekly: no answer after "
               f"{time.monotonic() - started:.1f} s")

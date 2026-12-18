@@ -57,14 +57,9 @@ CALL_RE = re.compile(r"(?<![\w.$])(doFetch|apiFetch)\s*\(")
 DEFINITION_RE = re.compile(r"function\s+$")
 
 # "METHOD /path" -> reason. Paths use the same {param} form as openapi.yaml.
-ALLOW_LIST = {
-    # Dead Base44 client methods with no caller. BLG-FE-230 deletes them.
-    # Added 2026-10-28 (ST-23, v9.13); remove when BLG-FE-230 lands.
-    "POST /signals": "dead method Signal.create — BLG-FE-230 (allow-listed 2026-10-28)",
-    "GET /apps/public/prod/public-settings/by-id/{param}": (
-        "dead method getPublicSettingsById, Base44 platform route — BLG-FE-230 (allow-listed 2026-10-28)"
-    ),
-    "POST /auth/callback": "dead method exchangeCodeForToken — BLG-FE-230 (allow-listed 2026-10-28)",
+ALLOW_LIST: dict[str, str] = {
+    # Empty since ST-12 (EPIC-02, v9.20) deleted the dead Base44 client methods
+    # (Signal.create, getPublicSettingsById, exchangeCodeForToken; BLG-FE-230).
 }
 
 # "relative/file.js:<first argument source>" -> list of "METHOD /path" the

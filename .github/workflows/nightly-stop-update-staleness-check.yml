@@ -52,6 +52,7 @@ jobs:
         env:
           API_URL: ${{ secrets.API_URL }}
           API_KEY: ${{ secrets.API_KEY }}
+          EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           set -o pipefail
           if [ -z "$API_URL" ] || [ -z "$API_KEY" ]; then

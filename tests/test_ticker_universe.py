@@ -60,9 +60,13 @@ def test_ensure_table_creates_table_and_indexes():
     with patch("services.ticker_universe_service.get_db", return_value=conn):
         from services.ticker_universe_service import ensure_ticker_universe_table
         ensure_ticker_universe_table()
-    assert cur.execute.call_count == 3
-    first_sql = cur.execute.call_args_list[0][0][0]
-    assert "CREATE TABLE IF NOT EXISTS ticker_universe" in first_sql
+    sqls = [c[0][0] for c in cur.execute.call_args_list]
+    assert "CREATE TABLE IF NOT EXISTS ticker_universe" in sqls[0]
+    # ST-11 (BLG-BE-247): RLS is read, then enabled (the mock row is not True).
+    assert "relrowsecurity" in sqls[1]
+    assert sqls[2] == "ALTER TABLE ticker_universe ENABLE ROW LEVEL SECURITY"
+    assert sum("CREATE INDEX" in s for s in sqls) == 2
+    assert len(sqls) == 5
 
 
 # ---------------------------------------------------------------------------

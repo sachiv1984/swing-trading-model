@@ -25,6 +25,7 @@ import uuid
 from datetime import datetime, date
 from typing import Optional, List
 from database import get_db
+from db_rls import enable_rls
 
 
 # DS-31 (ST-01, BLG-BE-162, v9.12): trade_history.id is a UUID, so trade_ids
@@ -63,6 +64,7 @@ def ensure_ai_audit_table() -> None:
                     summary_produced BOOLEAN NOT NULL DEFAULT FALSE
                 )
             """)
+            enable_rls(cur, "ai_audit_log")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_ai_audit_invoked
                 ON ai_audit_log (invoked_at DESC)

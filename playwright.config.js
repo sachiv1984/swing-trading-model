@@ -132,7 +132,6 @@ module.exports = defineConfig({
     env: {
       // Ensure deterministic API base URL for route interception
       REACT_APP_API_URL: 'http://localhost:8000',
-      REACT_APP_DEV_FAKE_AUTH: 'true',
       BROWSER: 'none',
       // eslint.config.mjs (ESLint v9 flat config) conflicts with react-scripts'
       // eslint-config-react-app loader; disabling prevents the webpack error

@@ -13,6 +13,23 @@ router = APIRouter(prefix="/test", tags=["Testing"])
 logger = logging.getLogger(__name__)
 
 
+def _self_call_headers(api_key: str) -> dict:
+    """Headers for this router's calls back to the API's own URL.
+
+    X-API-Key is the caller's key, forwarded. X-Edge-Secret (ST-09,
+    BLG-SEC-48) is this server's own EDGE_SHARED_SECRET: with it set,
+    main.py's edge_secret_middleware refuses any call without it, and these
+    self-calls go out to the public URL, not through the Worker.
+    """
+    headers = {}
+    if api_key:
+        headers["X-API-Key"] = api_key
+    edge_secret = os.environ.get("EDGE_SHARED_SECRET")
+    if edge_secret:
+        headers["X-Edge-Secret"] = edge_secret
+    return headers
+
+
 async def _cleanup_created_row(client, test, response, headers):
     """Delete the row a test call created (ST-17, v9.18).
 
@@ -360,10 +377,8 @@ async def test_all_endpoints(request: Request):
     failed = 0
     errors = 0
     
-    # Build forwarded headers — include API key if present (ST-01)
-    forward_headers = {}
-    if api_key:
-        forward_headers["X-API-Key"] = api_key
+    # Build forwarded headers — API key if present (ST-01), edge secret (ST-09)
+    forward_headers = _self_call_headers(api_key)
 
     async with httpx.AsyncClient(timeout=30.0) as client:
         for test in test_cases:
@@ -467,11 +482,15 @@ async def quick_health_check(request: Request):
     results = []
     all_healthy = True
     
+    # Forward the caller's API key and this server's edge secret (ST-09):
+    # without them /settings and /portfolio answer 401/403, not their health.
+    headers = _self_call_headers(request.headers.get("X-API-Key", ""))
+
     async with httpx.AsyncClient(timeout=10.0) as client:
         for test in critical_tests:
             try:
                 start = time.time()
-                response = await client.get(test["url"])
+                response = await client.get(test["url"], headers=headers)
                 duration = (time.time() - start) * 1000
                 
                 healthy = 200 <= response.status_code < 300

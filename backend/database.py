@@ -17,6 +17,7 @@ import requests
 from urllib.parse import urlparse, urlencode, urlunparse, parse_qs
 from utils.upstream_call import get_timeout
 from utils.exit_idempotency import EXIT_POSITION_CHANGED_ERROR, ExitAlreadyRecorded
+from db_rls import enable_rls
 
 logger = logging.getLogger(__name__)
 
@@ -581,6 +582,7 @@ def ensure_monthly_pnl_snapshots_table(conn=None) -> None:
                     UNIQUE (portfolio_id, year, month)
                 )
             """)
+            enable_rls(cur, "monthly_pnl_snapshots")
         return
     with get_db() as conn:
         ensure_monthly_pnl_snapshots_table(conn)
@@ -1266,6 +1268,7 @@ def ensure_sector_regime_history_table() -> None:
                     UNIQUE (portfolio_id, snapshot_date)
                 )
             """)
+            enable_rls(cur, "sector_regime_history")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_sector_regime_history_portfolio_date
                     ON sector_regime_history (portfolio_id, snapshot_date DESC)
@@ -1862,6 +1865,7 @@ def _ensure_trade_plans_table_locked():
                     thesis_feedback VARCHAR(20) CHECK (thesis_feedback IN ('useful', 'not_useful'))
                 )
             """)
+            enable_rls(cur, "trade_plans")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_trade_plans_portfolio ON trade_plans(portfolio_id)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_trade_plans_position ON trade_plans(position_id) WHERE position_id IS NOT NULL")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_trade_plans_status ON trade_plans(status)")
@@ -2840,6 +2844,7 @@ def ensure_red_flag_events_table() -> None:
                     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
                 )"""
             )
+            enable_rls(cur, "red_flag_events")
             cur.execute(
                 "CREATE INDEX IF NOT EXISTS idx_rfe_event_type ON red_flag_events (event_type)"
             )
@@ -2890,6 +2895,7 @@ def ensure_pre_entry_validation_log_table() -> None:
                     validated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "pre_entry_validation_log")
             cur.execute(
                 "CREATE INDEX IF NOT EXISTS idx_pevl_rule_type ON pre_entry_validation_log (rule_type)"
             )
@@ -2946,6 +2952,7 @@ def ensure_trailing_stop_recommendation_log_table() -> None:
                     recommended_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "trailing_stop_recommendation_log")
             cur.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tsrl_position_id ON trailing_stop_recommendation_log (position_id)"
             )
@@ -3065,6 +3072,7 @@ def ensure_gemini_audit_log_table() -> None:
                     estimated_cost_usd NUMERIC(12, 8)
                 )
             """)
+            enable_rls(cur, "gemini_audit_log")
             cur.execute(
                 "CREATE INDEX IF NOT EXISTS idx_gal_generated_at ON gemini_audit_log (generated_at DESC)"
             )
@@ -3188,6 +3196,7 @@ def ensure_claude_audit_log_table() -> None:
                     generated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "claude_audit_log")
         conn.commit()
 
 
@@ -3332,6 +3341,7 @@ def ensure_ai_output_boundary_samples_table() -> None:
                     sampled_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "ai_output_boundary_samples")
             cur.execute(
                 "CREATE INDEX IF NOT EXISTS idx_aobs_sampled_at ON ai_output_boundary_samples (sampled_at DESC)"
             )
@@ -3436,6 +3446,7 @@ def ensure_api_call_log_table() -> None:
                     feature     TEXT
                 )
             """)
+            enable_rls(cur, "api_call_log")
             cur.execute("ALTER TABLE api_call_log ADD COLUMN IF NOT EXISTS feature TEXT")
             cur.execute(
                 "CREATE INDEX IF NOT EXISTS idx_acl_service_called_at ON api_call_log (service, called_at DESC)"
@@ -4009,6 +4020,7 @@ def ensure_trade_debriefs_table() -> None:
                     generated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "trade_debriefs")
             cur.execute(
                 "CREATE INDEX IF NOT EXISTS idx_trade_debriefs_portfolio ON trade_debriefs(portfolio_id)"
             )
@@ -4100,6 +4112,7 @@ def ensure_monthly_pnl_narratives_table() -> None:
                     CONSTRAINT ck_monthly_pnl_narratives_source CHECK (source IN ('ai', 'fallback'))
                 )
             """)
+            enable_rls(cur, "monthly_pnl_narratives")
         conn.commit()
 
 
@@ -4218,6 +4231,7 @@ def ensure_fx_rate_last_good_table() -> None:
                     CONSTRAINT ck_fx_rate_last_good_rate CHECK (rate > 0)
                 )
             """)
+            enable_rls(cur, "fx_rate_last_good")
         conn.commit()
 
 
@@ -4273,6 +4287,7 @@ def ensure_momentum_signal_runs_table() -> None:
                     CONSTRAINT ck_momentum_signal_runs_count CHECK (ranked_count >= 0)
                 )
             """)
+            enable_rls(cur, "momentum_signal_runs")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_momentum_signal_runs_portfolio_date
                 ON momentum_signal_runs (portfolio_id, run_date DESC, completed_at DESC)
@@ -4340,6 +4355,7 @@ def ensure_chat_answer_ratings_table() -> None:
                     CONSTRAINT ck_chat_answer_ratings_rating CHECK (rating IN ('useful', 'not_useful'))
                 )
             """)
+            enable_rls(cur, "chat_answer_ratings")
         conn.commit()
 
 
@@ -4471,6 +4487,7 @@ def ensure_position_audit_log_table() -> None:
                     changed_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "position_audit_log")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_position_audit_log_position_id
                 ON position_audit_log(position_id)
@@ -4533,6 +4550,7 @@ def ensure_position_state_history_table() -> None:
                     entered_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "position_state_history")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_position_state_history_position_id
                 ON position_state_history(position_id)
@@ -4568,6 +4586,7 @@ def ensure_position_split_adjustments_table() -> None:
                     UNIQUE (position_id, effective_date)
                 )
             """)
+            enable_rls(cur, "position_split_adjustments")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_position_split_adjustments_position_id
                 ON position_split_adjustments(position_id)
@@ -4759,6 +4778,7 @@ def ensure_trade_plan_audit_log_table() -> None:
                     changed_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "trade_plan_audit_log")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_trade_plan_audit_log_trade_plan_id
                 ON trade_plan_audit_log(trade_plan_id)
@@ -5102,6 +5122,7 @@ def ensure_si05_digest_log_table() -> None:
                     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "si05_digest_log")
         conn.commit()
 
 
@@ -5496,6 +5517,7 @@ def ensure_backtest_tables():
                     UNIQUE (ticker, entry_date, exit_date)
                 )
             """)
+            enable_rls(cur, "backtest_trades")
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS backtest_yearly_performance (
                     id SERIAL PRIMARY KEY,
@@ -5509,6 +5531,7 @@ def ensure_backtest_tables():
                     UNIQUE (entry_year)
                 )
             """)
+            enable_rls(cur, "backtest_yearly_performance")
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS backtest_open_positions (
                     id SERIAL PRIMARY KEY,
@@ -5523,6 +5546,7 @@ def ensure_backtest_tables():
                     UNIQUE (ticker, entry_date)
                 )
             """)
+            enable_rls(cur, "backtest_open_positions")
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS backtest_import_history (
                     id SERIAL PRIMARY KEY,
@@ -5534,6 +5558,7 @@ def ensure_backtest_tables():
                     recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "backtest_import_history")
         conn.commit()
 
 
@@ -5945,6 +5970,7 @@ def ensure_idempotency_keys_table() -> None:
                     UNIQUE (portfolio_id, endpoint, idempotency_key)
                 )
             """)
+            enable_rls(cur, "idempotency_keys")
         conn.commit()
 
 
@@ -6016,6 +6042,7 @@ def ensure_backtest_rule_run_tables():
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "backtest_rule_runs")
         conn.commit()
 
 
@@ -6170,6 +6197,7 @@ def ensure_loop_events_table(conn=None) -> None:
                     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "loop_events")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_loop_events_type_created
                 ON loop_events (event_type, created_at)
@@ -7036,6 +7064,7 @@ def ensure_scheduled_alert_dedup_table() -> None:
                     last_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "scheduled_alert_dedup")
         conn.commit()
 
 

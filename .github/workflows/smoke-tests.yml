@@ -111,7 +111,6 @@ jobs:
         env:
           CI: true
           REACT_APP_API_URL: http://localhost:8000
-          REACT_APP_DEV_FAKE_AUTH: 'true'
           BROWSER: none
 
       - name: Upload Playwright smoke test report

@@ -68,7 +68,6 @@ jobs:
           BUILD_PATH: build-perf
           PUBLIC_URL: /
           REACT_APP_API_URL: http://localhost:4173/api
-          REACT_APP_DEV_FAKE_AUTH: 'true'
           DISABLE_ESLINT_PLUGIN: 'true'
           GENERATE_SOURCEMAP: 'false'
         # --stats writes build-perf/bundle-stats.json (webpack stats), which the

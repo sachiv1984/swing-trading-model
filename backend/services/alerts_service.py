@@ -36,6 +36,7 @@ from strategy_parameters import GRACE_PERIOD_DAYS
 from utils.calculations import live_holding_days
 from database import get_db, get_portfolio, get_positions, get_settings
 from utils.pricing import check_market_regime, get_current_price
+from db_rls import enable_rls
 
 logger = logging.getLogger(__name__)
 
@@ -173,6 +174,7 @@ def ensure_alerts_tables():
                     CONSTRAINT uq_alert_rules_portfolio_type UNIQUE (portfolio_id, type)
                 )
             """)
+            enable_rls(cur, "alert_rules")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_alert_rules_portfolio
                     ON alert_rules(portfolio_id)
@@ -198,6 +200,7 @@ def ensure_alerts_tables():
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "notifications")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_notifications_portfolio
                     ON notifications(portfolio_id)
@@ -227,6 +230,7 @@ def ensure_alerts_tables():
                         UNIQUE (portfolio_id, alert_type)
                 )
             """)
+            enable_rls(cur, "notification_preferences")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_notification_preferences_portfolio
                     ON notification_preferences(portfolio_id)
@@ -247,6 +251,7 @@ def ensure_alerts_tables():
                     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+            enable_rls(cur, "price_alerts")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_price_alerts_portfolio_active
                     ON price_alerts(portfolio_id, active)
@@ -340,6 +345,7 @@ def ensure_alerts_tables():
                     values_compared JSONB NOT NULL DEFAULT '{}'
                 )
             """)
+            enable_rls(cur, "alert_evaluations")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_alert_evaluations_portfolio_time
                     ON alert_evaluations(portfolio_id, evaluation_timestamp DESC)

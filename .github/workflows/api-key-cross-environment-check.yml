@@ -59,6 +59,7 @@ jobs:
         env:
           PROD_API_URL: ${{ secrets.API_URL }}
           PROD_API_KEY: ${{ secrets.API_KEY }}
+          EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
           STAGING_API_URL: https://trading-assistant-api-staging.onrender.com
           STAGING_API_KEY: ${{ secrets.STAGING_API_KEY }}
         run: |
