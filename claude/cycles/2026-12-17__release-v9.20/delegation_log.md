@@ -35,7 +35,7 @@ Last Updated: 2026-12-18
 - **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; the change is run by hand, no GitHub Actions workflow is involved.
 - **Unblock criteria:** the user confirms the block ran on staging and the engine's read-only re-check returns no rows. Production is `post-merge` by the sealed plan (RLS reaches production's runtime tables when the merged backend deploys; production was enabled by hand on 2026-12-17), tracked by BLG-BE-247.
 - **Commit format required:** `[EPIC-02][ST-11] <description>` pushed to `exec/2026-12-17__release-v9.20/EPIC-02`
-- **Status:** Pending
+- **Status:** Resolved — 2026-12-18T13:00:56Z. The owner ran `ALTER ROLE readonly_staging BYPASSRLS` and the enable block on staging. Read-only re-check by the engine: the Verification query returns no rows (41/41 tables with RLS on); `readonly_staging` has `rolbypassrls` true and reads `positions` (2 rows). Production stays post-merge (BLG-BE-247).
 
 ## DEL-20261218-03
 

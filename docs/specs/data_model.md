@@ -4167,6 +4167,7 @@ Expect no rows. `tests/test_backend_rls_postgres.py` runs every `ensure_*` that 
 **Live reads:**
 - **Production, 2026-12-17:** RLS was off on 41 of 44 public tables; the user (Cybersecurity & Trust Lead) switched all 41 on by hand (`BLG-BE-247` Problem). The read-back after this backend deploys is a post-merge AC, tracked by `BLG-BE-247`.
 - **Staging, 2026-12-18 (read-only, Product Owner permission in session):** the Verification query returned 39 of 41 tables with RLS off. Enabling RLS there is a separate write, run only with the user's dated go-ahead; result recorded in `qa_evidence_EPIC-02.md`.
+- **Staging, 2026-12-18 (write by the owner in the Supabase SQL editor, DEL-20261218-02):** `ALTER ROLE readonly_staging BYPASSRLS`, then the Up Migration's enable loop. Re-check through `readonly_staging` at 2026-12-18T13:00:56Z: the Verification query returns no rows (41 of 41 public tables with RLS on); `readonly_staging` has `rolbypassrls` true and still reads rows (`positions`: 2).
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: no column, constraint or row changes; reversible; applied idempotently by the existing `ensure_*` functions. Pending agent-mediated review at the EPIC-02 DoQ.

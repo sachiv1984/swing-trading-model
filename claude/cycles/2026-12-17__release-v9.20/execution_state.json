@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T12:57:28Z",
+  "last_updated_utc": "2026-12-18T13:01:12Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -312,16 +312,16 @@
         "ST-11": {
           "title": "Turn on row-level security for every table the backend creates, and check it in CI",
           "classification": "autonomous",
-          "status": "blocked_backend",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2377,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
           "commit_sha": "0a95af800b80bd9b9b3cb5fe73a93a3d1c23ca53",
           "delegation_record_id": "DEL-20261218-02",
-          "blocked_since_utc": "2026-12-18T12:57:28Z",
-          "unblock_criteria": "Owner runs ALTER ROLE readonly_staging BYPASSRLS then the enable block on staging; engine re-checks read-only (0 rows with RLS off; readonly_staging still reads rows). Production AC 3 is post-merge, tracked by BLG-BE-247.",
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "blocked_since_utc": null,
+          "unblock_criteria": null,
+          "completed_utc": "2026-12-18T13:01:12Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/data_model.md#DS-46 — Row-level security on every public table (v2.76, 2026-12-18)",
             "scripts/check_backend_rls.py",
@@ -330,10 +330,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A — 7 raised (premise: backend role owns every table; staging owner read 2026-12-18T10:06:27Z with PO permission: all 41 owned by postgres; sandbox role readonly_staging cannot ALTER, so the staging enable becomes Human-Delegation); 3 done (check fails on bad multi-line/single-line samples, quiet on current backend, unseen forms in docstring); 5 high review planned (shared helper across 7 modules); 17 done (no Supabase client or anon readers in src/backend); 24 done (AC 3 'every public table' covers migration tables: DS-46 manual ALTER path); 1,2,4,6,8,11,18-21,23 N/A (no displayed values or UI). | 2026-12-18T09:58:43Z staging read (PO permission in session): 39 of 41 public tables with RLS off. | First-time-right: 2026-12-18 pass B — 9 done (code-review high finding in own check script fixed, not filed: an RLS step before the CREATE or in a nested branch no longer counts; 3 new unit tests); 10 done (data_model.md DS-46 staged with the code); 13 done (data_model tables read back); 18 done (real Postgres, scratch PG 18: every ensure_* table ends with relrowsecurity true; both tests fail with enable_rls disabled); 24 done (CI job runs the same script over the same backend tree as local; check fails on HEAD database.py, passes on the branch) | AC 1 met (scratch PG 18 test, 2/2); AC 2 met (check fails on HEAD database.py and on the bad sample, passes on the branch; CI green at 0a95af80)."
+          "notes": "First-time-right: 2026-12-18 pass A — 7 raised (premise: backend role owns every table; staging owner read 2026-12-18T10:06:27Z with PO permission: all 41 owned by postgres; sandbox role readonly_staging cannot ALTER, so the staging enable becomes Human-Delegation); 3 done (check fails on bad multi-line/single-line samples, quiet on current backend, unseen forms in docstring); 5 high review planned (shared helper across 7 modules); 17 done (no Supabase client or anon readers in src/backend); 24 done (AC 3 'every public table' covers migration tables: DS-46 manual ALTER path); 1,2,4,6,8,11,18-21,23 N/A (no displayed values or UI). | 2026-12-18T09:58:43Z staging read (PO permission in session): 39 of 41 public tables with RLS off. | First-time-right: 2026-12-18 pass B — 9 done (code-review high finding in own check script fixed, not filed: an RLS step before the CREATE or in a nested branch no longer counts; 3 new unit tests); 10 done (data_model.md DS-46 staged with the code); 13 done (data_model tables read back); 18 done (real Postgres, scratch PG 18: every ensure_* table ends with relrowsecurity true; both tests fail with enable_rls disabled); 24 done (CI job runs the same script over the same backend tree as local; check fails on HEAD database.py, passes on the branch) | AC 1 met (scratch PG 18 test, 2/2); AC 2 met (check fails on HEAD database.py and on the bad sample, passes on the branch; CI green at 0a95af80). | AC 3 staging met 2026-12-18T13:00:56Z (DEL-20261218-02 resolved: 41/41 RLS on, readonly_staging BYPASSRLS, positions readable). AC 3 production is post-merge by the sealed plan, tracked by BLG-BE-247."
         },
         "ST-12": {
           "title": "Remove dead Base44 client methods and the unused bearer-token path",
@@ -946,12 +946,10 @@
     }
   },
   "blocked_items": [
-    "ST-09",
-    "ST-11"
+    "ST-09"
   ],
   "delegated_items": [
-    "ST-09",
-    "ST-11"
+    "ST-09"
   ],
   "completed_items": [
     "ST-01",
@@ -968,7 +966,8 @@
     "ST-36",
     "ST-10",
     "ST-12",
-    "ST-13"
+    "ST-13",
+    "ST-11"
   ],
   "open_escalations": {},
   "merge_gate": {
