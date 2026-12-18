@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-14 (ST-26, EPIC-04, v9.19, BLG-SEC-49 — §1.1: noindex and robots.txt done; robots.txt is not read at a project-site path, BLG-SEC-50); prior — 2026-12-14 (v9.19 EPIC-02 post-merge, BLG-OPS-221 — §1.1: the source map is no longer published; the read-access risk is unchanged); prior — 2026-11-19 (ST-05, EPIC-01, v9.18, BLG-SEC-46 — §1.1 re-review: read access to the owner's data is no longer accepted; remedy access control in front of the site (BLG-SEC-48, v9.20), interim noindex/robots.txt (BLG-SEC-49); review triggers updated); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-18 (ST-10, EPIC-02, v9.20, BLG-SEC-51 — §1.2: Supabase MCP sign-in registered with owner, storage, both scopes, revocation and a review rule); prior — 2026-12-14 (ST-26, EPIC-04, v9.19, BLG-SEC-49 — §1.1: noindex and robots.txt done; robots.txt is not read at a project-site path, BLG-SEC-50); prior — 2026-12-14 (v9.19 EPIC-02 post-merge, BLG-OPS-221 — §1.1: the source map is no longer published; the read-access risk is unchanged); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-05 (v3.2 ST-15)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -26,6 +26,7 @@
 | Telegram Bot Token | `TELEGRAM_BOT_TOKEN` | Telegram Bot API | Render environment variables | Alert delivery | Unknown (pre-v3.0) |
 | Telegram Chat ID | `TELEGRAM_CHAT_ID` | Telegram Bot API | Render environment variables | Alert delivery (destination chat) | Unknown (pre-v3.0) |
 | Frontend API Key | `REACT_APP_API_KEY` | Internal backend | CI/build environment; embedded in the public GitHub Pages bundle | Frontend → backend auth header. **Full read and write scope:** the same value as the backend `API_KEY`, accepted on every route except `OPTIONS` and `GET /health` (see §1.1) | Unknown |
+| Supabase MCP sign-in (production, read-only) | None (OAuth token, not an env var) | Supabase MCP server (`mcp.supabase.com`), used by Claude Code sessions | Claude Code credential store on the machine running the session (`~/.claude/.credentials.json`, mode 600, key `mcpOAuth`); never in the repo | Configured: production project only, `read_only=true`, features `database,debugging,docs`. OAuth grant: wider (see §1.2) | Authorised 2026-12-14 |
 
 ### Storage Notes
 
@@ -59,6 +60,19 @@ Frontend secrets (`REACT_APP_API_KEY`) are embedded in the built JS bundle, whic
 - **Write access:** the 2026-10-15 acceptance of write scope stands until `BLG-SEC-48` ships, and ends with it.
 - **Review triggers (updated):** in addition to the triggers above, revisit at once if `BLG-SEC-48` slips past v9.20, if the URL is found indexed or linked anywhere public, or if any read of the API from a client other than the owner's is seen in Render logs.
 
+### 1.2 Supabase MCP Sign-In
+
+**Added:** v1.5, ST-10 (BLG-SEC-51, EPIC-02, v9.20), 2026-12-18.
+
+- **What it is:** the OAuth sign-in that lets Claude Code sessions read the production database through Supabase's MCP server (`supabase` MCP server, added 2026-12-14 in local scope in `~/.claude.json`, not in the repository).
+- **Owner:** the user, as Cybersecurity & Trust Lead and Supabase account holder. Only the owner signs in or re-authorises it.
+- **Where it is stored:** Claude Code's credential store on the machine running the session: `~/.claude/.credentials.json` (file mode 600, key `mcpOAuth`) on Linux, the system keychain on macOS. It is never written to the repository, a cycle file or a GitHub secret.
+- **Configured scope (what the session's tools can do):** the server URL pins the production project (`project_ref`), sets `read_only=true` (queries run as Supabase's read-only database role) and enables only the `database`, `debugging` and `docs` features. Tools: `execute_sql`, `list_tables`, `list_extensions`, `list_migrations`, `query_logs`, `get_advisors`, `get_issues`, `search_docs`.
+- **OAuth grant's scope (what the token itself allows):** the grant is made to the Supabase account for the chosen organisation, with that account's permissions on the Management API. It is not limited to one project or to reads. The read-only limit comes from the server configuration above, not from the token. Anyone holding the token could call the Management API directly, including writes and other projects in the organisation.
+- **Usage rule:** every query is shown to the user before it runs, and only read-only queries are run (`supabase_mcp_prod_read` practice since 2026-12-14). Production writes never go through it; they are Human-Delegation, run by the owner.
+- **How to revoke:** (1) `claude mcp remove supabase` on each machine where it was added (removes the server and stops its use); (2) in the Supabase dashboard's account settings, revoke the MCP app in the list of authorised (OAuth) apps, which invalidates the token. Do both: step 1 alone leaves a valid token in the credential store.
+- **Review rule:** reviewed at each quarterly dependency and security review, and at once on any trigger: a new machine or person needs it; a change to the configured features, project or `read_only`; the token is found anywhere outside the credential store; or any Supabase account or audit-log activity the owner did not make. Revoke it (both steps) if it has not been used for 90 days. On suspected compromise, revoke at once, then re-authorise only if still needed. Widening the configured scope means removing and re-adding the server, recorded here with the date.
+
 ---
 
 ## 2. Rotation Policy
@@ -69,6 +83,7 @@ Frontend secrets (`REACT_APP_API_KEY`) are embedded in the built JS bundle, whic
 | Anthropic API Key | Every 12 months minimum | Immediately on: suspected compromise, billing anomaly |
 | Telegram Bot Token | On demand (no fixed schedule) | Immediately on: suspected compromise |
 | Frontend API Key | Per major release or on compromise | Immediately on: public exposure |
+| Supabase MCP sign-in | Reviewed quarterly; revoked after 90 days unused (§1.2) | Immediately on: suspected compromise, token found outside the credential store, unexplained Supabase account activity |
 
 ---
 
@@ -125,6 +140,7 @@ If a credential is suspected compromised:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.5 | 2026-12-18 | ST-10 (BLG-SEC-51, EPIC-02, v9.20): §1 inventory row and new §1.2 for the read-only Supabase MCP sign-in (owner, storage, configured scope vs the OAuth grant's wider scope, the show-each-query rule, two-step revocation, review rule); §2 rotation row. |
 | 1.4 | 2026-12-14 | ST-26 (BLG-SEC-49, EPIC-04, v9.19): §1.1 records the interim `noindex` tags and `robots.txt` as done, and the limit that `robots.txt` is not read at a project-site path; host-root `robots.txt` filed as BLG-SEC-50 (Cybersecurity & Trust Lead ruling, the user, 2026-12-14). |
 | 1.3 | 2026-12-14 | v9.19 EPIC-02 post-merge (ST-16, BLG-OPS-221), approved by the Cybersecurity & Trust Lead (the user, in session): §1.1 notes the source map has not been published since 2026-12-14 (live `.map` returns 404). The minified bundle and its key are still public, so the read-access finding and its remedies (BLG-SEC-48, BLG-SEC-49) are unchanged. |
 | 1.2 | 2026-11-19 | ST-05 (BLG-SEC-46, EPIC-01, v9.18): §1.1 re-review by the Cybersecurity & Trust Lead and the Product Owner. Read access to the owner's data is no longer accepted; remedy is access control in front of the site and API (BLG-SEC-48, v9.20); interim `noindex`/`robots.txt` (BLG-SEC-49); write-scope acceptance ends when BLG-SEC-48 ships; review triggers extended. `ESC-EXEC-20261119-01` resolved. |
