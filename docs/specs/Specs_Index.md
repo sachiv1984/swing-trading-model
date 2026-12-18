@@ -4,7 +4,7 @@
 **Purpose:** Single map of canonical product truth
 **Audience:** Product, Engineering, Analytics, Strategy
 **Status:** Authoritative
-**Last Updated:** 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 7 — §59 Test Coverage Gaps (v9.19) added; STEP 7.3 sweep: 4 Open TSG entries checked, 0 resolved; the Help page spec flagged for registration); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 STEP 7 — §58 Test Coverage Gaps (v9.18) added; STEP 7.3 sweep: 5 Open TSG entries checked, 1 resolved (TSG-v9.12-02)); prior — 2026-11-17 (Head of Specs Team, BLG-SPEC-221 — `journal.md` and `performance.md` registered in §8b; placeholder QA-evidence filename mentions rewritten; freshness check exits 0); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-18 (sprint execution 2026-12-17__release-v9.20 ST-36, BLG-SPEC-245 — §8b Frontend — Pages registers `docs/specs/frontend/pages/help.md` (Active, v0.2) after Head of Specs Team review); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 7 — §59 Test Coverage Gaps (v9.19) added; STEP 7.3 sweep: 4 Open TSG entries checked, 0 resolved; the Help page spec flagged for registration); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 STEP 7 — §58 Test Coverage Gaps (v9.18) added; STEP 7.3 sweep: 5 Open TSG entries checked, 1 resolved (TSG-v9.12-02)); prior history retained — see prior entries in version control
 
 ---
 
@@ -413,6 +413,7 @@ Populated by the ST-49 freshness-check remediation (`scripts/check_specs_index_f
 
 | Path | Title | Owner | Class |
 |------|-------|-------|-------|
+| `docs/specs/frontend/pages/help.md` | help.md — How this works (Help page: purpose, daily routine, core terms, where data goes; v9.19 ST-01) | Frontend Specifications & UX Documentation Owner | Supporting Document (Class 2) |
 | `docs/specs/frontend/pages/journal.md` | journal.md — Journal (single Journal area; supersedes the separate journal surfaces) | Frontend Specifications & UX Documentation Owner | Canonical Specification (Class 1) |
 | `docs/specs/frontend/pages/navigation.md` | Frontend Specification — Sidebar Navigation | Frontend Specifications & UX Documentation Owner | Supporting Document (Class 2) |
 | `docs/specs/frontend/pages/notifications.md` | notifications.md — Notifications (Feed, Preferences, Alert Rules & History) | Frontend Specifications & UX Documentation Owner | Supporting Document (Class 2) |

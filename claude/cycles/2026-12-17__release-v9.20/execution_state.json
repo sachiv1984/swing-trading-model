@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T08:28:27Z",
+  "last_updated_utc": "2026-12-18T09:43:57Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -797,97 +797,122 @@
     },
     "EPIC-06": {
       "title": "Governance Process and Record Fixes",
-      "status": "not_started",
+      "status": "done",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
-      "pr_number": null,
-      "pr_status": "none",
-      "qa_signed_off": false,
+      "pr_number": 2404,
+      "pr_status": "open",
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-06.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/test_check_execution_state_consistency.py",
+        "tests/test_skill_silo_trend.py",
+        "tests/test_qa_evidence_template.py"
+      ],
       "stories": {
         "ST-33": {
           "title": "Fail unfiled cycle escalations and unmerged stories under a merged EPIC in the execution state check",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2399,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
+          "commit_sha": "599ef8a151ea6cef11f800015c7d070818bc2a9f",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T08:32:18Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/execution_prompt.md#9.2 State Update Rule (Hard Requirement)",
+            "scripts/check_execution_state_consistency.py",
+            "tests/test_check_execution_state_consistency.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A — 3 done (bad samples: this-cycle unfiled escalation, missing escalations file, merged EPIC with done/blocked story and non-merged EPIC status; good: v9.19 sealed state plus other-cycle and cycle-less escalations, returned_to_backlog/deferred_at_planning stories); 7 done (only execution_prompt.md §9.2 states the script's checks; OPERATIONAL_GUIDE/prompt_change_log mentions are history rows); 17 done (STEP 4 step 2 sets stories merged in the merge write, so the new check matches the prompt); 18 done (fixtures copy v9.19 open_escalations shape); 5 medium; 1,2,4,6,8,11,19-21,23,24 N/A (script-only, no UI, no data, no CI twin) | First-time-right: 2026-12-18 pass B — 9 done (the new check found v9.20 EPIC-01's 8 stories left done after its merge; fixed on main 763f1d4d, not filed); 18 re-run done (fixtures use v9.19 open_escalations shape; sealed v9.19 file asserted in a test); good-sample run: v9.17/v9.18 0 hits, v9.16 5 true positives (pre-LL-v9.17-P3-05 done stories); 10,12-16,22 N/A | CI for 599ef8a1: all 7 workflows success (CI Pytest Suite 50257710790, Playwright 50257710767; ci_pending cleared 2026-12-18). Deviation check: none (AC met as written)."
         },
         "ST-34": {
           "title": "Skill-Silo rolling-average automation",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2400,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
+          "commit_sha": "3e7fe18e80bdd61e4c8947c5c6686bd14548c224",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T08:41:28Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/roadmap_prompt.md#7.1 Skill-Silo Alert",
+            "claude/economics/skill_silo_history.md",
+            "scripts/skill_silo_trend.py",
+            "tests/test_skill_silo_trend.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
-          "sign_off_record": null,
-          "notes": ""
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
+          "sign_off_record": {
+            "status": "cleared",
+            "role": "Metrics Definitions & Analytics Owner",
+            "method": "human_in_session",
+            "date": "2026-12-18",
+            "notes": "AC 2 interpretation ruling (AskUserQuestion), option 'Record + trend script'"
+          },
+          "notes": "Ruling 2026-12-18T08:37:16Z — Metrics Definitions & Analytics Owner (the user, in session, AskUserQuestion): option 'Record + trend script'. Each rebalance's Skill-Silo % is already §7.1's pooled rolling 3-cycle figure (compute_rebalance_diagnostics.py); a mean of 3 readings is a mean of means §7.1 forbids. AC 2's 'rolling 3-rebalance average' is read as §7.1's pooled rolling figure: per-rebalance record + script printing the current pooled reading, its direction and the consecutive above-40% count; graded Pass_with_deviation on AC wording. | First-time-right: 2026-12-18 pass A — 7 raised and ruled (AC 2 mean-of-means vs §7.1 pooled-only, above); 18 done (backfill = 5 recorded rebalance readings DL-083/084/086/088/089, each matching compute_rebalance_diagnostics.py --silo-history); 3 done (bad samples: malformed row, % disagreeing with counts, zero total, empty record; <3 rows); 24 done (record in claude/economics/, inside roadmap_prompt §4 write scope for AC 4; no CI twin); 5 medium; 1,2,4,6,8,11,17,19-21,23 N/A | First-time-right: 2026-12-18 pass B — 9 done (test file clean-ups fixed in place); 18 re-run done (backfill rows equal recorded readings and compute_rebalance_diagnostics.py; changelog fixture uses the real tagged-bullet format); 3 done (8 bad-record forms fail, duplicate append refused); 7 re-checked (roadmap_prompt_appendix STEP 7.1 history is consistent, no other prompt derives the reading); 10,12-16,22 N/A | CI for 3e7fe18e: all 7 workflows success (CI Pytest 50259082720, Playwright 50259082713; ci_pending cleared 2026-12-18). Deviation check: AC 2 wording ('rolling 3-rebalance average') built as §7.1's pooled rolling figure per the 2026-12-18 Owner ruling — Pass_with_deviation, ruling record leaves no remainder; AC 4 is the seal-marked post-merge AC (next run roadmap), tracked by BLG-GOV-200 (stays open). | PR #2404 review 2026-12-18: 3 findings in skill_silo_trend.py (state-field units, Source placeholder, same-window append) and 1 nit fixed in-branch at 39726802 (CI Pytest 50263810986, Playwright 50263811065 success); lesson recorded in first-time-right check 1."
         },
         "ST-35": {
           "title": "QA evidence log template consolidation",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2401,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
+          "commit_sha": "3ef33c7669a656cec203e4f7f8d5ed833e217f9f",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T08:45:05Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/templates/qa_evidence_template.md",
+            "tests/test_qa_evidence_template.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A — 7 done (readers of the log: DV STEP -1.3/2.1-2.3, quality_gate.yml Date grep, check_doq_signoff_staleness.py, execution_prompt §3.2.A/STEP 4 named sections; section names cited by execution_prompt kept); 3 done (test asserts every read field in the skeleton and the sample, and the 30% bound); 18 done (sample built from the real v9.19 EPIC-06 log, every fact kept); 5 medium; 1,2,4,6,8,11,17,19-21,23,24 N/A | First-time-right: 2026-12-18 pass B — 9 done (moved-text diff: only skeleton placeholders changed); 13 done (sample table rows read back, 6 cells each); 10,12,14-16,22 N/A | Deviation check: none (all 4 ACs met as written; sample 40.1% shorter). CI for 3ef33c76: all 7 workflows success (CI Pytest 50259627898, Playwright 50259627844). | PR #2404 review 2026-12-18: 20.7% of the 40.1% saving is structural, 19.4% from tighter rows; filed BLG-GOV-436 (P3) to make the row style enforceable."
         },
         "ST-36": {
           "title": "Register the Help page spec in the Specs Index",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2402,
-          "branch": null,
-          "commit_sha": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
+          "commit_sha": "5587e0045f9a00010e132e9a9cc7432989938bd8",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T08:45:44Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/Specs_Index.md#8b. Full Spec File Registry (ST-49, BLG-SPEC-135)",
+            "docs/specs/frontend/pages/help.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A — 7 done (help.md header read: owner Frontend Specifications & UX Documentation Owner, Class 2, Active v0.2; matches the row); 13 done (§8b table read back, 4 cells per row); all others N/A (index registration only) | Deviation check: none. CI for 5587e004: all 7 workflows success (CI Pytest 50259729410, Playwright 50259729580)."
         }
       }
     }
@@ -902,7 +927,11 @@
     "ST-05",
     "ST-06",
     "ST-07",
-    "ST-08"
+    "ST-08",
+    "ST-33",
+    "ST-34",
+    "ST-35",
+    "ST-36"
   ],
   "open_escalations": {},
   "merge_gate": {
@@ -922,7 +951,8 @@
     "2026-12-17T16:03:30Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 36 stories recorded with sealed delegation classes; GitHub issues #2367-#2402 pre-exist from sync gh (STEP 1, no gap). Per-story spec_references are populated as each EPIC executes. Committed to main with status Executing (BLG-GOV-430).",
     "2026-12-17T16:49:38Z ST-01 done at ddef9316; Lighthouse failed at Chrome launch (infrastructure) and was re-run; other workflows green.",
     "2026-12-17T17:06:45Z ST-02 done at b8a16dec (all CI green); its Lighthouse run also clears ST-01's infrastructure failure.",
-    "2026-12-18T08:28:27Z — EPIC-01 stories ST-01–ST-08 normalised done → merged (STEP 4 step 2 / resume-sync; PR #2403 merged at 010de826 but the merge write left them done). Found by the new ST-33 (BLG-GOV-435) check before it shipped."
+    "2026-12-18T08:28:27Z — EPIC-01 stories ST-01–ST-08 normalised done → merged (STEP 4 step 2 / resume-sync; PR #2403 merged at 010de826 but the merge write left them done). Found by the new ST-33 (BLG-GOV-435) check before it shipped.",
+    "2026-12-18T09:43:57Z — EPIC-06 PR #2404: human Director of Quality QA sign-off and Product Owner acceptance given by the user in session (holder of both roles), recorded in qa_evidence_EPIC-06.md Merge Gate Confirmations; merge left to the human developer."
   ],
   "sealed": false,
   "sealed_utc": null

@@ -1,35 +1,71 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.19
-**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — Result column note: a story whose only open ACs are seal-marked post-merge is graded `Pass`, with no qualifier (LL-v9.19-P4-01)); prior — 2026-10-08 (Sprint execution 2026-10-08__release-v9.11 EPIC-06/ST-36, BLG-GOV-370 — added the conditional 'Strategy values checked' DoQ line: stop/grace/ATR/exit/sizing values and formulas checked against strategy_rules.md §5–§11, sections cited); prior — 2026-09-29 (Sprint execution 2026-09-28__release-v9.8 EPIC-03/ST-14, BLG-QA-183 — added an AI-Touching Story Evidence Addendum: standard evidence shape recording prompt-template version and a boundary-language sample, closing the gap where AI-touching stories like BLG-AI-06 reached sign-off with no fixed place to look for this); prior history retained — see prior entries in version control
+**Version:** 1.20
+**Last Updated:** 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-35, BLG-GOV-201 — split into Part 1, a log skeleton with only EPIC-specific fields, and Part 2, the guidance logs cite instead of repeating; guidance text moved unchanged); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — Result column note: a story whose only open ACs are seal-marked post-merge is graded `Pass`, with no qualifier (LL-v9.19-P4-01)); prior — 2026-10-08 (Sprint execution 2026-10-08__release-v9.11 EPIC-06/ST-36, BLG-GOV-370 — added the conditional 'Strategy values checked' DoQ line: stop/grace/ATR/exit/sizing values and formulas checked against strategy_rules.md §5–§11, sections cited); prior history retained — see prior entries in version control
 
 # QA Evidence Template
 
 Used by the Sprint Execution Engine at STEP 3.2.A and STEP 3.1.C. Read this file when creating or completing `qa_evidence_EPIC-xx.md`.
 
+The template has two parts (ST-35, BLG-GOV-201, v9.20). **Part 1** is the log skeleton: copy it into the new log and fill in only what is specific to the EPIC. **Part 2** is the guidance every log follows: result values, evidence-table rules, sign-off rules and addenda. Logs cite Part 2 and never copy it. Every field that `delivery_verification_prompt.md` STEP -1.3 and STEP 2.1–2.3, `quality_gate.yml` ("Verify QA Evidence": a `Date: YYYY-MM-DD` line) and `scripts/check_doq_signoff_staleness.py` read is in Part 1.
+
 ---
 
-## File Header Block
+## Part 1 — Log Skeleton
 
-```
+````markdown
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
 Last Updated: <date>
-```
 
----
+# QA Evidence — EPIC-xx: <title>
 
-## Consolidation Block
-
-**EPIC:** EPIC-xx — <title>
-**Cycle:** <cycle_id>
-**Sprint goal:** <text>
-**Test scenarios used:** <list paths from `test_scenarios` field, or "Derived from spec + AC">
+**EPIC:** EPIC-xx — <title> · **Cycle:** <cycle_id> · **Sprint goal:** `sprint_goal.md`
+**Test scenarios used:** <paths from `test_scenarios`, or "Derived from spec + AC">
+**Rules:** `claude/system/templates/qa_evidence_template.md` Part 2 (result values, AC coverage, gates, sign-off formats).
 
 | ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
 |---------|----------------|----------------|---------------------|--------|------------|
-| ST-xx | <spec file#section> | <one line> | <criteria text> | Pass / Fail | None / DEV-ref |
+| ST-xx | <spec file#section> | <one line; commit> | <each AC: its evidence> | Pass | None |
+
+**Checks:** AC coverage <ST-xx n, ST-yy n> · Frontend testing gate <N/A — no frontend-visible change, or Playwright IDs / staging date / backlog ID per AC> · Testing-gap consistency <none filed, or IDs> · Governance self-consistency <N/A, or `OPERATIONAL_GUIDE.md` x.y header, §14 self-row and Change Log agree> · AI evidence <only for an AI-touching story>
+
+**QA test coverage:** Scenarios run: <files or "manual acceptance review"> · Regression areas: <spec domains> · Known deviations: <None found — all stories' deviation checks completed with nothing to file, or refs>
+
+## DoQ Sign-Off
+
+- [ ] All acceptance criteria verified against canonical spec
+- [ ] No unresolved P0 or P1 deviations
+- [ ] Regression areas checked
+- [ ] Direct URL construction (not via api.*) exposes its URL-base variable: <N/A or confirmed>
+- [ ] Strategy values checked: <N/A — no stop/grace/ATR/exit/sizing logic touched, or ST-xx — §n>
+- [ ] Autonomous class (BLG-GOV-19, only when used): C1 all stories autonomous, no live interaction ✓ · C2 AC verifiable by code review and tests ✓ · C3 no `src/pages`/`src/components` change ✓ · C4 signer ✓
+- Signed off by: <exact format from Part 2, Sign-Off Rules>
+- Date: <YYYY-MM-DD, non-blank before the PR opens>
+- Comments: <story-level authority sign-offs; CI conclusions per story (run IDs, head SHA); post-merge AC trackers>
+
+## Merge Gate Confirmations
+
+- **QA sign-off:** <who, where, when — or "no confirmation recorded">
+- **Product Owner acceptance:** <who, where, when — or "confirmed by merge">
+- **Merge:** <PR #, who, when, merge commit>
+- **P1/P2 found defects filed during this EPIC:** <none, or ID — PO and DoQ acceptance and rationale>
+````
+
+Fill the `Merge Gate Confirmations` section on `main` once the PR has merged (`execution_prompt.md` STEP 4). Add an `## AI evidence` block under the table only when the detail does not fit in the row (Part 2, AI-Touching Story Evidence Addendum).
+
+---
+
+## Part 2 — Reference Guidance
+
+### File Header Block
+
+Every log starts with the four header lines in Part 1 (`Owner: Director of Quality`, `Class: Planning Document (Class 4)`, `Status: Active`, `Last Updated: <date>`).
+
+### Consolidation Block
+
+The consolidation block is everything in Part 1 above `## DoQ Sign-Off`: EPIC, cycle, sprint goal (a pointer to the cycle's `sprint_goal.md`, not its text), test scenarios used, one table row per ST item, the checks line and QA test coverage.
 
 *(Result column: use "Pass", "Pass with notes", "Fail", "Pass_with_deviation", or "Pass, escalation open". "Pending DoQ" and "Awaiting QA" are pre-signing placeholders only — must be updated to "Pass"/"Fail" before sign-off block is completed. A story whose only open ACs were marked `post-merge` at seal is graded `Pass` (or `Pass with notes`), with the tracking item named in Comments (LL-v9.13-P3-03). Do not add a qualifier to the Result value (LL-v9.19-P4-01).)*
 
@@ -45,16 +81,15 @@ Last Updated: <date>
 
 > **Wording-only AC exception citation (ST-15, EPIC-03, v9.2, BLG-QA-109):** When an individual AC is wording-only (text content, no visual rendering/colour/layout claim) and its `Result` is marked `Pass` on the strength of code review alone rather than Playwright coverage or a recorded staging run, name the exception explicitly rather than leaving the evidence column silent on why no staging/Playwright evidence is attached — e.g. `"Pass — text/data-source-only change, no rendered-output difference; verified by code review per CLAUDE.md §2's FI-P3-02 exception."` This mirrors phrasing already used ad hoc in prior EPICs (e.g. `qa_evidence_EPIC-02.md`, `2026-08-05__release-v8.3`) before this note existed to standardise it. **This is narrower than, and independent of, the BLG-GOV-19 Autonomous Class block below:** FI-P3-02 applies per-AC, inside a story that may otherwise contain visual/layout/interaction ACs still requiring Playwright or staging evidence — it does not exempt the rest of that story's or EPIC's observable ACs, and does not by itself make the EPIC eligible for the Autonomous Class Sign-Off Block (Criterion 3's frontend-file detection rule still applies independently). Any AC involving visual rendering, colour, layout, or interaction timing is never eligible for this substitution, regardless of how small the change looks.
 
-**QA test coverage:**
-- Scenarios run: <list scenario file names, or "manual acceptance review">
-- Regression areas checked: <list affected spec domains>
-- Known deviations: <list deviation refs, or "None found — all stories' deviation checks completed with nothing to file">
+**QA test coverage** carries three fields: scenarios run, regression areas checked, and known deviations.
 
 > **Wording note (ST-24, EPIC-06, v8.6, BLG-GOV-296):** the line above reads "Known deviations" (checks performed), not "Known deviations filed" — `execution_state.json`'s per-story `deviations_filed: true` means the deviation *check* completed, not that a deviation was necessarily found/filed (see `shared_standards.md` §16.15). Using "None found — all deviation checks completed" instead of a bare "Known deviations filed: None" avoids reading as contradictory next to every story row's `deviations_filed: true`.
 
----
+### Standard Sign-Off Block
 
-## Standard Sign-Off Block
+The DoQ sign-off in Part 1 is the standard block. The three checkboxes Delivery Verification STEP 2.3 counts are the first three; the URL-base and Strategy values lines are conditional and are never deleted (write N/A).
+
+**Sign-Off Rules**
 
 > **Authoring note:** When completing the sign-off block, update all AC table rows from "Pending"/"Awaiting QA" to "Pass" or "Pass with notes" in the same edit. Sign-off block and AC table must be consistent.
 > **Date field requirement:** The `Date:` field must be non-blank before the PR can be opened and before the merge gate runs. Fill in the date when signing off, not at sprint close.
@@ -62,14 +97,7 @@ Last Updated: <date>
 > **Agent-mediated provenance requirement (v7.5 Phase 4 LL, applied v7.5 post-ship closure):** When Director of Quality sign-off is performed by the engine acting in the Director of Quality role under explicit user direction (rather than by a human), the `Signed off by:` field **must** use `Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)` — not the literal `Director of Quality` string. This makes true signer provenance visible directly in the sign-off field itself rather than relying on cross-referencing `sprint_close.md` prose. The literal `Director of Quality` string is reserved for an actual human sign-off.
 > **Post-open CI-fix restatement requirement (LL-v8.5-P4-01, 2nd carry-forward, applied v8.6):** When a story's PR required a post-open CI-triggered fix (PR opened, CI failed, a fix commit was then pushed), the `Comments:` field must restate the specific final CI run confirming green — the run ID or "all N checks green," plus the `head_sha` actually tested — not just record that the fix was applied. "Fixed in a follow-up commit; re-run pending" alone does not satisfy this requirement once the re-run has actually completed. **Applies per CI-triggered fix, not once per EPIC (LL-v8.7-P4-01, applied v8.7):** when an EPIC contains multiple stories and more than one independently required a post-open CI-triggered fix, each such story's own `Comments:` field must carry its own restatement — satisfying the requirement for one story in the EPIC does not satisfy it for a sibling story's separate post-open fix.
 
-- [x] All acceptance criteria verified against canonical spec
-- [x] No unresolved P0 or P1 deviations
-- [x] Regression areas checked
-- [x] For any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object
-- [ ] **Strategy values checked (conditional — ST-36, BLG-GOV-370, v9.11):** for every story in this EPIC that touches stop, grace, ATR, exit or position-sizing logic, each value and formula it uses or displays was checked against `claude/strategy/strategy_rules.md` §5–§11. Sections cited: <e.g. ST-xx — §6.2 grace length, §7.2 multipliers, §11 parameters>. If no story touches that logic, write `N/A — no stop/grace/ATR/exit/sizing logic touched`.
-- Signed off by: Director of Quality
-- Date: <fill in — must be non-blank>
-- Comments:
+- **URL-base line (conditional):** for any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object
 
 > **Delegated-QA sign-off pattern (BLG-GOV-69/74):** When individual stories within an EPIC used the `delegated_qa` delegation class (each story signed off by its domain owner, not the Director of Quality directly), two valid sign-off formats are accepted for the EPIC-level DoQ sign-off block:
 >
@@ -84,15 +112,13 @@ Last Updated: <date>
 >
 > Both variants are valid. The `Date:` field must be non-blank in both formats before the PR can be opened and before the merge gate runs. The EPIC-level DoQ block is always required even when per-story sign-offs have been collected — it represents the Director of Quality's acknowledgement of the aggregate evidence.
 
----
-
-## Strategy-Values DoQ Line (ST-36, BLG-GOV-370, EPIC-06, v9.11)
+### Strategy-Values DoQ Line (ST-36, BLG-GOV-370, EPIC-06, v9.11)
 
 The Standard Sign-Off Block's **Strategy values checked** line is conditional: it is completed whenever any story in the EPIC touches stop, grace, ATR, exit or position-sizing logic (code, a displayed value, a test oracle, or a spec that states one). For each such story, name the `strategy_rules.md` section(s) its values and formulas were checked against (§5 initial stop, §6 grace, §7 trailing stop, §8 exits, §9 lifecycle states, §10 risk, §11 production parameters, as applicable). It exists because v9.9's ST-01 consolidated the ATR code without anyone noticing the on-load path read editable multipliers: nothing in the sign-off asked for the values to be compared with the rules. Leave the line as `N/A — no stop/grace/ATR/exit/sizing logic touched` when no story qualifies; never delete it. The same line applies to the BLG-GOV-19 autonomous-class block below when its EPIC qualifies.
 
 ---
 
-## Flaky-Test Disposition Addendum (ST-19, BLG-QA-172, EPIC-05, v9.6)
+### Flaky-Test Disposition Addendum (ST-19, BLG-QA-172, EPIC-05, v9.6)
 
 When a test is found flaky during DoQ sign-off (or at any other point QA evidence is being assessed), use this decision framework rather than handling the occurrence ad hoc:
 
@@ -105,7 +131,7 @@ When a test is found flaky during DoQ sign-off (or at any other point QA evidenc
 
 ---
 
-## AI-Touching Story Evidence Addendum (ST-14, BLG-QA-183, EPIC-03, v9.8)
+### AI-Touching Story Evidence Addendum (ST-14, BLG-QA-183, EPIC-03, v9.8)
 
 An AI-touching story is one whose acceptance criteria depend on the behaviour of a live-model call (chat, briefing, debrief, or trade-plan generation endpoints) or on the wording of a prompt template that governs one. Prior AI-touching stories (e.g. `BLG-AI-06`) reached DoQ sign-off with observable ACs recorded as staging-only, with no standard evidence shape for the AI-specific parts — reviewers had no fixed place to look for "did this change the prompt, and was the change checked against the §13 boundary."
 
@@ -118,7 +144,7 @@ This addendum does not replace the observable-AC Playwright/staging evidence req
 
 ---
 
-## Mixed-Class EPIC Signer Format Note (ST-11 / LL-v5.2-P4-01)
+### Mixed-Class EPIC Signer Format Note (ST-11 / LL-v5.2-P4-01)
 
 When an EPIC contains **both** `delegated_backend` (or `delegated_frontend`) stories AND `autonomous` stories in the same EPIC:
 
@@ -140,9 +166,9 @@ When an EPIC contains **both** `delegated_backend` (or `delegated_frontend`) sto
 
 ---
 
-## BLG-GOV-19 Autonomous Class Sign-Off Block
+### BLG-GOV-19 Autonomous Class Sign-Off Block
 
-Use this block ONLY when all four qualifying criteria in `execution_prompt.md §3.2.A` are met.
+Use this block ONLY when all four qualifying criteria in `execution_prompt.md §3.2.A` are met. In a log, Part 1's one-line `Autonomous class` checkbox records it; this full form defines each criterion.
 
 ```
 **Autonomous class eligibility check (BLG-GOV-19):**
