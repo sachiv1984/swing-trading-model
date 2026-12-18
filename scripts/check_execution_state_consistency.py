@@ -24,6 +24,14 @@ plus the per-record rules §9.2 names alongside them:
   - a story with status done/merged has deviations_filed true (§3.1.A step 10a)
   - every `## ESC-EXEC-*` heading in the sibling execution_escalations.md has a
     key in open_escalations (ST-44, BLG-GOV-397, EPIC-07, v9.14)
+  - the reverse: every `ESC-EXEC-*` key in open_escalations whose `cycle` is
+    this file's `cycle_id` has a `## <ID>` heading in execution_escalations.md
+    (a missing file counts as no headings). Keys from other cycles, or with no
+    `cycle`, are skipped: they are carried, not filed here (ST-33, BLG-GOV-435,
+    EPIC-06, v9.20)
+  - an EPIC with pr_status merged has status merged, and so does each of its
+    stories except returned_to_backlog and deferred_at_planning ones
+    (execution_prompt.md STEP 4 step 2; ST-33, BLG-GOV-435, EPIC-06, v9.20)
 
 and two timestamp checks (§9.2 "timestamps are clock reads"; ST-39,
 BLG-GOV-432, EPIC-06, v9.19):
@@ -50,6 +58,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DONE = {"done", "merged"}
+NOT_SHIPPED = {"returned_to_backlog", "deferred_at_planning"}
 ESC_HEADING = re.compile(r"^## (ESC-EXEC-\d{8}-\d+)\b", re.MULTILINE)
 TIMESTAMP = re.compile(r"^\s*(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?)?(?!\d)")
 
@@ -96,11 +105,24 @@ def check_state(state: dict, escalations_md: str = None, index_epics=None) -> li
     for eid, epic in sorted(epics.items()):
         if epic.get("qa_signed_off") is True and epic.get("status") not in DONE:
             problems.append(f"{eid}.status: is {epic.get('status')!r} but qa_signed_off is true (expected done/merged)")
+        if epic.get("pr_status") == "merged":
+            if epic.get("status") != "merged":
+                problems.append(f"{eid}.status: is {epic.get('status')!r} but pr_status is merged (expected merged)")
+            for sid, rec in sorted((epic.get("stories") or {}).items(), key=lambda kv: (len(kv[0]), kv[0])):
+                if rec.get("status") not in NOT_SHIPPED | {"merged"}:
+                    problems.append(f"{eid}.stories.{sid}.status: is {rec.get('status')!r} but {eid} pr_status is "
+                                    "merged (expected merged, returned_to_backlog or deferred_at_planning)")
     if escalations_md is not None:
         keys = set(state.get("open_escalations") or {})
         for esc_id in _ids(ESC_HEADING.findall(escalations_md)):
             if esc_id not in keys:
                 problems.append(f"open_escalations.{esc_id}: heading in execution_escalations.md has no key")
+        cycle, filed = state.get("cycle_id"), set(ESC_HEADING.findall(escalations_md))
+        for esc_id, rec in sorted((state.get("open_escalations") or {}).items()):
+            if (cycle and esc_id.startswith("ESC-EXEC-") and isinstance(rec, dict)
+                    and rec.get("cycle") == cycle and esc_id not in filed):
+                problems.append(f"open_escalations.{esc_id}: this cycle's escalation has no "
+                                f"'## {esc_id}' heading in execution_escalations.md")
     return problems
 
 
@@ -188,7 +210,7 @@ def main(argv=None) -> int:
         print(f"error: cannot read {path}: {exc}", file=sys.stderr)
         return 2
     esc_path = path.parent / "execution_escalations.md"
-    escalations_md = esc_path.read_text(encoding="utf-8") if esc_path.exists() else None
+    escalations_md = esc_path.read_text(encoding="utf-8") if esc_path.exists() else ""
     index_path = path.parent / "sprint_backlog_index.json"
     index_epics = None
     if index_path.exists():

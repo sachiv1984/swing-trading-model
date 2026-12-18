@@ -14,6 +14,11 @@ sprint_backlog_index.json), so an EPIC not yet initialised counts as pending.
 ST-39 (BLG-GOV-432, EPIC-06, v9.19): a process note or *_utc field later than
 the script's clock read fails, naming the field; an unbacked :00:00 time of day
 is reported as a warning.
+
+ST-33 (BLG-GOV-435, EPIC-06, v9.20): an ESC-EXEC-* key in open_escalations whose
+cycle is this cycle needs a `## <ID>` heading in execution_escalations.md; an
+EPIC with pr_status merged needs status merged on itself and on every story
+other than returned_to_backlog and deferred_at_planning ones.
 """
 import copy
 import importlib.util
@@ -263,3 +268,106 @@ def test_cli_fails_on_future_note_and_warns_without_failing(tmp_path, capsys):
     path.write_text(json.dumps(state))
     assert ckstate.main([str(path)]) == 0
     assert "WARN process_notes[0]:" in capsys.readouterr().out
+
+
+# --- ST-33 (BLG-GOV-435, EPIC-06, v9.20) ------------------------------------
+
+CYCLE = "2026-12-17__release-v9.20"
+
+
+def _with_cycle_escalation(cycle=CYCLE, esc_id="ESC-EXEC-20261218-01", **extra):
+    state = copy.deepcopy(CONSISTENT)
+    state["cycle_id"] = CYCLE
+    # shape copied from the sealed v9.19 open_escalations records
+    state["open_escalations"][esc_id] = {
+        "cycle": cycle, "summary": "ST-05/EPIC-02 — owner ruling", "trigger_type": "Lifecycle",
+        "owning_authority": "Head of Specs Team", "raised_utc": "2026-12-18T08:30:00Z",
+        "sla_due_utc": "2026-12-19T08:30:00Z", "blocks_execution": False, "disposition": "Open", **extra}
+    return state
+
+
+def test_unfiled_this_cycle_escalation_fails_naming_the_id():
+    problems = ckstate.check_state(_with_cycle_escalation(), ESCALATIONS_MD)
+    assert problems == ["open_escalations.ESC-EXEC-20261218-01: this cycle's escalation has no "
+                        "'## ESC-EXEC-20261218-01' heading in execution_escalations.md"]
+
+
+@pytest.mark.parametrize("disposition", ["Open", "Resolved", "Deferred"])
+def test_unfiled_check_applies_whatever_the_disposition(disposition):
+    problems = ckstate.check_state(_with_cycle_escalation(disposition=disposition), ESCALATIONS_MD)
+    assert any("ESC-EXEC-20261218-01" in p for p in problems)
+
+
+def test_filed_this_cycle_escalation_passes():
+    md = ESCALATIONS_MD + "\n## ESC-EXEC-20261218-01\n\n- **ST/EPIC item:** ST-05 / EPIC-02\n"
+    assert ckstate.check_state(_with_cycle_escalation(), md) == []
+
+
+def test_heading_mentioned_only_in_prose_does_not_count_as_filed():
+    md = ESCALATIONS_MD + "\nSee ESC-EXEC-20261218-01 and ### ESC-EXEC-20261218-01.\n"
+    assert ckstate.check_state(_with_cycle_escalation(), md) != []
+
+
+def test_escalation_carried_from_another_cycle_is_skipped():
+    state = _with_cycle_escalation(cycle="2026-09-09__release-v9.3", esc_id="ESC-EXEC-20260910-01")
+    assert ckstate.check_state(state, ESCALATIONS_MD) == []
+
+
+def test_escalation_with_no_cycle_is_skipped():
+    state = _with_cycle_escalation()
+    state["open_escalations"]["ESC-EXEC-20261218-01"].pop("cycle")
+    assert ckstate.check_state(state, ESCALATIONS_MD) == []
+
+
+def test_non_exec_escalation_keys_are_skipped():
+    assert ckstate.check_state(_with_cycle_escalation(esc_id="ESC-CLOSE-20261218-01"), ESCALATIONS_MD) == []
+
+
+def test_cli_missing_escalations_file_fails_on_unfiled_this_cycle_escalation(tmp_path, capsys):
+    (tmp_path / "execution_state.json").write_text(json.dumps(_with_cycle_escalation()))
+    assert ckstate.main([str(tmp_path / "execution_state.json")]) == 1
+    assert "open_escalations.ESC-EXEC-20261218-01" in capsys.readouterr().out
+
+
+def test_cli_missing_escalations_file_passes_with_no_this_cycle_escalations(tmp_path):
+    (tmp_path / "execution_state.json").write_text(json.dumps(CONSISTENT))
+    assert ckstate.main([str(tmp_path / "execution_state.json")]) == 0
+
+
+def _merged_epic_02(story_status, epic_status="merged"):
+    def mutate(s):
+        epic = s["epics"]["EPIC-02"]
+        epic.update(status=epic_status, pr_status="merged", qa_signed_off=True)
+        epic["stories"] = {
+            "ST-02": {"status": "merged", "commit_sha": "b2", "completed_utc": "t", "deviations_filed": True},
+            "ST-06": {"status": story_status, "commit_sha": "c6", "completed_utc": "t", "deviations_filed": True},
+        }
+        done = story_status in ckstate.DONE
+        s.update(completed_items=["ST-01", "ST-02"] + (["ST-06"] if done else []), blocked_items=[], delegated_items=[],
+                 merge_gate={"epics_merged": ["EPIC-01", "EPIC-02"], "epics_pending": [], "all_merged": True})
+        s["open_escalations"] = {}
+    return _break(mutate)
+
+
+@pytest.mark.parametrize("status", ["done", "in_progress", "not_started"])
+def test_merged_epic_with_unmerged_story_fails_naming_epic_and_story(status):
+    assert _merged_epic_02(status) == [
+        f"EPIC-02.stories.ST-06.status: is {status!r} but EPIC-02 pr_status is merged "
+        "(expected merged, returned_to_backlog or deferred_at_planning)"]
+
+
+@pytest.mark.parametrize("status", ["merged", "returned_to_backlog", "deferred_at_planning"])
+def test_merged_epic_with_merged_or_unshipped_story_passes(status):
+    assert _merged_epic_02(status) == []
+
+
+def test_merged_pr_with_epic_status_done_fails_naming_the_epic():
+    assert _merged_epic_02("merged", epic_status="done") == [
+        "EPIC-02.status: is 'done' but pr_status is merged (expected merged)"]
+
+
+def test_sealed_v9_19_state_passes():
+    path = ROOT / "claude" / "cycles" / "2026-12-10__release-v9.19" / "execution_state.json"
+    state = json.loads(path.read_text(encoding="utf-8"))
+    md = (path.parent / "execution_escalations.md").read_text(encoding="utf-8")
+    assert ckstate.check_state(state, md) == []

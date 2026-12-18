@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.272
-**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — 5 governance files bumped for immediate lessons-learnt actions: `release_planning_prompt.md` v2.77, `execution_prompt.md` v3.101, `delivery_verification_prompt.md` v3.20, `qa_evidence_template.md` v1.19, `post_ship_closure.md` v2.53; source-prompt lines and §14 rows updated); prior — 2026-12-15 (sprint execution `2026-12-10__release-v9.19` ST-25, BLG-GOV-431 — `post_ship_closure.md` v2.52 (new STEP 12.7, real AI output review after release): §10 source-prompt line and §14 table); prior — 2026-12-14 (sprint execution `2026-12-10__release-v9.19` EPIC-06/ST-40, BLG-GOV-433 — `release_planning_prompt.md` v2.76 and `roadmap_prompt.md` v9.39; §14 rows and §6/§6B source-prompt lines updated); prior history retained — see prior entries in version control
+**Version:** 4.273
+**Last Updated:** 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-33, BLG-GOV-435 — `execution_prompt.md` v3.102 (§9.2 names two new execution-state checks): §8 source-prompt line and §14 row updated); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — 5 governance files bumped for immediate lessons-learnt actions: `release_planning_prompt.md` v2.77, `execution_prompt.md` v3.101, `delivery_verification_prompt.md` v3.20, `qa_evidence_template.md` v1.19, `post_ship_closure.md` v2.53; source-prompt lines and §14 rows updated); prior — 2026-12-15 (sprint execution `2026-12-10__release-v9.19` ST-25, BLG-GOV-431 — `post_ship_closure.md` v2.52 (new STEP 12.7, real AI output review after release): §10 source-prompt line and §14 table); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -888,7 +888,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.101)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.102)
 
 ### 8.1 Invocation
 
@@ -1387,8 +1387,8 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.272 |
-| Last Updated | 2026-12-17 |
+| Version | 4.273 |
+| Last Updated | 2026-12-18 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
 | Idea Template | `claude/system/idea_template.md` |
@@ -1406,7 +1406,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Release Engine Source | `claude/system/release_planning_prompt.md` v2.77 |
 | Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.24 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.101 |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.102 |
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.19 |
 | Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.20 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
@@ -1528,6 +1528,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 **Header-drift prevention (added v4.85, roadmap rebalance 2026-07-08__scheduled, Friction Item — 4th recurrence of this exact pattern per the 4.79/4.80/4.81 entries below):** Before bumping the top `**Version:**`/`**Last Updated:**` header fields, read the highest version number already present in this table's top row — do not increment from the header field alone, since it has drifted below the table's actual latest entry on at least 4 prior occasions.
 
 | Version | Date | Change Summary |
+| 4.273 | 2026-12-18 | **Sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-33 (BLG-GOV-435) — 1 source prompt bumped.** `execution_prompt.md` v3.101→v3.102: §9.2 names two new `check_execution_state_consistency.py` checks (a this-cycle `ESC-EXEC-*` key in `open_escalations` with no `## <ID>` heading fails; a `pr_status: merged` EPIC whose own or any story's status, bar `returned_to_backlog`/`deferred_at_planning`, is not `merged` fails); two origin notes moved to the changelog, net −12 bytes. §8 source-prompt header and §14 Execution Engine Source row updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-33 sealed AC). |
 | 4.272 | 2026-12-17 | **Post-ship closure `2026-12-10__release-v9.19` STEP 8 — 5 governance files bumped (immediate lessons-learnt actions).** `release_planning_prompt.md` v2.76→v2.77: §-1.2 asks the Product Owner to confirm when the prior closure asked for a rebalance first and none has run (LL-v9.19-Release-01). `execution_prompt.md` v3.100→v3.101: STEP 4 Merge Gate Confirmations always carry the P1/P2 line and take post-merge P1/P2 acceptances; STEP 5.3 checks this cycle's P1/P2 filings and marks found defects fixed in-cycle (LL-v9.19-P3-02, LL-v9.19-P4-02). `delivery_verification_prompt.md` v3.19→v3.20: STEP 4.1 filed items name the executing cycle's QA evidence log (LL-v9.19-Release-03). `qa_evidence_template.md` v1.18→v1.19: Result note for seal-marked post-merge ACs (LL-v9.19-P4-01). `post_ship_closure.md` v2.52→v2.53: STEP 9 §6 rows carried into a 4th closure get an owner disposition (LL-v9.19-Closure-01). Source-prompt lines and §14 rows updated. |
 | 4.271 | 2026-12-15 | **Sprint execution `2026-12-10__release-v9.19` EPIC-03/ST-25 (BLG-GOV-431) — 1 source prompt bumped.** `post_ship_closure.md` v2.51→v2.52 (new STEP 12.7, Real AI Output Review After Release; procedure and register in `docs/governance/ai_output_review.md`): §10 source-prompt line and §14 table updated. |
 | 4.270 | 2026-12-14 | **Sprint execution `2026-12-10__release-v9.19` EPIC-06/ST-40 (BLG-GOV-433) — 2 source prompts bumped.** `release_planning_prompt.md` v2.75→v2.76: §1.4c step 1c seats items this release's roadmap section commits (Head of Specs Team with the PMO Lead, agent-mediated, 2026-12-14, option (a)); two rationale passages moved to the changelog, net −16 bytes. `roadmap_prompt.md` v9.38→v9.39: STEP 8.1 option (a) defines the release section's committed-item table. §6 and §6B source-prompt headers and §14 rows updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-40 sealed AC). |

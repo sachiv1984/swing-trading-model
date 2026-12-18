@@ -808,10 +808,10 @@
         "ST-33": {
           "title": "Fail unfiled cycle escalations and unmerged stories under a merged EPIC in the execution state check",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2399,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -824,7 +824,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A — 3 done (bad samples: this-cycle unfiled escalation, missing escalations file, merged EPIC with done/blocked story and non-merged EPIC status; good: v9.19 sealed state plus other-cycle and cycle-less escalations, returned_to_backlog/deferred_at_planning stories); 7 done (only execution_prompt.md §9.2 states the script's checks; OPERATIONAL_GUIDE/prompt_change_log mentions are history rows); 17 done (STEP 4 step 2 sets stories merged in the merge write, so the new check matches the prompt); 18 done (fixtures copy v9.19 open_escalations shape); 5 medium; 1,2,4,6,8,11,19-21,23,24 N/A (script-only, no UI, no data, no CI twin) | First-time-right: 2026-12-18 pass B — 9 done (the new check found v9.20 EPIC-01's 8 stories left done after its merge; fixed on main 763f1d4d, not filed); 18 re-run done (fixtures use v9.19 open_escalations shape; sealed v9.19 file asserted in a test); good-sample run: v9.17/v9.18 0 hits, v9.16 5 true positives (pre-LL-v9.17-P3-05 done stories); 10,12-16,22 N/A"
         },
         "ST-34": {
           "title": "Skill-Silo rolling-average automation",
@@ -832,7 +832,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2400,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -853,7 +853,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2401,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -874,7 +874,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2402,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
