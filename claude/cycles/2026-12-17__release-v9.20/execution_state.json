@@ -797,11 +797,11 @@
     },
     "EPIC-06": {
       "title": "Governance Process and Record Fixes",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
       "pr_number": null,
       "pr_status": "none",
-      "qa_signed_off": false,
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-06.md",
       "test_scenarios": [
         "tests/test_check_execution_state_consistency.py",
@@ -857,8 +857,14 @@
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.10a",
-          "sign_off_record": null,
-          "notes": "Ruling 2026-12-18T08:37:16Z — Metrics Definitions & Analytics Owner (the user, in session, AskUserQuestion): option 'Record + trend script'. Each rebalance's Skill-Silo % is already §7.1's pooled rolling 3-cycle figure (compute_rebalance_diagnostics.py); a mean of 3 readings is a mean of means §7.1 forbids. AC 2's 'rolling 3-rebalance average' is read as §7.1's pooled rolling figure: per-rebalance record + script printing the current pooled reading, its direction and the consecutive above-40% count; graded Pass_with_deviation on AC wording. | First-time-right: 2026-12-18 pass A — 7 raised and ruled (AC 2 mean-of-means vs §7.1 pooled-only, above); 18 done (backfill = 5 recorded rebalance readings DL-083/084/086/088/089, each matching compute_rebalance_diagnostics.py --silo-history); 3 done (bad samples: malformed row, % disagreeing with counts, zero total, empty record; <3 rows); 24 done (record in claude/economics/, inside roadmap_prompt §4 write scope for AC 4; no CI twin); 5 medium; 1,2,4,6,8,11,17,19-21,23 N/A | First-time-right: 2026-12-18 pass B — 9 done (test file clean-ups fixed in place); 18 re-run done (backfill rows equal recorded readings and compute_rebalance_diagnostics.py; changelog fixture uses the real tagged-bullet format); 3 done (8 bad-record forms fail, duplicate append refused); 7 re-checked (roadmap_prompt_appendix STEP 7.1 history is consistent, no other prompt derives the reading); 10,12-16,22 N/A | ci_pending: 50259082720 (CI Pytest Suite), 50259082713 (Playwright) and 5 others queued/in progress. Deviation check: AC 2 wording ('rolling 3-rebalance average') built as §7.1's pooled rolling figure per the 2026-12-18 Owner ruling — Pass_with_deviation, ruling record leaves no remainder; AC 4 is the seal-marked post-merge AC (next run roadmap), tracked by BLG-GOV-200 (stays open)."
+          "sign_off_record": {
+            "status": "cleared",
+            "role": "Metrics Definitions & Analytics Owner",
+            "method": "human_in_session",
+            "date": "2026-12-18",
+            "notes": "AC 2 interpretation ruling (AskUserQuestion), option 'Record + trend script'"
+          },
+          "notes": "Ruling 2026-12-18T08:37:16Z — Metrics Definitions & Analytics Owner (the user, in session, AskUserQuestion): option 'Record + trend script'. Each rebalance's Skill-Silo % is already §7.1's pooled rolling 3-cycle figure (compute_rebalance_diagnostics.py); a mean of 3 readings is a mean of means §7.1 forbids. AC 2's 'rolling 3-rebalance average' is read as §7.1's pooled rolling figure: per-rebalance record + script printing the current pooled reading, its direction and the consecutive above-40% count; graded Pass_with_deviation on AC wording. | First-time-right: 2026-12-18 pass A — 7 raised and ruled (AC 2 mean-of-means vs §7.1 pooled-only, above); 18 done (backfill = 5 recorded rebalance readings DL-083/084/086/088/089, each matching compute_rebalance_diagnostics.py --silo-history); 3 done (bad samples: malformed row, % disagreeing with counts, zero total, empty record; <3 rows); 24 done (record in claude/economics/, inside roadmap_prompt §4 write scope for AC 4; no CI twin); 5 medium; 1,2,4,6,8,11,17,19-21,23 N/A | First-time-right: 2026-12-18 pass B — 9 done (test file clean-ups fixed in place); 18 re-run done (backfill rows equal recorded readings and compute_rebalance_diagnostics.py; changelog fixture uses the real tagged-bullet format); 3 done (8 bad-record forms fail, duplicate append refused); 7 re-checked (roadmap_prompt_appendix STEP 7.1 history is consistent, no other prompt derives the reading); 10,12-16,22 N/A | CI for 3e7fe18e: all 7 workflows success (CI Pytest 50259082720, Playwright 50259082713; ci_pending cleared 2026-12-18). Deviation check: AC 2 wording ('rolling 3-rebalance average') built as §7.1's pooled rolling figure per the 2026-12-18 Owner ruling — Pass_with_deviation, ruling record leaves no remainder; AC 4 is the seal-marked post-merge AC (next run roadmap), tracked by BLG-GOV-200 (stays open)."
         },
         "ST-35": {
           "title": "QA evidence log template consolidation",
@@ -882,28 +888,31 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A — 7 done (readers of the log: DV STEP -1.3/2.1-2.3, quality_gate.yml Date grep, check_doq_signoff_staleness.py, execution_prompt §3.2.A/STEP 4 named sections; section names cited by execution_prompt kept); 3 done (test asserts every read field in the skeleton and the sample, and the 30% bound); 18 done (sample built from the real v9.19 EPIC-06 log, every fact kept); 5 medium; 1,2,4,6,8,11,17,19-21,23,24 N/A | First-time-right: 2026-12-18 pass B — 9 done (moved-text diff: only skeleton placeholders changed); 13 done (sample table rows read back, 6 cells each); 10,12,14-16,22 N/A | Deviation check: none (all 4 ACs met as written; sample 40.1% shorter). CI for 3ef33c76 checked before DoQ."
+          "notes": "First-time-right: 2026-12-18 pass A — 7 done (readers of the log: DV STEP -1.3/2.1-2.3, quality_gate.yml Date grep, check_doq_signoff_staleness.py, execution_prompt §3.2.A/STEP 4 named sections; section names cited by execution_prompt kept); 3 done (test asserts every read field in the skeleton and the sample, and the 30% bound); 18 done (sample built from the real v9.19 EPIC-06 log, every fact kept); 5 medium; 1,2,4,6,8,11,17,19-21,23,24 N/A | First-time-right: 2026-12-18 pass B — 9 done (moved-text diff: only skeleton placeholders changed); 13 done (sample table rows read back, 6 cells each); 10,12,14-16,22 N/A | Deviation check: none (all 4 ACs met as written; sample 40.1% shorter). CI for 3ef33c76: all 7 workflows success (CI Pytest 50259627898, Playwright 50259627844)."
         },
         "ST-36": {
           "title": "Register the Help page spec in the Specs Index",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2402,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
-          "commit_sha": null,
+          "commit_sha": "5587e0045f9a00010e132e9a9cc7432989938bd8",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T08:45:44Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/Specs_Index.md#8b. Full Spec File Registry (ST-49, BLG-SPEC-135)",
+            "docs/specs/frontend/pages/help.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A — 7 done (help.md header read: owner Frontend Specifications & UX Documentation Owner, Class 2, Active v0.2; matches the row); 13 done (§8b table read back, 4 cells per row); all others N/A (index registration only)"
+          "notes": "First-time-right: 2026-12-18 pass A — 7 done (help.md header read: owner Frontend Specifications & UX Documentation Owner, Class 2, Active v0.2; matches the row); 13 done (§8b table read back, 4 cells per row); all others N/A (index registration only) | Deviation check: none. CI for 5587e004: all 7 workflows success (CI Pytest 50259729410, Playwright 50259729580)."
         }
       }
     }
@@ -921,7 +930,8 @@
     "ST-08",
     "ST-33",
     "ST-34",
-    "ST-35"
+    "ST-35",
+    "ST-36"
   ],
   "open_escalations": {},
   "merge_gate": {
