@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T08:28:27Z",
+  "last_updated_utc": "2026-12-18T08:51:26Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -799,8 +799,8 @@
       "title": "Governance Process and Record Fixes",
       "status": "done",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2404,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-06.md",
       "test_scenarios": [
