@@ -862,7 +862,7 @@
         "ST-35": {
           "title": "QA evidence log template consolidation",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2401,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
@@ -878,7 +878,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A — 7 done (readers of the log: DV STEP -1.3/2.1-2.3, quality_gate.yml Date grep, check_doq_signoff_staleness.py, execution_prompt §3.2.A/STEP 4 named sections; section names cited by execution_prompt kept); 3 done (test asserts every read field in the skeleton and the sample, and the 30% bound); 18 done (sample built from the real v9.19 EPIC-06 log, every fact kept); 5 medium; 1,2,4,6,8,11,17,19-21,23,24 N/A | First-time-right: 2026-12-18 pass B — 9 done (moved-text diff: only skeleton placeholders changed); 13 done (sample table rows read back, 6 cells each); 10,12,14-16,22 N/A"
         },
         "ST-36": {
           "title": "Register the Help page spec in the Specs Index",
