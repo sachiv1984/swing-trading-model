@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-18 (pre-acceptance review recorded: SC-TP-04 link-focus fix, BLG-FE-359 filed); prior — 2026-12-17 (STEP 3.2.A consolidation block written; DoQ sign-off pending)
+Last Updated: 2026-12-18 (DoQ sign-off and PO acceptance recorded on the user's direction); prior — 2026-12-18 (pre-acceptance review recorded: SC-TP-04 link-focus fix, BLG-FE-359 filed); prior — 2026-12-17 (STEP 3.2.A consolidation block written; DoQ sign-off pending)
 
 # QA Evidence — EPIC-01 Accessibility and Phone Layout Fixes
 
@@ -52,20 +52,20 @@ Last Updated: 2026-12-18 (pre-acceptance review recorded: SC-TP-04 link-focus fi
 
 ## DoQ Sign-Off
 
-- [ ] All acceptance criteria verified against canonical spec
-- [ ] No unresolved P0 or P1 deviations
-- [ ] Regression areas checked
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
 - [x] For any frontend component making direct URL construction (not via api.* wrapper): confirm the URL-base variable is exposed on the imported object — N/A: no new direct URL construction (ST-05's Trade Plan and Trade Entry use the existing `apiFetch` and `base44` clients)
 - [x] **Strategy values checked:** ST-05 — the Exit dialog and Trade Entry validation messages only; no stop, ATR, exit or sizing value or formula changed. The "stop works out at 0 or below" message reads the existing ATR preview's `stopInvalid` result (initial stop per `strategy_rules.md` §5, unchanged). No other story touches that logic.
-- Signed off by:
-- Date:
-- Comments: Playwright coverage per AC is listed in the Evidence Table. No observable AC relies on code review alone except ST-05 AC 2 (wording-only spec and backlog text, FI-P3-02).
+- Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
+- Date: 2026-12-18
+- Comments: Recorded on the user's explicit direction in session ("give DOQ and PO acceptance", 2026-12-18), after the user-requested pre-acceptance review (verdict: Approved with Comments). Final CI at branch head `5b2791fc`: all 8 workflows success, Playwright E2E 50253873180. Playwright coverage per AC is listed in the Evidence Table. No observable AC relies on code review alone except ST-05 AC 2 (wording-only spec and backlog text, FI-P3-02).
 
 ---
 
 ## Merge Gate Confirmations
 
-- QA sign-off (Director of Quality): pending
-- Product Owner acceptance: pending
+- QA sign-off (Director of Quality): given by the user in session, 2026-12-18, recorded agent-mediated (§5.3) in the DoQ Sign-Off block above.
+- Product Owner acceptance: given by the user in session, 2026-12-18 ("give DOQ and PO acceptance"), after the pre-acceptance review (Approved with Comments; BLG-FE-359 P3 filed, accepted as a follow-up).
 - Merge: pending
 - P1/P2 found defects filed during this EPIC: none
