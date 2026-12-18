@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-18 (DoQ sign-off and PO acceptance recorded on the user's direction); prior — 2026-12-18 (pre-acceptance review recorded: SC-TP-04 link-focus fix, BLG-FE-359 filed); prior — 2026-12-17 (STEP 3.2.A consolidation block written; DoQ sign-off pending)
+Last Updated: 2026-12-18 (merge recorded: PR #2403, `010de826`); prior — 2026-12-18 (DoQ sign-off and PO acceptance recorded on the user's direction); prior — 2026-12-18 (pre-acceptance review recorded: SC-TP-04 link-focus fix, BLG-FE-359 filed); prior history retained — see prior entries in version control
 
 # QA Evidence — EPIC-01 Accessibility and Phone Layout Fixes
 
@@ -67,5 +67,5 @@ Last Updated: 2026-12-18 (DoQ sign-off and PO acceptance recorded on the user's 
 
 - QA sign-off (Director of Quality): given by the user in session, 2026-12-18, recorded agent-mediated (§5.3) in the DoQ Sign-Off block above.
 - Product Owner acceptance: given by the user in session, 2026-12-18 ("give DOQ and PO acceptance"), after the pre-acceptance review (Approved with Comments; BLG-FE-359 P3 filed, accepted as a follow-up).
-- Merge: pending
+- Merge: PR #2403 merged by the user (holder of the Director of Quality and Product Owner roles), 2026-12-18T08:23:56Z, merge commit `010de826`.
 - P1/P2 found defects filed during this EPIC: none

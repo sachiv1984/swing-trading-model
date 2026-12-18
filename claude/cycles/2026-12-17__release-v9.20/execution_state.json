@@ -6,14 +6,14 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T08:14:15Z",
+  "last_updated_utc": "2026-12-18T08:24:20Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
       "pr_number": 2403,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-01.md",
       "test_scenarios": [
@@ -239,7 +239,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-17 pass A — 7 done (re-read current classes: 8 hover:bg-rose-700 uses = the seven §2.2 confirm buttons + Cash withdraw; deposit still bg-emerald-700 hover:bg-emerald-800; Refresh Health is now text-app-fg, which is #ffffff in dark (index.css --app-fg), so 'white text' still holds; v9.19 ST-09 changed only gradient primary buttons, none of these); 24 done (AC 'each listed state': 7 hovers + deposit/withdraw fills, hovers and white text + Refresh Health dark text, each in both themes where the AC says so); 18 done (existing page mocks reused: routed-pages-populated, api-mocks price alerts, custom-price-alerts preferences payload); 3 done (axe scoped color-contrast at rest and while hovered); 1,2,4,5,6,8,11,17,19,20,21,23 N/A (test-only). | First-time-right: 2026-12-17 pass B — 9 done (two setup faults in the new scenarios fixed before commit: open Select hid the confirm; price-alert page needed its preference mocks); 19 N/A; scenario-ID check OK. | CI acf8bb57: Playwright 50111286398 — the SC-CBF and SC-JNL scenarios passed; the run failed only on SC-PHR-01 Signals (ST-04's, CI fonts). Every other workflow success. ci_pending: the next commit's Playwright run (the workflow must conclude success before done). | CI on a99676bf (contains this story's code): all 11 workflows success — Playwright E2E 50133796370, Smoke 50133796369, Frontend Unit 50133796390, Build 50133796393, Lighthouse 50133796452, Pytest 50133796352. Deviation check: none."
         }
-      }
+      },
+      "merge_commit": "010de8262bb1ad8037ba440f6bfcac582c8191f0",
+      "merged_utc": "2026-12-18T08:23:56Z"
     },
     "EPIC-02": {
       "title": "Access Control and Credential Hygiene",
@@ -904,9 +906,10 @@
   ],
   "open_escalations": {},
   "merge_gate": {
-    "epics_merged": [],
+    "epics_merged": [
+      "EPIC-01"
+    ],
     "epics_pending": [
-      "EPIC-01",
       "EPIC-02",
       "EPIC-03",
       "EPIC-04",
