@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T08:24:20Z",
+  "last_updated_utc": "2026-12-18T08:28:27Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -30,7 +30,7 @@
         "ST-01": {
           "title": "Make sortable table column headers work from the keyboard",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2367,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -58,7 +58,7 @@
         "ST-02": {
           "title": "Let Trade History rows expand from the keyboard",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2368,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -83,7 +83,7 @@
         "ST-03": {
           "title": "Give every chart a text alternative",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2369,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -113,7 +113,7 @@
         "ST-04": {
           "title": "Stop the Signals card and two Performance rows scrolling the page sideways on a 320 px phone",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2370,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -139,7 +139,7 @@
         "ST-05": {
           "title": "Bring the Exit dialog, Trade Plan and Trade Entry forms into line with the error-message standard",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2371,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -168,7 +168,7 @@
         "ST-06": {
           "title": "Make the WCAG 2.2 Daily Position Monitor journey reliable and end its quarantine",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2372,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -193,7 +193,7 @@
         "ST-07": {
           "title": "Trade Reflections says \"No closed trades yet\" when a ticker search has no match",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2373,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -218,7 +218,7 @@
         "ST-08": {
           "title": "Assert the ST-25 colour changes that have no Playwright coverage",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2374,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
@@ -921,7 +921,8 @@
   "process_notes": [
     "2026-12-17T16:03:30Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 36 stories recorded with sealed delegation classes; GitHub issues #2367-#2402 pre-exist from sync gh (STEP 1, no gap). Per-story spec_references are populated as each EPIC executes. Committed to main with status Executing (BLG-GOV-430).",
     "2026-12-17T16:49:38Z ST-01 done at ddef9316; Lighthouse failed at Chrome launch (infrastructure) and was re-run; other workflows green.",
-    "2026-12-17T17:06:45Z ST-02 done at b8a16dec (all CI green); its Lighthouse run also clears ST-01's infrastructure failure."
+    "2026-12-17T17:06:45Z ST-02 done at b8a16dec (all CI green); its Lighthouse run also clears ST-01's infrastructure failure.",
+    "2026-12-18T08:28:27Z — EPIC-01 stories ST-01–ST-08 normalised done → merged (STEP 4 step 2 / resume-sync; PR #2403 merged at 010de826 but the merge write left them done). Found by the new ST-33 (BLG-GOV-435) check before it shipped."
   ],
   "sealed": false,
   "sealed_utc": null
