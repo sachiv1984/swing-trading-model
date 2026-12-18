@@ -804,7 +804,8 @@
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-06.md",
       "test_scenarios": [
-        "tests/test_check_execution_state_consistency.py"
+        "tests/test_check_execution_state_consistency.py",
+        "tests/test_skill_silo_trend.py"
       ],
       "stories": {
         "ST-33": {
@@ -830,28 +831,33 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A — 3 done (bad samples: this-cycle unfiled escalation, missing escalations file, merged EPIC with done/blocked story and non-merged EPIC status; good: v9.19 sealed state plus other-cycle and cycle-less escalations, returned_to_backlog/deferred_at_planning stories); 7 done (only execution_prompt.md §9.2 states the script's checks; OPERATIONAL_GUIDE/prompt_change_log mentions are history rows); 17 done (STEP 4 step 2 sets stories merged in the merge write, so the new check matches the prompt); 18 done (fixtures copy v9.19 open_escalations shape); 5 medium; 1,2,4,6,8,11,19-21,23,24 N/A (script-only, no UI, no data, no CI twin) | First-time-right: 2026-12-18 pass B — 9 done (the new check found v9.20 EPIC-01's 8 stories left done after its merge; fixed on main 763f1d4d, not filed); 18 re-run done (fixtures use v9.19 open_escalations shape; sealed v9.19 file asserted in a test); good-sample run: v9.17/v9.18 0 hits, v9.16 5 true positives (pre-LL-v9.17-P3-05 done stories); 10,12-16,22 N/A | ci_pending: 50257710790 (CI Pytest Suite), 50257710767 (Playwright); 5 other workflows success. Deviation check: none (AC met as written)."
+          "notes": "First-time-right: 2026-12-18 pass A — 3 done (bad samples: this-cycle unfiled escalation, missing escalations file, merged EPIC with done/blocked story and non-merged EPIC status; good: v9.19 sealed state plus other-cycle and cycle-less escalations, returned_to_backlog/deferred_at_planning stories); 7 done (only execution_prompt.md §9.2 states the script's checks; OPERATIONAL_GUIDE/prompt_change_log mentions are history rows); 17 done (STEP 4 step 2 sets stories merged in the merge write, so the new check matches the prompt); 18 done (fixtures copy v9.19 open_escalations shape); 5 medium; 1,2,4,6,8,11,19-21,23,24 N/A (script-only, no UI, no data, no CI twin) | First-time-right: 2026-12-18 pass B — 9 done (the new check found v9.20 EPIC-01's 8 stories left done after its merge; fixed on main 763f1d4d, not filed); 18 re-run done (fixtures use v9.19 open_escalations shape; sealed v9.19 file asserted in a test); good-sample run: v9.17/v9.18 0 hits, v9.16 5 true positives (pre-LL-v9.17-P3-05 done stories); 10,12-16,22 N/A | CI for 599ef8a1: all 7 workflows success (CI Pytest Suite 50257710790, Playwright 50257710767; ci_pending cleared 2026-12-18). Deviation check: none (AC met as written)."
         },
         "ST-34": {
           "title": "Skill-Silo rolling-average automation",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2400,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
-          "commit_sha": null,
+          "commit_sha": "3e7fe18e80bdd61e4c8947c5c6686bd14548c224",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T08:41:28Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/roadmap_prompt.md#7.1 Skill-Silo Alert",
+            "claude/economics/skill_silo_history.md",
+            "scripts/skill_silo_trend.py",
+            "tests/test_skill_silo_trend.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "Ruling 2026-12-18T08:37:16Z — Metrics Definitions & Analytics Owner (the user, in session, AskUserQuestion): option 'Record + trend script'. Each rebalance's Skill-Silo % is already §7.1's pooled rolling 3-cycle figure (compute_rebalance_diagnostics.py); a mean of 3 readings is a mean of means §7.1 forbids. AC 2's 'rolling 3-rebalance average' is read as §7.1's pooled rolling figure: per-rebalance record + script printing the current pooled reading, its direction and the consecutive above-40% count; graded Pass_with_deviation on AC wording. | First-time-right: 2026-12-18 pass A — 7 raised and ruled (AC 2 mean-of-means vs §7.1 pooled-only, above); 18 done (backfill = 5 recorded rebalance readings DL-083/084/086/088/089, each matching compute_rebalance_diagnostics.py --silo-history); 3 done (bad samples: malformed row, % disagreeing with counts, zero total, empty record; <3 rows); 24 done (record in claude/economics/, inside roadmap_prompt §4 write scope for AC 4; no CI twin); 5 medium; 1,2,4,6,8,11,17,19-21,23 N/A | First-time-right: 2026-12-18 pass B — 9 done (test file clean-ups fixed in place); 18 re-run done (backfill rows equal recorded readings and compute_rebalance_diagnostics.py; changelog fixture uses the real tagged-bullet format); 3 done (8 bad-record forms fail, duplicate append refused); 7 re-checked (roadmap_prompt_appendix STEP 7.1 history is consistent, no other prompt derives the reading); 10,12-16,22 N/A"
+          "notes": "Ruling 2026-12-18T08:37:16Z — Metrics Definitions & Analytics Owner (the user, in session, AskUserQuestion): option 'Record + trend script'. Each rebalance's Skill-Silo % is already §7.1's pooled rolling 3-cycle figure (compute_rebalance_diagnostics.py); a mean of 3 readings is a mean of means §7.1 forbids. AC 2's 'rolling 3-rebalance average' is read as §7.1's pooled rolling figure: per-rebalance record + script printing the current pooled reading, its direction and the consecutive above-40% count; graded Pass_with_deviation on AC wording. | First-time-right: 2026-12-18 pass A — 7 raised and ruled (AC 2 mean-of-means vs §7.1 pooled-only, above); 18 done (backfill = 5 recorded rebalance readings DL-083/084/086/088/089, each matching compute_rebalance_diagnostics.py --silo-history); 3 done (bad samples: malformed row, % disagreeing with counts, zero total, empty record; <3 rows); 24 done (record in claude/economics/, inside roadmap_prompt §4 write scope for AC 4; no CI twin); 5 medium; 1,2,4,6,8,11,17,19-21,23 N/A | First-time-right: 2026-12-18 pass B — 9 done (test file clean-ups fixed in place); 18 re-run done (backfill rows equal recorded readings and compute_rebalance_diagnostics.py; changelog fixture uses the real tagged-bullet format); 3 done (8 bad-record forms fail, duplicate append refused); 7 re-checked (roadmap_prompt_appendix STEP 7.1 history is consistent, no other prompt derives the reading); 10,12-16,22 N/A | ci_pending: 50259082720 (CI Pytest Suite), 50259082713 (Playwright) and 5 others queued/in progress. Deviation check: AC 2 wording ('rolling 3-rebalance average') built as §7.1's pooled rolling figure per the 2026-12-18 Owner ruling — Pass_with_deviation, ruling record leaves no remainder; AC 4 is the seal-marked post-merge AC (next run roadmap), tracked by BLG-GOV-200 (stays open)."
         },
         "ST-35": {
           "title": "QA evidence log template consolidation",
@@ -909,7 +915,8 @@
     "ST-06",
     "ST-07",
     "ST-08",
-    "ST-33"
+    "ST-33",
+    "ST-34"
   ],
   "open_escalations": {},
   "merge_gate": {
