@@ -29,7 +29,9 @@
  *   2.5.8  axe's target-size rule (wcag22aa), run per journey page.
  *
  * What these cannot see: a cover with pointer-events: none (elementFromPoint
- * skips it), whether a control does the right thing when pressed
+ * skips it; the focused element itself is hit-tested with pointer-events
+ * forced on, because a modal's content inherits none from the body for a frame
+ * after opening and the overlay beneath was read as a cover — v9.20 ST-06), whether a control does the right thing when pressed
  * (the journey steps exercise the main ones), what a screen reader actually
  * announces, overlap caused by absolutely positioned text after spacing
  * changes, and whether a chart's text alternative is useful. Those stay in the
@@ -165,6 +167,16 @@ function installHelpers() {
       const elFixed = positioned(el);
       let coveredBy = null;
       let visiblePoints = 0;
+      // Radix sets body pointer-events: none when a modal opens and gives the
+      // dialog pointer-events: auto one render later; in between the dialog
+      // inherits none, elementFromPoint skips it and lands on the overlay painted
+      // beneath. pointer-events does not change what is painted, so hit-test the
+      // focused element as if it took pointer events (BLG-QA-287).
+      const forced = getComputedStyle(el).pointerEvents === 'none';
+      const savedPe = el.style.getPropertyValue('pointer-events');
+      const savedPri = el.style.getPropertyPriority('pointer-events');
+      if (forced) el.style.setProperty('pointer-events', 'auto', 'important');
+      try {
       for (const [x, y] of pts) {
         const hit = document.elementFromPoint(x, y);
         if (!hit || hit === el || el.contains(hit) || hit.contains(el)) { visiblePoints += 1; continue; }
@@ -175,6 +187,12 @@ function installHelpers() {
         // element is not itself part of (a sticky header's own buttons are fine).
         if (cover && cover !== elFixed && !cover.contains(el)) coveredBy = cover;
         else visiblePoints += 1;
+      }
+      } finally {
+        if (forced) {
+          if (savedPe) el.style.setProperty('pointer-events', savedPe, savedPri);
+          else el.style.removeProperty('pointer-events');
+        }
       }
       return {
         id: idOf(el),

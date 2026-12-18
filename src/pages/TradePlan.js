@@ -24,6 +24,17 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { regimeLabel, regimeStatusOf } from "../lib/regime";
 import { FOCUS_RING } from "../lib/focusRing";
+import ErrorSummary, { FieldError, fieldErrorProps } from "../components/ui/ErrorSummary";
+
+// ST-05 (BLG-FE-342, v9.20; trade_plan.md §Validation and Error Summary).
+const TICKER_FIELD_ID = "trade-plan-ticker";
+const ABANDON_REASON_ID = "trade-plan-abandon-reason";
+const SAVE_FAILED = "The plan was not saved. Try again in a moment.";
+// apiFetch resolves on any HTTP status; a refusal must not read as a save.
+const jsonOrThrow = (r) => {
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+};
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -271,13 +282,13 @@ function PlanSection({ id, hidden = false, children }) {
   );
 }
 
-function Field({ label, labelId, children }) {
+function Field({ label, labelId, htmlFor, children }) {
   return (
     <div className="space-y-1">
       {/* ST-03 (EPIC-02, v9.2, BLG-FE-171): labelId, when supplied, lets a
           child control reference this label via aria-labelledby instead of
           duplicating its text in a separate aria-label string. */}
-      <label id={labelId} className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide">{label}</label>
+      <label id={labelId} htmlFor={htmlFor} className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide">{label}</label>
       {children}
     </div>
   );
@@ -700,6 +711,14 @@ export default function TradePlan() {
   // successful create the page switches to updating that plan.
   const submitInFlight = useRef(false);
   const [createdId, setCreatedId] = useState(null);
+  const [saveAttempted, setSaveAttempted] = useState(false);
+  const [saveError, setSaveError] = useState(null);
+  const [focusSummary, setFocusSummary] = useState(0);
+  const summaryRef = useRef(null);
+  useEffect(() => {
+    if (focusSummary && summaryRef.current) summaryRef.current.focus();
+  }, [focusSummary]);
+  const abandonReasonRef = useRef(null);
 
   const createMutation = useMutation({
     mutationFn: (data) =>
@@ -707,12 +726,14 @@ export default function TradePlan() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
-      }).then((r) => r.json()),
+      }).then(jsonOrThrow),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
       if (res?.data?.id) setCreatedId(res.data.id);
+      setSaveError(null);
       setSaved(true);
     },
+    onError: () => { setSaved(false); setSaveError(SAVE_FAILED); },
     onSettled: () => {
       submitInFlight.current = false;
     },
@@ -724,12 +745,14 @@ export default function TradePlan() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
-      }).then((r) => r.json()),
+      }).then(jsonOrThrow),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
       hasUnsavedAiChanges.current = false;
+      setSaveError(null);
       setSaved(true);
     },
+    onError: () => { setSaved(false); setSaveError(SAVE_FAILED); },
     onSettled: () => {
       submitInFlight.current = false;
     },
@@ -784,6 +807,12 @@ export default function TradePlan() {
 
   const handleSubmit = () => {
     if (submitInFlight.current) return;
+    if (!(form.ticker || "").trim()) {
+      setSaveAttempted(true);
+      setFocusSummary((n) => n + 1);
+      return;
+    }
+    setSaveError(null);
     submitInFlight.current = true;
     const toNum = (v, parse) => (v === "" || v == null ? null : (n => isNaN(n) ? null : n)(parse(v)));
     // §6.5 (ST-12): the two system items are saved with "auto": true and
@@ -821,6 +850,9 @@ export default function TradePlan() {
   // Derive abandonment state from the fetched plan OR form state (onSuccess removed in RQ v5)
   const isAbandoned = existingPlan?.status === "abandoned" || form.status === "abandoned";
   const abandonReasonValid = abandonReason.trim().length >= 10;
+  const tickerError = saveAttempted && !(form.ticker || "").trim() ? "Enter a ticker to save the plan." : null;
+  const planErrors = tickerError ? [{ fieldId: TICKER_FIELD_ID, message: tickerError }] : [];
+  const abandonReasonError = abandonReasonTouched && !abandonReasonValid ? "Enter a reason of at least 10 characters." : null;
   // §5g: a section with no rendered field is left out. Only What-if sizing can
   // be empty: WhatIfSizingPreview renders nothing until the stop is a positive
   // number (its own §5d.1 gate, same parse).
@@ -962,10 +994,19 @@ export default function TradePlan() {
       <SectionIndex sections={planSections} className="lg:order-2" ready={formPopulated} />
       <div className="lg:order-1 min-w-0 rounded-2xl bg-app-card border border-app-line p-6 space-y-8">
 
+        <ErrorSummary errors={planErrors} summaryRef={summaryRef} testId="trade-plan-error-summary" />
+
         <PlanSection id="basics">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Ticker">
-            <TextInput value={form.ticker} onChange={set("ticker")} placeholder="e.g. AAPL" />
+          <Field label="Ticker" htmlFor={TICKER_FIELD_ID}>
+            <TextInput
+              id={TICKER_FIELD_ID}
+              value={form.ticker}
+              onChange={set("ticker")}
+              placeholder="e.g. AAPL"
+              {...fieldErrorProps(TICKER_FIELD_ID, tickerError)}
+            />
+            <FieldError fieldId={TICKER_FIELD_ID} message={tickerError} />
           </Field>
           <Field label="Market" labelId="trade-plan-market-label">
             <select
@@ -1419,10 +1460,15 @@ export default function TradePlan() {
         </PlanSection>
 
         {!isAbandoned && (
-          <div className="flex justify-end">
+          <div className="flex flex-col items-end gap-2">
+            {saveError && (
+              <p role="alert" data-testid="trade-plan-save-error" className="text-sm text-rose-700 dark:text-rose-400">
+                {saveError}
+              </p>
+            )}
             <Button
               onClick={handleSubmit}
-              disabled={isPending || !form.ticker}
+              disabled={isPending}
             >
               <Save className="w-4 h-4 mr-2" />
               {isPending ? "Saving…" : (editId || createdId) ? "Update Plan" : "Save Plan"}
@@ -1464,10 +1510,13 @@ export default function TradePlan() {
             This plan will be marked as abandoned. You will not be prompted to enter this position again based on this plan.
           </p>
           <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide">
+            <label htmlFor={ABANDON_REASON_ID} className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide">
               Reason for abandoning <span className="text-app-negative">*</span>
             </label>
             <textarea
+              id={ABANDON_REASON_ID}
+              ref={abandonReasonRef}
+              {...fieldErrorProps(ABANDON_REASON_ID, abandonReasonError)}
               rows={3}
               className="w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-app-fg placeholder-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
               placeholder="Describe why you're abandoning this plan (min 10 characters)"
@@ -1475,9 +1524,7 @@ export default function TradePlan() {
               onChange={(e) => setAbandonReason(e.target.value)}
               onBlur={() => setAbandonReasonTouched(true)}
             />
-            {abandonReasonTouched && !abandonReasonValid && (
-              <p className="text-xs text-rose-700 dark:text-rose-400">Reason must be at least 10 characters.</p>
-            )}
+            <FieldError fieldId={ABANDON_REASON_ID} message={abandonReasonError} className="mt-0" />
           </div>
           <div className="flex gap-3 justify-end">
             <Button
@@ -1488,8 +1535,16 @@ export default function TradePlan() {
               Cancel
             </Button>
             <Button
-              disabled={!abandonReasonValid || abandonMutation.isPending}
-              onClick={() => abandonMutation.mutate({ id: editId, reason: abandonReason.trim() })}
+              disabled={abandonMutation.isPending}
+              onClick={() => {
+                // Single-field dialog: no summary; the message shows and the field takes focus.
+                if (!abandonReasonValid) {
+                  setAbandonReasonTouched(true);
+                  abandonReasonRef.current?.focus();
+                  return;
+                }
+                abandonMutation.mutate({ id: editId, reason: abandonReason.trim() });
+              }}
               // ST-25 (BLG-FE-221, v9.13): cn() merges with tailwind-merge, so the
               // amber-700 fill replaces Button's default bg-primary without `!`.
               className="bg-amber-700 hover:bg-amber-800 text-white border-0"

@@ -38,22 +38,14 @@ const { JOURNEY_PAGES, JOURNEY_OVERLAYS, mockCore } = require('./fixtures/wcag22
 // whose fit at 320 px depends on the machine's fonts: it was seen with the CI
 // runner's fonts but not with every local set, so it does not fail as stale.
 const FONT = true;
-const th = (name) => [`clickable but not focusable: th "${name}`, 'BLG-FE-345'];
-const chart = (heading) => [`chart with no text alternative: div in "${heading}"`, 'BLG-FE-350'];
 const PERFORMANCE_REFLOW = [
-  ['wider than 320px: div "Download PDF', 'BLG-FE-347'],
-  ['wider than 320px: div "<-£500"', 'BLG-FE-347'],
   ['scrolls sideways at 320px: ul "SummaryReportsAnalytics', 'BLG-FE-352'],
   ['scrolls sideways at 320px: div "Day of WeekMonthlyHolding', 'BLG-FE-352'],
-  ['"Entry Analysis"', 'BLG-FE-352'],
-  ['"Holding Period"', 'BLG-FE-352'],
   ['scrolls sideways at 320px: div[data-testid=performance-report-tabs]', 'BLG-FE-352', 1, FONT],
 ];
 const FOCUS_RETURN = ['focus not returned', 'BLG-FE-346'];
-const SUBMIT_DISABLED = ['submit disabled while invalid', 'BLG-FE-342'];
 const KNOWN = {
   'Positions (table)': { '1.4.10': [['cut off at 320px: div "Strategy Compliance', 'BLG-FE-353', 1, FONT]] },
-  'Risk Dashboard': { '1.1.1': [chart('Sector & Regime Exposure Trend')] },
   Notifications: {
     '1.4.10': [
       ['cut off at 320px: p "Daily Portfolio Summary"', 'BLG-FE-353'],
@@ -68,40 +60,26 @@ const KNOWN = {
       ['cut off at 320px: span "All Markets"', 'BLG-FE-353', 1, FONT],
       ['cut off at 320px: span "All Results"', 'BLG-FE-353', 1, FONT],
     ],
-    '2.1.1': [
-      th('Entry Date'), th('Exit Date'), th('P&L'), th('% P&L'), th('Days'), th('Entry deviation'),
-      th('Fee Drag'), th('R-Multiple'),
-      ['clickable but not focusable: tr "AAPL', 'BLG-FE-351'], ['clickable but not focusable: tr "VOD', 'BLG-FE-351'],
-    ],
   },
   Signals: {
     '1.4.10': [
-      ['wider than 320px: button "Dismiss"', 'BLG-FE-347'],
       ['wider than 320px: a[data-testid=signal-plan-this-', 'BLG-FE-347', 2, FONT],
-      ['wider than 320px: div "Entered"', 'BLG-FE-347', 1, FONT],
     ],
     '1.4.12': [['clips after spacing: span "All Markets"', 'BLG-FE-348']],
   },
-  Screener: { '2.1.1': [th('Price'), th('ATR'), th('Signal')] },
   'Trade Plan': { '1.4.10': [['scrolls sideways at 320px: ul "BasicsSignal and setup', 'BLG-FE-352']] },
   'Performance summary': {
     '1.4.10': PERFORMANCE_REFLOW,
-    '1.1.1': [chart('Portfolio Growth'), chart('Underwater Equity Curve'), chart('Time-Based Analysis'), chart('Win Rate by Month')],
   },
   'Performance analytics': {
-    '2.1.1': [th('Count'), th('Win Rate'), th('Total P&L')],
     '1.4.10': [...PERFORMANCE_REFLOW, ['cut off at 320px: div "R-Multiple Analysis', 'BLG-FE-353', 1, FONT]],
-    '1.1.1': [chart('Portfolio Growth'), chart('Underwater Equity Curve'), chart('Time-Based Analysis'), chart('R-Multiple Analysis'), chart('Win Rate by Month')],
   },
   Journal: { '1.4.10': [['scrolls sideways at 320px: div[data-testid=journal-tabs]', 'BLG-FE-352']] },
   'Exit Position dialog': { '2.4.3': [FOCUS_RETURN] },
-  'Exit Position form': { '3.3.1': [SUBMIT_DISABLED] },
   'Daily Position Monitor': { '2.4.3': [FOCUS_RETURN] },
   'Screener add-to-watchlist panel': { '2.4.3': [FOCUS_RETURN] },
   'Ask the AI chat': { '2.4.3': [FOCUS_RETURN] },
   'Command palette': { '2.4.3': [FOCUS_RETURN] },
-  'Trade Plan form': { '3.3.1': [SUBMIT_DISABLED] },
-  'Trade Entry form': { '3.3.1': [SUBMIT_DISABLED] },
 };
 
 const DESKTOP = { width: 1280, height: 800 };
@@ -213,7 +191,6 @@ for (const theme of ['light', 'dark']) {
     for (const o of JOURNEY_OVERLAYS) {
       test(`${o.journey}: ${o.name} opens, releases and returns focus by keyboard (${theme})`, async ({ page }, testInfo) => {
         test.setTimeout(90000);
-        test.fixme(o.name === 'Daily Position Monitor', 'FLAKY-QUARANTINE: an intermittent 2.4.11 finding (a monitor row covered by a div on the first Tab after opening) fails this journey on main (run 48804607712) and on v9.19 EPIC-02 (runs 48852070878, 49240671484, 49245013050) — tracked in BLG-QA-287');
         await setTheme(page, theme);
         await checks.install(page);
         await o.mock(page);
@@ -323,10 +300,10 @@ test.describe('WCAG 2.2 journeys — command palette and first-visit tip (ST-12)
 });
 
 // 3.3.1 / 3.3.3: submitting a journey form with a required field empty must
-// name the field and the problem in text, linked to the field. The forms the
-// journeys use are listed as non-conforming in design_system.md §Error
-// Messages 5 and tracked by BLG-FE-342; a form that starts to pass fails this
-// test until its KNOWN entry is removed.
+// name the field and the problem in text, linked to the field. The three
+// journey forms meet design_system.md §Error Messages since v9.20 ST-05, so
+// none has a KNOWN entry; tests/e2e/form-error-summary.spec.js checks each
+// form's summary, focus and links.
 // [name, route, open (returns the form's scope), submit button name]
 const FORMS = [
   ['Exit Position form', '/#/positions', async (page) => {
@@ -496,6 +473,29 @@ test.describe('WCAG 2.2 journeys — detector negative controls (ST-12)', () => 
     const walk = await checks.tabWalk(page, { max: 20 });
     expect(walk.cycle).toContain('loop one');
     expect((await checks.unreachedByTab(page, walk)).join()).toContain('Never reached');
+  });
+
+  test('a modal opening with inherited pointer-events: none is not read as covered (BLG-QA-287)', async ({ page }) => {
+    // Radix's first frame after opening: body pointer-events none, overlay auto,
+    // dialog content not yet auto. The overlay is painted beneath the content.
+    const modal = (banner) => `
+      <div style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);pointer-events:auto"></div>
+      <div role="dialog" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;width:400px;padding:24px;background:#fff">
+        <button id="row">Select RISK.L for exit</button> <button id="close">Close</button>
+      </div>${banner ? '<div id="banner" style="position:fixed;left:0;right:0;top:0;height:100%;z-index:60;background:#fff;pointer-events:auto">Banner</div>' : ''}`;
+    await load(page, modal(false), DESKTOP);
+    await page.evaluate(() => { document.body.style.pointerEvents = 'none'; });
+    for (const id of ['row', 'close']) {
+      await page.locator(`#${id}`).focus();
+      expect((await page.evaluate(() => window.__wcag.focusStop())).obscuredBy).toBeNull();
+      // The forced style is put back.
+      expect(await page.locator(`#${id}`).evaluate((el) => el.style.pointerEvents)).toBe('');
+    }
+    // A real cover over the same dialog is still found.
+    await load(page, modal(true), DESKTOP);
+    await page.evaluate(() => { document.body.style.pointerEvents = 'none'; });
+    await page.locator('#row').focus();
+    expect((await page.evaluate(() => window.__wcag.focusStop())).obscuredBy).toContain('banner');
   });
 
   test('the detectors find nothing on the good twin', async ({ page }) => {

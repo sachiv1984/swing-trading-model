@@ -7,6 +7,8 @@ import { RefreshCw, Upload, ChevronDown, ChevronUp, Play, Loader2 } from 'lucide
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { formatCurrency, formatPercent, formatR } from '../lib/format';
 import { FOCUS_RING } from "../lib/focusRing";
+import { distributionSummary, joinSummary } from "../lib/chartSummary";
+import ChartDataToggle from "../components/ui/ChartDataToggle";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -674,9 +676,16 @@ function RMultipleComparisonChart({ candidateBuckets, liveBuckets }) {
     Candidate: b.count,
     Live: liveBuckets?.[i]?.count ?? 0,
   }));
+  // ST-03 (EPIC-01, v9.20, BLG-FE-350): text alternative (design_system.md §Accessibility).
+  const name = "R-multiple distribution, candidate vs live";
+  const summary = joinSummary(
+    distributionSummary({ what: "Candidate R-multiple distribution", points: merged, label: (b) => b.range, count: (b) => b.Candidate }),
+    distributionSummary({ what: "Live R-multiple distribution", points: merged, label: (b) => b.range, count: (b) => b.Live }),
+  ) || undefined;
   return (
+    <>
     <ResponsiveContainer width="100%" height={260}>
-      <BarChart data={merged} margin={{ top: 8, right: 8, left: 0, bottom: 40 }}>
+      <BarChart data={merged} margin={{ top: 8, right: 8, left: 0, bottom: 40 }} title={name} desc={summary}>
         <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
         <XAxis dataKey="range" stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 11 }} angle={-40} textAnchor="end" height={60} />
         <YAxis stroke="#64748b" tick={{ fill: '#94a3b8', fontSize: 12 }} allowDecimals={false}
@@ -688,6 +697,17 @@ function RMultipleComparisonChart({ candidateBuckets, liveBuckets }) {
         <Bar dataKey="Live" fill="#64748b" radius={[4, 4, 0, 0]} data-testid="backtest-rmultiple-live-bar" />
       </BarChart>
     </ResponsiveContainer>
+    <ChartDataToggle
+      name={name}
+      testId="backtest-rmultiple-data"
+      columns={[
+        { key: "range", header: "R range" },
+        { key: "Candidate", header: "Candidate", align: "right" },
+        { key: "Live", header: "Live", align: "right" },
+      ]}
+      rows={merged}
+    />
+    </>
   );
 }
 

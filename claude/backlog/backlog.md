@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` §6 dispositions, user-directed — 105 stale-tagged open items retargeted to v9.20 by the PMO Lead; ACs added to `BLG-GOV-200` and `BLG-GOV-201`); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 12, `GROOM-20261217-01` — 44 completed items archived to `backlog_archive.md`; 1 new item: BLG-SPEC-245 (spec-debt deep review)); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 3/8 — 1 new item: BLG-GOV-435; `BLG-OPS-231` Source gains `LL-v9.19-P3-04`; 31 shipped source items and `BLG-FE-241` (met by ST-21) bannered ✅ COMPLETE; `BLG-GOV-430`, `BLG-GOV-433` kept open (case (i)) with remainder estimates); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-18 (session — 1 new item added: BLG-FE-359, from the v9.20 EPIC-01 Product Owner review); prior — 2026-12-17 (ST-06, EPIC-01, v9.20 — BLG-QA-287 cause recorded: a wcag22 detector artifact, quarantine ended); prior — 2026-12-17 (ST-05, EPIC-01, v9.20 — BLG-FE-342 narrowed to the nine forms still in design_system.md §Error Messages 5); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7669,24 +7669,24 @@ Nine primitives in `src/components/ui/` (`button.js`, `input.js`, `textarea.js`,
 
 ---
 
-### BLG-FE-342 — Bring the 12 forms listed in the error-message standard into line with it
-**Priority:** P2 (Medium) for the Exit dialog, Trade Plan and Trade Entry; P3 (Low) for the other nine forms (raised by the Product Owner, EPIC-01 PR review, 2026-12-11: those three are on the core journeys, where ST-12 recorded 3.3.1/3.3.3 Fail)
+### BLG-FE-342 — Bring the nine remaining forms listed in the error-message standard into line with it
+**Priority:** P3 (Low) (the P2 part — Exit dialog, Trade Plan and Trade Entry, raised by the Product Owner at the v9.19 EPIC-01 PR review, 2026-12-11 — shipped in v9.20 ST-05)
 **Type:** Frontend / UX
 **Owner:** Frontend Specifications & UX Documentation Owner; Head of Engineering
-**Source:** ST-06 (EPIC-01, v9.19, `BLG-SPEC-240`) — `design_system.md` v1.30 §Error Messages, approved by the Head of UX & Design 2026-12-10 (`ESC-EXEC-20261210-01`, option (a)) — 2026-12-10
-**Effort:** L (~3–4 days; can be split per form)
-**Provisional-Target:** v9.20 for the Exit dialog, Trade Plan and Trade Entry; TBD for the rest
+**Source:** ST-06 (EPIC-01, v9.19, `BLG-SPEC-240`) — `design_system.md` v1.30 §Error Messages, approved by the Head of UX & Design 2026-12-10 (`ESC-EXEC-20261210-01`, option (a)) — 2026-12-10; narrowed to nine forms by ST-05 (EPIC-01, v9.20) — 2026-12-17
+**Effort:** L (~2–3 days; can be split per form)
+**Provisional-Target:** TBD
 
 **Problem**
-`design_system.md` v1.30 §Error Messages sets one error standard (an inline message per field with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, plain wording with no "invalid" or "please", form errors not only in toasts, and a submit that is not disabled to signal invalid input). Its §5 lists 12 forms that do not meet it: Settings, Exit dialog, Trade Plan, Trade Entry, Alert thresholds, Custom price alerts, Cash Management, Ticker Universe add, Watchlist entry, Saved filters, Split confirmation and Trade reflection. Until they are fixed, the app keeps the mixed error handling the re-review found (§9.1, §13.2), and screen-reader users are not told which field failed or why.
+`design_system.md` §Error Messages sets one error standard (an inline message per field with `aria-invalid`/`aria-describedby`, an error summary for multi-field forms, plain wording with no "invalid" or "please", form errors not only in toasts, and a submit that is not disabled to signal invalid input). Its §5 lists nine forms that do not meet it: Settings, Alert thresholds, Custom price alerts, Cash Management, Ticker Universe add, Watchlist entry, Saved filters, Split confirmation and Trade reflection. Until they are fixed, the app keeps the mixed error handling the re-review found (§9.1, §13.2), and screen-reader users are not told which field failed or why. (v9.20 ST-05 brought the Exit dialog, Trade Plan and Trade Entry into line and built the shared `ErrorSummary` component, `src/components/ui/ErrorSummary.js`, for these forms to reuse.)
 
 **Scope**
-- For each listed form: inline messages with `aria-invalid` and `aria-describedby`; an error summary with focus move for multi-field forms; an enabled submit; wording per §Error Messages 3; whole-form failures shown in the form, not only in a toast
+- For each of the nine forms: inline messages with `aria-invalid` and `aria-describedby` (`fieldErrorProps`, `FieldError`); an error summary with focus move for multi-field forms (`ErrorSummary`); an enabled submit; wording per §Error Messages 3; whole-form failures shown in the form, not only in a toast
 - Cross-reference `BLG-UX-06` (one Settings save-time case) and fold it in if it is still open
 - Remove each form's row from §Error Messages 5 as it is fixed
 
 **Acceptance Criteria**
-- Each listed form meets §Error Messages 1–4 (Playwright per form: a blocked submit shows the summary, focus moves to it, each summary link focuses its field, and the field has `aria-invalid="true"`)
+- Each of the nine forms meets §Error Messages 1–4 (Playwright per form: a blocked submit shows the summary, focus moves to it, each summary link focuses its field, and the field has `aria-invalid="true"`), recorded in the executing cycle's QA evidence log
 - §Error Messages 5 lists no form
 
 ---
@@ -8192,6 +8192,9 @@ The overlay journey for the Daily Position Monitor sometimes reports a WCAG 2.4.
 - The cause (animation or real) is recorded in this item
 - No `FLAKY-QUARANTINE` marker remains for this journey
 
+**Notes**
+- 2026-12-17 (ST-06, EPIC-01, v9.20): **cause recorded — neither animation nor a real obscured row; a detector artifact.** Radix's modal sets `body { pointer-events: none }` in an effect and gives the dialog `pointer-events: auto` one render later. In between (measured ~67 ms locally) the dialog inherits `none`, so `elementFromPoint` at the focused row skipped it and hit the overlay beneath, which `focusStop` read as a cover. Forcing that state reproduces the CI strings exactly. Nothing was visually covered: pointer-events does not affect painting. Fixed in `tests/e2e/fixtures/wcag22-checks.js` `focusStop` (hit-tests the focused element with pointer-events forced on, for every overlay), with a negative control; the quarantine is removed and the journey passed 20/20 per theme locally after the fix.
+
 ---
 
 ### BLG-FE-358 — Let axe decide contrast on the remaining non-strict scans (gradients, charts, overlaps)
@@ -8215,6 +8218,31 @@ After ST-34, 56 of 99 axe scans are in `STRICT_INCOMPLETE_CONTRAST` (`tests/e2e/
 - Every scan in the triage table is strict or has a recorded reason
 - Every node measured below 4.5:1 is fixed
 - `docs/testing/axe_incomplete_contrast_triage.md` is updated
+
+---
+
+### BLG-FE-359 — Stop an exit being dated before its entry, and enforce the exit note limit
+**Priority:** P3 (Low)
+**Type:** Frontend / Backend validation
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** Agent-mediated Product Owner review of v9.20 EPIC-01 (ST-05, BLG-FE-342) — 2026-12-18
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`exit_modal.md` lists two rules nothing enforces: the exit date must be on or after the position's entry date, and the exit note is at most 500 characters. The Exit dialog's date picker accepts any date, and no backend path rejects an exit dated before the entry, so a backdated reconciliation can store a negative holding period that feeds holding-period analytics and reports. ST-05 recorded both as "not checked in the dialog today" (`exit_modal.md` v1.3) rather than build them, since they were outside its three-form scope.
+
+**Scope**
+- Exit dialog: add both rules to the ST-05 error summary, with messages per `design_system.md` §Error Messages 3 (e.g. "Enter an exit date on or after the entry date, {date}." and "Shorten the note to 500 characters or fewer.")
+- Backend: reject an exit dated before the entry date with a 400 the dialog shows as its in-form save failure
+- Check stored closed positions for an exit date before the entry date (read-only query, with permission) and record the count
+- Update `exit_modal.md` and the exit endpoint contract; remove the "not checked" line
+
+**Acceptance Criteria**
+- An exit dated the day before entry is blocked in the dialog with the summary and a linked field message; the entry date itself is accepted (Playwright, both boundaries)
+- A note of 501 characters is blocked; 500 is accepted (Playwright)
+- The exit endpoint returns 400 for an exit date before the entry date (pytest)
+- The stored-row count is recorded in the QA evidence log of the cycle that executes this item
 
 ---
 
@@ -8259,5 +8287,27 @@ ST-37 added `.github/workflows/requirements-resolve-pinned-python.yml`, which fa
 **Acceptance Criteria**
 - A PR whose requirements do not resolve on the pinned Python cannot be merged
 - A PR that touches no requirements file still gets a passing check
+
+---
+
+### BLG-SPEC-246 — Build or retire the Strategy vs backtest P&L bar chart in strategy_benchmark.md §5.2
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** Frontend Specifications & UX Documentation Owner; Product Owner
+**Source:** ST-03 (EPIC-01, v9.20, BLG-FE-350) — the page's §Chart Text Alternatives line named "the P&L bar chart (Panel 1)", which the page does not render; line corrected in-story — 2026-12-17
+**Effort:** S (~0.5d to retire the section; M to build the chart)
+**Provisional-Target:** v9.21
+
+**Problem**
+`docs/specs/frontend/pages/strategy_benchmark.md` §5.2 specifies a Panel 1 "PnL Bar Chart" (grouped bars per year, backtest vs actual, profit/loss colours, legend, tooltip, no-data placeholder), and §4.5 "Realized Metric Isolation" refers to it. The Strategy vs backtest section (`src/pages/StrategyBenchmark.js`) renders no such chart: Panel 1 is stat cards only, and the page's one chart is the backtest R-multiple comparison (§7.6). The spec describes UI that does not exist, which misled the v9.20 design gate's chart inventory.
+
+**Scope**
+- Product Owner decides: build the chart, or retire §5.2.
+- If retired: remove §5.2 and the §4.5 reference, and add a change-log row.
+- If built: implement §5.2 with its text alternative per `design_system.md` §Accessibility (chart text alternatives: `title`, `desc` summary, `ChartDataToggle`), plus Playwright coverage.
+
+**Acceptance Criteria**
+- `strategy_benchmark.md` and the rendered page agree: either both have the Panel 1 P&L chart or neither mentions it (grep for "PnL bar chart" / "P&L bar chart" in the spec).
+- If built: the chart passes the wcag22 1.1.1 check and has a summary and Show data table asserted in Playwright, recorded in the executing cycle's QA evidence log.
 
 ---

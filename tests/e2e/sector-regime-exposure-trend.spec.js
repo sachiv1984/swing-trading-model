@@ -96,7 +96,7 @@ test('SC-SRT-01: insufficient-history state renders when fewer than 8 weeks exis
 
   await navigateToRiskDashboard(page);
 
-  await expect(page.getByText('Sector & Regime Exposure Trend')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: 'Sector & Regime Exposure Trend' })).toBeVisible({ timeout: 10000 });
   await expect(page.getByText(/not enough history yet/i)).toBeVisible({ timeout: 10000 });
   await expect(page.getByText(/8 weeks of data required; 3 available/i)).toBeVisible();
 });
@@ -109,7 +109,7 @@ test('SC-SRT-02: trend chart and regime strip render when sufficient history exi
 
   await navigateToRiskDashboard(page);
 
-  await expect(page.getByText('Sector & Regime Exposure Trend')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: 'Sector & Regime Exposure Trend' })).toBeVisible({ timeout: 10000 });
   await expect(page.getByText(/not enough history yet/i)).toHaveCount(0);
   await expect(page.getByTestId('regime-row-regime_us')).toBeVisible({ timeout: 10000 });
   await expect(page.getByTestId('regime-row-regime_uk')).toBeVisible();

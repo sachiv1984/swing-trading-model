@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.24
-**Last Updated:** 2026-12-17 (v9.20 design gate — ST-01/ST-02 keyboard sorting and row expansion; ST-16 Plan vs Reality R basis; ST-17 debrief stop wording; ST-28 Rebalance Exit badge); prior — 2026-12-14 (EPIC-02 PR #2361 follow-up, v9.19, BLG-BE-242 — a trade with no stored P&L shows "—" in a neutral tone, no arrow); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — Fees line reads `fees_gbp` from `GET /trades`); prior history retained — see prior entries in version control
+**Version:** 1.26
+**Last Updated:** 2026-12-17 (ST-02, EPIC-01, v9.20, BLG-FE-351 — row toggle built; label "Show trade journal for {TICKER}, exited {date}", Product Owner ruling 2026-12-17); prior — 2026-12-17 (ST-01, EPIC-01, v9.20, BLG-FE-345 — one sorted column at a time, Product Owner ruling 2026-12-17; keyboard sort headers built); prior — 2026-12-17 (v9.20 design gate — ST-01/ST-02 keyboard sorting and row expansion; ST-16 Plan vs Reality R basis; ST-17 debrief stop wording; ST-28 Rebalance Exit badge); prior history retained — see prior entries in version control
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.15 Debrief Regenerate):** docs/design/2026-10-08__release-v9.11/debrief-regenerate-feedback/decision_record.md
@@ -319,6 +319,8 @@ All sortable columns in the Trade History table:
 | R-Multiple | Ascending = worst R first; nulls sort to end | Existing |
 
 **Default sort:** Exit Date descending (most recent trades first).
+
+**One sorted column (v9.20 ST-01, Product Owner ruling 2026-12-17):** only one column is sorted at a time. Choosing a column clears the others, so the header just chosen always decides the order. Each column cycles unsorted → ascending → descending → unsorted. With no column sorted, rows keep the API's order (`GET /trades`, exit date newest first), and no header shows a solid arrow. Before v9.20 each column kept its own state and all applied in a fixed order, so Entry Date had no visible effect while the default Exit Date sort was on.
 
 **Non-sortable:** Ticker, Market flag, Shares, Entry price, Exit price, Exit reason.
 
@@ -643,8 +645,8 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 **Design source:** `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md` §2–§3 (approved 2026-12-17).
 
-- **Sortable headers:** each sortable column header holds a `<button type="button">` (shared `SortableHeader`) with `FOCUS_RING`, the existing label classes and the existing arrow icon (`aria-hidden`). Enter and Space sort. The `th` carries `aria-sort="ascending"` or `"descending"` only on the column that decides the order; unsorted columns carry no attribute. The table's own sort cycling is unchanged.
-- **Row expansion:** a row with notes has a chevron `<button type="button" aria-expanded aria-controls="{detail row id}" aria-label="Show notes for {TICKER} trade exited {date}">` with `FOCUS_RING`; the detail row carries that `id`. The row click still toggles for the mouse; the button stops propagation. Rows with nothing to expand have no chevron. Tab order in a row: chevron, then the Research link.
+- **Sortable headers:** each sortable column header holds a `<button type="button">` (shared `SortableHeader`) with `FOCUS_RING`, the existing label classes and the existing arrow icon (`aria-hidden`). Enter and Space sort. The `th` carries `aria-sort="ascending"` or `"descending"` only on the column that decides the order; unsorted columns carry no attribute. Only one column is sorted at a time (§Sortable Columns, One sorted column), so exactly one `th` carries `aria-sort` while a sort is on, and none when the sort is cleared.
+- **Row expansion:** a row with notes has a chevron `<button type="button" aria-expanded aria-controls="{detail row id}" aria-label="Show trade journal for {TICKER}, exited {d MMM yy}">` (label wording: Product Owner ruling 2026-12-17, v9.20 ST-02 — the panel is the Trade Journal and every row with a trade id can open it, notes or not; was "Show notes for {TICKER} trade exited {date}") with `FOCUS_RING` and a 24 × 24 px target; the detail row carries that `id` (`trade-history-detail-{trade id}`). The row click still toggles for the mouse; the button stops propagation. Rows with nothing to expand have no chevron. Tab order in a row: chevron, then the Research link.
 
 ## Plan vs Reality R Basis (v9.20 design gate)
 
@@ -668,6 +670,8 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.26 | 2026-12-17 | ST-02 (EPIC-01, v9.20, BLG-FE-351) build: §Keyboard Sorting and Row Expansion — the row toggle's label reads "Show trade journal for {TICKER}, exited {d MMM yy}" (Product Owner ruling 2026-12-17), 24 × 24 px target, detail row id `trade-history-detail-{trade id}`. Tests: `tests/e2e/trade-history-row-toggle-keyboard.spec.js`. |
+| 1.25 | 2026-12-17 | ST-01 (EPIC-01, v9.20, BLG-FE-345) build: §Sortable Columns gains "One sorted column" (Product Owner ruling 2026-12-17; the design record's premise that the handlers already reset the other columns was false); §Keyboard Sorting states one `aria-sort` at a time. Tests: `tests/e2e/keyboard-sortable-headers.spec.js`. |
 | 1.24 | 2026-12-17 | v9.20 design gate. ST-01 (BLG-FE-345) and ST-02 (BLG-FE-351): §Keyboard Sorting and Row Expansion. ST-16 (BLG-BE-245): §Plan vs Reality R Basis (debrief's plan choice and basis; basis line). ST-17 (BLG-BE-246): §Debrief Summary Stop Wording. ST-28 (BLG-SPEC-206): §Exit Reason Labels and Badges gains "Rebalance Exit" (teal, Product Owner decision 2026-12-17). Design sources: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/`, `trade-figures/`, `rebalance-exit-reason/`. Approved by Head of UX & Design + Product Owner. |
 | 1.23 | 2026-12-14 | EPIC-02 PR #2361 follow-up (v9.19, BLG-BE-242, null-P&L half): a row with no stored P&L shows "—" in the neutral tone with no arrow; before, `GET /trades` failed with a 500 for such a row. |
 | 1.22 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102) build: the Fees line reads `GET /trades` `fees_gbp` (new, `trade_endpoints.md` v2.8.0) because the endpoint returns no fee columns; reconciliation is exact by the remainder rule (`metrics_definitions.md` v1.39.0). Playwright SC-USFX-01–03, 07. |

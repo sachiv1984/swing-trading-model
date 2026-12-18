@@ -349,7 +349,7 @@ test.describe('ST-10 — Trade plan status badges and abandonment UI', () => {
     await expect(page.getByRole('button', { name: /abandon plan/i })).toBeVisible({ timeout: 8000 });
   });
 
-  test('SC-E03-14: Abandon modal appears with reason field, submit disabled until reason entered', async ({ page }) => {
+  test('SC-E03-14: Abandon modal appears with reason field; an empty reason is refused with a message (ST-05, v9.20)', async ({ page }) => {
     await stubCommon(page);
     await page.route(`${API}/trade-plans/plan-1`, (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: PLANS[0] }) })
@@ -361,7 +361,13 @@ test.describe('ST-10 — Trade plan status badges and abandonment UI', () => {
     await page.getByRole('button', { name: /abandon plan/i }).click();
     await expect(page.getByText(/abandon trade plan for AAPL/i)).toBeVisible({ timeout: 5000 });
     const submitBtn = page.getByRole('button', { name: /abandon plan/i }).last();
-    await expect(submitBtn).toBeDisabled();
+    await expect(submitBtn).toBeEnabled();
+    await submitBtn.click();
+    const reason = page.getByLabel(/reason for abandoning/i);
+    await expect(reason).toBeFocused();
+    await expect(reason).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#trade-plan-abandon-reason-error')).toHaveText('Enter a reason of at least 10 characters.');
+    await expect(page.getByText(/abandon trade plan for AAPL/i)).toBeVisible();
   });
 
   test('SC-E03-15: Abandon submit enabled once reason has ≥ 10 characters', async ({ page }) => {
@@ -396,7 +402,7 @@ test.describe('ST-10 — Trade plan status badges and abandonment UI', () => {
     await reasonField.fill('short');
     await reasonField.blur();
 
-    const error = page.getByText('Reason must be at least 10 characters.');
+    const error = page.getByText('Enter a reason of at least 10 characters.');
     await expect(error).toBeVisible({ timeout: 5000 });
     await expect(error).toHaveClass(/text-rose-700/);
     await expect(error).toHaveClass(/dark:text-rose-400/);

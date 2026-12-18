@@ -2,6 +2,14 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Dot } from "recharts";
 import { TrendingDown, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { formatCurrency, formatPercent } from "../../lib/format";
+import { rangeSummary } from "../../lib/chartSummary";
+import ChartDataToggle from "../ui/ChartDataToggle";
+
+// ST-03 (EPIC-01, v9.20, BLG-FE-350): text alternative, over the whole series
+// (not the zoomed window); figures as the tooltip formats them.
+const CHART_NAME = "Underwater Equity Curve";
+const ddDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const ddPct = (v) => formatPercent(v, { dp: 2 });
 
 const MIN_POINTS = 4;
 
@@ -157,6 +165,10 @@ export default function UnderwaterChart({ trades }) {
   };
 
   const hasData = data.length > 2;
+  const summary = hasData ? rangeSummary({
+    what: "Drawdown below peak equity", points: data, label: (d) => ddDate(d.date), value: (d) => d.drawdown,
+    format: ddPct, extreme: "low",
+  }) : null;
 
   return (
     <div className="rounded-2xl bg-app-raised border border-app-line backdrop-blur-sm overflow-hidden">
@@ -229,7 +241,7 @@ export default function UnderwaterChart({ trades }) {
               </p>
             )}
             <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={displayData} style={{ cursor: "inherit" }}>
+              <AreaChart data={displayData} style={{ cursor: "inherit" }} title={CHART_NAME} desc={summary ?? undefined}>
                 <defs>
                   <linearGradient id="drawdownGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#dc2626" stopOpacity={0.1} />
@@ -264,6 +276,21 @@ export default function UnderwaterChart({ trades }) {
           </>
         )}
       </div>
+      {hasData && (
+        <div className="px-6 pb-4">
+          <ChartDataToggle
+            name={CHART_NAME}
+            testId="underwater-data"
+            columns={[
+              { key: "date", header: "Exit date", format: (v) => ddDate(v) },
+              { key: "drawdown", header: "Below peak", format: (v) => ddPct(v), align: "right" },
+              { key: "equity", header: "Equity", format: (v) => formatCurrency(v), align: "right" },
+              { key: "peak", header: "Peak", format: (v) => formatCurrency(v), align: "right" },
+            ]}
+            rows={data}
+          />
+        </div>
+      )}
     </div>
   );
 }

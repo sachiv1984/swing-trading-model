@@ -170,7 +170,7 @@ test('SC-CASH-07: the displayed cash balance updates after adding a position, wi
   await expect(page.getByTestId('cash-management-trigger-desktop').getByText('£189.55')).toBeVisible();
 });
 
-test('SC-CASH-06: an Insufficient Funds rejection from POST /portfolio/position surfaces the real backend message as a toast', async ({ page }) => {
+test('SC-CASH-06: an Insufficient Funds rejection from POST /portfolio/position shows the real backend message in the form', async ({ page }) => {
   await page.route(`${API}/portfolio/position`, (route) =>
     route.fulfill({
       status: 400,
@@ -188,9 +188,12 @@ test('SC-CASH-06: an Insufficient Funds rejection from POST /portfolio/position 
 
   await page.getByRole('button', { name: 'Create Position' }).click();
 
-  await expect(
-    page.locator('[data-sonner-toast]', { hasText: 'Insufficient funds. Need £1310.70, have £500.25' })
-  ).toBeVisible();
+  // ST-05 (v9.20, position_form.md v1.17 §Error Banner): shown above the
+  // submit with role="alert", not as a toast (ruling 2026-12-17).
+  const saveError = page.getByTestId('trade-entry-save-error');
+  await expect(saveError).toHaveAttribute('role', 'alert');
+  await expect(saveError).toHaveText('The position was not added.Insufficient funds. Need £1310.70, have £500.25');
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
   // Must stay on the form — no silent navigation away on failure.
   await expect(page).toHaveURL(/#\/TradeEntry/);
 });

@@ -152,7 +152,8 @@ export default function MonthlyHeatmap({ monthlyData, trades = [] }) {
             );
           })}
         </div>
-        <div className="flex items-center justify-center gap-4 mt-6 text-xs text-slate-600 dark:text-slate-400">
+        {/* ST-04 (EPIC-01, v9.20, BLG-FE-357): the legend wraps at 320 px (1.4.10). */}
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-6 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-emerald-500" />
             <span>&gt;£500</span>

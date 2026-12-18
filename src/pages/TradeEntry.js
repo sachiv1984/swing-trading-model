@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { base44, apiFetch, api } from "../api/base44Client";
 import { INITIAL_ATR_MULTIPLIER, ATR_PERIOD_DAYS } from "../constants/strategy";
@@ -25,6 +25,19 @@ import PreEntryValidationPanel from '../components/trades/PreEntryValidationPane
 import { isStartTradeEligible, STATUS_CONFIG } from "./TradePlans";
 import { FX_SOURCE_LAST_KNOWN, FX_SOURCE_CONSTANT, formatFxAge, formatFxRate } from "../lib/fxSource";
 import { todayLocal } from "../lib/localDate";
+import ErrorSummary, { FieldError, fieldErrorProps } from "../components/ui/ErrorSummary";
+
+// ST-05 (BLG-FE-342, v9.20; position_form.md §Validation Errors; form-errors
+// decision record §3.3): field ids the error summary links to.
+const F = {
+  ticker: "trade-entry-ticker",
+  price: "trade-entry-price",
+  fx: "trade-entry-fx-rate",
+  atr: "trade-entry-atr",
+  shares: "trade-entry-shares",
+  ack: "trade-entry-pre-entry-ack",
+};
+const STOP_AT_OR_BELOW_ZERO = "The stop works out at 0 or below. Check the entry price and ATR.";
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -89,6 +102,13 @@ export default function TradeEntry() {
   // has typed is never overwritten.
   const [fxTyped, setFxTyped] = useState(false);
   const [fxSubmitAttempted, setFxSubmitAttempted] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [saveError, setSaveError] = useState(null);
+  const [focusSummary, setFocusSummary] = useState(0);
+  const summaryRef = useRef(null);
+  useEffect(() => {
+    if (focusSummary && summaryRef.current) summaryRef.current.focus();
+  }, [focusSummary]);
   const { data: marketStatus, isLoading: fxLoading, isError: fxError } = useQuery({
     queryKey: ["marketStatus"],
     queryFn: async () => {
@@ -281,8 +301,14 @@ export default function TradeEntry() {
     // completely silently: no toast, no message, the button just re-enabled with
     // no explanation. See also the doFetch fix in base44Client.js, which was
     // dropping the backend's actual error text in favour of a generic message.
+    // ST-05 (BLG-FE-342, v9.20): the failure shows in the form, above the
+    // submit; no error toast. A 400 refusal carries the server's reason (e.g.
+    // insufficient cash), shown under "The position was not added."; any other
+    // failure says to try again (Head of UX & Design ruling, 2026-12-17).
     onError: (error) => {
-      toast.error(error?.message || "Failed to add position.");
+      const message = typeof error?.message === "string" ? error.message.trim() : "";
+      const reason = error?.status === 400 && message && message !== "Request failed" ? message : null;
+      setSaveError({ reason });
     },
   });
 
@@ -448,16 +474,33 @@ export default function TradeEntry() {
   const fxMissing = formData.market === "US" && !(parseFloat(formData.fx_rate) > 0);
   const showFxMissing = fxSubmitAttempted && fxMissing;
 
+  // ST-05: every guard that used to disable Create Position, in page order.
+  const above0 = (v) => parseFloat(v) > 0;
+  const fieldMessages = {
+    [F.ticker]: !String(formData.ticker || "").trim() ? "Enter a ticker." : null,
+    [F.price]: !above0(formData.entry_price) ? "Enter an entry price above 0." : null,
+    [F.fx]: fxMissing ? "FX rate missing for US trades. Enter the rate to save." : null,
+    [F.atr]: atrImplausible
+      ? `This ATR puts the stop at or below zero. Check the unit: ATR is in ${costs.currencySymbol}, not pence or cents.`
+      : costs.stopInvalid ? STOP_AT_OR_BELOW_ZERO : null,
+    [F.shares]: !above0(formData.shares) ? "Enter a number of shares above 0." : null,
+    [F.ack]: preEntryAckRequired ? "Confirm you have read the pre-entry checks." : null,
+  };
+  const formErrors = Object.entries(fieldMessages)
+    .filter(([, message]) => message)
+    .map(([fieldId, message]) => ({ fieldId, message }));
+  const shown = (id) => (submitAttempted ? fieldMessages[id] : null);
+
   const handleSubmit = () => {
-    if (!isFormValid || preEntryAckRequired) return;
-    if (fxMissing) {
+    if (createMutation.isPending) return;
+    if (formErrors.length > 0) {
+      setSubmitAttempted(true);
       setFxSubmitAttempted(true);
-      return;
-    }
-    if (atrImplausible) {
       setAtrTouched(true);
+      setFocusSummary((n) => n + 1);
       return;
     }
+    setSaveError(null);
 
     // Note: fees are NOT passed here — the backend calculates authoritative fees
     // via POST /portfolio/position. No stop is sent: the backend sets the
@@ -509,6 +552,8 @@ export default function TradeEntry() {
           Renders below the "Linked to trade plan" indicator, above the order form fields. */}
       {linkedPlan && <SetupThesisDigestPanel plan={linkedPlan} />}
 
+      <ErrorSummary errors={submitAttempted ? formErrors : []} summaryRef={summaryRef} testId="trade-entry-error-summary" />
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -540,13 +585,16 @@ export default function TradeEntry() {
           {/* Ticker & Market */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-600 dark:text-slate-400">Ticker Symbol</Label>
+              <Label htmlFor={F.ticker} className="text-slate-600 dark:text-slate-400">Ticker Symbol</Label>
               <Input
+                id={F.ticker}
+                {...fieldErrorProps(F.ticker, shown(F.ticker))}
                 value={formData.ticker}
                 onChange={(e) => handleTickerChange(e.target.value)}
                 placeholder="e.g., AAPL or VOD.L"
                 className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400"
               />
+              <FieldError fieldId={F.ticker} message={shown(F.ticker)} />
             </div>
             <div className="space-y-2">
               <Label className="text-slate-600 dark:text-slate-400">Market</Label>
@@ -578,8 +626,10 @@ export default function TradeEntry() {
 
           {/* Entry Price */}
           <div className="space-y-2">
-            <Label className="text-slate-600 dark:text-slate-400">Fill Price ({costs.currencySymbol})</Label>
+            <Label htmlFor={F.price} className="text-slate-600 dark:text-slate-400">Fill Price ({costs.currencySymbol})</Label>
             <Input
+              id={F.price}
+              {...fieldErrorProps(F.price, shown(F.price))}
               type="number"
               step="0.01"
               value={formData.entry_price}
@@ -587,6 +637,7 @@ export default function TradeEntry() {
               placeholder="0.00"
               className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400"
             />
+            <FieldError fieldId={F.price} message={shown(F.price)} />
           </div>
 
           {/* Fill Price (optional) */}
@@ -650,8 +701,8 @@ export default function TradeEntry() {
                 value={formData.atr_value}
                 onChange={(e) => handleChange("atr_value", e.target.value)}
                 onBlur={() => setAtrTouched(true)}
-                aria-invalid={showAtrError ? "true" : undefined}
-                aria-describedby={showAtrError ? "atr-implausible-error" : undefined}
+                aria-invalid={showAtrError || shown(F.atr) ? "true" : undefined}
+                aria-describedby={showAtrError ? "atr-implausible-error" : shown(F.atr) ? `${F.atr}-error` : undefined}
                 placeholder="Fetched automatically if blank"
                 className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400"
               />
@@ -659,6 +710,9 @@ export default function TradeEntry() {
                 <p id="atr-implausible-error" data-testid="atr-implausible-error" className="text-xs text-rose-700 dark:text-rose-400">
                   This ATR puts the stop at or below zero. Check the unit: ATR is in {costs.currencySymbol}, not pence or cents.
                 </p>
+              )}
+              {!showAtrError && costs.stopInvalid && (
+                <FieldError fieldId={F.atr} message={shown(F.atr)} />
               )}
               {atrBlank && atrPreview.status === "ready" && (
                 <p data-testid="atr-fetched-hint" className="text-xs text-slate-600 dark:text-slate-400">
@@ -726,14 +780,17 @@ export default function TradeEntry() {
 
           {/* Shares */}
           <div className="space-y-2">
-            <Label className="text-slate-600 dark:text-slate-400">Number of Shares</Label>
+            <Label htmlFor={F.shares} className="text-slate-600 dark:text-slate-400">Number of Shares</Label>
             <Input
+              id={F.shares}
+              {...fieldErrorProps(F.shares, shown(F.shares))}
               type="number"
               value={formData.shares}
               onChange={(e) => handleChange("shares", e.target.value)}
               placeholder="0"
               className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400"
             />
+            <FieldError fieldId={F.shares} message={shown(F.shares)} />
           </div>
 
           {/* Entry Note */}
@@ -900,6 +957,8 @@ export default function TradeEntry() {
           onOverrideChange={setPreEntryAck}
           onWarningsChange={setPreEntryNeedsAck}
           showWaiting
+          ackId={F.ack}
+          ackError={shown(F.ack)}
         />
       ) : (
         <p data-testid="pre-entry-checks-on-plan" className="text-xs text-slate-600 dark:text-slate-400">
@@ -939,6 +998,18 @@ export default function TradeEntry() {
 
       {/* Submit */}
       <div className="flex flex-col items-end gap-1">
+      {saveError && (
+        <div role="alert" data-testid="trade-entry-save-error" className="text-sm text-rose-700 dark:text-rose-400 text-right">
+          {saveError.reason ? (
+            <>
+              <p>The position was not added.</p>
+              <p>{saveError.reason}</p>
+            </>
+          ) : (
+            <p>The position was not added. Try again in a moment.</p>
+          )}
+        </div>
+      )}
       <div className="flex justify-end gap-3">
         <Link to={createPageUrl("Positions")}>
           <Button variant="ghost" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -947,8 +1018,8 @@ export default function TradeEntry() {
         </Link>
         <Button
           onClick={handleSubmit}
-          disabled={!isFormValid || showAtrError || costs.stopInvalid || preEntryAckRequired || createMutation.isPending}
-          aria-describedby={preEntryAckRequired ? "pre-entry-ack-required" : undefined}
+          disabled={createMutation.isPending}
+          aria-describedby={preEntryAckRequired && !submitAttempted ? "pre-entry-ack-required" : undefined}
         >
           {createMutation.isPending ? (
             <>
@@ -963,7 +1034,7 @@ export default function TradeEntry() {
           )}
         </Button>
       </div>
-      {preEntryAckRequired && (
+      {preEntryAckRequired && !submitAttempted && (
         <p id="pre-entry-ack-required" data-testid="pre-entry-ack-required" className="text-xs text-amber-700 dark:text-amber-400">
           Tick the acknowledgement in Pre-Entry Checks to save.
         </p>

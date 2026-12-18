@@ -4,6 +4,11 @@ import { TrendingUp, ChevronDown, ChevronUp, ArrowUpDown } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { formatPercent, formatR } from "../../lib/format";
 import { signTone } from "../../lib/signTone";
+import { distributionSummary } from "../../lib/chartSummary";
+import ChartDataToggle from "../ui/ChartDataToggle";
+
+// ST-03 (EPIC-01, v9.20, BLG-FE-350): text alternative for the Distribution chart.
+const CHART_NAME = "R-Multiple Analysis: Distribution";
 
 export default function RMultipleAnalysis({ trades }) {
   const [expandedTags, setExpandedTags] = useState(false);
@@ -178,7 +183,11 @@ export default function RMultipleAnalysis({ trades }) {
         <div>
           <h4 className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-4">Distribution</h4>
           <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={buckets}>
+            <BarChart
+              data={buckets}
+              title={CHART_NAME}
+              desc={distributionSummary({ what: "R-multiple distribution", points: buckets, label: (b) => b.label, count: (b) => b.count }) ?? undefined}
+            >
               <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
               <XAxis 
                 dataKey="label" 
@@ -200,6 +209,19 @@ export default function RMultipleAnalysis({ trades }) {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+          <ChartDataToggle
+            name={CHART_NAME}
+            testId="r-multiple-analysis-data"
+            columns={[
+              { key: "label", header: "R range" },
+              { key: "count", header: "Trades", align: "right" },
+              {
+                key: "pct", header: "% of closed trades", align: "right",
+                format: (_, b) => `${tradesWithR.length > 0 ? Math.round((b.count / tradesWithR.length) * 100) : 0}%`,
+              },
+            ]}
+            rows={buckets}
+          />
         </div>
 
         {/* Statistics Grid */}

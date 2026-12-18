@@ -57,7 +57,7 @@ test('SC-TAU-01: the ATR label shows the market currency unit', async ({ page })
   await expect(page.locator('label[for="trade-entry-atr"]')).toHaveText('ATR (14-day, $)');
 });
 
-test('SC-TAU-02: an implausible typed ATR shows the inline error and disables submit', async ({ page }) => {
+test('SC-TAU-02: an implausible typed ATR shows the inline error and blocks submit with a summary', async ({ page }) => {
   await mockFallback(page);
   await gotoTradeEntry(page);
   await fillEntry(page, { entry: '10', atr: '2' }); // 5 × 2 = 10 ≥ entry
@@ -68,7 +68,12 @@ test('SC-TAU-02: an implausible typed ATR shows the inline error and disables su
   const atrInput = page.getByPlaceholder('Fetched automatically if blank');
   await expect(atrInput).toHaveAttribute('aria-invalid', 'true');
   await expect(atrInput).toHaveAttribute('aria-describedby', 'atr-implausible-error');
-  await expect(page.getByRole('button', { name: /create position/i })).toBeDisabled();
+  // ST-05 (v9.20): Create Position stays enabled; pressing it names the ATR in the summary.
+  const submit = page.getByRole('button', { name: /create position/i });
+  await expect(submit).toBeEnabled();
+  await submit.click();
+  await expect(page.getByTestId('trade-entry-error-summary').getByRole('link'))
+    .toHaveText(['This ATR puts the stop at or below zero. Check the unit: ATR is in £, not pence or cents.']);
 });
 
 test('SC-TAU-03: a plausible typed ATR shows no error and leaves submit enabled', async ({ page }) => {
@@ -87,5 +92,6 @@ test('SC-TAU-04: a US ticker\'s error names $', async ({ page }) => {
   await fillEntry(page, { ticker: 'GOOGL', entry: '10', atr: '3' });
 
   await expect(page.getByTestId('atr-implausible-error')).toHaveText('This ATR puts the stop at or below zero. Check the unit: ATR is in $, not pence or cents.');
-  await expect(page.getByRole('button', { name: /create position/i })).toBeDisabled();
+  await page.getByRole('button', { name: /create position/i }).click();
+  await expect(page.getByTestId('trade-entry-error-summary')).toContainText('ATR is in $, not pence or cents.');
 });

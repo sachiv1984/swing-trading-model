@@ -181,7 +181,7 @@ test('PATH-1: add trade — form submits and POST /portfolio/position fires', { 
   const tickerInput = page.getByPlaceholder('e.g., AAPL or VOD.L');
   await expect(tickerInput).toBeVisible({ timeout: 10000 });
 
-  // "Create Position" button present (disabled until form valid)
+  // "Create Position" button present (enabled; an invalid submit shows the error summary — v9.20 ST-05)
   const submitBtn = page.getByRole('button', { name: /Create Position/ });
   await expect(submitBtn).toBeVisible({ timeout: 5000 });
 

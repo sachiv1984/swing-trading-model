@@ -20,6 +20,7 @@ import { formatCurrency, formatPercent } from "../../lib/format";
 import MonthlyNarrativeCard from "../reports/MonthlyNarrativeCard";
 import ExitConditionBreakdownCard from "../reports/ExitConditionBreakdownCard";
 import { motion } from "framer-motion";
+import SortableHeader, { sortState } from "../ui/SortableHeader";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -185,7 +186,8 @@ export function TaxYearReport({ onViewMonthly }) {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-2">
+        {/* ST-04 (EPIC-01, v9.20, BLG-FE-357): wraps onto a second line when needed (1.4.10). */}
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={handlePdfDownload}
             disabled={pdfGenerating}
@@ -340,13 +342,16 @@ export function TaxYearReport({ onViewMonthly }) {
                       { key: "pnl_pct", label: "P&L %" },
                       { key: "tags", label: "Tags" },
                     ].map(({ key, label }) => (
-                      <th
+                      // ST-01 (EPIC-01, v9.20, BLG-FE-345): keyboard-operable header.
+                      <SortableHeader
                         key={key}
-                        onClick={() => handleSort(key)}
-                        className="px-3 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-900 dark:hover:text-white select-none whitespace-nowrap"
-                      >
-                        {label}<SortIcon field={key} />
-                      </th>
+                        label={label}
+                        state={sortState(sortField === key, sortDir)}
+                        onActivate={() => handleSort(key)}
+                        className="text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap"
+                        buttonClassName="px-3 py-3"
+                        icon={<SortIcon field={key} />}
+                      />
                     ))}
                   </tr>
                 </thead>

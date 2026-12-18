@@ -10,6 +10,10 @@ import {
   Cell,
 } from "recharts";
 import { formatPercent } from "../../lib/format";
+import { extremesSummary } from "../../lib/chartSummary";
+import ChartDataToggle from "../ui/ChartDataToggle";
+
+const CHART_NAME = "Win Rate by Month";
 
 // WinRateByMonth - Component 12 (BLG-FEAT-05)
 // Source: monthly_data from GET /analytics/metrics
@@ -56,8 +60,16 @@ export default function WinRateByMonth({ monthlyData = [] }) {
   const chartData = monthlyData.map((d) => ({
     ...d,
     label: formatMonth(d.month),
-    winRate: Math.max(0, Math.min(100, d.winRate ?? 0)),
+    winRate: Math.max(0, Math.min(100, Number(d.winRate ?? 0))),
+    // ST-03 (v9.20): AnalyticsSection.getMonthlyData() sends `trades`, not
+    // `tradeCount`; the tooltip read "undefined trades" and the table "—".
+    tradeCount: d.tradeCount ?? d.trades,
   }));
+  // ST-03 (EPIC-01, v9.20, BLG-FE-350): text alternative.
+  const summary = extremesSummary({
+    what: "Win rate by month", points: chartData, label: (d) => d.label, value: (d) => d.winRate,
+    format: (v) => formatPercent(v), unit: "month", units: "months",
+  });
 
   return (
     <div className="rounded-2xl bg-app-raised border border-app-line p-6 backdrop-blur-sm">
@@ -71,6 +83,8 @@ export default function WinRateByMonth({ monthlyData = [] }) {
       <ResponsiveContainer width="100%" height={260}>
         <BarChart
           data={chartData}
+          title={CHART_NAME}
+          desc={summary ?? undefined}
           margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
           barCategoryGap="30%"
         >
@@ -103,6 +117,16 @@ export default function WinRateByMonth({ monthlyData = [] }) {
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+      <ChartDataToggle
+        name={CHART_NAME}
+        testId="win-rate-by-month-data"
+        columns={[
+          { key: "label", header: "Month" },
+          { key: "winRate", header: "Win rate", format: (v) => formatPercent(v), align: "right" },
+          { key: "tradeCount", header: "Trades", align: "right" },
+        ]}
+        rows={chartData}
+      />
     </div>
   );
 }

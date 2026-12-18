@@ -108,9 +108,11 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
         `bg-gradient-to-br ${rankColors[signal.rank] || rankColors[5]}`
       )}
     >
-      {/* Header: Rank + Ticker + Status */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
+      {/* Header: Rank + Ticker + Status. ST-04 (v9.20, BLG-FE-347): wraps, so the
+          status badge drops below a long ticker at 320 px instead of pushing
+          the card sideways. */}
+      <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
+        <div className="flex min-w-0 items-center gap-3">
           <div className={cn(
             "flex items-center justify-center w-12 h-12 rounded-xl font-bold text-lg shadow-lg",
             signal.rank === 1 && "bg-gradient-to-br from-yellow-400 to-amber-500 text-slate-900",
@@ -190,8 +192,10 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
       )}
 
       {/* Action Buttons - Only for NEW signals */}
+      {/* ST-04 (EPIC-01, v9.20, BLG-FE-357): below sm the actions stack, full width,
+          Add to Watchlist first, so a 320 px phone does not scroll sideways (1.4.10). */}
       {isNew && (
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Button
             onClick={() => onAddToWatchlist(signal)}
             disabled={isAddingToWatchlist}
