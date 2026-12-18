@@ -30,11 +30,11 @@ Last Updated: 2026-12-18
 - [x] Autonomous class (BLG-GOV-19): C1 all stories autonomous, no live interaction (verification used local fixtures, sealed files and prompt text; `gh` reads were CI conclusions, not AC evidence) ✓ · C2 AC verifiable by code review and tests (ST-34 AC 4 post-merge at seal, BLG-GOV-200) ✓ · C3 no `src/pages`/`src/components` change ✓ · C4 signer ✓
 - Signed off by: Sprint Execution Engine (autonomous class)
 - Date: 2026-12-18
-- Comments: Story-level authority: ST-34 Metrics Definitions & Analytics Owner ruling (the user, in session, 2026-12-18T08:37:16Z), cleared. CI: every workflow success on `599ef8a1` (CI Pytest 50257710790, Playwright 50257710767), `3e7fe18e` (CI Pytest 50259082720, Playwright 50259082713), `3ef33c76` (CI Pytest 50259627898, Playwright 50259627844) and `5587e004` (CI Pytest 50259729410, Playwright 50259729580); 7 workflows each. Post-open fix `39726802` (PR #2404 review, ST-34): CI Pytest 50263810986 and Playwright 50263811065 success, Quality & Governance Gate 50263810923 success, all other workflows success, Backend Test Coverage Report 50263810949 still running at this record (report only, not a gate); `head_sha` 39726802.
+- Comments: Story-level authority: ST-34 Metrics Definitions & Analytics Owner ruling (the user, in session, 2026-12-18T08:37:16Z), cleared. CI: every workflow success on `599ef8a1` (CI Pytest 50257710790, Playwright 50257710767), `3e7fe18e` (CI Pytest 50259082720, Playwright 50259082713), `3ef33c76` (CI Pytest 50259627898, Playwright 50259627844) and `5587e004` (CI Pytest 50259729410, Playwright 50259729580); 7 workflows each. Post-open fix `39726802` (PR #2404 review, ST-34): CI Pytest 50263810986 and Playwright 50263811065 success, Quality & Governance Gate 50263810923 success, all other workflows success, Backend Test Coverage Report 50263810949 success; `head_sha` 39726802.
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** <pending — human Director of Quality>
-- **Product Owner acceptance:** <pending — human Product Owner>
-- **Merge:** <pending>
+- **QA sign-off:** Director of Quality (the user, in session), 2026-12-18T09:43:57Z, PR #2404. Accepted as reviewed (agent-mediated review comment 7836161482: ⚠️ Approved with Comments; findings 1–3 and the nit fixed in `39726802`, BLG-GOV-436 filed).
+- **Product Owner acceptance:** Product Owner (the user, in session), 2026-12-18T09:43:57Z, PR #2404. Accepted as reviewed, including ST-34's AC 2 built to the Metrics Definitions & Analytics Owner ruling (AC 4 post-merge, BLG-GOV-200) and ST-35's saving split (BLG-GOV-436, P3).
+- **Merge:** <pending — the human developer merges>
 - **P1/P2 found defects filed during this EPIC:** none (PR #2404 review: three P3-class script findings fixed in `39726802`; BLG-GOV-436 filed at P3)

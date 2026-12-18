@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T08:51:26Z",
+  "last_updated_utc": "2026-12-18T09:43:57Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -951,7 +951,8 @@
     "2026-12-17T16:03:30Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 36 stories recorded with sealed delegation classes; GitHub issues #2367-#2402 pre-exist from sync gh (STEP 1, no gap). Per-story spec_references are populated as each EPIC executes. Committed to main with status Executing (BLG-GOV-430).",
     "2026-12-17T16:49:38Z ST-01 done at ddef9316; Lighthouse failed at Chrome launch (infrastructure) and was re-run; other workflows green.",
     "2026-12-17T17:06:45Z ST-02 done at b8a16dec (all CI green); its Lighthouse run also clears ST-01's infrastructure failure.",
-    "2026-12-18T08:28:27Z — EPIC-01 stories ST-01–ST-08 normalised done → merged (STEP 4 step 2 / resume-sync; PR #2403 merged at 010de826 but the merge write left them done). Found by the new ST-33 (BLG-GOV-435) check before it shipped."
+    "2026-12-18T08:28:27Z — EPIC-01 stories ST-01–ST-08 normalised done → merged (STEP 4 step 2 / resume-sync; PR #2403 merged at 010de826 but the merge write left them done). Found by the new ST-33 (BLG-GOV-435) check before it shipped.",
+    "2026-12-18T09:43:57Z — EPIC-06 PR #2404: human Director of Quality QA sign-off and Product Owner acceptance given by the user in session (holder of both roles), recorded in qa_evidence_EPIC-06.md Merge Gate Confirmations; merge left to the human developer."
   ],
   "sealed": false,
   "sealed_utc": null
