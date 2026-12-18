@@ -797,34 +797,40 @@
     },
     "EPIC-06": {
       "title": "Governance Process and Record Fixes",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
       "pr_number": null,
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-06.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/test_check_execution_state_consistency.py"
+      ],
       "stories": {
         "ST-33": {
           "title": "Fail unfiled cycle escalations and unmerged stories under a merged EPIC in the execution state check",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2399,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
-          "commit_sha": null,
+          "commit_sha": "599ef8a151ea6cef11f800015c7d070818bc2a9f",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T08:32:18Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/execution_prompt.md#9.2 State Update Rule (Hard Requirement)",
+            "scripts/check_execution_state_consistency.py",
+            "tests/test_check_execution_state_consistency.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A — 3 done (bad samples: this-cycle unfiled escalation, missing escalations file, merged EPIC with done/blocked story and non-merged EPIC status; good: v9.19 sealed state plus other-cycle and cycle-less escalations, returned_to_backlog/deferred_at_planning stories); 7 done (only execution_prompt.md §9.2 states the script's checks; OPERATIONAL_GUIDE/prompt_change_log mentions are history rows); 17 done (STEP 4 step 2 sets stories merged in the merge write, so the new check matches the prompt); 18 done (fixtures copy v9.19 open_escalations shape); 5 medium; 1,2,4,6,8,11,19-21,23,24 N/A (script-only, no UI, no data, no CI twin) | First-time-right: 2026-12-18 pass B — 9 done (the new check found v9.20 EPIC-01's 8 stories left done after its merge; fixed on main 763f1d4d, not filed); 18 re-run done (fixtures use v9.19 open_escalations shape; sealed v9.19 file asserted in a test); good-sample run: v9.17/v9.18 0 hits, v9.16 5 true positives (pre-LL-v9.17-P3-05 done stories); 10,12-16,22 N/A"
+          "notes": "First-time-right: 2026-12-18 pass A — 3 done (bad samples: this-cycle unfiled escalation, missing escalations file, merged EPIC with done/blocked story and non-merged EPIC status; good: v9.19 sealed state plus other-cycle and cycle-less escalations, returned_to_backlog/deferred_at_planning stories); 7 done (only execution_prompt.md §9.2 states the script's checks; OPERATIONAL_GUIDE/prompt_change_log mentions are history rows); 17 done (STEP 4 step 2 sets stories merged in the merge write, so the new check matches the prompt); 18 done (fixtures copy v9.19 open_escalations shape); 5 medium; 1,2,4,6,8,11,19-21,23,24 N/A (script-only, no UI, no data, no CI twin) | First-time-right: 2026-12-18 pass B — 9 done (the new check found v9.20 EPIC-01's 8 stories left done after its merge; fixed on main 763f1d4d, not filed); 18 re-run done (fixtures use v9.19 open_escalations shape; sealed v9.19 file asserted in a test); good-sample run: v9.17/v9.18 0 hits, v9.16 5 true positives (pre-LL-v9.17-P3-05 done stories); 10,12-16,22 N/A | ci_pending: 50257710790 (CI Pytest Suite), 50257710767 (Playwright); 5 other workflows success. Deviation check: none (AC met as written)."
         },
         "ST-34": {
           "title": "Skill-Silo rolling-average automation",
@@ -902,7 +908,8 @@
     "ST-05",
     "ST-06",
     "ST-07",
-    "ST-08"
+    "ST-08",
+    "ST-33"
   ],
   "open_escalations": {},
   "merge_gate": {
