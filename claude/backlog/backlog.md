@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-18 (session — 1 new item added: BLG-FE-359, from the v9.20 EPIC-01 Product Owner review); prior — 2026-12-17 (ST-06, EPIC-01, v9.20 — BLG-QA-287 cause recorded: a wcag22 detector artifact, quarantine ended); prior — 2026-12-17 (ST-05, EPIC-01, v9.20 — BLG-FE-342 narrowed to the nine forms still in design_system.md §Error Messages 5); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-18 (session — 1 new item added: BLG-GOV-436, from the PR #2404 EPIC-06 review); prior — 2026-12-18 (session — 1 new item added: BLG-FE-359, from the v9.20 EPIC-01 Product Owner review); prior — 2026-12-17 (ST-06, EPIC-01, v9.20 — BLG-QA-287 cause recorded: a wcag22 detector artifact, quarantine ended); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7583,6 +7583,28 @@ The expanded row's "Not known (no entry check recorded)" (`trade_history.md` §R
 - `execution_prompt.md` §9.2 names both checks, with no prompt size baseline raised; results recorded in the executing cycle's QA evidence log
 
 ---
+### BLG-GOV-436 — QA evidence template: make the row-concision part of the 30% saving enforceable
+**Priority:** P3 (Low)
+**Type:** Governance Process
+**Owner:** QA Lead
+**Source:** PR #2404 agent-mediated review (on behalf of the Product Owner), ST-35/EPIC-06, sprint execution `2026-12-17__release-v9.20` — 2026-12-18
+**Effort:** S (~0.5d)
+**Provisional-Target:** Unscheduled
+
+**Problem**
+ST-35 (BLG-GOV-201) met its AC: a sample log built from `qa_evidence_template.md` v1.20 is 40.1% shorter than v9.19's `qa_evidence_EPIC-06.md`. Only 20.7% of that comes from the template's structure (sprint goal by pointer, one Checks line, one-line autonomous-class checkbox). The other 19.4% comes from tighter table rows, which the Part 1 skeleton only hints at (`<one line; commit>`, `<each AC: its evidence>`) and nothing enforces. With the original rows the sample is 20.7% shorter, under the 30% target, so later logs may not get the saving.
+
+**Scope**
+- Add a row-style rule to `qa_evidence_template.md` Part 2: "What was built" is one line plus the commit; the AC column gives per-AC evidence pointers (test names, or "met (read back)"), not narrative
+- Optionally, a non-blocking size advisory (in `scripts/check_doq_signoff_staleness.py` or a sibling check) that reports a log over a per-story byte budget
+
+**Acceptance Criteria**
+- `qa_evidence_template.md` Part 2 states the row-style rule with one good and one bad row example
+- The executing cycle's EPIC logs, created from the template, average at least 30% fewer bytes per story than the v9.19 logs; the measurement is recorded in the executing cycle's QA evidence log
+- The CLAUDE.md §6 checklist is applied to the template change
+
+---
+
 ### BLG-SPEC-245 — Register the Help page spec in the Specs Index
 **Priority:** P3 (Low)
 **Type:** Spec Debt
