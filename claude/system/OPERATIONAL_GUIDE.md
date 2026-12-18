@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.275
-**Last Updated:** 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-35, BLG-GOV-201 — `qa_evidence_template.md` v1.20 (Part 1 log skeleton, Part 2 guidance): §14 row updated); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-34, BLG-GOV-200 — `roadmap_prompt.md` v9.40 (STEP 7.1 reads `scripts/skill_silo_trend.py`): §6 source-prompt line, §14 row and a register row for `claude/economics/skill_silo_history.md`); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-33, BLG-GOV-435 — `execution_prompt.md` v3.102 (§9.2 names two new execution-state checks): §8 source-prompt line and §14 row updated); prior history retained — see prior entries in version control
+**Version:** 4.276
+**Last Updated:** 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-02/ST-13, BLG-OPS-231 — `execution_prompt.md` v3.103 (§3.2.B pre-PR secret scan): §8 source-prompt line and §14 row updated); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-35, BLG-GOV-201 — `qa_evidence_template.md` v1.20 (Part 1 log skeleton, Part 2 guidance): §14 row updated); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-34, BLG-GOV-200 — `roadmap_prompt.md` v9.40 (STEP 7.1 reads `scripts/skill_silo_trend.py`): §6 source-prompt line, §14 row and a register row for `claude/economics/skill_silo_history.md`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -888,7 +888,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.102)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.103)
 
 ### 8.1 Invocation
 
@@ -1388,7 +1388,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.275 |
+| Version | 4.276 |
 | Last Updated | 2026-12-18 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1407,7 +1407,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Release Engine Source | `claude/system/release_planning_prompt.md` v2.77 |
 | Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.24 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.102 |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.103 |
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.20 |
 | Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.20 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
@@ -1529,6 +1529,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 **Header-drift prevention (added v4.85, roadmap rebalance 2026-07-08__scheduled, Friction Item — 4th recurrence of this exact pattern per the 4.79/4.80/4.81 entries below):** Before bumping the top `**Version:**`/`**Last Updated:**` header fields, read the highest version number already present in this table's top row — do not increment from the header field alone, since it has drifted below the table's actual latest entry on at least 4 prior occasions.
 
 | Version | Date | Change Summary |
+| 4.276 | 2026-12-18 | **Sprint execution `2026-12-17__release-v9.20` EPIC-02/ST-13 (BLG-OPS-231) — 1 source prompt bumped.** `execution_prompt.md` v3.102→v3.103: §3.2.B runs `scripts/pre_pr_secret_scan.sh` before `gh pr create` and halts when gitleaks is missing (`scripts/install_gitleaks.sh` installs the pinned version). §8 source-prompt header and §14 Execution Engine Source row updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-13 sealed AC; allowlist decision Cybersecurity & Trust Lead, 2026-12-18). |
 | 4.275 | 2026-12-18 | **Sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-35 (BLG-GOV-201) — 1 governance template bumped.** `qa_evidence_template.md` v1.19→v1.20: Part 1 is a log skeleton carrying only EPIC-specific fields (sprint goal by pointer, one checks line, one-line autonomous-class checkbox); Part 2 holds the result-value notes, evidence-table rules, sign-off rules and addenda, moved unchanged, which logs cite instead of repeating. Every field Delivery Verification STEP -1.3 and 2.1–2.3, `quality_gate.yml` and `check_doq_signoff_staleness.py` read stays in Part 1. A sample v9.19 EPIC-06 log from the skeleton is 40.1% shorter (5,510 vs 9,204 bytes). No phase source-prompt line names this template; §14 row, self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine); sealed `sprint_backlog.md` ST-35 AC (BLG-GOV-201); item owner QA Lead. |
 | 4.274 | 2026-12-18 | **Sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-34 (BLG-GOV-200) — 1 source prompt bumped.** `roadmap_prompt.md` v9.39→v9.40: STEP 7.1 takes the Skill-Silo reading, direction and consecutive above-40% count from `scripts/skill_silo_trend.py` and its new per-rebalance record `claude/economics/skill_silo_history.md`, instead of decision-log prose. §6 source-prompt header and §14 Roadmap Engine Source row updated; document register gains the Skill-Silo Reading History row (Class 3, Metrics Definitions & Analytics Owner); §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine); sealed `sprint_backlog.md` ST-34 AC (BLG-GOV-200); Metrics Definitions & Analytics Owner ruling 2026-12-18 (the user, in session). |
 | 4.273 | 2026-12-18 | **Sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-33 (BLG-GOV-435) — 1 source prompt bumped.** `execution_prompt.md` v3.101→v3.102: §9.2 names two new `check_execution_state_consistency.py` checks (a this-cycle `ESC-EXEC-*` key in `open_escalations` with no `## <ID>` heading fails; a `pr_status: merged` EPIC whose own or any story's status, bar `returned_to_backlog`/`deferred_at_planning`, is not `merged` fails); two origin notes moved to the changelog, net −12 bytes. §8 source-prompt header and §14 Execution Engine Source row updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-33 sealed AC). |

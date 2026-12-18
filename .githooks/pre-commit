@@ -50,9 +50,15 @@ python3 scripts/check_local_openapi_contract_completeness.py --staged
 # only staged changes (fast) using the same .gitleaks.toml config as CI, so a
 # planted secret is caught before it ever leaves the local machine rather than
 # waiting for the CI push-time gate.
-if command -v gitleaks >/dev/null 2>&1; then
-    gitleaks protect --staged --source . --config .gitleaks.toml --redact
+# ST-13 (BLG-OPS-231, v9.20): also finds the pinned copy that
+# scripts/install_gitleaks.sh puts in ~/.local/bin (often not on PATH).
+GITLEAKS_BIN="$(command -v gitleaks || true)"
+if [ -z "$GITLEAKS_BIN" ] && [ -x "$HOME/.local/bin/gitleaks" ]; then
+    GITLEAKS_BIN="$HOME/.local/bin/gitleaks"
+fi
+if [ -n "$GITLEAKS_BIN" ]; then
+    "$GITLEAKS_BIN" protect --staged --source . --config .gitleaks.toml --redact
 else
     echo "⚠️  gitleaks not installed locally — skipping local secrets scan." >&2
-    echo "    The CI-level gate (secret-scanning.yml) will still catch a leaked secret on push, but install gitleaks locally for a faster feedback loop: https://github.com/gitleaks/gitleaks#installing" >&2
+    echo "    Install the pinned version with scripts/install_gitleaks.sh. The pre-PR scan (scripts/pre_pr_secret_scan.sh) halts without it, and CI's secret-scanning.yml still scans on push." >&2
 fi

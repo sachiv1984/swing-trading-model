@@ -252,8 +252,12 @@
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-02.md",
       "test_scenarios": [
+        "edge/worker.test.mjs",
+        "tests/e2e/request-auth-headers.spec.js",
         "tests/test_backend_rls_postgres.py",
-        "tests/test_check_backend_rls.py"
+        "tests/test_check_backend_rls.py",
+        "tests/test_edge_secret_middleware.py",
+        "tests/test_gitleaks_uuid_allowlist.py"
       ],
       "stories": {
         "ST-09": {
@@ -355,18 +359,23 @@
           "github_issue": 2379,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261218-03",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "claude/system/execution_prompt.md#3.2.B Pre-PR secret scan",
+            ".gitleaks.toml",
+            "scripts/pre_pr_secret_scan.sh",
+            "tests/test_gitleaks_uuid_allowlist.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 3 done (allowlist proof fails on a real-format Anthropic key and a generic 40-char key, passes a UUID; samples built at runtime so the test file itself does not trip the scan); 7 done (CLAUDE.md and claude/system grepped for other secret-scan rules: none restates the pre-PR step); 24 done (gitleaks pinned v8.30.1 with SHA-256 in install script and CI; local scan and CI use the same .gitleaks.toml) | AC 1 shown 2026-12-18 on a local scratch branch (deleted): a UUID example in docs/specs/api_contracts scanned clean (exit 0); a real-format key in the same file stopped (exit 1, anthropic-api-key); gitleaks absent → HALT exit 2. AC 2: DEL-20261218-03 (Cybersecurity & Trust Lead, 2026-12-18)."
+          "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 3 done (allowlist proof fails on a real-format Anthropic key and a generic 40-char key, passes a UUID; samples built at runtime so the test file itself does not trip the scan); 7 done (CLAUDE.md and claude/system grepped for other secret-scan rules: none restates the pre-PR step); 24 done (gitleaks pinned v8.30.1 with SHA-256 in install script and CI; local scan and CI use the same .gitleaks.toml) | AC 1 shown 2026-12-18 on a local scratch branch (deleted): a UUID example in docs/specs/api_contracts scanned clean (exit 0); a real-format key in the same file stopped (exit 1, anthropic-api-key); gitleaks absent → HALT exit 2. AC 2: DEL-20261218-03 (Cybersecurity & Trust Lead, 2026-12-18). | First-time-right: 2026-12-18 pass B — 9 done (code-review high: 4 findings, all fixed in this commit: CI gate pinned to gitleaks 8.30.1 (the action defaulted to 8.24.3, which misses the Anthropic key; full 6888-commit history scans clean under 8.30.1); Last Updated chains trimmed to 3; allowlist paths ^-anchored to the two repo-root locations, with a nested-path test; gitleaks errors now exit 4, not reported as findings); 24 done (local scan, CI gate and proof job all run 8.30.1 with the same .gitleaks.toml)"
         }
       }
     },

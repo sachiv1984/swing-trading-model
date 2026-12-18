@@ -68,6 +68,27 @@ id = "generic-api-key"
     '''`[a-z][a-z0-9-]+-v\d+`''',
   ]
 
+  [[rules.allowlists]]
+  # ST-13 (EPIC-02, v9.20, BLG-OPS-231). Decision: Cybersecurity & Trust Lead
+  # (the user, in session), 2026-12-18 — adopt. Spec examples use made-up UUIDs
+  # (an idempotency_key, a plan or position id); generic-api-key flags them on
+  # entropy and each one needed a per-commit .gitleaksignore fingerprint
+  # (precedent 065cd63a, ST-21 v9.19). Scoped three ways so a real key still
+  # fails: only these two spec locations; only generic-api-key; and only when
+  # the captured secret is, in full, one canonical 8-4-4-4-12 hex UUID.
+  # tests/test_gitleaks_uuid_allowlist.py proves a real-format key in the same
+  # files still fails, and CI runs it (secret-scanning.yml).
+  description = "Example UUIDs in API specs — made-up identifiers, not credentials (ST-13, BLG-OPS-231, Cybersecurity & Trust Lead 2026-12-18)"
+  condition = "AND"
+  regexTarget = "secret"
+  paths = [
+    '''^docs/reference/openapi\.yaml$''',
+    '''^docs/specs/api_contracts/[^/]+\.md$''',
+  ]
+  regexes = [
+    '''^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$''',
+  ]
+
 # Global allowlist (singular table — not rule-scoped): covers short, obviously-synthetic
 # test fixture values that are not tied to one specific gitleaks rule ID. Neither of these
 # two source patterns currently triggers any rule in the default v8.21 ruleset (confirmed
