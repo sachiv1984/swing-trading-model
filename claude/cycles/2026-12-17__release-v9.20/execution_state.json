@@ -273,13 +273,18 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/ops/access_control_runbook.md#3. Owner Set-Up (Human-Delegation)",
+            "docs/security/threat_model.md#2. Attack Surfaces",
+            "edge/worker.js",
+            "backend/main.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 1 done (every production API caller traced: runbook §4 inventory, 28 workflows classified); 7 raised (Access on workers.dev free plan is a premise only the owner can confirm → DEL-20261218-01 step 1, escalate if false); 8 done (Access session expiry → Head of UX & Design ruling 2026-12-18: no app change, 1-month session); 17 done (readers of the new 403: /health and OPTIONS exempt; staging unchanged as the secret is unset there); 24 done (wrangler pinned via edge/package-lock.json, npm ci in deploy.yml; Worker tests in CI on edge/** changes)"
+          "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 1 done (every production API caller traced: runbook §4 inventory, 28 workflows classified); 7 raised (Access on workers.dev free plan is a premise only the owner can confirm → DEL-20261218-01 step 1, escalate if false); 8 done (Access session expiry → Head of UX & Design ruling 2026-12-18: no app change, 1-month session); 17 done (readers of the new 403: /health and OPTIONS exempt; staging unchanged as the secret is unset there); 24 done (wrangler pinned via edge/package-lock.json, npm ci in deploy.yml; Worker tests in CI on edge/** changes) | First-time-right: 2026-12-18 pass B — 9 done (code-review high: 1 important + 3 nits + 1 pre-existing, all fixed in this commit: System Status self-tests (routers/test.py, POST /test/endpoints and GET /test/quick-health) now send the edge secret, and quick-health the API key it always lacked; Worker refetches certs once on an unknown kid; Worker refuses (403) rather than throws on malformed signature/certs; runbook step 6 proves the GitHub secret after the lock); 10 done (runbook, threat model, deploy runbook, credential policy updated with the code); 13 done (threat model and deploy runbook tables read back); 18 done (Worker tests use real RS256 keys and a real-format JWKS; 4 new tests fail on the pre-fix Worker)"
         },
         "ST-10": {
           "title": "Add the read-only Supabase MCP sign-in to the credential register",
@@ -299,7 +304,7 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
           "notes": "Docs only (credential_policy.md v1.5 §1.2); no implementation files, Check 11/12 not triggered. AC met: owner, configured and OAuth-grant scopes, two-step revocation, quarterly review rule."
@@ -333,37 +338,41 @@
         "ST-12": {
           "title": "Remove dead Base44 client methods and the unused bearer-token path",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2378,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "6492a3961ab2ac6a6143593c73c6fd5323c9da60",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T10:43:09Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/operations/credential_policy.md#1.1",
+            "scripts/check_frontend_api_calls.py",
+            "tests/e2e/request-auth-headers.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A (written after the build; the checks were run during it, not recorded before the first edit — disclosed) — 1 done (every client method traced to openapi via check_frontend_api_calls.py; header set traced to doFetch); 6 done (repo-wide grep for each removed method, app_token and Authorization: no caller outside base44Client; auth.me kept for PageNotFound.js); 7 done (premise \"no backend reads Authorization\" grepped: none); 17 done (readers of removed localStorage token: none); 24 done (AC \"full suites pass\" read literally) | First-time-right: 2026-12-18 pass B — 9 done (high review nit in own scope fixed: unused REACT_APP_DEV_FAKE_AUTH/REACT_APP_APP_ID removed from env files, render.yaml, playwright.config.js and 3 workflows); 18 done (SC-RAH-02 signal fixture shaped from signal-card.spec.js WL_MOCK_SIGNAL); spec proven both ways (passes on branch; SC-RAH-01 fails on HEAD client with 15 requests carrying Authorization)"
+          "notes": "First-time-right: 2026-12-18 pass A (written after the build; the checks were run during it, not recorded before the first edit — disclosed) — 1 done (every client method traced to openapi via check_frontend_api_calls.py; header set traced to doFetch); 6 done (repo-wide grep for each removed method, app_token and Authorization: no caller outside base44Client; auth.me kept for PageNotFound.js); 7 done (premise \"no backend reads Authorization\" grepped: none); 17 done (readers of removed localStorage token: none); 24 done (AC \"full suites pass\" read literally) | First-time-right: 2026-12-18 pass B — 9 done (high review nit in own scope fixed: unused REACT_APP_DEV_FAKE_AUTH/REACT_APP_APP_ID removed from env files, render.yaml, playwright.config.js and 3 workflows); 18 done (SC-RAH-02 signal fixture shaped from signal-card.spec.js WL_MOCK_SIGNAL); spec proven both ways (passes on branch; SC-RAH-01 fails on HEAD client with 15 requests carrying Authorization) | CI at 6492a396: all checks green, incl. Playwright E2E Acceptance and Frontend Unit Tests (2026-12-18)."
         },
         "ST-13": {
           "title": "Run the secret scan before a PR opens, and stop example UUIDs failing it",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2379,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "3709212cb0d659c6d128015365ddeb56868bbfd1",
           "delegation_record_id": "DEL-20261218-03",
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-18T10:47:25Z",
+          "acceptance_verified": true,
           "spec_references": [
             "claude/system/execution_prompt.md#3.2.B Pre-PR secret scan",
             ".gitleaks.toml",
@@ -372,10 +381,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 3 done (allowlist proof fails on a real-format Anthropic key and a generic 40-char key, passes a UUID; samples built at runtime so the test file itself does not trip the scan); 7 done (CLAUDE.md and claude/system grepped for other secret-scan rules: none restates the pre-PR step); 24 done (gitleaks pinned v8.30.1 with SHA-256 in install script and CI; local scan and CI use the same .gitleaks.toml) | AC 1 shown 2026-12-18 on a local scratch branch (deleted): a UUID example in docs/specs/api_contracts scanned clean (exit 0); a real-format key in the same file stopped (exit 1, anthropic-api-key); gitleaks absent → HALT exit 2. AC 2: DEL-20261218-03 (Cybersecurity & Trust Lead, 2026-12-18). | First-time-right: 2026-12-18 pass B — 9 done (code-review high: 4 findings, all fixed in this commit: CI gate pinned to gitleaks 8.30.1 (the action defaulted to 8.24.3, which misses the Anthropic key; full 6888-commit history scans clean under 8.30.1); Last Updated chains trimmed to 3; allowlist paths ^-anchored to the two repo-root locations, with a nested-path test; gitleaks errors now exit 4, not reported as findings); 24 done (local scan, CI gate and proof job all run 8.30.1 with the same .gitleaks.toml)"
+          "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 3 done (allowlist proof fails on a real-format Anthropic key and a generic 40-char key, passes a UUID; samples built at runtime so the test file itself does not trip the scan); 7 done (CLAUDE.md and claude/system grepped for other secret-scan rules: none restates the pre-PR step); 24 done (gitleaks pinned v8.30.1 with SHA-256 in install script and CI; local scan and CI use the same .gitleaks.toml) | AC 1 shown 2026-12-18 on a local scratch branch (deleted): a UUID example in docs/specs/api_contracts scanned clean (exit 0); a real-format key in the same file stopped (exit 1, anthropic-api-key); gitleaks absent → HALT exit 2. AC 2: DEL-20261218-03 (Cybersecurity & Trust Lead, 2026-12-18). | First-time-right: 2026-12-18 pass B — 9 done (code-review high: 4 findings, all fixed in this commit: CI gate pinned to gitleaks 8.30.1 (the action defaulted to 8.24.3, which misses the Anthropic key; full 6888-commit history scans clean under 8.30.1); Last Updated chains trimmed to 3; allowlist paths ^-anchored to the two repo-root locations, with a nested-path test; gitleaks errors now exit 4, not reported as findings); 24 done (local scan, CI gate and proof job all run 8.30.1 with the same .gitleaks.toml) | CI at 3709212c: all checks green, incl. Playwright E2E Acceptance and Frontend Unit Tests (2026-12-18)."
         }
       }
     },
@@ -951,7 +960,9 @@
     "ST-34",
     "ST-35",
     "ST-36",
-    "ST-10"
+    "ST-10",
+    "ST-12",
+    "ST-13"
   ],
   "open_escalations": {},
   "merge_gate": {

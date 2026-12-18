@@ -41,12 +41,19 @@ import requests
 DEFAULT_THRESHOLD_HOURS = 26  # daily job (22:30 UTC) + ~3.5h grace over the 24h cadence
 
 
+def _edge_headers():
+    """X-Edge-Secret for the production API behind the access layer (ST-09,
+    BLG-SEC-48): set from EDGE_SHARED_SECRET when the workflow provides it."""
+    secret = os.environ.get("EDGE_SHARED_SECRET")
+    return {"X-Edge-Secret": secret} if secret else {}
+
+
 def get_scheduler_health(api_url, api_key, timeout=30):
     """Fetch GET /health/scheduler from the live API. Read-only -- never
     calls the trailing-stop update endpoint itself (RISK-04)."""
     resp = requests.get(
         f"{api_url.rstrip('/')}/health/scheduler",
-        headers={"X-API-Key": api_key},
+        headers={"X-API-Key": api_key, **_edge_headers()},
         timeout=timeout,
     )
     resp.raise_for_status()

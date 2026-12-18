@@ -20,9 +20,11 @@ jobs:
         env:
           API_URL: ${{ secrets.API_URL }}
           API_KEY: ${{ secrets.API_KEY }}
+          EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           echo "Triggering risk-off alerts refresh at $(date -u)..."
           curl -f --max-time 120 -X POST "${API_URL}/positions/risk-off-alerts" \
             -H "X-API-Key: ${API_KEY}" \
+            -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}" \
             -H "Content-Type: application/json"
           echo "Risk-off alerts refresh complete."

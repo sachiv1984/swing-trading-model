@@ -36,6 +36,7 @@ Exit 0 = healthy, 1 = violations found (printed one per line), 2 = could
 not read positions. .github/workflows/post-deploy-stop-health.yml runs it
 after each production deploy and alerts through the existing Telegram path.
 """
+import os
 import argparse
 import json
 import sys
@@ -47,6 +48,13 @@ from strategy_parameters import GRACE_PERIOD_DAYS, INITIAL_ATR_MULTIPLIER, PROFI
 
 ALLOWED_MULTIPLIERS = (INITIAL_ATR_MULTIPLIER, PROFIT_ATR_MULTIPLIER)
 PENDING_TOLERANCE_DAYS = 3
+
+
+def _edge_headers():
+    """X-Edge-Secret for the production API behind the access layer (ST-09,
+    BLG-SEC-48): set from EDGE_SHARED_SECRET when the workflow provides it."""
+    secret = os.environ.get("EDGE_SHARED_SECRET")
+    return {"X-Edge-Secret": secret} if secret else {}
 
 
 def _positions(payload):
@@ -96,7 +104,7 @@ def find_violations(positions):
 def _load(args):
     if args.fixture:
         return json.loads(Path(args.fixture).read_text())
-    req = urllib.request.Request(f"{args.api_url.rstrip('/')}/positions", headers={"X-API-Key": args.api_key or ""})
+    req = urllib.request.Request(f"{args.api_url.rstrip('/')}/positions", headers={"X-API-Key": args.api_key or "", **_edge_headers()})
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.loads(resp.read().decode())
 

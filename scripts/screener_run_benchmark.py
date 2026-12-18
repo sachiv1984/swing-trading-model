@@ -32,6 +32,13 @@ REGRESSION_MULTIPLIER = 1.5
 FULL_UNIVERSE_FRACTION = 0.9
 
 
+def _edge_headers():
+    """X-Edge-Secret for the production API behind the access layer (ST-09,
+    BLG-SEC-48): set from EDGE_SHARED_SECRET when the workflow provides it."""
+    secret = os.environ.get("EDGE_SHARED_SECRET")
+    return {"X-Edge-Secret": secret} if secret else {}
+
+
 def percentile(values, pct):
     ordered = sorted(values)
     rank = max(1, math.ceil(pct / 100 * len(ordered)))
@@ -76,7 +83,7 @@ def is_regression(duration_seconds, p50):
 
 def fetch_history(api_url, api_key, limit):
     req = Request(f"{api_url.rstrip('/')}/screener/history?limit={limit}",
-                  headers={"X-API-Key": api_key, "Accept": "application/json"})
+                  headers={"X-API-Key": api_key, "Accept": "application/json", **_edge_headers()})
     with urlopen(req, timeout=30) as resp:
         return json.loads(resp.read())["data"]["runs"]
 

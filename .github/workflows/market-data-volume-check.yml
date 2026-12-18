@@ -51,6 +51,7 @@ jobs:
         env:
           API_URL: ${{ secrets.API_URL }}
           API_KEY: ${{ secrets.API_KEY }}
+          EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           if [ -z "$API_URL" ] || [ -z "$API_KEY" ]; then
             echo "::error::API_URL / API_KEY not configured as repo secrets; the market-data volume check cannot run."

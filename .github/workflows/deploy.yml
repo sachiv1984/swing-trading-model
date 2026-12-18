@@ -1,4 +1,15 @@
-name: Deploy to GitHub Pages
+name: Deploy front end
+
+# ST-09 (EPIC-02, v9.20, BLG-SEC-48): two targets, switched by the repository
+# variable EDGE_DEPLOY.
+#   unset (today)  -> GitHub Pages, as before.
+#   "worker"       -> the access-layer Cloudflare Worker (edge/, behind
+#                     Cloudflare Access on workers.dev): built for the domain
+#                     root with the API at /api, deployed with wrangler, and
+#                     GitHub Pages replaced by a redirect page with no app and
+#                     no API key in it.
+# Set EDGE_DEPLOY only after the runbook's set-up steps:
+# docs/ops/access_control_runbook.md.
 
 on:
   push:
@@ -27,7 +38,8 @@ jobs:
     - name: Install dependencies
       run: npm ci --legacy-peer-deps
       
-    - name: Build
+    - name: Build (GitHub Pages)
+      if: vars.EDGE_DEPLOY != 'worker'
       env:
         REACT_APP_API_KEY: ${{ secrets.REACT_APP_API_KEY }}
         # GitHub Pages serves this app from a /swing-trading-model subpath, not
@@ -45,6 +57,17 @@ jobs:
         # ST-16 (BLG-OPS-221, EPIC-02, v9.19): no source maps on GitHub Pages.
         # A public .map file hands anyone the readable front-end source; the
         # app has no error tracker that needs them. The next step checks it.
+        GENERATE_SOURCEMAP: 'false'
+      run: CI=false npm run build
+
+    # ST-09 (BLG-SEC-48): the Worker serves the app at the domain root and
+    # forwards /api to Render (same origin, so the Access cookie is sent).
+    - name: Build (access-layer Worker)
+      if: vars.EDGE_DEPLOY == 'worker'
+      env:
+        REACT_APP_API_KEY: ${{ secrets.REACT_APP_API_KEY }}
+        REACT_APP_API_URL: /api
+        PUBLIC_URL: /
         GENERATE_SOURCEMAP: 'false'
       run: CI=false npm run build
 
@@ -83,6 +106,7 @@ jobs:
     # src="/swing-trading-model/static/..." — this step checks for exactly
     # that distinction.
     - name: Verify asset paths are scoped to the GitHub Pages subpath
+      if: vars.EDGE_DEPLOY != 'worker'
       run: |
         if grep -qE '(src|href)="/static/' build/index.html; then
           echo "::error::build/index.html has root-relative asset paths (/static/...) instead of /swing-trading-model/static/... — the PUBLIC_URL override above is not taking effect. This is the exact regression shape behind the 2026-08-21 GitHub Pages white-page incident (BLG-OPS-148)."
@@ -99,9 +123,78 @@ jobs:
     - name: CSP allows every inline script and every script file exists
       run: python3 scripts/check_csp_inline_scripts.py build
 
+    - name: Verify asset paths are at the domain root (Worker)
+      if: vars.EDGE_DEPLOY == 'worker'
+      run: |
+        if ! grep -qE '(src|href)="/static/' build/index.html; then
+          echo "::error::build/index.html has no root-relative /static/ asset paths; the Worker serves the app at the domain root."
+          exit 1
+        fi
+        echo "Asset paths at the domain root."
+
     - name: Deploy to GitHub Pages
+      if: vars.EDGE_DEPLOY != 'worker'
       uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: ./build
+        force_orphan: true
+
+    # ---- ST-09: access-layer Worker (only when EDGE_DEPLOY == 'worker') ----
+    - name: Install pinned wrangler
+      if: vars.EDGE_DEPLOY == 'worker'
+      working-directory: edge
+      run: npm ci --no-audit --no-fund
+
+    - name: Worker unit tests
+      if: vars.EDGE_DEPLOY == 'worker'
+      working-directory: edge
+      run: npm test
+
+    - name: Deploy the Worker
+      if: vars.EDGE_DEPLOY == 'worker'
+      working-directory: edge
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        API_ORIGIN: ${{ vars.EDGE_API_ORIGIN }}
+        ACCESS_TEAM_DOMAIN: ${{ vars.EDGE_ACCESS_TEAM_DOMAIN }}
+        ACCESS_AUD: ${{ vars.EDGE_ACCESS_AUD }}
+      run: |
+        for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID API_ORIGIN ACCESS_TEAM_DOMAIN ACCESS_AUD; do
+          if [ -z "${!v}" ]; then echo "::error::$v is not set (docs/ops/access_control_runbook.md)"; exit 1; fi
+        done
+        npx wrangler deploy \
+          --var "API_ORIGIN:${API_ORIGIN}" \
+          --var "ACCESS_TEAM_DOMAIN:${ACCESS_TEAM_DOMAIN}" \
+          --var "ACCESS_AUD:${ACCESS_AUD}"
+
+    # GitHub Pages keeps serving whatever was last published until replaced.
+    # Replace it with a redirect page: no app bundle and no API key.
+    - name: Build the GitHub Pages redirect
+      if: vars.EDGE_DEPLOY == 'worker'
+      env:
+        APP_URL: ${{ vars.EDGE_APP_URL }}
+      run: |
+        if [ -z "$APP_URL" ]; then echo "::error::EDGE_APP_URL is not set"; exit 1; fi
+        mkdir -p pages-redirect
+        for f in index.html 404.html; do
+          cat > "pages-redirect/$f" <<HTML
+        <!DOCTYPE html>
+        <html lang="en"><head><meta charset="utf-8">
+        <meta name="robots" content="noindex, nofollow">
+        <meta http-equiv="refresh" content="0; url=${APP_URL}">
+        <title>Moved</title></head>
+        <body><p>This app has moved: <a href="${APP_URL}">${APP_URL}</a></p></body></html>
+        HTML
+        done
+        printf 'User-agent: *\nDisallow: /\n' > pages-redirect/robots.txt
+        if grep -rq "static/js" pages-redirect; then echo "::error::the redirect page must not load the app bundle"; exit 1; fi
+
+    - name: Replace GitHub Pages with the redirect
+      if: vars.EDGE_DEPLOY == 'worker'
+      uses: peaceiris/actions-gh-pages@v4
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./pages-redirect
         force_orphan: true

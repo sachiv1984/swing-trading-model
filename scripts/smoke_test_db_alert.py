@@ -37,6 +37,13 @@ import urllib.request
 import urllib.parse
 
 
+def _edge_headers():
+    """X-Edge-Secret for the production API behind the access layer (ST-09,
+    BLG-SEC-48): set from EDGE_SHARED_SECRET when the workflow provides it."""
+    secret = os.environ.get("EDGE_SHARED_SECRET")
+    return {"X-Edge-Secret": secret} if secret else {}
+
+
 def check(url: str, api_key: str | None, force_alert: bool) -> None:
     endpoint = f"{url.rstrip('/')}/health/database"
 
@@ -50,7 +57,7 @@ def check(url: str, api_key: str | None, force_alert: bool) -> None:
     print(f"Calling: GET {endpoint}")
     print()
 
-    headers = {}
+    headers = _edge_headers()
     if api_key:
         headers["X-API-Key"] = api_key
 

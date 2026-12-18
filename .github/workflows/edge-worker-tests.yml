@@ -1,0 +1,33 @@
+# Access-layer Worker tests (ST-09, BLG-SEC-48, v9.20).
+# edge/worker.js decides who reaches the app and the API: it must refuse
+# requests without a valid Cloudflare Access token and forward /api with the
+# edge secret. deploy.yml runs these tests before every Worker deploy; this
+# job runs them on every PR or push that changes the Worker, so a broken
+# check is caught before merge. The tests use only Node built-ins.
+name: Edge Worker Tests
+
+on:
+  pull_request:
+    paths:
+      - 'edge/**'
+      - '.github/workflows/edge-worker-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'edge/**'
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Worker tests
+        working-directory: edge
+        run: node --test worker.test.mjs
