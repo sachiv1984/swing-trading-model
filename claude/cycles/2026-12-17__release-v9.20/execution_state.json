@@ -805,7 +805,8 @@
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-06.md",
       "test_scenarios": [
         "tests/test_check_execution_state_consistency.py",
-        "tests/test_skill_silo_trend.py"
+        "tests/test_skill_silo_trend.py",
+        "tests/test_qa_evidence_template.py"
       ],
       "stories": {
         "ST-33": {
@@ -862,28 +863,31 @@
         "ST-35": {
           "title": "QA evidence log template consolidation",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2401,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
-          "commit_sha": null,
+          "commit_sha": "3ef33c7669a656cec203e4f7f8d5ed833e217f9f",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T08:45:05Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "claude/system/templates/qa_evidence_template.md",
+            "tests/test_qa_evidence_template.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-18 pass A — 7 done (readers of the log: DV STEP -1.3/2.1-2.3, quality_gate.yml Date grep, check_doq_signoff_staleness.py, execution_prompt §3.2.A/STEP 4 named sections; section names cited by execution_prompt kept); 3 done (test asserts every read field in the skeleton and the sample, and the 30% bound); 18 done (sample built from the real v9.19 EPIC-06 log, every fact kept); 5 medium; 1,2,4,6,8,11,17,19-21,23,24 N/A | First-time-right: 2026-12-18 pass B — 9 done (moved-text diff: only skeleton placeholders changed); 13 done (sample table rows read back, 6 cells each); 10,12,14-16,22 N/A"
+          "notes": "First-time-right: 2026-12-18 pass A — 7 done (readers of the log: DV STEP -1.3/2.1-2.3, quality_gate.yml Date grep, check_doq_signoff_staleness.py, execution_prompt §3.2.A/STEP 4 named sections; section names cited by execution_prompt kept); 3 done (test asserts every read field in the skeleton and the sample, and the 30% bound); 18 done (sample built from the real v9.19 EPIC-06 log, every fact kept); 5 medium; 1,2,4,6,8,11,17,19-21,23,24 N/A | First-time-right: 2026-12-18 pass B — 9 done (moved-text diff: only skeleton placeholders changed); 13 done (sample table rows read back, 6 cells each); 10,12,14-16,22 N/A | Deviation check: none (all 4 ACs met as written; sample 40.1% shorter). CI for 3ef33c76 checked before DoQ."
         },
         "ST-36": {
           "title": "Register the Help page spec in the Specs Index",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2402,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
@@ -899,7 +903,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A — 7 done (help.md header read: owner Frontend Specifications & UX Documentation Owner, Class 2, Active v0.2; matches the row); 13 done (§8b table read back, 4 cells per row); all others N/A (index registration only)"
         }
       }
     }
@@ -916,7 +920,8 @@
     "ST-07",
     "ST-08",
     "ST-33",
-    "ST-34"
+    "ST-34",
+    "ST-35"
   ],
   "open_escalations": {},
   "merge_gate": {
