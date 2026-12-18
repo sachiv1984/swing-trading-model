@@ -274,6 +274,8 @@ test('SC-TP-04: Save Plan with an empty ticker shows the error summary and the t
   const ticker = page.locator('#trade-plan-ticker');
   await expect(ticker).toHaveAttribute('aria-invalid', 'true');
   await expect(ticker).toHaveAttribute('aria-describedby', 'trade-plan-ticker-error');
+  await summary.getByRole('link').click();
+  await expect(ticker).toBeFocused();
   expect(posts).toBe(0);
 
   // Typing a ticker clears the message and the summary.

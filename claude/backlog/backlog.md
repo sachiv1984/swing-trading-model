@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-17 (ST-06, EPIC-01, v9.20 — BLG-QA-287 cause recorded: a wcag22 detector artifact, quarantine ended); prior — 2026-12-17 (ST-05, EPIC-01, v9.20 — BLG-FE-342 narrowed to the nine forms still in design_system.md §Error Messages 5); prior — 2026-12-17 (session — 1 new item added: BLG-SPEC-246, from ST-03 EPIC-01 v9.20); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-18 (session — 1 new item added: BLG-FE-359, from the v9.20 EPIC-01 Product Owner review); prior — 2026-12-17 (ST-06, EPIC-01, v9.20 — BLG-QA-287 cause recorded: a wcag22 detector artifact, quarantine ended); prior — 2026-12-17 (ST-05, EPIC-01, v9.20 — BLG-FE-342 narrowed to the nine forms still in design_system.md §Error Messages 5); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8218,6 +8218,31 @@ After ST-34, 56 of 99 axe scans are in `STRICT_INCOMPLETE_CONTRAST` (`tests/e2e/
 - Every scan in the triage table is strict or has a recorded reason
 - Every node measured below 4.5:1 is fixed
 - `docs/testing/axe_incomplete_contrast_triage.md` is updated
+
+---
+
+### BLG-FE-359 — Stop an exit being dated before its entry, and enforce the exit note limit
+**Priority:** P3 (Low)
+**Type:** Frontend / Backend validation
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** Agent-mediated Product Owner review of v9.20 EPIC-01 (ST-05, BLG-FE-342) — 2026-12-18
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`exit_modal.md` lists two rules nothing enforces: the exit date must be on or after the position's entry date, and the exit note is at most 500 characters. The Exit dialog's date picker accepts any date, and no backend path rejects an exit dated before the entry, so a backdated reconciliation can store a negative holding period that feeds holding-period analytics and reports. ST-05 recorded both as "not checked in the dialog today" (`exit_modal.md` v1.3) rather than build them, since they were outside its three-form scope.
+
+**Scope**
+- Exit dialog: add both rules to the ST-05 error summary, with messages per `design_system.md` §Error Messages 3 (e.g. "Enter an exit date on or after the entry date, {date}." and "Shorten the note to 500 characters or fewer.")
+- Backend: reject an exit dated before the entry date with a 400 the dialog shows as its in-form save failure
+- Check stored closed positions for an exit date before the entry date (read-only query, with permission) and record the count
+- Update `exit_modal.md` and the exit endpoint contract; remove the "not checked" line
+
+**Acceptance Criteria**
+- An exit dated the day before entry is blocked in the dialog with the summary and a linked field message; the entry date itself is accepted (Playwright, both boundaries)
+- A note of 501 characters is blocked; 500 is accepted (Playwright)
+- The exit endpoint returns 400 for an exit date before the entry date (pytest)
+- The stored-row count is recorded in the QA evidence log of the cycle that executes this item
 
 ---
 
