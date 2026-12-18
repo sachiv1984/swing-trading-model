@@ -275,28 +275,30 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 1 done (every production API caller traced: runbook §4 inventory, 28 workflows classified); 7 raised (Access on workers.dev free plan is a premise only the owner can confirm → DEL-20261218-01 step 1, escalate if false); 8 done (Access session expiry → Head of UX & Design ruling 2026-12-18: no app change, 1-month session); 17 done (readers of the new 403: /health and OPTIONS exempt; staging unchanged as the secret is unset there); 24 done (wrangler pinned via edge/package-lock.json, npm ci in deploy.yml; Worker tests in CI on edge/** changes)"
         },
         "ST-10": {
           "title": "Add the read-only Supabase MCP sign-in to the credential register",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2376,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "9148be4f9e51296415ca0d6c826841f5b2fe7a57",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-18T10:33:28Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/operations/credential_policy.md#1.2 Supabase MCP Sign-In"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Docs only (credential_policy.md v1.5 §1.2); no implementation files, Check 11/12 not triggered. AC met: owner, configured and OAuth-grant scopes, two-step revocation, quarterly review rule."
         },
         "ST-11": {
           "title": "Turn on row-level security for every table the backend creates, and check it in CI",
@@ -343,7 +345,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A (written after the build; the checks were run during it, not recorded before the first edit — disclosed) — 1 done (every client method traced to openapi via check_frontend_api_calls.py; header set traced to doFetch); 6 done (repo-wide grep for each removed method, app_token and Authorization: no caller outside base44Client; auth.me kept for PageNotFound.js); 7 done (premise \"no backend reads Authorization\" grepped: none); 17 done (readers of removed localStorage token: none); 24 done (AC \"full suites pass\" read literally) | First-time-right: 2026-12-18 pass B — 9 done (high review nit in own scope fixed: unused REACT_APP_DEV_FAKE_AUTH/REACT_APP_APP_ID removed from env files, render.yaml, playwright.config.js and 3 workflows); 18 done (SC-RAH-02 signal fixture shaped from signal-card.spec.js WL_MOCK_SIGNAL); spec proven both ways (passes on branch; SC-RAH-01 fails on HEAD client with 15 requests carrying Authorization)"
         },
         "ST-13": {
           "title": "Run the secret scan before a PR opens, and stop example UUIDs failing it",
@@ -364,7 +366,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 3 done (allowlist proof fails on a real-format Anthropic key and a generic 40-char key, passes a UUID; samples built at runtime so the test file itself does not trip the scan); 7 done (CLAUDE.md and claude/system grepped for other secret-scan rules: none restates the pre-PR step); 24 done (gitleaks pinned v8.30.1 with SHA-256 in install script and CI; local scan and CI use the same .gitleaks.toml) | AC 1 shown 2026-12-18 on a local scratch branch (deleted): a UUID example in docs/specs/api_contracts scanned clean (exit 0); a real-format key in the same file stopped (exit 1, anthropic-api-key); gitleaks absent → HALT exit 2. AC 2: DEL-20261218-03 (Cybersecurity & Trust Lead, 2026-12-18)."
         }
       }
     },
@@ -939,7 +941,8 @@
     "ST-33",
     "ST-34",
     "ST-35",
-    "ST-36"
+    "ST-36",
+    "ST-10"
   ],
   "open_escalations": {},
   "merge_gate": {

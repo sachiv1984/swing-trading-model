@@ -3,39 +3,12 @@ import { todayLocal } from "../lib/localDate";
 
 // ---------- Config ----------
 export const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
-const APP_ID = process.env.REACT_APP_APP_ID || 'local-app-id';
-const DEV_FAKE_AUTH = String(process.env.REACT_APP_DEV_FAKE_AUTH || '').toLowerCase() === 'true';
-
-// ---------- Token storage ----------
-const TOKEN_KEY = 'app_token';
-
-function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-function setToken(token) {
-  try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
-  } catch {}
-}
-
-// Expose app params (backwards compatibility with your previous code)
-export const appParams = {
-  appId: APP_ID,
-  token: getToken(),
-};
 
 // ---------- Fetch helpers ----------
 async function doFetch(path, { method = 'GET', headers = {}, body, raw = false } = {}) {
-  const token = getToken();
   const API_KEY = process.env.REACT_APP_API_KEY || '';
   const mergedHeaders = {
     ...(body ? { 'Content-Type': 'application/json' } : {}),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(API_KEY ? { 'X-API-Key': API_KEY } : {}),
     ...headers,
   };
@@ -82,15 +55,6 @@ async function doFetch(path, { method = 'GET', headers = {}, body, raw = false }
   return json;
 }
 
-// ---------- Public Apps API ----------
-async function getPublicSettingsById(appId) {
-  // Include X-App-Id header (if your backend requires it)
-  return doFetch(`/apps/public/prod/public-settings/by-id/${appId}`, {
-    headers: { 'X-App-Id': appId },
-    raw: false, // expects {status, data}
-  });
-}
-
 // ---------- Auth ----------
 // One closed trade from GET /trades as a reflection card row. Shared by
 // base44.entities.TradeReflection.list and the Journal's Reflections section,
@@ -114,91 +78,16 @@ export function toReflectionRow(t) {
 export const base44 = {
   baseUrl: API_BASE_URL,
   auth: {
-    /**
-     * If you're using an OAuth/OIDC provider, you'll be redirected back with a token or a code.
-     * This helper captures ?token= or ?access_token= from the URL and stores it.
-     */
-    initFromUrl() {
-      if (typeof window === 'undefined') return;
-      const url = new URL(window.location.href);
-      const token = url.searchParams.get('token') || url.searchParams.get('access_token');
-      if (token) {
-        setToken(token);
-        appParams.token = token;
-        // Clean the URL
-        url.searchParams.delete('token');
-        url.searchParams.delete('access_token');
-        window.history.replaceState({}, '', url.toString());
-      }
-    },
-
-    /**
-     * Returns the current user based on Authorization header.
-     * Expects your backend to implement GET /auth/me
-     *   -> envelope: {status, data: { id, email, name, ... }}  OR raw user object
-     */
+    // The app has no sign-in of its own: access control sits in front of the
+    // site and the API (ST-09, BLG-SEC-48), and the frontend authenticates to
+    // the backend with X-API-Key only (ST-12, BLG-FE-230).
     async me() {
-      // Always return fake user (no backend auth)
       return {
         id: 'dev-user',
         email: 'dev@example.com',
         name: 'Dev User',
         role: 'admin',
       };
-    },
-
-    /**
-     * Starts a login redirect. Backend should begin OIDC/OAuth2 flow and
-     * return to your app with ?token=... or ?code=... that you parse in initFromUrl().
-     */
-    redirectToLogin(redirectUri) {
-      const target =
-        redirectUri ||
-        (typeof window !== 'undefined' ? window.location.href : '/');
-      if (typeof window !== 'undefined') {
-        window.location.assign(
-          `${API_BASE_URL}/auth/login?redirect_uri=${encodeURIComponent(target)}`
-        );
-      }
-    },
-
-    /**
-     * Clears token and optionally redirects via backend (to clear server session/cookies).
-     */
-    logout(redirectUri) {
-      setToken(null);
-      appParams.token = null;
-      if (typeof window !== 'undefined' && redirectUri) {
-        window.location.assign(
-          `${API_BASE_URL}/auth/logout?redirect_uri=${encodeURIComponent(redirectUri)}`
-        );
-      }
-    },
-
-    /** If your IdP sends back a code (Authorization Code + PKCE), exchange it here. */
-    async exchangeCodeForToken(params) {
-      // Example: POST /auth/callback { code, state? } -> { token }
-      const result = await doFetch('/auth/callback', {
-        method: 'POST',
-        body: JSON.stringify(params),
-        raw: true,
-      });
-      const token = result?.token;
-      if (token) {
-        setToken(token);
-        appParams.token = token;
-      }
-      return token;
-    },
-
-    getToken,
-    setToken,
-  },
-
-  // Keep a public API namespace similar to Base44 if you want
-  apps: {
-    public: {
-      getPublicSettingsById,
     },
   },
 
@@ -362,12 +251,6 @@ export const base44 = {
       list: async (orderBy = '-signal_date') => {
         return await doFetch('/signals', { raw: true });
       },
-
-      create: async (signalData) =>
-        doFetch('/signals', {
-          method: 'POST',
-          body: JSON.stringify(signalData),
-        }),
 
       update: async (id, data) =>
         doFetch(`/signals/${id}`, {
