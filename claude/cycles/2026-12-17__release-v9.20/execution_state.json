@@ -6,11 +6,11 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-18T08:13:19Z",
+  "last_updated_utc": "2026-12-18T08:13:29Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-01",
       "pr_number": null,
       "pr_status": "none",
