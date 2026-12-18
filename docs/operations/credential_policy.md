@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-18 (ST-09/ST-12, EPIC-02, v9.20 — §1.1: access layer built, switch-on pending (BLG-SEC-48); the frontend sends only X-API-Key (BLG-FE-230)); prior — 2026-12-18 (ST-10, EPIC-02, v9.20, BLG-SEC-51 — §1.2: Supabase MCP sign-in registered with owner, storage, both scopes, revocation and a review rule); prior — 2026-12-14 (ST-26, EPIC-04, v9.19, BLG-SEC-49 — §1.1: noindex and robots.txt done; robots.txt is not read at a project-site path, BLG-SEC-50); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-18 (ST-09, BLG-SEC-48 — Cloudflare deploy token and edge shared secret added to the inventory and rotation table); prior — 2026-12-18 (ST-09/ST-12, EPIC-02, v9.20 — §1.1: access layer built, switch-on pending (BLG-SEC-48); the frontend sends only X-API-Key (BLG-FE-230)); prior — 2026-12-18 (ST-10, EPIC-02, v9.20, BLG-SEC-51 — §1.2: Supabase MCP sign-in registered with owner, storage, both scopes, revocation and a review rule); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-05 (v3.2 ST-15)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -27,6 +27,8 @@
 | Telegram Chat ID | `TELEGRAM_CHAT_ID` | Telegram Bot API | Render environment variables | Alert delivery (destination chat) | Unknown (pre-v3.0) |
 | Frontend API Key | `REACT_APP_API_KEY` | Internal backend | CI/build environment; embedded in the public GitHub Pages bundle | Frontend → backend auth header. **Full read and write scope:** the same value as the backend `API_KEY`, accepted on every route except `OPTIONS` and `GET /health` (see §1.1) | Unknown |
 | Supabase MCP sign-in (production, read-only) | None (OAuth token, not an env var) | Supabase MCP server (`mcp.supabase.com`), used by Claude Code sessions | Claude Code credential store on the machine running the session (`~/.claude/.credentials.json`, mode 600, key `mcpOAuth`); never in the repo | Configured: production project only, `read_only=true`, features `database,debugging,docs`. OAuth grant: wider (see §1.2) | Authorised 2026-12-14 |
+| Cloudflare API token `github-actions-deploy-swing-trading-model` | `CLOUDFLARE_API_TOKEN` (+ `CLOUDFLARE_ACCOUNT_ID`, not secret) | Cloudflare API, used by `deploy.yml` to deploy the access-layer Worker (ST-09, BLG-SEC-48) | GitHub Actions repository secret only | Account → Workers Scripts → Edit, owner's account only; expires 12 months after creation | Created 2026-12-18 |
+| Edge shared secret | `EDGE_SHARED_SECRET` | Worker → Render: proves a request came through the access layer (`X-Edge-Secret`) | Owner's password manager; Worker secret; GitHub Actions secret; Render production env (from switch-on) | Any request to the production API (with `X-API-Key`); not a user credential | Created 2026-12-18 |
 
 ### Storage Notes
 
@@ -86,6 +88,8 @@ Frontend secrets (`REACT_APP_API_KEY`) are embedded in the built JS bundle, whic
 | Telegram Bot Token | On demand (no fixed schedule) | Immediately on: suspected compromise |
 | Frontend API Key | Per major release or on compromise | Immediately on: public exposure |
 | Supabase MCP sign-in | Reviewed quarterly; revoked after 90 days unused (§1.2) | Immediately on: suspected compromise, token found outside the credential store, unexplained Supabase account activity |
+| Cloudflare API token (deploy) | Every 12 months (the token expires; renew in early December, create the new one, replace `CLOUDFLARE_API_TOKEN`, delete the old) | Immediately on: suspected compromise, the token appearing in a log or anywhere outside GitHub secrets |
+| Edge shared secret | Every 12 months minimum, and with every `API_KEY` rotation | Immediately on: suspected compromise. Rotate in this order: Worker secret and GitHub secret, then Render, then dispatch one API workflow (runbook §3 Part B step 4) |
 
 ---
 
@@ -142,6 +146,7 @@ If a credential is suspected compromised:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.7 | 2026-12-18 | ST-09 (BLG-SEC-48, EPIC-02, v9.20): §1 inventory and §2 rotation rows for the Cloudflare deploy token (`github-actions-deploy-swing-trading-model`, Workers Scripts: Edit, 12-month expiry) and the edge shared secret, created by the owner 2026-12-18 (runbook §3 Part A). |
 | 1.6 | 2026-12-18 | ST-09 (BLG-SEC-48) and ST-12 (BLG-FE-230), EPIC-02, v9.20: §1.1 records the access layer as built with switch-on pending (`docs/ops/access_control_runbook.md`, DEL-20261218-01), so the read-access risk stays open and the 2026-10-15 acceptance still stands until the live checks; and that the frontend sends only `X-API-Key` (bearer-token path removed). |
 | 1.5 | 2026-12-18 | ST-10 (BLG-SEC-51, EPIC-02, v9.20): §1 inventory row and new §1.2 for the read-only Supabase MCP sign-in (owner, storage, configured scope vs the OAuth grant's wider scope, the show-each-query rule, two-step revocation, review rule); §2 rotation row. |
 | 1.4 | 2026-12-14 | ST-26 (BLG-SEC-49, EPIC-04, v9.19): §1.1 records the interim `noindex` tags and `robots.txt` as done, and the limit that `robots.txt` is not read at a project-site path; host-root `robots.txt` filed as BLG-SEC-50 (Cybersecurity & Trust Lead ruling, the user, 2026-12-14). |
