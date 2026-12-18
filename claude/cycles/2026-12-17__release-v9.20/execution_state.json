@@ -835,7 +835,7 @@
         "ST-34": {
           "title": "Skill-Silo rolling-average automation",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2400,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-06",
@@ -851,7 +851,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Ruling 2026-12-18T08:37:16Z — Metrics Definitions & Analytics Owner (the user, in session, AskUserQuestion): option 'Record + trend script'. Each rebalance's Skill-Silo % is already §7.1's pooled rolling 3-cycle figure (compute_rebalance_diagnostics.py); a mean of 3 readings is a mean of means §7.1 forbids. AC 2's 'rolling 3-rebalance average' is read as §7.1's pooled rolling figure: per-rebalance record + script printing the current pooled reading, its direction and the consecutive above-40% count; graded Pass_with_deviation on AC wording. | First-time-right: 2026-12-18 pass A — 7 raised and ruled (AC 2 mean-of-means vs §7.1 pooled-only, above); 18 done (backfill = 5 recorded rebalance readings DL-083/084/086/088/089, each matching compute_rebalance_diagnostics.py --silo-history); 3 done (bad samples: malformed row, % disagreeing with counts, zero total, empty record; <3 rows); 24 done (record in claude/economics/, inside roadmap_prompt §4 write scope for AC 4; no CI twin); 5 medium; 1,2,4,6,8,11,17,19-21,23 N/A | First-time-right: 2026-12-18 pass B — 9 done (test file clean-ups fixed in place); 18 re-run done (backfill rows equal recorded readings and compute_rebalance_diagnostics.py; changelog fixture uses the real tagged-bullet format); 3 done (8 bad-record forms fail, duplicate append refused); 7 re-checked (roadmap_prompt_appendix STEP 7.1 history is consistent, no other prompt derives the reading); 10,12-16,22 N/A"
         },
         "ST-35": {
           "title": "QA evidence log template consolidation",

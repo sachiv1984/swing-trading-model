@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 9.39
-**Last Updated:** 2026-12-14 (sprint execution `2026-12-10__release-v9.19` ST-40, BLG-GOV-433 — STEP 8.1 option (a): the release section lists committed items as table rows, which Release Planning §1.4c step 1c seats); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 11 action-now patches run the size budget check before commit); prior — 2026-11-03 (BLG-GOV-393, Head of Specs Team, user-directed — STEP -1.5: a deferred patch whose tracking backlog item is seated counts as carried, not OVERDUE); prior history retained — see prior entries in version control
+**Version:** 9.40
+**Last Updated:** 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-34, BLG-GOV-200 — STEP 7.1 takes the Skill-Silo reading and trend from `scripts/skill_silo_trend.py` and its per-rebalance record); prior — 2026-12-14 (sprint execution `2026-12-10__release-v9.19` ST-40, BLG-GOV-433 — STEP 8.1 option (a): the release section lists committed items as table rows, which Release Planning §1.4c step 1c seats); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 11 action-now patches run the size budget check before commit); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -566,7 +566,7 @@ Classify each initiative: **Governance-heavy** (PO, Strategy Owner, Head of Spec
 
 Governance story % = (G + D + P stories from STEP 2.4) ÷ total stories delivered in last 3 cycles × 100, refined per the workload-composition note above when Owner-field data is available. Use story count, not FTE hours — this is a solo-developer context where FTE is not a meaningful unit.
 
-**Aggregation method: pooled, and only pooled (ST-42, BLG-GOV-367, v9.12).** The rolling 3-cycle figure is the sum of G + D + P stories across the 3 cycles ÷ the sum of all their stories × 100, not the mean of the per-cycle percentages. `scripts/compute_rebalance_diagnostics.py` computes it (`method: pooled`; `--silo-history N` prints the last N readings). Every reading in `## STEP 8` and every improving / worsening / unresolved judgement in this section compares pooled readings only. Readings recorded before DL-084 were plain means: compare against the restated pooled figures in the appendix (Part B "Core wording moved at v9.35", STEP 7.1 aggregation method), not the recorded ones.
+**Aggregation method: pooled, and only pooled (ST-42, BLG-GOV-367, v9.12).** The rolling 3-cycle figure is the sum of G + D + P stories across the 3 cycles ÷ the sum of all their stories × 100, not the mean of the per-cycle percentages. `scripts/compute_rebalance_diagnostics.py` computes it (`method: pooled`). **Take the reading and trend from the script, not decision-log prose (ST-34, BLG-GOV-200, v9.20):** run `python3 scripts/skill_silo_trend.py claude/economics/skill_silo_history.md --changelog docs/product/changelog.md --append <rebalance_id> --date <YYYY-MM-DD>`. It appends this rebalance's pooled reading to the record and prints the reading, its direction from the prior reading and the count of consecutive readings above 40%; record those in `## STEP 8` and `last_skill_silo_rolling_avg` as printed. Every reading in `## STEP 8` and every improving / worsening / unresolved judgement in this section compares pooled readings only. Readings recorded before DL-084 were plain means: compare against the restated pooled figures in the appendix (Part B "Core wording moved at v9.35", STEP 7.1 aggregation method), not the recorded ones.
 
 **> 40% Ceiling:** Skill-Silo Alert. Scan the backlog for the highest-priority U-classified item with no blockers and within capacity, and present it as a pull-forward candidate; the PO decides. The check is mandatory; record the result in `## STEP 8`. If the alert has fired for 2+ consecutive cycles despite a pull-forward, the PO should consider more than one U-item.
 
@@ -574,7 +574,7 @@ Governance story % = (G + D + P stories from STEP 2.4) ÷ total stories delivere
 
 **Candidate live-status cross-check (v9.7):** confirm the candidate is still open in `backlog.md` (not archived or `✅ COMPLETE`, including by a `groom backlog`/post-ship action earlier this session); otherwise name the next-highest-priority ungated U-item.
 
-**Mandatory pull-forward on sustained failure (v8.3):** if the rolling 3-cycle Skill-Silo average has worsened or remained unresolved for 3 or more consecutive readings, the Product Owner must commit **at least 2 build-and-ship-shaped U-items** at the next release (acceptance criteria require a shipped, user-visible change; an audit/investigation-shaped story does not count even if labelled user-facing — same content test as STEP 2.4). **Definition (v9.35, Head of Specs Team ruling `ESC-RB-20261008-01`):** a reading counts as "worsened or remained unresolved" when the pooled rolling average is above the 40% ceiling at that reading, whatever its direction from the prior reading. Only a reading at or below 40% resets the consecutive count.
+**Mandatory pull-forward on sustained failure (v8.3):** if the rolling 3-cycle Skill-Silo average has worsened or remained unresolved for 3 or more consecutive readings, the Product Owner must commit **at least 2 build-and-ship-shaped U-items** at the next release (acceptance criteria require a shipped, user-visible change; an audit/investigation-shaped story does not count even if labelled user-facing — same content test as STEP 2.4). **Definition (v9.35, Head of Specs Team ruling `ESC-RB-20261008-01`):** a reading counts as "worsened or remained unresolved" when the pooled rolling average is above the 40% ceiling at that reading, whatever its direction from the prior reading. Only a reading at or below 40% resets the consecutive count. The script's consecutive count is that count.
 
 **Optional acceleration (ST-25, v9.9, BLG-GOV-352):** the same script gives the U/G/D/P-proxy Governance story %. It does not apply the Owner-field refinement; when that refinement is in use, the manual procedure is authoritative and the script output is the proxy baseline only.
 
@@ -582,7 +582,7 @@ Governance story % = (G + D + P stories from STEP 2.4) ÷ total stories delivere
 
 **< 20% Floor:** Verify PO has sufficient sign-off capacity. If unconfirmable: record governance capacity risk in `## STEP 8`. Does not halt — must appear in lessons learnt.
 
-Write: `claude/roadmap/workforce_capacity.md` and/or `claude/economics/workforce_economics.md`
+Write: `claude/roadmap/workforce_capacity.md` and/or `claude/economics/workforce_economics.md`, plus `claude/economics/skill_silo_history.md` (one row per rebalance, appended by the script only)
 
 #### 7.2 Cross-Role Workload Balance Check (ST-26, BLG-GOV-270, EPIC-05, v8.3)
 
