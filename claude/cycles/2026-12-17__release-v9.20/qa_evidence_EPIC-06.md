@@ -36,5 +36,5 @@ Last Updated: 2026-12-18
 
 - **QA sign-off:** Director of Quality (the user, in session), 2026-12-18T09:43:57Z, PR #2404. Accepted as reviewed (agent-mediated review comment 7836161482: ⚠️ Approved with Comments; findings 1–3 and the nit fixed in `39726802`, BLG-GOV-436 filed).
 - **Product Owner acceptance:** Product Owner (the user, in session), 2026-12-18T09:43:57Z, PR #2404. Accepted as reviewed, including ST-34's AC 2 built to the Metrics Definitions & Analytics Owner ruling (AC 4 post-merge, BLG-GOV-200) and ST-35's saving split (BLG-GOV-436, P3).
-- **Merge:** <pending — the human developer merges>
+- **Merge:** PR #2404 merged by the user (holder of the Director of Quality and Product Owner roles), 2026-12-18T09:54:01Z, merge commit `7b6c7d9a`
 - **P1/P2 found defects filed during this EPIC:** none (PR #2404 review: three P3-class script findings fixed in `39726802`; BLG-GOV-436 filed at P3)
