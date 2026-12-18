@@ -29,6 +29,13 @@ read, whose total is 0, or whose Pooled % differs from round(100 * G+D+P /
 total, 1) is an error, as is an --append of a rebalance already in the record.
 A record with fewer than 3 rows is valid: the count covers the rows there are.
 
+PR #2404 review fixes (2026-12-18): the report also gives
+`last_skill_silo_rolling_avg` (the latest pooled % / 100, the unit
+roadmap_prompt_appendix.md's state field uses); an appended row's Source
+defaults to the rebalance's run manifest, not a placeholder; and appending a
+reading over the same window as the prior row (no cycle shipped in between)
+prints a WARN, since the consecutive count then counts the same data twice.
+
 Usage:
   python3 scripts/skill_silo_trend.py claude/economics/skill_silo_history.md [--json]
   python3 scripts/skill_silo_trend.py claude/economics/skill_silo_history.md \\
@@ -94,8 +101,9 @@ def parse_record(text: str):
 def trend(rows):
     """The STEP 7.1 trend report for rows (oldest first)."""
     if not rows:
-        return {"readings": 0, "latest": None, "direction": None, "consecutive_above_ceiling": 0,
-                "sustained_failure": False, "ceiling": CEILING}
+        return {"readings": 0, "latest": None, "prior_pct": None, "direction": None,
+                "consecutive_above_ceiling": 0, "sustained_failure": False, "skill_silo_alert": False,
+                "last_skill_silo_rolling_avg": None, "ceiling": CEILING, "method": "pooled"}
     latest = rows[-1]
     direction = None
     if len(rows) > 1:
@@ -115,6 +123,7 @@ def trend(rows):
         "consecutive_above_ceiling": count,
         "sustained_failure": count >= SUSTAINED,
         "skill_silo_alert": latest["pooled_pct"] > CEILING,
+        "last_skill_silo_rolling_avg": round(latest["pooled_pct"] / 100, 3),
         "ceiling": CEILING,
         "method": "pooled",
     }
@@ -169,6 +178,7 @@ def render(report, current=None) -> str:
             out.append(f"  Direction: {report['direction']} from {report['prior_pct']}%")
         else:
             out.append("  Direction: n/a (only one reading)")
+        out.append(f"  last_skill_silo_rolling_avg: {report['last_skill_silo_rolling_avg']} (pooled % / 100)")
         out.append(f"  Consecutive readings above {CEILING:g}%: {report['consecutive_above_ceiling']} "
                    f"of {report['readings']} recorded"
                    + (" — sustained-failure clause applies (>= 2 build-and-ship U-items)"
@@ -185,7 +195,7 @@ def main(argv=None) -> int:
     parser.add_argument("--changelog", type=Path)
     parser.add_argument("--append", metavar="REBALANCE_ID")
     parser.add_argument("--date")
-    parser.add_argument("--source", default="this rebalance")
+    parser.add_argument("--source", help="Source cell (default: claude/cycles/<rebalance>/run_manifest.md)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     if args.append and not (args.changelog and args.date):
@@ -200,7 +210,12 @@ def main(argv=None) -> int:
         rows = parse_record(text)
         current = current_reading(args.changelog) if args.changelog else None
         if args.append:
-            text = append_row(text, rows, current, args.append, args.date, args.source)
+            source = args.source or f"claude/cycles/{args.append}/run_manifest.md"
+            if rows and rows[-1]["window"] == current["window"]:
+                print(f"WARN: {args.append} reads the same window ({current['window']}) as "
+                      f"{rows[-1]['rebalance']}; no cycle shipped in between, so the consecutive "
+                      "count includes the same data twice — say so in STEP 8", file=sys.stderr)
+            text = append_row(text, rows, current, args.append, args.date, source)
             rows = parse_record(text)
             args.record.write_text(text, encoding="utf-8")
     except OSError as exc:

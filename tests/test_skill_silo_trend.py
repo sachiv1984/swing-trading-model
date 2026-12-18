@@ -193,3 +193,44 @@ def test_cli_json_output(capsys):
     data = json.loads(capsys.readouterr().out)
     assert data["step_7_1_skill_silo_trend"]["method"] == "pooled"
     assert data["changelog_reading"] is None
+
+
+# --- PR #2404 review fixes -----------------------------------------------------
+
+def test_report_gives_the_state_field_as_a_fraction():
+    report = silo.trend(silo.parse_record(_record(("a", 56, 93, 60.2))))
+    assert report["last_skill_silo_rolling_avg"] == 0.602  # .claude_current_state.json unit, not 60.2
+    assert "last_skill_silo_rolling_avg: 0.602" in silo.render(report)
+
+
+def test_empty_record_report_has_the_same_keys_as_a_full_one():
+    full = silo.trend(silo.parse_record(_record(("a", 56, 93, 60.2))))
+    empty = silo.trend([])
+    assert set(empty) == set(full)
+    assert empty["last_skill_silo_rolling_avg"] is None
+
+
+def test_append_source_defaults_to_the_run_manifest(tmp_path):
+    record, changelog = tmp_path / "record.md", tmp_path / "changelog.md"
+    record.write_text(_record(("a", 93, 102, 91.2)))
+    changelog.write_text(CHANGELOG)
+    assert silo.main([str(record), "--changelog", str(changelog), "--append", "2026-12-20__scheduled",
+                      "--date", "2026-12-20"]) == 0
+    assert silo.parse_record(record.read_text())[-1]["source"] == "claude/cycles/2026-12-20__scheduled/run_manifest.md"
+
+
+def test_append_over_the_same_window_warns_but_still_appends(tmp_path, capsys):
+    record, changelog = tmp_path / "record.md", tmp_path / "changelog.md"
+    changelog.write_text(CHANGELOG)
+    record.write_text(HEAD + "| a | 2026-12-18 | v9.17–v9.19 | 4 | 7 | 57.1 | DL-1 |\n")
+    assert silo.main([str(record), "--changelog", str(changelog), "--append", "b", "--date", "2026-12-19"]) == 0
+    assert "WARN: b reads the same window (v9.17–v9.19) as a" in capsys.readouterr().err
+    assert len(silo.parse_record(record.read_text())) == 2
+
+
+def test_append_over_a_new_window_does_not_warn(tmp_path, capsys):
+    record, changelog = tmp_path / "record.md", tmp_path / "changelog.md"
+    changelog.write_text(CHANGELOG)
+    record.write_text(_record(("a", 93, 102, 91.2)))
+    assert silo.main([str(record), "--changelog", str(changelog), "--append", "b", "--date", "2026-12-19"]) == 0
+    assert "WARN" not in capsys.readouterr().err
