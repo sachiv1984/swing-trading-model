@@ -25,6 +25,7 @@ from typing import Dict, List, Optional
 import yfinance as yf
 
 from database import get_db, get_portfolio
+from db_rls import enable_rls
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +97,7 @@ def ensure_watchlist_table() -> None:
                         ON DELETE CASCADE
                 )
             """)
+            enable_rls(cur, "watchlist")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_watchlist_portfolio
                     ON watchlist (portfolio_id)

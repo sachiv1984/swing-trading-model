@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.75
-**Last Updated:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior history retained — see prior entries in version control
+**Version:** 2.76
+**Last Updated:** 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -16,6 +16,7 @@ This document describes the complete database schema and data structures used in
 **Database:** PostgreSQL 13+
 **Schema:** Public (single schema)
 **User Model:** Single user (multi-user planned for v2.0)
+**Row-level security:** on for every `public` table, with no policies; the backend's `postgres` role bypasses it (DS-46)
 
 ---
 
@@ -4127,6 +4128,51 @@ Expect two constraints and one index. Run on real Postgres by `tests/test_split_
 
 ---
 
+## DS-46 — Row-level security on every public table (v2.76, 2026-12-18)
+
+**Story:** ST-11 (EPIC-02, v9.20) — `BLG-BE-247`. Helper: `backend/db_rls.py`. CI check: `scripts/check_backend_rls.py` (`quality_gate.yml` job `backend_rls_step`).
+
+**Decision (Cybersecurity & Trust Lead; Data Model & Domain Schema Owner):** every table in `public` has row-level security (RLS) **on, with no policies**. Supabase serves `public` tables through its REST API under the `anon` and `authenticated` roles; with RLS on and no policies those roles get no rows and can write none. Access is only through the backend, which connects with `DATABASE_URL` as `postgres`. That role owns every table and has `rolbypassrls`, and RLS is not `FORCE`d, so the app is unaffected. A policy is added only if a table is ever served through the Supabase client API (no Supabase client or anon key is in the repo today); that would be a new DS entry. Generalises the `settings_change_log` precedent (DS-33).
+
+**Runtime tables:** every `CREATE TABLE` the backend runs (39 at v2.76: 28 in `database.py`, 11 in 6 services) is followed, in the same function and transaction, by `enable_rls(cur, "<table>")`. The helper reads `pg_class.relrowsecurity` and runs `ALTER TABLE <table> ENABLE ROW LEVEL SECURITY` only when it is off, so a table created before this change is switched on the next time its `ensure_*` runs, and the steady state takes no `ACCESS EXCLUSIVE` lock. `scripts/check_backend_rls.py` fails CI when a backend `CREATE TABLE` has no matching step (it skips `backend/mutants/`, `backend/tests/` and `TEMP` tables).
+
+**Migration-created tables** (`portfolios`, `positions`, `trade_history`, `cash_transactions`, `portfolio_history`, `settings`, `signals`, `tickers`, `trade_reflections`, `settings_change_log`, and any other table not created by backend code): not covered by the runtime helper or the CI check. Any new hand-applied migration that creates a table ends with `ALTER TABLE <table> ENABLE ROW LEVEL SECURITY;`, as DS-33 does. The live check below covers them.
+
+**Read-only roles:** a role that neither owns a table nor has `rolbypassrls` reads **no rows** from it once RLS is on, with no error. Production's Supabase MCP role `supabase_read_only_user` has `rolbypassrls` (read 2026-12-18), so it is unaffected. Staging's `readonly_staging` (the engine's `DATABASE_URL`, `docs/infrastructure/staging_setup.md`) does not, so it is given `BYPASSRLS` before staging's tables are switched on. It keeps `SELECT` only; it sees exactly what it saw with RLS off. Any new read-only role needs the same, or a count read through it is wrong.
+
+### Up Migration (v2.75 → v2.76)
+
+No hand-applied SQL is needed for runtime tables: the deployed backend's `ensure_*` functions switch RLS on. For a database where a migration-created table has RLS off, run for each table the Verification query lists:
+
+```sql
+ALTER TABLE <table> ENABLE ROW LEVEL SECURITY;
+```
+
+### Down Migration (v2.76 → v2.75)
+
+```sql
+ALTER TABLE <table> DISABLE ROW LEVEL SECURITY;
+```
+
+Not recommended: it re-opens the table to the REST API. Roll back the code first, or `ensure_*` switches it on again.
+
+### Verification
+
+```sql
+SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity;
+```
+
+Expect no rows. `tests/test_backend_rls_postgres.py` runs every `ensure_*` that creates a table on an empty schema and asserts `relrowsecurity = true` for each (real Postgres, CI Phase B).
+
+**Live reads:**
+- **Production, 2026-12-17:** RLS was off on 41 of 44 public tables; the user (Cybersecurity & Trust Lead) switched all 41 on by hand (`BLG-BE-247` Problem). The read-back after this backend deploys is a post-merge AC, tracked by `BLG-BE-247`.
+- **Staging, 2026-12-18 (read-only, Product Owner permission in session):** the Verification query returned 39 of 41 tables with RLS off. Enabling RLS there is a separate write, run only with the user's dated go-ahead; result recorded in `qa_evidence_EPIC-02.md`.
+
+**Sign-off:**
+- Data Model & Domain Schema Owner: no column, constraint or row changes; reversible; applied idempotently by the existing `ensure_*` functions. Pending agent-mediated review at the EPIC-02 DoQ.
+
+---
+
 ## Drift Detector Triage (2026-10-13, v2.60)
 
 **Story:** ST-34 (EPIC-05, `2026-10-12__release-v9.12`), BLG-SPEC-178. Triage of the findings `scripts/check_data_model_drift.py` reported on its first run (ST-28, v9.9, 2026-10-01) beyond the 5 known divergence classes.
@@ -4161,6 +4207,6 @@ Expect two constraints and one index. Run on real Postgres by `tests/test_split_
 
 ---
 
-**Document Version:** 2.75
+**Document Version:** 2.76
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — DS-43 (v2.73): new `loop_events` table for the Weekly Digest loop counts); prior history retained — see prior entries in version control
+**Last Review:** 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior history retained — see prior entries in version control

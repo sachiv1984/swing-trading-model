@@ -245,13 +245,16 @@
     },
     "EPIC-02": {
       "title": "Access Control and Credential Hygiene",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
       "pr_number": null,
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-02.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/test_backend_rls_postgres.py",
+        "tests/test_check_backend_rls.py"
+      ],
       "stories": {
         "ST-09": {
           "title": "Put access control in front of the front end and the API",
@@ -259,7 +262,7 @@
           "status": "not_started",
           "assigned_to": "human",
           "github_issue": 2375,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -280,7 +283,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2376,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -298,23 +301,28 @@
         "ST-11": {
           "title": "Turn on row-level security for every table the backend creates, and check it in CI",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2377,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/data_model.md#DS-46 — Row-level security on every public table (v2.76, 2026-12-18)",
+            "scripts/check_backend_rls.py",
+            "tests/test_backend_rls_postgres.py",
+            "tests/test_check_backend_rls.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-18 pass A — 7 raised (premise: backend role owns every table; staging owner read 2026-12-18T10:06:27Z with PO permission: all 41 owned by postgres; sandbox role readonly_staging cannot ALTER, so the staging enable becomes Human-Delegation); 3 done (check fails on bad multi-line/single-line samples, quiet on current backend, unseen forms in docstring); 5 high review planned (shared helper across 7 modules); 17 done (no Supabase client or anon readers in src/backend); 24 done (AC 3 'every public table' covers migration tables: DS-46 manual ALTER path); 1,2,4,6,8,11,18-21,23 N/A (no displayed values or UI). | 2026-12-18T09:58:43Z staging read (PO permission in session): 39 of 41 public tables with RLS off. | First-time-right: 2026-12-18 pass B — 9 done (code-review high finding in own check script fixed, not filed: an RLS step before the CREATE or in a nested branch no longer counts; 3 new unit tests); 10 done (data_model.md DS-46 staged with the code); 13 done (data_model tables read back); 18 done (real Postgres, scratch PG 18: every ensure_* table ends with relrowsecurity true; both tests fail with enable_rls disabled); 24 done (CI job runs the same script over the same backend tree as local; check fails on HEAD database.py, passes on the branch)"
         },
         "ST-12": {
           "title": "Remove dead Base44 client methods and the unused bearer-token path",
@@ -322,7 +330,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2378,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -343,7 +351,7 @@
           "status": "not_started",
           "assigned_to": "human",
           "github_issue": 2379,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,

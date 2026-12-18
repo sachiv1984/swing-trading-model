@@ -9,6 +9,7 @@ import logging
 import os
 from typing import Dict, List, Optional
 from database import get_db
+from db_rls import enable_rls
 
 _log = logging.getLogger(__name__)
 
@@ -154,6 +155,7 @@ def ensure_ticker_universe_table() -> None:
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            enable_rls(cur, "ticker_universe")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_ticker_universe_market
                 ON ticker_universe (market)
