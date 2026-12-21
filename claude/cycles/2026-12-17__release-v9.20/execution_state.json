@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-21T08:06:01Z",
+  "last_updated_utc": "2026-12-21T08:27:22Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -245,10 +245,10 @@
     },
     "EPIC-02": {
       "title": "Access Control and Credential Hygiene",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
       "pr_number": 2405,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-02.md",
       "test_scenarios": [
@@ -263,7 +263,7 @@
         "ST-09": {
           "title": "Put access control in front of the front end and the API",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2375,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
@@ -289,7 +289,7 @@
         "ST-10": {
           "title": "Add the read-only Supabase MCP sign-in to the credential register",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2376,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
@@ -312,7 +312,7 @@
         "ST-11": {
           "title": "Turn on row-level security for every table the backend creates, and check it in CI",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2377,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
@@ -338,7 +338,7 @@
         "ST-12": {
           "title": "Remove dead Base44 client methods and the unused bearer-token path",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2378,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
@@ -363,7 +363,7 @@
         "ST-13": {
           "title": "Run the secret scan before a PR opens, and stop example UUIDs failing it",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2379,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-02",
@@ -970,10 +970,10 @@
   "merge_gate": {
     "epics_merged": [
       "EPIC-01",
+      "EPIC-02",
       "EPIC-06"
     ],
     "epics_pending": [
-      "EPIC-02",
       "EPIC-03",
       "EPIC-04",
       "EPIC-05"
@@ -987,7 +987,8 @@
     "2026-12-18T08:28:27Z — EPIC-01 stories ST-01–ST-08 normalised done → merged (STEP 4 step 2 / resume-sync; PR #2403 merged at 010de826 but the merge write left them done). Found by the new ST-33 (BLG-GOV-435) check before it shipped.",
     "2026-12-18T09:43:57Z — EPIC-06 PR #2404: human Director of Quality QA sign-off and Product Owner acceptance given by the user in session (holder of both roles), recorded in qa_evidence_EPIC-06.md Merge Gate Confirmations; merge left to the human developer.",
     "2026-12-18T09:54:35Z — EPIC-06 PR #2404 merged by the user (sachiv1984) 2026-12-18T09:54:01Z, merge commit 7b6c7d9a; EPIC-06 and ST-33–ST-36 set merged (STEP 4 step 2). Orphaned post-merge commit check: none. Step 3c: no pending EPIC branch exists yet (EPIC-02–05 not cut), nothing to sync.",
-    "2026-12-21T08:06:01Z: EPIC-02 PR #2405 — human Director of Quality QA sign-off and Product Owner acceptance given in session by the user after the agent-mediated reviews (PR comment 7905671839); recorded in qa_evidence_EPIC-02.md Merge Gate Confirmations. BLG-OPS-233 (P3) filed at review (0bea4a25). Merge left to the user."
+    "2026-12-21T08:06:01Z: EPIC-02 PR #2405 — human Director of Quality QA sign-off and Product Owner acceptance given in session by the user after the agent-mediated reviews (PR comment 7905671839); recorded in qa_evidence_EPIC-02.md Merge Gate Confirmations. BLG-OPS-233 (P3) filed at review (0bea4a25). Merge left to the user.",
+    "2026-12-21T08:27:22Z: EPIC-02 PR #2405 merged by sachiv1984 at 2026-12-21T08:26:30Z (merge commit e41d20d5); merge-gate resume-sync on main: EPIC-02 and its 5 stories set merged. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (step 3c): no EPIC-03/04/05 branch exists yet. Post-merge trackers open: BLG-SEC-48 (runbook §3 Part B, ST-09 AC 1-3), BLG-BE-247 (production RLS re-read)."
   ],
   "sealed": false,
   "sealed_utc": null
