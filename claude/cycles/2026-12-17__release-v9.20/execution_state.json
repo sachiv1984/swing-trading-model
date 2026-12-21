@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-21T08:27:22Z",
+  "last_updated_utc": "2026-12-21T15:48:17Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -398,7 +398,13 @@
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-03.md",
       "test_scenarios": [
         "tests/test_ai_prompt_template_golden_fixtures.py",
-        "tests/test_debrief_service.py"
+        "tests/test_debrief_service.py",
+        "tests/test_chat_regime_context.py",
+        "tests/test_trade_r_basis.py",
+        "tests/test_plan_vs_reality.py",
+        "tests/e2e/plan-vs-reality.spec.js",
+        "tests/test_trading_change_ruling_a3.py",
+        "tests/test_journal_summary_language_check.py"
       ],
       "stories": {
         "ST-14": {
@@ -428,16 +434,16 @@
         "ST-15": {
           "title": "Give the chat the market regime and label the risk-off flag it reads",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2381,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "7ba5af611a6e4c8cd40559c925ffe4839ca901a2",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-21T14:49:59Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/api_contracts/ai_endpoints.md#POST /ai/chat",
             "docs/specs/api_contracts/ai_endpoints.md#POST /ai/daily-briefing",
@@ -445,24 +451,24 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-21 pass A — 1 raised and ruled (positions.current_price/current_stop are native, written '£' for US in chat and briefing → user chose fix both in ST-15, 2026-12-21; positions.pnl GBP, position_service.py:391); 7 done (regime source = briefing's _get_regime_data/check_market_regime; risk_off_exit written only by the nightly risk-off job); 8 done (the flag lags the regime between job runs — the AC's stale case, shown via the regime line; the job's last-run time is in-memory and resets on deploy, so no time is given); 17 done (stop-time check is word-based, not symbol-based; ticker check unaffected by '$'); 18 done (real-shaped native prices, GBP pnl); 2,3,4,5(high),6,11,19,20,21,23,24 N/A or done | pass B — 9 done (test_ai_stop_recalculation_time and 4 other suites pinned '£'/versions, updated); 10 done (ai_endpoints.md 1.43; golden fixture versions v1.4/v1.5, hashes unchanged as system_prompt text is unchanged); full suite 4452 passed after fixes | Review (high): 1 finding fixed in this commit — the regime line's \"MA200\" read as another ticker by the chat focus rule, dropping the stop-time note; MA with a 1-3 digit period is now a known non-ticker word (ruling's list is a minimum), with tests"
+          "notes": "First-time-right: 2026-12-21 pass A — 1 raised and ruled (positions.current_price/current_stop are native, written '£' for US in chat and briefing → user chose fix both in ST-15, 2026-12-21; positions.pnl GBP, position_service.py:391); 7 done (regime source = briefing's _get_regime_data/check_market_regime; risk_off_exit written only by the nightly risk-off job); 8 done (the flag lags the regime between job runs — the AC's stale case, shown via the regime line; the job's last-run time is in-memory and resets on deploy, so no time is given); 17 done (stop-time check is word-based, not symbol-based; ticker check unaffected by '$'); 18 done (real-shaped native prices, GBP pnl); 2,3,4,5(high),6,11,19,20,21,23,24 N/A or done | pass B — 9 done (test_ai_stop_recalculation_time and 4 other suites pinned '£'/versions, updated); 10 done (ai_endpoints.md 1.43; golden fixture versions v1.4/v1.5, hashes unchanged as system_prompt text is unchanged); full suite 4452 passed after fixes | Review (high): 1 finding fixed in this commit — the regime line's \"MA200\" read as another ticker by the chat focus rule, dropping the stop-time note; MA with a 1-3 digit period is now a known non-ticker word (ruling's list is a minimum), with tests | CI: all 7 workflows success on 7ba5af61 (CI Pytest Suite 50826573495). AC 3 post-merge (BLG-AI-42)."
         },
         "ST-16": {
           "title": "Make the Plan vs Reality panel compare R with the plan target on the plan's stop",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2382,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "7cfbc8dc083c169194f68997117a76a3932bf3f6",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-21T15:02:20Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/api_contracts/trade_endpoints.md#GET /trades/{trade_id}/plan-vs-reality",
             "docs/specs/metrics_definitions.md#Debrief R Achieved Against the Plan Target",
@@ -472,10 +478,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-21 pass A — 1 done (prices native; r_stop shown with the trade's market symbol via formatCurrency/currencyForMarket; market passed from TradeHistoryTable as the response has none); 2 done (design record §2.5 rows tested: no plan stop, at/above entry, 0, no/0 target, abandoned, two plans); 7 done (stored plan_vs_reality premise false per addendum: no writer/reader, confirmed; production read approved 2026-12-21: 0 of 26 rows non-null); 15 done (callers of the shared helper: derive_trade_figures and compute_plan_vs_reality only; debrief behaviour unchanged, 160 debrief tests pass); 17 done (PlanVsReality.js the only reader of the response; new fields additive); 18 done (MU real figures; SNDK non-exact rounding 0.8637→0.86); 21 done (panel states unchanged except basis line and R on the plan stop; R now null when entry−stop < 0 instead of a negative R — noted in contract); 3,4,6,8,11,19,20,23,24 N/A or done | pass B — 9 done (zero plan stop divided by zero → 500 in _compute_stop_discipline, in a file the story edits: fixed with contract line and test); 10 done (trade_endpoints 2.12.0, openapi 3.60.0, metrics 1.43.0, trade_history.md 1.27, api_changelog); 13 done (page-spec sections read back); 22 N/A (no link or section); local production build exit 0; Playwright plan-vs-reality + trade-debrief 33/33 locally; locator-collision check clean"
+          "notes": "First-time-right: 2026-12-21 pass A — 1 done (prices native; r_stop shown with the trade's market symbol via formatCurrency/currencyForMarket; market passed from TradeHistoryTable as the response has none); 2 done (design record §2.5 rows tested: no plan stop, at/above entry, 0, no/0 target, abandoned, two plans); 7 done (stored plan_vs_reality premise false per addendum: no writer/reader, confirmed; production read approved 2026-12-21: 0 of 26 rows non-null); 15 done (callers of the shared helper: derive_trade_figures and compute_plan_vs_reality only; debrief behaviour unchanged, 160 debrief tests pass); 17 done (PlanVsReality.js the only reader of the response; new fields additive); 18 done (MU real figures; SNDK non-exact rounding 0.8637→0.86); 21 done (panel states unchanged except basis line and R on the plan stop; R now null when entry−stop < 0 instead of a negative R — noted in contract); 3,4,6,8,11,19,20,23,24 N/A or done | pass B — 9 done (zero plan stop divided by zero → 500 in _compute_stop_discipline, in a file the story edits: fixed with contract line and test); 10 done (trade_endpoints 2.12.0, openapi 3.60.0, metrics 1.43.0, trade_history.md 1.27, api_changelog); 13 done (page-spec sections read back); 22 N/A (no link or section); local production build exit 0; Playwright plan-vs-reality + trade-debrief 33/33 locally; locator-collision check clean | CI: all 11 workflows success on 7cfbc8dc (CI Pytest Suite 50828977306, Playwright E2E 50828977232). AC 3 recorded: not recomputed, no writer, computed on read, 0 of 26 production rows hold a value (read 2026-12-21)."
         },
         "ST-17": {
           "title": "Stop the debrief summary saying a stop was hit when the exit was far above it",
@@ -505,16 +511,16 @@
         "ST-18": {
           "title": "Journal summary check: form (6) noun false positives and reported-speech gaps",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2384,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "e4f8012c5e249bbc93349e551eee27aa6fca8827",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-21T15:42:36Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/api_contracts/ai_endpoints.md#POST /ai/journal-summary",
             "docs/specs/api_contracts/ai_endpoints.md#POST /ai/daily-briefing",
@@ -525,24 +531,24 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-21 pass A — 3 done (near misses both directions: ruled speakers pass, other speakers and advice after ', so/but/and' fail; abbreviation and soft line break tested both ways; hard boundaries — blank line, bullet, numbered item — still end the reported clause); 7 done (detector shared by journal summary, briefing and chat via _trading_change_found/parameter_change_failures; user decision 2026-12-21 applies A‴ to all three; ai_endpoints.md 'journal summary check is unchanged' line corrected); 15 done (readers: journal_summary_language_failures, parameter_change_failures, _sentence_suggests_change; existing 147 cases unchanged); 21 done (a line start stays a form (6) candidate so 'x\\nTighten stops.' still fails as before v9.20 — conservative, documented in the contract); 1,2,4,5,6,8,11,17-20,23,24 N/A (no UI, data or units) | pass B — 9 done (finditer endpos hid a hard line break's lookahead: whole-text scan, test); 10 done (ai_endpoints 1.44, api_changelog ai_endpoints v1.44 section — also adds ST-15's missed row); timing 50k chars < 1 s; 334 AI tests pass | Review (high, pre-commit): 3 findings — the ruled form (6) let 'Tighten the trailing stop on NVDA.'/'Tighten all stops.' through, and reported speech/form (6) ran on across '\\nTighten…' and 'etc. Tighten…'; raised to the AI Compliance & Governance Officer in the same turn, clarified 2026-12-21T15:10:24Z (ESC-EXEC-20261221-02 Clarification), implemented with 20 more cases (354 AI tests pass) | Re-review (high): 7 findings — 3 raised to the AI Compliance & Governance Officer in the same turn and ruled (second clarification: form (6) back to A″'s reach with a not-an-object exclusion; list-item 'Cut' fails; 'I' not exempt), 4 fixed in scope (briefing/chat declined clause ends at a capital start; notes speaker needs the/your/my/the trader's or clause start; form (6) tried after any abbreviation; abbreviation + capital ends a gap); plus the '1.' item-number split found while testing; 375 AI tests pass | Third review (high): 6 findings fixed within the rulings (advice after ', but/so' consumed by a match starting in the reported clause — bounded one-level re-check, after its first form went exponential in a timing probe; declined clause ends at any line break or abbreviation; a line break before a capital ends a gap; item number after a colon; a ticker after an abbreviation does not end a gap; 'my notes' not exempt); 388 AI tests pass | Fourth review (high): 4 findings fixed (clock time/ratio not an item number; capital after an abbreviation ends a reported clause in the re-check; imperative after a soft start not reported; exclusion list narrowed so main's catches hold — recorded as an implementation note on ESC-EXEC-20261221-02); then a differential sweep against main found 2 more loosenings (item number ends a reported clause; 'consider' after a soft start), fixed — every remaining difference is ruled; 405 AI tests pass"
+          "notes": "First-time-right: 2026-12-21 pass A — 3 done (near misses both directions: ruled speakers pass, other speakers and advice after ', so/but/and' fail; abbreviation and soft line break tested both ways; hard boundaries — blank line, bullet, numbered item — still end the reported clause); 7 done (detector shared by journal summary, briefing and chat via _trading_change_found/parameter_change_failures; user decision 2026-12-21 applies A‴ to all three; ai_endpoints.md 'journal summary check is unchanged' line corrected); 15 done (readers: journal_summary_language_failures, parameter_change_failures, _sentence_suggests_change; existing 147 cases unchanged); 21 done (a line start stays a form (6) candidate so 'x\\nTighten stops.' still fails as before v9.20 — conservative, documented in the contract); 1,2,4,5,6,8,11,17-20,23,24 N/A (no UI, data or units) | pass B — 9 done (finditer endpos hid a hard line break's lookahead: whole-text scan, test); 10 done (ai_endpoints 1.44, api_changelog ai_endpoints v1.44 section — also adds ST-15's missed row); timing 50k chars < 1 s; 334 AI tests pass | Review (high, pre-commit): 3 findings — the ruled form (6) let 'Tighten the trailing stop on NVDA.'/'Tighten all stops.' through, and reported speech/form (6) ran on across '\\nTighten…' and 'etc. Tighten…'; raised to the AI Compliance & Governance Officer in the same turn, clarified 2026-12-21T15:10:24Z (ESC-EXEC-20261221-02 Clarification), implemented with 20 more cases (354 AI tests pass) | Re-review (high): 7 findings — 3 raised to the AI Compliance & Governance Officer in the same turn and ruled (second clarification: form (6) back to A″'s reach with a not-an-object exclusion; list-item 'Cut' fails; 'I' not exempt), 4 fixed in scope (briefing/chat declined clause ends at a capital start; notes speaker needs the/your/my/the trader's or clause start; form (6) tried after any abbreviation; abbreviation + capital ends a gap); plus the '1.' item-number split found while testing; 375 AI tests pass | Third review (high): 6 findings fixed within the rulings (advice after ', but/so' consumed by a match starting in the reported clause — bounded one-level re-check, after its first form went exponential in a timing probe; declined clause ends at any line break or abbreviation; a line break before a capital ends a gap; item number after a colon; a ticker after an abbreviation does not end a gap; 'my notes' not exempt); 388 AI tests pass | Fourth review (high): 4 findings fixed (clock time/ratio not an item number; capital after an abbreviation ends a reported clause in the re-check; imperative after a soft start not reported; exclusion list narrowed so main's catches hold — recorded as an implementation note on ESC-EXEC-20261221-02); then a differential sweep against main found 2 more loosenings (item number ends a reported clause; 'consider' after a soft start), fixed — every remaining difference is ruled; 405 AI tests pass | CI: all 7 workflows success on e4f8012c (CI Pytest Suite 50837097640); ci_pending cleared"
         },
         "ST-19": {
           "title": "Journal summary check: past-tense \"cut\" and abbreviation or line-break sentence ends",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2385,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "e4f8012c5e249bbc93349e551eee27aa6fca8827",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-21T15:42:36Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/api_contracts/ai_endpoints.md#POST /ai/journal-summary",
             "docs/specs/api_contracts/ai_endpoints.md#POST /ai/daily-briefing",
@@ -553,10 +559,10 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.10a",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-21 pass A — 3 done (near misses both directions: ruled speakers pass, other speakers and advice after ', so/but/and' fail; abbreviation and soft line break tested both ways; hard boundaries — blank line, bullet, numbered item — still end the reported clause); 7 done (detector shared by journal summary, briefing and chat via _trading_change_found/parameter_change_failures; user decision 2026-12-21 applies A‴ to all three; ai_endpoints.md 'journal summary check is unchanged' line corrected); 15 done (readers: journal_summary_language_failures, parameter_change_failures, _sentence_suggests_change; existing 147 cases unchanged); 21 done (a line start stays a form (6) candidate so 'x\\nTighten stops.' still fails as before v9.20 — conservative, documented in the contract); 1,2,4,5,6,8,11,17-20,23,24 N/A (no UI, data or units) | pass B — 9 done (finditer endpos hid a hard line break's lookahead: whole-text scan, test); 10 done (ai_endpoints 1.44, api_changelog ai_endpoints v1.44 section — also adds ST-15's missed row); timing 50k chars < 1 s; 334 AI tests pass | Review (high, pre-commit): 3 findings — the ruled form (6) let 'Tighten the trailing stop on NVDA.'/'Tighten all stops.' through, and reported speech/form (6) ran on across '\\nTighten…' and 'etc. Tighten…'; raised to the AI Compliance & Governance Officer in the same turn, clarified 2026-12-21T15:10:24Z (ESC-EXEC-20261221-02 Clarification), implemented with 20 more cases (354 AI tests pass) | Re-review (high): 7 findings — 3 raised to the AI Compliance & Governance Officer in the same turn and ruled (second clarification: form (6) back to A″'s reach with a not-an-object exclusion; list-item 'Cut' fails; 'I' not exempt), 4 fixed in scope (briefing/chat declined clause ends at a capital start; notes speaker needs the/your/my/the trader's or clause start; form (6) tried after any abbreviation; abbreviation + capital ends a gap); plus the '1.' item-number split found while testing; 375 AI tests pass | Third review (high): 6 findings fixed within the rulings (advice after ', but/so' consumed by a match starting in the reported clause — bounded one-level re-check, after its first form went exponential in a timing probe; declined clause ends at any line break or abbreviation; a line break before a capital ends a gap; item number after a colon; a ticker after an abbreviation does not end a gap; 'my notes' not exempt); 388 AI tests pass | Fourth review (high): 4 findings fixed (clock time/ratio not an item number; capital after an abbreviation ends a reported clause in the re-check; imperative after a soft start not reported; exclusion list narrowed so main's catches hold — recorded as an implementation note on ESC-EXEC-20261221-02); then a differential sweep against main found 2 more loosenings (item number ends a reported clause; 'consider' after a soft start), fixed — every remaining difference is ruled; 405 AI tests pass"
+          "notes": "First-time-right: 2026-12-21 pass A — 3 done (near misses both directions: ruled speakers pass, other speakers and advice after ', so/but/and' fail; abbreviation and soft line break tested both ways; hard boundaries — blank line, bullet, numbered item — still end the reported clause); 7 done (detector shared by journal summary, briefing and chat via _trading_change_found/parameter_change_failures; user decision 2026-12-21 applies A‴ to all three; ai_endpoints.md 'journal summary check is unchanged' line corrected); 15 done (readers: journal_summary_language_failures, parameter_change_failures, _sentence_suggests_change; existing 147 cases unchanged); 21 done (a line start stays a form (6) candidate so 'x\\nTighten stops.' still fails as before v9.20 — conservative, documented in the contract); 1,2,4,5,6,8,11,17-20,23,24 N/A (no UI, data or units) | pass B — 9 done (finditer endpos hid a hard line break's lookahead: whole-text scan, test); 10 done (ai_endpoints 1.44, api_changelog ai_endpoints v1.44 section — also adds ST-15's missed row); timing 50k chars < 1 s; 334 AI tests pass | Review (high, pre-commit): 3 findings — the ruled form (6) let 'Tighten the trailing stop on NVDA.'/'Tighten all stops.' through, and reported speech/form (6) ran on across '\\nTighten…' and 'etc. Tighten…'; raised to the AI Compliance & Governance Officer in the same turn, clarified 2026-12-21T15:10:24Z (ESC-EXEC-20261221-02 Clarification), implemented with 20 more cases (354 AI tests pass) | Re-review (high): 7 findings — 3 raised to the AI Compliance & Governance Officer in the same turn and ruled (second clarification: form (6) back to A″'s reach with a not-an-object exclusion; list-item 'Cut' fails; 'I' not exempt), 4 fixed in scope (briefing/chat declined clause ends at a capital start; notes speaker needs the/your/my/the trader's or clause start; form (6) tried after any abbreviation; abbreviation + capital ends a gap); plus the '1.' item-number split found while testing; 375 AI tests pass | Third review (high): 6 findings fixed within the rulings (advice after ', but/so' consumed by a match starting in the reported clause — bounded one-level re-check, after its first form went exponential in a timing probe; declined clause ends at any line break or abbreviation; a line break before a capital ends a gap; item number after a colon; a ticker after an abbreviation does not end a gap; 'my notes' not exempt); 388 AI tests pass | Fourth review (high): 4 findings fixed (clock time/ratio not an item number; capital after an abbreviation ends a reported clause in the re-check; imperative after a soft start not reported; exclusion list narrowed so main's catches hold — recorded as an implementation note on ESC-EXEC-20261221-02); then a differential sweep against main found 2 more loosenings (item number ends a reported clause; 'consider' after a soft start), fixed — every remaining difference is ruled; 405 AI tests pass | CI: all 7 workflows success on e4f8012c (CI Pytest Suite 50837097640); ci_pending cleared"
         }
       }
     },
@@ -996,7 +1002,11 @@
     "ST-12",
     "ST-13",
     "ST-14",
+    "ST-15",
+    "ST-16",
     "ST-17",
+    "ST-18",
+    "ST-19",
     "ST-33",
     "ST-34",
     "ST-35",
