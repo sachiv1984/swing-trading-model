@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-21 (session — 1 new item added: BLG-OPS-233, from the PR #2405 EPIC-02 review); prior — 2026-12-18 (session — 1 new item added: BLG-GOV-436, from the PR #2404 EPIC-06 review); prior — 2026-12-18 (session — 1 new item added: BLG-FE-359, from the v9.20 EPIC-01 Product Owner review); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-21 (session — 1 new item added: BLG-OPS-234, from the ST-09 Worker switch-on); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-233, from the PR #2405 EPIC-02 review); prior — 2026-12-18 (session — 1 new item added: BLG-GOV-436, from the PR #2404 EPIC-06 review); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8353,5 +8353,29 @@ ST-37 added `.github/workflows/requirements-resolve-pinned-python.yml`, which fa
 - A 307 from the API whose `Location` is on `API_ORIGIN` reaches the browser as `/api/<path>` on the Worker origin (unit test in `edge/worker.test.mjs`)
 - A `Location` on any other host passes through unchanged (unit test)
 - Edge Worker Tests pass in CI, with the run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-234 — Check the Worker's edge secret before deploying it, and turn off Worker preview URLs
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure (Security)
+**Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
+**Source:** ST-09 post-merge switch-on (EPIC-02, v9.20, runbook §3 Part B, BLG-SEC-48) — 2026-12-21
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+At the first Worker deploy (deploy run 50764929008, 2026-12-21), `EDGE_SHARED_SECRET` had been added to the Worker in the dashboard as a plain-text variable instead of type Secret. `wrangler deploy` replaces plain-text variables with the config's, so it removed the value, and the Worker then refused every request (403, fail-closed by design). Its config-diff warning also printed the old value into the run log of this public repository. The log was deleted and the secret rotated the same day (GitHub, Worker and Render). Nothing in `deploy.yml` checks the secret's presence or type before deploying, so a repeat would again ship a Worker that refuses everything. The same deploy also warned that preview URLs are on by default because `edge/wrangler.toml` does not set `preview_urls`. They fail closed (the Worker checks the Access token itself), but they are extra public hostnames that are not needed.
+
+**Scope**
+- In `deploy.yml`, before `wrangler deploy`, run `wrangler secret list` and fail with a runbook pointer unless `EDGE_SHARED_SECRET` is listed as a secret
+- Keep wrangler's config-diff output out of the log, or confirm the deploy can no longer print a plain-text Worker variable (with no plain-text variable left in the dashboard, the diff has none to print)
+- Set `preview_urls = false` in `edge/wrangler.toml`
+- Runbook §3 Part A step 6: say in bold that the Worker value must be type **Secret**, and why
+
+**Acceptance Criteria**
+- A deploy against a Worker without the `EDGE_SHARED_SECRET` secret fails before `wrangler deploy`, with a message naming the runbook step (shown by a dispatched run or a scripted test, run ID recorded in the executing cycle's QA evidence log)
+- The next Worker deploy log has no preview-URL warning and no Worker variable value
+- `access_control_runbook.md` §3 Part A says the Worker value must be a Secret
 
 ---
