@@ -390,7 +390,7 @@
     },
     "EPIC-03": {
       "title": "AI Output and Trade Data Correctness",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
       "pr_number": null,
       "pr_status": "none",
@@ -404,7 +404,7 @@
           "status": "not_started",
           "assigned_to": "human",
           "github_issue": 2380,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -425,7 +425,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2381,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -446,7 +446,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2382,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -463,11 +463,11 @@
         },
         "ST-17": {
           "title": "Stop the debrief summary saying a stop was hit when the exit was far above it",
-          "classification": "delegated_decision",
+          "classification": "autonomous",
           "status": "not_started",
-          "assigned_to": "human",
+          "assigned_to": "engine",
           "github_issue": 2383,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -484,11 +484,11 @@
         },
         "ST-18": {
           "title": "Journal summary check: form (6) noun false positives and reported-speech gaps",
-          "classification": "delegated_decision",
+          "classification": "autonomous",
           "status": "not_started",
-          "assigned_to": "human",
+          "assigned_to": "engine",
           "github_issue": 2384,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -505,11 +505,11 @@
         },
         "ST-19": {
           "title": "Journal summary check: past-tense \"cut\" and abbreviation or line-break sentence ends",
-          "classification": "delegated_decision",
+          "classification": "autonomous",
           "status": "not_started",
-          "assigned_to": "human",
+          "assigned_to": "engine",
           "github_issue": 2385,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -966,7 +966,34 @@
     "ST-11",
     "ST-09"
   ],
-  "open_escalations": {},
+  "open_escalations": {
+    "ESC-EXEC-20261221-01": {
+      "cycle": "2026-12-17__release-v9.20",
+      "trigger_type": "Lifecycle",
+      "raised_utc": "2026-12-21T14:06:14Z",
+      "sla_due_utc": "2026-12-22T14:06:14Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-21T14:06:14Z",
+      "summary": "ST-17/EPIC-03 — tolerance T for when a recorded stop counts as the exit level in the debrief summary",
+      "owning_authority": "Metrics Definitions & Analytics Owner",
+      "resolved_by": "Metrics Definitions & Analytics Owner (the user, in session)",
+      "resolution_summary": "T = 2%, inclusive, applied to both stop sentences; recorded in metrics_definitions.md in the ST-17 commit."
+    },
+    "ESC-EXEC-20261221-02": {
+      "cycle": "2026-12-17__release-v9.20",
+      "trigger_type": "Lifecycle",
+      "raised_utc": "2026-12-21T14:06:14Z",
+      "sla_due_utc": "2026-12-22T14:06:14Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-21T14:06:14Z",
+      "summary": "ST-18/ST-19/EPIC-03 — journal-summary check: form (6) narrowing incl. past-tense \"cut\", reported-speech speaker and clause limits, abbreviation and line-break sentence ends",
+      "owning_authority": "AI Compliance & Governance Officer",
+      "resolved_by": "AI Compliance & Governance Officer (the user, in session)",
+      "resolution_summary": "Ruling (A‴): form (6) needs the subject directly or after a determiner/possessive/up/back, \"cut\" only after perhaps/maybe; reported speech only for trader/you/I/notes/journal and ends at \", so/but/therefore/yet/and\"; abbreviations and single line breaks do not end a sentence."
+    }
+  },
   "merge_gate": {
     "epics_merged": [
       "EPIC-01",
@@ -988,7 +1015,8 @@
     "2026-12-18T09:43:57Z — EPIC-06 PR #2404: human Director of Quality QA sign-off and Product Owner acceptance given by the user in session (holder of both roles), recorded in qa_evidence_EPIC-06.md Merge Gate Confirmations; merge left to the human developer.",
     "2026-12-18T09:54:35Z — EPIC-06 PR #2404 merged by the user (sachiv1984) 2026-12-18T09:54:01Z, merge commit 7b6c7d9a; EPIC-06 and ST-33–ST-36 set merged (STEP 4 step 2). Orphaned post-merge commit check: none. Step 3c: no pending EPIC branch exists yet (EPIC-02–05 not cut), nothing to sync.",
     "2026-12-21T08:06:01Z: EPIC-02 PR #2405 — human Director of Quality QA sign-off and Product Owner acceptance given in session by the user after the agent-mediated reviews (PR comment 7905671839); recorded in qa_evidence_EPIC-02.md Merge Gate Confirmations. BLG-OPS-233 (P3) filed at review (0bea4a25). Merge left to the user.",
-    "2026-12-21T08:27:22Z: EPIC-02 PR #2405 merged by sachiv1984 at 2026-12-21T08:26:30Z (merge commit e41d20d5); merge-gate resume-sync on main: EPIC-02 and its 5 stories set merged. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (step 3c): no EPIC-03/04/05 branch exists yet. Post-merge trackers open: BLG-SEC-48 (runbook §3 Part B, ST-09 AC 1-3), BLG-BE-247 (production RLS re-read)."
+    "2026-12-21T08:27:22Z: EPIC-02 PR #2405 merged by sachiv1984 at 2026-12-21T08:26:30Z (merge commit e41d20d5); merge-gate resume-sync on main: EPIC-02 and its 5 stories set merged. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (step 3c): no EPIC-03/04/05 branch exists yet. Post-merge trackers open: BLG-SEC-48 (runbook §3 Part B, ST-09 AC 1-3), BLG-BE-247 (production RLS re-read).",
+    "2026-12-21T14:06:14Z: EPIC-03 run started (run sprint --epic EPIC-03). STEP -1 passed (main level with origin, status Executing, sprint sealed; no SLA-breached open escalation). STEP 1: issues #2380-#2385 pre-exist. STEP 2: branch exec/2026-12-17__release-v9.20/EPIC-03 cut from main 970368aa. ST-17/ST-18/ST-19 rulings given by the user in session (ESC-EXEC-20261221-01, -02, both Resolved); the three stories reclassified delegated_decision → autonomous. ST-14 stays delegated_backend as ST-09 did: the engine builds the code, and the real-model re-run (AC 1-2) is a Human-Delegation."
   ],
   "sealed": false,
   "sealed_utc": null
