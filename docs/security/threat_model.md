@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
 **Class:** Class 2 (Reference Document / Security Policy)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-11-19 (BLG-FE-325 — React SPA row: script-src is 'self' only; the redirect script is an external file and the built page is checked against its CSP); prior — 2026-07-09 (initial version, ST-17, BLG-OPS-71); prior history retained — see prior entries in version control
+**Version:** 1.2
+**Last Updated:** 2026-12-18 (ST-09/ST-11, EPIC-02, v9.20 — access layer (BLG-SEC-48) and Supabase REST/RLS (BLG-BE-247) attack-surface rows; mitigation line); prior — 2026-11-19 (BLG-FE-325 — React SPA row: script-src is 'self' only; the redirect script is an external file and the built page is checked against its CSP); prior — 2026-07-09 (initial version, ST-17, BLG-OPS-71); prior history retained — see prior entries in version control
 **Story:** ST-17 (BLG-OPS-71, EPIC-03, v6.8)
 
 ---
@@ -29,6 +29,8 @@ FastAPI backend (Render) + React SPA frontend (Render static site) + Supabase-ho
 |---|---|---|
 | Public REST API (`backend/main.py` + routers) | ~85 endpoints across positions, trades, signals, portfolio, analytics, AI, digest | Global `api_key_middleware` requires `X-API-Key` on every route except `OPTIONS` and `GET /health`. `POST /digest/si05/send` additionally carries an explicit `Depends(_verify_api_key)` (`backend/routers/digest.py:240`) — confirmed fixed (BLG-BE-35, shipped v5.3 ST-08); no open auth gap on this endpoint. |
 | React SPA (static assets) | Public, served from Render static hosting | No auth at the CDN/static level (expected — the SPA itself calls the authenticated API); CSP configured in `public/index.html` restricts script/style/connect sources. *(Updated 2026-11-19, BLG-FE-325:)* `script-src` is `'self'` only — BLG-SEC-12 (v8.4) removed `'unsafe-inline'`, and the GitHub Pages redirect is now an external file, `public/spa-redirect.js`; `scripts/check_csp_inline_scripts.py` checks the built page in CI and before deploy. `style-src` still allows `'unsafe-inline'` (chart theming, see `docs/ops/csp_unsafe_inline_audit_2026-08-08.md`). |
+| Access layer (v9.20, ST-09, BLG-SEC-48) | Cloudflare Worker on `workers.dev` behind Cloudflare Access serves the SPA and forwards `/api` to Render; GitHub Pages becomes a redirect page | Access admits only the owner; the Worker re-checks Access's signed JWT and fails closed (403) if it is missing; Render refuses any request without `X-Edge-Secret` (`edge_secret_middleware`) except `GET /health` and `OPTIONS`; CI and scheduled jobs send the header from a GitHub secret. Built in v9.20; live once the owner completes `docs/ops/access_control_runbook.md` §3 (tracked by BLG-SEC-48 until then). |
+| Supabase REST API (`anon`/`authenticated` roles) | Supabase serves every `public` table over its REST API with the project's public key | Row-level security on every public table with no policies (data_model.md DS-46, v9.20 ST-11); the backend's runtime `CREATE TABLE`s switch it on and `scripts/check_backend_rls.py` fails CI when one does not. |
 | Supabase Postgres | All application state | Reached only via `DATABASE_URL` (Supavisor pooler, `sslmode=require`); not directly internet-exposed outside the backend's connection. |
 | Alpaca API | Trading data + order placement (paper and, per credential scope, potentially live) | `APCA_API_KEY_ID`/`APCA_API_SECRET_KEY`, Render env vars. |
 | Anthropic Claude API | AI briefing/chat/thesis generation | `ANTHROPIC_API_KEY`, Render env var; cannot be scope-restricted at the Anthropic platform level (confirmed in `docs/security/anthropic_api_key_scope_review.md`) — app-level cost audit logging (`claude_audit_log`) is the primary compensating control. |
@@ -66,7 +68,7 @@ FastAPI backend (Render) + React SPA frontend (Render static site) + Supabase-ho
 
 ## 5. Current Mitigations
 
-- **Authentication:** Global `X-API-Key` middleware (`backend/main.py`) on all routes except `OPTIONS`/`GET /health`.
+- **Authentication:** Global `X-API-Key` middleware (`backend/main.py`) on all routes except `OPTIONS`/`GET /health`. *(v9.20, ST-09:)* in front of it, Cloudflare Access plus the Worker's JWT check for the owner's browser, and `edge_secret_middleware` refusing direct calls without `X-Edge-Secret` (`docs/ops/access_control_runbook.md`).
 - **Input sanitization:** `_sanitize_signal_string()` (`database.py:584`) restricts ticker/market strings to `[A-Za-z0-9.\-/:]`, applied at all signal write paths.
 - **SQL column allowlisting:** `SIGNAL_UPDATABLE_COLUMNS` frozenset (`database.py:664`) — `update_signal()` raises on any key outside the allowlist; `PATCH /signals/{id}` (`main.py`) pre-validates the same allowlist before building the query. **Fixed this same sprint** (EPIC-01 ST-02, BLG-SEC-08, v6.8) — closes what was previously an open structural SQL-construction risk.
 - **Rate limiting:** Per-IP sliding-window limiter on AI endpoints (`POST /ai/daily-briefing` 10/min, `POST /ai/chat` 30/min) — the two endpoints with real per-call cost exposure.

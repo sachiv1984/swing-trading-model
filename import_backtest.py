@@ -43,6 +43,13 @@ from typing import Optional
 DRIFT_ALERT_THRESHOLD_GBP = 50.0
 
 
+def _edge_headers():
+    """X-Edge-Secret for the production API behind the access layer (ST-09,
+    BLG-SEC-48): set from EDGE_SHARED_SECRET when the workflow provides it."""
+    secret = os.environ.get("EDGE_SHARED_SECRET")
+    return {"X-Edge-Secret": secret} if secret else {}
+
+
 def check_drift_alert(
     trades_imported: int,
     trades_deleted: int,
@@ -244,7 +251,7 @@ def main():
 
     resp = requests.post(
         endpoint,
-        headers={"X-API-Key": api_key, "Content-Type": "application/json"},
+        headers={"X-API-Key": api_key, "Content-Type": "application/json", **_edge_headers()},
         data=json.dumps({"trades": trades, "yearly_performance": yearly, "open_positions": open_positions}),
         timeout=300,
     )

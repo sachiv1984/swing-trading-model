@@ -311,3 +311,24 @@ jobs:
 
       - name: Check frontend API calls against openapi.yaml
         run: python3 scripts/check_frontend_api_calls.py
+
+  backend_rls_step:
+    name: Backend CREATE TABLE Row-Level Security Check (ST-11)
+    runs-on: ubuntu-latest
+
+    # [EPIC-02][ST-11] — BLG-BE-247 (v9.20). Fails if any backend
+    # .execute("CREATE TABLE ...") has no enable_rls(cur, "<table>") (or
+    # ALTER TABLE ... ENABLE ROW LEVEL SECURITY) in the same function, so a
+    # new runtime table never starts with RLS off and open to Supabase's REST
+    # API. Skips backend/mutants/. Decision: docs/specs/data_model.md DS-46.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check every backend CREATE TABLE enables row-level security
+        run: python3 scripts/check_backend_rls.py

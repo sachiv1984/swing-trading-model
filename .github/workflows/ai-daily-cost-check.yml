@@ -36,6 +36,7 @@ jobs:
         env:
           API_URL: ${{ secrets.API_URL }}
           API_KEY: ${{ secrets.API_KEY }}
+          EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           if [ -z "$API_URL" ] || [ -z "$API_KEY" ]; then
             echo "::error::API_URL / API_KEY not configured as repo secrets; the daily cost check cannot run."
@@ -44,6 +45,7 @@ jobs:
           echo "Triggering daily AI cost check at $(date -u)..."
           curl --fail-with-body --max-time 120 -X POST "${API_URL}/ai/check-daily-cost" \
             -H "X-API-Key: ${API_KEY}" \
+            -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}" \
             -H "Content-Type: application/json"
           echo ""
           echo "Daily AI cost check trigger complete."

@@ -58,6 +58,7 @@ from decimal import Decimal
 from datetime import timedelta, timezone
 import time
 import os
+import hmac
 import requests
 from config import API_TITLE
 from config import ALLOWED_ORIGINS
@@ -280,6 +281,36 @@ async def api_key_middleware(request: Request, call_next):
         return JSONResponse(
             status_code=401,
             content={"status": "error", "message": "Unauthorized"},
+        )
+    return await call_next(request)
+
+
+# ST-09 (EPIC-02, v9.20, BLG-SEC-48): the access layer. The owner reaches the
+# app through a Cloudflare Worker behind Cloudflare Access; the Worker adds
+# EDGE_SECRET_HEADER to every request it forwards. With EDGE_SHARED_SECRET set
+# on Render, a request without it (a direct call to the public onrender.com
+# URL) is refused, so Access cannot be bypassed. CI and scheduled workflows send
+# the same header from a GitHub secret. Unset (local dev, staging until the
+# owner switches it on): no check. GET /health stays open for Render's own
+# health check and the uptime alert; OPTIONS for CORS preflights. Runbook:
+# docs/ops/access_control_runbook.md.
+EDGE_SECRET_HEADER = "X-Edge-Secret"
+
+
+@app.middleware("http")
+async def edge_secret_middleware(request: Request, call_next):
+    expected = os.environ.get("EDGE_SHARED_SECRET")
+    if not expected:
+        return await call_next(request)
+    if request.method == "OPTIONS":
+        return await call_next(request)
+    if request.method == "GET" and request.url.path == "/health":
+        return await call_next(request)
+    provided = request.headers.get(EDGE_SECRET_HEADER) or ""
+    if not hmac.compare_digest(provided.encode(), expected.encode()):
+        return JSONResponse(
+            status_code=403,
+            content={"status": "error", "message": "Forbidden"},
         )
     return await call_next(request)
 

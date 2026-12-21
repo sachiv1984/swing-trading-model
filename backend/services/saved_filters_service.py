@@ -16,6 +16,7 @@ import logging
 from typing import Dict, List
 
 from database import get_db
+from db_rls import enable_rls
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +38,7 @@ def ensure_saved_filters_table() -> None:
                     CONSTRAINT uq_saved_filters_portfolio_name UNIQUE (portfolio_id, name)
                 )
             """)
+            enable_rls(cur, "saved_filters")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_saved_filters_portfolio
                     ON saved_filters(portfolio_id)

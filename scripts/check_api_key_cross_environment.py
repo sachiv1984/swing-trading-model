@@ -56,7 +56,7 @@ def get_env_config():
     return values
 
 
-def probe(base_url, api_key):
+def probe(base_url, api_key, edge_secret=None):
     """Return the HTTP status code from a GET request with the given key,
     or None if the probe itself failed (network/timeout/TLS/DNS error)
     rather than producing a meaningful HTTP status.
@@ -69,9 +69,16 @@ def probe(base_url, api_key):
     conflated with a genuine finding (previously it crashed the script
     entirely -- see EXIT_ERROR comment above).
     """
+    headers = {"X-API-Key": api_key}
+    if edge_secret:
+        # ST-09 (BLG-SEC-48): production sits behind the access layer and
+        # refuses (403) any request without the Worker's secret, whatever the
+        # API key. Sent to production only, so the 200/401 below still tests
+        # the keys. Staging is unchanged and never receives it.
+        headers["X-Edge-Secret"] = edge_secret
     req = Request(
         f"{base_url.rstrip('/')}{CHECK_PATH}",
-        headers={"X-API-Key": api_key},
+        headers=headers,
         method="GET",
     )
     try:
@@ -127,8 +134,9 @@ def _label(ok):
 def main():
     config = get_env_config()
 
-    prod_with_prod_key = probe(config["PROD_API_URL"], config["PROD_API_KEY"])
-    prod_with_staging_key = probe(config["PROD_API_URL"], config["STAGING_API_KEY"])
+    edge = os.environ.get("EDGE_SHARED_SECRET") or None
+    prod_with_prod_key = probe(config["PROD_API_URL"], config["PROD_API_KEY"], edge)
+    prod_with_staging_key = probe(config["PROD_API_URL"], config["STAGING_API_KEY"], edge)
     staging_with_staging_key = probe(config["STAGING_API_URL"], config["STAGING_API_KEY"])
     staging_with_prod_key = probe(config["STAGING_API_URL"], config["PROD_API_KEY"])
 

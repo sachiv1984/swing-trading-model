@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-18 (session — 1 new item added: BLG-GOV-436, from the PR #2404 EPIC-06 review); prior — 2026-12-18 (session — 1 new item added: BLG-FE-359, from the v9.20 EPIC-01 Product Owner review); prior — 2026-12-17 (ST-06, EPIC-01, v9.20 — BLG-QA-287 cause recorded: a wcag22 detector artifact, quarantine ended); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-21 (session — 1 new item added: BLG-OPS-233, from the PR #2405 EPIC-02 review); prior — 2026-12-18 (session — 1 new item added: BLG-GOV-436, from the PR #2404 EPIC-06 review); prior — 2026-12-18 (session — 1 new item added: BLG-FE-359, from the v9.20 EPIC-01 Product Owner review); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8331,5 +8331,27 @@ ST-37 added `.github/workflows/requirements-resolve-pinned-python.yml`, which fa
 **Acceptance Criteria**
 - `strategy_benchmark.md` and the rendered page agree: either both have the Panel 1 P&L chart or neither mentions it (grep for "PnL bar chart" / "P&L bar chart" in the spec).
 - If built: the chart passes the wcag22 1.1.1 check and has a summary and Show data table asserted in Playwright, recorded in the executing cycle's QA evidence log.
+
+---
+
+### BLG-OPS-233 — Rewrite API redirect Location headers in the access-layer Worker
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure (Security)
+**Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
+**Source:** PR #2405 review (EPIC-02, ST-09, v9.20, agent-mediated Director of Quality review) — 2026-12-21
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+`edge/worker.js` `forwardToApi` fetches the API with `redirect: 'manual'` and returns the API's 3xx response unchanged. FastAPI builds the `Location` header from the upstream host, so it points at the Render `API_ORIGIN` (`*.onrender.com`) with no `/api` prefix. A browser following such a redirect (for example a trailing-slash 307) leaves the Worker origin and calls Render directly without `X-Edge-Secret`, so it gets a 403 and a CORS failure instead of the data. This is latent today: no backend route or frontend call has a trailing-slash mismatch, but the first one added after the access layer is switched on would fail only in production.
+
+**Scope**
+- In `forwardToApi`, when the response `Location` is on `API_ORIGIN`, rewrite it to the request's own origin with the `/api` prefix; leave any other host unchanged
+- Add `edge/worker.test.mjs` cases for both
+
+**Acceptance Criteria**
+- A 307 from the API whose `Location` is on `API_ORIGIN` reaches the browser as `/api/<path>` on the Worker origin (unit test in `edge/worker.test.mjs`)
+- A `Location` on any other host passes through unchanged (unit test)
+- Edge Worker Tests pass in CI, with the run ID recorded in the executing cycle's QA evidence log
 
 ---

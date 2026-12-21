@@ -26,6 +26,7 @@ from services.screener_data_service import fetch_ohlcv
 from services.screener_engine import compute_screener_result
 from utils import api_attribution
 from utils.upstream_call import bounded_upstream_call, get_timeout
+from db_rls import enable_rls
 
 YF_MAX_CONCURRENT = int(os.environ.get("YF_MAX_CONCURRENT", "5"))
 
@@ -60,6 +61,7 @@ def ensure_screener_results_table() -> None:
                     failure_rate NUMERIC
                 )
             """)
+            enable_rls(cur, "screener_runs")
             # Add columns to existing tables that may predate this schema
             cur.execute("""
                 ALTER TABLE screener_runs
@@ -98,6 +100,7 @@ def ensure_screener_results_table() -> None:
                     news_headlines JSONB DEFAULT '[]'
                 )
             """)
+            enable_rls(cur, "screener_results")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_screener_results_run_id
                 ON screener_results (run_id)

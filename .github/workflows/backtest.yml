@@ -66,6 +66,7 @@ jobs:
         env:
           API_URL: ${{ secrets.API_URL }}
           RENDER_API_KEY: ${{ secrets.API_KEY }}
+          EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           set +e
           python import_backtest.py --api-url "${API_URL}"
