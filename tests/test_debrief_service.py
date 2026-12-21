@@ -492,8 +492,8 @@ class TestPromptIncludesTrailingStopContext:
 
         user = captured["user"]
         assert "Exit reason: Stop Loss Hit" in user
-        assert "Stop at exit: 1055.0" in user
-        assert "Initial stop: 702.85" in user
+        assert "Stop at exit, the stop level recorded on the position, not the exit price (USD): 1055.0" in user
+        assert "Initial stop level (USD): 702.85" in user
         assert "Exit was a trailing stop above entry (computed): yes" in user
         assert "R achieved (computed): 2.24" in user
         assert "Holding days: 16" in user
@@ -502,7 +502,7 @@ class TestPromptIncludesTrailingStopContext:
         # derived R reaches the persisted debrief's compliance outcome.
         mock_get_position.assert_called_once_with("pos-ex1")
         assert mock_audit.call_args.kwargs["compliance_check_result"] == "pass"
-        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.2"
+        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.3"
 
 
 # ─── ST-22 (BLG-BE-226, v9.19) — R achieved and the R target on one basis ──
@@ -829,3 +829,92 @@ def test_a_correctly_repeated_note_amount_passes(note, text):
     source = {"exit_price": 100.0, "r_achieved": 2.5, "holding_days": 3, "pnl_pct": 50}
     trade = {"entry_note": note, "exit_note": None}
     assert numeric_cross_check(text, source, note_numbers(trade)), unmatched_numbers(text, source, note_numbers(trade))
+
+
+# ─── ST-14 (BLG-AI-41, v9.20) — every prompt figure carries its unit ────────
+# Figures from the v9.19 production regeneration record
+# (docs/ops/debrief_numeric_check_failures_20261215.md): DELL 2026-09-24
+# entered at $548.50 with a $500 plan stop and exited at $540.50 under a
+# $548.50 stop, with a +£0.29 GBP P&L (the exchange rate moved); SNDK
+# 2026-06-23 filled at $2,003.01 under a $2,048.82 stop at exit.
+
+def _capture_prompt(trade, plans, position):
+    captured = {}
+
+    def fake_call(system, user, *a, **k):
+        captured["system"], captured["user"] = system, user
+        return ("The exit came 5 days after entry.", MagicMock(input_tokens=1, output_tokens=1))
+
+    with patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key"), \
+         patch("services.debrief_service.get_trade_by_id", return_value=dict(trade)), \
+         patch("services.debrief_service.get_trade_plans_by_position", return_value=plans), \
+         patch("services.debrief_service.get_position_by_id", return_value=dict(position)), \
+         patch("services.debrief_service.get_red_flag_events", return_value={"items": []}), \
+         patch("services.debrief_service.create_trade_debrief", return_value={
+             "summary_text": "x", "focus_area_text": None, "generation_status": "ok",
+             "model_version": "m", "prompt_version": "v1.3", "generated_at": None}), \
+         patch("services.debrief_service.create_claude_audit_entry") as audit, \
+         patch("services.debrief_service._call_claude", side_effect=fake_call):
+        generate_trade_debrief(trade["id"])
+    captured["audit"] = audit
+    return captured
+
+
+_DELL_TRADE = {"id": "t-dell", "portfolio_id": "pf-1", "position_id": "pos-dell", "ticker": "DELL",
+               "market": "US", "entry_price": 548.50, "exit_price": 540.50, "exit_reason": "Stop Loss Hit",
+               "holding_days": 5, "pnl": 0.29, "pnl_pct": 0.05,
+               "exit_note": "Price dropped $24 from the high before the stop."}
+_DELL_PLAN = {"planned_entry_price": 548.50, "planned_stop_price": 500.0, "r_target": 2.0, "status": "closed"}
+_DELL_POSITION = {"initial_stop": 500.0, "current_stop": 548.50}
+
+
+class TestPromptLabelsEveryFigure:
+    def test_us_trade_labels_prices_usd_and_pnl_gbp(self):
+        c = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)
+        user = c["user"]
+        assert "Price currency: USD" in user
+        assert "Entry price (USD): 548.5" in user
+        assert "Planned stop level (USD): 500.0" in user
+        assert "Exit price, the price the position was sold at (USD): 540.5" in user
+        assert "P&L in GBP, the account currency (includes any exchange-rate move): 0.29" in user
+        assert "P&L % (return on the GBP cost): 0.05" in user
+        assert "Stop at exit, the stop level recorded on the position, not the exit price (USD): 548.5" in user
+        assert ("Journal context (the trader's own words and system flags; a figure in a note "
+                "belongs to the note, not to the recorded P&L or exit): Exit note:") in user
+        # No bare, unlabelled figure lines remain.
+        assert "fill" not in user  # entry_price is the user's entry, not the broker fill
+        for bare in ("\nP&L: ", "\nP&L %: ", "\nExit price: ", "\nStop at exit: ", "\nActual entry: "):
+            assert bare not in user
+
+    def test_system_prompt_states_the_three_rules(self):
+        system = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)["system"]
+        assert "never a price move" in system
+        assert "never give it as the exit price" in system
+        assert "attribute it to the note" in system
+
+    def test_uk_and_unknown_market_currency(self):
+        uk = dict(_DELL_TRADE, market="UK", ticker="BARC")
+        assert "Exit price, the price the position was sold at (GBP): 540.5" in _capture_prompt(uk, [], _DELL_POSITION)["user"]
+        unknown = dict(_DELL_TRADE, market=None)
+        assert ("Exit price, the price the position was sold at (the trade's price currency): 540.5"
+                in _capture_prompt(unknown, [], _DELL_POSITION)["user"])
+
+    def test_sndk_fill_and_stop_are_separate_lines(self):
+        trade = {"id": "t-sndk", "portfolio_id": "pf-1", "position_id": "pos-sndk", "ticker": "SNDK",
+                 "market": "US", "entry_price": 1500.0, "exit_price": 2003.01, "exit_reason": "Trailing Stop",
+                 "holding_days": 30, "pnl": 250.0, "pnl_pct": 30.0}
+        user = _capture_prompt(trade, [], {"initial_stop": 1300.0, "current_stop": 2048.82})["user"]
+        assert "Exit price, the price the position was sold at (USD): 2003.01" in user
+        assert "not the exit price (USD): 2048.82" in user
+
+    def test_prompt_version_bumped_and_number_check_unchanged(self):
+        from services import debrief_service
+        c = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)
+        assert debrief_service.PROMPT_VERSION == "v1.3"
+        assert c["audit"].call_args.kwargs["prompt_version"] == "v1.3"
+        # Condition 2 unchanged: a figure the prompt does not give still fails,
+        # and the note's "$24" still passes only as the note marks it.
+        source = {"exit_price": 540.5, "pnl": 0.29, "stop_at_exit": 548.5}
+        notes = note_numbers(_DELL_TRADE)
+        assert not numeric_cross_check("It exited at $48.50 below the stop.", source, notes)
+        assert numeric_cross_check("Your exit note mentions a $24 drop.", source, notes)

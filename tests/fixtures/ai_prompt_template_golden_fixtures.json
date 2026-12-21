@@ -25,8 +25,8 @@
     "debrief focus_area system (POST /trades/{id}/debrief)": {
       "file": "backend/services/debrief_service.py",
       "constant": "_FOCUS_AREA_SYSTEM",
-      "prompt_version": "v1.1",
-      "sha256": "a00224225602523b7b6a08d5918a11db67cce78142fae6efc1d86202cb71864d"
+      "prompt_version": "v1.3",
+      "sha256": "b4752c04da6c2defca6899ca3044100618d703b0dc0706c8c9444cbdf59dbde0"
     }
   }
 }

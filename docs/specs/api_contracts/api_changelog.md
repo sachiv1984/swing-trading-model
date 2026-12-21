@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.40.0
-**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — v9.19.0 entry: trade_endpoints.md v2.9.0, debrief R basis); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — v9.19.0 entry: digest_endpoints.md v0.9, `alerts_dismissed_7d` wording); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — v9.19.0 entry: position_endpoints.md v2.26.0, exit idempotency_key); prior history retained — see prior entries in version control
+**Version:** 1.41.0
+**Last Updated:** 2026-12-21 (ST-14, EPIC-03, v9.20, BLG-AI-41 — v9.20.0 entry: trade_endpoints.md v2.10.0, debrief prompt v1.3); prior — 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — v9.19.0 entry: trade_endpoints.md v2.9.0, debrief R basis); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — v9.19.0 entry: digest_endpoints.md v0.9, `alerts_dismissed_7d` wording); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -35,6 +35,19 @@ Rules:
 **Conformance check (this story):** reviewed all existing entries in this file (`v8.9.0` down through the backfilled `v7.9.0`/`v8.2.0` entries) against the template above. **All existing entries already conform** — no migration note required. This is expected: the template above is a formalisation of the structure every entry already used ad hoc, not a new structure being retrofitted.
 
 **Sign-off:** Head of Specs Team — Approved. Formalising an already-consistently-used structure (rather than introducing a new one requiring migration) is the right scope for this story — the conformance check confirms there was nothing to migrate. Sprint Execution Engine (agent-mediated, Head of Specs Team role — §5.3), 2026-09-08.
+
+---
+
+## v9.20.0 (2026-12-17 — Release v9.20)
+
+### trade_endpoints.md — v2.10.0 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-14
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /trades/{trade_id}/debrief | The focus-area prompt labels each figure with its unit, the exit price as the sale price, the stop at exit as a stop level and the notes as the trader's own words (BLG-AI-41). `prompt_version` v1.2 → v1.3. Response schema unchanged. |
 
 ---
 

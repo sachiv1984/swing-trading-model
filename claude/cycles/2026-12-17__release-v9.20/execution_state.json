@@ -401,23 +401,26 @@
         "ST-14": {
           "title": "Label what each number in the debrief prompt is, so the focus sentence states it correctly",
           "classification": "delegated_backend",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2380,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261221-01",
           "blocked_since_utc": null,
-          "unblock_criteria": null,
+          "unblock_criteria": "Real-model re-run of the six production debriefs at prompt v1.3 recorded (AC 1-2); else post-merge via BLG-AI-41",
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/api_contracts/trade_endpoints.md#POST /trades/{trade_id}/debrief",
+            "backend/services/debrief_service.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
-          "last_completed_substep": null,
+          "last_completed_substep": "3.1.A.2c",
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-21 pass A — 1 done (pnl GBP and pnl_pct the return on GBP cost, traced to calculations.calculate_realized_pnl; prices native, stops positions.current_stop/initial_stop native; currency named from trade.market, unknown market gets a generic label); 2 done (US/UK/null market label cases tested; DELL and SNDK figures from the v9.19 record); 7 done (stop_at_exit = positions.current_stop confirmed, debrief_service.py:406); 17 done (prompt_version readers: audit rows, the stored debrief, a test pinning v1.2 and the golden-fixture registry, which the first pass missed — caught by the review, fixture updated); 18 done (fixtures from the v9.19 production record's figures); 3,4,5 (medium→high: FX wording),6,8,11,19,20,21,23,24 N/A or done — no UI, no threshold, no date rule; real-model re-run (AC 1-2) needs the user's key → DEL-20261221-01, batched with ST-17's production read | First-time-right: 2026-12-21 pass B — 9 done (both review findings fixed in this commit: golden-fixture hash/version; entry_price is the user's entry, not the broker fill (trade_history.fill_price), so no line calls a price a fill); 10 done (trade_endpoints.md 2.10.0, api_changelog v9.20.0; no openapi change); 13 N/A (no table edited); 18 done (DELL/SNDK figures from the v9.19 record); full backend suite 4440 passed (2 import-isolation tests fail only on the git-ignored local backend/mutants tree)"
         },
         "ST-15": {
           "title": "Give the chat the market regime and label the risk-off flag it reads",
