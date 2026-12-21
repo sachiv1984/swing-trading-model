@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-21 (session — 1 new item added: BLG-OPS-234, from the ST-09 Worker switch-on); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-233, from the PR #2405 EPIC-02 review); prior — 2026-12-18 (session — 1 new item added: BLG-GOV-436, from the PR #2404 EPIC-06 review); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-21 (session — 1 new item added: BLG-OPS-235, from the ST-09 post-merge workflow check); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-234, from the ST-09 Worker switch-on); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-233, from the PR #2405 EPIC-02 review); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8377,5 +8377,28 @@ At the first Worker deploy (deploy run 50764929008, 2026-12-21), `EDGE_SHARED_SE
 - A deploy against a Worker without the `EDGE_SHARED_SECRET` secret fails before `wrangler deploy`, with a message naming the runbook step (shown by a dispatched run or a scripted test, run ID recorded in the executing cycle's QA evidence log)
 - The next Worker deploy log has no preview-URL warning and no Worker variable value
 - `access_control_runbook.md` §3 Part A says the Worker value must be a Secret
+
+---
+
+### BLG-OPS-235 — Make the post-grace stop-health check read the stop field GET /positions actually returns
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure (Monitoring)
+**Owner:** Infrastructure & Operations Owner; QA & Testing Owner
+**Source:** ST-09 post-merge workflow check (EPIC-02, v9.20, BLG-SEC-48) — run 50796980933 flagged WDC "post-grace position has no stop (current_stop=None)"; the production row (read-only, 2026-12-21) has `current_stop` 438.18 — 2026-12-21
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`scripts/check_post_grace_stop_health.py` (`post-deploy-stop-health.yml`) reads `current_stop` from each `GET /positions` row (line 83). That endpoint never returns a field by that name: it returns the stop as `stop_price_native` and `current_trailing_stop_native` (`backend/services/position_service.py` `get_positions_with_prices`). Only `/positions/analyze` returns `current_stop`. So the check reports "no stop" for every open position past grace, and fails and sends a Telegram alert every weekday (failed on every scheduled run seen, 2026-12-15 to 2026-12-18, and on dispatch run 50796980933). A monitor that always fails cannot catch a position that really has no stop. Its tests did not catch the mismatch because their fixtures use `current_stop` (`tests/test_post_grace_stop_health.py`), not the endpoint's real response shape.
+
+**Scope**
+- Read the post-grace stop from `stop_price_native` (the native stop `GET /positions` shows after grace)
+- Rebuild the test fixtures from a real `GET /positions` row (field names from `get_positions_with_prices`), keeping the grace, awaiting-first-recompute and multiplier cases
+- Add a test that fails if the check reads a field the endpoint does not return (for example, a fixture built from the function's own output keys)
+- Confirm `docs/specs/api_contracts/` and `openapi.yaml` name the same stop fields for `GET /positions`
+
+**Acceptance Criteria**
+- With a real-shaped `GET /positions` row whose `stop_price_native` > 0 and multiplier is a §11 value, the check reports no violation; with `stop_price_native` 0 or missing on a post-grace row, it reports one (pytest)
+- A dispatched `post-deploy-stop-health.yml` run against production passes while every open post-grace position has a stop, with the run ID recorded in the executing cycle's QA evidence log
 
 ---
