@@ -34,7 +34,7 @@ Last Updated: 2026-12-18
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** <pending>
-- **Product Owner acceptance:** <pending>
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-21T08:06:01Z on PR #2405 at head `0bea4a25`, after the agent-mediated reviews (PR comment 7905671839, Approved with Comments). Comments accepted: BLG-OPS-233 (P3) filed; `HEAD /health` to be checked during runbook §3 Part B.
+- **Product Owner acceptance:** Product Owner (the user, human), given in session 2026-12-21T08:06:01Z on PR #2405. ST-09 accepted as Pass_with_deviation, with AC 1–3 post-merge under BLG-SEC-48; ST-11's production re-read post-merge under BLG-BE-247.
 - **Merge:** <pending>
-- **P1/P2 found defects filed during this EPIC:** none
+- **P1/P2 found defects filed during this EPIC:** none (BLG-OPS-233, filed at PR review, is P3)
