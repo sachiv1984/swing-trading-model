@@ -8166,6 +8166,8 @@ The regenerated INTC 2026-09-08 debrief says "exited at $105.50 when the stop at
 - A trade that exits at or just under its stop (DELL 2026-09-24's figures) still says the stop was hit
 - The count of affected production trades is recorded in this item or the ops record
 
+**Notes:** Production count (ST-17, EPIC-03, v9.20; read-only Supabase MCP query shown to and approved by the user, 2026-12-21): 18 stop exits (`exit_reason` containing "stop"), none without a recorded stop; 2 have an exit more than 2% above the recorded stop (T = 2%, ruling ESC-EXEC-20261221-01), and both have a stored debrief whose summary names the stop. Those 2 summaries change only when regenerated after deploy.
+
 ---
 
 ### BLG-BE-247 — Turn on row-level security for every table the backend creates, and check it in CI

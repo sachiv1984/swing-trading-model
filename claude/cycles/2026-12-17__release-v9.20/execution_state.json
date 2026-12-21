@@ -420,7 +420,7 @@
           "deviations_filed": false,
           "last_completed_substep": "3.1.A.2c",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-21 pass A — 1 done (pnl GBP and pnl_pct the return on GBP cost, traced to calculations.calculate_realized_pnl; prices native, stops positions.current_stop/initial_stop native; currency named from trade.market, unknown market gets a generic label); 2 done (US/UK/null market label cases tested; DELL and SNDK figures from the v9.19 record); 7 done (stop_at_exit = positions.current_stop confirmed, debrief_service.py:406); 17 done (prompt_version readers: audit rows, the stored debrief, a test pinning v1.2 and the golden-fixture registry, which the first pass missed — caught by the review, fixture updated); 18 done (fixtures from the v9.19 production record's figures); 3,4,5 (medium→high: FX wording),6,8,11,19,20,21,23,24 N/A or done — no UI, no threshold, no date rule; real-model re-run (AC 1-2) needs the user's key → DEL-20261221-01, batched with ST-17's production read | First-time-right: 2026-12-21 pass B — 9 done (both review findings fixed in this commit: golden-fixture hash/version; entry_price is the user's entry, not the broker fill (trade_history.fill_price), so no line calls a price a fill); 10 done (trade_endpoints.md 2.10.0, api_changelog v9.20.0; no openapi change); 13 N/A (no table edited); 18 done (DELL/SNDK figures from the v9.19 record); full backend suite 4440 passed (2 import-isolation tests fail only on the git-ignored local backend/mutants tree)"
+          "notes": "First-time-right: 2026-12-21 pass A — 1 done (pnl GBP and pnl_pct the return on GBP cost, traced to calculations.calculate_realized_pnl; prices native, stops positions.current_stop/initial_stop native; currency named from trade.market, unknown market gets a generic label); 2 done (US/UK/null market label cases tested; DELL and SNDK figures from the v9.19 record); 7 done (stop_at_exit = positions.current_stop confirmed, debrief_service.py:406); 17 done (prompt_version readers: audit rows, the stored debrief, a test pinning v1.2 and the golden-fixture registry, which the first pass missed — caught by the review, fixture updated); 18 done (fixtures from the v9.19 production record's figures); 3,4,5 (medium→high: FX wording),6,8,11,19,20,21,23,24 N/A or done — no UI, no threshold, no date rule; real-model re-run (AC 1-2) needs the user's key → DEL-20261221-01, batched with ST-17's production read | First-time-right: 2026-12-21 pass B — 9 done (both review findings fixed in this commit: golden-fixture hash/version; entry_price is the user's entry, not the broker fill (trade_history.fill_price), so no line calls a price a fill); 10 done (trade_endpoints.md 2.10.0, api_changelog v9.20.0; no openapi change); 13 N/A (no table edited); 18 done (DELL/SNDK figures from the v9.19 record); full backend suite 4440 passed (2 import-isolation tests fail only on the git-ignored local backend/mutants tree) | 2026-12-21: AC 1-2 post-merge by the user's choice (tracked by BLG-AI-41; DEL-20261221-01 status Post-merge); story graded on AC 3."
         },
         "ST-15": {
           "title": "Give the chat the market regime and label the risk-off flag it reads",
@@ -467,7 +467,7 @@
         "ST-17": {
           "title": "Stop the debrief summary saying a stop was hit when the exit was far above it",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2383,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
@@ -477,13 +477,17 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/metrics_definitions.md#Debrief Stop-Hit Tolerance",
+            "docs/specs/api_contracts/trade_endpoints.md#POST /trades/{trade_id}/debrief",
+            "docs/design/2026-12-17__release-v9.20/trade-figures/decision_record.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-21 pass A — 2 done (design record §3.3 rows all tested incl. inclusive boundary 102.00/102.01 and a non-exact 548.50×1.02; null stop and non-stop exit unchanged); 7 done (stop_at_exit = positions.current_stop; only derive_trade_figures/_build_summary_text read trailing_stop_exit, no other caller); 11 done (no user-set stop tolerance exists; ruled T only); 18 done (INTC, DELL, MU real figures); 20 raised and ruled (MU's real summary also stops naming its trailing stop — 4.7% above; follows the ruling, reported to the user); 16 done (production count via approved MCP read: 18 stop exits, 2 not counted, both with stored debriefs → BLG-BE-246 Notes); prompt number '2%' kept out of the prompt text (the number check would fail a model that repeated it); 1,3,4,5(high),6,8,17,19,21,23,24 N/A or done | pass B — 9, 10 (metrics_definitions 1.42.0, trade_endpoints 2.11.0, api_changelog), 13 (new tables read back), 18 done"
         },
         "ST-18": {
           "title": "Journal summary check: form (6) noun false positives and reported-speech gaps",

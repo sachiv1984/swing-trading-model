@@ -26,7 +26,7 @@
       "file": "backend/services/debrief_service.py",
       "constant": "_FOCUS_AREA_SYSTEM",
       "prompt_version": "v1.3",
-      "sha256": "b4752c04da6c2defca6899ca3044100618d703b0dc0706c8c9444cbdf59dbde0"
+      "sha256": "613d4d349342ae569b7d90b94443f267acee06d041fa19ceab3b62b1cf090e73"
     }
   }
 }

@@ -69,4 +69,4 @@ Last Updated: 2026-12-18
 - **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; a local run, no GitHub Actions workflow.
 - **Unblock criteria:** the key supplied for the run in session (or the run done by the user) and the results recorded in the ops record. If not met in-sprint, AC 1–2 are `post-merge`, tracked by BLG-AI-41 (sealed plan).
 - **Commit format required:** `[EPIC-03][ST-14] <description>` pushed to `exec/2026-12-17__release-v9.20/EPIC-03`
-- **Status:** Pending
+- **Status:** Post-merge — the user chose, 2026-12-21 in session, to leave AC 1–2 post-merge as the sealed plan allows: regenerate the six debriefs on production after deploy and record the result. Tracked by BLG-AI-41 (stays open until met).
