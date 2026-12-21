@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.11.0
-**Last Updated:** 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — debrief `summary_text` names a stop as hit only when the exit is within 2% above it (metrics_definitions.md §Debrief Stop-Hit Tolerance); prompt v1.3 gains the same flag); prior — 2026-12-21 (ST-14, EPIC-03, v9.20, BLG-AI-41 — debrief focus-area prompt labels every figure with its unit, the exit price as the sale price, the stop at exit as a stop level and the notes as the trader's own words; `prompt_version` v1.3); prior — 2026-12-15 (ST-22/ST-23, EPIC-03, v9.19, BLG-BE-226, BLG-AI-35 — debrief note numbers pass the number check as written; debrief R achieved is measured from the plan stop when the plan has one below entry and an R target; `prompt_version` v1.2; ruling DEL-20261215-02); prior history retained — see prior entries in version control
+**Version:** 2.12.0
+**Last Updated:** 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — `GET /trades/{trade_id}/plan-vs-reality` measures R on the debrief's plan choice and basis and returns `r_basis`/`r_stop`); prior — 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — debrief `summary_text` names a stop as hit only when the exit is within 2% above it (metrics_definitions.md §Debrief Stop-Hit Tolerance); prompt v1.3 gains the same flag); prior — 2026-12-21 (ST-14, EPIC-03, v9.20, BLG-AI-41 — debrief focus-area prompt labels every figure with its unit, the exit price as the sale price, the stop at exit as a stop level and the notes as the trader's own words; `prompt_version` v1.3); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -321,6 +321,8 @@ Returns the plan vs reality comparison for a closed trade that has a linked trad
     "plan_linked": true,
     "trade_plan_id": "uuid",
     "r_achieved": 1.8,
+    "r_basis": "initial_stop",
+    "r_stop": 702.85,
     "r_target": 2.0,
     "r_delta": -0.2,
     "entry_delta_pct": null,
@@ -333,6 +335,10 @@ Returns the plan vs reality comparison for a closed trade that has a linked trad
   }
 }
 ```
+
+**Which plan (v2.12.0, ST-16, BLG-BE-245):** the position's `active` or `closed` plan, else its newest plan not `abandoned`, else its newest plan — the debrief's choice (`services/trade_r_basis.choose_trade_plan`). Before v2.12.0 the endpoint looked for `active`, `completed` or `draft`, and `trade_plans.status` has no `completed`, so a newer draft was picked over the closed plan that was traded.
+
+**Stored figures:** nothing is stored. The endpoint computes on every read; `trade_history.plan_vs_reality` (added by `ensure_plan_vs_reality_columns()`) has no writer or reader, and production held no non-null value on 2026-12-21 (26 rows, read-only check). Existing trades show the new basis with no recompute.
 
 **`entry_delta_pct`** is null until `planned_entry_price` is snapshotted to `trade_plans` (deferred to Arc 4 proper per `arc4_data_requirements.md §3.1`).
 
@@ -348,11 +354,13 @@ Returns the plan vs reality comparison for a closed trade that has a linked trad
 |-------|------|-------------|
 | plan_linked | boolean | Whether a trade plan was linked |
 | trade_plan_id | uuid | ID of the linked trade plan |
-| r_achieved | float \| null | Actual R-multiple: (exit − entry) / (entry − initial_stop) |
+| r_achieved | float \| null | R achieved: (exit − entry) / (entry − stop), rounded to 2 dp. *(v2.12.0, ST-16, BLG-BE-245)* The stop is the debrief's basis (`metrics_definitions.md` §Debrief R Achieved Against the Plan Target, shared helper `services/trade_r_basis.py`): the plan's `planned_stop_price` when the plan is not `abandoned`, has `r_target` above 0 and a stop above 0 and below entry; otherwise `positions.initial_stop`. Null when entry, exit or the stop is missing, or entry − stop is zero or negative (before v2.12.0: initial stop always, and null only when entry − stop was zero). The panel and the debrief show the same value for the same trade |
+| r_basis | string \| null | *(v2.12.0)* `"planned_stop"` or `"initial_stop"`: the stop `r_achieved` is measured from. Null when `r_achieved` is null |
+| r_stop | float \| null | *(v2.12.0)* That stop, in the trade's native currency. Null when `r_achieved` is null |
 | r_target | float \| null | Planned R target from trade_plans.r_target |
 | r_delta | float \| null | r_achieved − r_target |
 | entry_delta_pct | float \| null | Entry timing accuracy (% deviation from planned entry). null pending Arc 4 snapshot. |
-| stop_discipline | string | "on_plan" / "minor_deviation" / "deviation" / "not_captured" |
+| stop_discipline | string | "on_plan" / "minor_deviation" / "deviation" / "not_captured". *(v2.12.0)* A plan stop of 0 or below is "not_captured" (before, it divided by zero and the endpoint returned 500) |
 | exit_reason_actual | string \| null | trade_history.exit_reason |
 | exit_reason_planned | string \| null | trade_plans.early_exit_conditions |
 | lifecycle_state_at_exit | string \| null | Position lifecycle state at close |
@@ -513,6 +521,7 @@ Same shape as `GET /trades/{trade_id}/debrief` above.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.12.0 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245): `GET /trades/{trade_id}/plan-vs-reality` measures `r_achieved` (and `r_delta`) on the debrief's plan choice and R basis through one shared helper, and gains `r_basis` and `r_stop`; a plan stop of 0 or below gives `stop_discipline: "not_captured"` instead of a 500. `trade_history.plan_vs_reality` is not written or recomputed (no writer; computed on read). `openapi.yaml` updated. |
 | 2.11.0 | 2026-12-21 | ST-17 (EPIC-03, v9.20, BLG-BE-246; ruling ESC-EXEC-20261221-01, T = 2%): `POST /trades/{trade_id}/debrief` `summary_text` names a stop as hit only when the exit is a stop exit at or below the stop × 1.02, in both stop sentences; otherwise it states the exit reason ("exited at $105.50 (Trailing Stop)"). The focus-area prompt (still `v1.3`, one combined bump with ST-14, neither shipped) gains the matching computed line. Response schema unchanged; no `openapi.yaml` change. |
 | 2.10.0 | 2026-12-21 | ST-14 (EPIC-03, v9.20, BLG-AI-41): debrief focus-area prompt `v1.2` → `v1.3` — each figure labelled with its unit (price currency, GBP P&L, GBP-cost return), the exit price as the sale price, the stop at exit as a stop level, the notes as the trader's own words; three system-prompt rules to match. No value, number-check or response-schema change; no `openapi.yaml` change. |
 | 2.9.0 | 2026-12-15 | ST-23 (EPIC-03, v9.19, BLG-AI-35; ruling 2026-12-15): debrief number check accepts `$`/`£`/`%` numbers written in the trade's own notes, exactly as written with the same symbol; failures log the unmatched numbers only. Also ST-22 (BLG-BE-226; ruling DEL-20261215-02): `POST /trades/{trade_id}/debrief` `summary_text` measures R achieved from the plan stop when the plan is not abandoned and has a stop above 0 and below entry and an R target above 0, and names it; otherwise from `positions.initial_stop` as before. The debrief now reads the position's `active`/`closed` plan first (the old filter named a non-existent `completed` status). `prompt_version` v1.1 → v1.2 (the prompt also receives the R basis). Response schema unchanged; no `openapi.yaml` change. |

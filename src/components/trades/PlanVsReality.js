@@ -7,11 +7,13 @@
  *
  * Spec: docs/ux_specs/plan-vs-reality/ux_spec.md v1.0
  * ST-06, EPIC-02, v3.5; ST-02, EPIC-01, v3.6 (entry_delta_pct)
+ * ST-16, EPIC-03, v9.20 (BLG-BE-245): R achieved on the debrief's basis; when it is
+ * the plan stop, a basis line names it (trade_history.md §Plan vs Reality R Basis).
  */
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../../api/base44Client";
 import { cn } from "../../lib/utils";
-import { formatPercent, formatR } from "../../lib/format";
+import { currencyForMarket, formatCurrency, formatPercent, formatR } from "../../lib/format";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -80,7 +82,7 @@ function AdherenceBadge({ flag }) {
 }
 
 // ─── Main component ────────────────────────────────────────────────────────────
-export default function PlanVsReality({ tradeId }) {
+export default function PlanVsReality({ tradeId, market }) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["planVsReality", tradeId],
     queryFn: async () => {
@@ -112,7 +114,7 @@ export default function PlanVsReality({ tradeId }) {
 
   if (isError || !data) return null;
 
-  const { r_achieved, r_target, r_delta, entry_delta_pct, exit_reason_actual, exit_reason_planned,
+  const { r_achieved, r_basis, r_stop, r_target, r_delta, entry_delta_pct, exit_reason_actual, exit_reason_planned,
           lifecycle_state_at_exit, plan_adherence_flag, deviation_note } = data;
 
   const rClass = rColourClass(r_achieved, r_target);
@@ -143,6 +145,13 @@ export default function PlanVsReality({ tradeId }) {
             actual={rAchievedLabel}
             actualClass={rClass}
           />
+          {r_basis === "planned_stop" && r_stop != null && (
+            <p className="grid grid-cols-3 gap-2 -mt-2 text-xs text-app-muted" data-testid="pvr-r-basis">
+              <span className="col-start-3">
+                Measured from your planned stop of {formatCurrency(r_stop, { currency: currencyForMarket(market) })}
+              </span>
+            </p>
+          )}
 
           {/* Exit Alignment */}
           <CompRow

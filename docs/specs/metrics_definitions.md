@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.42.0
-**Last Updated:** 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — new §Debrief Stop-Hit Tolerance, T = 2%; ruling ESC-EXEC-20261221-01); prior — 2026-12-17 (owner ruling at post-ship closure `2026-12-10__release-v9.19` — Appendix E Backlog Item 4 marked Resolved, superseded by v9.15 ST-12; status only); prior — 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — new §Debrief R Achieved Against the Plan Target; ruling DEL-20261215-02; 1.40.0 is held by EPIC-05); prior history retained — see prior entries in version control
+**Version:** 1.43.0
+**Last Updated:** 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — the Plan vs Reality panel uses §Debrief R Achieved Against the Plan Target); prior — 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — new §Debrief Stop-Hit Tolerance, T = 2%; ruling ESC-EXEC-20261221-01); prior — 2026-12-17 (owner ruling at post-ship closure `2026-12-10__release-v9.19` — Appendix E Backlog Item 4 marked Resolved, superseded by v9.15 ST-12; status only); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -417,7 +417,7 @@ Boundary cases: no plan, an abandoned plan, a plan with no stop, a stop of 0 or 
 
 ### Not changed
 - `GET /analytics/r-multiple-distribution` and every other analytics R figure: canonical basis.
-- The Trade History Plan vs Reality panel (`trade_history.plan_vs_reality`, stored at exit) still compares canonical R with the plan target; filed as `BLG-BE-245`.
+- ~~The Trade History Plan vs Reality panel still compares canonical R with the plan target (`BLG-BE-245`).~~ *(v1.43.0, ST-16, EPIC-03, v9.20)* The panel (`GET /trades/{trade_id}/plan-vs-reality`) now uses this definition and the debrief's plan choice through one shared helper (`services/trade_r_basis.py`), so both show the same R achieved for the same trade (MU: +2.24R, +0.04R vs target). The panel's figures were never stored: `trade_history.plan_vs_reality` has no writer, and the endpoint computes on read.
 - Debriefs stored before `prompt_version` v1.2 keep their figures until regenerated.
 
 ## Debrief Stop-Hit Tolerance
@@ -1835,6 +1835,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-21 | 1.43.0 | §Debrief R Achieved Against the Plan Target, Not changed: the Trade History Plan vs Reality panel now uses this definition and the debrief's plan choice (shared helper), resolving `BLG-BE-245`; its figures are computed on read and were never stored. ST-16 (EPIC-03, v9.20). | Sprint Execution Engine (ST-16; definition unchanged) |
 | 2026-12-21 | 1.42.0 | New §Debrief Stop-Hit Tolerance: the debrief summary names a recorded stop as hit only when the exit is a stop exit and `exit_price ≤ stop_at_exit × 1.02` (T = 2%, inclusive), in both stop sentences; otherwise it states the exit reason. ST-17 (EPIC-03, v9.20, `BLG-BE-246`). | Metrics Definitions & Analytics Owner (the user, in session; ESC-EXEC-20261221-01) |
 | 2026-12-17 | 1.41.1 | Appendix E Backlog Item 4 (`BLG-FE-240`) marked Resolved: superseded by v9.15 ST-12, which removed the legacy Dashboard that held both widgets. Status only; no definition change. Owner ruling at post-ship closure `2026-12-10__release-v9.19` (deviation consolidation reviews 2026-11-11 and 2026-12-17, Finding 1). | Metrics Definitions & Analytics Owner (the user, in session) |
 | 2026-12-15 | 1.41.0 | ST-22 (EPIC-03, v9.19, `BLG-BE-226`): new §Debrief R Achieved Against the Plan Target — the debrief measures R achieved from the plan stop when the linked plan has an `r_target` and a stop below entry, else from `positions.initial_stop`; canonical R and analytics unchanged; worked examples MU/SNDK/INTC. Numbered 1.41.0 because EPIC-05 (ST-36) holds 1.40.0 (CLAUDE.md §8 step 2a). Ruled by the Metrics Definitions & Analytics Owner (the user in session, 2026-12-15, `DEL-20261215-02`). | Sprint Execution Engine (ST-22) |

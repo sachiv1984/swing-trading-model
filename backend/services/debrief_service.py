@@ -52,6 +52,7 @@ from database import (
 from utils.formatting import decimal_to_float
 from utils.ai_sampling import sample_ai_output
 from ai_models import CLAUDE_HAIKU_4_5
+from services.trade_r_basis import choose_trade_plan, r_achieved_on_plan_basis
 from utils.upstream_call import anthropic_retryable_exceptions, bounded_upstream_call, get_timeout
 
 MODEL_VERSION = CLAUDE_HAIKU_4_5  # pinned snapshot (ST-09, v9.11); was the floating alias
@@ -423,24 +424,11 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
     planned_entry = _num(plan.get("planned_entry_price"))
 
     # ST-22 (BLG-BE-226, v9.19; ruling DEL-20261215-02): the plan's R target
-    # is measured from the plan's own stop, so when the plan has a stop below
-    # entry and an R target, R achieved uses that stop too. Otherwise the
-    # canonical positions.initial_stop (the strategy's 5xATR stop).
-    # An abandoned plan was never followed, and a stop or target of 0 or
-    # below is a placeholder (plan fields are not validated), so neither
-    # replaces the canonical stop.
-    planned_stop = _num(plan.get("planned_stop_price"))
-    if (plan.get("status") != "abandoned" and r_target is not None and r_target > 0
-            and planned_stop is not None and entry is not None and 0 < planned_stop < entry):
-        r_basis, r_stop = "planned_stop", planned_stop
-    else:
-        r_basis, r_stop = "initial_stop", initial_stop
-
-    r_achieved = None
-    if entry is not None and exit_price is not None and r_stop is not None:
-        risk = entry - r_stop
-        if risk > 0:
-            r_achieved = round((exit_price - entry) / risk, 2)
+    # is measured from the plan's own stop, so R achieved uses that stop when
+    # the plan has one below entry and an R target; otherwise the canonical
+    # positions.initial_stop. ST-16 (BLG-BE-245, v9.20): the rule lives in
+    # services.trade_r_basis, shared with the Plan vs Reality panel.
+    r_basis, r_stop, r_achieved = r_achieved_on_plan_basis(entry, exit_price, plan, initial_stop)
 
     r_vs_target = None
     if r_achieved is not None and r_target is not None:
@@ -469,8 +457,8 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
         "r_achieved": r_achieved,
         "r_target": r_target,
         "r_vs_target": r_vs_target,
-        "r_basis": r_basis if r_achieved is not None else None,
-        "r_stop": r_stop if r_achieved is not None else None,
+        "r_basis": r_basis,
+        "r_stop": r_stop,
         "entry_slippage_pct": entry_slippage_pct,
         "trailing_stop_exit": trailing_stop_exit,
         "stop_was_exit_level": stop_was_exit_level,
@@ -670,15 +658,10 @@ def generate_trade_debrief(trade_id: str) -> dict:
     plan = None
     if position_id and portfolio_id:
         plans = get_trade_plans_by_position(str(position_id), str(portfolio_id))
-        # ST-22 (v9.19): trade_plans.status has no "completed" (data_model.md
-        # Trade Plan Lifecycle), so the old ("active", "completed", "draft")
-        # filter missed every closed trade's plan and took the newest plan,
-        # abandoned or not. Prefer the plan that was traded, then any plan
-        # not abandoned, then any.
-        traded = [p for p in plans if p.get("status") in ("active", "closed")]
-        kept = [p for p in plans if p.get("status") != "abandoned"]
-        candidates = traded or kept or plans
-        chosen = candidates[0] if candidates else None
+        # ST-22 (v9.19): prefer the plan that was traded, then any plan not
+        # abandoned, then any. ST-16 (v9.20): shared with the Plan vs Reality
+        # panel through services.trade_r_basis.
+        chosen = choose_trade_plan(plans)
         plan = decimal_to_float(dict(chosen)) if chosen else None
 
     # ST-01 (BLG-BE-152, v9.11): read-only position lookup for the initial

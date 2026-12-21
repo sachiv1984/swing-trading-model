@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.26
-**Last Updated:** 2026-12-17 (ST-02, EPIC-01, v9.20, BLG-FE-351 — row toggle built; label "Show trade journal for {TICKER}, exited {date}", Product Owner ruling 2026-12-17); prior — 2026-12-17 (ST-01, EPIC-01, v9.20, BLG-FE-345 — one sorted column at a time, Product Owner ruling 2026-12-17; keyboard sort headers built); prior — 2026-12-17 (v9.20 design gate — ST-01/ST-02 keyboard sorting and row expansion; ST-16 Plan vs Reality R basis; ST-17 debrief stop wording; ST-28 Rebalance Exit badge); prior history retained — see prior entries in version control
+**Version:** 1.27
+**Last Updated:** 2026-12-21 (ST-16/ST-17, EPIC-03, v9.20, BLG-BE-245/BLG-BE-246 — Plan vs Reality R basis line built; debrief stop wording uses T = 2%); prior — 2026-12-17 (ST-02, EPIC-01, v9.20, BLG-FE-351 — row toggle built; label "Show trade journal for {TICKER}, exited {date}", Product Owner ruling 2026-12-17); prior — 2026-12-17 (ST-01, EPIC-01, v9.20, BLG-FE-345 — one sorted column at a time, Product Owner ruling 2026-12-17; keyboard sort headers built); prior history retained — see prior entries in version control
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.15 Debrief Regenerate):** docs/design/2026-10-08__release-v9.11/debrief-regenerate-feedback/decision_record.md
@@ -656,6 +656,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 - `GET /trades/{trade_id}/plan-vs-reality` returns `r_basis` (`"planned_stop" | "initial_stop" | null`) and `r_stop`.
 - When `r_basis = "planned_stop"`, under the R Achieved value, `text-xs text-app-muted`: "Measured from your planned stop of {price}" (native currency). Otherwise no basis line.
 - The panel and the debrief show the same R achieved for the same trade. Worked examples: decision record §2.5.
+- **Built (v1.27, ST-16):** `PlanVsReality` takes the trade's `market` from `TradeHistoryTable` for the currency symbol (`formatCurrency` with `currencyForMarket`); the line has `data-testid="pvr-r-basis"` and sits in the Actual column under the R Achieved row. Playwright SC-PVR-06a–c (`tests/e2e/plan-vs-reality.spec.js`).
 
 ## Debrief Summary Stop Wording (v9.20 design gate)
 
@@ -663,6 +664,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 - The summary names a stop as hit only when the exit reason is a stop exit and `exit_price ≤ stop_at_exit × (1 + T)`, `T` set by the Metrics Definitions & Analytics Owner in `metrics_definitions.md`. Both the trailing and the plain stop sentences follow this.
 - Otherwise sentence 1 reads "… exited at {exit} ({exit reason label}) …", naming no stop. Worked examples: decision record §3.3 (INTC 2026-09-08 not counted; DELL 2026-09-24 counted).
+- **Built (v1.27, ST-17):** `T` = 2%, inclusive (`metrics_definitions.md` §Debrief Stop-Hit Tolerance, ruling 2026-12-21). The label is the stored exit reason (e.g. "Trailing Stop"). A stop exit with no recorded stop keeps "(exit reason: …)".
 
 ---
 
@@ -670,6 +672,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.27 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245) build: §Plan vs Reality R Basis — the basis line and the `market` prop; Playwright SC-PVR-06a–c. ST-17 (BLG-BE-246) build: §Debrief Summary Stop Wording — T = 2%. |
 | 1.26 | 2026-12-17 | ST-02 (EPIC-01, v9.20, BLG-FE-351) build: §Keyboard Sorting and Row Expansion — the row toggle's label reads "Show trade journal for {TICKER}, exited {d MMM yy}" (Product Owner ruling 2026-12-17), 24 × 24 px target, detail row id `trade-history-detail-{trade id}`. Tests: `tests/e2e/trade-history-row-toggle-keyboard.spec.js`. |
 | 1.25 | 2026-12-17 | ST-01 (EPIC-01, v9.20, BLG-FE-345) build: §Sortable Columns gains "One sorted column" (Product Owner ruling 2026-12-17; the design record's premise that the handlers already reset the other columns was false); §Keyboard Sorting states one `aria-sort` at a time. Tests: `tests/e2e/keyboard-sortable-headers.spec.js`. |
 | 1.24 | 2026-12-17 | v9.20 design gate. ST-01 (BLG-FE-345) and ST-02 (BLG-FE-351): §Keyboard Sorting and Row Expansion. ST-16 (BLG-BE-245): §Plan vs Reality R Basis (debrief's plan choice and basis; basis line). ST-17 (BLG-BE-246): §Debrief Summary Stop Wording. ST-28 (BLG-SPEC-206): §Exit Reason Labels and Badges gains "Rebalance Exit" (teal, Product Owner decision 2026-12-17). Design sources: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/`, `trade-figures/`, `rebalance-exit-reason/`. Approved by Head of UX & Design + Product Owner. |

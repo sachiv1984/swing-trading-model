@@ -15,6 +15,7 @@ from database import (
     ensure_planned_entry_price_column,
 )
 from utils.formatting import decimal_to_float
+from services.trade_r_basis import choose_trade_plan, r_achieved_on_plan_basis
 
 
 def _to_float(val) -> Optional[float]:
@@ -26,15 +27,6 @@ def _to_float(val) -> Optional[float]:
         return None
 
 
-def _compute_r_achieved(entry_price: float, exit_price: float, initial_stop: Optional[float]) -> Optional[float]:
-    if initial_stop is None or entry_price is None or exit_price is None:
-        return None
-    risk = entry_price - initial_stop
-    if risk == 0:
-        return None
-    return round((exit_price - entry_price) / risk, 2)
-
-
 def _compute_entry_delta_pct(actual_entry: float, planned_entry: Optional[float]) -> Optional[float]:
     if planned_entry is None or actual_entry is None or planned_entry == 0:
         return None
@@ -42,7 +34,9 @@ def _compute_entry_delta_pct(actual_entry: float, planned_entry: Optional[float]
 
 
 def _compute_stop_discipline(actual_stop: Optional[float], planned_stop: Optional[float]) -> str:
-    if planned_stop is None:
+    # ST-16 (v9.20): a plan stop of 0 or below is a placeholder (plan fields
+    # are not validated); it divided by zero and failed the endpoint with 500.
+    if planned_stop is None or planned_stop <= 0:
         return "not_captured"
     if actual_stop is None:
         return "not_captured"
@@ -81,7 +75,13 @@ def compute_plan_vs_reality(trade: Dict, position: Optional[Dict], trade_plan: D
     exit_price = _to_float(trade.get("exit_price"))
     initial_stop = _to_float(position.get("initial_stop")) if position else None
 
-    r_achieved = _compute_r_achieved(entry_price, exit_price, initial_stop)
+    # ST-16 (BLG-BE-245, v9.20): the debrief's R basis (services.trade_r_basis):
+    # the plan stop when the plan is not abandoned, has r_target > 0 and
+    # 0 < planned_stop_price < entry; otherwise positions.initial_stop. Before
+    # v9.20 the panel always used initial_stop, so it compared a 5xATR R with
+    # a target set on the plan's own stop. R is not computed when
+    # entry - stop is zero or negative (before: only when zero).
+    r_basis, r_stop, r_achieved = r_achieved_on_plan_basis(entry_price, exit_price, trade_plan, initial_stop)
     r_target = _to_float(trade_plan.get("r_target"))
     r_delta = round(r_achieved - r_target, 2) if (r_achieved is not None and r_target is not None) else None
 
@@ -103,6 +103,8 @@ def compute_plan_vs_reality(trade: Dict, position: Optional[Dict], trade_plan: D
         "plan_linked": True,
         "trade_plan_id": str(trade_plan.get("id")) if trade_plan.get("id") else None,
         "r_achieved": r_achieved,
+        "r_basis": r_basis,
+        "r_stop": r_stop,
         "r_target": r_target,
         "r_delta": r_delta,
         "entry_delta_pct": entry_delta_pct,
@@ -155,9 +157,11 @@ def get_plan_vs_reality_for_trade(trade_id: str) -> Dict:
     if not plans:
         raise ValueError("No trade plan found for this trade")
 
-    # Use the most recent active or completed plan
-    active_plans = [p for p in plans if p.get("status") in ("active", "completed", "draft")]
-    trade_plan = decimal_to_float(dict(active_plans[0])) if active_plans else decimal_to_float(dict(plans[0]))
+    # ST-16 (BLG-BE-245, v9.20): the debrief's plan choice (the traded
+    # `active`/`closed` plan, else any not abandoned, else the newest). The old
+    # filter named a `completed` status that does not exist, so it skipped a
+    # closed trade's `closed` plan for a newer draft.
+    trade_plan = decimal_to_float(dict(choose_trade_plan(plans)))
 
     result = compute_plan_vs_reality(trade, position, trade_plan)
     return result

@@ -453,7 +453,7 @@
         "ST-16": {
           "title": "Make the Plan vs Reality panel compare R with the plan target on the plan's stop",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2382,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
@@ -463,13 +463,19 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/api_contracts/trade_endpoints.md#GET /trades/{trade_id}/plan-vs-reality",
+            "docs/specs/metrics_definitions.md#Debrief R Achieved Against the Plan Target",
+            "docs/specs/frontend/pages/trade_history.md#Plan vs Reality R Basis (v9.20 design gate)",
+            "tests/test_trade_r_basis.py",
+            "tests/e2e/plan-vs-reality.spec.js"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-21 pass A — 1 done (prices native; r_stop shown with the trade's market symbol via formatCurrency/currencyForMarket; market passed from TradeHistoryTable as the response has none); 2 done (design record §2.5 rows tested: no plan stop, at/above entry, 0, no/0 target, abandoned, two plans); 7 done (stored plan_vs_reality premise false per addendum: no writer/reader, confirmed; production read approved 2026-12-21: 0 of 26 rows non-null); 15 done (callers of the shared helper: derive_trade_figures and compute_plan_vs_reality only; debrief behaviour unchanged, 160 debrief tests pass); 17 done (PlanVsReality.js the only reader of the response; new fields additive); 18 done (MU real figures; SNDK non-exact rounding 0.8637→0.86); 21 done (panel states unchanged except basis line and R on the plan stop; R now null when entry−stop < 0 instead of a negative R — noted in contract); 3,4,6,8,11,19,20,23,24 N/A or done | pass B — 9 done (zero plan stop divided by zero → 500 in _compute_stop_discipline, in a file the story edits: fixed with contract line and test); 10 done (trade_endpoints 2.12.0, openapi 3.60.0, metrics 1.43.0, trade_history.md 1.27, api_changelog); 13 done (page-spec sections read back); 22 N/A (no link or section); local production build exit 0; Playwright plan-vs-reality + trade-debrief 33/33 locally; locator-collision check clean"
         },
         "ST-17": {
           "title": "Stop the debrief summary saying a stop was hit when the exit was far above it",
