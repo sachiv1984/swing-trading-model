@@ -846,6 +846,32 @@
       "resolved_utc": "2026-12-10T16:22:07Z",
       "resolved_by": "Head of UX & Design (the user, in session)",
       "resolution_summary": "Option (a): §Error Messages approved as written; §Disabled States amended (no disabled submit to signal invalid input). design_system.md v1.30."
+    },
+    "ESC-EXEC-20261221-01": {
+      "cycle": "2026-12-17__release-v9.20",
+      "trigger_type": "Lifecycle",
+      "raised_utc": "2026-12-21T14:06:14Z",
+      "sla_due_utc": "2026-12-22T14:06:14Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-21T14:06:14Z",
+      "summary": "ST-17/EPIC-03 — tolerance T for when a recorded stop counts as the exit level in the debrief summary",
+      "owning_authority": "Metrics Definitions & Analytics Owner",
+      "resolved_by": "Metrics Definitions & Analytics Owner (the user, in session)",
+      "resolution_summary": "T = 2%, inclusive, applied to both stop sentences; recorded in metrics_definitions.md in the ST-17 commit."
+    },
+    "ESC-EXEC-20261221-02": {
+      "cycle": "2026-12-17__release-v9.20",
+      "trigger_type": "Lifecycle",
+      "raised_utc": "2026-12-21T14:06:14Z",
+      "sla_due_utc": "2026-12-22T14:06:14Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-21T14:06:14Z",
+      "summary": "ST-18/ST-19/EPIC-03 — journal-summary check: form (6) narrowing incl. past-tense \"cut\", reported-speech speaker and clause limits, abbreviation and line-break sentence ends",
+      "owning_authority": "AI Compliance & Governance Officer",
+      "resolved_by": "AI Compliance & Governance Officer (the user, in session)",
+      "resolution_summary": "Ruling (A‴): form (6) needs the subject directly or after a determiner/possessive/up/back, \"cut\" only after perhaps/maybe; reported speech only for trader/you/I/notes/journal and ends at \", so/but/therefore/yet/and\"; abbreviations and single line breaks do not end a sentence."
     }
   },
   "deferred_escalations": {
