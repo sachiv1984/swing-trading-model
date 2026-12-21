@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-21 (session — 1 new item added: BLG-OPS-235, from the ST-09 post-merge workflow check); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-234, from the ST-09 Worker switch-on); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-233, from the PR #2405 EPIC-02 review); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-21 (session — 2 new items added: BLG-AI-43, BLG-BE-248, from the EPIC-03 pre-PR review); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-235, from the ST-09 post-merge workflow check); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-234, from the ST-09 Worker switch-on); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2905,6 +2905,28 @@ Asked "should i exit if regime is off?" on staging, the chat answered "both BARC
 - A test asserts the chat context carries the regime for each market with an open position, and no raw `risk_off=` field
 - With a risk-off regime and a position flagged, the context states both; with a stale (unflagged) position in a risk-off market, the context shows the regime so the two can be told apart
 - 5 real chat answers to regime questions are reviewed after release (STEP 12.7) and recorded in `docs/governance/ai_output_review.md`
+
+---
+
+### BLG-AI-43 — Rebuild the §13.2 trading-change check on a sentence and clause model
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Technical Debt
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** EPIC-03 (cycle `2026-12-17__release-v9.20`, ST-18/ST-19) pre-PR Director of Quality review — 2026-12-21
+**Effort:** M (~1–2 days)
+**Provisional-Target:** TBD
+
+**Problem**
+The trading-change check in `backend/services/ai_service.py` is shared by the journal summary, the daily briefing and the chat. It is a set of regexes (`_TRADING_CHANGE_RE`, the `_ADVISORY_CHANGE_RES` forms, `_IMPERATIVE_START_RE`) with hand-written sentence and clause boundaries (`_sentence_ends`, `_CAPITAL_START_RE`, `_SOFT_START_RE`, `_in_reported_speech`, the declined-suggestion and negation rules), each applied in a different place. Ruling A‴ (`ESC-EXEC-20261221-02`) needed two clarifications and four high review rounds (20 findings), because every boundary change moved results in forms the change never mentioned.
+
+**Scope**
+- Split the text into sentences and clauses once (abbreviations, line breaks, list items, reported clauses, declined clauses), then run every form per clause
+- Keep every ruled result; no ruling change
+
+**Acceptance Criteria**
+- `tests/fixtures/trading_change_corpus.json` (`tests/test_trading_change_corpus.py`) and every existing detector test pass unchanged
+- The sentence and clause splitting has its own table-driven unit tests
+- Recorded in the executing cycle's QA evidence log with the corpus result
 
 ---
 
@@ -8191,6 +8213,27 @@ On 2026-12-17 production had row-level security (RLS) off on 41 of 44 public tab
 - A test creates each table through its `ensure_*` function on a scratch Postgres and finds `relrowsecurity = true` on all of them
 - The CI check fails on a deliberately added `CREATE TABLE` with no RLS step, and passes on the current backend
 - `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity;` returns no rows on production and staging, with the date of each read recorded
+
+---
+
+### BLG-BE-248 — Find why two stop exits recorded a stop the trade never traded at
+**Priority:** P3 (Low)
+**Type:** Backend / Data Correctness
+**Owner:** Backend Engineering Patterns Owner; Data Model Owner
+**Source:** EPIC-03 (cycle `2026-12-17__release-v9.20`, ST-17) pre-PR Product Owner review — 2026-12-21
+**Effort:** S (~0.5 day)
+**Provisional-Target:** TBD
+
+**Problem**
+2 of 18 production stop exits closed more than 2% above the position's recorded `current_stop` (read-only count 2026-12-21, BLG-BE-246 Notes). INTC 2026-09-08 exited at $105.50 as "Trailing Stop" while `current_stop` still equalled `initial_stop` ($60.83). ST-17 stops the debrief naming that stop, but the record itself is wrong: either the trailed stop was never saved, or the exit reason was mislabelled. The debrief still shows "(Trailing Stop)", and stop-based analytics read the same record.
+
+**Scope**
+- For the 2 trades, read the position's state history, stop-trail record and exit path (read-only, each query shown to and approved by the user first) to find which it is
+- File the fix (stop persistence or exit-reason default), or correct the two records with the owner's go-ahead
+
+**Acceptance Criteria**
+- The cause for each of the 2 trades is recorded in this item
+- A fix item is filed, or the records are corrected with the owner's go-ahead, with the evidence in the executing cycle's QA evidence log
 
 ---
 

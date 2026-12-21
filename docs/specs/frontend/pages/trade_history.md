@@ -656,7 +656,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 - `GET /trades/{trade_id}/plan-vs-reality` returns `r_basis` (`"planned_stop" | "initial_stop" | null`) and `r_stop`.
 - When `r_basis = "planned_stop"`, under the R Achieved value, `text-xs text-app-muted`: "Measured from your planned stop of {price}" (native currency). Otherwise no basis line.
 - The panel and the debrief show the same R achieved for the same trade. Worked examples: decision record §2.5.
-- **Built (v1.27, ST-16):** `PlanVsReality` takes the trade's `market` from `TradeHistoryTable` for the currency symbol (`formatCurrency` with `currencyForMarket`); the line has `data-testid="pvr-r-basis"` and sits in the Actual column under the R Achieved row. Playwright SC-PVR-06a–c (`tests/e2e/plan-vs-reality.spec.js`).
+- **Built (v1.27, ST-16):** `PlanVsReality` takes the trade's `market` from `TradeHistoryTable` for the currency symbol (`formatCurrency` with `currencyForMarket`); the line has `data-testid="pvr-r-basis"` and sits in the Actual column under the R Achieved row. Playwright SC-PVR-06a–c (`tests/e2e/plan-vs-reality.spec.js`). A trade with no `market` (`trade_history.market` is nullable) shows the stop with no currency symbol ("Measured from your planned stop of 868.00"), as the debrief does — SC-PVR-06d (pre-PR review, 2026-12-21).
 
 ## Debrief Summary Stop Wording (v9.20 design gate)
 
@@ -672,7 +672,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.27 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245) build: §Plan vs Reality R Basis — the basis line and the `market` prop; Playwright SC-PVR-06a–c. ST-17 (BLG-BE-246) build: §Debrief Summary Stop Wording — T = 2%. |
+| 1.27 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245) build: §Plan vs Reality R Basis — the basis line and the `market` prop; Playwright SC-PVR-06a–d. ST-17 (BLG-BE-246) build: §Debrief Summary Stop Wording — T = 2%. |
 | 1.26 | 2026-12-17 | ST-02 (EPIC-01, v9.20, BLG-FE-351) build: §Keyboard Sorting and Row Expansion — the row toggle's label reads "Show trade journal for {TICKER}, exited {d MMM yy}" (Product Owner ruling 2026-12-17), 24 × 24 px target, detail row id `trade-history-detail-{trade id}`. Tests: `tests/e2e/trade-history-row-toggle-keyboard.spec.js`. |
 | 1.25 | 2026-12-17 | ST-01 (EPIC-01, v9.20, BLG-FE-345) build: §Sortable Columns gains "One sorted column" (Product Owner ruling 2026-12-17; the design record's premise that the handlers already reset the other columns was false); §Keyboard Sorting states one `aria-sort` at a time. Tests: `tests/e2e/keyboard-sortable-headers.spec.js`. |
 | 1.24 | 2026-12-17 | v9.20 design gate. ST-01 (BLG-FE-345) and ST-02 (BLG-FE-351): §Keyboard Sorting and Row Expansion. ST-16 (BLG-BE-245): §Plan vs Reality R Basis (debrief's plan choice and basis; basis line). ST-17 (BLG-BE-246): §Debrief Summary Stop Wording. ST-28 (BLG-SPEC-206): §Exit Reason Labels and Badges gains "Rebalance Exit" (teal, Product Owner decision 2026-12-17). Design sources: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/`, `trade-figures/`, `rebalance-exit-reason/`. Approved by Head of UX & Design + Product Owner. |

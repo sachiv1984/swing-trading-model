@@ -44,6 +44,13 @@ function rColourClass(rAchieved, rTarget) {
   return "text-rose-700 dark:text-rose-400";
 }
 
+// ST-16 (PR review): trade_history.market is nullable; with no market the
+// stop is shown without a currency symbol (as the debrief does), not as "$".
+function formatPlanStop(value, market) {
+  if (market === "US" || market === "UK") return formatCurrency(value, { currency: currencyForMarket(market) });
+  return Number(value).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 // ─── Skeleton loader ───────────────────────────────────────────────────────────
 function Skeleton() {
   return (
@@ -148,7 +155,7 @@ export default function PlanVsReality({ tradeId, market }) {
           {r_basis === "planned_stop" && r_stop != null && (
             <p className="grid grid-cols-3 gap-2 -mt-2 text-xs text-app-muted" data-testid="pvr-r-basis">
               <span className="col-start-3">
-                Measured from your planned stop of {formatCurrency(r_stop, { currency: currencyForMarket(market) })}
+                Measured from your planned stop of {formatPlanStop(r_stop, market)}
               </span>
             </p>
           )}
