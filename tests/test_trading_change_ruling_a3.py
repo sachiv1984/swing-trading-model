@@ -234,6 +234,23 @@ def test_sweep_advisory_sentences_fail(text):
     assert parameter_change_failures(text, "POST /ai/chat", "response") == TC
 
 
+@pytest.mark.parametrize("text", [
+    # PR review: a numbered item after a full stop or a word on the same line.
+    "Entries were fine. 1. Cut position size.",
+    "1. Entries were fine. 2. Cut position size.",
+    "Price closed at 105. 2. Cut position size.",
+    "Entries were fine 1. Cut position size.",
+    # PR review: an adjective in -ed after "from" is not a past-tense verb.
+    "Move from a fixed stop to a trailing stop.",
+    "Change from fixed stops to trailing stops.",
+    "Reduce from the inflated position size to 1%.",
+    "Increase from the reduced position size.",
+])
+def test_pr_review_advisory_sentences_fail(text):
+    assert journal_summary_language_failures(text) == TC
+    assert parameter_change_failures(text, "POST /ai/chat", "response") == TC
+
+
 def test_lowercase_modal_continuation_stays_reported():
     # Ruled (clarification 1, (2)): a lowercase continuation keeps the
     # exemption, as "The trader noted that\nstops could be tightened." does.

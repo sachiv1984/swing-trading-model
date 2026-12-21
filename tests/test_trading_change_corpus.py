@@ -33,6 +33,9 @@ SENTENCES = [
     "Increase from 1% risk lifted position size.", "Stops were tightened in March.",
     "NVDA should move higher.", "The index might need a move higher.", "Lower stops led to fewer exits.",
     "Revisit setups.", "Move from a 10% stop to a 5% stop.",
+    # PR review (2026-12-21): "from" + an -ed adjective; a numbered "Cut".
+    "Move from a fixed stop to a trailing stop.", "Change from fixed stops to trailing stops.",
+    "2. Cut position size.",
 ]
 
 

@@ -553,7 +553,13 @@ _TC_IMPERATIVE_BARE = (r"(?:adjust|change|tighten|widen|loosen|revise|revisit|re
 # size.", not "Change from fixed to trailing stops.").
 _TC_NOT_AN_OBJECT = (r"(?:was|were|has|had|of|in|to"
                      r"|notes?\s+(?:mention|say|said|show|record|note|indicate|suggest|describ|refer)\w*"
-                     rf"|from\b[^.!?;\n]{{0,30}}?\b[a-z]+ed\s+{_TC_SUBJECT})")
+                     # The -ed word is a verb only when a plain word, not "from"
+                     # or a determiner, comes before it and its subject is not
+                     # followed by "to": "Move from a fixed stop to a trailing
+                     # stop." and "Change from fixed stops to …" fail (PR review).
+                     r"|from\b[^.!?;\n]{0,30}?"
+                     r"(?<!\bfrom)(?<!\bthe)(?<!\ba)(?<!\ban)(?<!\byour)(?<!\bmy)(?<!\bthis)(?<!\bthat)"
+                     rf"\s[a-z]+ed\s+{_TC_SUBJECT}\b(?!\s+to\b))")
 _ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
     # (1) "Consider tightening stops ..." / "Think about tightening stops."
     rf"\b(?:consider|try|think about)\b{_TC_GAP % 25}\b{_TC_VERB}{_TC_GAP % 40}\b{_TC_SUBJECT}\b",
@@ -592,7 +598,7 @@ _ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
 # position size after the March drawdown" is past tense; "- Cut position
 # size on NVDA." is an imperative).
 _IMPERATIVE_START_RE = re.compile(
-    rf"\s*(?:(?:[-*\u2022]|\d+[.)])\s+(?:(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE})"
+    rf"\s*(?:(?:[-*\u2022]\s+(?:\d+[.)]\s+)?|\d+[.)]\s+)(?:(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE})"
     rf"|(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE_BARE})\b"
     rf"(?!\s+{_TC_NOT_AN_OBJECT}\b){_TC_GAP % 40}\b{_TC_SUBJECT}\b",
     re.IGNORECASE)
@@ -620,7 +626,12 @@ _REPORTED_CLAUSE_END_RE = re.compile(r",\s*(?:so|but|therefore|yet|and)\b", re.I
 # The "." of an item number at a line start or after a colon ("1. Cut …",
 # "Notes: 1. Cut …") is not a sentence end either, so the briefing/chat
 # split keeps the item whole (review fixes).
-_ITEM_MARKER = r"(?:^[ \t]*|(?<=[^\d\s]:\s))\d+[.)](?=\s)"
+# An item number at a line start, after "word: ", or after a sentence end on
+# the same line ("Entries were fine. 1. Cut position size."); a single digit
+# after a word and before a capital ("Entries were fine 1. Cut …") is one too
+# (PR review: each was a list item that main withheld).
+_ITEM_MARKER = (r"(?:(?:^[ \t]*|(?<=[^\d\s]:\s)|(?<=[.!?;]\s)|(?<=[-*\u2022]\s))\d+[.)](?=\s)"
+                r"|(?<=[A-Za-z]\s)[1-9][.)](?=\s+(?-i:[A-Z])))")
 _SENTENCE_END_RE = re.compile(rf"({_TC_ABBREV})|({_ITEM_MARKER})|[.!?;]|{_TC_HARD_NEWLINE}",
                               re.IGNORECASE | re.MULTILINE)
 
