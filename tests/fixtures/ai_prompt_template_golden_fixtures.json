@@ -7,13 +7,13 @@
     "daily-briefing (POST /ai/daily-briefing)": {
       "file": "backend/services/ai_service.py",
       "function": "generate_daily_briefing",
-      "prompt_version": "v1.4",
+      "prompt_version": "v1.5",
       "sha256": "3f7a2bcf49379a031a8b1752cc62e231b1ebd7f2de9c6f5f478912f96127400f"
     },
     "chat (POST /ai/chat)": {
       "file": "backend/services/ai_service.py",
       "function": "ai_chat",
-      "prompt_version": "v1.3",
+      "prompt_version": "v1.4",
       "sha256": "bc417e63f7b884914531d42edf3028c6d99c18b612fff130a4a35a05ae0f8b9b"
     },
     "generate-plan system (POST /trade-plans/generate-plan)": {

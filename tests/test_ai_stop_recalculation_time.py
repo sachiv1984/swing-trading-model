@@ -53,16 +53,16 @@ def _capture(func, *args, body='{"summary": "x", "actions": []}'):
 def test_briefing_context_carries_stop_recalculation_time(_db):
     sent = _capture("generate_daily_briefing")
     context = sent["messages"][0]["content"]
-    assert "trailing stop £95.00 (stop last recalculated 2026-10-07 21:05 UTC)" in context
+    assert "trailing stop $95.00 (stop last recalculated 2026-10-07 21:05 UTC)" in context
     # The breach line for WDC (price below stop, in grace) still carries the time.
-    assert "trailing stop £51.00 (stop not recalculated since entry)" in context
+    assert "trailing stop $51.00 (stop not recalculated since entry)" in context
     assert "state when that stop was last recalculated" in sent["system"]
 
 
 def test_chat_context_carries_stop_recalculation_time(_db):
     sent = _capture("ai_chat", "Where is my MU stop?", body="ok")
-    assert "stop £95.00 (stop last recalculated 2026-10-07 21:05 UTC)" in sent["system"]
-    assert "stop £51.00 (stop not recalculated since entry)" in sent["system"]
+    assert "stop $95.00 (stop last recalculated 2026-10-07 21:05 UTC)" in sent["system"]
+    assert "stop $51.00 (stop not recalculated since entry)" in sent["system"]
     assert "state when that stop was last recalculated" in sent["system"]
 
 
@@ -98,5 +98,5 @@ def test_stop_time_date_uses_the_utc_date():
 def test_prompt_versions_bumped_for_st08():
     from services import ai_service
     # Briefing v1.3 was ST-02/ST-03 (v9.12) and chat v1.2 ST-19 (v9.13); both bumped by ST-39 (v9.18).
-    assert ai_service.BRIEFING_PROMPT_VERSION == "v1.4"  # ST-39 (v9.18) bump
-    assert ai_service.CHAT_PROMPT_VERSION == "v1.3"  # ST-39 (v9.18) bump
+    assert ai_service.BRIEFING_PROMPT_VERSION == "v1.5"  # ST-15 (v9.20) bump: native $ for US
+    assert ai_service.CHAT_PROMPT_VERSION == "v1.4"  # ST-15 (v9.20) bump

@@ -84,8 +84,11 @@ MODEL_BRIEFING = CLAUDE_SONNET_4_6
 # Chat v1.2 (ST-19, BLG-AI-14, v9.13): the chat context labels cash the same way.
 # Briefing v1.4 / chat v1.3 (ST-39, BLG-AI-29, v9.18): both prompts say not to
 # suggest changing stops, position sizing, setups or any other strategy setting.
-BRIEFING_PROMPT_VERSION = "v1.4"
-CHAT_PROMPT_VERSION = "v1.3"
+# Briefing v1.5 / chat v1.4 (ST-15, BLG-AI-42, v9.20): each position's price
+# and stop carry the market's own symbol ($ for US), not "£"; the chat also
+# gets the market regime and a labelled risk-off flag in place of "risk_off=".
+BRIEFING_PROMPT_VERSION = "v1.5"
+CHAT_PROMPT_VERSION = "v1.4"
 # Journal summary v1.0 (ST-06, BLG-OPS-183, v9.12): first recorded version of
 # the existing, unchanged prompt, now that its calls are logged to
 # claude_audit_log.
@@ -371,9 +374,17 @@ _CONTEXT_NON_TICKER_WORDS = {
 }
 
 
+_MA_PERIOD_RE = re.compile(r"MA\d{1,3}")
+
+
 def _is_non_ticker(match, text: str) -> bool:
     """Whether a _TICKER_TOKEN_RE match in text is a known non-ticker word."""
     token = match.group(0)
+    # ST-15 (BLG-AI-42, v9.20): the chat context now carries "MA200" in its
+    # regime lines; a moving average written with its period ("MA200",
+    # "MA50") is never a ticker. The ruling's list is a minimum.
+    if _MA_PERIOD_RE.fullmatch(token):
+        return True
     context_rule = _CONTEXT_NON_TICKER_WORDS.get(token)
     if context_rule is not None:
         return context_rule.search(text[:match.start()]) is not None
@@ -844,14 +855,7 @@ def generate_daily_briefing() -> dict:
                 key=lambda s: s.get("rank", 99),
             )[:5]
 
-    if regime:
-        regime_lines = [
-            f"Market regime: {regime['label']}",
-            _regime_context_line("SPY", regime["spy_price"], regime["spy_ma200"], regime["spy_risk_on"]),
-            _regime_context_line("FTSE", regime["ftse_price"], regime["ftse_ma200"], regime["ftse_risk_on"]),
-        ]
-    else:
-        regime_lines = ["Market regime: Unknown (data unavailable)"]
+    regime_lines = _regime_context_lines(regime)
 
     context_lines = [
         f"Today: {now.strftime('%Y-%m-%d')}",
@@ -867,6 +871,7 @@ def generate_daily_briefing() -> dict:
         for p in positions:
             ticker = p.get("ticker", "?")
             market = p.get("market", "?")
+            sym = _native_symbol(market)  # ST-15: native, not £ (v9.20)
             price = p.get("current_price", 0) or 0
             stop = p.get("current_stop", 0) or 0
             pnl_pct = p.get("pnl_pct", 0) or 0
@@ -886,7 +891,7 @@ def generate_daily_briefing() -> dict:
                 alerts.append("RISK-OFF-EXIT-FLAGGED")
             alert_str = f" [{', '.join(alerts)}]" if alerts else ""
             context_lines.append(
-                f"  - {ticker} ({market}): price £{price:.2f}, trailing stop £{stop:.2f}"
+                f"  - {ticker} ({market}): price {sym}{price:.2f}, trailing stop {sym}{stop:.2f}"
                 f" ({_stop_recalculated_label(p)}),"
                 f" P&L {pnl_pct:+.1f}%{alert_str}"
             )
@@ -1076,6 +1081,35 @@ def _briefing_error(message: str, now: datetime) -> dict:
     }
 
 
+def _native_symbol(market) -> str:
+    """ST-15 (BLG-AI-42, v9.20): positions.current_price and current_stop are
+    stored in the market's own currency (USD for US, GBP for UK); the chat
+    and briefing contexts wrote "£" for both until v9.20."""
+    return {"US": "$", "UK": "£"}.get((market or "").upper(), "")
+
+
+def _risk_off_flag_line(position) -> str:
+    """ST-15 (BLG-AI-42, v9.20): the position's positions.risk_off_exit flag,
+    labelled, in place of the raw "risk_off=" field. The flag is set by the
+    nightly risk-off job (POST /positions/risk-off-alerts), so it can lag the
+    current regime shown above it."""
+    state = "flagged" if bool(position.get("risk_off_exit", False)) else "not flagged"
+    return f"market risk-off exit (strategy_rules.md §8.2): {state}, as of the last risk-off run"
+
+
+def _regime_context_lines(regime: Optional[dict]) -> list:
+    """The market regime block shared by the daily briefing and (ST-15,
+    BLG-AI-42, v9.20) the chat: US = SPY vs its 200-day MA, UK = FTSE vs its
+    200-day MA, from utils.pricing.check_market_regime()."""
+    if not regime:
+        return ["Market regime: Unknown (data unavailable)"]
+    return [
+        f"Market regime: {regime['label']}",
+        _regime_context_line("SPY", regime["spy_price"], regime["spy_ma200"], regime["spy_risk_on"]),
+        _regime_context_line("FTSE", regime["ftse_price"], regime["ftse_ma200"], regime["ftse_risk_on"]),
+    ]
+
+
 def _regime_context_line(name: str, price, ma200, risk_on) -> str:
     if risk_on is None:
         return f"  {name}: Unknown (index data unavailable)"
@@ -1145,22 +1179,26 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
         # ST-19 (BLG-AI-14, v9.13): "Cash: £X of £Y initial capital" read as
         # a target cash level, as it did in the briefing; same labelling now.
         _briefing_cash_line(portfolio, len(positions)),
+        # ST-15 (BLG-AI-42, v9.20): the regime from the daily briefing's
+        # source, so a risk-off market and an unflagged (stale) position can
+        # be told apart.
+        *_regime_context_lines(_get_regime_data()),
         "",
     ]
 
     if positions:
-        context_lines.append("Positions:")
+        context_lines.append("Positions (prices and stops in the market's own currency; P&L in GBP):")
         for p in positions:
             ticker = p.get("ticker", "?")
             market = p.get("market", "?")
+            sym = _native_symbol(market)
             price = p.get("current_price", 0) or 0
             stop = p.get("current_stop", 0) or 0
-            risk_off = bool(p.get("risk_off_exit", False))
             pnl = p.get("pnl", 0) or 0
             context_lines.append(
-                f"  {ticker} ({market}): price £{price:.2f}, stop £{stop:.2f} "
+                f"  {ticker} ({market}): price {sym}{price:.2f}, stop {sym}{stop:.2f} "
                 f"({_stop_recalculated_label(p)}), "
-                f"P&L £{pnl:+.0f}, risk_off={risk_off}"
+                f"P&L £{pnl:+.0f}, {_risk_off_flag_line(p)}"
             )
 
     latest_date = None
