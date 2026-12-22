@@ -61,8 +61,10 @@ jobs:
             --format json \
             --output pip_audit_results.json \
             --skip-editable \
-            --ignore-vuln CVE-2026-4539
-          # CVE-2026-4539 ignore rationale: see vulnerability-scan.yml's
+            --ignore-vuln CVE-2026-4539 \
+            --ignore-vuln CVE-2026-137940
+          # CVE-2026-4539 and CVE-2026-137940 (pillow ImageMath, via
+          # reportlab; BLG-OPS-236) ignore rationale: see vulnerability-scan.yml's
           # "Run pip-audit" step (ST-20, BLG-OPS-137, EPIC-06, v8.6) --
           # transitive pygments ReDoS in AdlLexer, never invoked by our
           # application/test suite. Same ignore, same rationale, applied

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-21 (session — 2 new items added: BLG-AI-43, BLG-BE-248, from the EPIC-03 pre-PR review); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-235, from the ST-09 post-merge workflow check); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-234, from the ST-09 Worker switch-on); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 2 new items added: BLG-OPS-236, BLG-OPS-237, from the EPIC-03 PR #2406 dependency scan); prior — 2026-12-21 (session — 2 new items added: BLG-AI-43, BLG-BE-248, from the EPIC-03 pre-PR review); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-235, from the ST-09 post-merge workflow check); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8445,5 +8445,51 @@ At the first Worker deploy (deploy run 50764929008, 2026-12-21), `EDGE_SHARED_SE
 **Acceptance Criteria**
 - With a real-shaped `GET /positions` row whose `stop_price_native` > 0 and multiplier is a §11 value, the check reports no violation; with `stop_price_native` 0 or missing on a post-grace row, it reports one (pytest)
 - A dispatched `post-deploy-stop-health.yml` run against production passes while every open post-grace position has a stop, with the run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-236 — Remove the pillow CVE-2026-137940 ignore from the dependency scans once pillow ships a fix
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure (Security)
+**Owner:** Cybersecurity & Trust Lead; Head of Engineering
+**Source:** EPIC-03 PR #2406 Dependency CVE Scan failure, v9.20 — risk accepted by the Cybersecurity & Trust Lead and Head of Engineering (the user), recorded in `claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-03.md, Merge Gate Confirmations` — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, published 2026-12-22, GitHub severity medium) affects every pillow version up to 13.0.0: an `ImageMath` expression dividing INT32_MIN by -1 crashes the process. No fixed version exists, and the scan gate blocks every finding regardless of severity (BLG-OPS-237), so it blocked every PR. pillow comes in through `reportlab==4.2.5` for the PDF report (`backend/services/reports_service.py`); neither our code nor reportlab calls `PIL.ImageMath`. The risk was accepted and the CVE is ignored in `vulnerability-scan.yml` and `dependency-vuln-rescan.yml`. Left in place, that ignore would also hide any later finding filed under the same ID.
+
+**Scope**
+- Check each sprint whether a fixed pillow version exists (the advisory's first patched version).
+- When it does, pin pillow at or above it if reportlab's resolution does not already pick it up, and remove `--ignore-vuln CVE-2026-137940` and its rationale from both workflows.
+- Until then, re-confirm at each check that no code added since 2026-12-22 imports `PIL.ImageMath` or passes user input to pillow.
+
+**Acceptance Criteria**
+- Neither workflow ignores CVE-2026-137940, and the Dependency CVE Scan passes on the PR that removes the ignore.
+- The QA evidence log of the cycle that does the removal records the pillow version installed and the scan run ID.
+
+---
+
+### BLG-OPS-237 — Make the dependency scan block only high and critical findings, and list the CVEs it ignores
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure (Security)
+**Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
+**Source:** high code review of the CVE-2026-137940 ignore (EPIC-03 PR #2406, v9.20) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`vulnerability-scan.yml`'s header says high and critical CVEs block merge and medium and below are only reported, but its parser adds every finding to `high_critical` without reading a severity. A medium advisory (CVE-2026-137940 in pillow) therefore blocked every PR on 2026-12-22 and needed an accepted-risk ignore (BLG-OPS-236). The CVEs passed to `--ignore-vuln` are also left out of pip-audit's JSON, so the PR comment never mentions them: a reviewer whose PR starts using the ignored code path sees "No vulnerabilities found".
+
+**Scope**
+- Read each finding's severity (GHSA or OSV data for its ID and aliases) and block only high and critical; report medium and low without blocking; keep blocking when the severity cannot be found, and say so in the report.
+- Add an "Accepted risks (ignored)" section to the PR comment listing each ignored ID, its package and its backlog item.
+- Apply the same severity rule to `dependency-vuln-rescan.yml`, or record why the scheduled rescan differs.
+
+**Acceptance Criteria**
+- A test run on a requirements set with one medium and one high advisory blocks only on the high, and the comment lists both.
+- A finding with no severity data still blocks, and the comment says the severity was unknown.
+- Every PR comment lists the IDs in `--ignore-vuln` with their backlog items.
+- The header comment in both workflows matches what they do.
 
 ---
