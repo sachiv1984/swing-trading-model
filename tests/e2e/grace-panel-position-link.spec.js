@@ -15,6 +15,10 @@
  *   SC-GPL-04  An id not in the open list is ignored and the parameter stripped
  *   SC-GPL-05  Heading, badge, next-end line and the link to the grace view match
  *              risk_dashboard.md v0.1.16 §5.2 (ST-04 removed the rows)
+ *   SC-GPL-06  While the highlight lasts, a layout change that leaves the card off screen
+ *              scrolls it back into view (v9.20 ST-32, BLG-QA-231; positions.md v2.36)
+ *   SC-GPL-07  Once the user scrolls (mouse wheel), a later layout change does not pull the
+ *              page back to the card (v9.20 ST-32, code review)
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
  * ROUTING NOTE: App uses HashRouter.
@@ -68,7 +72,6 @@ async function gotoRiskDashboard(page) {
 }
 
 test('SC-GPL-01: clicking a grace row opens Positions with that position highlighted', async ({ page }) => {
-  test.fixme(true, 'FLAKY-QUARANTINE: toBeInViewport on the highlighted card intermittently reads ratio 0 (CI run 40784100342, local main build) — tracked in BLG-QA-231');
   await stub(page);
   await gotoRiskDashboard(page);
 
@@ -77,12 +80,16 @@ test('SC-GPL-01: clicking a grace row opens Positions with that position highlig
 
   const card = page.locator('[data-position-id="p-foxt"]');
   await expect(card).toBeVisible({ timeout: 10000 });
+  // The highlight lasts 2000 ms (positions.md §Position Deep Link), so everything
+  // about it is asserted first, before waiting on the smooth scroll (ST-32, BLG-QA-231).
   await expect(card).toHaveAttribute('data-highlighted', 'true');
   await expect(card).toHaveClass(/ring-cyan-500/);
-  await expect(card).toBeInViewport();
-  await expect(page).toHaveURL(/#\/Positions$/); // ?position= stripped
   // Only the target is highlighted.
   await expect(page.locator('[data-highlighted="true"]')).toHaveCount(1);
+  // ST-32: the card stays in view even if the layout above it changes after the
+  // first scroll (Positions.js re-scrolls while the highlight lasts).
+  await expect(card).toBeInViewport();
+  await expect(page).toHaveURL(/#\/Positions$/); // ?position= stripped
 });
 
 test('SC-GPL-02: the highlight is removed after 2000 ms', async ({ page }) => {
@@ -136,4 +143,51 @@ test('SC-GPL-05: heading, badge, next-end line and grace view link match risk_da
   await expect(link.locator('svg.lucide-chevron-right')).toHaveAttribute('aria-hidden', 'true');
   // No per-position rows on the Risk Dashboard any more.
   await expect(page.getByRole('link', { name: 'Open FOXT on Positions' })).toHaveCount(0);
+});
+
+// ST-32 (BLG-QA-231, v9.20): open the deep link with the clock paused, so the 2000 ms
+// highlight stays on, and reduced motion, so each scroll is instant.
+async function openHeldDeepLink(page, id) {
+  await stub(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.goto('/#/Positions');
+  const card = page.locator(`[data-position-id="${id}"]`);
+  await expect(card).toBeVisible({ timeout: 10000 });
+  await page.clock.pauseAt(Date.now() + 1000);
+  await page.evaluate((pid) => { window.location.hash = `#/Positions?position=${pid}`; }, id);
+  await expect(card).toHaveAttribute('data-highlighted', 'true', { timeout: 10000 });
+  await expect(card).toBeInViewport();
+  return card;
+}
+
+// Jump to the top, then grow the page: the layout change the first scroll cannot foresee.
+async function scrollTopThenGrowPage(page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => {
+    const block = document.createElement('div');
+    block.style.height = '400px';
+    document.body.appendChild(block);
+  });
+}
+
+test('SC-GPL-06: a layout change during the highlight brings the card back into view', async ({ page }) => {
+  const card = await openHeldDeepLink(page, 'p-golf');
+  await scrollTopThenGrowPage(page);
+  await expect(card).toBeInViewport();
+  await expect(card).toHaveAttribute('data-highlighted', 'true');
+});
+
+test('SC-GPL-07: after the user scrolls, a layout change does not pull the page back', async ({ page }) => {
+  const card = await openHeldDeepLink(page, 'p-golf');
+  await page.mouse.move(700, 400);
+  await page.mouse.wheel(0, -5000);
+  await scrollTopThenGrowPage(page);
+  // Give the observer time to run (real time: the paused fake clock also holds
+  // requestAnimationFrame; ResizeObserver runs on rendering, not on the clock).
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(card).not.toBeInViewport();
+  await expect(card).toHaveAttribute('data-highlighted', 'true');
 });

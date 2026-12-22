@@ -30,10 +30,10 @@ const hasDays = (d) => d !== null && d !== undefined;
  * just ended (grace_days_remaining 0, "Grace period has ended"), or every
  * alert while GET /positions is loading or has failed.
  *
- * `planKnown` is false when no alert row exists for the position. The alerts
- * endpoint returns only positions with grace_days_remaining <= 2, so for the
- * others the view cannot tell whether a plan is linked and shows no plan line
- * (positions.md Known Deviation DEV-EPIC01-ST04-01).
+ * `planKnown` is false when no alert row exists for the position. Since ST-30
+ * (BLG-BE-215, v9.20) the page asks for ?all=true, which returns every open
+ * position in grace, so every row has its alert and plan line; planKnown stays
+ * false only while the alerts query is loading or has failed.
  */
 export function graceRows(positions = [], alerts = []) {
   const alertById = new Map(alerts.map((a) => [String(a.position_id), a]));

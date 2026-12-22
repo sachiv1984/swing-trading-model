@@ -175,8 +175,7 @@ for (const theme of ['dark', 'light']) {
       await page.goto('/#/TradeHistory');
       await page.getByRole('combobox', { name: 'Saved filters' }).click();
       await page.getByRole('button', { name: 'Delete preset UK Only' }).click();
-      // The open Select hides the rest of the page from assistive tech; close it to reach the confirm.
-      await page.keyboard.press('Escape');
+      // v9.20 ST-31: the list now closes itself when the confirm opens (no Escape needed).
       await expect(page.getByText("Delete preset 'UK Only'?")).toBeVisible();
       await expectRestAndHover(page.getByRole('button', { name: 'Delete', exact: true }), ROSE_600, ROSE_700);
     });

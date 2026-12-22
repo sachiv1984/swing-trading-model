@@ -59,7 +59,7 @@ async function stubPositions(page) {
   });
   await page.route('**/positions/*/gap-risk', (route) => route.fulfill(json({ status: 'ok', data: { flagged: false, reasons: [], avg_gap_pct: null, event_count: 0, insufficient_history: false } })));
   await page.route('**/positions/compliance*', (route) => route.fulfill(json({ status: 'ok', data: [] })));
-  await page.route('**/positions/grace-period-alerts', (route) => route.fulfill(json({ data: [] })));
+  await page.route('**/positions/grace-period-alerts*', (route) => route.fulfill(json({ data: [] })));
   await page.route('**/portfolio/drawdown-status', (route) => route.fulfill(json({ status: 'ok', data: { threshold_breached: false } })));
   await page.route('**/portfolio/concentration-status', (route) => route.fulfill(json({ status: 'ok', data: { any_breach: false } })));
   await page.route('**/portfolio*', (route) => route.fulfill(json({ status: 'ok', data: { cash: 10000, initial_cash: 50000 } })));

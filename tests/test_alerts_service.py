@@ -618,15 +618,43 @@ class TestGraceWarningIgnoresSettingsMinHoldDays(unittest.TestCase):
         self.assertEqual(self._grace_warning_days([3, 4, 7, 8, 9, 10]), [8, 9])
 
     def test_warning_message_names_the_10_day_period(self):
-        positions = [_position(ticker="AAPL", holding_days=8)]
-        messages = []
+        # ST-25 (BLG-BE-183, v9.20): entry day is Day 1, as Positions.
+        self.assertEqual(self._messages_and_contexts(8)[0],
+                         ["AAPL: grace period ends tomorrow (day 9 of 10)."])
+
+    def test_last_grace_day_message_matches_positions_day_10(self):
+        # ST-25 AC 1: on the last grace day (holding_days 9) Positions shows
+        # "Day 10 of 10" (Positions.js, holding_days + 1); the alert says day 10.
+        messages, contexts, values = self._messages_and_contexts(9)
+        self.assertEqual(messages, ["AAPL: grace period ends today (day 10 of 10)."])
+        self.assertEqual(contexts[0]["grace_day"], 10)
+        self.assertEqual(contexts[0]["holding_days"], 9)
+        self.assertEqual(contexts[0]["days_remaining"], 1)
+        self.assertEqual(values[0]["grace_day"], 10)
+        self.assertEqual(values[0]["holding_days"], 9)
+
+    def test_non_firing_day_records_grace_day_in_values(self):
+        messages, contexts, values = self._messages_and_contexts(7)
+        self.assertEqual(messages, [])
+        self.assertEqual(values[0]["grace_day"], 8)
+
+    def _messages_and_contexts(self, holding_days):
+        positions = [_position(ticker="AAPL", holding_days=holding_days)]
+        messages, contexts, values = [], [], []
+
+        def record(cur, pid, t, title, message, ctx):
+            messages.append(message)
+            contexts.append(ctx)
+            return "notif-id"
+
+        def record_eval(cur, pid, rule_type, ticker, triggered, sent, vals):
+            values.append(vals)
         with patch.object(alerts_service, "get_db") as mock_db, \
              patch.object(alerts_service, "get_settings", return_value=[self.SETTINGS_ROW]), \
              patch.object(alerts_service, "ensure_alerts_tables"), \
              patch.object(alerts_service, "_notif_exists_today_for_ticker", return_value=False), \
-             patch.object(alerts_service, "_insert_evaluation"), \
-             patch.object(alerts_service, "_insert_notification",
-                          side_effect=lambda cur, pid, t, title, message, ctx: messages.append(message)):
+             patch.object(alerts_service, "_insert_evaluation", side_effect=record_eval), \
+             patch.object(alerts_service, "_insert_notification", side_effect=record):
             mock_conn = MagicMock()
             mock_db.return_value.__enter__.return_value = mock_conn
             mock_conn.cursor.return_value.__enter__.return_value = self._make_cursor(
@@ -634,7 +662,7 @@ class TestGraceWarningIgnoresSettingsMinHoldDays(unittest.TestCase):
                 prefs=[], daily_exists=False, stale_notifs=[], settings_row=self.SETTINGS_ROW,
             )
             evaluate_alerts("portfolio-1", lambda nid: None)
-        self.assertEqual(messages, ["AAPL has 2 day(s) remaining in the 10-day grace period (day 8 of 10)."])
+        return messages, contexts, values
 
 
 # ---------------------------------------------------------------------------
@@ -662,3 +690,226 @@ class TestAlertTypeValidation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------------------
+# ST-26 (BLG-BE-184, EPIC-05, v9.20): Daily Portfolio Summary figures
+# notifications.md v0.19 §Daily Portfolio Summary Message; decision record §3.
+# Fixtures follow the writers: get_portfolio_summary() positions[].pnl is GBP
+# rounded to 2 dp, total_pnl is the deposit-adjusted float; portfolio_history
+# rows (get_portfolio_snapshots) carry snapshot_date as a date and total_pnl as
+# a NUMERIC(…,2) Decimal; positions carry native current_price/current_stop.
+# ---------------------------------------------------------------------------
+
+_TODAY = _date(2026, 12, 17)  # Thursday
+
+
+def _held(ticker, holding_days, price=None, stop=None, pid=None):
+    row = _position(ticker=ticker, holding_days=holding_days, current_stop=stop, current_price=price)
+    row["id"] = pid or f"pos-{ticker}"
+    row["entry_date"] = (_date.today() - _timedelta(days=holding_days)).isoformat()
+    return row
+
+
+def _snap(d, total_pnl):
+    return {"snapshot_date": d, "total_value": Decimal("10000.00"), "cash_balance": Decimal("1000.00"),
+            "positions_value": Decimal("9000.00"), "total_pnl": Decimal(str(total_pnl)), "position_count": 4}
+
+
+def _summary(pnls, total_pnl, stale=()):
+    return {"total_pnl": total_pnl,
+            "positions": [{"ticker": f"T{i}", "pnl": p, "price_is_stale": i in stale} for i, p in enumerate(pnls)]}
+
+
+class TestDailySummaryFigures(unittest.TestCase):
+
+    def _figures(self, positions, summary=None, summary_error=None, snapshots=(), threshold_row=None,
+                 split_pending=()):
+        cur = MagicMock()
+        cur.fetchone.return_value = threshold_row
+        kwargs = {"side_effect": summary_error} if summary_error else {"return_value": summary}
+        with patch("services.portfolio_service.get_portfolio_summary", create=True, **kwargs), \
+             patch.object(alerts_service, "get_portfolio_snapshots", return_value=list(snapshots)):
+            figures = alerts_service._daily_summary_figures(cur, "portfolio-1", positions, set(split_pending),
+                                                             today=_TODAY)
+        return figures, alerts_service._daily_summary_message(figures, _TODAY)
+
+    def test_five_fields_in_the_row_and_message(self):
+        positions = [
+            _held("AAPL", 20, price=100.0, stop=97.0),   # 3.0% gap: near its stop
+            _held("VOD.L", 9, price=0.75, stop=None),     # grace ending (Day 10 of 10)
+            _held("MSFT", 3, price=400.0, stop=300.0),
+            _held("NVDA", 30, price=150.0, stop=120.0),
+        ]
+        figures, message = self._figures(
+            positions,
+            summary=_summary([1000.5, 234.06, 0.0, 0.0], 1500.0),
+            snapshots=[_snap(_date(2026, 12, 15), "1650.00"), _snap(_date(2026, 12, 16), "1710.00")],
+            threshold_row={"threshold_percent": Decimal("5.0")},
+        )
+        self.assertEqual(figures, {
+            "open_positions": 4,
+            "unrealised_pnl_gbp": 1234.56,
+            "pnl_change_gbp": -210.0,
+            "pnl_change_since": "2026-12-16",
+            "near_stop_count": 1,
+            "near_stop_threshold_pct": 5.0,
+            "grace_ending_count": 1,
+        })
+        self.assertEqual(
+            message,
+            "Daily summary for Thu 17 Dec: 4 open positions · unrealised P&L +£1,234.56 · "
+            "change since Wed 16 Dec −£210.00 · 1 near its stop (within 5%) · "
+            "1 grace period ending within 2 days.",
+        )
+
+    def test_no_narrative_text(self):
+        # AC 2: the message is built only from figures and fixed labels.
+        _, message = self._figures([_held("AAPL", 20, price=100.0, stop=90.0)],
+                                   summary=_summary([12.0], 12.0))
+        for word in ("consider", "should", "recommend", "review", "might", "suggest"):
+            self.assertNotIn(word, message.lower())
+
+    def test_change_examples(self):
+        p = [_held("AAPL", 20, price=100.0, stop=50.0)]
+        cases = [
+            # (snapshots, summary total_pnl, expected change text, expected since)
+            ([_snap(_date(2026, 12, 12), "100.00")], 150.0, "change since Sat 12 Dec +£50.00", "2026-12-12"),
+            ([_snap(_TODAY, "100.00")], 150.0, "change since last reading —", None),          # today's excluded
+            ([_snap(_date(2026, 12, 9), "100.00")], 150.0, "change since last reading —", None),  # 8 days back
+            ([_snap(_date(2026, 12, 10), "100.00")], 150.0, "change since Thu 10 Dec +£50.00", "2026-12-10"),  # 7 days
+            ([], 150.0, "change since last reading —", None),
+            ([_snap(_date(2026, 12, 16), "150.00")], 150.0, "change since Wed 16 Dec £0.00", "2026-12-16"),
+            ([_snap(_date(2026, 12, 16), "100.10")], 100.105, "change since Wed 16 Dec +£0.01", "2026-12-16"),
+        ]
+        for snaps, total, text, since in cases:
+            with self.subTest(snaps=snaps, total=total):
+                figures, message = self._figures(p, summary=_summary([1.0], total), snapshots=snaps)
+                self.assertIn(text, message)
+                self.assertEqual(figures["pnl_change_since"], since)
+
+    def test_summary_failure_keeps_counts_and_dashes_money(self):
+        p = [_held("AAPL", 8, price=100.0, stop=99.0)]
+        figures, message = self._figures(p, summary_error=RuntimeError("prices down"),
+                                         snapshots=[_snap(_date(2026, 12, 16), "10.00")])
+        self.assertIsNone(figures["unrealised_pnl_gbp"])
+        self.assertIsNone(figures["pnl_change_gbp"])
+        self.assertEqual(figures["near_stop_count"], 1)
+        self.assertEqual(figures["grace_ending_count"], 1)
+        self.assertIn("unrealised P&L —", message)
+        self.assertIn("change since Wed 16 Dec —", message)
+
+    def test_zero_open_positions(self):
+        figures, message = self._figures([], summary=_summary([], 500.0))
+        self.assertEqual(message, "Daily summary for Thu 17 Dec: 0 open positions.")
+        self.assertEqual(figures["open_positions"], 0)
+
+    def test_stale_prices_only_when_above_zero(self):
+        p = [_held("AAPL", 20, price=100.0, stop=50.0), _held("MSFT", 20, price=100.0, stop=50.0)]
+        figures, message = self._figures(p, summary=_summary([1.0, 2.0], 3.0))
+        self.assertNotIn("stale_price_count", figures)
+        self.assertNotIn("not updated", message)
+        figures, message = self._figures(p, summary=_summary([1.0, 2.0], 3.0, stale=(1,)))
+        self.assertEqual(figures["stale_price_count"], 1)
+        self.assertTrue(message.endswith(" · 1 price not updated today."))
+        figures, message = self._figures(p, summary=_summary([1.0, 2.0], 3.0, stale=(0, 1)))
+        self.assertTrue(message.endswith(" · 2 prices not updated today."))
+
+    def test_plurals(self):
+        p = [_held("A", 8, price=100.0, stop=99.0), _held("B", 9, price=100.0, stop=98.0),
+             _held("C", 20, price=100.0, stop=50.0)]
+        _, message = self._figures(p, summary=_summary([1.0, 1.0, 1.0], 3.0))
+        self.assertIn("3 open positions", message)
+        self.assertIn("2 near their stop (within 5%)", message)
+        self.assertIn("2 grace periods ending within 2 days", message)
+        _, message = self._figures([_held("C", 20, price=100.0, stop=50.0)], summary=_summary([1.0], 1.0))
+        self.assertIn("1 open position ·", message)
+        self.assertIn("0 near their stop", message)
+        self.assertIn("0 grace periods ending", message)
+
+    def test_near_stop_uses_rule_threshold_even_when_muted_and_default_without_row(self):
+        p = [_held("AAPL", 20, price=100.0, stop=96.0)]  # 4.0% gap
+        figures, message = self._figures(p, summary=_summary([1.0], 1.0), threshold_row={"threshold_percent": Decimal("3.0")})
+        self.assertEqual(figures["near_stop_count"], 0)
+        self.assertIn("(within 3%)", message)
+        figures, _ = self._figures(p, summary=_summary([1.0], 1.0), threshold_row={"threshold_percent": Decimal("4.0")})
+        self.assertEqual(figures["near_stop_count"], 1)  # gap exactly at the threshold counts, as the alert
+        figures, message = self._figures(p, summary=_summary([1.0], 1.0), threshold_row=None)
+        self.assertEqual(figures["near_stop_threshold_pct"], 5.0)
+        self.assertEqual(figures["near_stop_count"], 1)
+        _, message = self._figures(p, summary=_summary([1.0], 1.0), threshold_row={"threshold_percent": Decimal("2.5")})
+        self.assertIn("(within 2.5%)", message)
+
+    def test_near_stop_excludes_what_the_alert_excludes(self):
+        p = [
+            _held("SPLIT", 20, price=100.0, stop=99.0, pid="pos-split"),  # split pending
+            _held("NOSTOP", 20, price=100.0, stop=None),
+            _held("NOPRICE", 20, price=None, stop=99.0),
+            _held("ZERO", 20, price=0.0, stop=0.0),
+            _held("NEAR", 20, price=100.0, stop=99.0),
+        ]
+        figures, _ = self._figures(p, summary=_summary([1.0] * 5, 5.0), split_pending=("pos-split",))
+        self.assertEqual(figures["near_stop_count"], 1)
+
+    def test_day_label_is_locale_free_english(self):
+        # Matches src/lib/alertHistoryValues.js dayLabel ("Sep", not en-GB "Sept").
+        cases = [(_date(2026, 9, 16), "Wed 16 Sep"), (_date(2027, 1, 4), "Mon 4 Jan"),
+                 (_date(2026, 12, 13), "Sun 13 Dec")]
+        for d, expected in cases:
+            with self.subTest(d=d):
+                self.assertEqual(alerts_service._day_label(d), expected)
+
+    def test_grace_ending_boundaries(self):
+        cases = [(7, 0), (8, 1), (9, 1), (10, 0), (0, 0)]
+        for days, expected in cases:
+            with self.subTest(holding_days=days):
+                figures, _ = self._figures([_held("A", days, price=100.0, stop=50.0)], summary=_summary([1.0], 1.0))
+                self.assertEqual(figures["grace_ending_count"], expected)
+
+
+class TestDailySummaryInEvaluate(unittest.TestCase):
+    _make_cursor = TestEvaluateAlerts._make_cursor
+
+    def _run(self, daily_exists):
+        positions = [_held("AAPL", 20, price=100.0, stop=97.0)]
+        inserted, evaluated = [], []
+        summary_mock = MagicMock(return_value=_summary([42.5], 100.0))
+        with patch.object(alerts_service, "get_db") as mock_db, \
+             patch.object(alerts_service, "ensure_alerts_tables"), \
+             patch.object(alerts_service, "_notif_exists_today_for_ticker", return_value=False), \
+             patch.object(alerts_service, "get_portfolio_snapshots", return_value=[]), \
+             patch("services.portfolio_service.get_portfolio_summary", summary_mock, create=True), \
+             patch.object(alerts_service, "_insert_evaluation",
+                          side_effect=lambda cur, pid, t, tk, trig, sent, vals: evaluated.append((t, vals))), \
+             patch.object(alerts_service, "_insert_notification",
+                          side_effect=lambda cur, pid, t, title, msg, ctx: inserted.append((t, msg, ctx)) or "n1"):
+            mock_conn = MagicMock()
+            mock_db.return_value.__enter__.return_value = mock_conn
+            mock_conn.cursor.return_value.__enter__.return_value = self._make_cursor(
+                rules=[_rule("daily_portfolio_summary")], positions=positions, prefs=[],
+                daily_exists=daily_exists, stale_notifs=[],
+            )
+            evaluate_alerts("portfolio-1", lambda nid: None)
+        return inserted, evaluated, summary_mock
+
+    def test_summary_row_context_and_message_carry_the_five_fields(self):
+        inserted, evaluated, _ = self._run(daily_exists=False)
+        summaries = [i for i in inserted if i[0] == "daily_portfolio_summary"]
+        self.assertEqual(len(summaries), 1)
+        _, message, context = summaries[0]
+        for key in ("open_positions", "unrealised_pnl_gbp", "pnl_change_gbp", "pnl_change_since",
+                    "near_stop_count", "grace_ending_count"):
+            self.assertIn(key, context)
+        self.assertEqual(context["unrealised_pnl_gbp"], 42.5)
+        self.assertIn("1 open position", message)
+        self.assertIn("unrealised P&L +£42.50", message)
+        self.assertIn("change since last reading —", message)
+        self.assertIn("1 near its stop (within 5%)", message)
+        self.assertIn("0 grace periods ending within 2 days", message)
+        self.assertEqual(dict(evaluated)["daily_portfolio_summary"], context)
+
+    def test_same_day_rerun_records_count_only_and_skips_live_prices(self):
+        inserted, evaluated, summary_mock = self._run(daily_exists=True)
+        self.assertEqual([i for i in inserted if i[0] == "daily_portfolio_summary"], [])
+        self.assertEqual(dict(evaluated)["daily_portfolio_summary"], {"open_positions": 1})
+        summary_mock.assert_not_called()

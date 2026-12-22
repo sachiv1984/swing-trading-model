@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.34
-**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — §Exit Submit: one key per dialog open; the Positions page shows "Exiting…" and a failed exit inline, no alert); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)"); prior — 2026-12-10 (v9.19 design gate — ST-03: chat widget renamed Ask the AI, AI data note; ST-32: §Split Deep Link; ST-19: §Stop Direction decided, not built); prior history retained — see prior entries in version control
+**Version:** 2.36
+**Last Updated:** 2026-12-22 (ST-32, EPIC-05, v9.20, BLG-QA-231 — §Position Deep Link: the highlighted row or card is scrolled back into view if a layout change moves it out during the highlight); prior — 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — DEV-EPIC01-ST04-01 resolved: grace view plan line for every in-grace row); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — §Exit Submit: one key per dialog open; the Positions page shows "Exiting…" and a failed exit inline, no alert); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
 **Design Source (v9.11 additions):** docs/design/2026-10-08__release-v9.11/grace-alert-calendar-days/decision_record.md
@@ -29,6 +29,8 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.36 | 2026-12-22 | ST-32, EPIC-05, v9.20, BLG-QA-231: §Position Deep Link step 2 — while the 2000 ms highlight lasts, a layout change that moves the row or card out of the viewport scrolls it back to the centre (the cause of SC-GPL-01's intermittent viewport failure). No rule change. |
+| 2.35 | 2026-12-22 | ST-30, EPIC-05, v9.20, BLG-BE-215: Known Deviation DEV-EPIC01-ST04-01 resolved — §Grace Period View reads `GET /positions/grace-period-alerts?all=true`, so every in-grace row has its trade plan line. No rule change. |
 | 2.33 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 2.32 | 2026-12-10 | v9.19 design gate. (ST-03, BLG-UX-18) §AI Trade Advisor Widget renamed §Ask the AI Widget: launcher and header "Ask the AI" (Product Owner and AI Compliance & Governance Officer decision 2026-12-10); footer gains the AI data note. (ST-32, BLG-BE-231) new §Split Deep Link `?split={position_id}`. (ST-19, BLG-UX-20) new §Stop Direction (decided, not built; Product Owner decision 2026-12-10). Design sources: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5, `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §2, §3.4 |
 | 2.31 | 2026-11-23 | (ST-27, EPIC-05, v9.18, BLG-BE-223) §Split Detected State shipped: non-whole share count input and cost line (Strategy Rules & System Intent Owner ruling 2026-11-23, `strategy_rules.md` §9.1), Grid view line, focus return, exit refused while pending, implementation and test pointers. |
@@ -813,7 +815,7 @@ Explanation (accessible description and tooltip): "Live price unavailable, so th
 
 **Behaviour:**
 1. Find the position in the current view (Table or Grid). The view and the filters are not changed.
-2. Scroll it to the centre of the viewport. The scroll is smooth, or instant under `prefers-reduced-motion`.
+2. Scroll it to the centre of the viewport. The scroll is smooth, or instant under `prefers-reduced-motion`. While the highlight lasts, if a later layout change (a row expanding, data arriving) moves the row or card out of the viewport, scroll it back to the centre, unless the user has scrolled (wheel, touch or a key) since the link opened (v2.36, ST-32).
 3. Apply `ring-2 ring-cyan-500` and `data-highlighted="true"` to the row or card for **2000 ms**, then remove them with no transition.
 4. Remove the parameter with `replace`, as `?exit=` does.
 
@@ -1096,7 +1098,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 - **Backlog reference:** BLG-FE-06 (filed delivery verification 2026-03-30, cycle 2026-03-24__release-v2.3)
 - **Resolution:** Resolved by ST-04, cycle 2026-03-31__release-v2.4 (shipped 2026-04-03). P&L (GBP) column added. Changelog: docs/product/changelog.md#v24
 
-### Grace Period View: trade plan shown only for positions within 2 days of the end of grace
+### Grace Period View: trade plan shown only for positions within 2 days of the end of grace (resolved v9.20)
 
 **DEV-EPIC01-ST04-01**
 
@@ -1106,3 +1108,4 @@ Documentation-only requirements baseline for this table-based page — no implem
 - **Target resolution release:** v9.18
 - **Owner:** Head of Engineering
 - **Backlog reference:** BLG-BE-215 (filed 2026-11-12, cycle 2026-11-11__release-v9.17)
+- **Resolution:** Resolved by ST-30 (EPIC-05, cycle `2026-12-17__release-v9.20`). The view requests `GET /positions/grace-period-alerts?all=true` (`grace_period_alert_endpoint.md` v1.3.0), which returns every in-grace position, so every row shows its trade plan block or "No trade plan linked." (Playwright SC-POSGV-01, SC-POSGV-09). An exit, a new position and a trade plan save each fetch the alerts again, so a closed position leaves the view at once and a newly linked plan shows without waiting for the 60-second cache (Playwright SC-POSGV-10).

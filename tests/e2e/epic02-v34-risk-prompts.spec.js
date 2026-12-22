@@ -47,7 +47,7 @@ async function stubCommon(page) {
   await page.route(`${API}/portfolio**`, (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total_value: 10000, positions: [] } }) })
   );
-  await page.route(`${API}/positions/grace-period-alerts`, (r) =>
+  await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) })
   );
   await page.route(`${API}/metrics**`, (r) =>

@@ -38,7 +38,10 @@ def _alerts(rows):
         conn.cursor.return_value.__enter__.return_value = cur
         yield conn
 
+    # ST-30 (v9.20): pass rows through the split step, which conftest stubs, so the
+    # file passes on its own as well as in the full collection.
     with patch.object(main, "get_portfolio", return_value={"id": "pf-1"}), \
+         patch.object(main, "apply_split_adjustments", side_effect=lambda cur, rows: rows), \
          patch("database.get_db", fake_db):
         resp = CLIENT.get("/positions/grace-period-alerts")
     assert resp.status_code == 200, resp.text

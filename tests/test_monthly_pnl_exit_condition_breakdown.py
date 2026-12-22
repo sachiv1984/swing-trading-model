@@ -87,6 +87,8 @@ class TestExitConditionKey(unittest.TestCase):
         self.assertEqual(_exit_condition_key("Manual Exit"), "manual")
         self.assertEqual(_exit_condition_key("Target Reached"), "manual")
         self.assertEqual(_exit_condition_key("Partial Profit Taking"), "manual")
+        # ST-28 (BLG-SPEC-206, v9.20): §8.4 Month-end rebalance exit.
+        self.assertEqual(_exit_condition_key("Rebalance Exit"), "rebalance")
 
     def test_null_reads_as_manual_exit(self):
         self.assertEqual(_exit_condition_key(None), "manual")
@@ -107,7 +109,7 @@ class TestByExitConditionReconciles(unittest.TestCase):
         report, _ = _report(MONTH_ROWS, EXIT_REASON_ROWS)
         for m in report["months"]:
             cats = m["by_exit_condition"]
-            self.assertEqual(set(cats), {"stop_loss", "risk_off", "manual"})
+            self.assertEqual(set(cats), {"stop_loss", "risk_off", "manual", "rebalance"})
             self.assertAlmostEqual(sum(c["realised_pnl_gbp"] for c in cats.values()), m["realised_pnl_gbp"], places=2)
             self.assertEqual(sum(c["trade_count"] for c in cats.values()), m["trade_count"])
 
@@ -118,12 +120,27 @@ class TestByExitConditionReconciles(unittest.TestCase):
             "stop_loss": {"realised_pnl_gbp": 90.15, "trade_count": 2},
             "risk_off": {"realised_pnl_gbp": -15.50, "trade_count": 1},
             "manual": {"realised_pnl_gbp": 13.00, "trade_count": 2},
+            "rebalance": {"realised_pnl_gbp": 0.0, "trade_count": 0},
         })
         self.assertEqual(february["by_exit_condition"], {
             "stop_loss": {"realised_pnl_gbp": -40.00, "trade_count": 2},
             "risk_off": {"realised_pnl_gbp": 0.0, "trade_count": 0},
             "manual": {"realised_pnl_gbp": 0.0, "trade_count": 0},
+            "rebalance": {"realised_pnl_gbp": 0.0, "trade_count": 0},
         })
+
+    def test_rebalance_exit_counts_under_rebalance_and_still_reconciles(self):
+        # ST-28 (BLG-SPEC-206, v9.20): a stored Rebalance Exit has its own bucket.
+        months = [{"year": 2026, "month": 11, "realised_pnl_gbp": 75.40, "trade_count": 3,
+                   "null_fee_trade_count": 0}]
+        rows = [
+            {"year": 2026, "month": 11, "exit_reason": "Stop Loss Hit", "realised_pnl_gbp": 50.00, "trade_count": 1},
+            {"year": 2026, "month": 11, "exit_reason": "Rebalance Exit", "realised_pnl_gbp": 25.40, "trade_count": 2},
+        ]
+        report, _ = _report(months, rows)
+        cats = report["months"][0]["by_exit_condition"]
+        self.assertEqual(cats["rebalance"], {"realised_pnl_gbp": 25.40, "trade_count": 2})
+        self.assertEqual(cats["manual"], {"realised_pnl_gbp": 0.0, "trade_count": 0})
 
     def test_tax_year_bounds_passed_to_breakdown_query(self):
         _, by_reason = _report(MONTH_ROWS, EXIT_REASON_ROWS, year=2025)

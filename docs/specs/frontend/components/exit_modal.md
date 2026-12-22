@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.3
-**Last Updated:** 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Error Messages: per-field messages, error summary, Confirm Exit stays enabled); prior — 2026-11-03 (v9.15 design gate — ST-03/BLG-FE-246: FX input label "FX rate — USD per £1 (GBP/USD)" with hint); prior — 2026-03-18; prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — §Exit Reason gains Rebalance Exit); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Error Messages: per-field messages, error summary, Confirm Exit stays enabled); prior — 2026-11-03 (v9.15 design gate — ST-03/BLG-FE-246: FX input label "FX rate — USD per £1 (GBP/USD)" with hint); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Purpose & Usage Context
@@ -47,6 +47,7 @@ Dropdown options include:
 - Stop Loss Hit  
 - Target Reached  
 - Risk‑Off Signal  
+- Rebalance Exit *(v1.4 — ST-28, BLG-SPEC-206: §8.4 Month-end rebalance exit; listed after Risk-Off Signal in the select, which follows `src/constants/exitReasons.js` order. Not pre-selected from anywhere yet: no screen opens this dialog from a Month-End Exit signal; follow-up BLG-FE-360)*  
 - Trailing Stop  
 - Partial Profit Taking  
 

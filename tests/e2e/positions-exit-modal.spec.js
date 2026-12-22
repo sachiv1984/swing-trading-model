@@ -20,6 +20,8 @@
  *              after that keeps the uncertain copy; the next open sends a new one (ST-21, DS-44)
  *   SC-PEM-05  A 409 for a key that already recorded a different exit shows the ruled
  *              "already recorded" line, without the API detail, and keeps the key
+ *   SC-PEM-06  (v9.20 ST-28, BLG-SPEC-206) The Exit Reason select lists the seven reasons with
+ *              Rebalance Exit after Risk-Off Signal; choosing it posts exit_reason "Rebalance Exit"
  *
  * The Daily Position Monitor's exit path is covered separately by monitor-exit-queue.spec.js.
  *
@@ -81,7 +83,7 @@ async function stubPositionsPage(page, state) {
     route.fulfill(json({ status: 'ok', data: { flagged: false, reasons: [], avg_gap_pct: null, event_count: 0, insufficient_history: false } }))
   );
   await page.route('**/positions/compliance*', (route) => route.fulfill(json({ status: 'ok', data: [] })));
-  await page.route('**/positions/grace-period-alerts', (route) => route.fulfill(json({ data: [] })));
+  await page.route('**/positions/grace-period-alerts*', (route) => route.fulfill(json({ data: [] })));
   await page.route('**/portfolio/drawdown-status', (route) => route.fulfill(json({ status: 'ok', data: { threshold_breached: false } })));
   await page.route('**/portfolio/concentration-status', (route) => route.fulfill(json({ status: 'ok', data: { any_breach: false } })));
   await page.route('**/portfolio*', (route) => route.fulfill(json({ status: 'ok', data: { cash: 10000, initial_cash: 50000 } })));
@@ -263,4 +265,34 @@ test('SC-PEM-05: a key that already recorded a different exit shows the "already
   await modal.getByRole('button', { name: 'Confirm Exit' }).click();
   await expect.poll(() => keys.length).toBe(2);
   expect(keys[1]).toBe(keys[0]);
+});
+
+// ST-28 (BLG-SPEC-206, v9.20): §8.4 month-end rebalance exit (exit_modal.md v1.4; design record §4).
+test('SC-PEM-06: Exit Reason lists Rebalance Exit after Risk-Off Signal, and choosing it posts that value', async ({ page }) => {
+  const state = { open: [POSITION] };
+  const exitRequests = [];
+  await stubPositionsPage(page, state);
+  await page.route('**/positions/pos-pem-01/exit', (route) => {
+    exitRequests.push(route.request().postDataJSON());
+    state.open = [];
+    return route.fulfill(json({ status: 'ok', data: { position_id: 'pos-pem-01', exit_price: 160, shares: 10 } }));
+  });
+
+  const modal = await openExitModal(page);
+  await modal.getByTestId('exit-reason-select').click();
+  const options = page.getByRole('option');
+  await expect(options).toHaveCount(7);
+  expect((await options.allTextContents()).map((t) => t.trim())).toEqual([
+    'Manual Exit', 'Stop Loss Hit', 'Target Reached', 'Risk-Off Signal',
+    'Rebalance Exit', 'Trailing Stop', 'Partial Profit Taking',
+  ]);
+  await page.getByRole('option', { name: 'Rebalance Exit', exact: true }).click();
+  await expect(modal.getByTestId('exit-reason-select')).toHaveText('Rebalance Exit');
+  // Not pre-selected from anywhere yet, so no pre-selection note (ST-28 narrowed AC).
+  await expect(modal.getByTestId('exit-reason-preselect-note')).toHaveCount(0);
+
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+  await expect(modal).toBeHidden({ timeout: 5000 });
+  expect(exitRequests).toHaveLength(1);
+  expect(exitRequests[0].exit_reason).toBe('Rebalance Exit');
 });

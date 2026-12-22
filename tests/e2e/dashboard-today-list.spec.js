@@ -187,7 +187,7 @@ for (const theme of ['dark', 'light']) {
 
     test(`SC-TL-07 (${theme}): "Review exit" opens that position's exit dialog`, async ({ page }) => {
       await mockSources(page, { positions: { body: [pos({ ticker: 'OKK' }), breached('BRC')] } });
-      await page.route(`${API}/positions/grace-period-alerts`, (r) => r.fulfill(json({ status: 'ok', data: [] })));
+      await page.route(`${API}/positions/grace-period-alerts*`, (r) => r.fulfill(json({ status: 'ok', data: [] })));
       await gotoDashboard(page);
       const link = list(page).getByRole('link', { name: 'Review exit for BRC' });
       await expect(link).toHaveAttribute('href', '#/Positions?exit=pos-BRC');
@@ -368,7 +368,7 @@ for (const theme of ['dark', 'light']) {
 
     test(`SC-TL-34 (${theme}): "Review split" opens Positions' split dialog for that position`, async ({ page }) => {
       await mockSources(page, { positions: { body: [splitPending('AAPL')] } });
-      await page.route(`${API}/positions/grace-period-alerts`, (r) => r.fulfill(json({ status: 'ok', data: [] })));
+      await page.route(`${API}/positions/grace-period-alerts*`, (r) => r.fulfill(json({ status: 'ok', data: [] })));
       await gotoDashboard(page);
       await list(page).getByRole('link', { name: 'Review split for AAPL' }).click();
       const dialog = page.getByTestId('split-confirm-dialog');

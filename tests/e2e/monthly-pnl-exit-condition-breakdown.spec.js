@@ -4,7 +4,8 @@
  * Design source: docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
  * Spec: docs/specs/frontend/pages/reports.md §Exit Condition Breakdown (v0.26)
  * Data contract: docs/specs/api_contracts/reports_endpoints.md v0.19 — per-month `by_exit_condition`
- * ({ stop_loss | risk_off | manual: { realised_pnl_gbp, trade_count } }), present on every month or none.
+ * ({ stop_loss | risk_off | manual | rebalance: { realised_pnl_gbp, trade_count } }), present on every month or none.
+ * v9.20 ST-28 (BLG-SPEC-206): rebalance (§8.4) column; caption removed (reports.md v0.34, reports_endpoints.md v0.22).
  *
  * Coverage:
  *   SC-MEC-01  The card renders the three §8 category columns and a Total equal to each month's realised P&L,
@@ -16,6 +17,8 @@
  *   SC-MEC-04  No card when the tax year has no closed trades
  *   SC-MEC-05  Placement: after the AI summary card, before the Unrealised P&L Card
  *   SC-MEC-06  axe: no color-contrast entry and no serious/critical violation in the card, both themes
+ *   SC-MEC-08  (v9.20 ST-28) A month with Rebalance Exit trades shows them in the Rebalance column, after Manual,
+ *              and the four categories still reconcile to the Total
  *   SC-MEC-07  Narrow viewport: the table overflows its own scroller, the card stays within the viewport,
  *              and the Month column is sticky
  *
@@ -39,20 +42,20 @@ const cat = (realised_pnl_gbp, trade_count) => ({ realised_pnl_gbp, trade_count 
 const OCTOBER = {
   year: 2026, month: 10, realised_pnl_gbp: 87.65, trade_count: 5, null_fee_trade_count: 0,
   snapshotted: false, restated: false, snapshot_realised_pnl_gbp: null, restated_diff_gbp: null,
-  by_exit_condition: { stop_loss: cat(90.15, 2), risk_off: cat(-15.5, 1), manual: cat(13, 2) },
+  by_exit_condition: { stop_loss: cat(90.15, 2), risk_off: cat(-15.5, 1), manual: cat(13, 2), rebalance: cat(0, 0) },
 };
 // September: stop-loss exits only; the other categories have no trades.
 const SEPTEMBER = {
   year: 2026, month: 9, realised_pnl_gbp: -40, trade_count: 1, null_fee_trade_count: 0,
   snapshotted: true, restated: false, snapshot_realised_pnl_gbp: -40, restated_diff_gbp: 0,
-  by_exit_condition: { stop_loss: cat(-40, 1), risk_off: cat(0, 0), manual: cat(0, 0) },
+  by_exit_condition: { stop_loss: cat(-40, 1), risk_off: cat(0, 0), manual: cat(0, 0), rebalance: cat(0, 0) },
 };
 
 // August: one manual exit at exactly break-even, so its P&L renders in the neutral tone.
 const AUGUST = {
   year: 2026, month: 8, realised_pnl_gbp: 0, trade_count: 1, null_fee_trade_count: 0,
   snapshotted: true, restated: false, snapshot_realised_pnl_gbp: 0, restated_diff_gbp: 0,
-  by_exit_condition: { stop_loss: cat(0, 0), risk_off: cat(0, 0), manual: cat(0, 1) },
+  by_exit_condition: { stop_loss: cat(0, 0), risk_off: cat(0, 0), manual: cat(0, 1), rebalance: cat(0, 0) },
 };
 
 const withoutBreakdown = (m) => {
@@ -101,6 +104,8 @@ for (const theme of ['dark', 'light']) {
     await expect(card.getByTestId('monthly-exit-condition-header-stop_loss')).toHaveText(/^Stop-loss$/i);
     await expect(card.getByTestId('monthly-exit-condition-header-risk_off')).toHaveText(/^Risk-off$/i);
     await expect(card.getByTestId('monthly-exit-condition-header-manual')).toHaveText(/^Manual$/i);
+    // ST-28 (v9.20): §8.4 has its own column, after Manual.
+    await expect(card.getByTestId('monthly-exit-condition-header-rebalance')).toHaveText(/^Rebalance$/i);
 
     // One row per month, in the Monthly Financial Table's order, named with month and year.
     const rows = card.getByTestId('monthly-exit-condition-row');
@@ -135,9 +140,9 @@ for (const theme of ['dark', 'light']) {
     expect(await tone(october.getByTestId('monthly-exit-condition-stop_loss-pnl'))).toBe(green);
     expect(await tone(october.getByTestId('monthly-exit-condition-risk_off-pnl'))).toBe(red);
 
-    await expect(card.getByTestId('monthly-exit-condition-caption')).toHaveText(
-      'Month-end rebalance exits are recorded as Manual Exit and counted under Manual until a separate exit reason exists.'
-    );
+    // ST-28 (v9.20): the "recorded as Manual Exit" caption is gone now that §8.4 has its own reason.
+    await expect(card.getByTestId('monthly-exit-condition-caption')).toHaveCount(0);
+    await expect(card).not.toContainText('recorded as Manual Exit');
     await expect(card.getByTestId('monthly-exit-condition-unavailable')).toHaveCount(0);
   });
 }
@@ -232,4 +237,30 @@ test('SC-MEC-07: at phone width the table scrolls inside the card and the page d
   expect(widths.cardRight).toBeLessThanOrEqual(375);
   // The Month column is sticky.
   await expect(page.getByTestId('monthly-exit-condition-row').first().locator('td').first()).toHaveCSS('position', 'sticky');
+});
+
+// ST-28 (BLG-SPEC-206, v9.20): §8.4 month-end rebalance exits get their own column.
+test('SC-MEC-08: Rebalance Exit trades show in the Rebalance column, after Manual, and reconcile to the Total', async ({ page }) => {
+  // November: 50.00 stop-loss + 25.40 rebalance (2 trades) = 75.40 over 3 trades.
+  const NOVEMBER = {
+    year: 2026, month: 11, realised_pnl_gbp: 75.4, trade_count: 3, null_fee_trade_count: 0,
+    snapshotted: false, restated: false, snapshot_realised_pnl_gbp: null, restated_diff_gbp: null,
+    by_exit_condition: { stop_loss: cat(50, 1), risk_off: cat(0, 0), manual: cat(0, 0), rebalance: cat(25.4, 2) },
+  };
+  await mockApi(page, [NOVEMBER]);
+  await gotoMonthlyTab(page);
+
+  const card = page.getByTestId('monthly-exit-condition-card');
+  await expect(card).toBeVisible({ timeout: 8000 });
+  const headers = await card.locator('thead th').allTextContents();
+  expect(headers.map((h) => h.trim())).toEqual(['Month', 'Stop-loss', 'Risk-off', 'Manual', 'Rebalance', 'Total']);
+
+  const row = card.getByTestId('monthly-exit-condition-row').first();
+  await expect(row.getByTestId('monthly-exit-condition-rebalance-pnl')).toHaveText('£25.40');
+  await expect(row.getByTestId('monthly-exit-condition-rebalance-trades')).toHaveText('2 trades');
+  await expect(row.getByTestId('monthly-exit-condition-manual')).toHaveText('—');
+  await expect(row.getByTestId('monthly-exit-condition-total-pnl')).toHaveText('£75.40');
+  const footer = card.getByTestId('monthly-exit-condition-footer');
+  await expect(footer.getByTestId('monthly-exit-condition-footer-rebalance-pnl')).toHaveText('£25.40');
+  await expect(footer.getByTestId('monthly-exit-condition-footer-total-trades')).toHaveText('3 trades');
 });

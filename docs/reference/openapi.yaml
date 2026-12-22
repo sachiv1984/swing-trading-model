@@ -2,7 +2,15 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.60.1
+  version: 3.63.0
+  # v3.63.0 (2026-12-22, ST-30, EPIC-05, v9.20, BLG-BE-215): GET /positions/grace-period-alerts gains optional
+  # all=true (every open position in grace). No new path.
+  # v3.62.1 (2026-12-22, ST-29, EPIC-05, v9.20, BLG-FE-277): PUT /trade-plans/{plan_id} pre_entry_validation_snapshot —
+  # an explicit null clears the stored snapshot on an unlinked plan (linked: replace-only); omitted leaves it. No shape change.
+  # v3.62.0 (2026-12-22, ST-28, EPIC-05, v9.20, BLG-SPEC-206): POST /positions/{position_id}/exit exit_reason enum gains
+  # "Rebalance Exit" (§8.4, DS-47); GET /reports/monthly-pnl by_exit_condition gains rebalance. No new endpoint.
+  # v3.61.0 (2026-12-22, ST-27, EPIC-05, v9.20, BLG-BE-185): GET /health gains red_flag_write_failures
+  # (integer, failed red_flag_events writes since process start). No new endpoint.
   # v3.59.0 (2026-12-15, ST-21, EPIC-03, v9.19, BLG-BE-228): POST /positions/{position_id}/exit gains optional idempotency_key
   # (a repeat is recorded once, already_recorded: true on the replay) and a 409 for a position changed mid-exit.
   # Numbered 3.59.0 because EPIC-05's branch holds 3.58.x.
@@ -1070,16 +1078,18 @@ paths:
                             v9.14 ST-24 (BLG-FEAT-99) — realised P&L and trade
                             count by strategy_rules.md §8 exit condition
                             (metrics_definitions.md §Exit Condition Category).
-                            The three categories sum to the month's
+                            The four categories (rebalance: v3.62.0, ST-28) sum to the month's
                             realised_pnl_gbp and trade_count. Omitted from every
                             month when the breakdown fails or does not reconcile.
-                          required: [stop_loss, risk_off, manual]
+                          required: [stop_loss, risk_off, manual, rebalance]
                           properties:
                             stop_loss:
                               $ref: '#/components/schemas/ExitConditionPnl'
                             risk_off:
                               $ref: '#/components/schemas/ExitConditionPnl'
                             manual:
+                              $ref: '#/components/schemas/ExitConditionPnl'
+                            rebalance:
                               $ref: '#/components/schemas/ExitConditionPnl'
                   estimated_unrealised_pnl:
                     type: number
@@ -2623,9 +2633,16 @@ paths:
       description: >
         Returns positions in GRACE lifecycle state with grace_days_remaining <= 2 (at least 8 calendar
         days since entry; v9.11 ST-14, BLG-BE-147 — was days_in_state >= 8). Includes linked trade
-        plan summary if available.
+        plan summary if available. With all=true (v3.63.0, ST-30, BLG-BE-215) it returns every open
+        position in grace (GRACE state or under 10 calendar days since entry), with no <= 2 filter.
         §13 display-only — system surfaces context; human decides next action.
         Spec: docs/specs/api_contracts/grace_period_alert_endpoint.md
+      parameters:
+        - name: all
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+          description: true returns every open position in grace, not only those with grace_days_remaining <= 2.
       responses:
         "200":
           description: Array of grace period alert objects.
@@ -5872,7 +5889,7 @@ paths:
                 pre_entry_validation_snapshot:
                   type: object
                   nullable: true
-                  description: Dated pre-entry check result (trade_plan.md §5e). On PUT, null or omitted leaves the stored value unchanged.
+                  description: Dated pre-entry check result (trade_plan.md §5e). On PUT, omitted leaves the stored value unchanged; an explicit null clears it on a plan with no position_id (v3.62.1, ST-29).
                   properties:
                     captured_at: { type: string, format: date-time }
                     advisory_status: { type: string, enum: [pass, warn, fail] }
@@ -5948,7 +5965,7 @@ paths:
                 pre_entry_validation_snapshot:
                   type: object
                   nullable: true
-                  description: Dated pre-entry check result (trade_plan.md §5e). On PUT, null or omitted leaves the stored value unchanged.
+                  description: Dated pre-entry check result (trade_plan.md §5e). On PUT, omitted leaves the stored value unchanged; an explicit null clears it on a plan with no position_id and leaves it unchanged on a linked plan (v3.62.1, ST-29, the one PUT field where null clears).
                   properties:
                     captured_at: { type: string, format: date-time }
                     advisory_status: { type: string, enum: [pass, warn, fail] }
@@ -7592,8 +7609,8 @@ components:
         exit_reason:
           type: string
           nullable: true
-          enum: ["Stop Loss Hit", "Trailing Stop", "Risk-Off Signal", "Manual Exit", "Target Reached", "Partial Profit Taking", null]
-          description: Allowed values (data_model.md §3 Exit Reason Values, DS-34). Omitted or null means "Manual Exit"; any other value returns 400.
+          enum: ["Stop Loss Hit", "Trailing Stop", "Risk-Off Signal", "Rebalance Exit", "Manual Exit", "Target Reached", "Partial Profit Taking", null]
+          description: Allowed values (data_model.md §3 Exit Reason Values, DS-34; Rebalance Exit v3.62.0, DS-47). Omitted or null means "Manual Exit"; any other value returns 400.
         exit_fx_rate: { type: number, nullable: true }
         exit_note: { type: string, maxLength: 500, nullable: true }
         idempotency_key:
@@ -8046,6 +8063,13 @@ components:
                 status:
                   type: string
                   enum: [unavailable]
+        red_flag_write_failures:
+          type: integer
+          minimum: 0
+          description: >-
+            v9.20 ST-27 (BLG-BE-185): failed red_flag_events writes (Trade Plan
+            pre_entry_override and checklist_skipped, Trade Entry pre_entry_override)
+            since process start. In memory; resets on restart. Each is also logged at WARNING.
 
     DatabaseSizeResponse:
       type: object

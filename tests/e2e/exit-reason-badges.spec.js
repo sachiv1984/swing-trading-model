@@ -6,6 +6,7 @@
  *
  *   SC-ERB-01  Module: every legacy alias resolves to a stored value; every stored value has exactly
  *              one §8 category (data_model.md §3, ST-02); unknown values show as stored, null as "—"
+ *   (v9.20 ST-28: seven stored values, Rebalance Exit teal; SC-ERB-02..06 iterate every value, so cover it)
  *   SC-ERB-02  Trade Reflections cards, dark theme: each of the six stored values (and a legacy key)
  *              shows its short label and its family's dark badge colour (AC 2, AC 4)
  *   SC-ERB-03  Same in the light theme, with the light badge tokens (AC 4)
@@ -24,7 +25,7 @@ const { test, expect } = require('./fixtures/api-status-guard');
 const AxeBuilder = require('@axe-core/playwright').default;
 const {
   EXIT_REASONS, EXIT_REASON_VALUES, EXIT_REASON_ALIASES,
-  SECTION_8_STOP_LOSS, SECTION_8_RISK_OFF, SECTION_8_MANUAL,
+  SECTION_8_STOP_LOSS, SECTION_8_RISK_OFF, SECTION_8_MANUAL, SECTION_8_REBALANCE,
   resolveExitReason, exitReasonLabel, exitReasonShortLabel, exitReasonCategory,
 } = require('../../src/constants/exitReasons.js');
 
@@ -38,6 +39,8 @@ const BADGE_BG = {
   violet: { light: 'rgb(237, 233, 254)', dark: 'rgba(139, 92, 246, 0.2)' },
   emerald: { light: 'rgb(209, 250, 229)', dark: 'rgba(16, 185, 129, 0.2)' },
   blue: { light: 'rgb(219, 234, 254)', dark: 'rgba(59, 130, 246, 0.2)' },
+  // v9.20 ST-28: Rebalance Exit.
+  teal: { light: 'rgb(204, 251, 241)', dark: 'rgba(20, 184, 166, 0.2)' },
 };
 
 // One trade per stored value, plus a legacy key (stop_hit → Stop Loss Hit).
@@ -77,12 +80,13 @@ function cardFor(page, ticker) {
 
 test.describe('Shared exit-reason module (ST-03)', () => {
   test('SC-ERB-01: aliases resolve, each stored value has one §8 category, unknown and null fall back', () => {
-    expect(EXIT_REASON_VALUES).toHaveLength(6);
+    // v9.20 ST-28 (BLG-SPEC-206, DS-47): seven, with Rebalance Exit (§8.4).
+    expect(EXIT_REASON_VALUES).toHaveLength(7);
     for (const [alias, value] of Object.entries(EXIT_REASON_ALIASES)) {
       expect(EXIT_REASON_VALUES).toContain(value);
       expect(resolveExitReason(alias)).toBe(value);
     }
-    const categories = new Set([SECTION_8_STOP_LOSS, SECTION_8_RISK_OFF, SECTION_8_MANUAL]);
+    const categories = new Set([SECTION_8_STOP_LOSS, SECTION_8_RISK_OFF, SECTION_8_MANUAL, SECTION_8_REBALANCE]);
     for (const value of EXIT_REASON_VALUES) {
       expect(categories.has(exitReasonCategory(value))).toBe(true);
     }
@@ -90,6 +94,8 @@ test.describe('Shared exit-reason module (ST-03)', () => {
     expect(EXIT_REASON_VALUES.filter((v) => exitReasonCategory(v) === SECTION_8_STOP_LOSS).sort())
       .toEqual(['Stop Loss Hit', 'Trailing Stop']);
     expect(EXIT_REASON_VALUES.filter((v) => exitReasonCategory(v) === SECTION_8_RISK_OFF)).toEqual(['Risk-Off Signal']);
+    expect(EXIT_REASON_VALUES.filter((v) => exitReasonCategory(v) === SECTION_8_REBALANCE)).toEqual(['Rebalance Exit']);
+    expect(EXIT_REASONS['Rebalance Exit']).toMatchObject({ short: 'Rebalance', colour: 'teal' });
     expect(exitReasonCategory(null)).toBe(SECTION_8_MANUAL);
     expect(exitReasonLabel('Rebalance')).toBe('Rebalance');
     expect(exitReasonShortLabel('Rebalance')).toBe('Rebalance');

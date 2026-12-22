@@ -18,6 +18,9 @@
 // §8.2 length becomes a §11 parameter.
 
 export const GRACE_PERIOD_DAYS = 10;
+// ST-25 (BLG-BE-183, v9.20): the grace warning's window, the last N days of
+// the grace period (notifications.md v0.19). A window length, not a day number.
+export const GRACE_WARNING_DAYS = 2;
 export const ATR_PERIOD_DAYS = 14;
 export const INITIAL_ATR_MULTIPLIER = 5.0;
 export const PROFIT_ATR_MULTIPLIER = 2.0;

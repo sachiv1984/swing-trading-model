@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.21
-**Last Updated:** 2026-11-23 (ST-30, EPIC-05, v9.18, BLG-SPEC-203 — unrealised P&L on the three report endpoints is live, the GET /positions basis; new unrealised_price_stale_count); prior — 2026-11-04 (ST-21, EPIC-03, v9.15, BLG-BE-172 — POST /reports/monthly-pnl/narrative returns the code-written fallback when the regeneration call fails; 503 only for a first-call failure); prior — 2026-11-02 (ST-24, EPIC-04, v9.14, BLG-FEAT-99 — `GET /reports/monthly-pnl` adds `by_exit_condition` per month); prior history retained — see prior entries in version control
+**Version:** 0.22
+**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — `by_exit_condition` gains `rebalance` (§8.4)); prior — 2026-11-23 (ST-30, EPIC-05, v9.18, BLG-SPEC-203 — unrealised P&L on the three report endpoints is live, the GET /positions basis; new unrealised_price_stale_count); prior — 2026-11-04 (ST-21, EPIC-03, v9.15, BLG-BE-172 — POST /reports/monthly-pnl/narrative returns the code-written fallback when the regeneration call fails; 503 only for a first-call failure); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -441,7 +441,8 @@ Array of monthly summary objects, sorted descending by year then month. Only mon
     "by_exit_condition": {
       "stop_loss": { "realised_pnl_gbp": -60.00, "trade_count": 1 },
       "risk_off": { "realised_pnl_gbp": 0.00, "trade_count": 0 },
-      "manual": { "realised_pnl_gbp": 400.50, "trade_count": 2 } } },
+      "manual": { "realised_pnl_gbp": 400.50, "trade_count": 2 },
+      "rebalance": { "realised_pnl_gbp": 0.00, "trade_count": 0 } } },
   { "year": 2026, "month": 3, "realised_pnl_gbp": -120.00, "trade_count": 1, "null_fee_trade_count": 1,
     "snapshotted": true, "restated": false, "snapshot_realised_pnl_gbp": -120.00, "restated_diff_gbp": 0.0 },
   { "year": 2025, "month": 12, "realised_pnl_gbp": 875.25, "trade_count": 5, "null_fee_trade_count": 0,
@@ -464,7 +465,7 @@ Array of monthly summary objects, sorted descending by year then month. Only mon
 | `restated` | boolean | *(v0.13 — ST-08)* `true` if this month is snapshotted and its live-computed `realised_pnl_gbp`/`trade_count` now disagree with the stored baseline. Always `false` when `snapshotted` is `false`. |
 | `snapshot_realised_pnl_gbp` | float \| null | *(v0.13 — ST-08)* The stored baseline figure for this month. `null` when `snapshotted` is `false`. |
 | `restated_diff_gbp` | float \| null | *(v0.13 — ST-08)* `realised_pnl_gbp − snapshot_realised_pnl_gbp` when `restated` is `true`; `0.0` when snapshotted but not restated; `null` when `snapshotted` is `false`. |
-| `by_exit_condition` | object | *(v0.19 — ST-24, BLG-FEAT-99)* This month's realised P&L and trade count by `strategy_rules.md` §8 exit condition, per `metrics_definitions.md` §Exit Condition Category (computed in `backend/services/reports_service.py` from `backend/exit_reasons.py`; a `NULL` `exit_reason` counts as `manual`). Keys: `stop_loss` (§8.1), `risk_off` (§8.2), `manual` (§8.3); every key is always present. Each value is `{ "realised_pnl_gbp": float, "trade_count": integer }`, with `0.0`/`0` for a category with no trades. Same `trade_history.pnl` basis as `realised_pnl_gbp` (net of recorded fees): the three `realised_pnl_gbp` values sum to the month's `realised_pnl_gbp` and the three `trade_count` values to its `trade_count`. See "Exit-condition breakdown failure" below for when it is absent. |
+| `by_exit_condition` | object | *(v0.19 — ST-24, BLG-FEAT-99)* This month's realised P&L and trade count by `strategy_rules.md` §8 exit condition, per `metrics_definitions.md` §Exit Condition Category (computed in `backend/services/reports_service.py` from `backend/exit_reasons.py`; a `NULL` `exit_reason` counts as `manual`). Keys: `stop_loss` (§8.1), `risk_off` (§8.2), `manual` (§8.3), `rebalance` (§8.4, *v0.22 — ST-28, BLG-SPEC-206*); every key is always present. Each value is `{ "realised_pnl_gbp": float, "trade_count": integer }`, with `0.0`/`0` for a category with no trades. Same `trade_history.pnl` basis as `realised_pnl_gbp` (net of recorded fees): the four `realised_pnl_gbp` values sum to the month's `realised_pnl_gbp` and the four `trade_count` values to its `trade_count`. See "Exit-condition breakdown failure" below for when it is absent. |
 
 **Restatement fields: what the response does not carry (v0.16 — ST-29, BLG-SPEC-170):**
 - **No snapshot date.** The response carries no date for `snapshot_realised_pnl_gbp`; the snapshot is the month-end baseline of that month. `reports.md` §Monthly Restatement Marker shows "As reviewed" undated to match.
@@ -836,6 +837,7 @@ GET /reports/reconciliation?year=2025
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.22 | 2026-12-22 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: `GET /reports/monthly-pnl` `by_exit_condition` gains `rebalance` (§8.4 Month-end rebalance exit, `Rebalance Exit`); the four categories sum to the month's totals. Additive. |
 | 0.21 | 2026-11-23 | ST-30 (EPIC-05, v9.18, BLG-SPEC-203; Product Owner decision 2026-11-18, option (a)): `estimated_unrealised_pnl` on `GET /reports/tax-year` (`summary`), `GET /reports/monthly-pnl` and `GET /reports/daily-pnl` is the live sum of `get_positions_with_prices()` `pnl` (GBP), the `GET /positions` basis, instead of the nightly `positions.pnl`; `null` if the live path fails. New `unrealised_price_stale_count` on all three. `unrealised_note` gains its live-basis sentence. Agrees with `reports.md` v0.29; `openapi.yaml` 3.50.1. |
 | 0.20 | 2026-11-04 | ST-21 (EPIC-03, v9.15, BLG-BE-172): `POST /reports/monthly-pnl/narrative` — when attempt 1 fails its checks and the regeneration call raises, the code-written summary is stored and returned (`200`, `source: "fallback"`) with the terminal audit result `fail_fallback:model_call_failed`, instead of `503`. A model failure on attempt 1 still returns `503`. The 503 row and the audit result list say so. No shape change; `openapi.yaml` 3.47.2 updates the descriptions. |
 | 0.19 | 2026-11-02 | ST-24 (EPIC-04, v9.14, BLG-FEAT-99): `GET /reports/monthly-pnl` adds `by_exit_condition` per month (realised P&L and trade count by §8 exit condition: `stop_loss`, `risk_off`, `manual`), summing to the month's figures; omitted from every month when the breakdown fails or does not reconcile. JSON only. Agrees with `reports.md` v0.26. |

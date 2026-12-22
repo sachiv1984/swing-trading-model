@@ -14,6 +14,7 @@ from datetime import datetime, timezone, timedelta
 import time
 import requests
 import collections
+import logging
 import math
 
 import os
@@ -64,6 +65,9 @@ def get_deployed_commit_sha() -> Optional[str]:
 _health_state: Dict = {
     "last_market_status_check": None,
     "last_alert_evaluation": None,
+    # ST-27 (BLG-BE-185, v9.20): red_flag_events writes from trade plans that
+    # failed since process start (non-blocking writes; see trade_plans.py).
+    "red_flag_write_failures": 0,
 }
 
 # External API rolling window — keeps last 100 call outcomes per API (ST-08)
@@ -207,6 +211,18 @@ def record_market_status_check() -> None:
     _health_state["last_market_status_check"] = datetime.now(timezone.utc).isoformat()
 
 
+def record_red_flag_write_failure(event_type: str, ticker: str, exc: Exception) -> None:
+    """ST-27 (BLG-BE-185, v9.20): a failed red_flag_events write stays
+    non-blocking for its caller (the plan or position is saved), but is logged
+    at WARNING with the event type and ticker, and counted on GET /health
+    (red_flag_write_failures, since process start)."""
+    logging.getLogger("red_flag_events").warning(
+        "red_flag_events write failed: event_type=%s ticker=%s error=%s",
+        event_type, ticker, exc,
+    )
+    _health_state["red_flag_write_failures"] += 1
+
+
 def record_alert_evaluation() -> None:
     """Record the timestamp of the most recent alert evaluation."""
     _health_state["last_alert_evaluation"] = datetime.now(timezone.utc).isoformat()
@@ -238,6 +254,7 @@ def get_operational_health() -> Dict:
         "last_alert_evaluation": _health_state["last_alert_evaluation"],
         "external_apis": get_external_api_health(),
         "ai_journal": get_ai_journal_health(),
+        "red_flag_write_failures": _health_state["red_flag_write_failures"],
     }
 
 

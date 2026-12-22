@@ -145,11 +145,14 @@ function LifecycleBadge({ state, daysInState, graceDaysRemaining, lifecycleReaso
 // ST-03 (BLG-FE-262, v9.17): the warning strip runs this query, so the alerts
 // are loaded before the grace entry is opened and can activate the entry when
 // GET /positions is slow or fails.
+// ST-30 (BLG-BE-215, v9.20): ?all=true returns every in-grace position, not only
+// those with 2 days or fewer, so GracePeriodView has the plan line for every row
+// (positions.md §Grace Period View; DEV-EPIC01-ST04-01 resolved).
 function useGracePeriodAlerts() {
   const { data = [], isLoading } = useQuery({
-    queryKey: ["gracePeriodAlerts"],
+    queryKey: ["gracePeriodAlerts", "all"],
     queryFn: async () => {
-      const res = await apiFetch(`${API_BASE}/positions/grace-period-alerts`);
+      const res = await apiFetch(`${API_BASE}/positions/grace-period-alerts?all=true`);
       const json = await res.json();
       return json.data || [];
     },
@@ -1200,13 +1203,40 @@ export default function Positions() {
 
   useEffect(() => {
     if (!highlightedPositionId) return undefined;
-    const el = document.querySelector(`[data-position-id="${CSS.escape(highlightedPositionId)}"]`);
-    if (el) {
-      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    const selector = `[data-position-id="${CSS.escape(highlightedPositionId)}"]`;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const scrollToTarget = () => {
+      const el = document.querySelector(selector);
+      if (el) el.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    scrollToTarget();
+    // ST-32 (BLG-QA-231, v9.20): one scroll at highlight time could end off target
+    // when the layout above the card changed afterwards (rows expanding, data
+    // arriving, the card remounting), leaving the highlighted card out of view.
+    // While the highlight lasts, re-query the card on each layout change and bring
+    // it back if it has left the viewport. Any user scroll input ends this, so
+    // the page never pulls the user back after they scroll away (code review).
+    let observer;
+    const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown"];
+    const stopFollowing = () => {
+      observer?.disconnect();
+      USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, stopFollowing));
+    };
+    if (typeof ResizeObserver === "function") {
+      observer = new ResizeObserver(() => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= window.innerHeight) scrollToTarget();
+      });
+      observer.observe(document.body);
+      USER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, stopFollowing, { passive: true }));
     }
     const timer = setTimeout(() => setHighlightedPositionId(null), POSITION_HIGHLIGHT_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      stopFollowing();
+    };
   }, [highlightedPositionId]);
 
   // FIXED: Exit mutation now accepts exitData directly from ExitModal
@@ -1225,6 +1255,9 @@ export default function Positions() {
       // Aggressive cache invalidation
       queryClient.invalidateQueries({ queryKey: ["positions"] });
       queryClient.invalidateQueries({ queryKey: ["portfolio"] });
+      // ST-30 (v9.20): the grace view lists every in-grace position (?all=true), so
+      // refresh its alerts when a position closes or a plan links (code review).
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] });
       // Bug fix (same class as TradeEntry.js's add-position handler, found in the
       // same pass): "portfolio" is this file's own key, but Layout.js's global
       // "Manage Cash" trigger and Dashboard.js both key their cash-balance query
@@ -1258,6 +1291,7 @@ export default function Positions() {
       // The exit may have been recorded (a lost response): show the current state.
       queryClient.invalidateQueries({ queryKey: ["positions"] });
       queryClient.invalidateQueries({ queryKey: ["portfolio"] });
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] });
     },
   });
 

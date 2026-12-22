@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.77
-**Last Updated:** 2026-12-22 (ST-24, EPIC-04, v9.20, BLG-SPEC-208 — v2.77: first live default comparison; `settings` live defaults for the three fixed strategy columns recorded, Drift Detector Triage addendum); prior — 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior history retained — see prior entries in version control
+**Version:** 2.78
+**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — DS-47 (v2.78): `Rebalance Exit` (§8.4) added to §3 Exit Reason Values and both exit_reason CHECKs, kept current by a startup ensure); prior — 2026-12-22 (ST-24, EPIC-04, v9.20, BLG-SPEC-208 — v2.77: first live default comparison; `settings` live defaults for the three fixed strategy columns recorded, Drift Detector Triage addendum); prior — 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -253,20 +253,21 @@ CREATE UNIQUE INDEX uq_trade_history_idempotency_key ON public.trade_history USI
 
 ### Exit Reason Values
 
-These are the only values `trade_history.exit_reason` and `positions.exit_reason` may hold, apart from `NULL` (v2.63, DS-34; ST-02, BLG-SPEC-186). Each maps to exactly one exit condition in `strategy_rules.md` §8: §8.1, §8.2 or §8.3. §8.4 Month-end rebalance exit (v1.17) has no stored value yet, so a rebalance exit is recorded as `Manual Exit` (BLG-SPEC-206). The backend copy is `backend/exit_reasons.py`; the frontend copy is `src/constants/exitReasons.js`.
+These are the only values `trade_history.exit_reason` and `positions.exit_reason` may hold, apart from `NULL` (v2.63, DS-34; ST-02, BLG-SPEC-186). Each maps to exactly one exit condition in `strategy_rules.md` §8: §8.1, §8.2, §8.3 or §8.4. `Rebalance Exit` (§8.4 Month-end rebalance exit) was added in v2.78 (DS-47; ST-28, BLG-SPEC-206); rebalance exits recorded before it stay `Manual Exit`. The backend copy is `backend/exit_reasons.py`; the frontend copy is `src/constants/exitReasons.js`.
 
 | Value | §8 exit condition | Description |
 |-------|-------------------|-------------|
 | `"Stop Loss Hit"` | §8.1 Stop-loss trigger | Initial or trailing stop level breached |
 | `"Trailing Stop"` | §8.1 Stop-loss trigger | Trailing stop triggered after profitable period |
 | `"Risk-Off Signal"` | §8.2 Market risk-off override | Market regime turned risk-off |
+| `"Rebalance Exit"` | §8.4 Month-end rebalance exit | Month-end rebalance: the position is no longer in the top 5 (v2.78, DS-47) |
 | `"Manual Exit"` | §8.3 Manual exit | User-initiated exit outside of automated logic |
 | `"Target Reached"` | §8.3 Manual exit | User defined profit target met. §8 has no target-based exit, so a target exit is a user decision |
 | `"Partial Profit Taking"` | §8.3 Manual exit | Partial exit to lock in gains, a user decision |
 
 > **Note:** `null` values in `exit_reason` are normalised to `"Manual Exit"` (§8.3) by the analytics service at read time. They are stored as `null` in this table.
 
-**Enforcement (DS-34):** a CHECK constraint on each table rejects any other value. `POST /positions/{position_id}/exit` rejects an unlisted `exit_reason` with a 400 before anything is written (`position_endpoints.md`). Legacy snake-case spellings were backfilled to these values before the constraints were added; the alias list is in DS-34.
+**Enforcement (DS-34, DS-47):** a CHECK constraint on each table rejects any other value. `ensure_exit_reason_checks()` keeps both CHECKs in step with `backend/exit_reasons.py` at startup (DS-47). `POST /positions/{position_id}/exit` rejects an unlisted `exit_reason` with a 400 before anything is written (`position_endpoints.md`). Legacy snake-case spellings were backfilled to these values before the constraints were added; the alias list is in DS-34.
 
 ---
 
@@ -4176,6 +4177,58 @@ Expect no rows. `tests/test_backend_rls_postgres.py` runs every `ensure_*` that 
 
 ---
 
+## DS-47 — Rebalance Exit added to the exit_reason CHECKs (v2.78, 2026-12-22)
+
+**Story:** ST-28 (EPIC-05, v9.20) — `BLG-SPEC-206`. Design: `docs/design/2026-12-17__release-v9.20/rebalance-exit-reason/decision_record.md`. Metrics: `metrics_definitions.md` §Exit Condition Category v1.44.0.
+
+**Rationale:** `strategy_rules.md` §8.4 (v1.17) defines a month-end rebalance exit, but DS-34's seven-value list had no value for it, so a rebalance exit was stored as `Manual Exit` and counted under §8.3. `Rebalance Exit` is added as the eighth allowed value, mapped to §8.4.
+
+**How it is applied (ruling, the user as Data Model & Domain Schema Owner, 2026-12-22: startup ensure, the DS-45 pattern):** DS-34's CHECKs were applied by hand. `database.ensure_exit_reason_checks()` runs at startup. For each of `chk_positions_exit_reason` and `chk_trade_history_exit_reason` it reads `pg_get_constraintdef`; if the definition lacks any value in `backend/exit_reasons.py`, it drops the constraint and re-adds it with the full list, in one transaction. Otherwise it does nothing, so the steady state takes no lock. It sets `lock_timeout = '5s'` first: if another transaction holds either table (for example the previous instance during a deploy), the step fails, is logged, and runs again on the next start, rather than queueing an `ACCESS EXCLUSIVE` lock that would stall every later read. It never adds a CHECK to a table that has none (DS-34 governs that). No hand-applied DDL is needed on staging or production.
+
+**Deploy order:** not a risk. Until the new code has started once, a `Rebalance Exit` cannot be submitted (the old code's select does not offer it, and the old API returns 400). Once started, the CHECK accepts it before the first request is served. If the ensure step fails, it is logged at ERROR at startup, and a `Rebalance Exit` write fails the CHECK with the existing 500 path until the next start.
+
+### Up Migration (v2.77 → v2.78)
+
+What `ensure_exit_reason_checks()` runs when a CHECK lacks the value (shown for `positions`; `trade_history` is the same with `chk_trade_history_exit_reason`):
+
+```sql
+BEGIN;
+ALTER TABLE positions DROP CONSTRAINT chk_positions_exit_reason;
+ALTER TABLE positions ADD CONSTRAINT chk_positions_exit_reason CHECK (
+    exit_reason IS NULL OR exit_reason IN (
+        'Stop Loss Hit', 'Trailing Stop', 'Risk-Off Signal', 'Rebalance Exit',
+        'Manual Exit', 'Target Reached', 'Partial Profit Taking'));
+COMMIT;
+```
+
+No backfill. Rebalance exits recorded before v9.20 cannot be told apart from other `Manual Exit` rows and stay `Manual Exit` (§8.3).
+
+### Down Migration (v2.78 → v2.77)
+
+```sql
+BEGIN;
+UPDATE positions SET exit_reason = 'Manual Exit' WHERE exit_reason = 'Rebalance Exit';
+UPDATE trade_history SET exit_reason = 'Manual Exit' WHERE exit_reason = 'Rebalance Exit';
+-- then restore both CHECKs to the DS-34 six-value list
+COMMIT;
+```
+
+Roll back the code first: v2.78's startup step would re-add the value.
+
+### Verification
+
+```sql
+SELECT conname, pg_get_constraintdef(oid) LIKE '%''Rebalance Exit''%' AS rebalance_ok
+FROM pg_constraint
+WHERE conname IN ('chk_positions_exit_reason', 'chk_trade_history_exit_reason');
+```
+
+Expect two rows, both `true`, after the first start of the v9.20 backend. `tests/test_exit_reason_checks_postgres.py` runs the step against a real PostgreSQL database with the DS-34 six-value CHECKs: it re-creates both, accepts a `Rebalance Exit` row, still rejects an unlisted value, and leaves the constraints untouched on a second run.
+
+**Sign-off:** Data Model & Domain Schema Owner (the user, ruling 2026-12-22): applied by the startup step, no hand-applied DDL. Live confirmation on staging and production: after the v9.20 deploy, by the Verification query (read-only).
+
+---
+
 ## Drift Detector Triage (2026-10-13, v2.60)
 
 **Story:** ST-34 (EPIC-05, `2026-10-12__release-v9.12`), BLG-SPEC-178. Triage of the findings `scripts/check_data_model_drift.py` reported on its first run (ST-28, v9.9, 2026-10-01) beyond the 5 known divergence classes.
@@ -4223,6 +4276,6 @@ No other default mismatch is reported on either environment (124 documented defa
 
 ---
 
-**Document Version:** 2.77
+**Document Version:** 2.78
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-22 (ST-24, EPIC-04, v9.20, BLG-SPEC-208 — v2.77: first live default comparison; `settings` live defaults for the three fixed strategy columns recorded, Drift Detector Triage addendum); prior — 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior history retained — see prior entries in version control
+**Last Review:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — DS-47 (v2.78): `Rebalance Exit` (§8.4) added to §3 Exit Reason Values and both exit_reason CHECKs, kept current by a startup ensure)

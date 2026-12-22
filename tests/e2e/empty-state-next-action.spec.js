@@ -221,7 +221,7 @@ test('SC-ESN-11: on the Dashboard, each empty card folds into the "Nothing to sh
   await base(page);
   await page.route(`${API}/signals`, (route) => route.fulfill(json([])));
   await page.route(`${API}/positions`, (route) => route.fulfill(json([])));
-  await page.route(`${API}/positions/grace-period-alerts`, (route) => route.fulfill(json({ status: 'ok', data: [] })));
+  await page.route(`${API}/positions/grace-period-alerts*`, (route) => route.fulfill(json({ status: 'ok', data: [] })));
   await page.route(`${API}/trades`, (route) => route.fulfill(json({ status: 'ok', data: { trades: [] } })));
   await page.route(new RegExp(`${API}/portfolio/red-flag-journal`), (route) =>
     route.fulfill(json({ status: 'ok', data: { total: 0, page: 1, page_size: 1, items: [] } })));

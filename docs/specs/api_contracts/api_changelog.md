@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.42.0
-**Last Updated:** 2026-12-22 (ST-20/ST-21, EPIC-04, v9.20 — v9.20.0 entries: earnings_endpoints.md v0.4.2 token back-off; openapi.yaml v3.60.1 Position stop fields); prior — 2026-12-21 (ST-15/ST-18/ST-19, EPIC-03, v9.20 — v9.20.0 entry: ai_endpoints.md v1.44, chat regime context and the trading-change check under ruling (A‴)); prior — 2026-12-21 (ST-14, EPIC-03, v9.20, BLG-AI-41 — v9.20.0 entry: trade_endpoints.md v2.12.0, debrief prompt v1.3, stop wording, Plan vs Reality R basis); prior history retained — see prior entries in version control
+**Version:** 1.46.0
+**Last Updated:** 2026-12-22 (ST-30, EPIC-05, v9.20 — v9.20.0 entry: grace_period_alert_endpoint.md v1.3.0 ?all=true; openapi.yaml v3.63.0); prior — 2026-12-22 (ST-29, EPIC-05, v9.20 — v9.20.0 entry: trade_plan_endpoints.md v0.24 PUT null clears the pre-entry snapshot; openapi.yaml v3.62.1); prior — 2026-12-22 (ST-28, EPIC-05, v9.20 — v9.20.0 entry: reports_endpoints.md v0.22 `by_exit_condition.rebalance`, exit_reason `Rebalance Exit`; openapi.yaml v3.62.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,53 @@ Rules:
 ---
 
 ## v9.20.0 (2026-12-17 — Release v9.20)
+
+### grace_period_alert_endpoint.md — v1.3.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-30
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions/grace-period-alerts | Optional query parameter `all` (boolean, default `false`). `?all=true` returns every open position in grace (GRACE state or under 10 calendar days since entry) with its trade plan summary, not only those with `grace_days_remaining <= 2`. Default unchanged; same response shape. Used by the Positions grace view (BLG-BE-215). openapi.yaml v3.63.0. |
+
+### trade_plan_endpoints.md — v0.24 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-29
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: PUT /trade-plans/{id} | An explicit `null` `pre_entry_validation_snapshot` clears the stored snapshot (SQL `NULL`) on a plan not linked to a position; on a linked plan (or a PUT that sets `position_id`) it is left unchanged, replace-only. Omitted still leaves it unchanged. The only PUT field where `null` clears. The Trade Plan form now sends `null` only when Planned Shares is empty and omits the field while its check is loading or has failed (BLG-FE-277). openapi.yaml v3.62.1. |
+
+### reports_endpoints.md — v0.22, position_endpoints.md — v2.27.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-28
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /reports/monthly-pnl | `by_exit_condition` gains a fourth key, `rebalance` (§8.4 Month-end rebalance exit: trades with `exit_reason` `Rebalance Exit`). The four categories sum to the month's `realised_pnl_gbp` and `trade_count`. Additive; earlier rebalance exits stay under `manual`. |
+| Updated endpoint: POST /positions/{position_id}/exit | `exit_reason` accepts `Rebalance Exit` (data_model.md DS-47). Any other unlisted value still returns 400. openapi.yaml v3.62.0. |
+
+### health_endpoints.md — v1.11 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-27
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /health | Gains `red_flag_write_failures` (integer): failed red-flag event writes from Trade Plan and Trade Entry since process start. Each failure is also logged at WARNING with event type and ticker; the writes stay non-blocking (BLG-BE-185). `openapi.yaml` v3.61.0. |
+
+### alerts_endpoints.md — v0.18 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-25, ST-26
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /alerts/evaluate (ST-26, v0.18) | The `daily_portfolio_summary` notification carries five numeric figures (open positions, unrealised P&L in GBP, change since the latest earlier snapshot within 7 days, near-stop and grace-ending counts) in its message, `context` and `values_compared`; no narrative text (BLG-BE-184). |
+| Updated endpoint: POST /alerts/evaluate | The `grace_period_warning` message numbers the entry day as Day 1, as Positions ("{TICKER}: grace period ends tomorrow (day 9 of 10)." / "… ends today (day 10 of 10)."); `context` and `values_compared` gain `grace_day`. Firing rule unchanged (BLG-BE-183). |
 
 ### earnings_endpoints.md — v0.4.2 (UPDATED)
 

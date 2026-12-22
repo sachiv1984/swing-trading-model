@@ -114,7 +114,7 @@ async function mockAllMorningBriefingEndpoints(page, {
   await page.route(`${API}/positions`, route =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(positions) })
   );
-  await page.route(`${API}/positions/grace-period-alerts`, route =>
+  await page.route(`${API}/positions/grace-period-alerts*`, route =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(graceAlerts) })
   );
   await page.route(new RegExp(`${API}/portfolio/red-flag-journal`), route =>

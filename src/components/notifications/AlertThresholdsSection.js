@@ -329,6 +329,9 @@ export default function AlertThresholdsSection() {
                     variant="ghost"
                     size="sm"
                     onClick={() => setOpenEditId(openEditId === rule.id ? null : rule.id)}
+                    // ST-31 (BLG-QA-230, v9.20): the icon-only button had no accessible name.
+                    aria-label={`Edit ${TYPE_LABELS[rule.type] ?? rule.type} alert rule`}
+                    aria-expanded={openEditId === rule.id}
                     className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 h-7 w-7 p-0"
                   >
                     <Edit2 className="w-3.5 h-3.5" />

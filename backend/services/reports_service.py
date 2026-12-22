@@ -45,6 +45,7 @@ from exit_reasons import (
     EXIT_REASONS,
     LEGACY_ALIASES,
     SECTION_8_MANUAL,
+    SECTION_8_REBALANCE,
     SECTION_8_RISK_OFF,
     SECTION_8_STOP_LOSS,
 )
@@ -417,6 +418,8 @@ EXIT_CONDITION_KEYS = {
     SECTION_8_STOP_LOSS: "stop_loss",
     SECTION_8_RISK_OFF: "risk_off",
     SECTION_8_MANUAL: "manual",
+    # ST-28 (BLG-SPEC-206, v9.20): strategy_rules.md §8.4 Rebalance Exit.
+    SECTION_8_REBALANCE: "rebalance",
 }
 
 
@@ -432,7 +435,7 @@ def _exit_condition_key(exit_reason: Optional[str]) -> str:
 def _exit_condition_breakdowns(portfolio_id: str, months: list, tax_year_start=None, tax_year_end=None) -> list:
     """Return one by_exit_condition dict per entry of `months`, in order.
 
-    Each is {stop_loss|risk_off|manual: {realised_pnl_gbp, trade_count}}.
+    Each is {stop_loss|risk_off|manual|rebalance: {realised_pnl_gbp, trade_count}}.
     Raises ValueError if any month's categories do not sum to its
     realised_pnl_gbp and trade_count (e.g. a trade closed between the two
     queries), so the caller omits the breakdown rather than show a total

@@ -5,7 +5,8 @@ Business logic for alert rules, evaluation engine, and notification management.
 
 Alert types:
   - stop_loss_approach: fires when stop is within threshold_percent of current price
-  - grace_period_warning: fires on last 2 days of grace period (days 8+9 with default 10-day hold)
+  - grace_period_warning: fires on last 2 days of grace period (holding_days 8 and 9, numbered
+    Day 9 and Day 10 of 10 with the entry day as Day 1)
   - market_regime_change: fires on transition to risk_off (state change, not sustained state)
   - daily_portfolio_summary: fires once per portfolio per UTC calendar day
   - reflection_reminder: fires once per closed trade with no saved reflection, on the first
@@ -26,15 +27,20 @@ Contract: docs/specs/api_contracts/alerts_endpoints.md v0.1
 import psycopg2
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, List, Optional
 from uuid import uuid4
 
 from config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 from strategy_parameters import GRACE_PERIOD_DAYS
+
+# ST-25 (BLG-BE-183, v9.20): the grace warning's window, the last N days of the
+# grace period (notifications.md v0.19). Not a strategy_rules.md §11 parameter.
+# Mirrored in src/constants/strategy.js (tests/test_strategy_parameter_parity.py).
+GRACE_WARNING_DAYS = 2
 from utils.calculations import live_holding_days
-from database import get_db, get_portfolio, get_positions, get_settings
+from database import get_db, get_portfolio, get_portfolio_snapshots, get_positions, get_settings
 from utils.pricing import check_market_regime, get_current_price
 from db_rls import enable_rls
 
@@ -780,16 +786,13 @@ def evaluate_alerts(portfolio_id: str, enqueue_delivery) -> Dict:
             if "stop_loss_approach" in rules:
                 threshold = float(rules["stop_loss_approach"]["threshold_percent"] or 5.0)
                 for pos in positions:
-                    if pos["current_stop"] is None or pos["current_price"] is None:
-                        continue
-                    if str(pos["id"]) in split_pending_ids:
+                    # ST-26 (v9.20): one helper, shared with the daily summary's count.
+                    proximity_pct = _stop_proximity_pct(pos, split_pending_ids)
+                    if proximity_pct is None:
                         continue
                     current_price = float(pos["current_price"])
                     current_stop = float(pos["current_stop"])
-                    if current_price <= 0:
-                        continue
                     ticker = pos["ticker"]
-                    proximity_pct = (current_price - current_stop) / current_price * 100
                     condition_met = proximity_pct <= threshold
                     triggered = False
                     notification_sent = False
@@ -837,13 +840,19 @@ def evaluate_alerts(portfolio_id: str, enqueue_delivery) -> Dict:
                     # ST-12 (BLG-BE-153, v9.11): live calendar days, not the stored column.
                     holding_days = live_holding_days(pos)
                     ticker = pos["ticker"]
-                    condition_met = (holding_days >= min_hold_days - 2) and (holding_days < min_hold_days)
+                    condition_met = (holding_days >= min_hold_days - GRACE_WARNING_DAYS) and (holding_days < min_hold_days)
                     triggered = False
                     notification_sent = False
+                    # ST-25 (BLG-BE-183, v9.20): the entry day is Day 1, as
+                    # Positions and the grace view number it (notifications.md
+                    # v0.19 §Grace Period Warning Message). holding_days stays
+                    # the stored fact (days since entry).
+                    grace_day = holding_days + 1
                     values = {
                         "holding_days": holding_days,
                         "min_hold_days": min_hold_days,
                         "days_remaining": min_hold_days - holding_days,
+                        "grace_day": grace_day,
                     }
                     if condition_met and _notif_exists_today_for_ticker(
                             cur, portfolio_id, "grace_period_warning", ticker):
@@ -854,15 +863,17 @@ def evaluate_alerts(portfolio_id: str, enqueue_delivery) -> Dict:
                     elif condition_met:
                         days_remaining = min_hold_days - holding_days
                         title = f"Grace Period Warning — {ticker}"
+                        ends = "today" if days_remaining == 1 else "tomorrow"
                         message = (
-                            f"{ticker} has {days_remaining} day(s) remaining in the "
-                            f"{min_hold_days}-day grace period (day {holding_days} of {min_hold_days})."
+                            f"{ticker}: grace period ends {ends} "
+                            f"(day {grace_day} of {min_hold_days})."
                         )
                         context = {
                             "ticker": ticker,
                             "holding_days": holding_days,
                             "min_hold_days": min_hold_days,
                             "days_remaining": days_remaining,
+                            "grace_day": grace_day,
                         }
                         notif_id = _insert_notification(
                             cur, portfolio_id, "grace_period_warning", title, message, context
@@ -905,11 +916,17 @@ def evaluate_alerts(portfolio_id: str, enqueue_delivery) -> Dict:
                 already_done = _daily_summary_exists_today(cur, portfolio_id)
                 triggered = False
                 notification_sent = False
-                open_count = len(positions)
-                summary_values = {"open_positions": open_count}
+                # ST-26 (BLG-BE-184, v9.20): five numeric figures (notifications.md
+                # v0.19 §Daily Portfolio Summary Message; decision record §3).
+                # Figures (live prices) only when a summary is written; a same-day
+                # re-run records the open count only, as before v9.20.
+                if already_done:
+                    summary_values = {"open_positions": len(positions)}
+                else:
+                    summary_values = _daily_summary_figures(cur, portfolio_id, positions, split_pending_ids)
                 if not already_done:
                     title = "Daily Portfolio Summary"
-                    message = f"Daily summary: {open_count} open position(s) as of today."
+                    message = _daily_summary_message(summary_values, date.today())
                     notif_id = _insert_notification(
                         cur, portfolio_id,
                         "daily_portfolio_summary", title, message, summary_values
@@ -965,6 +982,165 @@ def evaluate_alerts(portfolio_id: str, enqueue_delivery) -> Dict:
                 "custom_price_alerts": price_alert_summary,
                 "reflection_reminders": reflection_summary,
             }
+
+
+# ---------------------------------------------------------------------------
+# Shared stop proximity and the daily summary figures (ST-26, BLG-BE-184, v9.20)
+# ---------------------------------------------------------------------------
+
+def _stop_proximity_pct(pos: Dict, split_pending_ids) -> Optional[float]:
+    """Gap from price down to stop as % of price, or None when the
+    stop_loss_approach rule cannot judge the position: no stop or price, a
+    price of 0 or less, or an unconfirmed split (stop in pre-split units)."""
+    if pos.get("current_stop") is None or pos.get("current_price") is None:
+        return None
+    if str(pos["id"]) in split_pending_ids:
+        return None
+    current_price = float(pos["current_price"])
+    if current_price <= 0:
+        return None
+    return (current_price - float(pos["current_stop"])) / current_price * 100
+
+
+def _stop_approach_threshold(cur, portfolio_id: str) -> float:
+    """The stop_loss_approach rule row's threshold, enabled or not, so the
+    summary does not change meaning when that alert is muted (decision record
+    §3.6). 5.0 when there is no row or no value."""
+    cur.execute(
+        "SELECT threshold_percent FROM alert_rules WHERE portfolio_id = %s AND type = 'stop_loss_approach'",
+        (portfolio_id,),
+    )
+    row = cur.fetchone()
+    value = row.get("threshold_percent") if isinstance(row, dict) else None
+    return float(value) if value is not None else 5.0
+
+
+def _latest_snapshot_before(portfolio_id: str, today: date) -> Optional[Dict]:
+    """The latest portfolio_history row dated before today and no more than 7
+    days back (Product Owner decision 2026-12-17), or None."""
+    earlier = []
+    for row in get_portfolio_snapshots(portfolio_id, days=7) or []:
+        raw = row.get("snapshot_date")
+        try:
+            d = raw if isinstance(raw, date) else date.fromisoformat(str(raw)[:10])
+        except ValueError:
+            continue
+        if isinstance(d, datetime):
+            d = d.date()
+        if today - timedelta(days=7) <= d < today and row.get("total_pnl") is not None:
+            earlier.append((d, row))
+    if not earlier:
+        return None
+    d, row = max(earlier, key=lambda pair: pair[0])
+    return {"snapshot_date": d, "total_pnl": float(row["total_pnl"])}
+
+
+def _daily_summary_figures(cur, portfolio_id: str, positions, split_pending_ids,
+                           today: Optional[date] = None) -> Dict:
+    """Numeric figures for the daily summary (decision record §3.2).
+
+    Money figures are GBP from get_portfolio_summary() (the Dashboard's
+    source): unrealised P&L is the sum of positions[].pnl, and the change is
+    its deposit-adjusted total_pnl minus the latest earlier snapshot's
+    total_pnl. If the summary fails (e.g. no prices), both are None and the
+    counts are still given. stale_price_count is present only when above 0.
+    """
+    today = today or date.today()
+    threshold = _stop_approach_threshold(cur, portfolio_id)
+    near_stop = 0
+    grace_ending = 0
+    for pos in positions:
+        proximity = _stop_proximity_pct(pos, split_pending_ids)
+        if proximity is not None and proximity <= threshold:
+            near_stop += 1
+        holding_days = live_holding_days(pos)
+        if GRACE_PERIOD_DAYS - GRACE_WARNING_DAYS <= holding_days < GRACE_PERIOD_DAYS:
+            grace_ending += 1
+
+    unrealised = None
+    change = None
+    stale = 0
+    summary = None
+    try:
+        from services.portfolio_service import get_portfolio_summary
+        summary = get_portfolio_summary()
+    except Exception as exc:  # price provider or DB failure: counts still sent
+        logger.warning("Daily summary: portfolio summary unavailable: %s", exc)
+    if summary is not None:
+        pos_rows = summary.get("positions") or []
+        unrealised = round(sum(float(p.get("pnl") or 0) for p in pos_rows), 2)
+        stale = sum(1 for p in pos_rows if p.get("price_is_stale"))
+
+    snapshot = None
+    try:
+        snapshot = _latest_snapshot_before(portfolio_id, today)
+    except Exception as exc:
+        logger.warning("Daily summary: snapshot read failed: %s", exc)
+    if snapshot is not None and summary is not None and summary.get("total_pnl") is not None:
+        change = round(float(summary["total_pnl"]) - snapshot["total_pnl"], 2)
+
+    figures = {
+        "open_positions": len(positions),
+        "unrealised_pnl_gbp": unrealised,
+        "pnl_change_gbp": change,
+        "pnl_change_since": snapshot["snapshot_date"].isoformat() if snapshot else None,
+        "near_stop_count": near_stop,
+        "near_stop_threshold_pct": threshold,
+        "grace_ending_count": grace_ending,
+    }
+    if stale > 0:
+        figures["stale_price_count"] = stale
+    return figures
+
+
+def _gbp(value: Optional[float]) -> str:
+    """Signed GBP as the app shows it: +£1,234.56, −£210.00 (U+2212), £0.00;
+    "—" for None (src/lib/format.js formatCurrency signed)."""
+    if value is None:
+        return "—"
+    rounded = round(float(value), 2)
+    sign = "+" if rounded > 0 else ("−" if rounded < 0 else "")
+    return f"{sign}£{abs(rounded):,.2f}"
+
+
+_DAY_ABBR = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+_MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _day_label(d: date) -> str:
+    """'Wed 17 Dec'. Fixed English abbreviations (not %a/%b, which follow the
+    process locale), matching src/lib/alertHistoryValues.js dayLabel."""
+    return f"{_DAY_ABBR[d.weekday()]} {d.day} {_MONTH_ABBR[d.month - 1]}"
+
+
+def _plural(n: int, one: str, many: str) -> str:
+    return one if n == 1 else many
+
+
+def _daily_summary_message(figures: Dict, today: date) -> str:
+    """Numeric only, no narrative text (notifications.md v0.19)."""
+    n = figures["open_positions"]
+    head = f"Daily summary for {_day_label(today)}: "
+    if n == 0:
+        return head + "0 open positions."
+    since_raw = figures.get("pnl_change_since")
+    if since_raw:
+        change = f"change since {_day_label(date.fromisoformat(since_raw))} {_gbp(figures.get('pnl_change_gbp'))}"
+    else:
+        change = "change since last reading —"
+    near = figures["near_stop_count"]
+    grace = figures["grace_ending_count"]
+    parts = [
+        f"{n} open {_plural(n, 'position', 'positions')}",
+        f"unrealised P&L {_gbp(figures.get('unrealised_pnl_gbp'))}",
+        change,
+        f"{near} near {_plural(near, 'its', 'their')} stop (within {figures['near_stop_threshold_pct']:g}%)",
+        f"{grace} grace {_plural(grace, 'period', 'periods')} ending within {GRACE_WARNING_DAYS} days",
+    ]
+    stale = figures.get("stale_price_count") or 0
+    if stale > 0:
+        parts.append(f"{stale} {_plural(stale, 'price', 'prices')} not updated today")
+    return head + " · ".join(parts) + "."
 
 
 def _evaluate_reflection_reminders(cur, portfolio_id: str, prefs: Dict, enqueue_delivery) -> Dict:

@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import PageHeader from "../components/ui/PageHeader";
 import { PAGE_LABELS } from "../lib/pageLabels";
+import { hasPlannedShares } from "../lib/plannedShares";
 import SectionIndex, { SECTION_SCROLL_MARGIN } from "../components/ui/SectionIndex";
 import DataState from "../components/ui/DataState";
 import EntryChecklist, { DEFAULT_CHECKLIST_ITEMS } from "../components/trades/EntryChecklist";
@@ -729,6 +730,7 @@ export default function TradePlan() {
       }).then(jsonOrThrow),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
       if (res?.data?.id) setCreatedId(res.data.id);
       setSaveError(null);
       setSaved(true);
@@ -748,6 +750,7 @@ export default function TradePlan() {
       }).then(jsonOrThrow),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
       hasUnsavedAiChanges.current = false;
       setSaveError(null);
       setSaved(true);
@@ -767,6 +770,7 @@ export default function TradePlan() {
       }).then((r) => r.json()),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
       setShowAbandonModal(false);
       setAbandonReason("");
       if (res.data) {
@@ -838,7 +842,16 @@ export default function TradePlan() {
       pre_entry_validation_snapshot: preEntrySnapshot,
       pre_entry_override_acknowledged: !!form.pre_entry_override_acknowledged,
     };
+    // ST-29 (BLG-FE-277, v9.20; §5e v1.37, Frontend Specifications owner ruling
+    // 2026-12-22): on edit, null asks PUT to clear the stored snapshot, so send it
+    // only when Planned Shares is empty. While the check is loading or has failed,
+    // leave the field out and the stored result is kept. This applies to every
+    // update: an opened plan (editId) and one created earlier on this page
+    // (createdId), whose "Update Plan" is a PUT too (BLG-FE-361, PR #2408 review).
     const targetId = editId || createdId;
+    if (targetId && !preEntrySnapshot && hasPlannedShares(form.planned_quantity)) {
+      delete payload.pre_entry_validation_snapshot;
+    }
     if (targetId) {
       updateMutation.mutate({ id: targetId, data: payload });
     } else {

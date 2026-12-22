@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Specification (Class 2)
 **Status:** Active
-**Version:** 0.23
-**Last Updated:** 2026-11-09 (ST-05, EPIC-02, v9.16, BLG-FE-271 — `pre_entry_validation_snapshot` documented on POST/PUT; PUT now stores it); prior — 2026-11-02 (ST-49, EPIC-07, v9.14, BLG-SPEC-193 — `POST /trade-plans` `status` field and `GET /trade-plans` `status` filter list the 7 DS-21 statuses); prior — 2026-10-30 (ST-22, EPIC-03, v9.14, BLG-BE-163 — POST /trade-plans/{plan_id}/generate-thesis section removed; the endpoint is retired); prior history retained — see prior entries in version control
+**Version:** 0.24
+**Last Updated:** 2026-12-22 (ST-29, EPIC-05, v9.20, BLG-FE-277 — PUT: explicit null `pre_entry_validation_snapshot` clears it); prior — 2026-11-09 (ST-05, EPIC-02, v9.16, BLG-FE-271 — `pre_entry_validation_snapshot` documented on POST/PUT; PUT now stores it); prior — 2026-11-02 (ST-49, EPIC-07, v9.14, BLG-SPEC-193 — `POST /trade-plans` `status` field and `GET /trade-plans` `status` filter list the 7 DS-21 statuses); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-01); 2026-05-22__release-v4.0 (ST-12); 2026-07-08__release-v6.8 (ST-05); 2026-07-17__release-v7.5 (ST-03); 2026-07-21__release-v7.7 (ST-07); 2026-08-12__release-v8.7 (ST-01/ST-03); 2026-08-14__release-v8.8 (ST-09); 2026-08-18__release-v8.9 (ST-13); 2026-08-21__release-v9.0 (ST-07); 2026-10-12__release-v9.12 (ST-33)
 
 ---
@@ -167,7 +167,7 @@ Update an existing trade plan. All fields are optional; only provided fields are
 
 ### Request Body
 
-Same fields as POST (all optional for PUT), including `pre_entry_override_acknowledged` and `pre_entry_validation_snapshot`. *(v0.23)* An object replaces the stored snapshot; `null` or omitted leaves it unchanged, as for every other field. Before v0.23 the route dropped the field. `pre_entry_override_acknowledged: true` writes one `pre_entry_override` red-flag event (`context.source: "trade_plan"`) only when the stored value was not already `true`; re-saving an acknowledged plan writes no further event.
+Same fields as POST (all optional for PUT), including `pre_entry_override_acknowledged` and `pre_entry_validation_snapshot`. *(v0.23)* An object replaces the stored snapshot; omitted leaves it unchanged. *(v0.24 — ST-29, BLG-FE-277)* An explicit `null` clears it (stored as SQL `NULL`) on a plan with no `position_id`: the one named exception to the PUT rule that `null` leaves a field unchanged. The Trade Plan form sends `null` only when Planned Shares is empty (`trade_plan.md` §5e v1.37). On a plan linked to a position, or a PUT that sets `position_id`, `null` leaves the snapshot unchanged: it is that trade's pre-entry evidence (rules-followed reads it), so it can be replaced but not cleared. Before v0.23 the route dropped the field. `pre_entry_override_acknowledged: true` writes one `pre_entry_override` red-flag event (`context.source: "trade_plan"`) only when the stored value was not already `true`; re-saving an acknowledged plan writes no further event.
 
 **`setup_type` note (ST-07, `BLG-FEAT-93`, EPIC-02, v9.0 — Product Owner decision, `docs/product/decisions/setup-type-other-conflation-decision--2026-08-21.md`):** unlike `POST /trade-plans`, this endpoint does **not** normalize a `null`/omitted `setup_type` to `"Other"`. Sending `setup_type: null` (or omitting it) leaves the plan's existing value unchanged, matching every other field's null-means-don't-touch semantics — it is not a way to reset the field to the default. To explicitly set a plan's setup classification to the canonical default, send `setup_type: "Other"` directly.
 
@@ -499,6 +499,7 @@ score = clamp(round(win_rate × 0.6 + max(average_pnl_pct, 0) × 0.4), 0, 100)
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.24 | 2026-12-22 | ST-29, EPIC-05, v9.20, BLG-FE-277: `PUT /trade-plans/{id}` — an explicit `null` `pre_entry_validation_snapshot` clears the stored snapshot (SQL `NULL`) on a plan not linked to a position; a linked plan's snapshot is replace-only; omitted still leaves it unchanged. The only PUT field where `null` clears. Resolves `trade_plan.md` DEV-v9.16-ST05-01. |
 | 0.23 | 2026-11-09 | ST-05 (EPIC-02, v9.16, BLG-FE-271): `pre_entry_validation_snapshot` documented on `POST /trade-plans` (accepted since SI-02 DS-07, previously undocumented here) and `PUT /trade-plans/{id}`, which now stores it so an edited plan's snapshot is replaced (`trade_plan.md` v1.22 §5e). `PUT` writes the `pre_entry_override` event only on a not-true → true change of `pre_entry_override_acknowledged` (PR #2228 review), so re-saving an acknowledged plan no longer adds events. `openapi.yaml` 3.48.0. |
 | 0.22 | 2026-11-02 | ST-49 (EPIC-07, v9.14, BLG-SPEC-193): `POST /trade-plans` `status` body field and `GET /trade-plans` `status` filter list the 7 DS-21 statuses, matching `openapi.yaml` (corrected at v9.11 ST-31) and `data_model.md` §DS-21. Was the 3-value v3.1 set. Documentation only; `tests/test_trade_plan_status_enum_parity.py` now checks both rows. |
 | 0.21 | 2026-10-30 | ST-22 (EPIC-03, v9.14, BLG-BE-163): `POST /trade-plans/{plan_id}/generate-thesis` section removed; the endpoint is retired (404). `generate-plan` is documented here and in `ai_thesis_generation.md`. |

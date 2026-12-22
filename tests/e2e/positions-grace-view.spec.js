@@ -11,9 +11,9 @@
  *   SC-POSGV-01  GracePeriodView lists every in-grace position (not only ≤ 2 days left),
  *                plus an alert whose grace has just ended (0 days), ordered by
  *                grace_days_remaining then ticker, with the day label, body sentence,
- *                trade plan block or "No trade plan linked." and View Trade Plan. A row
- *                with no alert (more than 2 days left) shows no plan line
- *                (Known Deviation DEV-EPIC01-ST04-01)
+ *                trade plan block or "No trade plan linked." and View Trade Plan. Since
+ *                ST-30 (v9.20) the page asks for ?all=true, so a row with more than 2
+ *                days left has its plan line too (DEV-EPIC01-ST04-01 resolved)
  *   SC-POSGV-02  Rows with ≤ 2 days left keep the amber accent; others are neutral
  *   SC-POSGV-03  No dismiss control; a leftover grace_alert_dismissed_* key hides nothing
  *   SC-POSGV-04  A row's ticker links to /Positions?position={id}
@@ -22,6 +22,11 @@
  *   SC-POSGV-07  Visiting Dashboard, Risk Dashboard and Positions, per-position
  *                "Day n of 10" text appears only inside grace-period-view
  *   SC-POSGV-08  axe colour contrast of the Risk Dashboard grace panel, light and dark
+ *   SC-POSGV-09  (v9.20 ST-30, BLG-BE-215) The grace view requests ?all=true; a position with 6 days
+ *                left and a linked plan shows the Thesis, Stop and R-target block and View Trade
+ *                Plan; one with 5 days left and no plan shows "No trade plan linked."
+ *   SC-POSGV-10  (v9.20 ST-30, code review) After an exit the grace alerts are fetched again, so the
+ *                closed position leaves the grace view at once, not after the 60 s cache
  *
  * Mock layer: page.route(). HashRouter: navigate with '/#/…'.
  */
@@ -57,6 +62,11 @@ const ALERTS = [
   { position_id: 'pos-c', ticker: 'CCCC', market: 'US', days_in_state: 9, grace_days_remaining: 1, trade_plan_id: null, trade_plan_summary: null },
   { position_id: 'pos-d', ticker: 'DDDD', market: 'US', days_in_state: 8, grace_days_remaining: 2, trade_plan_id: null, trade_plan_summary: null },
   { position_id: 'pos-e', ticker: 'EEEE', market: 'US', days_in_state: 10, grace_days_remaining: 0, trade_plan_id: null, trade_plan_summary: null },
+  // ST-30 (v9.20): ?all=true also returns rows with more than 2 days left.
+  {
+    position_id: 'pos-a', ticker: 'AAAA', market: 'US', days_in_state: 4, grace_days_remaining: 6,
+    trade_plan_id: 'tp-4', trade_plan_summary: { setup_thesis: 'Base breakout on volume', stop_level: 88.5, r_target: 2.5 },
+  },
 ];
 const PORTFOLIO = {
   ...TD_07,
@@ -69,7 +79,7 @@ async function stubAll(page) {
     r.fulfill(json({ data: { spy: { price: 500, ma200: 480, is_risk_on: true }, ftse: { price: 7800, ma200: 7600, is_risk_on: true }, fx_rate: 1.27 } })));
   await page.route(`${API}/positions`, (r) => r.fulfill(json(POSITIONS)));
   await page.route(`${API}/positions?*`, (r) => r.fulfill(json(POSITIONS)));
-  await page.route(`${API}/positions/grace-period-alerts`, (r) => r.fulfill(json({ status: 'ok', data: ALERTS })));
+  await page.route(`${API}/positions/grace-period-alerts*`, (r) => r.fulfill(json({ status: 'ok', data: ALERTS })));
   await page.route(`${API}/portfolio`, (r) => r.fulfill(json(PORTFOLIO)));
   await page.route(`${API}/portfolio/drawdown-status`, (r) => r.fulfill(json({ status: 'ok', data: { threshold_breached: false } })));
   await page.route(`${API}/portfolio/concentration-status`, (r) => r.fulfill(json({ status: 'ok', data: { any_breach: false } })));
@@ -104,12 +114,11 @@ test.describe('Single grace view (ST-04, BLG-FE-257)', () => {
 
     await expect(view.getByTestId('grace-row-DDDD')).toContainText('No trade plan linked.');
 
-    // No alert row (more than 2 days left): the plan is unknown, so no plan line.
+    // More than 2 days left: since ST-30 (?all=true) the row has its plan line.
     const a = view.getByTestId('grace-row-AAAA');
     await expect(a.getByTestId('grace-alert-day-label')).toHaveText('Day 5 of 10');
-    await expect(a).not.toContainText('No trade plan linked.');
-    await expect(a.getByTestId('grace-row-plan')).toHaveCount(0);
-    await expect(a.getByRole('link', { name: /View Trade Plan/ })).toHaveCount(0);
+    await expect(a.getByTestId('grace-row-plan')).toContainText('Base breakout on volume');
+    await expect(a.getByRole('link', { name: /View Trade Plan/ })).toHaveAttribute('href', '#/TradePlan?edit=tp-4&ticker=AAAA');
     await expect(view.getByTestId('grace-row-OTHR')).toHaveCount(0);
 
     // The strip counts the five rows: the four in-grace positions plus the alert
@@ -211,4 +220,74 @@ test.describe('Single grace view (ST-04, BLG-FE-257)', () => {
       expect(results.passes.flatMap((r) => r.nodes).length).toBeGreaterThanOrEqual(2);
     });
   }
+});
+
+// ST-30 (BLG-BE-215, EPIC-05, v9.20): every in-grace position has its plan line.
+test('SC-POSGV-09 — the grace view asks for every in-grace position and shows each plan line', async ({ page }) => {
+  const positions = [inGrace('pos-p', 'PLAN', 6), inGrace('pos-n', 'NOPL', 5)];
+  const alertUrls = [];
+  await stubAll(page);
+  await page.route(`${API}/positions`, (r) => r.fulfill(json(positions)));
+  await page.route(`${API}/positions?*`, (r) => r.fulfill(json(positions)));
+  await page.route(`${API}/positions/grace-period-alerts*`, (r) => {
+    alertUrls.push(r.request().url());
+    return r.fulfill(json({ status: 'ok', data: [
+      { position_id: 'pos-p', ticker: 'PLAN', market: 'US', days_in_state: 4, grace_days_remaining: 6, trade_plan_id: 'tp-6',
+        trade_plan_summary: { setup_thesis: 'Higher low after the earnings gap', entry_rationale: 'Volume confirmed', stop_level: 91.2, r_target: 2 } },
+      { position_id: 'pos-n', ticker: 'NOPL', market: 'US', days_in_state: 5, grace_days_remaining: 5, trade_plan_id: null, trade_plan_summary: null },
+    ] }));
+  });
+  await page.goto('/#/Positions?grace=open');
+  const view = page.getByTestId('grace-period-view');
+  await expect(view).toBeVisible({ timeout: 10000 });
+  expect(alertUrls.length).toBeGreaterThan(0);
+  expect(alertUrls.every((u) => new URL(u).searchParams.get('all') === 'true')).toBe(true);
+
+  const p = view.getByTestId('grace-row-PLAN');
+  await expect(p.getByTestId('grace-alert-day-label')).toHaveText('Day 5 of 10');
+  const plan = p.getByTestId('grace-row-plan');
+  await expect(plan).toContainText('Higher low after the earnings gap');
+  await expect(plan).toContainText('Thesis:');
+  await expect(plan).toContainText('Stop: 91.2');
+  await expect(plan).toContainText('R-target: 2R');
+  await expect(p.getByRole('link', { name: /View Trade Plan/ })).toHaveAttribute('href', '#/TradePlan?edit=tp-6&ticker=PLAN');
+
+  const n = view.getByTestId('grace-row-NOPL');
+  await expect(n).toContainText('No trade plan linked.');
+  await expect(n.getByRole('link', { name: /View Trade Plan/ })).toHaveCount(0);
+});
+
+test('SC-POSGV-10 — an exited position leaves the grace view at once', async ({ page }) => {
+  const state = { open: [inGrace('pos-x', 'EXIT', 6), inGrace('pos-k', 'KEEP', 5)] };
+  const alertFor = (p) => ({ position_id: p.id, ticker: p.ticker, market: 'US', days_in_state: 4,
+    grace_days_remaining: p.grace_days_remaining, trade_plan_id: null, trade_plan_summary: null });
+  let alertFetches = 0;
+  await stubAll(page);
+  await page.route(`${API}/positions`, (r) => r.fulfill(json(state.open)));
+  await page.route(`${API}/positions?*`, (r) => r.fulfill(json(state.open)));
+  await page.route(`${API}/positions/grace-period-alerts*`, (r) => {
+    alertFetches += 1;
+    return r.fulfill(json({ status: 'ok', data: state.open.map(alertFor) }));
+  });
+  await page.route(`${API}/positions/*/gap-risk`, (r) =>
+    r.fulfill(json({ status: 'ok', data: { flagged: false, reasons: [], avg_gap_pct: null, event_count: 0, insufficient_history: false } })));
+  await page.route(`${API}/positions/pos-x/exit`, (r) => {
+    state.open = state.open.filter((p) => p.id !== 'pos-x');
+    return r.fulfill(json({ status: 'ok', data: { position_id: 'pos-x', exit_price: 110, shares: 10 } }));
+  });
+  await page.route(`${API}/trades`, (r) => r.fulfill(json({ trades: [] })));
+
+  await page.goto('/#/Positions?grace=open');
+  const view = page.getByTestId('grace-period-view');
+  await expect(view.getByTestId('grace-row-EXIT')).toBeVisible({ timeout: 10000 });
+  const before = alertFetches;
+
+  await page.locator('[aria-label="Table view"]').click();
+  await page.getByRole('button', { name: 'Exit EXIT', exact: true }).click();
+  const modal = page.getByRole('dialog', { name: 'Exit Position' });
+  await modal.getByRole('button', { name: 'Confirm Exit' }).click();
+  await expect(modal).toBeHidden({ timeout: 5000 });
+
+  await expect.poll(() => alertFetches).toBeGreaterThan(before);
+  await expect(page.getByTestId('warning-entry-grace').getByTestId('warning-summary')).toHaveText(/^1 position in grace/);
 });

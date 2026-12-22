@@ -106,7 +106,7 @@ async function mockPositionsPage(page) {
   await page.route(`${API}/positions**`, (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) })
   );
-  await page.route(`${API}/positions/grace-period-alerts`, (r) =>
+  await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) })
   );
 }
