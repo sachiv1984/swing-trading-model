@@ -724,28 +724,37 @@
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-05.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "src/lib/alertHistoryValues.test.js",
+        "tests/e2e/alert-history-values.spec.js",
+        "tests/e2e/notifications.spec.js",
+        "tests/test_alerts_service.py"
+      ],
       "stories": {
         "ST-25": {
           "title": "Grace-period warning numbers days differently from the Positions page",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2391,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "514a0d17f93a0cb0eb807f09f3154d87718d7b1f",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-22T12:08:34Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/notifications.md#Grace Period Warning Message",
+            "docs/specs/api_contracts/alerts_endpoints.md#POST /alerts/evaluate",
+            "docs/design/2026-12-17__release-v9.20/notification-content/decision_record.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-22 pass A — 1 done (holding_days from live_holding_days, calendar days, 0 on entry day; Positions badge reads holding_days+1 from GET /positions); 2 done (decision record §2.5 table: five surfaces at holding_days 0/7/8/9/10/null; Alert History adds 'Grace day' label); 6 done (old copy 'days 8–9' and 'day(s) remaining in the' only in alerts_service.py, NotificationPreferences.js, tests/test_alerts_service.py, mock message; e2e alert-history-values expects 'Day 8 of 10' → becomes 'Day 9 of 10'); 8 done (§2.5 time boundaries: Mon/Tue read, weekend, UTC midnight, stale, closed); 20 done (fires only at days_remaining 2 or 1; 'ends tomorrow'/'ends today' match Positions 'Grace ends today'); 3 N/A for src/lib unit tests beyond alertHistoryValues (covered by e2e alert-history-values); 4,5(medium),7,11,17,18,19,21,23,24 N/A or done (no new state, no shared function change, fixture shape from alerts_service values). | First-time-right: 2026-12-22 pass B — 9 done (graceDay helper hardened for numeric strings in-story); 10 done (alerts_endpoints.md v0.17 in the commit; notifications.md v0.19 already carries the copy from the design gate); 13 done (values_compared table and Changelog read back); 18 done (e2e fixture is the writer shape with grace_day, plus a pre-v9.20 row without it); 16 N/A (holding_days meaning unchanged; feed rows written before v9.20 keep their old message text, as decision record §2.5 states for any feed row). Local: pytest test_alerts_service 40 passed; Jest alertHistoryValues 23 passed; Playwright alert-history-values + notifications 17 passed against a production build."
+          "notes": "First-time-right: 2026-12-22 pass A — 1 done (holding_days from live_holding_days, calendar days, 0 on entry day; Positions badge reads holding_days+1 from GET /positions); 2 done (decision record §2.5 table: five surfaces at holding_days 0/7/8/9/10/null; Alert History adds 'Grace day' label); 6 done (old copy 'days 8–9' and 'day(s) remaining in the' only in alerts_service.py, NotificationPreferences.js, tests/test_alerts_service.py, mock message; e2e alert-history-values expects 'Day 8 of 10' → becomes 'Day 9 of 10'); 8 done (§2.5 time boundaries: Mon/Tue read, weekend, UTC midnight, stale, closed); 20 done (fires only at days_remaining 2 or 1; 'ends tomorrow'/'ends today' match Positions 'Grace ends today'); 3 N/A for src/lib unit tests beyond alertHistoryValues (covered by e2e alert-history-values); 4,5(medium),7,11,17,18,19,21,23,24 N/A or done (no new state, no shared function change, fixture shape from alerts_service values). | First-time-right: 2026-12-22 pass B — 9 done (graceDay helper hardened for numeric strings in-story); 10 done (alerts_endpoints.md v0.17 in the commit; notifications.md v0.19 already carries the copy from the design gate); 13 done (values_compared table and Changelog read back); 18 done (e2e fixture is the writer shape with grace_day, plus a pre-v9.20 row without it); 16 N/A (holding_days meaning unchanged; feed rows written before v9.20 keep their old message text, as decision record §2.5 states for any feed row). Local: pytest test_alerts_service 40 passed; Jest alertHistoryValues 23 passed; Playwright alert-history-values + notifications 17 passed against a production build. | ci_pending: Playwright 51053605803, CI Pytest 51053605469, Frontend Unit 51053605592, Build 51053605414 (2026-12-22T12:08:45Z). Deviation check: none (matches notifications.md v0.19 and decision record §2)."
         },
         "ST-26": {
           "title": "Daily Portfolio Summary notification carries only an open-position count",
@@ -1048,7 +1057,8 @@
     "ST-21",
     "ST-22",
     "ST-23",
-    "ST-24"
+    "ST-24",
+    "ST-25"
   ],
   "open_escalations": {
     "ESC-EXEC-20261221-01": {
