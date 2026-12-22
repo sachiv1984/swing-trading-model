@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-21
+Last Updated: 2026-12-22 (DoQ sign-off recorded; pre-PR review fixes `ca91497f`, `1e3eb269`)
 
 # QA Evidence — EPIC-03: AI Output and Trade Data Correctness
 
@@ -31,14 +31,14 @@ Last Updated: 2026-12-21
 
 ## DoQ Sign-Off
 
-- [ ] All acceptance criteria verified against canonical spec
-- [ ] No unresolved P0 or P1 deviations
-- [ ] Regression areas checked
-- [ ] Direct URL construction (not via api.*) exposes its URL-base variable: N/A — `PlanVsReality.js` keeps its existing `API_URL` fetch; no new URL construction
-- [ ] Strategy values checked: ST-16 — §5 initial stop (R basis falls back to `positions.initial_stop`); ST-17 — §7 trailing stop and §8 exits (stop-exit naming, 2% tolerance applies to wording only, no exit rule changed)
-- Signed off by: <pending — Director of Quality>
-- Date: <pending>
-- Comments: CI: every workflow success on `ec39ce1c`, `f0e4e13a` (CI Pytest 50823267811, Playwright 50823267788), `7ba5af61` (CI Pytest 50826573495), `7cfbc8dc` (CI Pytest 50828977306, Playwright 50828977232) and `e4f8012c` (CI Pytest 50837097640). Story-level authority rulings, cleared in session 2026-12-21: AI Compliance & Governance Officer — ESC-EXEC-20261221-01 (ST-17 T = 2%) and ESC-EXEC-20261221-02 (ruling A‴ for ST-18/ST-19, with two clarifications and an implementation note); user decisions: ST-14 re-run post-merge, A‴ applied to all three AI surfaces, native currency symbol in chat and briefing contexts, production read for ST-16/ST-17. Post-merge AC trackers: BLG-AI-41 (ST-14 AC 1–2), BLG-AI-42 (ST-15 AC 3).
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
+- [x] Direct URL construction (not via api.*) exposes its URL-base variable: N/A — `PlanVsReality.js` keeps its existing `API_URL` fetch; no new URL construction
+- [x] Strategy values checked: ST-16 — §5 initial stop (R basis falls back to `positions.initial_stop`); ST-17 — §7 trailing stop and §8 exits (stop-exit naming, 2% tolerance applies to wording only, no exit rule changed)
+- Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3), on the user's direction in session 2026-12-22
+- Date: 2026-12-22
+- Comments: CI: every workflow success on `ec39ce1c`, `f0e4e13a` (CI Pytest 50823267811, Playwright 50823267788), `7ba5af61` (CI Pytest 50826573495), `7cfbc8dc` (CI Pytest 50828977306, Playwright 50828977232) `e4f8012c` (CI Pytest 50837097640), `ca91497f` (11/11; CI Pytest 50841429526, Playwright 50841429628) and `1e3eb269` (7/7; CI Pytest 50866823531). Pre-PR two-agent review 2026-12-21 (Director of Quality ⚠️ Approved with Comments; Product Owner ⚠️ Approved with Comments): 5 findings fixed in-branch (`ca91497f`: no-market plan stop showed "$", basis-line style untested, §13.2 corpus pinned as `tests/test_trading_change_corpus.py`; `1e3eb269`: an item number after a sentence end let a list-item "Cut" pass in chat and briefing, and the "from … -ed" exclusion took adjectives), 2 filed P3: BLG-AI-43 (sentence/clause model for the §13.2 check), BLG-BE-248 (two stop exits recorded a stop never traded at). Story-level authority rulings, cleared in session 2026-12-21: AI Compliance & Governance Officer — ESC-EXEC-20261221-01 (ST-17 T = 2%) and ESC-EXEC-20261221-02 (ruling A‴ for ST-18/ST-19, with two clarifications and an implementation note); user decisions: ST-14 re-run post-merge, A‴ applied to all three AI surfaces, native currency symbol in chat and briefing contexts, production read for ST-16/ST-17. Post-merge AC trackers: BLG-AI-41 (ST-14 AC 1–2), BLG-AI-42 (ST-15 AC 3).
 
 ## Merge Gate Confirmations
 
