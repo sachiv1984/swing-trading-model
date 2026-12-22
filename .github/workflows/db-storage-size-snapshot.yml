@@ -8,10 +8,19 @@
 # Kept as a reusable ops tool (not a one-off) — re-running this on a
 # schedule (or manually, periodically) is exactly what turns a single
 # snapshot into the storage-growth trend this story asks for.
+#
+# Quarterly schedule (ST-23, BLG-OPS-208, EPIC-04, v9.20): 06:00 UTC on the
+# first day of January, April, July and October. Each reading is appended to
+# docs/ops/cloud_infra_spend_by_epic.md ("Database Storage Growth Trend"),
+# and docs/operations/application_log_retention_policy.md reviews its log
+# tables against the same reading. It queries the database directly, not
+# the Render API, so the free-plan wake-up rule does not apply.
 
 name: DB Storage Size Snapshot
 
 on:
+  schedule:
+    - cron: '0 6 1 1,4,7,10 *'  # quarterly: 1 Jan, 1 Apr, 1 Jul, 1 Oct, 06:00 UTC
   workflow_dispatch: {}
 
 jobs:
