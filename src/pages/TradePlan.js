@@ -845,11 +845,13 @@ export default function TradePlan() {
     // ST-29 (BLG-FE-277, v9.20; §5e v1.37, Frontend Specifications owner ruling
     // 2026-12-22): on edit, null asks PUT to clear the stored snapshot, so send it
     // only when Planned Shares is empty. While the check is loading or has failed,
-    // leave the field out and the stored result is kept.
-    if (editId && !preEntrySnapshot && hasPlannedShares(form.planned_quantity)) {
+    // leave the field out and the stored result is kept. This applies to every
+    // update: an opened plan (editId) and one created earlier on this page
+    // (createdId), whose "Update Plan" is a PUT too (BLG-FE-361, PR #2408 review).
+    const targetId = editId || createdId;
+    if (targetId && !preEntrySnapshot && hasPlannedShares(form.planned_quantity)) {
       delete payload.pre_entry_validation_snapshot;
     }
-    const targetId = editId || createdId;
     if (targetId) {
       updateMutation.mutate({ id: targetId, data: payload });
     } else {

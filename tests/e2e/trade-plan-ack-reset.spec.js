@@ -27,6 +27,8 @@
  *              sends pre_entry_validation_snapshot: null (which PUT now stores as a clear, §5e)
  *   SC-TPAR-11  (v9.20 ST-29) Edit: the check endpoint fails, so the panel has no result → Update Plan
  *              leaves pre_entry_validation_snapshot out and the stored result is kept (§5e v1.37 ruling)
+ *   SC-TPAR-12  (v9.20, BLG-FE-361) Create, then the check fails → "Update Plan" (a PUT to the plan just
+ *              created) leaves the snapshot out; with Planned Shares cleared, the next update sends null
  *
  * BLG-FE-298 (Head of UX & Design recommendation, user ruling 2026-11-16): the note shows only when
  * the reset clears a tick, with data-reason "changed" or "no-snapshot".
@@ -315,4 +317,35 @@ test('SC-TPAR-11: edit — the check fails: Update Plan leaves the snapshot out'
   await page.getByRole('button', { name: /update plan/i }).click();
   await expect.poll(() => put).not.toBeNull();
   expect(Object.prototype.hasOwnProperty.call(put, 'pre_entry_validation_snapshot')).toBe(false);
+});
+
+test('SC-TPAR-12: after a first save, Update Plan with the check failed leaves the snapshot out', async ({ page }) => {
+  let posted = null;
+  const puts = [];
+  await mockApp(page, { onPost: (b) => { posted = b; } });
+  await page.route(`${API}/trade-plans/plan-tpar-new`, (r) => {
+    if (r.request().method() === 'PUT') puts.push(r.request().postDataJSON());
+    return r.fulfill(json({ status: 'ok', data: { ...(posted || {}), id: 'plan-tpar-new' } }));
+  });
+  await openNewPlan(page);
+  await shares(page).fill('100');
+  await expect(badge(page, 'Warn')).toBeVisible({ timeout: 8000 });
+  await page.getByRole('button', { name: /save plan/i }).click();
+  await expect.poll(() => posted).not.toBeNull();
+  expect(posted.pre_entry_validation_snapshot.advisory_status).toBe('warn');
+
+  // The check now fails, and a changed quantity re-runs it: the panel holds no result.
+  await page.route(new RegExp(`${API}/portfolio/pre-entry-validation`), (r) => r.fulfill(json({ detail: 'error' }, 500)));
+  await shares(page).fill('120');
+  await expect(badge(page, 'Warn')).toHaveCount(0, { timeout: 8000 });
+  const update = page.getByRole('button', { name: /update plan/i });
+  await update.click();
+  await expect.poll(() => puts.length).toBe(1);
+  expect(Object.prototype.hasOwnProperty.call(puts[0], 'pre_entry_validation_snapshot')).toBe(false);
+
+  // Planned Shares cleared: the update asks for the stored result to be cleared.
+  await shares(page).fill('');
+  await update.click();
+  await expect.poll(() => puts.length).toBe(2);
+  expect(puts[1]).toHaveProperty('pre_entry_validation_snapshot', null);
 });
