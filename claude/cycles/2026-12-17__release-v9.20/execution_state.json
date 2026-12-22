@@ -728,7 +728,9 @@
         "src/lib/alertHistoryValues.test.js",
         "tests/e2e/alert-history-values.spec.js",
         "tests/e2e/notifications.spec.js",
-        "tests/test_alerts_service.py"
+        "tests/test_alerts_service.py",
+        "tests/test_red_flag_write_failures.py",
+        "tests/test_strategy_parameter_parity.py"
       ],
       "stories": {
         "ST-25": {
@@ -754,7 +756,7 @@
           "deviations_filed": true,
           "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-22 pass A — 1 done (holding_days from live_holding_days, calendar days, 0 on entry day; Positions badge reads holding_days+1 from GET /positions); 2 done (decision record §2.5 table: five surfaces at holding_days 0/7/8/9/10/null; Alert History adds 'Grace day' label); 6 done (old copy 'days 8–9' and 'day(s) remaining in the' only in alerts_service.py, NotificationPreferences.js, tests/test_alerts_service.py, mock message; e2e alert-history-values expects 'Day 8 of 10' → becomes 'Day 9 of 10'); 8 done (§2.5 time boundaries: Mon/Tue read, weekend, UTC midnight, stale, closed); 20 done (fires only at days_remaining 2 or 1; 'ends tomorrow'/'ends today' match Positions 'Grace ends today'); 3 N/A for src/lib unit tests beyond alertHistoryValues (covered by e2e alert-history-values); 4,5(medium),7,11,17,18,19,21,23,24 N/A or done (no new state, no shared function change, fixture shape from alerts_service values). | First-time-right: 2026-12-22 pass B — 9 done (graceDay helper hardened for numeric strings in-story); 10 done (alerts_endpoints.md v0.17 in the commit; notifications.md v0.19 already carries the copy from the design gate); 13 done (values_compared table and Changelog read back); 18 done (e2e fixture is the writer shape with grace_day, plus a pre-v9.20 row without it); 16 N/A (holding_days meaning unchanged; feed rows written before v9.20 keep their old message text, as decision record §2.5 states for any feed row). Local: pytest test_alerts_service 40 passed; Jest alertHistoryValues 23 passed; Playwright alert-history-values + notifications 17 passed against a production build. | ci_pending: Playwright 51053605803, CI Pytest 51053605469, Frontend Unit 51053605592, Build 51053605414 (2026-12-22T12:08:45Z). Deviation check: none (matches notifications.md v0.19 and decision record §2)."
+          "notes": "First-time-right: 2026-12-22 pass A — 1 done (holding_days from live_holding_days, calendar days, 0 on entry day; Positions badge reads holding_days+1 from GET /positions); 2 done (decision record §2.5 table: five surfaces at holding_days 0/7/8/9/10/null; Alert History adds 'Grace day' label); 6 done (old copy 'days 8–9' and 'day(s) remaining in the' only in alerts_service.py, NotificationPreferences.js, tests/test_alerts_service.py, mock message; e2e alert-history-values expects 'Day 8 of 10' → becomes 'Day 9 of 10'); 8 done (§2.5 time boundaries: Mon/Tue read, weekend, UTC midnight, stale, closed); 20 done (fires only at days_remaining 2 or 1; 'ends tomorrow'/'ends today' match Positions 'Grace ends today'); 3 N/A for src/lib unit tests beyond alertHistoryValues (covered by e2e alert-history-values); 4,5(medium),7,11,17,18,19,21,23,24 N/A or done (no new state, no shared function change, fixture shape from alerts_service values). | First-time-right: 2026-12-22 pass B — 9 done (graceDay helper hardened for numeric strings in-story); 10 done (alerts_endpoints.md v0.17 in the commit; notifications.md v0.19 already carries the copy from the design gate); 13 done (values_compared table and Changelog read back); 18 done (e2e fixture is the writer shape with grace_day, plus a pre-v9.20 row without it); 16 N/A (holding_days meaning unchanged; feed rows written before v9.20 keep their old message text, as decision record §2.5 states for any feed row). Local: pytest test_alerts_service 40 passed; Jest alertHistoryValues 23 passed; Playwright alert-history-values + notifications 17 passed against a production build. | ci_pending: Playwright 51053605803, CI Pytest 51053605469, Frontend Unit 51053605592, Build 51053605414 (2026-12-22T12:08:45Z). Deviation check: none (matches notifications.md v0.19 and decision record §2). | Follow-up eb03f1a6 (2026-12-22T12:13:47Z): tests/test_strategy_parameter_parity.py failed on 514a0d17 (GRACE_WARNING_DAYS not in the pinned mirror set); backend source moved to alerts_service.GRACE_WARNING_DAYS and the test extended. CI Pytest on 514a0d17 is expected red; ST-25 CI evidence will be read on eb03f1a6."
         },
         "ST-26": {
           "title": "Daily Portfolio Summary notification carries only an open-position count",
@@ -780,23 +782,26 @@
         "ST-27": {
           "title": "Log and count failed red-flag override writes instead of discarding them",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2393,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "c9b097451dc2b5fbac13e182c2d9be0e76098fbe",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-22T12:13:27Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/api_contracts/health_endpoints.md#GET /health",
+            "tests/test_red_flag_write_failures.py"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-22 pass A — 7 done (writer grep: three non-blocking red_flag_events writers with except: pass, trade_plans.py pre_entry_override and checklist_skipped, main.py Trade Entry pre_entry_override; all three covered, the backlog item named only the first); 1 done (count is in-memory since process start, as last_alert_evaluation and external_apis, documented as resetting on restart); 8 done (Render free-plan restarts reset it to 0, stated in the contract); 9 done; 2,3,4,6,11,17-21,23,24 N/A (no UI, no stored state). | First-time-right: 2026-12-22 pass B — 10 done (health_endpoints.md v1.11, openapi.yaml v3.61.0, api_changelog.md in the commit); 13 done (changelog tables read back); 18 done (forced failure through the real writer functions, database calls mocked). Local: 45 passed (new tests/test_red_flag_write_failures.py, health schema, health extensions, trade plan snapshot)."
+          "notes": "First-time-right: 2026-12-22 pass A — 7 done (writer grep: three non-blocking red_flag_events writers with except: pass, trade_plans.py pre_entry_override and checklist_skipped, main.py Trade Entry pre_entry_override; all three covered, the backlog item named only the first); 1 done (count is in-memory since process start, as last_alert_evaluation and external_apis, documented as resetting on restart); 8 done (Render free-plan restarts reset it to 0, stated in the contract); 9 done; 2,3,4,6,11,17-21,23,24 N/A (no UI, no stored state). | First-time-right: 2026-12-22 pass B — 10 done (health_endpoints.md v1.11, openapi.yaml v3.61.0, api_changelog.md in the commit); 13 done (changelog tables read back); 18 done (forced failure through the real writer functions, database calls mocked). Local: 45 passed (new tests/test_red_flag_write_failures.py, health schema, health extensions, trade plan snapshot). | ci_pending: runs for c9b09745 started 2026-12-22T12:13:47Z. Deviation check: none (matches health_endpoints.md v1.11)."
         },
         "ST-28": {
           "title": "Add a seventh exit_reason, \"Rebalance Exit\", for §8.4 exits",
@@ -1058,7 +1063,8 @@
     "ST-22",
     "ST-23",
     "ST-24",
-    "ST-25"
+    "ST-25",
+    "ST-27"
   ],
   "open_escalations": {
     "ESC-EXEC-20261221-01": {
