@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.45.0
-**Last Updated:** 2026-12-22 (ST-29, EPIC-05, v9.20 — v9.20.0 entry: trade_plan_endpoints.md v0.24 PUT null clears the pre-entry snapshot; openapi.yaml v3.62.1); prior — 2026-12-22 (ST-28, EPIC-05, v9.20 — v9.20.0 entry: reports_endpoints.md v0.22 `by_exit_condition.rebalance`, exit_reason `Rebalance Exit`; openapi.yaml v3.62.0); prior — 2026-12-22 (ST-25/ST-27, EPIC-05, v9.20 — v9.20.0 entries: alerts_endpoints.md v0.17 grace warning day numbering; health_endpoints.md v1.11 red_flag_write_failures; openapi.yaml v3.61.0); prior history retained — see prior entries in version control
+**Version:** 1.46.0
+**Last Updated:** 2026-12-22 (ST-30, EPIC-05, v9.20 — v9.20.0 entry: grace_period_alert_endpoint.md v1.3.0 ?all=true; openapi.yaml v3.63.0); prior — 2026-12-22 (ST-29, EPIC-05, v9.20 — v9.20.0 entry: trade_plan_endpoints.md v0.24 PUT null clears the pre-entry snapshot; openapi.yaml v3.62.1); prior — 2026-12-22 (ST-28, EPIC-05, v9.20 — v9.20.0 entry: reports_endpoints.md v0.22 `by_exit_condition.rebalance`, exit_reason `Rebalance Exit`; openapi.yaml v3.62.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.20.0 (2026-12-17 — Release v9.20)
+
+### grace_period_alert_endpoint.md — v1.3.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-30
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions/grace-period-alerts | Optional query parameter `all` (boolean, default `false`). `?all=true` returns every open position in grace (GRACE state or under 10 calendar days since entry) with its trade plan summary, not only those with `grace_days_remaining <= 2`. Default unchanged; same response shape. Used by the Positions grace view (BLG-BE-215). openapi.yaml v3.63.0. |
 
 ### trade_plan_endpoints.md — v0.24 (UPDATED)
 

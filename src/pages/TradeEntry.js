@@ -267,6 +267,8 @@ export default function TradeEntry() {
     mutationFn: (data) => base44.entities.Position.create(data),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ["positions"] });
+      // ST-30 (v9.20): a new position (and a plan auto-linked to it) joins the grace view.
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] });
       // Bug fix (user-reported, live): adding a position deducts cash
       // (position_service.py's add_position() debits portfolio.cash) but this
       // handler never invalidated any portfolio/cash query, so the cash balance

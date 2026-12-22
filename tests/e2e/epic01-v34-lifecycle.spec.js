@@ -53,7 +53,7 @@ async function stubCommon(page) {
   await page.route(`${API}/portfolio**`, (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total_value: 10000, positions: [] } }) })
   );
-  await page.route(`${API}/positions/grace-period-alerts`, (r) =>
+  await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) })
   );
   await page.route(`${API}/metrics**`, (r) =>
@@ -171,7 +171,7 @@ test.describe('ST-02 — Grace period alert card', () => {
   test('SC-GP-01: Alert card renders when position is GRACE ≥ day 8', async ({ page }) => {
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 8, grace_period: true, grace_days_remaining: 2 })]);
-    await page.route(`${API}/positions/grace-period-alerts`, (r) =>
+    await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [makeAlert()] }) })
     );
     await page.goto('/#/Positions');
@@ -183,7 +183,7 @@ test.describe('ST-02 — Grace period alert card', () => {
   test('SC-GP-02: Alert card shows "Day N of 10" label and contextual body text', async ({ page }) => {
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 8, grace_period: true, grace_days_remaining: 2 })]);
-    await page.route(`${API}/positions/grace-period-alerts`, (r) =>
+    await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [makeAlert({ days_in_state: 8 })] }) })
     );
     await page.goto('/#/Positions');
@@ -197,7 +197,7 @@ test.describe('ST-02 — Grace period alert card', () => {
   test('SC-GP-04: day 8 since entry with state_entered_at today still shows "Day 9 of 10" (v9.11 ST-14)', async ({ page }) => {
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 0, grace_period: true, grace_days_remaining: 2 })]);
-    await page.route(`${API}/positions/grace-period-alerts`, (r) =>
+    await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [makeAlert({ days_in_state: 0, grace_days_remaining: 2 })] }) })
     );
     await page.goto('/#/Positions');
@@ -209,7 +209,7 @@ test.describe('ST-02 — Grace period alert card', () => {
   test('SC-GP-05: grace_days_remaining 0 shows "Day 10 of 10" and the ended body (v9.11 ST-14)', async ({ page }) => {
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 3, grace_period: true, grace_days_remaining: 0 })]);
-    await page.route(`${API}/positions/grace-period-alerts`, (r) =>
+    await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [makeAlert({ days_in_state: 3, grace_days_remaining: 0 })] }) })
     );
     await page.goto('/#/Positions');
@@ -223,7 +223,7 @@ test.describe('ST-02 — Grace period alert card', () => {
   test('SC-GP-03: the grace view has no dismiss, and old dismiss keys are ignored', async ({ page }) => {
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 8, grace_period: true, grace_days_remaining: 2 })]);
-    await page.route(`${API}/positions/grace-period-alerts`, (r) =>
+    await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [makeAlert()] }) })
     );
     await page.addInitScript(() => window.sessionStorage.setItem('grace_alert_dismissed_pos-001', '1'));

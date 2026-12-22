@@ -194,7 +194,7 @@ async function mockBackend(page) {
     r.fulfill(ok({ status: 'ok', data: { flagged: false, reasons: [], avg_gap_pct: null, event_count: 0, insufficient_history: false } }))
   );
   await page.route('**/positions/compliance*', (r) => r.fulfill(ok({ status: 'ok', data: [] })));
-  await page.route('**/positions/grace-period-alerts', (r) => r.fulfill(ok({ data: [] })));
+  await page.route('**/positions/grace-period-alerts*', (r) => r.fulfill(ok({ data: [] })));
   await page.route('**/portfolio/drawdown-status', (r) => r.fulfill(ok({ status: 'ok', data: { threshold_breached: false } })));
   await page.route('**/portfolio/concentration-status', (r) => r.fulfill(ok({ status: 'ok', data: { any_breach: false } })));
 

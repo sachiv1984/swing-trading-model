@@ -145,11 +145,14 @@ function LifecycleBadge({ state, daysInState, graceDaysRemaining, lifecycleReaso
 // ST-03 (BLG-FE-262, v9.17): the warning strip runs this query, so the alerts
 // are loaded before the grace entry is opened and can activate the entry when
 // GET /positions is slow or fails.
+// ST-30 (BLG-BE-215, v9.20): ?all=true returns every in-grace position, not only
+// those with 2 days or fewer, so GracePeriodView has the plan line for every row
+// (positions.md §Grace Period View; DEV-EPIC01-ST04-01 resolved).
 function useGracePeriodAlerts() {
   const { data = [], isLoading } = useQuery({
-    queryKey: ["gracePeriodAlerts"],
+    queryKey: ["gracePeriodAlerts", "all"],
     queryFn: async () => {
-      const res = await apiFetch(`${API_BASE}/positions/grace-period-alerts`);
+      const res = await apiFetch(`${API_BASE}/positions/grace-period-alerts?all=true`);
       const json = await res.json();
       return json.data || [];
     },
@@ -1225,6 +1228,9 @@ export default function Positions() {
       // Aggressive cache invalidation
       queryClient.invalidateQueries({ queryKey: ["positions"] });
       queryClient.invalidateQueries({ queryKey: ["portfolio"] });
+      // ST-30 (v9.20): the grace view lists every in-grace position (?all=true), so
+      // refresh its alerts when a position closes or a plan links (code review).
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] });
       // Bug fix (same class as TradeEntry.js's add-position handler, found in the
       // same pass): "portfolio" is this file's own key, but Layout.js's global
       // "Manage Cash" trigger and Dashboard.js both key their cash-balance query
@@ -1258,6 +1264,7 @@ export default function Positions() {
       // The exit may have been recorded (a lost response): show the current state.
       queryClient.invalidateQueries({ queryKey: ["positions"] });
       queryClient.invalidateQueries({ queryKey: ["portfolio"] });
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] });
     },
   });
 

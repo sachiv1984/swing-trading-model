@@ -1949,13 +1949,18 @@ def get_stop_freshness_endpoint():
 
 
 @app.get("/positions/grace-period-alerts")
-def get_grace_period_alerts_endpoint():
+def get_grace_period_alerts_endpoint(all: bool = False):
     """
-    GET /positions/grace-period-alerts
+    GET /positions/grace-period-alerts[?all=true]
 
     Returns positions in GRACE lifecycle state with grace_days_remaining <= 2, i.e. at least 8
     calendar days since entry (ST-14, v9.11; previously days_in_state >= 8). Includes linked
     trade plan summary if available.
+
+    ?all=true (ST-30, BLG-BE-215, EPIC-05, v9.20): every open position in grace — GRACE
+    state, or fewer than 10 calendar days since entry (GET /positions' grace_period rule) —
+    with no <= 2 days filter, so the Positions grace view has the plan line for every row
+    (positions.md §Grace Period View; closes DEV-EPIC01-ST04-01).
 
     Response fields per alert:
       - position_id, ticker, days_in_state
@@ -1986,10 +1991,10 @@ def get_grace_period_alerts_endpoint():
                     FROM positions p
                     LEFT JOIN trade_plans tp ON tp.position_id = p.id
                     WHERE p.portfolio_id = %s AND p.status = 'open'
-                      AND p.position_state = %s
+                      AND (p.position_state = %s OR %s)
                     ORDER BY p.entry_date ASC
                     """,
-                    (portfolio_id, GRACE),
+                    (portfolio_id, GRACE, bool(all)),
                 )
                 # ST-27 (BLG-BE-223, v9.18): confirmed splits applied on read.
                 rows = apply_split_adjustments(cur, cur.fetchall())
@@ -2017,7 +2022,13 @@ def get_grace_period_alerts_endpoint():
             # days_in_state, which restarts whenever state_entered_at is rewritten
             # and could drop a day-8 position from the list.
             # (grace-alert-calendar-days decision record §2.)
-            if grace_days_remaining is not None:
+            if all:
+                # Every position in grace: GRACE state, or under 10 calendar days
+                # held (a lagging stored state must not drop an in-grace row).
+                in_grace_by_days = grace_days_remaining is not None and grace_days_remaining > 0
+                if row.get("position_state") != GRACE and not in_grace_by_days:
+                    continue
+            elif grace_days_remaining is not None:
                 if grace_days_remaining > 2:
                     continue
             elif days_in_state < 8:

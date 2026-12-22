@@ -227,7 +227,7 @@ async function mockDashboardEmptyEndpoints(page) {
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(EMPTY_ARRAY_RESPONSE) })
   );
   await mockMarketStatus(page);
-  await page.route(`${API}/positions/grace-period-alerts`, (route) =>
+  await page.route(`${API}/positions/grace-period-alerts*`, (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) })
   );
 }

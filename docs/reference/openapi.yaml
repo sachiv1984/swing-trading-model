@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.62.1
+  version: 3.63.0
+  # v3.63.0 (2026-12-22, ST-30, EPIC-05, v9.20, BLG-BE-215): GET /positions/grace-period-alerts gains optional
+  # all=true (every open position in grace). No new path.
   # v3.62.1 (2026-12-22, ST-29, EPIC-05, v9.20, BLG-FE-277): PUT /trade-plans/{plan_id} pre_entry_validation_snapshot —
   # an explicit null clears the stored snapshot on an unlinked plan (linked: replace-only); omitted leaves it. No shape change.
   # v3.62.0 (2026-12-22, ST-28, EPIC-05, v9.20, BLG-SPEC-206): POST /positions/{position_id}/exit exit_reason enum gains
@@ -2631,9 +2633,16 @@ paths:
       description: >
         Returns positions in GRACE lifecycle state with grace_days_remaining <= 2 (at least 8 calendar
         days since entry; v9.11 ST-14, BLG-BE-147 — was days_in_state >= 8). Includes linked trade
-        plan summary if available.
+        plan summary if available. With all=true (v3.63.0, ST-30, BLG-BE-215) it returns every open
+        position in grace (GRACE state or under 10 calendar days since entry), with no <= 2 filter.
         §13 display-only — system surfaces context; human decides next action.
         Spec: docs/specs/api_contracts/grace_period_alert_endpoint.md
+      parameters:
+        - name: all
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+          description: true returns every open position in grace, not only those with grace_days_remaining <= 2.
       responses:
         "200":
           description: Array of grace period alert objects.

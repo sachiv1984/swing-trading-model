@@ -730,6 +730,7 @@ export default function TradePlan() {
       }).then(jsonOrThrow),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
       if (res?.data?.id) setCreatedId(res.data.id);
       setSaveError(null);
       setSaved(true);
@@ -749,6 +750,7 @@ export default function TradePlan() {
       }).then(jsonOrThrow),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
       hasUnsavedAiChanges.current = false;
       setSaveError(null);
       setSaved(true);
@@ -768,6 +770,7 @@ export default function TradePlan() {
       }).then((r) => r.json()),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
+      queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
       setShowAbandonModal(false);
       setAbandonReason("");
       if (res.data) {

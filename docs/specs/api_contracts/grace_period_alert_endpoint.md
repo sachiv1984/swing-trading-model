@@ -1,7 +1,7 @@
 # Grace Period Alert Endpoint Contract
 
-**Version:** 1.2.0
-**Last Updated:** 2026-10-08 (ST-14, EPIC-02, v9.11, BLG-BE-147 — selects on grace_days_remaining <= 2, calendar days since entry, not days_in_state); prior — 2026-10-06 (ST-12, EPIC-03, v9.10, BLG-FE-196 — adds grace_days_remaining; days_in_state fallback counts calendar days); prior — 2026-05-12; prior history retained — see prior entries in version control
+**Version:** 1.3.0
+**Last Updated:** 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — optional ?all=true: every in-grace position); prior — 2026-10-08 (ST-14, EPIC-02, v9.11, BLG-BE-147 — selects on grace_days_remaining <= 2, calendar days since entry, not days_in_state); prior — 2026-10-06 (ST-12, EPIC-03, v9.10, BLG-FE-196 — adds grace_days_remaining; days_in_state fallback counts calendar days); prior history retained — see prior entries in version control
 **Spec Owner:** Engineering
 **Governed by:** docs/specs/api_contracts/conventions.md
 
@@ -10,6 +10,8 @@
 ## GET /positions/grace-period-alerts
 
 Returns positions in `GRACE` lifecycle state with `grace_days_remaining <= 2`, that is, at least 8 calendar days since `entry_date` (nearing the end of the grace period). Includes linked trade plan summary if available.
+
+*(v1.3.0 — ST-30, BLG-BE-215)* With `?all=true` it returns every open position in grace instead: `GRACE` state, or fewer than 10 calendar days since `entry_date` (the `GET /positions` `grace_period` rule, so a stored state that has not caught up drops no row), with no `grace_days_remaining <= 2` filter. The Positions §Grace Period View uses it, so every row has its trade plan line. A position still in `GRACE` state with 0 days left is included either way.
 
 **Selection rule (v1.2.0 — ST-14, BLG-BE-147, v9.11):** the alert list selects on calendar days since entry, not on `days_in_state`. `days_in_state` restarts whenever `state_entered_at` is rewritten, so a day-8 position whose `state_entered_at` is today was previously dropped. Only when `entry_date` cannot be parsed (so `grace_days_remaining` is `null`) does the endpoint fall back to `days_in_state >= 8`. Design source: `docs/design/2026-10-08__release-v9.11/grace-alert-calendar-days/decision_record.md`.
 
@@ -21,7 +23,9 @@ None required (single-user local application).
 
 ### Query Parameters
 
-None.
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `all` | boolean | `false` | *(v1.3.0 — ST-30, BLG-BE-215)* `true`: every open position in grace, not only those with `grace_days_remaining <= 2`. Same response shape. |
 
 ### Response — 200 OK
 
@@ -74,3 +78,9 @@ None.
 |-------------|-----------|
 | `404` | Portfolio not found |
 | `500` | Internal server error |
+
+## Changelog
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.3.0 | 2026-12-22 | ST-30, EPIC-05, v9.20, BLG-BE-215: optional `?all=true` returns every open position in grace (GRACE state or under 10 calendar days held), for the Positions grace view; default unchanged. Earlier versions: see the Last Updated header and version control. |

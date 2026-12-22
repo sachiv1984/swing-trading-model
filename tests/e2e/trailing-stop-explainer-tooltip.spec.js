@@ -64,7 +64,7 @@ async function stubPositionsPage(page, positions) {
   await page.route('**/positions/compliance*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) })
   );
-  await page.route('**/positions/grace-period-alerts', (route) =>
+  await page.route('**/positions/grace-period-alerts*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) })
   );
   await page.route('**/portfolio/drawdown-status', (route) =>

@@ -79,7 +79,7 @@ async function gotoWithWarnings(page, {
     r.fulfill(json({ status: 'ok', data: drawdown ? DRAWDOWN : { threshold_breached: false } })));
   await page.route('**/portfolio/concentration-status', (r) =>
     r.fulfill(json({ status: 'ok', data: concentration ? CONCENTRATION : { any_breach: false } })));
-  await page.route('**/positions/grace-period-alerts', (r) =>
+  await page.route('**/positions/grace-period-alerts*', (r) =>
     r.fulfill(json({ status: 'ok', data: grace ? [GRACE_ALERT] : [] })));
   await page.route('**/analytics/metrics*', (r) =>
     r.fulfill(json({ status: 'ok', data: { last_sync_at: syncAt } })));
@@ -180,7 +180,7 @@ test.describe('Positions warning strip (ST-03, BLG-FE-262)', () => {
 
   test('SC-POSWS-08 — grace-period alerts alone show the grace entry', async ({ page }) => {
     await stubPositionsPage(page, []);
-    await page.route('**/positions/grace-period-alerts', (r) =>
+    await page.route('**/positions/grace-period-alerts*', (r) =>
       r.fulfill(json({ status: 'ok', data: [{ ...GRACE_ALERT, grace_days_remaining: 2 }] })));
     await page.goto('/#/Positions');
     // Two days left: the last day is tomorrow.
