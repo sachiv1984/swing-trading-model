@@ -23,6 +23,10 @@ on:
     - cron: '0 6 1 1,4,7,10 *'  # quarterly: 1 Jan, 1 Apr, 1 Jul, 1 Oct, 06:00 UTC
   workflow_dispatch: {}
 
+# Read-only: the job needs no write access to the repository (ST-23 review).
+permissions:
+  contents: read
+
 jobs:
   snapshot:
     runs-on: ubuntu-latest
@@ -37,6 +41,7 @@ jobs:
           sudo apt-get install -y postgresql-client-17
 
       - name: Query storage size (read-only)
+        id: snapshot
         env:
           PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
         run: |
@@ -46,7 +51,12 @@ jobs:
             exit 1
           fi
           PSQL=/usr/lib/postgresql/17/bin/psql
-
+          # The reading (stdout only, never psql's stderr, which can echo
+          # connection details) is also written to snapshot.txt and sent by
+          # Telegram, the lasting copy until it is appended to
+          # docs/ops/cloud_infra_spend_by_epic.md. No artifact: this repo is
+          # public, and artifacts expire with the log (ST-23 review).
+          {
           echo "SNAPSHOT_START"
           echo "timestamp_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
@@ -69,4 +79,42 @@ jobs:
             "SELECT 'trade_history', COUNT(*) FROM trade_history
              UNION ALL SELECT 'signals', COUNT(*) FROM signals
              UNION ALL SELECT 'trade_plans', COUNT(*) FROM trade_plans;"
+
+          echo ""
+          echo "-- log tables (docs/operations/application_log_retention_policy.md triggers: over 50 MB, or over 10% of the database) --"
+          "$PSQL" "$PROD_DATABASE_URL" -t -A -F'|' -c \
+            "SELECT c.relname, pg_size_pretty(pg_total_relation_size(c.oid)), pg_total_relation_size(c.oid),
+                    round(100.0 * pg_total_relation_size(c.oid) / pg_database_size(current_database()), 1) || '%'
+             FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'public' AND c.relkind = 'r'
+               AND c.relname IN ('api_call_log', 'claude_audit_log', 'gemini_audit_log')
+             ORDER BY pg_total_relation_size(c.oid) DESC;"
           echo "SNAPSHOT_END"
+          } | tee snapshot.txt
+
+      - name: Send the reading (or the failure) by Telegram
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OUTCOME: ${{ steps.snapshot.outcome }}
+        run: |
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if [ "$OUTCOME" = "success" ]; then
+            BODY=$(sed -n '/SNAPSHOT_START/,/SNAPSHOT_END/p' snapshot.txt | head -c 3500)
+            MESSAGE="DB storage snapshot (append to docs/ops/cloud_infra_spend_by_epic.md; the run log is deleted after 90 days): ${RUN_URL}
+          ${BODY}"
+          else
+            MESSAGE="DB storage snapshot FAILED (outcome: ${OUTCOME}); no reading this quarter until it is re-run: ${RUN_URL}"
+          fi
+          echo "$MESSAGE"
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            # --fail: an undelivered message fails the job, so GitHub's
+            # failure email replaces the lost reading notice.
+            curl -sS --fail --max-time 30 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${MESSAGE}"
+          else
+            echo "::error::TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not configured as repo secrets — the reading was not sent."
+            exit 1
+          fi
