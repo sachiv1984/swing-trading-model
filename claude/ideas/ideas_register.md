@@ -13,3 +13,26 @@ Schema: per `shared_standards.md §16.5`
 | Idea ID | Title | Submitter | Window | Submitted At | Status | Park Count | Park Rationale | Step 4 | Step 5 |
 |---------|-------|-----------|--------|--------------|--------|------------|----------------|--------|--------|
 | IDEA-challenger-20260809-02 | Challenge: is the SI-02 ≥20-linked-trades gate threshold calibrated for this system's actual trade cadence? (9+ consecutive NOT MET readings) | Challenger | IW-20260809-01 | 2026-08-09 | Rejected | — | — | Reject — strong (already answered by BLG-GOV-237, v8.3, "still appropriate"; see rejected_but_strong.md) | N/A |
+| IDEA-ai-compliance-20261222-01 | Fold the 13 open §13.2 output-check items into the BLG-AI-43 sentence-and-clause rebuild and close the ones it subsumes | AI Compliance & Governance Officer | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-api-contracts-20261222-01 | Name the reference-data provider in the earnings and sector responses | API Contracts & Documentation Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-backend-engineering-20261222-01 | Return each held position's place in the latest completed momentum ranking on GET /positions | Backend Engineering Patterns Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-base44-frontend-20261222-01 | Show the ticker's rank and momentum against the top-5 cut-off on the Month-End Exit signal card | Base44 Frontend Prompt Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-challenger-20261222-01 | Challenge: archive unseated P3 items that have missed six consecutive releases | Challenger | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-challenger-20261222-02 | Challenge: is the 40% Skill-Silo ceiling reachable while 55–99% of recent stories are G/D/P? | Challenger | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-cybersecurity-20261222-01 | Probe daily that production refuses a request without the access token, once BLG-SEC-48 is on | Cybersecurity & Trust Lead | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-data-model-20261222-01 | Store each completed momentum run's full ranking, not only the signalled top 5 | Data Model & Domain Schema Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-director-of-hr-20261222-01 | Read the §7.2 role-share ceiling from the split-credit tally, not the raw tally | Director of HR | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-director-of-quality-20261222-01 | Run a read-only production health query set at Delivery Verification | Director of Quality | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-financial-reporting-20261222-01 | Check the tax-year report against v9.20 data before the 5 April 2027 year end | Financial Reporting & Records Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-finops-20261222-01 | Split the P3 tier into 'next' and 'parked' so the ready pool counts only what a release could take | FinOps & Resource Architect | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-frontend-specs-20261222-01 | Add the month-end rebalance and the profit-aware stop to Help's daily routine and core terms | Frontend Specifications & UX Documentation Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-head-of-engineering-20261222-01 | Show, on the last three trading days of the month, which holdings are outside the momentum ranking on the Dashboard Today list | Head of Engineering | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-head-of-specs-20261222-01 | Say whether one U-item counts toward both mandatory pull-forwards | Head of Specs Team | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-head-of-ux-20261222-01 | Show each open position's open R on Positions | Head of UX & Design | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-infra-ops-20261222-01 | Alert within one trading day when a data provider returns no successful call | Infrastructure & Operations Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-metrics-20261222-01 | Define open R for an open position, including its currency basis | Metrics Definitions & Analytics Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-pmo-lead-20261222-01 | Make Release Planning check the age of the last scheduled rebalance | PMO Lead | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-product-owner-20261222-01 | Flag on Positions which holdings are outside the momentum ranking, with the next month-end date | Product Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-qa-lead-20261222-01 | List at Sprint Planning the acceptance criteria that only production can show, and who checks each | QA Lead | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-qa-testing-20261222-01 | Seed staging and the e2e fixtures with a position in each stop and exit state | QA & Testing Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
+| IDEA-strategy-owner-20261222-01 | Plan the first §13.5 semi-annual re-attestation, due 2027-02-06 | Strategy Rules & System Intent Owner | IW-20261222-01 | 2026-12-22 | Submitted | 0 | — | — | — |
