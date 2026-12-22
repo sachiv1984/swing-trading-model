@@ -2,7 +2,7 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-12-17 (sprint planning `2026-12-17__release-v9.20` — trend row appended); prior — 2026-12-10 (sprint planning `2026-12-10__release-v9.19` — trend row appended); prior — 2026-11-18 (sprint planning `2026-11-18__release-v9.18` — trend row appended); prior history retained — see prior entries in version control.
+**Last Updated:** 2026-12-22 (sprint planning `2026-12-22__release-v9.21` — trend row appended); prior — 2026-12-17 (sprint planning `2026-12-17__release-v9.20` — trend row appended); prior — 2026-12-10 (sprint planning `2026-12-10__release-v9.19` — trend row appended); prior history retained — see prior entries in version control.
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -32,6 +32,7 @@ A recurring `Unavailable` reading (the same environment gap appearing 2+ consecu
 
 | Cycle | Date | Dependencies scanned | Result | Resolution status | Notes |
 |-------|------|----------------------|--------|--------------------|-------|
+| `2026-12-22__release-v9.21` | 2026-12-22 | 53 | 1 finding(s) | Open | Sprint planning STEP -1.6. `pillow` 13.0.0, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), moderate, no fixed version. Transitive through `reportlab`; ImageMath is not used here. Re-checked by ST-50 (`BLG-TECH-27`). Same 53-dependency count as v9.20. |
 | `2026-11-03__release-v9.15` | 2026-11-03 | 53 | Clean | — | Sprint planning STEP -1.6. Run via the project virtualenv (`backend/.venv/bin/pip-audit`). Same 53-dependency count as v9.14. |
 | `2026-11-06__release-v9.16` | 2026-11-09 | 53 | Clean | — | Sprint planning STEP -1.6. Run via the project virtualenv (`backend/.venv/bin/python3 -m pip_audit`; system `pip-audit` not installed). Same 53-dependency count as v9.15. |
 | `2026-11-11__release-v9.17` | 2026-11-12 | 53 | Clean | — | Sprint planning STEP -1.6. Run via the project virtualenv (`backend/.venv/bin/pip-audit` 2.10.1; system `pip-audit` not installed). Same 53-dependency count as v9.16. |
