@@ -810,28 +810,34 @@
         "ST-28": {
           "title": "Add a seventh exit_reason, \"Rebalance Exit\", for §8.4 exits",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2394,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "ae8245440e68b9452cd691ff8336a183dfbf066c",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-22T13:18:42Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/data_model.md#DS-47",
+            "docs/specs/metrics_definitions.md#Exit Condition Category",
+            "docs/specs/frontend/components/exit_modal.md#Exit Reason",
+            "docs/specs/api_contracts/reports_endpoints.md#GET /reports/monthly-pnl",
+            "docs/design/2026-12-17__release-v9.20/rebalance-exit-reason/decision_record.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-22 pass A — 7 raised x2 → Product Owner / Data Model owner rulings (the user, AskUserQuestion, 2026-12-22): (1) DS-34 CHECKs were applied by hand and no startup code maintains them → ruled: idempotent startup ensure (DS-45 pattern), DS-47; (2) design record §4 premise false: no path opens the Exit dialog from a Month-End Exit signal card → ruled: ship the option without pre-selection and file the card action (AC narrowed). 17 done (readers of exit_reason: reports_service._exit_condition_key raises KeyError for an unmapped §8 category → GET reports would fail on a stored Rebalance Exit; fixed in-story with a rebalance bucket, contract and ExitConditionBreakdownCard; its \"recorded as Manual Exit\" note removed). First-time-right: 2026-12-22 pass B — 9 own gaps fixed in-story (ensure lookup used nspname=public, unreachable in a schema-scoped test → to_regclass via search_path; position_endpoints.md exit_reason list was missing from the design-gate set → v2.27.0); 10 specs staged (data_model v2.78 DS-47, metrics 1.44.0, reports_endpoints v0.22, position_endpoints v2.27.0, reports.md v0.34, exit_modal v1.4, openapi v3.62.0, api_changelog 1.44.0); 13 tables read back (data_model §3, metrics category, reports.md breakdown); 18 fixtures from the writer formula (SC-MEC-08 categories sum to total); 19 matrix: select order, chosen value posted, no note. Follow-up filed: BLG-FE-360 (Month-End Exit card action with pre-selection; ruled). Local: Postgres test_exit_reason_checks_postgres 5 passed (fails with the step disabled); related backend 1750 passed; Playwright exit-reason-badges, positions-exit-modal, monthly-pnl-exit-condition-breakdown, exit-condition-surfacing, monitor-exit-queue 36 passed. /code-review high: 1 finding fixed in-story (startup ALTER had no lock_timeout, could queue ACCESS EXCLUSIVE behind the old instance mid-deploy → SET LOCAL lock_timeout 5s; Postgres test holds a lock and asserts fail-fast with nothing changed, 6 passed)."
+          "notes": "First-time-right: 2026-12-22 pass A — 7 raised x2 → Product Owner / Data Model owner rulings (the user, AskUserQuestion, 2026-12-22): (1) DS-34 CHECKs were applied by hand and no startup code maintains them → ruled: idempotent startup ensure (DS-45 pattern), DS-47; (2) design record §4 premise false: no path opens the Exit dialog from a Month-End Exit signal card → ruled: ship the option without pre-selection and file the card action (AC narrowed). 17 done (readers of exit_reason: reports_service._exit_condition_key raises KeyError for an unmapped §8 category → GET reports would fail on a stored Rebalance Exit; fixed in-story with a rebalance bucket, contract and ExitConditionBreakdownCard; its \"recorded as Manual Exit\" note removed). First-time-right: 2026-12-22 pass B — 9 own gaps fixed in-story (ensure lookup used nspname=public, unreachable in a schema-scoped test → to_regclass via search_path; position_endpoints.md exit_reason list was missing from the design-gate set → v2.27.0); 10 specs staged (data_model v2.78 DS-47, metrics 1.44.0, reports_endpoints v0.22, position_endpoints v2.27.0, reports.md v0.34, exit_modal v1.4, openapi v3.62.0, api_changelog 1.44.0); 13 tables read back (data_model §3, metrics category, reports.md breakdown); 18 fixtures from the writer formula (SC-MEC-08 categories sum to total); 19 matrix: select order, chosen value posted, no note. Follow-up filed: BLG-FE-360 (Month-End Exit card action with pre-selection; ruled). Local: Postgres test_exit_reason_checks_postgres 5 passed (fails with the step disabled); related backend 1750 passed; Playwright exit-reason-badges, positions-exit-modal, monthly-pnl-exit-condition-breakdown, exit-condition-surfacing, monitor-exit-queue 36 passed. /code-review high: 1 finding fixed in-story (startup ALTER had no lock_timeout, could queue ACCESS EXCLUSIVE behind the old instance mid-deploy → SET LOCAL lock_timeout 5s; Postgres test holds a lock and asserts fail-fast with nothing changed, 6 passed). | ci_pending: runs for ae8245440e68b9452cd691ff8336a183dfbf066c (pushed 2026-12-22T13:18:42Z). Deviation check: AC narrowed by Product Owner ruling 2026-12-22 (pre-selection from a Month-End Exit signal has no entry point) → BLG-FE-360; recorded here, no DEV (ruled before build)."
         },
         "ST-29": {
           "title": "Trade Plan edit: clear the stored pre-entry snapshot when the form has no result",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2395,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -847,12 +853,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-22 pass A — decision per design gate (Pre-Approved: implement §5e as written): named PUT exception, an explicit null pre_entry_validation_snapshot clears it (SQL NULL, not JSON null); omitted still leaves it. 7 premise \"only the edit form sends the field\": grep — PUT callers are TradePlan.js edit (always sends the key, null when no result), abandonMutation and bulk-archive (never send it), position_service link/close (never pass it) → no caller clears unintentionally. 17 readers of a NULL snapshot: Trade Entry and the §6 CHK-02 \"Not checked when saved\" path already handle plans saved before v1.22 (NULL); acknowledgement reset keys on the snapshot (key \"none\") so a cleared snapshot unticks as specified; audit log skips this field. 2 boundaries: object → replaced; null → cleared; omitted → unchanged; stored NULL + null → stays NULL. First-time-right: 2026-12-22 pass B — 9 own gaps fixed in-story (TradePlanUpdate field comment and the POST schema description in openapi.yaml still said null leaves the snapshot unchanged → corrected); 10 specs staged (trade_plan_endpoints v0.24, trade_plan.md v1.37 + DEV-v9.16-ST05-01 resolved, openapi v3.62.1, api_changelog 1.45.0); 18 fixtures: SC-TPAR-10 uses the existing storedPlan; my expectation that the tick is cleared with no result was wrong — Trade Entry ignores the tick without a snapshot (getPlanPreEntryRow) and the next edit resets it (SC-TPAR-06), so the assertion was dropped, not the code changed; 19 matrix: object/null/omitted/other-null/abandon covered. Local: test_trade_plan_pre_entry_snapshot 12 passed (5 new); Playwright trade-plan-ack-reset, trade-plan, trade-entry-pre-entry-checks 75 passed. /code-review medium: 3 findings, all fixed in-story under the Frontend Specifications & UX Documentation Owner ruling (the user, AskUserQuestion, 2026-12-22, option 'Narrow clear'): (1) a save while the check was loading or had failed sent null and would clear the stored result -> the form omits the field unless Planned Shares is empty (src/lib/plannedShares.js, unit-tested); (2) clearing a linked plan's snapshot was not audit-logged and (3) would turn a pre-cutover trade's rules_followed True into None -> PUT never clears a linked plan's snapshot (or one linked in the same PUT); replace-only. §5e v1.37, trade_plan_endpoints v0.24, openapi v3.62.1 and api_changelog state the narrowed rule. Local after fixes: test_trade_plan_pre_entry_snapshot 15 passed; Jest plannedShares 12 passed; Playwright trade-plan-ack-reset (SC-TPAR-10, -11 new), trade-plan, trade-entry-pre-entry-checks, entry-checklist 92 passed; full backend suite on the pre-fix tree 4712 passed, 0 failed."
         },
         "ST-30": {
           "title": "Give the Positions grace view a trade plan link for every in-grace position",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2396,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -868,7 +874,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-22 pass A — data source choice (story scope, design gate Pre-Approved): GET /positions/grace-period-alerts?all=true (query option, no new route, so no test.py/SystemStatus/SC-SS-01b change); default unchanged for any other caller. 7 premise 'the view lists grace_period === true': GET /positions sets grace_period = calendar holding_days < 10, while the endpoint filters position_state = GRACE, so a lagging state would give an in-grace row with no plan line; all=true therefore selects position_state GRACE OR calendar days held < 10 (same day rule, _calendar_days_since == calculate_holding_days). 17 readers of the widened list: graceRows (planKnown now true for every in-grace row; alert-only rows while GET /positions loads or fails now cover every in-grace position, matching the view intent and the strip count), the strip summary count and next-ends date (from graceSource; unchanged rule). base44Client.gracePeriodAlerts is unused. 2 boundaries: 6 days left with plan -> summary + link; no plan -> 'No trade plan linked.'; 0 left (ended, state GRACE) -> kept as before; 10+ days and state not GRACE -> excluded."
         },
         "ST-31": {
           "title": "Add Playwright coverage for 15 uncovered state-changing actions",
@@ -1069,7 +1075,8 @@
     "ST-24",
     "ST-25",
     "ST-27",
-    "ST-26"
+    "ST-26",
+    "ST-28"
   ],
   "open_escalations": {
     "ESC-EXEC-20261221-01": {

@@ -2016,7 +2016,11 @@ def update_trade_plan(trade_plan_id: str, portfolio_id: str, data: dict, audit_s
     set_clauses = []
     values = []
     for k, v in fields.items():
-        if k in ("checklist_items", "pre_entry_validation_snapshot"):
+        if k == "pre_entry_validation_snapshot" and v is None:
+            # ST-29 (BLG-FE-277, v9.20): a cleared snapshot is SQL NULL, as a
+            # plan saved before v1.22 stores it, not the JSON value null.
+            set_clauses.append(f"{k} = NULL")
+        elif k in ("checklist_items", "pre_entry_validation_snapshot"):
             set_clauses.append(f"{k} = %s::jsonb")
             values.append(__import__("json").dumps(v))
         else:

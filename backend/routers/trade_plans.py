@@ -141,7 +141,9 @@ class TradePlanUpdate(BaseModel):
     is_ai_draft: Optional[bool] = None
     # ST-05 (EPIC-02, v9.16, BLG-FE-271): the plan form re-sends its dated
     # pre-entry result on edit (trade_plan.md v1.22 §5e). Object replaces the
-    # stored snapshot; null/omitted leaves it unchanged, like every PUT field.
+    # stored snapshot; omitted leaves it unchanged. ST-29 (v9.20): an explicit
+    # null clears it on a plan not linked to a position, the one exception to
+    # the PUT null rule; a linked plan's snapshot is replace-only.
     pre_entry_validation_snapshot: Optional[Any] = None
 
 
@@ -592,6 +594,16 @@ def update_plan(plan_id: str, body: TradePlanUpdate):
         ensure_trade_plans_table()
         portfolio_id = _get_portfolio_id()
         data = {k: v for k, v in body.dict().items() if v is not None}
+        # ST-29 (BLG-FE-277, EPIC-05, v9.20; trade_plan.md §5e v1.37): the one named
+        # exception to "null leaves it unchanged". An explicit null snapshot clears
+        # the stored one on a plan not linked to a position (trade_plan_endpoints.md
+        # v0.24). A linked plan's snapshot is the pre-entry evidence for that trade
+        # (rules-followed reads it), so it is never cleared: replace-only (ruling
+        # 2026-12-22). Omitted still leaves it unchanged.
+        if "pre_entry_validation_snapshot" in body.model_fields_set and body.pre_entry_validation_snapshot is None:
+            current = get_trade_plan_by_id(plan_id, portfolio_id)
+            if current and not current.get("position_id") and not data.get("position_id"):
+                data["pre_entry_validation_snapshot"] = None
         if "trade_tags" in data:
             data["trade_tags"] = _validate_trade_tags(data["trade_tags"])
 

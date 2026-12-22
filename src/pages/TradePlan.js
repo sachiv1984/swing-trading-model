@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import PageHeader from "../components/ui/PageHeader";
 import { PAGE_LABELS } from "../lib/pageLabels";
+import { hasPlannedShares } from "../lib/plannedShares";
 import SectionIndex, { SECTION_SCROLL_MARGIN } from "../components/ui/SectionIndex";
 import DataState from "../components/ui/DataState";
 import EntryChecklist, { DEFAULT_CHECKLIST_ITEMS } from "../components/trades/EntryChecklist";
@@ -838,6 +839,13 @@ export default function TradePlan() {
       pre_entry_validation_snapshot: preEntrySnapshot,
       pre_entry_override_acknowledged: !!form.pre_entry_override_acknowledged,
     };
+    // ST-29 (BLG-FE-277, v9.20; §5e v1.37, Frontend Specifications owner ruling
+    // 2026-12-22): on edit, null asks PUT to clear the stored snapshot, so send it
+    // only when Planned Shares is empty. While the check is loading or has failed,
+    // leave the field out and the stored result is kept.
+    if (editId && !preEntrySnapshot && hasPlannedShares(form.planned_quantity)) {
+      delete payload.pre_entry_validation_snapshot;
+    }
     const targetId = editId || createdId;
     if (targetId) {
       updateMutation.mutate({ id: targetId, data: payload });

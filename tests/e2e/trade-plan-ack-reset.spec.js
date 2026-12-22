@@ -23,6 +23,10 @@
  *   SC-TPAR-07  Edit: a plan saved without a snapshot and stored unticked starts unticked, no note
  *   SC-TPAR-08  New form, WARN (never ticked) → PASS → WARN: no note — nothing was cleared
  *   SC-TPAR-09  New form, WARN ticked → PASS → WARN: the "changed" note (the PASS cleared the tick)
+ *   SC-TPAR-10  (v9.20 ST-29, BLG-FE-277) Edit: shares cleared, so the panel has no result → Update Plan
+ *              sends pre_entry_validation_snapshot: null (which PUT now stores as a clear, §5e)
+ *   SC-TPAR-11  (v9.20 ST-29) Edit: the check endpoint fails, so the panel has no result → Update Plan
+ *              leaves pre_entry_validation_snapshot out and the stored result is kept (§5e v1.37 ruling)
  *
  * BLG-FE-298 (Head of UX & Design recommendation, user ruling 2026-11-16): the note shows only when
  * the reset clears a tick, with data-reason "changed" or "no-snapshot".
@@ -274,4 +278,41 @@ test('SC-TPAR-09: new form, WARN ticked → PASS → WARN shows the "changed" no
   await expect(box(page)).not.toBeChecked();
   await expect(note(page)).toHaveText(RESET_NOTE);
   await expect(note(page)).toHaveAttribute('data-reason', 'changed');
+});
+
+// ST-29 (BLG-FE-277, EPIC-05, v9.20): trade_plan.md §5e — an edited plan saved with no
+// panel result sends an explicit null snapshot, which PUT /trade-plans/{id} stores as a
+// clear (trade_plan_endpoints.md v0.24; backend: tests/test_trade_plan_pre_entry_snapshot.py).
+test('SC-TPAR-10: edit — shares cleared, no panel result: Update Plan sends a null snapshot', async ({ page }) => {
+  const plan = storedPlan({ captured_at: '2026-11-12T09:00:00.000Z', advisory_status: 'warn', checks: checks('warn', 'older detail'), inputs: {} });
+  let put = null;
+  await mockApp(page, { editPlan: plan, onPut: (b) => { put = b; } });
+  await page.goto(`/#/TradePlan?edit=${plan.id}`);
+  await expect(badge(page, 'Warn')).toBeVisible({ timeout: 10000 });
+
+  await shares(page).fill('');
+  await expect(badge(page, 'Warn')).toHaveCount(0);
+  await page.getByRole('button', { name: /update plan/i }).click();
+  await expect.poll(() => put).not.toBeNull();
+  expect(Object.prototype.hasOwnProperty.call(put, 'pre_entry_validation_snapshot')).toBe(true);
+  expect(put.pre_entry_validation_snapshot).toBeNull();
+  // The tick is kept, but with no snapshot Trade Entry shows the checks panel whatever
+  // the tick (getPlanPreEntryRow), and a later edit resets it with the no-snapshot note (SC-TPAR-06).
+});
+
+// ST-29 (§5e v1.37, owner ruling 2026-12-22): no result because the check failed is not a
+// clear — the form leaves the field out, so PUT keeps the stored snapshot.
+test('SC-TPAR-11: edit — the check fails: Update Plan leaves the snapshot out', async ({ page }) => {
+  const plan = storedPlan({ captured_at: '2026-11-12T09:00:00.000Z', advisory_status: 'warn', checks: checks('warn', 'older detail'), inputs: {} });
+  let put = null;
+  await mockApp(page, { editPlan: plan, onPut: (b) => { put = b; } });
+  // Registered after mockApp, so it wins: the pre-entry check fails.
+  await page.route(new RegExp(`${API}/portfolio/pre-entry-validation`), (r) => r.fulfill(json({ detail: 'error' }, 500)));
+  await page.goto(`/#/TradePlan?edit=${plan.id}`);
+  await expect(shares(page)).toHaveValue('100', { timeout: 10000 });
+  await expect(badge(page, 'Warn')).toHaveCount(0);
+
+  await page.getByRole('button', { name: /update plan/i }).click();
+  await expect.poll(() => put).not.toBeNull();
+  expect(Object.prototype.hasOwnProperty.call(put, 'pre_entry_validation_snapshot')).toBe(false);
 });

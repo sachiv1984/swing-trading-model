@@ -9,6 +9,8 @@ Backend side:
   edited plan's snapshot is replaced (database.update_trade_plan).
 - A snapshot change is structural, so it is not written to the post-entry
   audit log.
+- (ST-29, v9.20) An explicit null clears the stored snapshot (SQL NULL);
+  omitted leaves it unchanged.
 - Saving the plan-linked entry with the acknowledgement writes one
   pre_entry_override event with source "trade_entry" (ST-05 AC 2).
 
@@ -90,6 +92,75 @@ class TestUpdateRouterAcceptsSnapshot:
             )
         assert response.status_code == 200, response.text
         assert mock_update.call_args.args[2]["pre_entry_validation_snapshot"] == _SNAPSHOT
+
+
+class TestPutNullClearsSnapshot:
+    """ST-29 (BLG-FE-277, EPIC-05, v9.20): trade_plan.md §5e — an edited plan
+    saved with no panel result stores no snapshot. An explicit null clears it
+    (the named PUT exception, trade_plan_endpoints.md v0.24); omitted leaves it."""
+
+    PLAN = {"id": "11111111-1111-1111-1111-111111111111", "position_id": None, "status": "draft"}
+    LINKED = {"id": "11111111-1111-1111-1111-111111111111", "position_id": "pos-1", "status": "active"}
+
+    def _put(self, body, plan=None):
+        plan = plan or self.PLAN
+        from tests._real_database import real_database_imports
+        with real_database_imports():
+            from fastapi.testclient import TestClient
+            import main
+            from routers import trade_plans
+        client = TestClient(main.app, raise_server_exceptions=False)
+        with patch.object(trade_plans, "ensure_trade_plans_table"), \
+             patch.object(trade_plans, "_get_portfolio_id", return_value="portfolio-1"), \
+             patch.object(trade_plans, "get_trade_plan_by_id", return_value=plan), \
+             patch.object(trade_plans, "update_trade_plan", return_value=plan) as mock_update:
+            response = client.put(f"/trade-plans/{plan['id']}", json=body)
+        assert response.status_code == 200, response.text
+        return mock_update.call_args.args[2]
+
+    def test_explicit_null_is_passed_on_as_a_clear(self):
+        data = self._put({"setup_thesis": "x", "pre_entry_validation_snapshot": None})
+        assert "pre_entry_validation_snapshot" in data
+        assert data["pre_entry_validation_snapshot"] is None
+
+    def test_omitted_snapshot_is_left_unchanged(self):
+        data = self._put({"setup_thesis": "x"})
+        assert "pre_entry_validation_snapshot" not in data
+
+    def test_other_null_fields_still_leave_their_value_unchanged(self):
+        # The exception is this field only (trade_plan_endpoints.md PUT rule).
+        data = self._put({"setup_thesis": None, "pre_entry_validation_snapshot": None})
+        assert "setup_thesis" not in data
+
+    def test_abandon_put_does_not_touch_the_snapshot(self):
+        # TradePlan.js's abandonMutation sends only status and reason.
+        data = self._put({"status": "abandoned", "abandonment_reason": "Setup failed"})
+        assert "pre_entry_validation_snapshot" not in data
+
+    def test_linked_plan_snapshot_is_never_cleared(self):
+        # Ruling 2026-12-22 (§5e v1.37): a linked plan's snapshot is the trade's
+        # pre-entry evidence (rules-followed has_snapshot), so null leaves it.
+        data = self._put({"setup_thesis": "x", "pre_entry_validation_snapshot": None}, plan=self.LINKED)
+        assert "pre_entry_validation_snapshot" not in data
+
+    def test_put_that_links_a_position_does_not_clear(self):
+        data = self._put({"position_id": "pos-2", "pre_entry_validation_snapshot": None})
+        assert "pre_entry_validation_snapshot" not in data
+
+    def test_linked_plan_snapshot_can_still_be_replaced(self):
+        data = self._put({"pre_entry_validation_snapshot": _SNAPSHOT}, plan=self.LINKED)
+        assert data["pre_entry_validation_snapshot"] == _SNAPSHOT
+
+    def test_update_writes_sql_null_not_json_null(self):
+        mock_conn, mock_cursor = _mock_conn()
+        mock_cursor.fetchone.return_value = {"id": "plan-1", "position_id": None}
+        with patch.object(database, "get_db", return_value=mock_conn), \
+             patch.object(database, "get_trade_plan_by_id", return_value={"id": "plan-1", "position_id": None}):
+            database.update_trade_plan("plan-1", "portfolio-1", {"pre_entry_validation_snapshot": None})
+        sql, values = mock_cursor.execute.call_args.args
+        assert "pre_entry_validation_snapshot = NULL" in sql
+        assert "pre_entry_validation_snapshot = %s::jsonb" not in sql
+        assert values == ["plan-1", "portfolio-1"]
 
 
 class TestPlanLinkedEntryOverrideEvent:

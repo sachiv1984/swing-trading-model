@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.44.0
-**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20 — v9.20.0 entry: reports_endpoints.md v0.22 `by_exit_condition.rebalance`, exit_reason `Rebalance Exit`; openapi.yaml v3.62.0); prior — 2026-12-22 (ST-25/ST-27, EPIC-05, v9.20 — v9.20.0 entries: alerts_endpoints.md v0.17 grace warning day numbering; health_endpoints.md v1.11 red_flag_write_failures; openapi.yaml v3.61.0); prior — 2026-12-22 (ST-20/ST-21, EPIC-04, v9.20 — v9.20.0 entries: earnings_endpoints.md v0.4.2 token back-off; openapi.yaml v3.60.1 Position stop fields); prior history retained — see prior entries in version control
+**Version:** 1.45.0
+**Last Updated:** 2026-12-22 (ST-29, EPIC-05, v9.20 — v9.20.0 entry: trade_plan_endpoints.md v0.24 PUT null clears the pre-entry snapshot; openapi.yaml v3.62.1); prior — 2026-12-22 (ST-28, EPIC-05, v9.20 — v9.20.0 entry: reports_endpoints.md v0.22 `by_exit_condition.rebalance`, exit_reason `Rebalance Exit`; openapi.yaml v3.62.0); prior — 2026-12-22 (ST-25/ST-27, EPIC-05, v9.20 — v9.20.0 entries: alerts_endpoints.md v0.17 grace warning day numbering; health_endpoints.md v1.11 red_flag_write_failures; openapi.yaml v3.61.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.20.0 (2026-12-17 — Release v9.20)
+
+### trade_plan_endpoints.md — v0.24 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-29
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: PUT /trade-plans/{id} | An explicit `null` `pre_entry_validation_snapshot` clears the stored snapshot (SQL `NULL`) on a plan not linked to a position; on a linked plan (or a PUT that sets `position_id`) it is left unchanged, replace-only. Omitted still leaves it unchanged. The only PUT field where `null` clears. The Trade Plan form now sends `null` only when Planned Shares is empty and omits the field while its check is loading or has failed (BLG-FE-277). openapi.yaml v3.62.1. |
 
 ### reports_endpoints.md — v0.22, position_endpoints.md — v2.27.0 (UPDATED)
 
