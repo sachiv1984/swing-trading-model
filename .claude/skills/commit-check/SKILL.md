@@ -195,7 +195,7 @@ Why (added 2026-11-12, Head of Specs Team, after the v9.16 review): most v9.16 d
 
 This check fires on the same files as Check 11, on an `exec/**` branch. It was added on 2026-11-16 by user direction; see the `/first-time-right` skill.
 
-1. **Pass A is recorded.** The story's `notes` in `execution_state.json` contain a `First-time-right:` line written before the first code commit. `.claude/hooks/check_commit_gates.py` warns when it is missing.
+1. **Pass A is recorded.** The story's `notes` in `execution_state.json` contain a `First-time-right:` line written before the first code commit. `.claude/hooks/check_commit_gates.py` blocks the commit when no `pass A` (or `not applicable`) line is recorded.
 2. **Pre-commit subset of pass B:**
    - Every gap in this story's own work that takes under an hour is fixed in this commit, not filed (check 9).
    - Specs, contracts, the data model and OpenAPI that describe changed behaviour are staged in this commit (check 10).

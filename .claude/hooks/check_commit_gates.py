@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-# PreToolUse hook logic — warns (never blocks) when a `git commit` is about to
-# land without satisfying one of two purely mechanical CLAUDE.md hard gates:
+# PreToolUse hook logic — warns when a `git commit` is about to land without
+# satisfying one of two purely mechanical CLAUDE.md hard gates:
 #   - OpenAPI Drift Detection (CLAUDE.md §2 / commit-check Check 3)
 #   - Backend route four-way sync (CLAUDE.md §2 / commit-check Check 10)
-# plus one process nudge (2026-11-16, user direction):
-#   - First-time-right record: a story commit on an exec/** branch that stages
-#     non-test src/ or backend/ code, for a story whose execution_state.json
-#     notes have no "First-time-right:" line (/first-time-right skill, Step 4)
+# plus one process gate (2026-11-16 as a warning; BLOCKING since 2026-12-22,
+# user direction after v9.20 recorded Pass A for ST-09/ST-12/ST-13 after the build):
+#   - First-time-right Pass A: a story commit on an exec/** branch that stages
+#     non-test src/ or backend/ code is refused (exit 2) when that story's
+#     execution_state.json notes have no "First-time-right: ... pass A" line and
+#     no "First-time-right: ... not applicable" line (/first-time-right, Step 4).
+#     A "pass B" line alone does not satisfy it.
 # These are file-membership checks with no judgment call involved, unlike the
 # other commit-check checks (E2E N/A exceptions, governance §6 version-match)
 # which stay in the /commit-check skill where an LLM can weigh ambiguous cases.
-# Mirrors check_commit_format.py's warn-only posture: diff parsing is heuristic,
-# so on any ambiguity this stays silent rather than risk a false block.
+# The two CLAUDE.md checks mirror check_commit_format.py's warn-only posture:
+# diff parsing is heuristic, so on any ambiguity they stay silent. The Pass A gate
+# also stays silent on ambiguity (no story ID, unreadable state, off exec/**), so it
+# blocks only when it can name the story and read its notes.
 import sys
 import json
 import re
@@ -39,6 +44,12 @@ def run(args):
 
 
 FTR_MARKER = "first-time-right:"
+# A Pass A record, or an explicit "not applicable", in one notes segment (" | " separates
+# segments). Accepts "First-time-right: 2026-12-17 pass A — ..." and "First-time-right:
+# Pass A 2026-12-17 — ...", the two forms in use.
+FTR_PASS_A = re.compile(
+    r"first-time-right:[^|]*?\b(pass\s*a\b|not\s+applicable\b)", re.IGNORECASE
+)
 STORY_ID = re.compile(r"\[(ST-\d+)\]")
 
 
@@ -65,16 +76,18 @@ def first_time_right_warning(command, branch, staged_files, execution_state):
     for epic in (execution_state.get("epics") or {}).values():
         for story_id, story in (epic.get("stories") or {}).items():
             if story_id in stories:
-                notes = str((story or {}).get("notes") or "").lower()
-                if FTR_MARKER not in notes:
+                notes = str((story or {}).get("notes") or "")
+                if not FTR_PASS_A.search(notes):
                     missing.append(story_id)
     if not missing:
         return None
     return (
-        "First-time-right record missing for " + ", ".join(sorted(set(missing))) +
+        "BLOCKED — first-time-right Pass A not recorded for " + ", ".join(sorted(set(missing))) +
         ": this commit stages application code, but the story's execution_state.json "
-        "notes have no 'First-time-right:' line. Run /first-time-right (pass A before "
-        "building, pass B before review) and record it, or say why it does not apply."
+        "notes have no 'First-time-right: <date> pass A — ...' line. Run /first-time-right "
+        "pass A, append its line to the story's notes, then commit again. If the checks "
+        "genuinely do not apply, record 'First-time-right: <date> not applicable — <reason>' "
+        "instead. A pass B line alone does not count."
     )
 
 
@@ -168,7 +181,7 @@ def main():
                 "(3) SC-SS-01b updated in system-status.spec.js — all in the same commit."
             )
 
-    # --- First-time-right record (process nudge) --------------------------
+    # --- First-time-right Pass A (blocking) -------------------------------
     ftr = first_time_right_warning(
         command,
         run(["git", "branch", "--show-current"]).strip(),
@@ -176,7 +189,9 @@ def main():
         load_execution_state(),
     )
     if ftr:
-        warnings.append(ftr)
+        # Exit code 2 refuses the tool call; stderr is shown to Claude as the reason.
+        print("\n\n".join([ftr] + warnings), file=sys.stderr)
+        sys.exit(2)
 
     if not warnings:
         approve()

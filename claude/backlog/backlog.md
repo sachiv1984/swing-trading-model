@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (BLG-FE-361 marked ✅ COMPLETE: fixed on the EPIC-05 branch before merge, `bdb8361f`); prior — 2026-12-22 (session — 6 new items added: BLG-FE-361, BLG-BE-249, BLG-BE-250, BLG-QA-290, BLG-FE-362, BLG-FE-363, from the PR #2408 review); prior — 2026-12-22 (session — 1 new item added: BLG-QA-289, from ST-31/EPIC-05); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-QA-291, the test-suite health audit from the v9.20 sprint-close review); prior — 2026-12-22 (BLG-FE-361 marked ✅ COMPLETE: fixed on the EPIC-05 branch before merge, `bdb8361f`); prior — 2026-12-22 (session — 6 new items added: BLG-FE-361, BLG-BE-249, BLG-BE-250, BLG-QA-290, BLG-FE-362, BLG-FE-363, from the PR #2408 review); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8891,5 +8891,39 @@ ST-21 found that production runs on Render's free plan, not Starter. The 7-day a
 **Acceptance Criteria**
 - Both policies state the free plan's confirmed retention with the date and who confirmed it, and no longer say "not re-confirmed"
 - The confirmation is recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-QA-291 — Audit the test suite's health: mocks against the real API, mutation scores on money paths, flakiness and dead tests
+**Priority:** P2 (Medium)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Director of Quality
+**Source:** v9.20 sprint-close review of the 28 items filed during sprint `2026-12-17__release-v9.20`, the user in session — 2026-12-22
+**Effort:** L (~3–5 days, time-boxed; Release Planning may split it into stories, mock drift first)
+**Provisional-Target:** v9.21
+**Depends on:** BLG-QA-75 (Playwright flake-rate tracking; folded into the flakiness part of this audit)
+
+**Problem**
+The test suite has grown over many cycles to about 5,400 tests (3,719 pytest tests in 320 files, 1,640 Playwright tests in 202 specs, 25 frontend unit files), and it has never been reviewed as a whole. Most of it checks each side against its own idea of the other. 197 of the 202 Playwright specs stub the API with `page.route`, and the backend tests run against a stubbed database: only 11 test files use a real PostgreSQL. That is how BLG-OPS-235 shipped (a check reading a field `GET /positions` never returns), and how a wrong fixture hid BLG-BE-229 for three releases. Other gaps:
+- The mutation-testing pilot (2026-10) covered only position sizing and the stop ratchet: 208 mutants killed, 275 survived and 412 had no tests.
+- `docs/testing/strategy_rule_test_traceability_matrix.md` was last updated 2026-10-17.
+- 108 fixed `waitForTimeout` calls in 54 specs feed flakiness.
+- The full suite takes about 3 hours locally (BLG-QA-289).
+
+**Scope**
+- Mock drift: build a CI check that validates the API responses returned by the shared Playwright mocks (`tests/e2e/fixtures/api-mocks.js`, and inline `page.route` bodies where practical) against the response schemas in `docs/reference/openapi.yaml`, reporting each mismatch
+- Mutation testing: apply the pilot's method (`docs/testing/mutation_testing_pilot_sizing_and_stop_ratchet.md`) to the P&L, FX and exit code paths, and triage the survivors
+- Traceability: re-check the strategy-rule traceability matrix against every `strategy_rules.md` change since 2026-10-17 (including §8.4 Rebalance Exit and grace-day numbering)
+- Flakiness and speed: list every `waitForTimeout` and replace each with a condition wait or justify it; record the CI duration of each Playwright shard; fold in BLG-QA-75's flake-rate tracking
+- Clean-up: review the 33 pytest skip markers and the 3 Playwright `skip`/`fixme` tests; triage the open BLG-QA items (merge duplicates, close met or obsolete ones)
+- Write the findings to a dated report under `docs/testing/`, and file a backlog item for each finding the story does not fix
+
+**Acceptance Criteria**
+- The mock-vs-OpenAPI check runs in CI on every PR that touches `tests/e2e/` or `docs/reference/openapi.yaml`. It fails on a seeded mismatch and passes on `main`, with every mismatch on `main` fixed or filed. The run ID is recorded in the executing cycle's QA evidence log
+- A mutation score is recorded for the P&L, FX and exit modules, and each surviving mutant is triaged (test added, equivalent, or filed)
+- The traceability matrix carries a dated row for each strategy rule changed since 2026-10-17
+- The `waitForTimeout` count is lower, and each one kept has a comment saying why. The per-shard CI duration is recorded in the report
+- Each pytest skip and Playwright `skip`/`fixme` that is kept has a reason and a tracking item. The open BLG-QA items are triaged, with each outcome listed in the report
+- The findings report is filed and linked from the executing cycle's QA evidence log
 
 ---
