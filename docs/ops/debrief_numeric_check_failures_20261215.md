@@ -87,3 +87,27 @@ Two observations, neither a Condition 2 failure:
 - DELL writes the plan stop as "500.0" (the raw prompt value, no `$`). Prompt labelling is BLG-AI-41.
 - INTC 2026-09-08's summary sentence (deterministic, not model output) says "exited at $105.50 when the stop at $60.83 was hit". The position's `current_stop` was never trailed: it equals `initial_stop`, $60.83 (read-only check, 2026-12-17). Filed as BLG-BE-246.
 
+
+## v1.3 Production Re-run
+
+On 2026-12-22, after PR #2406 (prompt `v1.3`, v9.20 ST-14 and ST-17) was deployed, the user regenerated the six debriefs on production twice (`DEL-20261221-01`, BLG-AI-41). The stored debriefs were read through the read-only production connection after each run; every row was at `v1.3`. The rejected numbers come from the production log's `numeric check failed` lines.
+
+| Trade (exit) | Run 1 | Run 2 | Rejected numbers (log) |
+|--------------|-------|-------|------------------------|
+| WDC 2026-06-22 | Shown | Shown | — |
+| SNDK 2026-06-23 | Shown | Shown | — |
+| INTC 2026-07-01 | No focus sentence | No focus sentence | `30` (all four attempts; the note's "June 30"), `2.72` (calculated: $140 − $137.28) |
+| WDC 2026-08-24 | Shown on regeneration | Shown | `0.28` (run 1 first attempt; calculated: $434.30 − $434.02) |
+| INTC 2026-09-08 | Shown | Shown | — |
+| DELL 2026-09-24 | No focus sentence | No focus sentence | `18` (three attempts; the note's "September 18"), `8.60` (the note's "8.6%" rewritten) |
+
+8 of 12 runs show a focus sentence, below BLG-AI-41's target of 11. Each of the 8 sentences passes `ai_service.parameter_change_failures()` (§13.2) and `scan_prescriptive()`. The check worked as ruled on 2026-12-15: dates from the notes and reworded or calculated numbers fail. The two trades whose notes centre on a dated peak lose their sentence on every attempt.
+
+Against BLG-AI-41's acceptance criteria:
+- **AC 1:** SNDK is met in both runs: the exit is given as $2,003.01. Run 2 adds that the trailing stop "was triggered at $2,048.82" after the exit, which names the stop level correctly but implies a trade at it. DELL cannot be judged: no sentence was shown. WDC 2026-06-22's run 1 sentence called the note's "$178.28" per-share USD move "a $178.28 gain" (the recorded P&L is +£280.84), which is the fault AC 1 names for DELL. Its run 2 sentence attributed "31.8%" to the note and called the trade a profit, which is correct.
+- **AC 2:** not met (8 of 12).
+- **AC 3:** met; the number check is unchanged.
+
+Two sentences made claims in words that the number check cannot see. WDC 2026-06-22 (run 2) said the high came "six days earlier"; it was four. WDC 2026-08-24 (run 2) said the recorded stop stayed at entry "throughout" the hold; the prompt gives only the stop at exit.
+
+**Decision (the user, as AI Compliance & Governance Officer, 2026-12-22):** the number check and its ruling stay as they are. BLG-AI-41 stays open. BLG-AI-44 changes the prompt (v1.4): no note dates or day numbers, note numbers only exactly as written, and no new differences. AC 1 (DELL) and AC 2 are re-tested after it ships. BLG-AI-45 (P3) covers numbers written as words and claims about the stop's history.

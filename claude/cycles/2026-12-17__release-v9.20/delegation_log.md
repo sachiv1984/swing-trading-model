@@ -1,7 +1,7 @@
 Owner: PMO Lead
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-18
+Last Updated: 2026-12-22 (DEL-20261221-01 production re-run result)
 
 # Delegation Log — 2026-12-17__release-v9.20
 
@@ -69,4 +69,4 @@ Last Updated: 2026-12-18
 - **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; a local run, no GitHub Actions workflow.
 - **Unblock criteria:** the key supplied for the run in session (or the run done by the user) and the results recorded in the ops record. If not met in-sprint, AC 1–2 are `post-merge`, tracked by BLG-AI-41 (sealed plan).
 - **Commit format required:** `[EPIC-03][ST-14] <description>` pushed to `exec/2026-12-17__release-v9.20/EPIC-03`
-- **Status:** Post-merge — the user chose, 2026-12-21 in session, to leave AC 1–2 post-merge as the sealed plan allows: regenerate the six debriefs on production after deploy and record the result. Tracked by BLG-AI-41 (stays open until met).
+- **Status:** Post-merge — the user chose, 2026-12-21 in session, to leave AC 1–2 post-merge as the sealed plan allows: regenerate the six debriefs on production after deploy and record the result. Tracked by BLG-AI-41 (stays open until met). **Re-run 2026-12-22 (production, v1.3, two runs):** AC 1 SNDK met, DELL not testable; AC 2 not met (8 of 12 show a sentence; all shown pass §13.2 and the prescriptive scan); cause: note dates repeated by the model, failed by the 2026-12-15 ruling. The user (AI Compliance & Governance Officer) kept BLG-AI-41 open pending the v1.4 prompt fix BLG-AI-44; BLG-AI-45 filed. Record: `docs/ops/debrief_numeric_check_failures_20261215.md` §v1.3 Production Re-run.

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 2 new items added: BLG-OPS-236, BLG-OPS-237, from the EPIC-03 PR #2406 dependency scan); prior — 2026-12-21 (session — 2 new items added: BLG-AI-43, BLG-BE-248, from the EPIC-03 pre-PR review); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-235, from the ST-09 post-merge workflow check); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 2 new items added: BLG-AI-44, BLG-AI-45, from the BLG-AI-41 production re-run; BLG-AI-41 progress noted); prior — 2026-12-22 (session — 2 new items added: BLG-OPS-236, BLG-OPS-237, from the EPIC-03 PR #2406 dependency scan); prior — 2026-12-21 (session — 2 new items added: BLG-AI-43, BLG-BE-248, from the EPIC-03 pre-PR review); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2869,6 +2869,7 @@ After the v9.18 narrowing of the negation exemption, some genuine negations are 
 **Source:** ST-23 / EPIC-03, cycle `2026-12-10__release-v9.19` — local reproduction of six production debriefs (`docs/ops/debrief_numeric_check_failures_20261215.md`, After the Fix); filed on the user's direction as AI Compliance & Governance Officer — 2026-12-15
 **Effort:** S (~0.5d)
 **Provisional-Target:** v9.20
+**Progress (2026-12-22, post-merge re-run on production, v1.3):** two regenerations of the six debriefs (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.3 Production Re-run). AC 1: SNDK met (exit given as $2,003.01); DELL not testable (no sentence shown). AC 2: not met: 8 of 12 runs show a sentence (target ≥ 11); every shown sentence passes §13.2 and the prescriptive scan. INTC 2026-07-01 and DELL fail every attempt because the model repeats a date from the note ("June 30", "September 18"), which the narrowed 2026-12-15 ruling fails by design. AC 3 met. Kept open by the AI Compliance & Governance Officer (the user, 2026-12-22); AC 1 (DELL) and AC 2 are re-tested after BLG-AI-44 ships.
 
 **Problem**
 The focus-area prompt passes figures without saying what they are, so a sentence can pass the number check and still misstate the trade. DELL (exit 2026-09-24): the sentence repeats the exit note's "$24" loss (USD price move) while the recorded P&L, shown in the summary above it, is +£0.29 (GBP; the exchange rate moved). SNDK (exit 2026-06-23): the sentence calls the $2,048.82 stop at exit the exit price; the fill was $2,003.01. ST-23 lets numbers from the trade's own notes pass the check (ruling 2026-12-15), so v9.19 shows focus sentences on five more of the six sampled trades than before, which makes this more visible.
@@ -2927,6 +2928,53 @@ The trading-change check in `backend/services/ai_service.py` is shared by the jo
 - `tests/fixtures/trading_change_corpus.json` (`tests/test_trading_change_corpus.py`) and every existing detector test pass unchanged
 - The sentence and clause splitting has its own table-driven unit tests
 - Recorded in the executing cycle's QA evidence log with the corpus result
+
+---
+
+### BLG-AI-44 — Stop the debrief focus sentence repeating note dates and rewording note numbers
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** BLG-AI-41 post-merge re-run on production (v9.20 ST-14, prompt v1.3), the user as AI Compliance & Governance Officer — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+In the 2026-12-22 re-run, 8 of 12 debrief runs showed a focus sentence, against BLG-AI-41's target of at least 11. The production log shows why: INTC 2026-07-01 failed all four attempts on `30` (the note's "June 30") and DELL 2026-09-24 three of four on `18` (the note's "September 18"), with one `8.60` (the note's "8.6%" rewritten). The number check fails a date or a reworded note number on purpose (ruling 2026-12-15), so the model's habit of quoting the note's dated peak costs these two trades their sentence every time. The other rejections (`2.72`, `0.28`) were differences the model worked out, which also fail by design.
+
+**Scope**
+- In `_FOCUS_AREA_SYSTEM` / `_FOCUS_AREA_USER_TEMPLATE` (`backend/services/debrief_service.py`): say not to write day numbers or dates from the notes (refer to them as "the note's late-June peak" or "after the peak"), to write a note number only exactly as the note writes it, and not to work out new differences between figures
+- Bump `PROMPT_VERSION` to v1.4 and update `trade_endpoints.md` and the golden fixture
+- No change to the number check (Condition 2) or the 2026-12-15 ruling
+
+**Acceptance Criteria**
+- A prompt test asserts the three instructions are present
+- Post-merge, two production regenerations of the six BLG-AI-41 trades show a sentence on at least 11 of 12 runs, every shown sentence passes §13.2 and the prescriptive scan, and DELL's sentence does not call the trade a loss without saying it is the USD price move (closes BLG-AI-41 AC 1–2); recorded in the QA evidence log of the cycle that ships it
+- The number check is unchanged
+
+---
+
+### BLG-AI-45 — Check the debrief focus sentence's day counts and stop-history claims, which the number check cannot see
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** BLG-AI-41 post-merge re-run on production (v9.20 ST-14, prompt v1.3), the user as AI Compliance & Governance Officer — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+Two sentences shown in the 2026-12-22 re-run passed every check but were wrong in words. WDC 2026-06-22 said the all-time high came "six days earlier"; the note gives June 18 and the exit was June 22, four days. WDC 2026-08-24 said the recorded stop stayed at the entry price "throughout the 17-day hold"; the prompt gives only the stop at exit, so the claim is unsupported. The number check reads digits only, so a count written as a word is never checked, and nothing stops the model describing a stop history it was not given.
+
+**Scope**
+- Make the number check read numbers written as words (one to thirty) as numbers, so "six days" is checked against the source values like "6 days"
+- If a day count between a note date and the exit is wanted, pass it as a computed figure; otherwise the BLG-AI-44 instruction not to use note dates covers it
+- Tell the prompt that only the stop at exit is known, and not to describe how the stop moved during the hold
+- Bump `PROMPT_VERSION` with BLG-AI-44 if shipped together
+
+**Acceptance Criteria**
+- Tests: "six days earlier" fails when no source value is 6, and passes when the computed day count is 6; existing number-check cases unchanged
+- A prompt test asserts the stop-history instruction
+- The re-run for BLG-AI-44 shows no sentence describing the stop before the exit
 
 ---
 
