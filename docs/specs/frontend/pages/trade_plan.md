@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.37
-**Last Updated:** 2026-12-22 (ST-29, EPIC-05, v9.20, BLG-FE-277 — §5e clear-on-edit built; DEV-v9.16-ST05-01 resolved); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Validation and Error Summary built; the four Save/Abandon guards listed); prior — 2026-12-17 (v9.20 design gate — ST-05/BLG-FE-342: §Validation and Error Summary per design_system.md §Error Messages); prior history retained — see prior entries in version control
+**Version:** 1.38
+**Last Updated:** 2026-12-22 (EPIC-05 QA review, v9.20 — §5e: the null-when-no-result sentence scoped to create, matching the v1.37 edit rules); prior — 2026-12-22 (ST-29, EPIC-05, v9.20, BLG-FE-277 — §5e clear-on-edit built; DEV-v9.16-ST05-01 resolved); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Validation and Error Summary built; the four Save/Abandon guards listed); prior history retained — see prior entries in version control
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -338,7 +338,7 @@ When a plan is saved (create or edit) and the Pre-Entry Validation panel holds a
 }
 ```
 
-If the panel has no result (shares not entered, still loading, or endpoint error), the field is `null`. On edit, the snapshot is replaced with the current result, or cleared when Planned Shares is empty *(v1.37 — ST-29, BLG-FE-277; Frontend Specifications & UX Documentation Owner ruling 2026-12-22)*. While the panel is still loading or its endpoint has failed, an edit sends no `pre_entry_validation_snapshot` and the stored result is kept. A plan linked to a position never has its snapshot cleared, only replaced: it is that trade's pre-entry evidence (`trade_plan_endpoints.md` v0.24). Before v1.22 the form never sent this field. Trade Entry reads the snapshot, with the plan's `pre_entry_override_acknowledged`, to decide whether to re-run the checks (`components/position_form.md` v1.14 §Pre-Entry Checks; 24-hour age).
+On create, if the panel has no result (shares not entered, still loading, or endpoint error), the field is `null`. On edit, the snapshot is replaced with the current result, or cleared when Planned Shares is empty *(v1.37 — ST-29, BLG-FE-277; Frontend Specifications & UX Documentation Owner ruling 2026-12-22)*. While the panel is still loading or its endpoint has failed, an edit sends no `pre_entry_validation_snapshot` and the stored result is kept. A plan linked to a position never has its snapshot cleared, only replaced: it is that trade's pre-entry evidence (`trade_plan_endpoints.md` v0.24). Before v1.22 the form never sent this field. Trade Entry reads the snapshot, with the plan's `pre_entry_override_acknowledged`, to decide whether to re-run the checks (`components/position_form.md` v1.14 §Pre-Entry Checks; 24-hour age).
 
 The Trade Plan acknowledgement stays advisory. It does not disable Save.
 
@@ -820,6 +820,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.38 | 2026-12-22 | ST-29 QA review (EPIC-05, v9.20): §5e's opening sentence scoped to create; on edit the rules after it apply (null only when Planned Shares is empty; omitted while loading or failed). Wording only, no rule change. |
 | 1.37 | 2026-12-22 | ST-29, EPIC-05, v9.20, BLG-FE-277: §5e's clear-on-edit is built and narrowed by owner ruling (2026-12-22): cleared only when Planned Shares is empty; while loading or after an error the stored result is kept; a linked plan's snapshot is replace-only. Known Deviations DEV-v9.16-ST05-01 resolved. No UI change. |
 | 1.36 | 2026-12-17 | ST-05 (EPIC-01, v9.20, BLG-FE-342): §Validation and Error Summary built: the four guards listed (two input guards become messages, two in-flight guards stay), build notes (ticker id, refusal handling, abandon dialog). Playwright: SC-TP-04, SC-E03-14, SC-E03-15b, `tests/e2e/form-error-summary.spec.js`. |
 | 1.35 | 2026-12-17 | v9.20 design gate — ST-05 (BLG-FE-342, P2 part): §Validation and Error Summary. Design source: `docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
