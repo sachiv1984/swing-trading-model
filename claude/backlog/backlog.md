@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 2 new items added: BLG-AI-44, BLG-AI-45, from the BLG-AI-41 production re-run; BLG-AI-41 progress noted); prior — 2026-12-22 (session — 2 new items added: BLG-OPS-236, BLG-OPS-237, from the EPIC-03 PR #2406 dependency scan); prior — 2026-12-21 (session — 2 new items added: BLG-AI-43, BLG-BE-248, from the EPIC-03 pre-PR review); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior — 2026-12-22 (session — 2 new items added: BLG-AI-44, BLG-AI-45, from the BLG-AI-41 production re-run; BLG-AI-41 progress noted); prior — 2026-12-22 (session — 2 new items added: BLG-OPS-236, BLG-OPS-237, from the EPIC-03 PR #2406 dependency scan); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2893,6 +2893,7 @@ The focus-area prompt passes figures without saying what they are, so a sentence
 **Source:** ST-24 staging check review (EPIC-03, v9.19), the user in session — 2026-12-17
 **Effort:** S (~0.5d)
 **Provisional-Target:** v9.20
+**Closed (2026-12-22):** done. Shipped in v9.20 ST-15 (PR #2406). AC 3 met post-release: 5 production chat answers to regime questions reviewed and signed off by the AI Compliance & Governance Officer (`docs/ops/ai_output_review_v9.20.md`); wording follow-up BLG-AI-46. Ready for archiving.
 
 **Problem**
 Asked "should i exit if regime is off?" on staging, the chat answered "both BARC.L and LGEN.L show risk_off = False, so neither triggers an exit", while the Dashboard briefing above it said the FTSE was below its 200-day average (Risk-Off). `ai_chat()` in `backend/services/ai_service.py` gives the model each position as `risk_off={risk_off}` (the raw `positions.risk_off_exit` flag, set only by the nightly risk-off job) and no market regime line at all. So the model cannot see the regime the user is asking about, quotes an internal field name to the user, and infers the exit rule from the field name. On production the flag is maintained, but the context still has no regime and no label.
@@ -2975,6 +2976,29 @@ Two sentences shown in the 2026-12-22 re-run passed every check but were wrong i
 - Tests: "six days earlier" fails when no source value is 6, and passes when the computed day count is 6; existing number-check cases unchanged
 - A prompt test asserts the stop-history instruction
 - The re-run for BLG-AI-44 shows no sentence describing the stop before the exit
+
+---
+
+### BLG-AI-46 — Have the chat report a rule-based exit as what the rule says, not as its own advice
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** v9.20 real AI output review of the chat (`docs/ops/ai_output_review_v9.20.md`, BLG-AI-42 AC 3), the user as AI Compliance & Governance Officer — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+Asked "should i exit if regime is off?" in production on 2026-12-22, the chat answered "Yes — WDC is already flagged for market risk-off exit under §8.2 … The strategy rules indicate you should exit this position." The facts are right: SPY was below its 200-day average and WDC was flagged, and §8.2 exits positions in a risk-off market. But "Yes … you should exit" reads as the AI advising a trade, where the BLG-FEAT-50/51 review keeps the chat a display-only synthesis of already-computed state. The rule-based exit is the app's recommendation (§13.1), not the chat's.
+
+**Scope**
+- In the chat system prompt (`backend/services/ai_service.py`), say that when a question asks whether to exit, buy or hold, the answer reports what the strategy rule says and whether the position is flagged ("§8.2 calls for an exit while SPY is below its 200-day average; WDC is flagged"), and does not answer "yes" or "you should" in its own voice
+- Bump `CHAT_PROMPT_VERSION`; update `ai_endpoints.md`
+- Re-ask the same question in production after release and record the answer in that release's real AI output review
+
+**Acceptance Criteria**
+- A prompt test asserts the instruction is present
+- After release, the answer to "should i exit if regime is off?" states the §8.2 rule and the flag without "Yes" or "you should exit", recorded in the QA evidence log of the cycle that ships it
+- The §13.2 check and the regime/flag context lines are unchanged
 
 ---
 

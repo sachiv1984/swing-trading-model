@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-22 (ST-14 post-merge re-run result); prior — 2026-12-22 (DoQ sign-off recorded; pre-PR review fixes `ca91497f`, `1e3eb269`); prior history retained — see prior entries in version control
+Last Updated: 2026-12-22 (ST-15 AC 3 post-release review: met); prior — 2026-12-22 (ST-14 post-merge re-run result); prior — 2026-12-22 (DoQ sign-off recorded; pre-PR review fixes `ca91497f`, `1e3eb269`); prior history retained — see prior entries in version control
 
 # QA Evidence — EPIC-03: AI Output and Trade Data Correctness
 
@@ -23,7 +23,7 @@ Last Updated: 2026-12-22 (ST-14 post-merge re-run result); prior — 2026-12-22 
 ## AI evidence
 
 - **ST-14:** debrief `PROMPT_VERSION` v1.2 → v1.3 (golden fixture updated). Boundary-language sample: the real-model re-run is post-merge (BLG-AI-41); the summary text is code-written and its new sentences ("exited at $1,058.60 (Stop Loss Hit) after 16 days.") pass `scan_prescriptive`/`scan_prediction` in the tests. **Post-merge re-run (2026-12-22, production, two runs):** 8 of 12 show a sentence (AC 2 not met), every shown sentence passes §13.2 and the prescriptive scan; SNDK meets AC 1, DELL not testable. BLG-AI-41 stays open for the v1.4 prompt fix BLG-AI-44 (decision of the AI Compliance & Governance Officer); see `docs/ops/debrief_numeric_check_failures_20261215.md` §v1.3 Production Re-run.
-- **ST-15:** `CHAT_PROMPT_VERSION` v1.3 → v1.4, `BRIEFING_PROMPT_VERSION` v1.4 → v1.5 (system prompt text and hashes unchanged; context lines only). Boundary-language sample: none from a live model (no `ANTHROPIC_API_KEY`); the 5 real answers are reviewed post-release (BLG-AI-42).
+- **ST-15:** `CHAT_PROMPT_VERSION` v1.3 → v1.4, `BRIEFING_PROMPT_VERSION` v1.4 → v1.5 (system prompt text and hashes unchanged; context lines only). Boundary-language sample: none from a live model (no `ANTHROPIC_API_KEY`); the 5 real answers are reviewed post-release (BLG-AI-42). **Post-release review (2026-12-22):** 5 production answers to regime questions (audit-log ids in `docs/ops/ai_output_review_v9.20.md`) all state each market's regime and the WDC flag correctly, with no raw `risk_off=`, and pass §13.2; AC 3 met, signed off by the AI Compliance & Governance Officer; BLG-AI-42 closed; wording follow-up BLG-AI-46 (P3).
 - **ST-17:** covered by ST-14's v1.3 bump (one combined bump).
 - **ST-18/ST-19:** prompt versions unchanged (the output check changed, not a prompt). Samples: every BLG-AI-30/31 sentence and the reviews' sentences, in tests.
 
