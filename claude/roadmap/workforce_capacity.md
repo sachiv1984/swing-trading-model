@@ -3,7 +3,7 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-11-18 (rebalance `2026-11-18__scheduled` — STEP 7 section appended: Skill-Silo 60.2%, v9.18 capacity outlook ≈12-20 days committed); prior — 2026-11-03 (rebalance `2026-11-03__scheduled` — STEP 7 section appended: Skill-Silo 68.1%, v9.15 capacity outlook ≈11.5-13 days committed); prior — 2026-11-03 (lifecycle audit AUD-2026-11-03-007 — canonical table gains the `XS (<1h)` worked example (v9.8 deferred patch) and a dormant `VH` placeholder (v9.7 deferred patch)); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (rebalance `2026-12-22__scheduled` — STEP 7 section appended: Skill-Silo 55.6%, STEP 7.3 review fired (option (b)), v9.21 capacity outlook ≈8.5–12 days committed); prior — 2026-11-18 (rebalance `2026-11-18__scheduled` — STEP 7 section appended: Skill-Silo 60.2%, v9.18 capacity outlook ≈12-20 days committed); prior — 2026-11-03 (rebalance `2026-11-03__scheduled` — STEP 7 section appended: Skill-Silo 68.1%, v9.15 capacity outlook ≈11.5-13 days committed); prior history retained — see prior entries in version control
 
 > ⚠️ Standing Notice: This document records workforce planning estimates. All effort figures are indicative. Canonical project records take precedence.
 
@@ -901,3 +901,19 @@ Both approved candidates (`BLG-FEAT-52` ungated/descoped, new `BLG-FEAT-71`) are
 **Sprint capacity:** not re-evaluated; held at ~24–28 working-day-equivalent units. `BLG-GOV-425` (filed this run) proposes an explicit ceremony reserve inside that band.
 
 **Workforce constraints:** design and spec skills are on v9.18's critical path again: `BLG-UX-21`'s `navigation.md`/`design_system.md` revision must land before `BLG-FE-323`, and `BLG-UX-11`/`BLG-UX-19` each start with a spec revision.
+
+## Rebalance 2026-12-22__scheduled
+
+**Skill-Silo Alert (STEP 7.1):** `scripts/skill_silo_trend.py` (pooled; row appended to `claude/economics/skill_silo_history.md`): **55.6% (65/117, v9.18–v9.20)**, improved from 60.2%, the 6th consecutive reading above the 40% ceiling → **sustained-failure clause applies** (≥ 2 build-and-ship U-items at v9.21). Met by `BLG-FEAT-105` and `BLG-FEAT-106`, both committed in the v9.21 section. **Candidate gate verification:** neither has a `**Gate criteria:**` line. **Live-status cross-check:** both open in `backlog.md` (filed this run). Owner-field refinement not used (proxy baseline). Cross-Role Pairing Rotation Note read; advisory only.
+
+**Cross-Role Workload Balance (STEP 7.2):** `role_share_history.md`, after appending the v9.18, v9.19 and v9.20 rows. Window v9.18–v9.20, 118 stories: three buckets tie at **7 (5.9%)**. Below the 40% ceiling — no advisory. Split-credit leader: Head of Engineering 20.99 (17.8%). `BLG-GOV-441` (filed this run) proposes reading the ceiling from split-credit.
+
+**Ready-Pool Capacity Gap Trend (STEP 7.3):** `ready_pool_history.md` newest row v9.20 (present; no fallback): 273-item / 129.05-day pool, leftover 101.10 days, gap **101.05 days**. Series v9.16 56.70 → v9.17 62.75 → v9.18 82.35 → v9.19 97.30 → v9.20 101.05: **increased 4 consecutive releases → mandatory review fired.** Decision (Product Owner + Head of Specs Team): option (b) P3 sub-tiering (DL-092, `BLG-GOV-439`). Runway: N/A — pool growing (rolling Δ leftover +12.77). This run added 18 items (≈ 16–24 days), 4 of them committed to v9.21.
+
+**Product Value Ratio (STEP 2.4):** 0.449 Advisory (v9.16–v9.20, U=75/G=19/D=69/P=4/167) — 3rd consecutive Advisory reading → sustained-Advisory clause applies (≥ 1 U-item), met by the same two items. Effort-weighted 0.604 (diagnostic; 167/167 weighted).
+
+**v9.21 capacity outlook:** committed (11 items) ≈ 8.5–12 days of the ~24–28-day band — see `current_roadmap.md` §3. `BLG-OPS-238` (P1) leads. P2 candidates outside the section include `BLG-GOV-439`, `BLG-OPS-244`, `BLG-QA-293`, `BLG-GOV-424`; dated P2s for v9.22: `BLG-GOV-444` (by 2027-02-06), `BLG-QA-294` (by 2027-03-01).
+
+**Sprint capacity:** not re-evaluated; held at ~24–28 working-day-equivalent units.
+
+**Workforce constraints:** `BLG-OPS-238` needs provider research before build (Infrastructure & Operations Owner); `BLG-FEAT-106` starts with a metric definition (Metrics Definitions & Analytics Owner) before the Positions column.

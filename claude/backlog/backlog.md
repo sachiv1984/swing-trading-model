@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (PMO Lead ruling, AUD-2026-12-22-003 — BLG-GOV-424 raised to P2, Provisional-Target v9.21); prior — 2026-12-22 (session — 1 new item(s) added: BLG-QA-292; lifecycle audit AUD-2026-12-22-004); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 12, `GROOM-20261222-01` — 34 completed items archived to backlog_archive.md); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` STEP 9 — 20 items filed: BLG-FEAT-105/106, BLG-SPEC-249/250, BLG-FE-364/365, BLG-AI-47, BLG-GOV-439–446, BLG-OPS-243/244, BLG-QA-293–295; BLG-GOV-200 AC 4 met and BLG-GOV-438 delivered, both bannered); prior — 2026-12-22 (PMO Lead ruling, AUD-2026-12-22-003 — BLG-GOV-424 raised to P2, Provisional-Target v9.21); prior — 2026-12-22 (session — 1 new item(s) added: BLG-QA-292; lifecycle audit AUD-2026-12-22-004); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2329,6 +2329,9 @@ Compute the rolling average from a structured source (e.g. a small per-cycle met
 
 **Cross-reference (delivery verification, added 2026-12-22):** ST-34/EPIC-06, cycle `2026-12-17__release-v9.20` (PR #2404, `3e7fe18e`): ACs 1–3 shipped. AC 2's "average" is read as §7.1's pooled rolling figure under the Metrics Definitions & Analytics Owner ruling of 2026-12-18 (`claude/economics/skill_silo_history.md` §Purpose), with no remainder. Only AC 4 stays open: record it, with the printed figure, in the run manifest of the rebalance that appends the row, then banner this item.
 
+
+**Notes**
+- 2026-12-22 (roadmap rebalance `2026-12-22__scheduled`): ✅ COMPLETE — AC 4 met: the rebalance ran `scripts/skill_silo_trend.py ... --append 2026-12-22__scheduled`, which appended its row to `claude/economics/skill_silo_history.md` and printed 55.6% pooled (65/117, v9.18–v9.20), the same figure recorded in that cycle's `run_manifest.md` and `last_skill_silo_rolling_avg` (0.556). ACs 1–3 shipped in v9.20 ST-34. Ready for `groom backlog` to archive.
 ---
 
 ### BLG-SPEC-81 — Research view `signal_type` filter spec
@@ -7190,6 +7193,9 @@ No rebalance has run since 2026-11-18. v9.19 and v9.20 were each planned without
 **Acceptance Criteria**
 - A `run roadmap --reason "scheduled"` run manifest dated after the v9.20 post-ship closure commit exists before the v9.21 release plan is published, or a dated Product Owner reason for skipping it is recorded here and in the v9.21 `run_manifest.md`
 
+
+**Notes**
+- 2026-12-22 (roadmap rebalance `2026-12-22__scheduled`): ✅ COMPLETE — the scheduled rebalance ran after the v9.20 post-ship closure commit and before `plan release v9.21`; run manifest `claude/cycles/2026-12-22__scheduled/run_manifest.md`; it added the v9.21 Now-horizon section (DL-091). Ready for `groom backlog` to archive.
 ---
 
 ### BLG-BE-240 — Store each position's distance to stop at the nightly run, and show on Positions whether it moved closer
@@ -8234,5 +8240,405 @@ The test suite has grown over many cycles to about 5,400 tests (3,719 pytest tes
 - The fixture lives under `tests/fixtures/`, and no copy remains in `claude/cycles/`.
 - `tests/test_qa_evidence_template.py` reads it from the new path and passes (`backend/.venv/bin/python3 -m pytest tests/test_qa_evidence_template.py`).
 - `grep -rn "claude/cycles" tests/` shows no test reading a file under `claude/cycles/` as a fixture; the evidence goes in the QA evidence log of the cycle that executes this item.
+
+---
+
+### BLG-FEAT-105 — Show which holdings are outside the momentum ranking on Positions and the Dashboard, before month end
+**Priority:** P2 (Medium)
+**Type:** Feature (Backend + Frontend) — user-facing
+**Owner:** Product Owner; Head of Engineering; Backend Engineering Patterns Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — consolidates IDEA-product-owner-20261222-01, IDEA-head-of-engineering-20261222-01, IDEA-backend-engineering-20261222-01 (`IW-20261222-01`); committed to v9.21 by Product Owner decision (STEP 8.1 option (a), DL-091) — 2026-12-22
+**Effort:** M (~2–3 days)
+**Provisional-Target:** v9.21
+
+**Problem**
+`strategy_rules.md` §8.4 recommends exiting every open position that is not in the top-5 momentum ranking on the last trading day of the month. The `signals` table stores `rank` for each completed run, but GET /positions returns nothing about it, `src/pages/Positions.js` and `src/pages/DashboardHome.js` have no reference to month end or the ranking, so a §8.4 exit reaches the user on the day with no warning.
+
+**Scope**
+- GET /positions: add `momentum_rank` (int or null), `in_top_ranking` (bool) and the ranking run's date to each row, read from the latest completed momentum run; contract and `openapi.yaml` updated in the same commit
+- Positions: mark each holding outside the ranking ("Outside top 5 — rank N"); show the next month-end evaluation date in the page header
+- Dashboard Today list: on the last three trading days of a month, an item "Month-end rebalance on <date>: N holdings outside the top 5" linking to Positions
+- Use the same last-trading-day rule as §8.4's signal generation (`BLG-BE-187` covers exchange holidays separately)
+
+**Acceptance Criteria**
+- GET /positions returns the three fields for every open position, and a ticker absent from the latest run returns `in_top_ranking: false`
+- Positions shows the outside-ranking marker for such a holding and the next month-end date; Playwright covers both
+- On a mocked last-three-trading-days date with one holding outside the ranking, the Dashboard Today list shows the month-end item; on other dates it does not (Playwright, fixed clock)
+
+---
+
+### BLG-FEAT-106 — Show each open position's open R on Positions
+**Priority:** P2 (Medium)
+**Type:** Feature (Frontend + Metric definition) — user-facing
+**Owner:** Head of UX & Design; Metrics Definitions & Analytics Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — consolidates IDEA-head-of-ux-20261222-01, IDEA-metrics-20261222-01 (`IW-20261222-01`); committed to v9.21 by Product Owner decision (STEP 8.1 option (a), DL-091) — 2026-12-22
+**Effort:** M (~1.5–2 days)
+**Provisional-Target:** v9.21
+
+**Problem**
+Trade History shows an R-multiple for closed trades, but `src/pages/Positions.js` shows open P&L only in money and percent. The user cannot see, in the unit the strategy's reviews use, how far each open trade is from its initial risk, or why its stop has switched to the §7.2 profitable-mode trail. `BLG-BE-209` shows US trades can mix USD risk with GBP P&L when `entry_fx_rate` is NULL, so the figure needs one definition first.
+
+**Scope**
+- `docs/specs/metrics_definitions.md`: define Open R (unrealised P&L ÷ initial risk), its sterling basis, the NULL `entry_fx_rate` case and rounding, consistent with Trade History's R
+- Positions decision-first table: an "Open R" column formatted like Trade History's R, with "—" and a reason where it cannot be computed
+
+**Acceptance Criteria**
+- The definition is in `metrics_definitions.md` and Trade History's R matches it for closed trades
+- Positions shows Open R for a UK and a US position, and "—" with its reason for a US position with NULL `entry_fx_rate`; unit tests cover the three cases and Playwright covers the column
+
+---
+
+### BLG-SPEC-249 — Correct the SI-02 linked-trade-plan definition: join trade_history.position_id, not trade_history.id
+**Priority:** P2 (Medium)
+**Type:** Spec / Metric definition (correctness)
+**Owner:** Metrics Definitions & Analytics Owner; Data Model & Domain Schema Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 2.3 — live production read through the read-only Supabase MCP server (queries shown to the user before running), confirming `docs/specs/data_model.md` §1228's note; committed to v9.21 (DL-091) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`docs/specs/metrics/si02_drift_score.md` §2.4 defines a linked trade plan as a closed `trade_history` row whose `id` equals `trade_plans.position_id`. `trade_plans.position_id` references `positions.id` (`data_model.md`, which already flags this), so the join compares a trade id with a position id. On production at 2026-12-22 the §2.4 query returns 0, while joining `trade_history.position_id = trade_plans.position_id` returns 5 (26 closed trades; 13 plans, 6 with `position_id`). Every SI-02 gate reading since 2026-07 has used the wrong join. The gate is not met under either (threshold 20).
+
+**Scope**
+- §2.4: replace the definition and query with the `trade_history.position_id = trade_plans.position_id` join (or the two-hop join through `positions`), with a changelog row
+- Check whether `BLG-FEAT-30`'s attribution, `metrics_definitions.md` and any backend count use the same wrong join, and list them
+- Tell the Roadmap Rebalance Engine to replace the query in `current_roadmap.md` §5 (this rebalance records both readings)
+
+**Acceptance Criteria**
+- §2.4 carries the corrected join and a changelog row; a read-only production run of the corrected query is recorded with its date in the executing cycle's QA evidence log
+- Every other place using `th.id = tp.position_id` is listed with its outcome (fixed or filed)
+
+---
+
+### BLG-FE-364 — Show the ticker's rank and momentum against the top-5 cut-off on the Month-End Exit card
+**Priority:** P3 (Low)
+**Type:** Feature (Data model + Frontend) — user-facing
+**Owner:** Base44 Frontend Prompt Owner; Data Model & Domain Schema Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — consolidates IDEA-base44-frontend-20261222-01, IDEA-data-model-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** M (~1.5–2 days)
+**Provisional-Target:** TBD
+
+**Problem**
+§8.4 requires the user to confirm a month-end exit, but the Month-End Exit card (`src/components/signals/SignalCard.js`) says only that the ticker left the ranking. `signals` rows hold `rank` only for signalled tickers; the rest of each run's ranking is discarded, so "ranked 7th, 2 points below the 5th" cannot be shown or audited. `BLG-FE-360` adds an Exit action to the same card; this adds the evidence.
+
+**Scope**
+- Persist rank and 252-day momentum for every universe ticker per completed momentum run (one narrow table keyed by run), retention matching `momentum_signal_runs`
+- Month-End Exit card: "Now ranked N of M — momentum X% vs Y% for 5th", from the run that generated the signal
+
+**Acceptance Criteria**
+- A completed run stores one row per universe ticker with rank and momentum (pytest, real-Postgres phase)
+- The card shows the rank line for a month-end exit signal (Playwright)
+
+---
+
+### BLG-FE-365 — Explain the month-end rebalance and the profit-aware stop on Help
+**Priority:** P3 (Low)
+**Type:** Frontend / Content — user-facing
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-frontend-specs-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** XS (~0.25d)
+**Provisional-Target:** TBD
+
+**Problem**
+`src/pages/Help.js` ("The daily routine", "Core terms") explains the daily stop check but not the once-a-month §8.4 rebalance, and does not say that a profitable position's stop tightens and never goes below entry (§7.2 breakeven floor). The two least frequent and most surprising behaviours are unexplained where the user learns the routine.
+
+**Scope**
+- Add a "Last trading day of the month" step to The daily routine
+- Add core terms for the month-end rebalance and the profit-aware stop
+
+**Acceptance Criteria**
+- Help shows the new step and both terms; wording-only, so code review of the JSX may stand in for staging sign-off (CLAUDE.md FI-P3-02)
+
+---
+
+### BLG-AI-47 — Rule which open §13.2 output-check items the BLG-AI-43 rebuild subsumes
+**Priority:** P3 (Low)
+**Type:** AI / Governance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-ai-compliance-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+13 open items (`BLG-AI-32`/`33`/`34`/`36`–`41`/`43`–`46`) each patch one phrasing gap in the regex-based §13.2 checks. `BLG-AI-43` rebuilds the check on a sentence and clause model, which would cover most of the others by construction, but each is still filed, estimated and counted in the ready pool separately.
+
+**Scope**
+- For each open BLG-AI check item, rule: subsumed by `BLG-AI-43` (becomes one of its acceptance tests), or independent
+- Record the ruling on each item and on `BLG-AI-43`
+
+**Acceptance Criteria**
+- Each listed item carries a dated ruling; subsumed items name the `BLG-AI-43` test that covers them and are closed when it ships
+
+---
+
+### BLG-SPEC-250 — Name the provider in the earnings and sector responses
+**Priority:** P3 (Low)
+**Type:** Spec / API contract
+**Owner:** API Contracts & Documentation Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-api-contracts-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+`BLG-OPS-238` will add a second source for earnings dates and sectors. `earnings_endpoints.md` 0.4.2 has `data_status` but no field naming the provider, so after the fallback ships nobody can tell from a response, a log or a test which provider the §4.2.3 earnings check used.
+
+**Scope**
+- Add `source` to GET /earnings/{ticker} and the sector payload; contract and `openapi.yaml` in the same commit; best seated with `BLG-OPS-238`
+
+**Acceptance Criteria**
+- Both responses carry `source`, documented in the contract and `openapi.yaml`, with tests for each provider path
+
+---
+
+### BLG-GOV-439 — Split P3 into P3-next and P3-parked so the ready pool counts only what a release could take
+**Priority:** P2 (Medium)
+**Type:** Governance / Prompt change
+**Owner:** Head of Specs Team; PMO Lead; FinOps & Resource Architect
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 7.3 mandatory review — Product Owner and Head of Specs Team decision option (b) (DL-092); consolidates IDEA-finops-20261222-01 and IDEA-challenger-20261222-01 (the six-release archive rule was considered and not adopted) — 2026-12-22
+**Effort:** S (~0.5–1d)
+**Provisional-Target:** v9.21
+
+**Problem**
+STEP 7.3's ready-pool gap grew four releases running (v9.17–v9.20: 62.75 → 101.05 days against a 28-day band), and 122 open items still carried Provisional-Target v9.20 after it shipped. Every ungated P3 counts as ready whether or not a release will pick it, so the pool reading no longer measures a queue.
+
+**Scope**
+- `release_planning_prompt.md` §1.4c and `backlog_management_prompt.md`: within P3, a `P3-next` tag capped at ~2 releases of capacity (counted in the ready pool) and `P3-parked` (reported separately); how items move between them at `groom backlog`
+- `ready_pool_history.md`: a column or note for the P3-parked days from the first release that uses the split
+- CLAUDE.md §6 checklist for each prompt changed
+
+**Acceptance Criteria**
+- Both prompts define the split and its cap; the first Release Planning run after it records ready-pool days with P3-parked excluded and reported
+
+---
+
+### BLG-GOV-440 — Review whether the 40% Skill-Silo ceiling still discriminates
+**Priority:** P3 (Low)
+**Type:** Governance / Metric review
+**Owner:** Head of Specs Team; Metrics Definitions & Analytics Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-challenger-20261222-02 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+The pooled Skill-Silo reading has been above 40% at all 6 recorded rebalances (99.0% → 55.6%), so the ≥2 U-item clause fires every time, while the reading improves on its own. A clause that always fires no longer tells the Product Owner anything.
+
+**Scope**
+- Review the 40% ceiling for this solo-developer governed system, and whether the sustained-failure clause should key on direction (worsening) rather than level; record the ruling
+
+**Acceptance Criteria**
+- A dated ruling (keep, recalibrate, or key on direction) is recorded in `roadmap_prompt_appendix.md` Part B §STEP 7.1, with any prompt change made under CLAUDE.md §6
+
+---
+
+### BLG-OPS-243 — Probe daily that production refuses a request without the access token
+**Priority:** P2 (Medium)
+**Type:** Operations / Security monitoring
+**Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-cybersecurity-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+**Gate criteria:** `BLG-SEC-48` switched on and its live checks recorded.
+
+**Problem**
+Once `BLG-SEC-48` is on, portfolio data is private only while the Cloudflare Access layer and the Worker's edge secret hold. `BLG-OPS-234` records a deploy that refused everything; the opposite failure, an open API after a config change, would be silent, because `health-check-alert.yml` only checks that `/health` answers.
+
+**Scope**
+- A scheduled workflow calls the production site and one data endpoint with no token and alerts if either returns data instead of a refusal
+
+**Acceptance Criteria**
+- The probe runs daily, and a run against a deliberately open test route (or a recorded dry run) shows it alerts
+
+---
+
+### BLG-GOV-441 — Read §7.2's role-share ceiling from the split-credit tally
+**Priority:** P3 (Low)
+**Type:** Governance / Prompt change
+**Owner:** Director of HR; PMO Lead
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-director-of-hr-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** XS (~0.25d)
+**Provisional-Target:** TBD
+
+**Problem**
+§7.2's raw tally treats each compound owner string as its own bucket, so one role's work spread over several compound strings never nears 40% (top raw share v9.18–v9.20: 12.5%), while split-credit shows Head of Engineering at 24.6% in v9.18. The advisory cannot fire on the concentration it exists to catch.
+
+**Scope**
+- `roadmap_prompt.md` §7.2: the 40% ceiling reads the split-credit share; raw tally stays as context (CLAUDE.md §6 checklist)
+
+**Acceptance Criteria**
+- §7.2 names split-credit as the ceiling's reading, and the next rebalance records it
+
+---
+
+### BLG-QA-293 — Plan production-only acceptance checks at Sprint Planning and run them at Delivery Verification
+**Priority:** P2 (Medium)
+**Type:** QA / Process
+**Owner:** Director of Quality; QA Lead
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — consolidates IDEA-director-of-quality-20261222-01, IDEA-qa-lead-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5–1d)
+**Provisional-Target:** TBD
+
+**Problem**
+Yahoo refused production's token from 2026-12-02, so production showed no earnings dates, sectors or gap-risk warnings for 20 days; v9.19's Delivery Verification (2026-12-17) did not notice, and v9.20 closed "met in code, partly met in production". Production-only ACs are found at closure rather than planned, and verification checks staging and code, not what production shows.
+
+**Scope**
+- Sprint Planning: a "production-only ACs" table in `sprint_backlog.md` (AC, read-only check, owner, when)
+- Delivery Verification: a fixed set of read-only production queries through the Supabase MCP (e.g. latest earnings `data_status`, nightly job timestamps, last stop recalculation), each shown to the user before it runs, results in `verification_report.md`
+- CLAUDE.md §6 checklist for each prompt changed
+
+**Acceptance Criteria**
+- Both prompts carry the step; the next cycle's `sprint_backlog.md` has the table and its `verification_report.md` the query results
+
+---
+
+### BLG-QA-294 — Check the tax-year report against current data before the 5 April 2027 year end
+**Priority:** P2 (Medium)
+**Type:** QA / Financial records
+**Owner:** Financial Reporting & Records Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-financial-reporting-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5–1d)
+**Provisional-Target:** v9.22 (must complete by 2027-03-01)
+
+**Problem**
+The 2026/27 UK tax year closes on 2027-04-05. Since the report was last checked end to end, the app gained stock-split handling (`BLG-FE-329` pending for the report), US FX effect columns (`BLG-FE-340`) and the Rebalance Exit reason. None has been run through the tax-year report.
+
+**Scope**
+- Run the tax-year report read-only on staging and production data, reconcile its totals to Trade History, file defects at P2
+
+**Acceptance Criteria**
+- The reconciliation and any defects are recorded, dated before 2027-03-01, in the executing cycle's QA evidence log
+
+---
+
+### BLG-GOV-442 — Say whether one U-item counts toward both mandatory pull-forwards
+**Priority:** P3 (Low)
+**Type:** Governance / Prompt change
+**Owner:** Head of Specs Team
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-head-of-specs-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** XS (~0.25d)
+**Provisional-Target:** TBD
+
+**Problem**
+This rebalance triggered both STEP 2.4's sustained-Advisory clause (≥1 U-item) and STEP 7.1's sustained-failure clause (≥2). Neither says whether one item satisfies both; this run read them as overlapping (the larger count governs), but Release Planning must interpret it each time.
+
+**Scope**
+- `roadmap_prompt.md` STEP 2.4 and 7.1, and Release Planning's scope check: the requirements overlap and the larger count governs (CLAUDE.md §6 checklist)
+
+**Acceptance Criteria**
+- Both prompts state the overlap rule
+
+---
+
+### BLG-OPS-244 — Alert within one trading day when a data provider feature has no successful call
+**Priority:** P2 (Medium)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-infra-ops-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5–1d)
+**Provisional-Target:** TBD
+
+**Problem**
+Yahoo's token refusal started 2026-12-02 and was found 2026-12-22. The weekly failure-volume threshold (170) never fired because the back-off held failures to 85 a week. A feature that fails every call at low volume is invisible to a volume rule. `BLG-OPS-241` restores the volume baseline; it does not cover this.
+
+**Scope**
+- A zero-success rule over `api_call_log`: if a provider feature records failures and no success for one trading day, alert through the existing channel
+
+**Acceptance Criteria**
+- A replay of 2026-12-02–03 `api_call_log` rows (or a fixture of them) makes the rule alert; a normal day does not
+
+---
+
+### BLG-GOV-443 — Make Release Planning check how long ago the last scheduled rebalance ran
+**Priority:** P3 (Low)
+**Type:** Governance / Prompt change
+**Owner:** PMO Lead
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-pmo-lead-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** XS (~0.25d)
+**Provisional-Target:** TBD
+
+**Problem**
+v9.19 and v9.20 were planned without the rebalance their closures asked for; it took a carry-forward age limit and `BLG-GOV-438` to get one. The rule lives in carry-forward rows that Release Planning can pass over.
+
+**Scope**
+- `release_planning_prompt.md` §-1.2: if no scheduled rebalance has run since the last two releases were planned, stop and ask the Product Owner for a dated reason to continue (CLAUDE.md §6 checklist)
+
+**Acceptance Criteria**
+- §-1.2 carries the check, and it reads `last_scheduled_rebalance_utc`
+
+---
+
+### BLG-QA-295 — Share one set of position-state fixtures across the Positions and Dashboard tests
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-qa-testing-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~1d)
+**Provisional-Target:** TBD
+
+**Problem**
+E2E specs build one-off fixtures, and staging's positions do not cover every state: in grace, profitable at the breakeven floor, below stop in grace, outside the momentum ranking. Each new Positions feature re-invents fixtures and misses states.
+
+**Scope**
+- One shared e2e fixture module with one position per state, and a staging seed script for the same set; move the Positions and Dashboard specs onto it
+
+**Acceptance Criteria**
+- The module exists and at least the Positions and Dashboard specs use it; CI passes
+
+---
+
+### BLG-GOV-444 — Run the first §13.5 semi-annual re-attestation and decide the weekend-gap deviation by 2027-02-06
+**Priority:** P2 (Medium)
+**Type:** Governance / Strategy boundary
+**Owner:** Strategy Rules & System Intent Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-strategy-owner-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** M (~1.5–2 days)
+**Provisional-Target:** v9.22 (must complete by 2027-02-06)
+
+**Problem**
+`strategy_rules.md` §13.5 (adopted 2026-08-06) requires each feature with a §13 clearance to be re-attested every six months. The first round is due 2027-02-06, the date the §13.3 weekend-gap deviation (`BLG-BE-136`) also expires. No backlog item schedules either.
+
+**Scope**
+- Re-attest each feature on the §13.5 roster against §13.1/§13.2 and record the outcome per feature
+- Decide `BLG-BE-136`'s deviation (resolve, renew with a new date, or retire the trigger)
+
+**Acceptance Criteria**
+- A dated re-attestation record covers every roster feature, and `BLG-BE-136` carries a dated decision, both before 2027-02-06
+
+---
+
+### BLG-GOV-445 — Execution prompt: file a backlog item for an out-of-scope finding instead of a note addressed to another engine
+**Priority:** P3 (Low)
+**Type:** Governance / Prompt patch (deferred)
+**Owner:** Head of Specs Team
+**Source:** Roadmap rebalance `2026-12-22__scheduled` lessons learnt Friction Item 1 (deferred patch tracking item, BLG-GOV-393) — 2026-12-22
+**Effort:** XS (~0.25d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`docs/specs/data_model.md` (line ~1228) recorded that `current_roadmap.md`'s SI-02 gate query joins the wrong column, "flagged here for the Roadmap Rebalance Engine or Head of Specs Team to correct at the next roadmap touch". No routine reads spec notes for such flags and no backlog item tracked it, so several rebalances re-cited the wrong reading until `2026-12-22__scheduled` re-found it on production (`BLG-SPEC-249`).
+
+**Scope**
+- `execution_prompt.md` §7 (write scope): a finding that needs a change outside the engine's write scope is filed as a backlog item (`/backlog-add`), not left as a note addressed to another engine (CLAUDE.md §6 checklist)
+
+**Acceptance Criteria**
+- §7 states the rule; a grep of `docs/specs/` for "flagged here for the" finds no other untracked hand-off, or each one found is filed
+
+---
+
+### BLG-GOV-446 — Roadmap STEP 2.3: name the read-only Supabase MCP server as the production read path for the SI-02 gate
+**Priority:** P3 (Low)
+**Type:** Governance / Prompt patch (deferred)
+**Owner:** Head of Specs Team
+**Source:** Roadmap rebalance `2026-12-22__scheduled` lessons learnt Friction Item 2 (deferred patch tracking item, BLG-GOV-393) — 2026-12-22
+**Effort:** XS (~0.25d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`roadmap_prompt.md` STEP 2.3's credential fallback (v9.6) knows two cases: production API credentials, usually absent, and the staging `DATABASE_URL`, context only. Since 2026-12-14 a read-only Supabase MCP server can read production, but the prompt does not mention it, so a rebalance following the prompt alone falls back to citing a months-old reading. `2026-12-22__scheduled` used it only because the session knew of it.
+
+**Scope**
+- STEP 2.3: name the read-only Supabase MCP server as a production read path; each query is shown to the user before it runs; a successful read may update `**Last formally confirmed:**`; if the server is unavailable, the existing fallback applies (CLAUDE.md §6 checklist)
+
+**Acceptance Criteria**
+- STEP 2.3 states the path and the show-before-run rule; the next rebalance's `run_manifest.md` records which path it used
 
 ---
