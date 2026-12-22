@@ -34,6 +34,11 @@ from uuid import uuid4
 
 from config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 from strategy_parameters import GRACE_PERIOD_DAYS
+
+# ST-25 (BLG-BE-183, v9.20): the grace warning's window, the last N days of the
+# grace period (notifications.md v0.19). Not a strategy_rules.md §11 parameter.
+# Mirrored in src/constants/strategy.js (tests/test_strategy_parameter_parity.py).
+GRACE_WARNING_DAYS = 2
 from utils.calculations import live_holding_days
 from database import get_db, get_portfolio, get_positions, get_settings
 from utils.pricing import check_market_regime, get_current_price
@@ -838,7 +843,7 @@ def evaluate_alerts(portfolio_id: str, enqueue_delivery) -> Dict:
                     # ST-12 (BLG-BE-153, v9.11): live calendar days, not the stored column.
                     holding_days = live_holding_days(pos)
                     ticker = pos["ticker"]
-                    condition_met = (holding_days >= min_hold_days - 2) and (holding_days < min_hold_days)
+                    condition_met = (holding_days >= min_hold_days - GRACE_WARNING_DAYS) and (holding_days < min_hold_days)
                     triggered = False
                     notification_sent = False
                     # ST-25 (BLG-BE-183, v9.20): the entry day is Day 1, as

@@ -223,6 +223,13 @@ class TestEveryPathUsesTheSource:
         assert "min_hold_days = GRACE_PERIOD_DAYS" in (BACKEND / "services/alerts_service.py").read_text()
 
 
+def _alerts_grace_warning_days() -> int:
+    text = (BACKEND / "services" / "alerts_service.py").read_text()
+    found = re.findall(r"^GRACE_WARNING_DAYS = (\d+)$", text, flags=re.M)
+    assert len(found) == 1, "alerts_service.py must define GRACE_WARNING_DAYS once"
+    return int(found[0])
+
+
 class TestFrontendMirror:
 
     def test_mirror_matches_the_backend_source(self):
@@ -233,6 +240,9 @@ class TestFrontendMirror:
             "ATR_PERIOD_DAYS": sp.ATR_PERIOD_DAYS,
             "INITIAL_ATR_MULTIPLIER": sp.INITIAL_ATR_MULTIPLIER,
             "PROFIT_ATR_MULTIPLIER": sp.PROFIT_ATR_MULTIPLIER,
+            # ST-25 (BLG-BE-183, v9.20): the grace warning window. Not a §11
+            # parameter; its backend source is alerts_service.GRACE_WARNING_DAYS.
+            "GRACE_WARNING_DAYS": float(_alerts_grace_warning_days()),
         }
 
     def test_one_frontend_source_remains(self):
