@@ -29,7 +29,10 @@ mechanises that comparison so it can be re-run instead of re-derived by hand:
       Postgres casts and quoting are normalised first, so `0` vs
       `0::numeric` and `'[]'::jsonb` vs `'[]'` match. Only columns listed
       in the CREATE TABLE block are compared; a column added later by
-      ALTER TABLE has no documented default to compare.
+      ALTER TABLE has no documented default to compare. Every table with a
+      documented CREATE TABLE default is compared, including tables with
+      no "## N. <Name> Table" section (ST-24, v9.20); those get only the
+      default comparison.
 
 Runs read-only wherever DATABASE_URL is available; refuses to run any
 write statement itself regardless of the connected role's privileges.
@@ -281,7 +284,16 @@ def run_live_checks(tables, index_names, check_names, documented_defaults=None):
         cur = conn.cursor()
         report = {"tables": {}, "missing_indexes": [], "missing_check_constraints": []}
 
-        for table_name, documented in tables.items():
+        # ST-24 (EPIC-04, v9.20, BLG-SPEC-208): defaults are documented in
+        # CREATE TABLE blocks of tables that have no "## N. <Name> Table"
+        # section (e.g. settings, signals), so loop over both. A table known
+        # only from its defaults gets the default comparison alone: it has no
+        # Fields table to compare columns or nullability against. The first
+        # live run found settings' three default mismatches only this way.
+        defaults_by_table = documented_defaults or {}
+        all_tables = list(tables) + sorted(set(defaults_by_table) - set(tables))
+        for table_name in all_tables:
+            documented = tables.get(table_name)
             cur.execute(
                 "SELECT column_name, is_nullable, column_default FROM information_schema.columns "
                 "WHERE table_schema = 'public' AND table_name = %s",
@@ -293,14 +305,17 @@ def run_live_checks(tables, index_names, check_names, documented_defaults=None):
             if not live:
                 continue  # table not found live (not this script's concern here)
 
-            undocumented = sorted(set(live) - set(documented))
-            missing = sorted(set(documented) - set(live))
-            nullable_mismatches = [
-                {"column": c, "documented_nullable": documented[c], "live_nullable": live[c]}
-                for c in sorted(set(documented) & set(live))
-                if documented[c] != live[c]
-            ]
-            defaults = default_mismatches((documented_defaults or {}).get(table_name, {}), live_defaults)
+            if documented is None:
+                undocumented, missing, nullable_mismatches = [], [], []
+            else:
+                undocumented = sorted(set(live) - set(documented))
+                missing = sorted(set(documented) - set(live))
+                nullable_mismatches = [
+                    {"column": c, "documented_nullable": documented[c], "live_nullable": live[c]}
+                    for c in sorted(set(documented) & set(live))
+                    if documented[c] != live[c]
+                ]
+            defaults = default_mismatches(defaults_by_table.get(table_name, {}), live_defaults)
             if undocumented or missing or nullable_mismatches or defaults:
                 report["tables"][table_name] = {
                     "undocumented_live_columns": undocumented,

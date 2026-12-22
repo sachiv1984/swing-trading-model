@@ -2,10 +2,12 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.1
-**Last Updated:** 2026-09-16 (ST-10, BLG-OPS-157, EPIC-02, v9.5 — first pass under the new recurring quarterly cadence, `docs/ops/quarterly_hosting_cost_trend_review_cadence.md`, appended a new trend-table row); prior — 2026-08-21 (initial dashboard build, ST-26, BLG-OPS-95, EPIC-05, v9.0).
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior — 2026-09-16 (ST-10, BLG-OPS-157, EPIC-02, v9.5 — first pass under the new recurring quarterly cadence, `docs/ops/quarterly_hosting_cost_trend_review_cadence.md`, appended a new trend-table row); prior — 2026-08-21 (initial dashboard build, ST-26, BLG-OPS-95, EPIC-05, v9.0).
 **Story:** ST-10 (BLG-OPS-157, EPIC-02, v9.5); originated ST-26 (BLG-OPS-95, EPIC-05, v9.0)
 
 ---
+
+> **Superseded in part (2026-12-22, ST-21, BLG-OPS-227, v9.20):** production runs on Render's **free plan**, not Starter (confirmed by the user on 2026-12-14). A free instance sleeps after 15 idle minutes, and the first request then waits while it starts (48.6 s measured 2026-12-21). Reasoning below that assumes a Starter instance that never sleeps is kept as written, as a dated record. The current plan, the decision to stay on it and the wake-up rule for scheduled jobs are in `docs/ops/render_free_plan_decision_2026-12-22.md`.
 
 # Render Hosting Cost Trend Dashboard
 

@@ -13,6 +13,18 @@ name: Production Health Check Alert
 # until then this workflow still runs and logs the would-be alert via
 # ::warning:: (see the "Send alert" step below), satisfying this story's
 # AC-1 (the alerting mechanism itself) independently of that dependency.
+#
+# Schedule caveat (ST-21, BLG-OPS-227, EPIC-04, v9.20): GitHub does not run
+# this every 15 minutes. Scheduled runs are best-effort and get delayed or
+# dropped under load: BLG-OPS-227 measured a median of about 118 minutes
+# between runs, and the 100 scheduled runs from 2026-11-16 to 2026-12-22 were
+# a median of 471 minutes apart (shortest 173). So this poll neither bounds
+# how long an outage goes unnoticed nor keeps the free-plan instance awake.
+# Production runs on Render's free plan, which sleeps after 15 idle minutes;
+# this workflow is the one exception to the wake-up rule for scheduled jobs
+# (docs/ops/render_free_plan_decision_2026-12-22.md), because its purpose is
+# to see whether the API answers, so it keeps its short timeouts and its
+# "3 consecutive failed polls" rule.
 
 on:
   schedule:

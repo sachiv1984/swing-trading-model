@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior — 2026-12-22 (session — 2 new items added: BLG-AI-44, BLG-AI-45, from the BLG-AI-41 production re-run; BLG-AI-41 progress noted); prior — 2026-12-22 (session — 2 new items added: BLG-OPS-236, BLG-OPS-237, from the EPIC-03 PR #2406 dependency scan); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (BLG-OPS-238 raised P2 → P1 for v9.21 by Product Owner ruling at the PR #2407 review); prior — 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior — 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8518,6 +8518,9 @@ At the first Worker deploy (deploy run 50764929008, 2026-12-21), `EDGE_SHARED_SE
 - With a real-shaped `GET /positions` row whose `stop_price_native` > 0 and multiplier is a §11 value, the check reports no violation; with `stop_price_native` 0 or missing on a post-grace row, it reports one (pytest)
 - A dispatched `post-deploy-stop-health.yml` run against production passes while every open post-grace position has a stop, with the run ID recorded in the executing cycle's QA evidence log
 
+**Notes**
+- 2026-12-22 (ST-21, EPIC-04, v9.20): ✅ COMPLETE — resolved in-sprint on EPIC-04, commit `ce663565`: the check reads `stop_price_native`, fixtures and tests are built from real `get_positions_with_prices()` output, and `position_endpoints.md`/`openapi.yaml` were confirmed (the contract documents `stop_price_native`; OpenAPI's `Position` schema lacked it and `current_trailing_stop_native`, added in openapi.yaml v3.60.1). Dispatched run 51035584696 against production passed ("OK: 1 post-grace position(s) have a stop and a §11 multiplier"), recorded in `qa_evidence_EPIC-04.md`.
+
 ---
 
 ### BLG-OPS-236 — Remove the pillow CVE-2026-137940 ignore from the dependency scans once pillow ships a fix
@@ -8563,5 +8566,159 @@ CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, published 2026-12-22, GitHub severity medi
 - A finding with no severity data still blocks, and the comment says the severity was unknown.
 - Every PR comment lists the IDs in `--ignore-vuln` with their backlog items.
 - The header comment in both workflows matches what they do.
+
+---
+
+### BLG-OPS-238 — Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token
+**Priority:** P1 (High)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner
+**Source:** ST-20/EPIC-04 (`2026-12-17__release-v9.20`, BLG-OPS-226): production `api_call_log` reads showed Yahoo has refused every session-token request from production since 2026-12-02 04:51 UTC; filed by Infrastructure & Operations Owner ruling (the user, in session) — 2026-12-22
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.21
+**Priority ruling:** raised P2 → P1 for v9.21 by the Product Owner (the user, in session), 2026-12-22, at the PR #2407 review: the gap-risk earnings warning protects positions held over a report and has been missing on production since 2026-12-02.
+
+**Problem**
+Since 2026-12-02 04:51 UTC Yahoo has refused every session-token ("getcrumb") request from production's Render host, and most from staging's, while token-free price charts still work (`docs/ops/data_pipeline_cost_baseline.md` §4, ST-20). Every `Ticker.info` and `Ticker.calendar` lookup therefore fails, so production shows "earnings unknown", no sector and no gap-risk earnings warning for every position, and the `strategy_rules.md` §4.2.3 pre-entry earnings check has no date to check. ST-20's 24-hour token back-off only stops the repeated failing calls; it restores no data. `docs/operations/data_provider_risk_assessment.md` reassessment trigger 1 (Yahoo unavailable or blocked for more than 1 trading day) is arguably met for this token-based reference-data path (YFM-02), though prices are unaffected.
+
+**Scope**
+- Find a source for the next earnings date and for sector/industry that needs no Yahoo session token (another provider, or a token-free Yahoo endpoint), or a way for production to obtain the token
+- Wire it into `earnings_service` and `sector_service` behind the existing cache, keeping `data_status: "unavailable"` for a genuine failure
+- Reassess the risk assessment's YFM-02 row and record the outcome
+
+**Acceptance Criteria**
+- On a day Yahoo still refuses production's token, production `GET /earnings/{ticker}` returns `data_status: "ok"` with a date for a held US equity that has an upcoming report, recorded with the date in the executing cycle's `qa_evidence_EPIC-xx.md`
+- Held positions show their sector on production's Positions page on such a day
+- The YFM-02 reassessment is recorded, with date and owner, in `docs/operations/data_provider_risk_assessment.md`
+
+---
+
+### BLG-OPS-239 — Keep the nightly-stop staleness check meaningful when the free instance restarts
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure (Monitoring)
+**Owner:** Infrastructure & Operations Owner; Head of Engineering
+**Source:** ST-21 (EPIC-04, v9.20) dispatch run 51035591694 — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`nightly-stop-update-staleness-check.yml` (every 6 hours) reads `GET /health/scheduler`, whose job status is held in memory (`health_service._nightly_job_status`) and resets on every process restart. Production is on Render's free plan, which sleeps after 15 idle minutes and restarts on wake, so most runs find "no trailing_stop run has been recorded since the last deploy/restart" and send an OVERDUE Telegram alert even when the 22:30 UTC run succeeded. Before ST-21 the same runs timed out and sent the alert with an empty reason. Either way the alert fires about every 6 hours and says nothing about the nightly job.
+
+**Interim (PR #2407 review, 2026-12-22):** the script now reports "no run recorded" as UNKNOWN: a GitHub `::warning::`, exit 0, no Telegram alert. A stale timestamp or a failed last run still alerts. Until this item lands, a missed nightly run goes unreported whenever the instance has also restarted since, which on the free plan is most of the time. When this item ships, return UNKNOWN to an alert (`is_nightly_stop_update_overdue`).
+
+**Scope**
+- Make the trailing_stop job's last run and status survive a restart: store it when `POST /positions/nightly-stop-update` finishes (a small table or an existing run record), and have `GET /health/scheduler` read it
+- Or have the staleness script judge from stored data the nightly job writes (e.g. the latest `stop_calculated_at`), if that is a faithful signal for weekdays and holidays
+- Update `health_endpoints.md` and `openapi.yaml` if the response changes
+
+**Acceptance Criteria**
+- After a restart, `GET /health/scheduler` reports the trailing_stop job's real last run and status (pytest covering a restart)
+- A dispatched `nightly-stop-update-staleness-check.yml` run against a freshly woken production instance reports OK after a successful nightly run, with the run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-240 — Review api_call_log retention: 24 MB, 57% of the production database
+**Priority:** P2 (Medium)
+**Type:** Operations / Data Lifecycle
+**Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
+**Source:** ST-23 production storage snapshot (run 51036717503) checked against the ST-22 triggers (EPIC-04, v9.20) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`api_call_log` is 24 MB of production's 42 MB database (57%), past the "over 10% of the database" trigger in `docs/operations/application_log_retention_policy.md`. The database grew 26 MB in 136 days, nearly all of it this table, under its 90-day purge. At that rate the Free plan's 500 MB is years away, but this one table dominates the storage trend and every backup.
+
+**Scope**
+- Confirm the daily purge deletes rows past 90 days on production (the purge route's counts)
+- Measure rows per day by service and feature, and decide: a shorter window, a daily aggregate table that replaces raw rows after N days, or no change with the reason recorded
+- Record the decision in `docs/ops/ai_audit_log_retention_policy.md` and the application log policy
+
+**Acceptance Criteria**
+- The decision is recorded with its owner and date, and any change ships with tests
+- The next storage snapshot (2027-01-01 or later) shows `api_call_log` within the decided bound, with the run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-SPEC-247 — Align the settings table's live defaults for the fixed strategy columns
+**Priority:** P3 (Low)
+**Type:** Spec Debt / Schema
+**Owner:** Data Model & Domain Schema Owner
+**Source:** ST-24 first live default comparison (EPIC-04, v9.20, BLG-SPEC-208) — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+On staging and production, `settings.min_hold_days`, `atr_multiplier_initial` and `atr_multiplier_trailing` default to 5, 2 and 3. `data_model.md` documents 10, 5.0 and 2.0, the §11 values. No stop path reads the columns, but a newly created `settings` row would store the stale values and log them in `settings_change_log`, which the Settings page's last-change line shows.
+
+**Scope**
+- Decide: `ALTER TABLE settings ALTER COLUMN ... SET DEFAULT` to the §11 values on both environments (a DS migration), or drop the columns (the "separate decision" in `data_model.md` §6)
+- Apply through the owner's migration path; remove the §6 note and close the 2026-12-22 triage rows
+
+**Acceptance Criteria**
+- `check_data_model_drift.py` reports no `settings` default mismatch on staging and production, with the runs recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-SPEC-248 — Extend check_data_model_drift.py's column checks beyond the five "Table" sections
+**Priority:** P3 (Low)
+**Type:** Spec Debt / QA Tooling
+**Owner:** Data Model & Domain Schema Owner; QA & Testing Owner
+**Source:** ST-24 coverage check (EPIC-04, v9.20, BLG-SPEC-208) — 2026-12-22
+**Effort:** M (~1–2d)
+**Provisional-Target:** Unscheduled
+
+**Problem**
+The detector parses Fields tables only under "## N. <Name> Table" headings: 5 of the 41 public tables on staging. Undocumented, missing and nullability-mismatched columns in the other 36 (including `trade_history`, `trade_plans`, `settings` and `signals`) are never reported. ST-24 fixed the same gap for defaults.
+
+**Scope**
+- Parse the Fields tables wherever they appear (or a declared table list), and report which live tables have no documented Fields table
+- Triage the first run's new findings
+
+**Acceptance Criteria**
+- The detector reports column and nullability drift for every table with a Fields table in `data_model.md`, and lists live tables with none (pytest)
+- A staging run's findings are triaged and recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-241 — Restore the Yahoo failure baseline and alert threshold once production has earnings and sector data again
+**Priority:** P3 (Low)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner
+**Source:** PR #2407 review (EPIC-04, v9.20), Director of Quality: ST-20 re-recorded `data_pipeline_cost_baseline.md` §4 from 21 to 85 Yahoo failures a week (threshold 170) because of the token refusal, and BLG-OPS-238 has no step to bring it back down — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+**Depends on:** BLG-OPS-238 (token-free earnings and sector source)
+
+**Problem**
+The §4 baseline and the `market-data-volume-check.yml` advisory threshold were raised to fit the token refusal. Once BLG-OPS-238 stops those lookups failing, the true failure rate should fall back toward the old 21 a week. A threshold left at 170 would let a new failure source of up to about 8 times the old baseline go unreported.
+
+**Scope**
+- After BLG-OPS-238 ships, read two full weeks of production Yahoo failures by feature
+- Re-record §4 with the new baseline and its reason, and set the threshold to 2 times it
+
+**Acceptance Criteria**
+- §4 records the post-fix baseline with its date and the weeks it was measured on, and the threshold equals 2 times that baseline
+- The next scheduled volume check after the change reports within the new threshold, with its run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-242 — Confirm Render's log retention on the free plan
+**Priority:** P3 (Low)
+**Type:** Operations / Data Lifecycle
+**Owner:** Infrastructure & Operations Owner
+**Source:** PR #2407 review (EPIC-04, v9.20), Product Owner: `application_log_retention_policy.md` and `render_log_retention_policy.md` state 7 days, recorded for the Starter tier and "not re-confirmed for the free plan" — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+ST-21 found that production runs on Render's free plan, not Starter. The 7-day application log retention in both retention policies was recorded for Starter and has not been checked on the free plan, so the policy may state a window Render does not keep. Incident triage relies on that window.
+
+**Scope**
+- Read the log retention shown for production and staging in the Render dashboard (Human-Delegation: dashboard only)
+- Correct both policies' Render rows with the confirmed figure and date
+
+**Acceptance Criteria**
+- Both policies state the free plan's confirmed retention with the date and who confirmed it, and no longer say "not re-confirmed"
+- The confirmation is recorded in the executing cycle's QA evidence log
 
 ---

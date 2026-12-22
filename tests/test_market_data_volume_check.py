@@ -138,6 +138,51 @@ def test_failures_over_2x_baseline_produce_advisory():
     assert "failures 1,400 vs baseline 665" in cmv.build_message(found, report)
 
 
+def test_failures_advisory_names_top_features_by_failures_not_calls():
+    """ST-20 (BLG-OPS-226, v9.20): the 2026-12-14 advisory named
+    POST /signals/generate (most Yahoo calls, no failures). Shape of the
+    2026-12-21 production report."""
+    report = _report({"alpaca_data": (2500, 0), "yahoo": (3500, 1400)})
+    report["by_feature"] = [
+        {"feature": "POST /signals/generate", "total_calls": 2428, "failure_count": 0,
+         "by_service": {"yahoo": 2428}},
+        {"feature": "POST /screener/run", "total_calls": 3038, "failure_count": 10,
+         "by_service": {"alpaca_data": 2500, "yahoo": 538}},
+        {"feature": "GET /positions", "total_calls": 210, "failure_count": 153,
+         "by_service": {"yahoo": 210}},
+        {"feature": "GET /earnings/{ticker}", "total_calls": 99, "failure_count": 99,
+         "by_service": {"yahoo": 99}},
+        {"feature": "GET /positions/{position_id}/gap-risk", "total_calls": 18, "failure_count": 18,
+         "by_service": {"yahoo": 18}},
+        {"feature": "GET /news/{ticker}", "total_calls": 1, "failure_count": 40,
+         "by_service": {"alpaca_news": 1}},  # fails on another provider only
+    ]
+    found = cmv.find_exceedances(report, _baseline())
+    assert [(f["source"], f["measure"]) for f in found] == [("yahoo", "failures"), ("combined", "failures")]
+    lines = cmv.build_message(found, report).split("\n")
+    assert lines[1] == (
+        "- yahoo: failures 1,400 vs baseline 665. Top features: GET /positions (153 failures), "
+        "GET /earnings/{ticker} (99 failures), GET /positions/{position_id}/gap-risk (18 failures)."
+    )
+    assert lines[2] == (
+        "- all sources: failures 1,400 vs baseline 665. Top features: GET /positions (153 failures), "
+        "GET /earnings/{ticker} (99 failures), GET /news/{ticker} (40 failures)."
+    )
+
+
+def test_failure_ranking_skips_features_without_failures_or_without_the_source():
+    report = {"by_feature": [
+        {"feature": "POST /signals/generate", "failure_count": 0, "by_service": {"yahoo": 2428}},
+        {"feature": "GET /positions", "failure_count": 7, "by_service": {"yahoo": 28}},
+        {"feature": "GET /news/{ticker}", "failure_count": 40, "by_service": {"alpaca_news": 1}},
+    ]}
+    assert cmv.top_features(report, "yahoo", measure="failures") == ["GET /positions (7 failures)"]
+    assert cmv.top_features(report, "combined", measure="failures") == [
+        "GET /news/{ticker} (40 failures)", "GET /positions (7 failures)"]
+    # Calls advisories still rank by calls.
+    assert cmv.top_features(report, "yahoo") == ["POST /signals/generate (2,428 calls)", "GET /positions (28 calls)"]
+
+
 def test_combined_calls_over_2x_produces_advisory_naming_all_sources():
     """The §4 source rows sum to the Combined row, so combined calls exceed 2x
     only alongside a source; both lines are reported, combined with the

@@ -1,8 +1,8 @@
 **Owner:** FinOps & Resource Architect
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-06-01
+**Version:** 1.1
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — plan row corrected: production is on Render's free plan, not Starter); prior — 2026-06-01
 **Cycle:** 2026-06-01__release-v4.8 (ST-04 — BLG-OPS-46)
 
 ---
@@ -19,9 +19,9 @@ On 2026-05-31, Render CI build minutes were exhausted mid-sprint during v4.6/v4.
 
 | Plan | Monthly Allocation | Billing Cycle Reset |
 |------|-------------------|---------------------|
-| Render Starter (current) | 400 minutes/month | 1st of each calendar month |
+| Render free plan (current; corrected 2026-12-22, versions before 1.1 said Starter) | Not recorded: confirm in the Render dashboard | 1st of each calendar month |
 
-**Note:** The exact plan and allocation should be verified against the Render dashboard at `dashboard.render.com` → Account → Billing. The 400-minute figure is the Render Starter plan default as of 2026. If the team has upgraded to a higher plan, update this table accordingly.
+**Note:** The exact plan and allocation should be verified against the Render dashboard at `dashboard.render.com` → Account → Billing. The 400-minute figure this table used was the Render Starter default; production is on the free plan (confirmed by the user on 2026-12-14, `docs/ops/render_free_plan_decision_2026-12-22.md`), so the thresholds below apply to whatever allocation the dashboard shows. If the plan changes, update this table.
 
 ---
 

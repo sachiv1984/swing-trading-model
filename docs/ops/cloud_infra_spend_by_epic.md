@@ -1,12 +1,12 @@
 Owner: FinOps & Resource Architect
 Class: Operational Record (Class 3)
 Status: Active
-Last Updated: 2026-08-08
+Last Updated: 2026-12-22 (ST-23, BLG-OPS-208, EPIC-04, v9.20 — second production storage reading, 42 MB, run 51036717503; quarterly schedule); prior — 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — production plan corrected: Render's free plan, not Starter; production spend is $0); prior — 2026-08-08
 Story: ST-23 (BLG-OPS-123, EPIC-05, v8.4) — storage-growth trend view added; ST-12 (BLG-OPS-120, EPIC-12, v7.9) — original cost-tag report
 
 # Cloud Infrastructure Spend Attribution by EPIC
 
-> **This report covers $0/month staging resources only — it does not attribute actual (paid, production) spend to any EPIC.** Production runs on Render's Starter tier (paid) per `docs/ops/arc5_hosting_cost_projection.md`, but production services have no git history in this repo (dashboard-managed) and are therefore out of this report's scope — see § "Known limitation". Do not read this document as "cost attribution solved."
+> **This report covers $0/month staging resources only — it does not attribute actual (paid, production) spend to any EPIC.** Production runs on Render's free plan ($0; confirmed by the user on 2026-12-14 — earlier versions said the paid Starter tier, see `docs/ops/render_free_plan_decision_2026-12-22.md`), but production services have no git history in this repo (dashboard-managed) and are therefore out of this report's scope — see § "Known limitation". Do not read this document as "cost attribution solved."
 
 ## Purpose
 
@@ -35,7 +35,7 @@ Both staging resources are on Render's free tier — **$0/month attributable spe
 
 ### Resources not defined in this repository (production)
 
-Per `render.yaml`'s own header comment: "Production services are managed separately in the Render dashboard — this file only defines staging." Production is where actual paid spend lives (`docs/ops/arc5_hosting_cost_projection.md` records the backend API on Render's **Starter** tier, a paid plan), but:
+Per `render.yaml`'s own header comment: "Production services are managed separately in the Render dashboard — this file only defines staging." Production's backend API is on Render's **free plan** (corrected 2026-12-22; this section first said the paid Starter tier), so it adds no Render spend today. Were it moved to a paid plan:
 
 - Production services have no git history in this repository — there is no version-controlled record of which EPIC provisioned or resized them.
 - Render's dashboard is the only source of truth for production plan tier and actual dollar spend; this document cannot reproduce that from repo state alone.
@@ -79,11 +79,44 @@ Per `render.yaml`'s own header comment: "Production services are managed separat
 
 **Trend note:** this is the first recorded snapshot — a single point establishes the tracking mechanism and baseline, not yet a multi-point trend. The workflow is deliberately kept as a reusable, re-runnable tool (not a one-off) so that re-running it periodically (e.g. alongside a future backlog/grooming cycle, or on a schedule if growth monitoring becomes a higher priority) builds the actual trend over time from this baseline. At 16 MB total with the two fastest-growing tables (`trade_history` 21 rows, `signals` 389 rows) both well under any Supabase free-tier storage concern, there is no cost signal here warranting closer monitoring cadence today — noted for context, not as a recommendation to add scheduling now.
 
+**Second snapshot — 2026-12-22T10:42:00Z** (ST-23, BLG-OPS-208, EPIC-04, v9.20; `db-storage-size-snapshot.yml` run 51036717503, dispatched with the user's permission):
+
+| Metric | Value | Change since 2026-08-08 |
+|--------|-------|-------------------------|
+| Total database size | 42 MB (43,789,459 bytes) | +26 MB (×2.7) in 136 days |
+
+**Top 10 tables by size:**
+
+| Table | Size |
+|-------|------|
+| `api_call_log` | 24 MB |
+| `screener_results` | 816 kB |
+| `alert_evaluations` | 424 kB |
+| `signals` | 376 kB |
+| `backtest_trades` | 360 kB |
+| `notifications` | 304 kB |
+| `pre_entry_validation_log` | 248 kB |
+| `ticker_universe` | 232 kB |
+| `positions` | 192 kB |
+| `trade_history` | 192 kB |
+
+**Row counts:**
+
+| Table | Rows |
+|-------|------|
+| `trade_history` | 26 |
+| `signals` | 759 |
+| `trade_plans` | 13 |
+
+**Trend note:** almost all the growth is `api_call_log` (added v9.5, BLG-OPS-154), now 24 MB, **57% of the database**. That passes the "over 10% of the database" trigger in `docs/operations/application_log_retention_policy.md`, so its 90-day retention is due for review (BLG-OPS-240). The other tables grew by kilobytes. `claude_audit_log` and `gemini_audit_log` are 64 kB each (0.1%; log-table query added by the ST-23 review, run 51038343636). The database is at 8% of the Free plan's 500 MB.
+
+**Schedule:** from this reading on, the workflow runs quarterly (06:00 UTC on 1 January, April, July and October; next 2027-01-01). It sends each reading by Telegram (the job fails if the message is not delivered), so the row can be appended here even after GitHub deletes the run log 90 days later; it also reports the three log tables' sizes and share of the database.
+
 ## Maintenance
 
 Update the "Resources defined in this repository" table whenever `render.yaml` changes materially (new service, plan-tier change) — add a row or extend the "Notable changes by EPIC" column citing the commit and EPIC/ST ID, the same way `git log --follow -- render.yaml` was used to reconstruct the table above.
 
-Re-run `.github/workflows/db-storage-size-snapshot.yml` periodically and append a new snapshot row/date to the "Database Storage Growth Trend" section above to extend the trend.
+`.github/workflows/db-storage-size-snapshot.yml` runs quarterly (ST-23, v9.20). Append each reading (from the Telegram message, or the run log within 90 days) to the "Database Storage Growth Trend" section above.
 
 ## Sign-Off — ST-23 (BLG-OPS-123)
 

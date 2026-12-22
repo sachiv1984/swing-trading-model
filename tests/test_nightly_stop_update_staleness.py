@@ -12,6 +12,7 @@ disturbed (RISK-04). AC-02 ("a successful run clears it") is the mirror
 case: a recent, "ok"-status run is not overdue.
 """
 import sys
+import pytest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -35,15 +36,25 @@ def test_recent_successful_run_is_not_overdue():
     assert "within the" in reason
 
 
-def test_never_run_is_overdue():
-    """No trailing_stop run recorded at all (e.g. a genuinely missed run,
-    or process just restarted) -- must alert, not silently pass."""
+def test_never_run_is_unknown_not_overdue():
+    """No trailing_stop run recorded since the process started: on the free
+    plan this is the normal state after a restart, indistinguishable from a
+    missed run, so it is unknown (None), not overdue (PR #2407 review)."""
     now = datetime.now(timezone.utc)
     overdue, reason = is_nightly_stop_update_overdue(
         last_run_utc=None, last_status="never_run", now=now
     )
-    assert overdue is True
+    assert overdue is None
     assert "no trailing_stop run has been recorded" in reason
+    assert "BLG-OPS-239" in reason
+
+
+@pytest.mark.parametrize("last_status", ["never_run", "error", None])
+def test_no_run_time_is_unknown_whatever_the_status(last_status):
+    overdue, _ = is_nightly_stop_update_overdue(
+        last_run_utc=None, last_status=last_status, now=datetime.now(timezone.utc)
+    )
+    assert overdue is None
 
 
 def test_deliberately_stale_missed_run_is_detected():
@@ -98,3 +109,25 @@ def test_custom_threshold_is_respected():
         threshold_hours=24,
     )
     assert overdue is True
+
+
+# ST-21 (BLG-OPS-227, v9.20): the free-plan instance sleeps, and the 30 s read
+# timed out in 28 of the last 30 runs. main() wakes it first.
+def test_main_wakes_the_api_before_reading_scheduler_health(monkeypatch):
+    from unittest.mock import patch
+
+    import check_nightly_stop_update_staleness as staleness
+
+    order = []
+    monkeypatch.setenv("API_URL", "https://api.example")
+    monkeypatch.setenv("API_KEY", "k")
+    monkeypatch.setattr(sys, "argv", ["check"])
+    recent = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    with patch.object(staleness, "warm_up", side_effect=lambda url, **kw: order.append(("warm", url))), \
+         patch.object(staleness, "get_scheduler_health", side_effect=lambda url, key: order.append(("read", url)) or {
+             "jobs": {"trailing_stop": {"last_run_utc": recent, "last_status": "ok"}}}):
+        try:
+            staleness.main()
+        except SystemExit as exc:
+            assert exc.code == 0
+    assert order == [("warm", "https://api.example"), ("read", "https://api.example")]

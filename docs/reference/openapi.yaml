@@ -2,7 +2,7 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.60.0
+  version: 3.60.1
   # v3.59.0 (2026-12-15, ST-21, EPIC-03, v9.19, BLG-BE-228): POST /positions/{position_id}/exit gains optional idempotency_key
   # (a repeat is recorded once, already_recorded: true on the replay) and a 409 for a position changed mid-exit.
   # Numbered 3.59.0 because EPIC-05's branch holds 3.58.x.
@@ -7334,6 +7334,12 @@ components:
         - type: object
           properties:
             initial_stop: { type: number }
+            stop_price_native:
+              type: number
+              description: v9.20 ST-21 (BLG-OPS-235) — documented here to match position_endpoints.md. The stop in the position's native currency; 0.0 during the grace period. GET /positions returns the stop under this name, not current_stop.
+            current_trailing_stop_native:
+              type: number
+              description: v9.20 ST-21 (BLG-OPS-235) — documented here to match position_endpoints.md (field added v8.9 ST-02, BLG-BE-103). Native-currency counterpart of current_trailing_stop.
             atr_value: { type: number }
             atr_calculated_at:
               type: string

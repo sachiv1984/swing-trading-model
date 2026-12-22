@@ -1,8 +1,8 @@
 **Owner:** FinOps & Resource Architect
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-05-30
+**Version:** 1.1
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — production plan corrected from Starter to Render's free plan; §2.1, §4.4 and the conclusion re-stated); prior — 2026-05-30
 **Story:** ST-10 (BLG-OPS-40, EPIC-03, v4.6)
 **Reference baseline:** `docs/ops/api_performance_baseline.md` v2.0
 **Reference ADR:** `docs/specs/si02/arc5_backend_architecture_review.md` v1.0
@@ -26,9 +26,9 @@ This document assesses the additional compute and infrastructure cost introduced
 
 | Component | Configuration |
 |-----------|--------------|
-| Backend API | Render Starter tier (single instance, auto-deploy from main) |
+| Backend API | Render **free plan** (single instance, auto-deploy from main; sleeps after 15 idle minutes). Confirmed by the user on 2026-12-14; versions before 1.1 said Starter. See `docs/ops/render_free_plan_decision_2026-12-22.md` |
 | Database | Supabase with Supavisor transaction pooling enabled (port 6543, `?pgbouncer=true`) since v2.7 (2026-04-16) |
-| Workers | None — Render Starter does not support background worker dynos |
+| Workers | None. Scheduled work runs as GitHub Actions calling API routes (`scheduled_workflows_inventory.md`) |
 | Cron jobs | Not provisioned for this system |
 | Redis / queue | Not provisioned |
 
@@ -122,15 +122,15 @@ Supavisor transaction pooler allocates connections from a shared pool:
 
 ### 4.4 Render Monthly Cost
 
-SI-02 adds no new Render services. The existing single web service instance handles the endpoint. At Render Starter pricing:
+SI-02 adds no new Render services. The existing single web service instance handles the endpoint. Production is on Render's free plan (corrected 2026-12-22; this section first assumed Starter pricing):
 
 | Item | Current cost | Change from SI-02 |
 |------|-------------|-------------------|
-| Web service (Starter) | Fixed monthly fee | No change |
+| Web service (free plan) | $0 | No change |
 | Supabase (existing tier) | Fixed or usage-based | Negligible: < 10KB data transferred per call, 2–5 calls/week |
 | Additional services | None | None (no worker, no cron, no Redis) |
 
-**Estimated incremental cost: $0.00/month** at current usage patterns and Render Starter pricing.
+**Estimated incremental cost: $0.00/month** at current usage patterns on Render's free plan.
 
 ---
 
@@ -150,7 +150,7 @@ SI-02 adds no new Render services. The existing single web service instance hand
 
 ## 6. Recommendation
 
-**Current Render Starter tier is adequate for SI-02 load at current data volume and usage patterns.**
+**The current Render plan is adequate for SI-02 load at current data volume and usage patterns.** (This conclusion was first written for a Starter instance. On the free plan, the only added cost is the start-up wait on the first request after 15 idle minutes, which `docs/ops/render_free_plan_decision_2026-12-22.md` accepts.)
 
 Quantified basis:
 - SI-02 adds ~300ms of Supavisor-pooled query time per call (consistent with existing analytics cluster)

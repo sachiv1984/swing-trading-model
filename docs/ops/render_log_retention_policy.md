@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-09-10 (ST-13, BLG-OPS-94, v9.3 — §3.1 claude_audit_log retention updated from indefinite to 730 days, enforced daily; see docs/ops/ai_audit_log_retention_policy.md); prior — 2026-05-31
+**Version:** 1.2
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — §2 plan row corrected: production and staging are on Render's free plan, not Starter; retention figure marked for dashboard confirmation); prior — 2026-09-10 (ST-13, BLG-OPS-94, v9.3 — §3.1 claude_audit_log retention updated from indefinite to 730 days, enforced daily; see docs/ops/ai_audit_log_retention_policy.md); prior — 2026-05-31
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Backlog ref:** BLG-OPS-31
 **Cycle:** 2026-05-31__release-v4.7 (ST-07)
@@ -30,13 +30,13 @@ This document records the policy review and the decision made by the Infrastruct
 | Parameter | Value | Notes |
 |-----------|-------|-------|
 | Platform | Render (production and staging hosting) |  |
-| Current plan tier | Starter / Indie (as of v4.0) | Render Starter plan for web services |
-| Log retention window | **7 days** (Render default for Starter tier) | Render streams logs in real-time; retained logs viewable in dashboard for 7 days |
+| Current plan tier | Free (production and staging) | Corrected 2026-12-22: versions before 1.2 said Starter / Indie. Production's free plan was confirmed by the user on 2026-12-14; staging's is in `render.yaml`. See `docs/ops/render_free_plan_decision_2026-12-22.md` |
+| Log retention window | **7 days** (recorded for the Starter tier at v4.0; not re-confirmed for the free plan in the Render dashboard) | Render streams logs in real-time; retained logs viewable in dashboard for 7 days |
 | Log types covered | Application stdout/stderr (FastAPI/Uvicorn output) | HTTP request logs, exception traces, startup/shutdown messages |
 | Log export | Not configured (manual only via dashboard copy) | No automated log shipping to external store (S3, Datadog, etc.) |
 | Log search | Available in dashboard within retention window | No long-term search capability beyond 7 days |
 
-**Render's 7-day retention window means application stdout logs older than 7 days are not recoverable from the Render dashboard.** This is a structural constraint of the current plan tier and cannot be extended without upgrading to a paid Render plan that includes log drain or extended retention.
+**Render's 7-day retention window means application stdout logs older than 7 days are not recoverable from the Render dashboard.** This is a structural constraint of the current plan and cannot be extended without moving to a paid Render plan that includes log drain or extended retention.
 
 ---
 

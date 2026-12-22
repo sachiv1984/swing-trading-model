@@ -145,12 +145,49 @@ def is_expected_status(url: str, status: int) -> bool:
     return (host, status) in EXPECTED_STATUSES
 
 
+# ST-20 (BLG-OPS-226, v9.20): yfinance's session-token request. Its result
+# drives utils/yahoo_info's token back-off.
+YAHOO_TOKEN_PATH = "/v1/test/getcrumb"
+
+
+TOKEN_MAX_LENGTH = 64
+
+
+def token_issued(response) -> bool:
+    """Whether a getcrumb answer holds a token. Yahoo can refuse with HTTP
+    200 and an empty body, "Too Many Requests" or an HTML page (ST-20
+    review, v9.20), so only a token-shaped body counts: not empty, at most
+    TOKEN_MAX_LENGTH characters, no whitespace and no "<". That rejects
+    everything yfinance 1.7.0 (`YfData._get_crumb_basic`) and
+    screener_data_service reject, and any HTML page however it starts."""
+    try:
+        text = (getattr(response, "text", "") or "").strip()
+    except Exception:  # unreadable body: no token
+        return False
+    return (0 < len(text) <= TOKEN_MAX_LENGTH
+            and "<" not in text
+            and not any(ch.isspace() for ch in text))
+
+
+def _note_yahoo_token(success: bool) -> None:
+    try:
+        from utils import yahoo_info
+        if success:
+            yahoo_info.note_token_ok()
+        else:
+            yahoo_info.note_token_refused()
+    except Exception as exc:  # never let attribution break the provider call
+        logger.warning("Yahoo token state update failed: %s", exc)
+
+
 def record_call(url: str, success: bool) -> None:
     """Buffer one call if `url` is a provider; flush when the buffer is full."""
     classified = classify(url)
     if classified is None:
         return
     service, path = classified
+    if service == "yahoo" and path == YAHOO_TOKEN_PATH:
+        _note_yahoo_token(success)
     row = (service, path, get_feature(), success, datetime.now(timezone.utc))
     with _buffer_lock:
         _buffer.append(row)
@@ -188,7 +225,10 @@ def _wrap_request(original):
             record_call(str(url), False)
             raise
         status = getattr(response, "status_code", 200) or 200
-        record_call(str(url), status < 400 or is_expected_status(str(url), status))
+        success = status < 400 or is_expected_status(str(url), status)
+        if success and classify(str(url)) == ("yahoo", YAHOO_TOKEN_PATH):
+            success = token_issued(response)
+        record_call(str(url), success)
         return response
 
     request._api_attribution_original = original
