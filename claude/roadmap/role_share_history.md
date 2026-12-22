@@ -2,7 +2,7 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-11-18 (roadmap rebalance `2026-11-18__scheduled` §7.2 — v9.15, v9.16 and v9.17 rows, breakdowns and the v9.15–v9.17 rolling line appended via `scripts/compute_role_share_history.py`); prior — 2026-11-03 (roadmap rebalance `2026-11-03__scheduled` §7.2 — v9.13 and v9.14 rows, breakdowns and the v9.12–v9.14 rolling line appended); prior — 2026-10-17 (ST-40, EPIC-06, v9.13, BLG-GOV-387 — v9.8–v9.10 rolling line's compound count corrected); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` §7.2 — v9.18, v9.19 and v9.20 rows, breakdowns and the v9.18–v9.20 rolling line appended via `scripts/compute_role_share_history.py`); prior — 2026-11-18 (roadmap rebalance `2026-11-18__scheduled` §7.2 — v9.15, v9.16 and v9.17 rows, breakdowns and the v9.15–v9.17 rolling line appended via `scripts/compute_role_share_history.py`); prior — 2026-11-03 (roadmap rebalance `2026-11-03__scheduled` §7.2 — v9.13 and v9.14 rows, breakdowns and the v9.12–v9.14 rolling line appended); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Created by:** ST-33 (BLG-GOV-341, EPIC-06, v9.8) — interim; migrated to this canonical home by ST-26 (BLG-GOV-353, EPIC-04, v9.9)
 
@@ -41,6 +41,9 @@ Migrated verbatim from the interim cycle-scoped copy `claude/cycles/2026-09-28__
 | 2026-11-03__release-v9.15 | 2026-11-03 | 44 | Frontend Specifications & UX Documentation Owner | 5 | 11.4% | Frontend Specifications & UX Documentation Owner — 8.50 (19.3%) |
 | 2026-11-06__release-v9.16 | 2026-11-06 | 30 | Head of Engineering | 5 | 16.7% | Head of Engineering — 8.00 (26.7%) |
 | 2026-11-11__release-v9.17 | 2026-11-11 | 20 | Head of Engineering; Head of UX & Design | 6 | 30.0% | Head of Engineering — 7.33 (36.7%) |
+| 2026-11-18__release-v9.18 | 2026-11-18 | 40 | Head of UX & Design; Frontend Specifications & UX Documentation Owner | 5 | 12.5% | Head of Engineering — 9.83 (24.6%) |
+| 2026-12-10__release-v9.19 | 2026-12-10 | 42 | Infrastructure & Operations Owner | 4 | 9.5% | Frontend Specifications & UX Documentation Owner — 6.83 (16.3%) |
+| 2026-12-17__release-v9.20 | 2026-12-17 | 36 | AI Compliance & Governance Officer; Backend Engineering Patterns Owner | 4 | 11.1% | Backend Engineering Patterns Owner — 4.83 (13.4%) |
 
 **Rolling 3-cycle aggregate (v9.7–v9.9, 105 total stories — appended by roadmap rebalance `2026-10-06__scheduled`):** Head of Specs Team (solo bucket) leads at 17 stories (16.2%) — 5 (v9.7) + 12 (v9.8) + 0 (v9.9). Next: Director of Quality 13 (12.4%), Frontend Specifications & UX Documentation Owner 11 (10.5%), Head of Specs Team; PMO Lead 10 (9.5%), Director of Quality; QA & Testing Owner 9 (8.6%). Raw-tally method. Below the 40% advisory ceiling — no advisory required. **Method note:** every one of v9.9's 35 Owner values is a compound string, so v9.9 contributes nothing to any solo bucket; the raw tally under-reports single-role load for that cycle. A split-credit secondary tally is tracked as `BLG-GOV-372`.
 
@@ -51,6 +54,8 @@ Migrated verbatim from the interim cycle-scoped copy `claude/cycles/2026-09-28__
 **Rolling 3-cycle aggregate (v9.12–v9.14, 141 total stories — appended by roadmap rebalance `2026-11-03__scheduled`, which also appended the v9.13 and v9.14 rows; neither had been added because no rebalance ran between them):** AI Compliance & Governance Officer; Backend Engineering Patterns Owner (compound bucket) leads at 13 stories (9.2%) — 4 (v9.12) + 5 (v9.13) + 4 (v9.14). Next: QA & Testing Owner 10 (7.1%), Infrastructure & Operations Owner 7 (5.0%). Raw-tally method. Below the 40% advisory ceiling.
 
 **Rolling 3-cycle aggregate (v9.15–v9.17, 94 total stories — appended by roadmap rebalance `2026-11-18__scheduled`, which also appended the v9.15, v9.16 and v9.17 rows; none had been added because no rebalance ran between them):** Head of Engineering (single-role bucket) and Head of Engineering; Head of UX & Design (compound bucket) tie at 10 stories each (10.6%) — 4 + 5 + 1 and 0 + 4 + 6. Next: Frontend Specifications & UX Documentation Owner 7 (7.4%). Raw-tally method. Below the 40% advisory ceiling. Split-credit leader: Head of Engineering 22.33 (23.8%).
+
+**Rolling 3-cycle aggregate (v9.18–v9.20, 118 total stories — appended by roadmap rebalance `2026-12-22__scheduled`, which also appended the v9.18, v9.19 and v9.20 rows; none had been added because no rebalance ran between them):** three buckets tie at 7 stories each (5.9%): Head of UX & Design; Frontend Specifications & UX Documentation Owner (5 + 2 + 0), Frontend Specifications & UX Documentation Owner; Head of Engineering, and Head of Engineering (single-role). Raw-tally method. Below the 40% advisory ceiling. Split-credit leader: Head of Engineering 20.99 (17.8%).
 
 *Prior window, kept for reference:* v9.6–v9.8 (102 total stories): Head of Specs Team leads at 18 stories (17.6%), as used by the `2026-09-30__scheduled` rebalance. Below the 40% advisory ceiling.
 
@@ -626,3 +631,163 @@ Split-credit (secondary; each story's credit shared equally across its named rol
 | PMO Lead | 0.50 | 2.5% |
 | QA & Testing Owner | 0.50 | 2.5% |
 | Metrics Definitions & Analytics Owner | 0.33 | 1.7% |
+
+### 2026-11-18__release-v9.18 (40 stories)
+
+| Role | Count | Share |
+|------|-------|-------|
+| Head of UX & Design; Frontend Specifications & UX Documentation Owner | 5 | 12.5% |
+| Head of Engineering; Frontend Specifications & UX Documentation Owner | 3 | 7.5% |
+| Frontend Specifications & UX Documentation Owner | 3 | 7.5% |
+| Frontend Specifications & UX Documentation Owner; Head of Engineering | 3 | 7.5% |
+| Head of Engineering | 3 | 7.5% |
+| QA & Testing Owner | 2 | 5.0% |
+| Head of Specs Team; Head of Engineering | 2 | 5.0% |
+| Infrastructure & Operations Owner; Head of Engineering | 2 | 5.0% |
+| Cybersecurity & Trust Lead; Product Owner | 1 | 2.5% |
+| QA & Testing Owner; Frontend Specifications & UX Documentation Owner | 1 | 2.5% |
+| Product Owner; Head of UX & Design | 1 | 2.5% |
+| Head of UX & Design; Frontend Specifications & UX Documentation Owner; Head of Engineering | 1 | 2.5% |
+| Metrics Definitions & Analytics Owner; API Contracts & Documentation Owner | 1 | 2.5% |
+| Product Owner; Metrics Definitions & Analytics Owner; Data Model & Domain Schema Owner | 1 | 2.5% |
+| Head of Specs Team; Head of UX & Design | 1 | 2.5% |
+| QA & Testing Owner; Head of Engineering | 1 | 2.5% |
+| Head of Specs Team; QA & Testing Owner | 1 | 2.5% |
+| Head of Specs Team | 1 | 2.5% |
+| Backend Engineering Patterns Owner; Data Model & Domain Schema Owner; Strategy Rules & System Intent Owner | 1 | 2.5% |
+| Head of Engineering; Metrics Definitions & Analytics Owner | 1 | 2.5% |
+| Infrastructure & Operations Owner | 1 | 2.5% |
+| Infrastructure & Operations Owner; QA & Testing Owner | 1 | 2.5% |
+| Director of Quality; Head of Engineering | 1 | 2.5% |
+| AI Compliance & Governance Officer; Backend Engineering Patterns Owner | 1 | 2.5% |
+| AI Compliance & Governance Officer; Product Owner | 1 | 2.5% |
+
+Split-credit (secondary; each story's credit shared equally across its named roles):
+
+| Role | Split Credit | Share |
+|------|--------------|-------|
+| Head of Engineering | 9.83 | 24.6% |
+| Frontend Specifications & UX Documentation Owner | 9.33 | 23.3% |
+| QA & Testing Owner | 4.00 | 10.0% |
+| Head of UX & Design | 3.83 | 9.6% |
+| Head of Specs Team | 3.00 | 7.5% |
+| Infrastructure & Operations Owner | 2.50 | 6.2% |
+| Product Owner | 1.83 | 4.6% |
+| Metrics Definitions & Analytics Owner | 1.33 | 3.3% |
+| AI Compliance & Governance Officer | 1.00 | 2.5% |
+| Backend Engineering Patterns Owner | 0.83 | 2.1% |
+| Data Model & Domain Schema Owner | 0.67 | 1.7% |
+| API Contracts & Documentation Owner | 0.50 | 1.2% |
+| Cybersecurity & Trust Lead | 0.50 | 1.2% |
+| Director of Quality | 0.50 | 1.2% |
+| Strategy Rules & System Intent Owner | 0.33 | 0.8% |
+
+### 2026-12-10__release-v9.19 (42 stories)
+
+| Role | Count | Share |
+|------|-------|-------|
+| Infrastructure & Operations Owner | 4 | 9.5% |
+| Frontend Specifications & UX Documentation Owner; Head of Engineering | 3 | 7.1% |
+| Head of UX & Design; Frontend Specifications & UX Documentation Owner | 2 | 4.8% |
+| Frontend Specifications & UX Documentation Owner; Head of UX & Design | 2 | 4.8% |
+| QA & Testing Owner; Head of UX & Design | 2 | 4.8% |
+| Head of Engineering | 2 | 4.8% |
+| Head of Specs Team; PMO Lead | 2 | 4.8% |
+| Head of Specs Team | 2 | 4.8% |
+| Head of UX & Design; Product Owner | 1 | 2.4% |
+| Head of UX & Design; AI Compliance & Governance Officer | 1 | 2.4% |
+| Frontend Specifications & UX Documentation Owner | 1 | 2.4% |
+| Base44 Frontend Prompt Owner; Head of UX & Design | 1 | 2.4% |
+| QA & Testing Owner; Head of Engineering | 1 | 2.4% |
+| Head of Engineering; Frontend Specifications & UX Documentation Owner | 1 | 2.4% |
+| Head of Engineering; Head of UX & Design | 1 | 2.4% |
+| Metrics Definitions & Analytics Owner; Head of Engineering | 1 | 2.4% |
+| QA Lead | 1 | 2.4% |
+| Backend Engineering Patterns Owner; Data Model & Domain Schema Owner | 1 | 2.4% |
+| Backend Engineering Patterns Owner; Metrics Definitions & Analytics Owner | 1 | 2.4% |
+| AI Compliance & Governance Officer; Backend Engineering Patterns Owner | 1 | 2.4% |
+| Frontend Specifications & UX Documentation Owner; Backend Engineering Patterns Owner | 1 | 2.4% |
+| AI Compliance & Governance Officer; Head of Specs Team | 1 | 2.4% |
+| Cybersecurity & Trust Lead; Frontend Specifications & UX Documentation Owner | 1 | 2.4% |
+| Backend Engineering Patterns Owner; Infrastructure & Operations Owner | 1 | 2.4% |
+| FinOps & Resource Architect; Infrastructure & Operations Owner | 1 | 2.4% |
+| Product Owner; Head of Engineering; Frontend Specifications & UX Documentation Owner | 1 | 2.4% |
+| Head of Engineering; QA & Testing Owner | 1 | 2.4% |
+| Infrastructure & Operations Owner; QA & Testing Owner | 1 | 2.4% |
+| Metrics Definitions & Analytics Owner | 1 | 2.4% |
+| Head of Engineering; Infrastructure & Operations Owner | 1 | 2.4% |
+| Head of Specs Team; Frontend Specifications & UX Documentation Owner | 1 | 2.4% |
+
+Split-credit (secondary; each story's credit shared equally across its named roles):
+
+| Role | Split Credit | Share |
+|------|--------------|-------|
+| Frontend Specifications & UX Documentation Owner | 6.83 | 16.3% |
+| Head of Engineering | 6.83 | 16.3% |
+| Infrastructure & Operations Owner | 6.00 | 14.3% |
+| Head of UX & Design | 5.00 | 11.9% |
+| Head of Specs Team | 4.00 | 9.5% |
+| Backend Engineering Patterns Owner | 2.50 | 6.0% |
+| QA & Testing Owner | 2.50 | 6.0% |
+| Metrics Definitions & Analytics Owner | 2.00 | 4.8% |
+| AI Compliance & Governance Officer | 1.50 | 3.6% |
+| PMO Lead | 1.00 | 2.4% |
+| QA Lead | 1.00 | 2.4% |
+| Product Owner | 0.83 | 2.0% |
+| Base44 Frontend Prompt Owner | 0.50 | 1.2% |
+| Cybersecurity & Trust Lead | 0.50 | 1.2% |
+| Data Model & Domain Schema Owner | 0.50 | 1.2% |
+| FinOps & Resource Architect | 0.50 | 1.2% |
+
+### 2026-12-17__release-v9.20 (36 stories)
+
+| Role | Count | Share |
+|------|-------|-------|
+| AI Compliance & Governance Officer; Backend Engineering Patterns Owner | 4 | 11.1% |
+| Director of Quality; QA & Testing Owner | 3 | 8.3% |
+| Head of Engineering | 2 | 5.6% |
+| Cybersecurity & Trust Lead; Infrastructure & Operations Owner | 2 | 5.6% |
+| Backend Engineering Patterns Owner; Metrics Definitions & Analytics Owner | 2 | 5.6% |
+| Infrastructure & Operations Owner | 2 | 5.6% |
+| Head of Specs Team | 2 | 5.6% |
+| Head of Engineering; Frontend Specifications & UX Documentation Owner | 1 | 2.8% |
+| Head of Engineering; Frontend Specifications & UX Documentation Owner; Head of UX & Design | 1 | 2.8% |
+| Head of UX & Design; Head of Engineering | 1 | 2.8% |
+| Frontend Specifications & UX Documentation Owner; Head of Engineering | 1 | 2.8% |
+| QA & Testing Owner; Director of Quality | 1 | 2.8% |
+| Base44 Frontend Prompt Owner | 1 | 2.8% |
+| Cybersecurity & Trust Lead | 1 | 2.8% |
+| Cybersecurity & Trust Lead; Data Model & Domain Schema Owner; Backend Engineering Patterns Owner | 1 | 2.8% |
+| Base44 Frontend Prompt Owner; Cybersecurity & Trust Lead | 1 | 2.8% |
+| Infrastructure & Operations Owner; FinOps & Resource Architect | 1 | 2.8% |
+| Infrastructure & Operations Owner; Head of Engineering | 1 | 2.8% |
+| Data Model & Domain Schema Owner | 1 | 2.8% |
+| Frontend Specifications & UX Documentation Owner | 1 | 2.8% |
+| Product Owner; Backend Engineering Patterns Owner | 1 | 2.8% |
+| Backend Engineering Patterns Owner | 1 | 2.8% |
+| Data Model & Domain Schema Owner; Metrics Definitions & Analytics Owner | 1 | 2.8% |
+| Frontend Specifications & UX Documentation Owner; API Contracts & Documentation Owner | 1 | 2.8% |
+| Metrics Definitions & Analytics Owner | 1 | 2.8% |
+| QA Lead | 1 | 2.8% |
+
+Split-credit (secondary; each story's credit shared equally across its named roles):
+
+| Role | Split Credit | Share |
+|------|--------------|-------|
+| Backend Engineering Patterns Owner | 4.83 | 13.4% |
+| Head of Engineering | 4.33 | 12.0% |
+| Infrastructure & Operations Owner | 4.00 | 11.1% |
+| Cybersecurity & Trust Lead | 2.83 | 7.9% |
+| Frontend Specifications & UX Documentation Owner | 2.83 | 7.9% |
+| Metrics Definitions & Analytics Owner | 2.50 | 6.9% |
+| AI Compliance & Governance Officer | 2.00 | 5.6% |
+| Director of Quality | 2.00 | 5.6% |
+| Head of Specs Team | 2.00 | 5.6% |
+| QA & Testing Owner | 2.00 | 5.6% |
+| Data Model & Domain Schema Owner | 1.83 | 5.1% |
+| Base44 Frontend Prompt Owner | 1.50 | 4.2% |
+| QA Lead | 1.00 | 2.8% |
+| Head of UX & Design | 0.83 | 2.3% |
+| API Contracts & Documentation Owner | 0.50 | 1.4% |
+| FinOps & Resource Architect | 0.50 | 1.4% |
+| Product Owner | 0.50 | 1.4% |

@@ -1660,3 +1660,25 @@ Zero active initiatives post-v2.2 ship. Extended-tier horizon review confirmed n
 **Workforce impact:** None — no work was scheduled against any of the four.
 **Rationale:** Each is covered or contradicted by what has shipped since it was deferred: Position Correlation Analysis by Market Correlation Analysis (MKT-COR, v2.7); Backtesting Module by PO-05 Lightweight Replay Mode (v9.7) and the strategy backtest engine; Full Compliance Scoring by the Arc 5 composite compliance score (v4.1); Customisable Dashboard Layout by the adopted Phase 4 brief, which makes the Dashboard calmer and fixed by job (DL-089). Keeping them deferred kept four planning entries alive with no path to delivery. A future need beyond what shipped is a new idea through `run ideas`. The other three deferred initiatives (Multi-Portfolio Support, Mobile App, BLG-TECH-05 Prometheus) were re-confirmed deferred by ST-45 and are unchanged. ST-44's four product-scope exclusions were all re-confirmed (next re-confirmation due at `completed_cycle_count` 101), so no exclusion changes.
 **Decision owner:** Product Owner (the user, in session, accepting all four recommended kills).
+
+## DL-091
+
+**Date:** 2026-12-22
+**Cycle:** Roadmap rebalance `2026-12-22__scheduled` (Standard tier; scheduled, no completion event; run per `BLG-GOV-438`).
+**Decision type:** No initiative change. Add a v9.21 Now-horizon section (STEP 8.1 Option (a)) committing 11 backlog items, including a Production Correctness Fast-Track promotion (`BLG-OPS-238`, P1) and two build-and-ship U-items for the mandatory pull-forwards.
+**Initiatives affected:** None added or stopped (0 active initiatives, 21st consecutive cycle).
+**Displacement:** None. The commitments are backlog items within Release Planning's capacity band, not roadmap initiatives. STEP 9.0: additions 0, kills 0. The `BLG-OPS-238` fast-track displaces no item; it is seated ahead of P3 work.
+**Workforce impact:** v9.21 opens with ≈ 8.5–12 days committed of the ~24–28-day band: `BLG-OPS-238`, `BLG-OPS-239`, `BLG-OPS-240`, `BLG-AI-44`, `BLG-OPS-234`, `BLG-OPS-235`, `BLG-SEC-48` (switch-on), `BLG-FEAT-105`, `BLG-FEAT-106`, `BLG-SPEC-249`, `BLG-GOV-429`. Release Planning fills the rest.
+**Rationale:** (1) **STEP 8.0:** `BLG-OPS-238` is a P1 correctness item (production shows no earnings dates, sectors or gap-risk warnings since 2026-12-02), so it leads the Now horizon. (2) **Product Value Ratio** 0.449 (Advisory, 3rd consecutive Advisory reading, improving; U=75, G=19, D=69, P=4 of 167, v9.16–v9.20); effort-weighted 0.604. The sustained-Advisory clause applies (≥ 1 build-and-ship U-item). (3) **Skill-Silo** 55.6% pooled (65/117, v9.18–v9.20), improved from 60.2% but the 6th consecutive reading above the 40% ceiling; the sustained-failure clause applies (≥ 2 build-and-ship U-items). Both are met by `BLG-FEAT-105` and `BLG-FEAT-106`, read as overlapping requirements (the larger count governs; clarification filed as `BLG-GOV-442`). (4) **Idea intake** `IW-20261222-01` (full roster by PO choice, 23 submissions): all 23 classified Backlog by the Product Owner and filed as 17 items (`BLG-FEAT-105`, `BLG-FEAT-106`, `BLG-FE-364`, `BLG-FE-365`, `BLG-AI-47`, `BLG-SPEC-250`, `BLG-GOV-439`–`444`, `BLG-OPS-243`, `BLG-OPS-244`, `BLG-QA-293`–`295`); 0 rejected. (5) **SI-02:** a live production read through the read-only Supabase MCP server found the gate query's join defective (0 by §2.4's join, 5 by `position_id`); the gate is NOT MET either way; `BLG-SPEC-249` corrects the definition. (6) **Cross-role** max 5.9% raw (three-way tie), split-credit Head of Engineering 17.8% — no advisory.
+**Decision owner:** Product Owner (STEP 4 classification, STEP 8.1 Option (a), the v9.21 commitments). Decisions given by the user in session; other roles agent-mediated (`execution_prompt.md` §5.3).
+
+## DL-092
+
+**Date:** 2026-12-22
+**Cycle:** Roadmap rebalance `2026-12-22__scheduled`.
+**Decision type:** STEP 7.3 mandatory review — ready-pool capacity gap. Option (b): introduce a secondary prioritisation pass within the P3 tier (sub-tiering).
+**Initiatives affected:** None.
+**Displacement:** None.
+**Workforce impact:** None now. `BLG-GOV-439` (P2, v9.21, S ~0.5–1d) changes Release Planning and `groom backlog` so only `P3-next` items (capped at ~2 releases of capacity) count toward the ready pool.
+**Rationale:** The gap grew in four consecutive releases (`ready_pool_history.md`: v9.17 62.75 → v9.18 82.35 → v9.19 97.30 → v9.20 101.05 days against the 28-day band), past the 3-release trigger. Runway: N/A — pool growing. Option (a), raising the band, does not fit a solo developer; option (c), accepting the gap, would leave the reading meaningless. The Challenger's six-release archive rule (`IDEA-challenger-20261222-01`) was considered and not adopted; it is recorded in `BLG-GOV-439`'s source.
+**Decision owner:** Product Owner (the user, in session) and Head of Specs Team (agent-mediated), jointly as STEP 7.3 requires.

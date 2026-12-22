@@ -38,3 +38,4 @@ The script computes the pooled reading from the changelog's `[U|G|D|P]` tags (th
 | 2026-10-16__scheduled | 2026-10-16 | v9.10–v9.12 | 78 | 112 | 69.6 | DL-086 |
 | 2026-11-03__scheduled | 2026-11-03 | v9.12–v9.14 | 96 | 141 | 68.1 | DL-088 |
 | 2026-11-18__scheduled | 2026-11-18 | v9.15–v9.17 | 56 | 93 | 60.2 | DL-089 |
+| 2026-12-22__scheduled | 2026-12-22 | v9.18–v9.20 | 65 | 117 | 55.6 | claude/cycles/2026-12-22__scheduled/run_manifest.md |
