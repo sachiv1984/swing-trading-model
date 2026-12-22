@@ -42,7 +42,7 @@ Last Updated: 2026-12-22 (DoQ sign-off recorded; pre-PR review fixes `ca91497f`,
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** <pending>
-- **Product Owner acceptance:** <pending>
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-22T07:44:56Z for PR #2406 at head `eed767fd`, after the agent-mediated reviews (PR comment 7941897860, Approved with Comments). Comments accepted: BLG-AI-43 (P3) filed.
+- **Product Owner acceptance:** Product Owner (the user, human), given in session 2026-12-22T07:44:56Z for PR #2406. ST-14 accepted with AC 1–2 post-merge under BLG-AI-41; ST-15 with AC 3 post-merge under BLG-AI-42; out-of-scope currency-symbol fix accepted; BLG-BE-248 (P3) filed.
 - **Merge:** <pending>
-- **P1/P2 found defects filed during this EPIC:** none
+- **P1/P2 found defects filed during this EPIC:** none (BLG-AI-43 and BLG-BE-248, filed at the pre-PR review, are P3)
