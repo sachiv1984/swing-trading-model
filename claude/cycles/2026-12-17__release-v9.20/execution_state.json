@@ -898,26 +898,26 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: Pass A 2026-12-22 — value shown: none (test coverage story); shared functions: tests/e2e/fixtures/api-status-guard.js call log read only; stored fields: none; spec premise: docs/testing/state_changing_action_coverage.md v1.1 rows 6, 7, 8, 11, 16, 17, 19, 24, 26, 30, 34, 39, 46, 52 are the uncovered set and coverage is per control, so bulk-action tests that hit the same route do not count; fixtures: each request body asserted against the client code that builds it (useWatchlistEntryForm buildPriceFields, TradeReflectionModal handleSave, Settings handleSave minus FIXED_STRATEGY_FIELDS, TickerUniverse reactivate). Plan: one new spec tests/e2e/state-changing-actions.spec.js (SC-SCA-01..14) driving each real control; fix SC-RCN-06's unanswered PATCH with its own route; regenerate the inventory from a full API_CALL_LOG run."
+          "notes": "First-time-right: Pass A 2026-12-22 — value shown: none (test coverage story); shared functions: tests/e2e/fixtures/api-status-guard.js call log read only; stored fields: none; spec premise: docs/testing/state_changing_action_coverage.md v1.1 rows 6, 7, 8, 11, 16, 17, 19, 24, 26, 30, 34, 39, 46, 52 are the uncovered set and coverage is per control, so bulk-action tests that hit the same route do not count; fixtures: each request body asserted against the client code that builds it (useWatchlistEntryForm buildPriceFields, TradeReflectionModal handleSave, Settings handleSave minus FIXED_STRATEGY_FIELDS, TickerUniverse reactivate). Plan: one new spec tests/e2e/state-changing-actions.spec.js (SC-SCA-01..14) driving each real control; fix SC-RCN-06's unanswered PATCH with its own route; regenerate the inventory from a full API_CALL_LOG run. First-time-right: Pass B 2026-12-22 — writing the tests found two app defects, both under an hour and fixed in this commit rather than filed: the alert rule edit button had no accessible name (now 'Edit <type> alert rule', aria-expanded), and the saved-filter presets list stayed open behind its delete confirm, so Radix hid the confirm from assistive technology (SC-CBF-05e had pressed Escape to work round it; the workaround is removed). Every asserted body was read against the code that builds it. Inventory regenerated as v1.2 from a targeted call log (82 tests, 8 specs, all pass on 1 worker) after two full local runs could not finish on the 2-CPU machine — user ruling in session 2026-12-22; deviation recorded in the inventory and BLG-QA-289 filed for a full regeneration. Code review (medium, 2026-12-22): 2 findings. (1) Inventory not yet updated in the staged diff — it is updated in this commit (v1.2). (2) nit: the confirm declared aria-modal without moving focus; fixed — focus goes to Cancel on open, Tab stays between its two buttons, Escape closes it and focus returns to the Saved filters trigger (SC-SCA-11 asserts each)."
         },
         "ST-32": {
           "title": "Fix the intermittent viewport check in the grace-panel deep-link test",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2398,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "30e74348",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-22T16:21:13Z",
+          "acceptance_verified": true,
           "spec_references": [],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
           "notes": "First-time-right: Pass A 2026-12-22 — value shown: none; shared function: the Positions ?position= highlight effect (also reached by ?split= for a confirmed split), so the fix stays inside that effect and its 2000 ms window; stored fields: none; spec premise: positions.md §Position Deep Link step 2 (scroll to centre) — checked and extended rather than contradicted; fixtures: unchanged. Reproduce before fixing: pre-fix build 1/20 failed, viewport ratio 0. First-time-right: Pass B 2026-12-22 — the first fixed build exposed a second, test-side cause (highlight count asserted after the 2000 ms window, 2-3/20); fixed in the test, not by lengthening the highlight. Post-fix 40/40; pre-fix build with only the test reorder also 40/40, so the app fix's necessity is unproven at a ~5% base rate, stated as such in flaky_test_quarantine_process.md v1.6. Spec positions.md v2.36 staged; ?split= path shares the effect and gains the same re-scroll (no spec change needed: §Split Deep Link defers to §Position Deep Link). Code review (medium, 2026-12-22): 1 nit, fixed in this commit — the re-scroll could pull back a user who scrolled away during the 2 s; any wheel, touchstart or keydown now ends it. New SC-GPL-06 (forced layout change during the held highlight) fails on the pre-fix build with viewport ratio 0, so the app fix is shown to be needed; new SC-GPL-07 (user wheel, then layout change) fails on the build without the guard (scrollY 1142)."
         }
@@ -1081,7 +1081,8 @@
     "ST-26",
     "ST-28",
     "ST-29",
-    "ST-30"
+    "ST-30",
+    "ST-32"
   ],
   "open_escalations": {
     "ESC-EXEC-20261221-01": {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -20,6 +20,43 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
   const [saving, setSaving] = useState(false);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  // ST-31 (BLG-QA-230, v9.20): the list is closed when the delete confirm opens. Left
+  // open, Radix Select hid the rest of the page (the confirm included) from assistive
+  // technology, so its Delete and Cancel buttons could not be reached.
+  const [listOpen, setListOpen] = useState(false);
+  // The confirm takes focus when it opens (after the Select hands focus back to its
+  // trigger), keeps Tab inside its two buttons, closes on Escape, and returns focus
+  // to the trigger when it closes (ST-31 code review).
+  const triggerRef = useRef(null);
+  const cancelRef = useRef(null);
+  const deleteRef = useRef(null);
+  const wasConfirming = useRef(false);
+  const openingConfirm = useRef(false);
+  useEffect(() => {
+    if (confirmingDeleteId) {
+      wasConfirming.current = true;
+      const id = setTimeout(() => cancelRef.current?.focus(), 0);
+      return () => clearTimeout(id);
+    }
+    if (wasConfirming.current) {
+      wasConfirming.current = false;
+      triggerRef.current?.focus();
+    }
+    return undefined;
+  }, [confirmingDeleteId]);
+  const handleConfirmKeyDown = (e) => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      setConfirmingDeleteId(null);
+    } else if (e.key === "Tab") {
+      const order = [cancelRef.current, deleteRef.current].filter((el) => el && !el.disabled);
+      if (order.length === 0) return;
+      const i = order.indexOf(document.activeElement);
+      const next = e.shiftKey ? order[(i - 1 + order.length) % order.length] : order[(i + 1) % order.length];
+      e.preventDefault();
+      next.focus();
+    }
+  };
 
   const fetchPresets = useCallback(async () => {
     try {
@@ -119,11 +156,20 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
         )}
 
         <div className="flex items-center gap-1">
-          <Select onValueChange={handleApply}>
-            <SelectTrigger aria-label="Saved filters" className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg h-8 text-sm w-48">
+          <Select open={listOpen} onOpenChange={setListOpen} onValueChange={handleApply}>
+            <SelectTrigger ref={triggerRef} aria-label="Saved filters" className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg h-8 text-sm w-48">
               <SelectValue placeholder={presets.length === 0 ? "No saved filters" : "Saved filters"} />
             </SelectTrigger>
-            <SelectContent className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+            <SelectContent
+              // Radix returns focus to the trigger when the list closes; when the
+              // delete confirm is why it closed, focus goes to Cancel instead.
+              onCloseAutoFocus={(e) => {
+                if (!openingConfirm.current) return;
+                openingConfirm.current = false;
+                e.preventDefault();
+                cancelRef.current?.focus();
+              }}
+              className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
               {presets.length === 0 ? (
                 <div className="px-3 py-2 text-xs text-slate-600 dark:text-slate-400">No saved filters</div>
               ) : (
@@ -131,7 +177,7 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
                   <div key={p.id} className="flex items-center justify-between pr-1">
                     <SelectItem value={p.id} className="flex-1">{p.name}</SelectItem>
                     <button
-                      onClick={(e) => { e.stopPropagation(); setConfirmingDeleteId(p.id); }}
+                      onClick={(e) => { e.stopPropagation(); openingConfirm.current = true; setListOpen(false); setConfirmingDeleteId(p.id); }}
                       className="p-1 text-slate-600 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400"
                       aria-label={`Delete preset ${p.name}`}
                     >
@@ -149,15 +195,22 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
 
       {confirmingDeleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 space-y-4 mx-4">
-            <h2 className="text-lg font-semibold text-app-fg">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="saved-filter-delete-title"
+            onKeyDown={handleConfirmKeyDown}
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 space-y-4 mx-4"
+          >
+            <h2 id="saved-filter-delete-title" className="text-lg font-semibold text-app-fg">
               Delete preset '{presets.find((p) => p.id === confirmingDeleteId)?.name}'?
             </h2>
             <div className="flex gap-3 justify-end">
-              <Button variant="ghost" onClick={() => setConfirmingDeleteId(null)} className="text-slate-600 dark:text-slate-400">
+              <Button ref={cancelRef} variant="ghost" onClick={() => setConfirmingDeleteId(null)} className="text-slate-600 dark:text-slate-400">
                 Cancel
               </Button>
               <Button
+                ref={deleteRef}
                 onClick={() => handleDelete(presets.find((p) => p.id === confirmingDeleteId))}
                 disabled={deleting}
                 className="bg-rose-600 hover:bg-rose-700 text-white border-0"

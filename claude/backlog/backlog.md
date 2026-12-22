@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-FE-360, from ST-28/EPIC-05); prior — 2026-12-22 (BLG-OPS-238 raised P2 → P1 for v9.21 by Product Owner ruling at the PR #2407 review); prior — 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-QA-289, from ST-31/EPIC-05); prior — 2026-12-22 (session — 1 new item added: BLG-FE-360, from ST-28/EPIC-05); prior — 2026-12-22 (BLG-OPS-238 raised P2 → P1 for v9.21 by Product Owner ruling at the PR #2407 review); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8427,6 +8427,29 @@ ST-34 changed the dark card surface from a gradient to the solid `app-card` toke
 **Acceptance Criteria**
 - Both scans exist, are in `STRICT_INCOMPLETE_CONTRAST` and pass in CI
 - Every page-content node measured below 4.5:1 is fixed or has a filed item
+
+---
+
+### BLG-QA-289 — Regenerate the state-changing action inventory from a full-suite call log
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** Director of Quality; QA & Testing Owner
+**Source:** ST-31 (EPIC-05, `2026-12-17__release-v9.20`). The user ruled in session on 2026-12-22 to refresh the inventory from a targeted call log, because the full local suite (1,889 tests) cannot finish on the 2-CPU execution machine — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`docs/testing/state_changing_action_coverage.md` defines coverage from a full Playwright run with `API_CALL_LOG` set. In v9.20 ST-31 the rows it changed were confirmed from a targeted run of only the specs that send those actions. Two attempts at a full local run did not finish: at 4 workers on 2 CPUs (load average about 13) a run takes about 3 hours, longer than its timeout, and its failures were load timeouts. So the rows ST-31 did not change still rest on the 2026-10-28 run, and any action added since then has not been checked against a full call log.
+
+**Scope**
+- Run the full suite with `API_CALL_LOG` set where it can finish: a CI job that uploads the call log from every shard as an artifact, or a local machine with enough CPU
+- Regenerate every row of the inventory from that log, including call sites added since 2026-10-28 (re-run `scripts/check_frontend_api_calls.py`)
+- Record the run (date, commit, test count) in §How This Was Produced
+
+**Acceptance Criteria**
+- The inventory's run line names a full-suite run (all specs, every shard) dated after 2026-12-22
+- Every state-changing call site that `scripts/check_frontend_api_calls.py` lists has a row
+- Any action the regenerated log shows as uncovered is listed with a tracking item, recorded in the QA evidence log of the cycle that executes this item
 
 ---
 

@@ -69,15 +69,17 @@ async function stubPositionsPage(page, positions, { drawdown = NO_DRAWDOWN } = {
     if (url.includes('/compliance') || url.includes('/grace-period-alerts') || url.includes('/gap-risk')) {
       return route.continue();
     }
-    const method = route.request().method();
-    if (method === 'PATCH' && url.includes('/mark-reviewed')) {
-      return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ status: 'ok', data: { id: 'pos-rcn-01', last_reviewed_at: new Date().toISOString() } }),
-      });
-    }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(positions) });
+  });
+  // ST-31 (BLG-QA-230, v9.20): Playwright's "*" does not cross "/", so the route above
+  // never saw /positions/{id}/mark-reviewed and its PATCH went unanswered. Mock it here.
+  await page.route('**/positions/*/mark-reviewed', (route) => {
+    if (route.request().method() !== 'PATCH') return route.fallback();
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ status: 'ok', data: { id: 'pos-rcn-01', last_reviewed_at: new Date().toISOString() } }),
+    });
   });
   await page.route('**/positions/*/gap-risk', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: { flagged: false, reasons: [], avg_gap_pct: null, event_count: 0, insufficient_history: false } }) })
@@ -203,12 +205,15 @@ test('SC-RCN-06: Clicking "Mark Reviewed" fires PATCH /positions/{id}/mark-revie
   const pos = makePosition({ last_reviewed_at: null });
   await gotoPositionsTable(page, [pos]);
 
-  const [request] = await Promise.all([
-    page.waitForRequest((req) => req.url().includes('/mark-reviewed') && req.method() === 'PATCH'),
+  const [response] = await Promise.all([
+    page.waitForResponse((res) => res.url().includes('/mark-reviewed') && res.request().method() === 'PATCH'),
     page.locator('[data-testid="mark-reviewed-button"]').click(),
   ]);
 
-  expect(request.url()).toContain(`/positions/${pos.id}/mark-reviewed`);
+  expect(response.url()).toContain(`/positions/${pos.id}/mark-reviewed`);
+  // ST-31 (BLG-QA-230): the PATCH is answered by the mock, not left pending.
+  expect(response.status()).toBe(200);
+  expect((await response.json()).data.id).toBe('pos-rcn-01');
 });
 
 test('SC-RCN-07: Grid View shows Last Reviewed row in card footer', async ({ page }) => {
