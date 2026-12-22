@@ -67,3 +67,19 @@ Last Updated: 2026-12-21
 - **Disposition:** Resolved
 - **Resolution summary (2026-12-22T10:00:42Z):** the user, who holds the role, ruled in session: **stay on the free plan**. Every scheduled job that calls the production API first wakes it (`GET /health`, up to 3 attempts of 60 s, as `market-data-volume-check.yml` does) or allows at least 120 s for its first call; no keep-alive pinging. Apply the rule now to `post-deploy-stop-health.yml`, the one job breaking it. Recorded in `docs/ops/` in the ST-21 commit; ST-21 reclassified to `autonomous`.
 - **Post-ruling finding (2026-12-22T10:25:13Z):** reading the logs of the scheduled checks with first calls under 120 s showed two more jobs breaking the rule while their runs show green: `nightly-stop-update-staleness-check.yml` (30 s read; timed out in 28 of its last 30 runs) and `api-key-cross-environment-check.yml` (15 s probes; 29 of 30). The ruled rule covers every scheduled job, so ST-21 applies it to both (shared `scripts/api_warm_up.py`), as well as to `post-deploy-stop-health.yml`. No new decision was needed; recorded in `docs/ops/render_free_plan_decision_2026-12-22.md`.
+
+## ESC-EXEC-20261222-02
+
+- **Raised at:** 2026-12-22T10:36:53Z (raised and resolved in the same session; the clock read was taken after the answer)
+- **Routine:** Sprint Execution
+- **Cycle ID:** 2026-12-17__release-v9.20
+- **Step:** STEP 3.1.A (EPIC-04; ST-22 first-time-right pass A, check 7: spec premise)
+- **ST/EPIC item:** ST-22 / EPIC-04 (BLG-OPS-53)
+- **Trigger type:** Lifecycle
+- **Blocking statement:** ST-22's scope says to cite the existing `claude_audit_log` policy, `docs/governance/ai_audit_log_retention_policy.md` ("12 months rolling"). That document (Class 1, v1.0, 2026-06-09) still says 12 months and that the purge is not wired, while the code has purged at 730 days daily since v9.3 (ST-13, BLG-OPS-94; `docs/ops/ai_audit_log_retention_policy.md`). Which retention stands is the AI Compliance & Governance Officer's decision.
+- **Owning authority:** AI Compliance & Governance Officer
+- **Unblock criteria:** a ruling on which retention is in force.
+- **SLA due-by:** 2026-12-23T10:36:53Z (24h — Lifecycle)
+- **Blocks execution:** No
+- **Disposition:** Resolved
+- **Resolution summary (2026-12-22T10:36:53Z):** the user, who holds the role, ruled in session: **730 days stands**. ST-22 cites `docs/ops/ai_audit_log_retention_policy.md` and adds a superseded note to the governance policy. No data or code change.

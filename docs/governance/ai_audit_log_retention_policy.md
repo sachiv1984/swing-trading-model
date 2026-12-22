@@ -1,14 +1,16 @@
 **Owner:** AI Compliance & Governance Officer; Infrastructure & Operations Owner
 **Class:** Governance Document (Class 1)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-06-09
+**Version:** 1.1
+**Last Updated:** 2026-12-22 (ST-22, BLG-OPS-53, EPIC-04, v9.20 — superseded note: 730 days, as enforced since v9.3, is the policy in force); prior — 2026-06-09
 **Cycle:** 2026-06-08__release-v5.3 (ST-15, BLG-GOV-109)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
 
 # AI Audit Log Retention Policy
+
+> **Superseded on retention (2026-12-22, ST-22, BLG-OPS-53, v9.20).** The AI Compliance & Governance Officer (the user, in session) ruled that **730 days** is the `claude_audit_log` retention in force. That is the window enforced daily since v9.3 (ST-13, BLG-OPS-94) and recorded in `docs/ops/ai_audit_log_retention_policy.md`, which is the policy to follow. The 12-month period and the "not yet wired" status below are kept as written in June 2026. All application logs are summarised in `docs/operations/application_log_retention_policy.md`.
 
 ## 1. Purpose
 

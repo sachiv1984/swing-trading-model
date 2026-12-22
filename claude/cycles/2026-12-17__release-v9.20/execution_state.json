@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-22T10:34:56Z",
+  "last_updated_utc": "2026-12-22T10:36:53Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -621,7 +621,7 @@
         "ST-22": {
           "title": "Application log retention policy expansion (Supabase + claude_audit_log)",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2388,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
@@ -637,7 +637,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Retention ruling 2026-12-22 (AI Compliance & Governance Officer, the user, in session; ESC-EXEC-20261222-02): 730 days stands for claude_audit_log. First-time-right: 2026-12-22 pass A — 7 raised (the slice's cited 12-month policy contradicts the enforced 730-day purge → ruling above); 1 done (Supabase log retention: Supabase docs say plan-based, no figures given, none invented); 8 done (triggers reuse red_flag_events §4.1 thresholds; DB 39 MB on 2026-12-14); 2-6,11,17-24 N/A (documentation only). Pass B — 13 done (both new tables read back); 10 done (governance policy note in the same commit); no code, so no code review."
         },
         "ST-23": {
           "title": "Re-run the production database storage snapshot quarterly",
@@ -1051,6 +1051,19 @@
       "owning_authority": "FinOps & Resource Architect",
       "resolved_by": "FinOps & Resource Architect (the user, in session)",
       "resolution_summary": "Stay on Render's free plan. Every scheduled job that calls the API wakes it first (GET /health, up to 3×60 s) or allows ≥120 s for its first call; no keep-alive pings; health-check-alert.yml exempt. Applied to post-deploy-stop-health, nightly-stop-update-staleness-check and api-key-cross-environment-check. Recorded in docs/ops/render_free_plan_decision_2026-12-22.md."
+    },
+    "ESC-EXEC-20261222-02": {
+      "cycle": "2026-12-17__release-v9.20",
+      "trigger_type": "Lifecycle",
+      "raised_utc": "2026-12-22T10:36:53Z",
+      "sla_due_utc": "2026-12-23T10:36:53Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-22T10:36:53Z",
+      "summary": "ST-22/EPIC-04 — claude_audit_log retention: Class 1 governance policy says 12 months, the enforced purge (v9.3) is 730 days",
+      "owning_authority": "AI Compliance & Governance Officer",
+      "resolved_by": "AI Compliance & Governance Officer (the user, in session)",
+      "resolution_summary": "730 days stands; ST-22 cites docs/ops/ai_audit_log_retention_policy.md and adds a superseded note to docs/governance/ai_audit_log_retention_policy.md. No data or code change."
     }
   },
   "merge_gate": {
