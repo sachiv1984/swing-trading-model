@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-22T11:06:52Z",
+  "last_updated_utc": "2026-12-22T11:59:25Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -568,10 +568,10 @@
     },
     "EPIC-04": {
       "title": "Production Operations and Data Records",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
       "pr_number": 2407,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-04.md",
       "test_scenarios": [
@@ -589,7 +589,7 @@
         "ST-20": {
           "title": "Find why Yahoo failures rose to 286 a week, 13 times the baseline",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2386,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
@@ -615,7 +615,7 @@
         "ST-21": {
           "title": "Correct the hosting docs that say production is on Render Starter, and keep the free instance awake for the scheduled checks",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2387,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
@@ -641,7 +641,7 @@
         "ST-22": {
           "title": "Application log retention policy expansion (Supabase + claude_audit_log)",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2388,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
@@ -666,7 +666,7 @@
         "ST-23": {
           "title": "Re-run the production database storage snapshot quarterly",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2389,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
@@ -691,7 +691,7 @@
         "ST-24": {
           "title": "First live run of check_data_model_drift.py's default-mismatch comparison",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2390,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
@@ -1109,10 +1109,10 @@
       "EPIC-01",
       "EPIC-02",
       "EPIC-03",
-      "EPIC-06"
+      "EPIC-06",
+      "EPIC-04"
     ],
     "epics_pending": [
-      "EPIC-04",
       "EPIC-05"
     ],
     "all_merged": false
