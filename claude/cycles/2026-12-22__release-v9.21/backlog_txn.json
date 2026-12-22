@@ -1,0 +1,11 @@
+{
+  "cycle_id": "2026-12-22__release-v9.21",
+  "release": "v9.21",
+  "txn_id": "BLTX-20261222-01",
+  "state": "committed",
+  "prepared_utc": "2026-12-22T21:22:23Z",
+  "marker": "RP:v9.21:2026-12-22__release-v9.21",
+  "target_file": "claude/backlog/backlog.md",
+  "committed_utc": "2026-12-22T21:22:24Z",
+  "notes": "Idempotency search: marker RP:v9.21:2026-12-22__release-v9.21 not present in claude/backlog/backlog.md (0 matches). Release slice written to stage4_backlog_slice.md, which carries the marker (v9.8-v9.20 practice). No global reprioritisation. backlog.md edits this run: none (no date-lapsed gate; no gating-item-shipped gate cleared)."
+}

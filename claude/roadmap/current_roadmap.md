@@ -1,7 +1,7 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` — v9.21 Now-horizon section added (STEP 8.1 option (a), 11 committed items); SI-02 block: live production read via the read-only Supabase MCP, gate-query join defect recorded (BLG-SPEC-249); DL-091, DL-092); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 2 — v9.20 ✅ Complete; Next planned release → [TBD]; access-remedy row built, open until `BLG-SEC-48` switch-on; §8 v9.20 row added); prior — 2026-12-17 (Release Planning `2026-12-17__release-v9.20` STEP 5 — execution notes added under the §1 Next planned release line, `RA:v9.20`); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (Release Planning `2026-12-22__release-v9.21` STEP 5 — execution notes added under the §3 v9.21 section, `RA:v9.21`); prior — 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` — v9.21 Now-horizon section added (STEP 8.1 option (a), 11 committed items); SI-02 block: live production read via the read-only Supabase MCP, gate-query join defect recorded (BLG-SPEC-249); DL-091, DL-092); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 2 — v9.20 ✅ Complete; Next planned release → [TBD]; access-remedy row built, open until `BLG-SEC-48` switch-on; §8 v9.20 row added); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-12-22 (cycle 2026-12-22__scheduled — Standard tier, CPS=N/A (0 active initiatives, 21st consecutive cycle); STEP -1.5 clean (BLG-GOV-429 on its 1st carry); full-roster intake IW-20261222-01 (23 ideas → 17 backlog items, 0 rejected); PVR 0.449 (Advisory, 3rd reading — sustained-Advisory clause applies); Skill-Silo 55.6% pooled (6th reading above ceiling, sustained-failure clause applies); STEP 7.3 review fired (gap grew 4 releases) — option (b) P3 sub-tiering (BLG-GOV-439); STEP 8.0 fast-track: BLG-OPS-238 (P1); STEP 8.1 Option (a), v9.21 section added; SI-02 re-read live on production (NOT MET); DL-091, DL-092)
 
 > ⚠️ **Standing Notice:** This document records product intent and prioritisation thinking. All implementation detail (formulas, schemas, endpoint paths) is illustrative and indicative only. Before any feature moves to implementation, the relevant canonical specifications must be authored or updated by the appropriate domain owner. This document must not be cited as canonical intent.
@@ -577,6 +577,16 @@ Today you find stocks through external research and add them to the watchlist ma
 | `BLG-FEAT-106` | Build-and-ship U-item: open R on Positions — second item for the STEP 7.1 pull-forward | P2 | M (~1.5–2 days) |
 | `BLG-SPEC-249` | SI-02 gate definition joins the wrong column (found live 2026-12-22) | P2 | S (~0.5d) |
 | `BLG-GOV-429` | Seated so the 2026-11-18 deferred patch does not go OVERDUE at the next rebalance | P3 | XS (<1h) |
+
+<!-- roadmap-annotation-marker: RA:v9.21:2026-12-22__release-v9.21 -->
+
+**Execution notes (added by Release Planning Engine):**
+- Cycle: 2026-12-22__release-v9.21
+- Plan published: 2026-12-22
+- Cycle folder: claude/cycles/2026-12-22__release-v9.21/
+- Backlog slice: claude/cycles/2026-12-22__release-v9.21/stage4_backlog_slice.md
+- Status at annotation: Committed
+- Capacity: doubled for this cycle by user instruction ("double the capacity to help clear backlog"): ~48–56 days, 88 items / 90 stories / 55.95 days across 8 EPICs. Ten committed rows are seated by §1.4c step 1/1c, `BLG-GOV-429` by step 1c; `BLG-OPS-235` is not seated because both its ACs were met at v9.20 ST-21 (commit `ce663565`)
 
 ### Programme plan — Site Structure & Usability, Phase 4 (DL-089)
 
