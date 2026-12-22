@@ -34,7 +34,7 @@ const NOTIF_DAILY_READ = {
   id: 'notif-2',
   alert_type: 'daily_portfolio_summary',
   title: 'Daily Portfolio Summary',
-  message: 'Your portfolio has 3 open positions.',
+  message: 'Daily summary for Thu 17 Dec: 3 open positions · unrealised P&L +£412.30 · change since Wed 16 Dec −£35.10 · 0 near their stop (within 5%) · 1 grace period ending within 2 days.',
   read: true,
   created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // yesterday
   portfolio_id: 'portfolio-test-001',

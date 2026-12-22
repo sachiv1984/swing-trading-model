@@ -10,6 +10,8 @@
  *   SC-AHV-04  The expanded row uses the spec labels and the row's currency
  *   SC-AHV-05  (v9.20 ST-25, BLG-BE-183) grace rows number the entry day as Day 1, as
  *              Positions, for a v9.20 row (with grace_day) and an older row (without)
+ *   SC-AHV-06  (v9.20 ST-26, BLG-BE-184) a daily summary row shows its five figures in
+ *              GBP (whatever the symbol) with the snapshot date; the expanded row labels them
  *
  * Fixtures follow the writer, not the contract summary: values_compared keys are the
  * ones alerts_service.evaluate_alerts passes to _insert_evaluation; symbol is the
@@ -49,6 +51,11 @@ const EVALUATIONS = [
   // A row written before v9.20: no grace_day key. Last grace day (holding_days 9).
   ev('e-grace-old', 6, 'grace_period_warning', 'AAPL', true,
     { holding_days: 9, min_hold_days: 10, days_remaining: 1 }),
+  // v9.20 writer shape (ST-26): alerts_service._daily_summary_figures; GBP, 2 dp.
+  ev('e-summary-v920', 7, 'daily_portfolio_summary', null, true, {
+    open_positions: 4, unrealised_pnl_gbp: 1234.56, pnl_change_gbp: -210.0, pnl_change_since: '2026-12-16',
+    near_stop_count: 1, near_stop_threshold_pct: 5.0, grace_ending_count: 1, stale_price_count: 1,
+  }),
 ];
 
 async function mockHistory(page) {
@@ -114,4 +121,25 @@ test('SC-AHV-05: grace rows number the entry day as Day 1, old rows included (v9
   // Positions shows "Day {holding_days + 1} of 10"; Alert History matches it.
   await expect(valuesCell(page, 2)).toHaveText('Day 9 of 10 · 2 day(s) left');
   await expect(valuesCell(page, 6)).toHaveText('Day 10 of 10 · 1 day(s) left');
+});
+
+test('SC-AHV-06: a v9.20 daily summary row shows its five figures (v9.20 ST-26)', async ({ page }) => {
+  await expect(valuesCell(page, 7)).toHaveText(
+    '4 open · +£1,234.56 unrealised · −£210.00 since Wed 16 Dec · 1 near stop · 1 grace ending');
+  await page.getByTestId('alert-history-expand').nth(7).click();
+  const detail = page.locator('#alert-history-detail-e-summary-v920');
+  for (const [label, value] of [
+    ['Unrealised P&L (GBP)', '+£1,234.56'],
+    ['Change (GBP)', '−£210.00'],
+    ['Change since', 'Wed 16 Dec'],
+    ['Near-stop threshold', '5.0%'],
+    ['Grace ending ≤2 days', '1'],
+    ['Prices not updated', '1'],
+  ]) {
+    const line = detail.locator('div.flex').filter({ hasText: label });
+    await expect(line).toHaveCount(1);
+    // Exact value after the label: "1", not "$1.00" (code review, ST-26).
+    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await expect(line).toHaveText(new RegExp(`${label.replace(/[()]/g, '\\$&')}\\s*${escaped}$`));
+  }
 });

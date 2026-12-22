@@ -49,13 +49,14 @@ Rules:
 |--------|---------|
 | Updated endpoint: GET /health | Gains `red_flag_write_failures` (integer): failed red-flag event writes from Trade Plan and Trade Entry since process start. Each failure is also logged at WARNING with event type and ticker; the writes stay non-blocking (BLG-BE-185). `openapi.yaml` v3.61.0. |
 
-### alerts_endpoints.md — v0.17 (UPDATED)
+### alerts_endpoints.md — v0.18 (UPDATED)
 
 **EPIC:** EPIC-05
-**ST:** ST-25
+**ST:** ST-25, ST-26
 
 | Change | Details |
 |--------|---------|
+| Updated endpoint: POST /alerts/evaluate (ST-26, v0.18) | The `daily_portfolio_summary` notification carries five numeric figures (open positions, unrealised P&L in GBP, change since the latest earlier snapshot within 7 days, near-stop and grace-ending counts) in its message, `context` and `values_compared`; no narrative text (BLG-BE-184). |
 | Updated endpoint: POST /alerts/evaluate | The `grace_period_warning` message numbers the entry day as Day 1, as Positions ("{TICKER}: grace period ends tomorrow (day 9 of 10)." / "… ends today (day 10 of 10)."); `context` and `values_compared` gain `grace_day`. Firing rule unchanged (BLG-BE-183). |
 
 ### earnings_endpoints.md — v0.4.2 (UPDATED)

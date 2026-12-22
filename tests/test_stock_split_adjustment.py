@@ -437,7 +437,14 @@ class TestStopAlertSkipsPending:
         from services import alerts_service
         src = Path(alerts_service.__file__).read_text()
         loop = src[src.index("# --- stop_loss_approach ---"):src.index("# --- grace_period_warning ---")]
-        assert 'if str(pos["id"]) in split_pending_ids:' in loop
+        # v9.20 ST-26: the loop and the daily summary's near-stop count share
+        # _stop_proximity_pct, which returns None for a pending split.
+        assert "_stop_proximity_pct(pos, split_pending_ids)" in loop
+        helper = src[src.index("def _stop_proximity_pct("):src.index("def _stop_approach_threshold(")]
+        assert 'if str(pos["id"]) in split_pending_ids:' in helper
+        pos = {"id": "pos-1", "current_stop": 99.0, "current_price": 100.0}
+        assert alerts_service._stop_proximity_pct(pos, {"pos-1"}) is None
+        assert alerts_service._stop_proximity_pct(pos, set()) == 1.0
 
 
 # ---------------------------------------------------------------------------

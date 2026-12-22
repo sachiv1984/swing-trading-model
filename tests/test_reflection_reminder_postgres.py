@@ -62,7 +62,7 @@ _pricing_stub.get_current_price = MagicMock()
 from tests._scoped_utils_stubs import scoped_stub_modules, stub_utils_package  # noqa: E402
 _utils_stub = stub_utils_package(pricing=_pricing_stub)
 _database_stub = types.ModuleType("database")
-for _name in ("get_db", "get_portfolio", "get_positions", "get_settings"):
+for _name in ("get_db", "get_portfolio", "get_portfolio_snapshots", "get_positions", "get_settings"):
     setattr(_database_stub, _name, MagicMock())
 
 _spec = _ilu.spec_from_file_location(
