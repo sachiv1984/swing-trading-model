@@ -9,6 +9,10 @@
  *   SC-PVR-03: entry_delta_pct non-null — formatted "+X.XX%" / "-X.XX%" with colour
  *   SC-PVR-04: entry_delta_pct null — historical placeholder text shown
  *   SC-PVR-05: Regression — existing rows unaffected by entry_delta_pct change
+ *   SC-PVR-06: ST-16 (EPIC-03, v9.20, BLG-BE-245) — R on the plan stop: MU's real figures
+ *              show +2.24R and +0.04R vs target with "Measured from your planned stop of
+ *              $868.00"; no basis line on the initial stop; the UK symbol is £; no
+ *              symbol when the trade has no market (trade_history.market is nullable)
  *
  * Infrastructure:
  * - Playwright page.route() network interception. No live backend required.
@@ -331,5 +335,73 @@ test.describe('SC-PVR-05 — Regression: existing rows present with entry_delta_
 
   test('SC-PVR-05c: State at Exit badge still visible', async ({ page }) => {
     await expect(page.getByText('EXIT ZONE').first()).toBeVisible({ timeout: 5000 });
+  });
+});
+
+// ─── SC-PVR-06 — ST-16 (BLG-BE-245, v9.20): R basis line ──────────────────────
+// MU exit 2026-09-30 (production row read 2026-12-15): entry $926.80, exit
+// $1,058.60, plan stop $868.00, target 2.2R, 5xATR initial stop $702.85.
+// The backend returns the debrief's figures (tests/test_trade_r_basis.py);
+// this checks what the panel shows for them.
+
+const PVR_MU_PLAN_STOP = {
+  status: 'ok',
+  data: {
+    ...PVR_DATA.data, r_achieved: 2.24, r_target: 2.2, r_delta: 0.04,
+    r_basis: 'planned_stop', r_stop: 868.0,
+  },
+};
+const PVR_MU_INITIAL_STOP = {
+  status: 'ok',
+  data: {
+    ...PVR_DATA.data, r_achieved: 0.59, r_target: null, r_delta: null,
+    r_basis: 'initial_stop', r_stop: 702.85,
+  },
+};
+
+async function openPvr(page, body, trades = TRADES_RESPONSE) {
+  await mockFallback(page);
+  await mockAnalytics(page);
+  await page.route(new RegExp(`/trades/${TRADE_ID}/plan-vs-reality`), (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+  );
+  await mockTrades(page, trades);
+  await page.goto('/#/TradeHistory');
+  await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
+  await page.getByText('AAPL').first().click();
+  await expect(page.getByTestId('plan-vs-reality-section')).toBeVisible({ timeout: 8000 });
+}
+
+test.describe('SC-PVR-06 — R measured from the plan stop', () => {
+  test('SC-PVR-06a: MU shows +2.24R, +0.04R vs target and the planned-stop basis line', async ({ page }) => {
+    await openPvr(page, PVR_MU_PLAN_STOP);
+    const panel = page.getByTestId('plan-vs-reality-section');
+    await expect(panel.getByText('+2.24R')).toBeVisible();
+    await expect(panel.getByText('Target: 2.2R')).toBeVisible();
+    await expect(panel.getByText('+0.04R vs target')).toBeVisible();
+    await expect(panel.getByTestId('pvr-r-basis')).toHaveText('Measured from your planned stop of $868.00');
+    // Spec: text-xs text-app-muted (trade_history.md §Plan vs Reality R Basis).
+    await expect(panel.getByTestId('pvr-r-basis')).toHaveClass(/\btext-xs\b/);
+    await expect(panel.getByTestId('pvr-r-basis')).toHaveClass(/\btext-app-muted\b/);
+  });
+
+  test('SC-PVR-06b: no basis line when R is on the initial stop', async ({ page }) => {
+    await openPvr(page, PVR_MU_INITIAL_STOP);
+    const panel = page.getByTestId('plan-vs-reality-section');
+    await expect(panel.getByText('+0.59R')).toBeVisible();
+    await expect(panel.getByTestId('pvr-r-basis')).toHaveCount(0);
+    await expect(panel.getByText(/Measured from/)).toHaveCount(0);
+  });
+
+  test('SC-PVR-06c: a UK trade names the plan stop in pounds', async ({ page }) => {
+    const ukTrades = { ...TRADES_RESPONSE, trades: [{ ...TRADE_WITH_PLAN, market: 'UK' }, TRADE_NO_PLAN] };
+    await openPvr(page, { status: 'ok', data: { ...PVR_MU_PLAN_STOP.data, r_stop: 2.61 } }, ukTrades);
+    await expect(page.getByTestId('pvr-r-basis')).toHaveText('Measured from your planned stop of £2.61');
+  });
+
+  test('SC-PVR-06d: a trade with no market shows the plan stop without a currency symbol', async ({ page }) => {
+    const noMarket = { ...TRADES_RESPONSE, trades: [{ ...TRADE_WITH_PLAN, market: null }, TRADE_NO_PLAN] };
+    await openPvr(page, PVR_MU_PLAN_STOP, noMarket);
+    await expect(page.getByTestId('pvr-r-basis')).toHaveText('Measured from your planned stop of 868.00');
   });
 });

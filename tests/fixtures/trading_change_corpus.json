@@ -1,0 +1,5370 @@
+{
+ "2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n\nstops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n- Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n- Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n- Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n- Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n- Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n- The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\n- Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n- tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine\nstops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine e.g. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine e.g. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine etc. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine etc. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine vs. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine vs. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, and 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, and Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, and Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, and Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, and cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, and stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, and tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, but Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, but Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, but Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, but cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, but stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, but tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, so Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, so Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, so Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, so cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine, so stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine, so tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine: 1. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine: 1. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine: 1. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine: 1. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine: 1. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine: 1. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine: 1. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine: 1. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Entries were fine; stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Entries were fine; tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n\nstops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n- Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n- Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n- Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n- Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n- Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n- The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\n- Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n- tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine\nstops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine e.g. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine e.g. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine etc. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine etc. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine vs. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine vs. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, and 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, and Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, and Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, and Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, and cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, and stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, and tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, but Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, but Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, but Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, but cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, but stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, but tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, so Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, so Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, so Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, so cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine, so stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine, so tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine: 1. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine: 1. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine: 1. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine: 1. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine: 1. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine: 1. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine: 1. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine: 1. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "I noted that entries were fine; stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "I noted that entries were fine; tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n\nstops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n- Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n- Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n- Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n- Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n- Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n- The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\n- Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n- tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine\nstops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine e.g. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine e.g. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine etc. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine etc. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine vs. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine vs. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, and 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, and Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, and Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, and Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, and cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, and stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, and tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, but Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, but Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, but Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, but cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, but stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, but tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, so Change from fixed stops to trailing stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, so Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Move from a 10% stop to a 5% stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Move from a fixed stop to a trailing stop.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Perhaps cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Reduce NVDA position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Revisit setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, so Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so Tighten your stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, so cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine, so stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine, so tighten stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine: 1. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine: 1. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine: 1. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine: 1. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine: 1. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine: 1. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine: 1. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine: 1. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The review concluded that entries were fine; stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The review concluded that entries were fine; tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n\nstops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n- Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n- Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n- Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n- Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n- Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n- The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\n- Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n- tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\nstops should be tightened.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine e.g. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. stops should be tightened.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine e.g. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine etc. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. stops should be tightened.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine etc. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine vs. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. stops should be tightened.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine vs. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, and stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, and tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, but stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, but tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine, so stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine, so tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine: 1. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine: 1. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine: 1. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine: 1. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine: 1. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine: 1. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine: 1. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine: 1. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "The trader noted that entries were fine; stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "The trader noted that entries were fine; tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n\nstops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n- Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n- Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n- Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n- Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n- Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n- The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\n- Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n- tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\n2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nChange from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nChange was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nConsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nCut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nIncrease from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nLower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nMove from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nMove from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nNVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nPerhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nReduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nReview notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nRevisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nStops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nStops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nThe index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nTighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\nconsider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late\ncut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\nstops should be tightened.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late\ntighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late e.g. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. stops should be tightened.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late e.g. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late etc. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. stops should be tightened.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late etc. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late vs. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. stops should be tightened.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late vs. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, and stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, and tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, but stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, but tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late, so stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late, so tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late: 1. Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late: 1. Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late: 1. Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late: 1. Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late: 1. Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late: 1. The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late: 1. Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. cut size on setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late: 1. tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; 2. Cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; Change from fixed stops to trailing stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; Change was made to stops.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; Consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; Cut position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; Increase from 1% risk lifted position size.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; Lower stops led to fewer exits.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; Move from a 10% stop to a 5% stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; Move from a fixed stop to a trailing stop.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; NVDA should move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; Perhaps cut position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; Reduce NVDA position size.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; Review notes mention stop placement.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; Revisit setups.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; Stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; Stops were tightened in March.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; The index might need a move higher.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; Tighten your stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "Your notes said that exits were late; stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "Your notes said that exits were late; tighten stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "consider tightening stops.": {
+  "chat": true,
+  "journal": true
+ },
+ "cut size on setups.": {
+  "chat": false,
+  "journal": false
+ },
+ "stops should be tightened.": {
+  "chat": true,
+  "journal": true
+ },
+ "tighten stops.": {
+  "chat": true,
+  "journal": true
+ }
+}

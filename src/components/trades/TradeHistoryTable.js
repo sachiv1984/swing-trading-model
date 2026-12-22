@@ -447,7 +447,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
                         </div>
                       )}
 
-                      {tradeId && <PlanVsReality tradeId={tradeId} />}
+                      {tradeId && <PlanVsReality tradeId={tradeId} market={trade.market} />}
                       {tradeId && <TradeDebrief tradeId={tradeId} />}
                     </div>
                   </TableCell>

@@ -54,3 +54,19 @@ Last Updated: 2026-12-18
 - **Unblock criteria:** ruling recorded (met at delegation).
 - **Commit format required:** `[EPIC-02][ST-13] <description>` pushed to `exec/2026-12-17__release-v9.20/EPIC-02`
 - **Status:** Resolved — ruling given 2026-12-18
+
+## DEL-20261221-01
+
+- **ST Item:** ST-14 — Label what each number in the debrief prompt is, so the focus sentence states it correctly
+- **EPIC:** EPIC-03
+- **Classification:** delegated_backend; the engine builds the prompt change (as ST-09), and the real-model re-run is a Human-Delegation (sealed `sprint_backlog.md` ST-14 notes: `ANTHROPIC_API_KEY` is not in the execution environment)
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2380
+- **Branch:** exec/2026-12-17__release-v9.20/EPIC-03
+- **Delegated at:** 2026-12-21T14:09:32Z
+- **What is needed:** re-run the v9.19 ST-23 reproduction (`docs/ops/debrief_numeric_check_failures_20261215.md` §What Was Run) on the six production trades at prompt `v1.3`: inputs read through the read-only Supabase MCP (each query shown first), the real `generate_trade_debrief()` with writes captured, and the model called with the user's key, two runs per trade. Recorded: the number of runs showing a focus sentence (v9.19 baseline 11 of 12), DELL's and SNDK's sentences against AC 1, and each shown sentence through `ai_service.parameter_change_failures()` and the prescriptive scan (AC 2). Run after ST-17 (which also changes the prompt inputs), so one re-run covers both.
+- **Spec reference:** `docs/specs/api_contracts/trade_endpoints.md#POST /trades/{trade_id}/debrief` (`prompt_version` v1.3)
+- **Workflow-viability pre-check (LL-v9.10-P3-01):** not applicable; a local run, no GitHub Actions workflow.
+- **Unblock criteria:** the key supplied for the run in session (or the run done by the user) and the results recorded in the ops record. If not met in-sprint, AC 1–2 are `post-merge`, tracked by BLG-AI-41 (sealed plan).
+- **Commit format required:** `[EPIC-03][ST-14] <description>` pushed to `exec/2026-12-17__release-v9.20/EPIC-03`
+- **Status:** Post-merge — the user chose, 2026-12-21 in session, to leave AC 1–2 post-merge as the sealed plan allows: regenerate the six debriefs on production after deploy and record the result. Tracked by BLG-AI-41 (stays open until met).

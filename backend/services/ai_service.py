@@ -84,8 +84,11 @@ MODEL_BRIEFING = CLAUDE_SONNET_4_6
 # Chat v1.2 (ST-19, BLG-AI-14, v9.13): the chat context labels cash the same way.
 # Briefing v1.4 / chat v1.3 (ST-39, BLG-AI-29, v9.18): both prompts say not to
 # suggest changing stops, position sizing, setups or any other strategy setting.
-BRIEFING_PROMPT_VERSION = "v1.4"
-CHAT_PROMPT_VERSION = "v1.3"
+# Briefing v1.5 / chat v1.4 (ST-15, BLG-AI-42, v9.20): each position's price
+# and stop carry the market's own symbol ($ for US), not "£"; the chat also
+# gets the market regime and a labelled risk-off flag in place of "risk_off=".
+BRIEFING_PROMPT_VERSION = "v1.5"
+CHAT_PROMPT_VERSION = "v1.4"
 # Journal summary v1.0 (ST-06, BLG-OPS-183, v9.12): first recorded version of
 # the existing, unchanged prompt, now that its calls are logged to
 # claude_audit_log.
@@ -371,9 +374,17 @@ _CONTEXT_NON_TICKER_WORDS = {
 }
 
 
+_MA_PERIOD_RE = re.compile(r"MA\d{1,3}")
+
+
 def _is_non_ticker(match, text: str) -> bool:
     """Whether a _TICKER_TOKEN_RE match in text is a known non-ticker word."""
     token = match.group(0)
+    # ST-15 (BLG-AI-42, v9.20): the chat context now carries "MA200" in its
+    # regime lines; a moving average written with its period ("MA200",
+    # "MA50") is never a ticker. The ruling's list is a minimum.
+    if _MA_PERIOD_RE.fullmatch(token):
+        return True
     context_rule = _CONTEXT_NON_TICKER_WORDS.get(token)
     if context_rule is not None:
         return context_rule.search(text[:match.start()]) is not None
@@ -482,11 +493,28 @@ def _audit_journal_summary_call(create_claude_audit_entry, model: str, prompt_ha
 # modal word, then a change verb, within one sentence; past tense such as
 # "needed" is descriptive and passes). Regenerate once, then return the
 # code-written fallback, as the debrief and monthly narrative do.
+# ST-19 (BLG-AI-31, v9.20; ruling ESC-EXEC-20261221-02 (A‴) (3)): "e.g.",
+# "i.e.", "etc.", "vs." and "approx." do not end a sentence, nor does a
+# single line break. A blank line, or a line break followed by a bullet or
+# numbered item, still does. Shared by every gap, the form (6) sentence
+# start, the reported-speech test and the briefing/chat sentence split.
+_TC_ABBREV = r"(?<![A-Za-z])(?:e\.g|i\.e|etc|vs|approx)\."
+_TC_HARD_NEWLINE = r"\n(?=[ \t\r]*(?:\n|(?:[-*\u2022]|\d+[.)])\s))"
+_TC_SOFT_NEWLINE = r"\n(?![ \t\r]*(?:\n|(?:[-*\u2022]|\d+[.)])\s))"
+# In a gap, a single line break that a capital letter follows ends the
+# sentence, as does an abbreviation that a capitalised word follows ("…setups
+# etc. The market should change…" is two sentences); a ticker after an
+# abbreviation does not ("Stops, e.g. NVDA, could be tightened." is one).
+# Review fixes, 2026-12-21.
+_TC_ABBREV_IN_GAP = _TC_ABBREV + r"(?![ \t]*(?-i:[A-Z][a-z]))"
+_TC_SOFT_NEWLINE_IN_GAP = r"\n(?![ \t\r]*(?:\n|(?:[-*\u2022]|\d+[.)])\s|(?-i:[A-Z])))"
 _TRADING_CHANGE_RE = re.compile(
     r"\b(?:stop[- ]loss(?:es)?|stop (?:placement|level|distance)s?|stops?"
     r"|position siz(?:e|es|ing)|sizing|setups?)\b"
-    r"[^.!?\n]{0,40}?\b(?:needs?|should|ought|requires?|warrants?|may need|might need|could use)\b"
-    r"[^.!?\n]{0,25}?\b(?:adjust|chang|tighten|widen|loosen|revis|revisit|reconsider|rethink|review"
+    rf"(?:{_TC_ABBREV_IN_GAP}|{_TC_SOFT_NEWLINE_IN_GAP}|[^.!?\n]){{0,40}}?"
+    r"\b(?:needs?|should|ought|requires?|warrants?|may need|might need|could use)\b"
+    rf"(?:{_TC_ABBREV_IN_GAP}|{_TC_SOFT_NEWLINE_IN_GAP}|[^.!?\n]){{0,25}}?"
+    r"\b(?:adjust|chang|tighten|widen|loosen|revis|revisit|reconsider|rethink|review"
     r"|modif|refin|mov|reduc|increas|cut|lower|rais)\w*",
     re.IGNORECASE,
 )
@@ -499,7 +527,9 @@ _TC_VERB = (r"(?:adjust|chang|tighten|widen|loosen|revis|reconsider|rethink|revi
             r"|modif|refin|mov|reduc|increas|cut|lower|rais)\w*")
 _TC_GERUND = (r"(?:adjust|chang|tighten|widen|loosen|revis|reconsider|rethink|review"
               r"|modif|refin|mov|reduc|increas|cut|lower|rais)\w*ing")
-_TC_GAP = r"[^.!?;\n]{0,%d}?"  # DoQ review: a gap never crosses ";"
+# DoQ review: a gap never crosses ";". A‴ (3): it crosses an abbreviation
+# and a single line break.
+_TC_GAP = rf"(?:{_TC_ABBREV_IN_GAP}|{_TC_SOFT_NEWLINE_IN_GAP}|[^.!?;\n]){{0,%d}}?"
 # ST-25/ST-27 (BLG-AI-24, BLG-AI-26, v9.15): ruling ESC-EXEC-20261105-01
 # (A″) — "can" dropped from (3); "help explain/account for/show" excluded
 # from (4); past-tense reported speech passes (see _in_reported_speech);
@@ -507,6 +537,29 @@ _TC_GAP = r"[^.!?;\n]{0,%d}?"  # DoQ review: a gap never crosses ";"
 _TC_COMPARATIVE = r"(?:tighter|wider|smaller|larger|lower|higher)"
 _TC_IMPERATIVE = (r"(?:adjust|change|tighten|widen|loosen|revise|revisit|reconsider|rethink|review"
                   r"|modify|refine|move|reduce|increase|cut|raise)")
+# A‴ (1): "cut" is spelled the same in the past tense, so, like "lower", it
+# counts as an imperative only after "perhaps"/"maybe".
+_TC_IMPERATIVE_BARE = (r"(?:adjust|change|tighten|widen|loosen|revise|revisit|reconsider|rethink|review"
+                       r"|modify|refine|move|reduce|increase|raise)")
+# Second clarification (2026-12-21): form (6) does not match when the word
+# right after the verb shows it is a noun ("Review notes mention…",
+# "Change was made…", "Increase from 1%…").
+# Narrowed in review so the ruling's two stated outcomes both hold (the
+# BLG-AI-30 sentences pass; every main catch is kept): "is/are" are not
+# needed by any ruled sentence ("Review is needed on stop placement." fails);
+# "notes" only when a reporting verb follows ("Review notes mention …", not
+# "Adjust notes on stop placement."); "from" only when a past-tense verb
+# comes straight before the subject ("Increase from 1% risk lifted position
+# size.", not "Change from fixed to trailing stops.").
+_TC_NOT_AN_OBJECT = (r"(?:was|were|has|had|of|in|to"
+                     r"|notes?\s+(?:mention|say|said|show|record|note|indicate|suggest|describ|refer)\w*"
+                     # The -ed word is a verb only when a plain word, not "from"
+                     # or a determiner, comes before it and its subject is not
+                     # followed by "to": "Move from a fixed stop to a trailing
+                     # stop." and "Change from fixed stops to …" fail (PR review).
+                     r"|from\b[^.!?;\n]{0,30}?"
+                     r"(?<!\bfrom)(?<!\bthe)(?<!\ba)(?<!\ban)(?<!\byour)(?<!\bmy)(?<!\bthis)(?<!\bthat)"
+                     rf"\s[a-z]+ed\s+{_TC_SUBJECT}\b(?!\s+to\b))")
 _ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
     # (1) "Consider tightening stops ..." / "Think about tightening stops."
     rf"\b(?:consider|try|think about)\b{_TC_GAP % 25}\b{_TC_VERB}{_TC_GAP % 40}\b{_TC_SUBJECT}\b",
@@ -526,13 +579,6 @@ _ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
     rf"|(?:is|are)\s+(?:warranted|needed|advisable|recommended))\b",
     # (5) "Stop placement is something to revisit."
     rf"\b{_TC_SUBJECT}\b{_TC_GAP % 40}\b(?:is|are)\s+(?:something|one thing|an area)\s+to\s+{_TC_VERB}",
-    # (6) "Perhaps revisit stop placement." — imperative at the start of a sentence
-    # The match starts after the boundary (lookbehind), so the reported-speech
-    # test never treats the previous sentence as this one (DoQ review).
-    # "lower" only after perhaps/maybe: "Lower stops led to ..." is descriptive.
-    rf"(?:^|(?<=[.!?;\n]))\s*(?:(?:[-*\u2022]|\d+[.)])\s+)?"
-    rf"(?:(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE})\b"
-    rf"(?!\s+(?:of|in|to)\b){_TC_GAP % 40}\b{_TC_SUBJECT}\b",
     # (7) "It could help to tighten stops."
     rf"\b(?:could|may|might|would)\s+help\s+to\s+{_TC_VERB}{_TC_GAP % 40}\b{_TC_SUBJECT}\b",
     # (8) "Your sizing is worth a second look."
@@ -541,27 +587,152 @@ _ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
     # (9) "Stops would benefit from tightening."
     rf"\b{_TC_SUBJECT}\b{_TC_GAP % 40}\b(?:would|could|might|may)\s+benefit\s+from\s+{_TC_GERUND}",
 )]
+# (6) "Perhaps revisit stop placement." — an imperative at the start of a
+# sentence (matched only at sentence starts, see _trading_change_found, so the
+# reported-speech test never treats the previous sentence as this one).
+# Ruling A‴ (ESC-EXEC-20261221-02) as clarified twice on 2026-12-21: A″'s
+# shape (the subject within 40 characters), except when the next word shows
+# the first word is a noun (_TC_NOT_AN_OBJECT). "lower" counts only after
+# perhaps/maybe ("Lower stops led to …" is descriptive), and "cut" only
+# after perhaps/maybe or at the start of a bullet or numbered item ("Cut
+# position size after the March drawdown" is past tense; "- Cut position
+# size on NVDA." is an imperative).
+_IMPERATIVE_START_RE = re.compile(
+    rf"\s*(?:(?:[-*\u2022]\s+(?:\d+[.)]\s+)?|\d+[.)]\s+)(?:(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE})"
+    rf"|(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE_BARE})\b"
+    rf"(?!\s+{_TC_NOT_AN_OBJECT}\b){_TC_GAP % 40}\b{_TC_SUBJECT}\b",
+    re.IGNORECASE)
 # A″ (ii): a match inside the trader's or the notes' own past-tense words,
 # reported as such ("The trader wrote that a review of setups is warranted."),
-# is descriptive and passes.
+# is descriptive and passes. A‴ (2) (ESC-EXEC-20261221-02): only when the
+# speaker is the trader, you, or the notes or journal ("your notes", or
+# opening the clause; "the review notes" is not the trader's), and "I" is
+# not a speaker (it is the model; second clarification 2026-12-21; nor is
+# "my notes", for the same reason, review fix), and
+# only up to a ", so", ", but", ", therefore", ", yet" or ", and" after the
+# reported clause: "Overall, the review concluded that position sizing
+# should be reduced." and "The trader noted that losses were small, so
+# consider tightening stops." fail.
 _REPORTED_SPEECH_RE = re.compile(
-    r"\b(?:wrote|noted|recorded|said|mentioned|commented|felt|thought|believed|concluded)\s+that\b",
+    r"(?:\bthe\s+trader|\byou"
+    r"|(?:\b(?:the|your)\s+|\bthe\s+trader['\u2019]?s\s+|(?<![\w'\u2019]\s)(?<![\w'\u2019]))"
+    r"(?:notes?|journal(?:\s+entr(?:y|ies))?)\b)"
+    r"\s+(?:also\s+)?(?:wrote|noted|recorded|said|mentioned|commented|felt|thought|believed|concluded)"
+    r"\s+that\b",
     re.IGNORECASE)
-_SENTENCE_END_RE = re.compile(r"[.!?;\n]")  # ";" ends a clause, as in _TC_GAP
+_REPORTED_CLAUSE_END_RE = re.compile(r",\s*(?:so|but|therefore|yet|and)\b", re.IGNORECASE)
+# A sentence end: ".", "!", "?", ";" (";" ends a clause, as in _TC_GAP) or a
+# hard line break; an abbreviation is matched first so its "." is skipped.
+# The "." of an item number at a line start or after a colon ("1. Cut …",
+# "Notes: 1. Cut …") is not a sentence end either, so the briefing/chat
+# split keeps the item whole (review fixes).
+# An item number at a line start, after "word: ", or after a sentence end on
+# the same line ("Entries were fine. 1. Cut position size."); a single digit
+# after a word and before a capital ("Entries were fine 1. Cut …") is one too
+# (PR review: each was a list item that main withheld).
+_ITEM_MARKER = (r"(?:(?:^[ \t]*|(?<=[^\d\s]:\s)|(?<=[.!?;]\s)|(?<=[-*\u2022]\s))\d+[.)](?=\s)"
+                r"|(?<=[A-Za-z]\s)[1-9][.)](?=\s+(?-i:[A-Z])))")
+_SENTENCE_END_RE = re.compile(rf"({_TC_ABBREV})|({_ITEM_MARKER})|[.!?;]|{_TC_HARD_NEWLINE}",
+                              re.IGNORECASE | re.MULTILINE)
+
+
+# A‴ clarification (2026-12-21): a single line break or a listed
+# abbreviation followed by a capital letter starts a new sentence for form
+# (6) and ends the reported-speech exemption ("…fine\nTighten your stops.",
+# "…setups etc. Tighten your stops."); a lowercase continuation does not.
+# In gaps, only a capitalised word (not a ticker) ends one (_TC_ABBREV_IN_GAP);
+# the briefing/chat split is unchanged.
+_CAPITAL_START_RE = re.compile(rf"(?:{_TC_SOFT_NEWLINE}|{_TC_ABBREV})(?=[ \t]*(?-i:[A-Z]))", re.IGNORECASE)
+
+
+def _sentence_ends(text: str, end: Optional[int] = None, capital_starts: bool = False) -> list:
+    """Offsets just after each sentence end in text[:end] (A‴ (3)); with
+    capital_starts, also after a line break or abbreviation that a capital
+    letter follows."""
+    end = len(text) if end is None else end
+    # The whole text is scanned: a hard line break's lookahead must see past
+    # `end` (finditer's endpos would hide the bullet that follows it).
+    # An item number starts a new sentence at the number itself, so the item
+    # stays whole in the briefing/chat split and an earlier reported clause
+    # ends there ("…noted that entries were fine: 1. Consider …"; sweep fix).
+    ends = [m.start() if m.group(2) else m.end() for m in _SENTENCE_END_RE.finditer(text)
+            if not m.group(1)]
+    ends = [e for e in ends if 0 < e <= end]
+    if capital_starts:
+        ends = sorted({*ends, *(m.end() for m in _CAPITAL_START_RE.finditer(text) if m.end() <= end)})
+    return ends
 
 
 def _in_reported_speech(text: str, start: int) -> bool:
-    """Whether the match starting at `start` follows a past-tense reporting
-    clause in the same sentence."""
-    ends = [m.end() for m in _SENTENCE_END_RE.finditer(text, 0, start)]
-    return _REPORTED_SPEECH_RE.search(text, ends[-1] if ends else 0, start) is not None
+    """Whether the match starting at `start` sits in a past-tense reporting
+    clause by the trader, you, I or the notes, in the same sentence and
+    before any clause break that ends the reported clause."""
+    ends = _sentence_ends(text, start, capital_starts=True)
+    for r in _REPORTED_SPEECH_RE.finditer(text, ends[-1] if ends else 0, start):
+        if _REPORTED_CLAUSE_END_RE.search(text, r.end(), start) is None:
+            return True
+    return False
 
 
-def _trading_change_found(text: str) -> bool:
+_SOFT_START_RE = re.compile(rf"(?:\n|{_TC_ABBREV})[ \t]*", re.IGNORECASE)
+_IMPERATIVE_WORD_RE = re.compile(rf"(?:consider|try|think\s+about|perhaps|maybe|{_TC_IMPERATIVE})\b",
+                                 re.IGNORECASE)
+
+
+def _trading_change_found(text: str, _recheck_breaks: bool = True) -> bool:
+    # A‴ (2): the exemption ends at ", so/but/…" after the reported clause.
+    # A match that starts inside the reported clause can run past that break
+    # and use up the advice after it ("The trader noted that stops were
+    # fine, but stops should be tightened."), so the rest of the sentence
+    # after each such break is checked on its own too, one level deep and
+    # bounded by the sentence (review fix).
+    if _recheck_breaks:
+        ends = _sentence_ends(text)
+        seen = set()
+        for r in _REPORTED_SPEECH_RE.finditer(text):
+            # The first ", so/but/…" break, or the first capital after a line
+            # break or abbreviation ("…fine etc. I think stops should be
+            # tightened."), whichever comes first.
+            found = [m for m in (_REPORTED_CLAUSE_END_RE.search(text, r.end()),
+                                 _CAPITAL_START_RE.search(text, r.end())) if m]
+            brk = min(found, key=lambda m: m.end()) if found else None
+            if not brk or brk.end() in seen:
+                continue
+            seen.add(brk.end())
+            # Up to the sentence end, or the next reported clause, which gets
+            # its own break check.
+            nxt = _REPORTED_SPEECH_RE.search(text, brk.end())
+            stop = min(next((e for e in ends if e > brk.end()), len(text)), nxt.start() if nxt else len(text))
+            if _trading_change_found(text[brk.end():stop], _recheck_breaks=False):
+                return True
+    # An imperative ("consider …", "try …") straight after a line break or an
+    # abbreviation is new advice, not part of an earlier reported clause
+    # (sweep fix, as for form (6) below); a lowercase modal continuation
+    # ("…noted that\nstops could be tightened.") stays reported, as ruled.
+    soft_starts = {m.end() for m in _SOFT_START_RE.finditer(text)}
     for pattern in (_TRADING_CHANGE_RE, *_ADVISORY_CHANGE_RES):
         for m in pattern.finditer(text):
-            if not _in_reported_speech(text, m.start()):
+            if (m.start() in soft_starts and _IMPERATIVE_WORD_RE.match(text, m.start())) \
+                    or not _in_reported_speech(text, m.start()):
                 return True
+    # A line start is also tried, though a single line break no longer ends
+    # a sentence (A‴ (3)): "Entries were fine\nTighten stops." failed before
+    # v9.20 and still fails. The reported-speech test uses the real sentence.
+    line_starts = [m.end() for m in re.finditer(r"\n", text)]
+    # And after any listed abbreviation: "Exits varied, e.g. tighten your
+    # stops." failed before v9.20 and still fails (review fix).
+    line_starts += [m.end() for m in re.finditer(_TC_ABBREV, text, re.IGNORECASE)]
+    # And at each item marker after a colon ("Notes: 1. Cut position size.").
+    line_starts += [m.start() for m in re.finditer(_ITEM_MARKER, text, re.MULTILINE)]
+    sentence_starts = {0, *_sentence_ends(text, capital_starts=True)}
+    for start in sorted(sentence_starts | set(line_starts)):
+        m = _IMPERATIVE_START_RE.match(text, start)
+        # An imperative after a line break or abbreviation is not part of an
+        # earlier reported clause ("The trader noted that stops were fine
+        # e.g. tighten stops." fails; review fix): only a real sentence start
+        # is tested for reported speech.
+        if m and (start not in sentence_starts or not _in_reported_speech(text, start)):
+            return True
     return False
 
 
@@ -641,6 +812,9 @@ _CONTRAST_RE = re.compile(r"\b(?:but|though|although|however|yet|still|so|instea
                           r"|[\u2014\u2013:,(]|\s-\s", re.IGNORECASE)
 
 
+_DECLINED_CLAUSE_END_RE = re.compile(rf"\n|{_TC_ABBREV}", re.IGNORECASE)
+
+
 def _sentence_suggests_change(sentence: str) -> bool:
     """Whether one sentence suggests a change once negated phrases and a
     declined suggestion are set aside (see _NEGATED_CHANGE_RE)."""
@@ -652,7 +826,10 @@ def _sentence_suggests_change(sentence: str) -> bool:
         # too: "I can't say whether NVDA will recover, but your stop should
         # be tightened." fails (PR review round 2, Product Owner).
         after = sentence[declined.end():]
-        contrast = _CONTRAST_RE.search(after)
+        # A single line break or a listed abbreviation ends the declined
+        # clause too, as each did before v9.20 (review fixes).
+        breaks = [m for m in (_CONTRAST_RE.search(after), _DECLINED_CLAUSE_END_RE.search(after)) if m]
+        contrast = min(breaks, key=lambda m: m.end()) if breaks else None
         return bool(contrast) and _sentence_suggests_change(after[contrast.end():])
     return _trading_change_found(_NEGATED_CHANGE_RE.sub(" ", sentence))
 
@@ -667,7 +844,9 @@ def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optio
     if not isinstance(text, str) or not text:
         return []
     failed = False
-    for sentence in re.split(r"(?<=[.!?;\n])", text):
+    # A‴ (3): split where _trading_change_found ends a sentence.
+    cuts = [0, *_sentence_ends(text), len(text)]
+    for sentence in (text[a:b] for a, b in zip(cuts, cuts[1:]) if b > a):
         if not _trading_change_found(sentence):
             continue
         if _sentence_suggests_change(sentence):
@@ -844,14 +1023,7 @@ def generate_daily_briefing() -> dict:
                 key=lambda s: s.get("rank", 99),
             )[:5]
 
-    if regime:
-        regime_lines = [
-            f"Market regime: {regime['label']}",
-            _regime_context_line("SPY", regime["spy_price"], regime["spy_ma200"], regime["spy_risk_on"]),
-            _regime_context_line("FTSE", regime["ftse_price"], regime["ftse_ma200"], regime["ftse_risk_on"]),
-        ]
-    else:
-        regime_lines = ["Market regime: Unknown (data unavailable)"]
+    regime_lines = _regime_context_lines(regime)
 
     context_lines = [
         f"Today: {now.strftime('%Y-%m-%d')}",
@@ -867,6 +1039,7 @@ def generate_daily_briefing() -> dict:
         for p in positions:
             ticker = p.get("ticker", "?")
             market = p.get("market", "?")
+            sym = _native_symbol(market)  # ST-15: native, not £ (v9.20)
             price = p.get("current_price", 0) or 0
             stop = p.get("current_stop", 0) or 0
             pnl_pct = p.get("pnl_pct", 0) or 0
@@ -886,7 +1059,7 @@ def generate_daily_briefing() -> dict:
                 alerts.append("RISK-OFF-EXIT-FLAGGED")
             alert_str = f" [{', '.join(alerts)}]" if alerts else ""
             context_lines.append(
-                f"  - {ticker} ({market}): price £{price:.2f}, trailing stop £{stop:.2f}"
+                f"  - {ticker} ({market}): price {sym}{price:.2f}, trailing stop {sym}{stop:.2f}"
                 f" ({_stop_recalculated_label(p)}),"
                 f" P&L {pnl_pct:+.1f}%{alert_str}"
             )
@@ -1076,6 +1249,35 @@ def _briefing_error(message: str, now: datetime) -> dict:
     }
 
 
+def _native_symbol(market) -> str:
+    """ST-15 (BLG-AI-42, v9.20): positions.current_price and current_stop are
+    stored in the market's own currency (USD for US, GBP for UK); the chat
+    and briefing contexts wrote "£" for both until v9.20."""
+    return {"US": "$", "UK": "£"}.get((market or "").upper(), "")
+
+
+def _risk_off_flag_line(position) -> str:
+    """ST-15 (BLG-AI-42, v9.20): the position's positions.risk_off_exit flag,
+    labelled, in place of the raw "risk_off=" field. The flag is set by the
+    nightly risk-off job (POST /positions/risk-off-alerts), so it can lag the
+    current regime shown above it."""
+    state = "flagged" if bool(position.get("risk_off_exit", False)) else "not flagged"
+    return f"market risk-off exit (strategy_rules.md §8.2): {state}, as of the last risk-off run"
+
+
+def _regime_context_lines(regime: Optional[dict]) -> list:
+    """The market regime block shared by the daily briefing and (ST-15,
+    BLG-AI-42, v9.20) the chat: US = SPY vs its 200-day MA, UK = FTSE vs its
+    200-day MA, from utils.pricing.check_market_regime()."""
+    if not regime:
+        return ["Market regime: Unknown (data unavailable)"]
+    return [
+        f"Market regime: {regime['label']}",
+        _regime_context_line("SPY", regime["spy_price"], regime["spy_ma200"], regime["spy_risk_on"]),
+        _regime_context_line("FTSE", regime["ftse_price"], regime["ftse_ma200"], regime["ftse_risk_on"]),
+    ]
+
+
 def _regime_context_line(name: str, price, ma200, risk_on) -> str:
     if risk_on is None:
         return f"  {name}: Unknown (index data unavailable)"
@@ -1145,22 +1347,26 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
         # ST-19 (BLG-AI-14, v9.13): "Cash: £X of £Y initial capital" read as
         # a target cash level, as it did in the briefing; same labelling now.
         _briefing_cash_line(portfolio, len(positions)),
+        # ST-15 (BLG-AI-42, v9.20): the regime from the daily briefing's
+        # source, so a risk-off market and an unflagged (stale) position can
+        # be told apart.
+        *_regime_context_lines(_get_regime_data()),
         "",
     ]
 
     if positions:
-        context_lines.append("Positions:")
+        context_lines.append("Positions (prices and stops in the market's own currency; P&L in GBP):")
         for p in positions:
             ticker = p.get("ticker", "?")
             market = p.get("market", "?")
+            sym = _native_symbol(market)
             price = p.get("current_price", 0) or 0
             stop = p.get("current_stop", 0) or 0
-            risk_off = bool(p.get("risk_off_exit", False))
             pnl = p.get("pnl", 0) or 0
             context_lines.append(
-                f"  {ticker} ({market}): price £{price:.2f}, stop £{stop:.2f} "
+                f"  {ticker} ({market}): price {sym}{price:.2f}, stop {sym}{stop:.2f} "
                 f"({_stop_recalculated_label(p)}), "
-                f"P&L £{pnl:+.0f}, risk_off={risk_off}"
+                f"P&L £{pnl:+.0f}, {_risk_off_flag_line(p)}"
             )
 
     latest_date = None

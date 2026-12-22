@@ -145,7 +145,7 @@ class TestBriefing:
         # Each attempt's raw output reaches the sampling hook; logs carry no model text.
         assert [c.args[1] for c in sample.call_args_list] == [first, second]
         msgs = [r.getMessage() for r in caplog.records]
-        assert any("attempt 1, fields=summary, categories=trading_change, prompt_version=v1.4" in m for m in msgs)
+        assert any("attempt 1, fields=summary, categories=trading_change, prompt_version=v1.5" in m for m in msgs)
         assert not any("lock in gains" in m for m in msgs)
 
     def test_second_failure_withholds_summary_only(self, db):

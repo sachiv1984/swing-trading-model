@@ -492,8 +492,8 @@ class TestPromptIncludesTrailingStopContext:
 
         user = captured["user"]
         assert "Exit reason: Stop Loss Hit" in user
-        assert "Stop at exit: 1055.0" in user
-        assert "Initial stop: 702.85" in user
+        assert "Stop at exit, the stop level recorded on the position, not the exit price (USD): 1055.0" in user
+        assert "Initial stop level (USD): 702.85" in user
         assert "Exit was a trailing stop above entry (computed): yes" in user
         assert "R achieved (computed): 2.24" in user
         assert "Holding days: 16" in user
@@ -502,7 +502,7 @@ class TestPromptIncludesTrailingStopContext:
         # derived R reaches the persisted debrief's compliance outcome.
         mock_get_position.assert_called_once_with("pos-ex1")
         assert mock_audit.call_args.kwargs["compliance_check_result"] == "pass"
-        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.2"
+        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.3"
 
 
 # ─── ST-22 (BLG-BE-226, v9.19) — R achieved and the R target on one basis ──
@@ -529,8 +529,14 @@ class TestRMeasuredFromThePlanStop:
         assert "0.59R" not in summary
         # The planned stop is not repeated in the plan sentence.
         assert summary.count("$868.00") == 1
-        # The trailing stop still starts from the position's own initial stop.
-        assert "raised from $702.85 to $1,010.73" in summary
+        # ST-17 (v9.20, T = 2%): MU's recorded stop ($1,010.73) is 4.7% below
+        # the exit, so it is not named as hit; the exit reason is stated.
+        assert "exited at $1,058.60 (Stop Loss Hit) after 16 days." in summary
+        # Within T, the trailing sentence still starts from the position's
+        # own initial stop.
+        near = _build_summary_text(dict(_MU_TRADE, exit_price=1020.00), _MU_PLAN,
+                                   derive_trade_figures(dict(_MU_TRADE, exit_price=1020.00), _MU_PLAN, _MU_POSITION))
+        assert "raised from $702.85 to $1,010.73" in near
 
     @pytest.mark.parametrize("ticker,entry,exit_price,initial,planned,expected", [
         ("SNDK", 1571.00, 1684.14, 1046.47, 1440.00, 0.86),
@@ -829,3 +835,181 @@ def test_a_correctly_repeated_note_amount_passes(note, text):
     source = {"exit_price": 100.0, "r_achieved": 2.5, "holding_days": 3, "pnl_pct": 50}
     trade = {"entry_note": note, "exit_note": None}
     assert numeric_cross_check(text, source, note_numbers(trade)), unmatched_numbers(text, source, note_numbers(trade))
+
+
+# ─── ST-14 (BLG-AI-41, v9.20) — every prompt figure carries its unit ────────
+# Figures from the v9.19 production regeneration record
+# (docs/ops/debrief_numeric_check_failures_20261215.md): DELL 2026-09-24
+# entered at $548.50 with a $500 plan stop and exited at $540.50 under a
+# $548.50 stop, with a +£0.29 GBP P&L (the exchange rate moved); SNDK
+# 2026-06-23 filled at $2,003.01 under a $2,048.82 stop at exit.
+
+def _capture_prompt(trade, plans, position):
+    captured = {}
+
+    def fake_call(system, user, *a, **k):
+        captured["system"], captured["user"] = system, user
+        return ("The exit came 5 days after entry.", MagicMock(input_tokens=1, output_tokens=1))
+
+    with patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key"), \
+         patch("services.debrief_service.get_trade_by_id", return_value=dict(trade)), \
+         patch("services.debrief_service.get_trade_plans_by_position", return_value=plans), \
+         patch("services.debrief_service.get_position_by_id", return_value=dict(position)), \
+         patch("services.debrief_service.get_red_flag_events", return_value={"items": []}), \
+         patch("services.debrief_service.create_trade_debrief", return_value={
+             "summary_text": "x", "focus_area_text": None, "generation_status": "ok",
+             "model_version": "m", "prompt_version": "v1.3", "generated_at": None}), \
+         patch("services.debrief_service.create_claude_audit_entry") as audit, \
+         patch("services.debrief_service._call_claude", side_effect=fake_call):
+        generate_trade_debrief(trade["id"])
+    captured["audit"] = audit
+    return captured
+
+
+_DELL_TRADE = {"id": "t-dell", "portfolio_id": "pf-1", "position_id": "pos-dell", "ticker": "DELL",
+               "market": "US", "entry_price": 548.50, "exit_price": 540.50, "exit_reason": "Stop Loss Hit",
+               "holding_days": 5, "pnl": 0.29, "pnl_pct": 0.05,
+               "exit_note": "Price dropped $24 from the high before the stop."}
+_DELL_PLAN = {"planned_entry_price": 548.50, "planned_stop_price": 500.0, "r_target": 2.0, "status": "closed"}
+_DELL_POSITION = {"initial_stop": 500.0, "current_stop": 548.50}
+
+
+class TestPromptLabelsEveryFigure:
+    def test_us_trade_labels_prices_usd_and_pnl_gbp(self):
+        c = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)
+        user = c["user"]
+        assert "Price currency: USD" in user
+        assert "Entry price (USD): 548.5" in user
+        assert "Planned stop level (USD): 500.0" in user
+        assert "Exit price, the price the position was sold at (USD): 540.5" in user
+        assert "P&L in GBP, the account currency (includes any exchange-rate move): 0.29" in user
+        assert "P&L % (return on the GBP cost): 0.05" in user
+        assert "Stop at exit, the stop level recorded on the position, not the exit price (USD): 548.5" in user
+        assert ("Journal context (the trader's own words and system flags; a figure in a note "
+                "belongs to the note, not to the recorded P&L or exit): Exit note:") in user
+        # No bare, unlabelled figure lines remain.
+        assert "fill" not in user  # entry_price is the user's entry, not the broker fill
+        for bare in ("\nP&L: ", "\nP&L %: ", "\nExit price: ", "\nStop at exit: ", "\nActual entry: "):
+            assert bare not in user
+
+    def test_system_prompt_states_the_three_rules(self):
+        system = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)["system"]
+        assert "never a price move" in system
+        assert "never give it as the exit price" in system
+        assert "attribute it to the note" in system
+
+    def test_uk_and_unknown_market_currency(self):
+        uk = dict(_DELL_TRADE, market="UK", ticker="BARC")
+        assert "Exit price, the price the position was sold at (GBP): 540.5" in _capture_prompt(uk, [], _DELL_POSITION)["user"]
+        unknown = dict(_DELL_TRADE, market=None)
+        assert ("Exit price, the price the position was sold at (the trade's price currency): 540.5"
+                in _capture_prompt(unknown, [], _DELL_POSITION)["user"])
+
+    def test_sndk_fill_and_stop_are_separate_lines(self):
+        trade = {"id": "t-sndk", "portfolio_id": "pf-1", "position_id": "pos-sndk", "ticker": "SNDK",
+                 "market": "US", "entry_price": 1500.0, "exit_price": 2003.01, "exit_reason": "Trailing Stop",
+                 "holding_days": 30, "pnl": 250.0, "pnl_pct": 30.0}
+        user = _capture_prompt(trade, [], {"initial_stop": 1300.0, "current_stop": 2048.82})["user"]
+        assert "Exit price, the price the position was sold at (USD): 2003.01" in user
+        assert "not the exit price (USD): 2048.82" in user
+
+    def test_prompt_version_bumped_and_number_check_unchanged(self):
+        from services import debrief_service
+        c = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)
+        assert debrief_service.PROMPT_VERSION == "v1.3"
+        assert c["audit"].call_args.kwargs["prompt_version"] == "v1.3"
+        # Condition 2 unchanged: a figure the prompt does not give still fails,
+        # and the note's "$24" still passes only as the note marks it.
+        source = {"exit_price": 540.5, "pnl": 0.29, "stop_at_exit": 548.5}
+        notes = note_numbers(_DELL_TRADE)
+        assert not numeric_cross_check("It exited at $48.50 below the stop.", source, notes)
+        assert numeric_cross_check("Your exit note mentions a $24 drop.", source, notes)
+
+
+# ─── ST-17 (BLG-BE-246, v9.20) — a stop is named as hit only within T ────────
+# Ruling ESC-EXEC-20261221-01 (Metrics Definitions & Analytics Owner,
+# 2026-12-21): T = 2%, inclusive. Real figures: INTC exit 2026-09-08
+# (production read 2026-12-17, docs/ops/debrief_numeric_check_failures_20261215.md
+# and metrics_definitions.md §Debrief R Achieved Against the Plan Target);
+# DELL exit 2026-09-24 (same record).
+from services.debrief_service import STOP_HIT_TOLERANCE, _build_summary_text  # noqa: E402
+
+_INTC_TRADE = {"id": "t-intc", "portfolio_id": "pf-1", "position_id": "pos-intc", "ticker": "INTC",
+               "market": "US", "entry_price": 93.14, "exit_price": 105.50, "exit_reason": "Trailing Stop",
+               "holding_days": 20, "pnl": 40.0, "pnl_pct": 12.0}
+_INTC_PLAN = {"planned_entry_price": 93.14, "planned_stop_price": 85.0, "r_target": 2.2, "status": "closed"}
+_INTC_POSITION = {"initial_stop": 60.83, "current_stop": 60.83}
+
+
+def _summary(trade, plan, position):
+    return _build_summary_text(trade, plan, derive_trade_figures(trade, plan, position))
+
+
+class TestStopNamedOnlyWhenItClosedTheTrade:
+    def test_tolerance_is_two_percent(self):
+        assert STOP_HIT_TOLERANCE == 0.02
+
+    def test_intc_does_not_say_the_6083_stop_was_hit(self):
+        text = _summary(_INTC_TRADE, _INTC_PLAN, _INTC_POSITION)
+        assert "was hit" not in text
+        assert "$60.83" not in text
+        assert "exited at $105.50 (Trailing Stop) after 20 days." in text
+        # R is unchanged by ST-17 (plan stop basis, ST-22).
+        assert "+1.52R against a 2.2R target" in text
+
+    def test_dell_exit_under_its_stop_still_says_it_was_hit(self):
+        text = _summary(_DELL_TRADE, _DELL_PLAN, _DELL_POSITION)
+        assert "exited at $540.50 when the stop at $548.50 was hit after 5 days." in text
+
+    @pytest.mark.parametrize("exit_price,named", [
+        (100.0, True),     # exit = stop
+        (102.0, True),     # exit = stop x (1 + T): inclusive
+        (102.01, False),   # just above the boundary
+        (95.0, True),      # gap below the stop
+    ])
+    def test_boundary(self, exit_price, named):
+        trade = dict(_DELL_TRADE, entry_price=110.0, exit_price=exit_price, exit_reason="Stop Loss Hit")
+        text = _summary(trade, None, {"initial_stop": 100.0, "current_stop": 100.0})
+        assert ("when the stop at $100.00 was hit" in text) is named
+        if not named:
+            assert f"exited at ${exit_price:,.2f} (Stop Loss Hit) after 5 days." in text
+
+    def test_non_exact_boundary_548_50(self):
+        # 548.50 x 1.02 = 559.47 is a float 559.47000...; still inclusive.
+        trade = dict(_DELL_TRADE, entry_price=500.0, exit_price=559.47)
+        text = _summary(trade, None, {"initial_stop": 450.0, "current_stop": 548.50})
+        assert "was hit" in text
+
+    def test_trailing_branch_follows_the_tolerance(self):
+        # Stop above entry (a trailed stop), exit far above it: not named.
+        trade = dict(_DELL_TRADE, entry_price=500.0, exit_price=600.0, exit_reason="Stop Loss Hit")
+        figures = derive_trade_figures(trade, None, {"initial_stop": 450.0, "current_stop": 520.0})
+        assert figures["trailing_stop_exit"] is False and figures["stop_was_exit_level"] is False
+        text = _build_summary_text(trade, None, figures)
+        assert "exited at $600.00 (Stop Loss Hit)" in text and "trailing stop" not in text
+        # ...and within T it is the trailing sentence, unchanged.
+        trade = dict(trade, exit_price=525.0)
+        text = _summary(trade, None, {"initial_stop": 450.0, "current_stop": 520.0})
+        assert "when the trailing stop (raised from $450.00 to $520.00) was hit" in text
+
+    def test_null_stop_and_non_stop_exit_unchanged(self):
+        text = _summary(_INTC_TRADE, None, {"initial_stop": 60.83, "current_stop": None})
+        assert "(exit reason: Trailing Stop)" in text
+        manual = dict(_INTC_TRADE, exit_reason="Manual Exit")
+        figures = derive_trade_figures(manual, None, _INTC_POSITION)
+        assert figures["stop_was_exit_level"] is None
+        assert "(exit reason: Manual Exit)" in _build_summary_text(manual, None, figures)
+
+    def test_prompt_says_the_recorded_stop_was_not_the_exit_level(self):
+        user = _capture_prompt(_INTC_TRADE, [dict(_INTC_PLAN)], _INTC_POSITION)["user"]
+        assert "The recorded stop at exit is the level this stop exit closed at (computed): no, the exit was well above it" in user
+        assert "Exit was a trailing stop above entry (computed): no" in user
+        dell = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)
+        assert "closed at (computed): yes" in dell["user"]
+        assert "never say that stop was hit" in dell["system"]
+        # Review (high): the trailing-stop rule is conditional on the flag, so
+        # it no longer tells the model to call MU/INTC-shaped exits trailing.
+        assert "When the data says the exit was a trailing stop above entry" in dell["system"]
+        assert 'A "Stop Loss Hit" exit whose stop at exit is above' not in dell["system"]
+        manual = dict(_DELL_TRADE, exit_reason="Manual Exit")
+        assert "closed at (computed): not applicable" in _capture_prompt(manual, [], _DELL_POSITION)["user"]

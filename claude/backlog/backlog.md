@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-21 (session — 1 new item added: BLG-OPS-235, from the ST-09 post-merge workflow check); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-234, from the ST-09 Worker switch-on); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-233, from the PR #2405 EPIC-02 review); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 2 new items added: BLG-OPS-236, BLG-OPS-237, from the EPIC-03 PR #2406 dependency scan); prior — 2026-12-21 (session — 2 new items added: BLG-AI-43, BLG-BE-248, from the EPIC-03 pre-PR review); prior — 2026-12-21 (session — 1 new item added: BLG-OPS-235, from the ST-09 post-merge workflow check); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2905,6 +2905,28 @@ Asked "should i exit if regime is off?" on staging, the chat answered "both BARC
 - A test asserts the chat context carries the regime for each market with an open position, and no raw `risk_off=` field
 - With a risk-off regime and a position flagged, the context states both; with a stale (unflagged) position in a risk-off market, the context shows the regime so the two can be told apart
 - 5 real chat answers to regime questions are reviewed after release (STEP 12.7) and recorded in `docs/governance/ai_output_review.md`
+
+---
+
+### BLG-AI-43 — Rebuild the §13.2 trading-change check on a sentence and clause model
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Technical Debt
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** EPIC-03 (cycle `2026-12-17__release-v9.20`, ST-18/ST-19) pre-PR Director of Quality review — 2026-12-21
+**Effort:** M (~1–2 days)
+**Provisional-Target:** TBD
+
+**Problem**
+The trading-change check in `backend/services/ai_service.py` is shared by the journal summary, the daily briefing and the chat. It is a set of regexes (`_TRADING_CHANGE_RE`, the `_ADVISORY_CHANGE_RES` forms, `_IMPERATIVE_START_RE`) with hand-written sentence and clause boundaries (`_sentence_ends`, `_CAPITAL_START_RE`, `_SOFT_START_RE`, `_in_reported_speech`, the declined-suggestion and negation rules), each applied in a different place. Ruling A‴ (`ESC-EXEC-20261221-02`) needed two clarifications and four high review rounds (20 findings), because every boundary change moved results in forms the change never mentioned.
+
+**Scope**
+- Split the text into sentences and clauses once (abbreviations, line breaks, list items, reported clauses, declined clauses), then run every form per clause
+- Keep every ruled result; no ruling change
+
+**Acceptance Criteria**
+- `tests/fixtures/trading_change_corpus.json` (`tests/test_trading_change_corpus.py`) and every existing detector test pass unchanged
+- The sentence and clause splitting has its own table-driven unit tests
+- Recorded in the executing cycle's QA evidence log with the corpus result
 
 ---
 
@@ -8166,6 +8188,8 @@ The regenerated INTC 2026-09-08 debrief says "exited at $105.50 when the stop at
 - A trade that exits at or just under its stop (DELL 2026-09-24's figures) still says the stop was hit
 - The count of affected production trades is recorded in this item or the ops record
 
+**Notes:** Production count (ST-17, EPIC-03, v9.20; read-only Supabase MCP query shown to and approved by the user, 2026-12-21): 18 stop exits (`exit_reason` containing "stop"), none without a recorded stop; 2 have an exit more than 2% above the recorded stop (T = 2%, ruling ESC-EXEC-20261221-01), and both have a stored debrief whose summary names the stop. Those 2 summaries change only when regenerated after deploy.
+
 ---
 
 ### BLG-BE-247 — Turn on row-level security for every table the backend creates, and check it in CI
@@ -8189,6 +8213,27 @@ On 2026-12-17 production had row-level security (RLS) off on 41 of 44 public tab
 - A test creates each table through its `ensure_*` function on a scratch Postgres and finds `relrowsecurity = true` on all of them
 - The CI check fails on a deliberately added `CREATE TABLE` with no RLS step, and passes on the current backend
 - `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity;` returns no rows on production and staging, with the date of each read recorded
+
+---
+
+### BLG-BE-248 — Find why two stop exits recorded a stop the trade never traded at
+**Priority:** P3 (Low)
+**Type:** Backend / Data Correctness
+**Owner:** Backend Engineering Patterns Owner; Data Model Owner
+**Source:** EPIC-03 (cycle `2026-12-17__release-v9.20`, ST-17) pre-PR Product Owner review — 2026-12-21
+**Effort:** S (~0.5 day)
+**Provisional-Target:** TBD
+
+**Problem**
+2 of 18 production stop exits closed more than 2% above the position's recorded `current_stop` (read-only count 2026-12-21, BLG-BE-246 Notes). INTC 2026-09-08 exited at $105.50 as "Trailing Stop" while `current_stop` still equalled `initial_stop` ($60.83). ST-17 stops the debrief naming that stop, but the record itself is wrong: either the trailed stop was never saved, or the exit reason was mislabelled. The debrief still shows "(Trailing Stop)", and stop-based analytics read the same record.
+
+**Scope**
+- For the 2 trades, read the position's state history, stop-trail record and exit path (read-only, each query shown to and approved by the user first) to find which it is
+- File the fix (stop persistence or exit-reason default), or correct the two records with the owner's go-ahead
+
+**Acceptance Criteria**
+- The cause for each of the 2 trades is recorded in this item
+- A fix item is filed, or the records are corrected with the owner's go-ahead, with the evidence in the executing cycle's QA evidence log
 
 ---
 
@@ -8400,5 +8445,51 @@ At the first Worker deploy (deploy run 50764929008, 2026-12-21), `EDGE_SHARED_SE
 **Acceptance Criteria**
 - With a real-shaped `GET /positions` row whose `stop_price_native` > 0 and multiplier is a §11 value, the check reports no violation; with `stop_price_native` 0 or missing on a post-grace row, it reports one (pytest)
 - A dispatched `post-deploy-stop-health.yml` run against production passes while every open post-grace position has a stop, with the run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-236 — Remove the pillow CVE-2026-137940 ignore from the dependency scans once pillow ships a fix
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure (Security)
+**Owner:** Cybersecurity & Trust Lead; Head of Engineering
+**Source:** EPIC-03 PR #2406 Dependency CVE Scan failure, v9.20 — risk accepted by the Cybersecurity & Trust Lead and Head of Engineering (the user), recorded in `claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-03.md, Merge Gate Confirmations` — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, published 2026-12-22, GitHub severity medium) affects every pillow version up to 13.0.0: an `ImageMath` expression dividing INT32_MIN by -1 crashes the process. No fixed version exists, and the scan gate blocks every finding regardless of severity (BLG-OPS-237), so it blocked every PR. pillow comes in through `reportlab==4.2.5` for the PDF report (`backend/services/reports_service.py`); neither our code nor reportlab calls `PIL.ImageMath`. The risk was accepted and the CVE is ignored in `vulnerability-scan.yml` and `dependency-vuln-rescan.yml`. Left in place, that ignore would also hide any later finding filed under the same ID.
+
+**Scope**
+- Check each sprint whether a fixed pillow version exists (the advisory's first patched version).
+- When it does, pin pillow at or above it if reportlab's resolution does not already pick it up, and remove `--ignore-vuln CVE-2026-137940` and its rationale from both workflows.
+- Until then, re-confirm at each check that no code added since 2026-12-22 imports `PIL.ImageMath` or passes user input to pillow.
+
+**Acceptance Criteria**
+- Neither workflow ignores CVE-2026-137940, and the Dependency CVE Scan passes on the PR that removes the ignore.
+- The QA evidence log of the cycle that does the removal records the pillow version installed and the scan run ID.
+
+---
+
+### BLG-OPS-237 — Make the dependency scan block only high and critical findings, and list the CVEs it ignores
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure (Security)
+**Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
+**Source:** high code review of the CVE-2026-137940 ignore (EPIC-03 PR #2406, v9.20) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`vulnerability-scan.yml`'s header says high and critical CVEs block merge and medium and below are only reported, but its parser adds every finding to `high_critical` without reading a severity. A medium advisory (CVE-2026-137940 in pillow) therefore blocked every PR on 2026-12-22 and needed an accepted-risk ignore (BLG-OPS-236). The CVEs passed to `--ignore-vuln` are also left out of pip-audit's JSON, so the PR comment never mentions them: a reviewer whose PR starts using the ignored code path sees "No vulnerabilities found".
+
+**Scope**
+- Read each finding's severity (GHSA or OSV data for its ID and aliases) and block only high and critical; report medium and low without blocking; keep blocking when the severity cannot be found, and say so in the report.
+- Add an "Accepted risks (ignored)" section to the PR comment listing each ignored ID, its package and its backlog item.
+- Apply the same severity rule to `dependency-vuln-rescan.yml`, or record why the scheduled rescan differs.
+
+**Acceptance Criteria**
+- A test run on a requirements set with one medium and one high advisory blocks only on the high, and the comment lists both.
+- A finding with no severity data still blocks, and the comment says the severity was unknown.
+- Every PR comment lists the IDs in `--ignore-vuln` with their backlog items.
+- The header comment in both workflows matches what they do.
 
 ---

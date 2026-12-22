@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.41.1
-**Last Updated:** 2026-12-17 (owner ruling at post-ship closure `2026-12-10__release-v9.19` — Appendix E Backlog Item 4 marked Resolved, superseded by v9.15 ST-12; status only); prior — 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — new §Debrief R Achieved Against the Plan Target; ruling DEL-20261215-02; 1.40.0 is held by EPIC-05); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — new §Weekly Digest Alert Counts; owner ruling 2026-12-14); prior history retained — see prior entries in version control
+**Version:** 1.43.0
+**Last Updated:** 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — the Plan vs Reality panel uses §Debrief R Achieved Against the Plan Target); prior — 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — new §Debrief Stop-Hit Tolerance, T = 2%; ruling ESC-EXEC-20261221-01); prior — 2026-12-17 (owner ruling at post-ship closure `2026-12-10__release-v9.19` — Appendix E Backlog Item 4 marked Resolved, superseded by v9.15 ST-12; status only); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -417,8 +417,47 @@ Boundary cases: no plan, an abandoned plan, a plan with no stop, a stop of 0 or 
 
 ### Not changed
 - `GET /analytics/r-multiple-distribution` and every other analytics R figure: canonical basis.
-- The Trade History Plan vs Reality panel (`trade_history.plan_vs_reality`, stored at exit) still compares canonical R with the plan target; filed as `BLG-BE-245`.
+- ~~The Trade History Plan vs Reality panel still compares canonical R with the plan target (`BLG-BE-245`).~~ *(v1.43.0, ST-16, EPIC-03, v9.20)* The panel (`GET /trades/{trade_id}/plan-vs-reality`) now uses this definition and the debrief's plan choice through one shared helper (`services/trade_r_basis.py`), so both show the same R achieved for the same trade (MU: +2.24R, +0.04R vs target). The panel's figures were never stored: `trade_history.plan_vs_reality` has no writer, and the endpoint computes on read.
 - Debriefs stored before `prompt_version` v1.2 keep their figures until regenerated.
+
+## Debrief Stop-Hit Tolerance
+
+**Added:** v1.42.0 — ST-17 (EPIC-03, v9.20, `BLG-BE-246`). Ruling: Metrics Definitions & Analytics Owner (the user in session, 2026-12-21, `ESC-EXEC-20261221-01`). Design source: `docs/design/2026-12-17__release-v9.20/trade-figures/decision_record.md` §3.
+
+### Definition
+Whether the post-trade debrief (`POST /trades/{trade_id}/debrief`) may say a recorded stop was hit. The stop at exit is `positions.current_stop`, the last stop stored on the position, which may not be the level the trade actually left at (for example a stop that was never trailed in the record).
+
+### Rule
+```text
+stop counted as the exit level  ⇔  exit reason is a stop exit
+                                    and stop_at_exit is recorded
+                                    and exit_price ≤ stop_at_exit × (1 + T)
+
+T = 0.02 (2%), inclusive at the boundary
+```
+A stop exit is an exit reason containing "stop" (`Stop Loss Hit`, `Trailing Stop`). The comparison is in the trade's native price currency. An exit below the stop (a gap fill) counts. The rule applies to both stop sentences of the summary: the trailing-stop sentence (stop above entry) and the plain stop sentence.
+
+### Wording
+| Case | Summary sentence 1 |
+|------|--------------------|
+| Counted, stop above entry | "… exited at {exit} when the trailing stop (raised from {initial} to {stop}) was hit …" |
+| Counted, stop at or below entry | "… exited at {exit} when the stop at {stop} was hit …" |
+| Stop exit, not counted | "… exited at {exit} ({exit reason}) …" — no stop named |
+| Stop exit, no stop recorded | "… exited at {exit} (exit reason: {exit reason}) …" (unchanged) |
+| Not a stop exit | "… exited at {exit} (exit reason: {exit reason}) …" (unchanged) |
+
+The focus-area prompt receives the same result as a computed line ("yes", "no, the exit was well above it", or "not applicable"), and its trailing-stop flag is "yes" only for a counted stop above entry.
+
+### Worked examples
+| Trade | Exit | Stop at exit | Exit reason | Counted? |
+|-------|------|--------------|-------------|----------|
+| DELL, exit 2026-09-24 | $540.50 | $548.50 | Stop Loss Hit | yes (below the stop) |
+| INTC, exit 2026-09-08 | $105.50 | $60.83 | Trailing Stop | no (73% above) |
+| MU, exit 2026-09-30 | $1,058.60 | $1,010.73 | Stop Loss Hit | no (4.7% above) |
+| exit = stop × 1.02 | $102.00 | $100.00 | Stop Loss Hit | yes (boundary) |
+| just above | $102.01 | $100.00 | Stop Loss Hit | no |
+
+R achieved and every other debrief figure are unchanged by this rule.
 
 ## Cohort Metrics
 ### Definition
@@ -1796,6 +1835,8 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-21 | 1.43.0 | §Debrief R Achieved Against the Plan Target, Not changed: the Trade History Plan vs Reality panel now uses this definition and the debrief's plan choice (shared helper), resolving `BLG-BE-245`; its figures are computed on read and were never stored. ST-16 (EPIC-03, v9.20). | Sprint Execution Engine (ST-16; definition unchanged) |
+| 2026-12-21 | 1.42.0 | New §Debrief Stop-Hit Tolerance: the debrief summary names a recorded stop as hit only when the exit is a stop exit and `exit_price ≤ stop_at_exit × 1.02` (T = 2%, inclusive), in both stop sentences; otherwise it states the exit reason. ST-17 (EPIC-03, v9.20, `BLG-BE-246`). | Metrics Definitions & Analytics Owner (the user, in session; ESC-EXEC-20261221-01) |
 | 2026-12-17 | 1.41.1 | Appendix E Backlog Item 4 (`BLG-FE-240`) marked Resolved: superseded by v9.15 ST-12, which removed the legacy Dashboard that held both widgets. Status only; no definition change. Owner ruling at post-ship closure `2026-12-10__release-v9.19` (deviation consolidation reviews 2026-11-11 and 2026-12-17, Finding 1). | Metrics Definitions & Analytics Owner (the user, in session) |
 | 2026-12-15 | 1.41.0 | ST-22 (EPIC-03, v9.19, `BLG-BE-226`): new §Debrief R Achieved Against the Plan Target — the debrief measures R achieved from the plan stop when the linked plan has an `r_target` and a stop below entry, else from `positions.initial_stop`; canonical R and analytics unchanged; worked examples MU/SNDK/INTC. Numbered 1.41.0 because EPIC-05 (ST-36) holds 1.40.0 (CLAUDE.md §8 step 2a). Ruled by the Metrics Definitions & Analytics Owner (the user in session, 2026-12-15, `DEL-20261215-02`). | Sprint Execution Engine (ST-22) |
 | 2026-12-14 | 1.40.0 | ST-36 (EPIC-05, v9.19, `BLG-SPEC-205`): new §Weekly Digest Alert Counts — `alerts_fired_7d` and `alerts_dismissed_7d` over a rolling 7 × 24h window by `created_at`; "dismissed" is alerts raised in the window that are now read, not alerts read in the window (no read time is stored). Definition changed to match the computation, not the reverse: Metrics Definitions & Analytics Owner ruling 2026-12-14 (the user, in session). | Sprint Execution Engine |

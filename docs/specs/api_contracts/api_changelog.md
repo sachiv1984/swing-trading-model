@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.40.0
-**Last Updated:** 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — v9.19.0 entry: trade_endpoints.md v2.9.0, debrief R basis); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — v9.19.0 entry: digest_endpoints.md v0.9, `alerts_dismissed_7d` wording); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — v9.19.0 entry: position_endpoints.md v2.26.0, exit idempotency_key); prior history retained — see prior entries in version control
+**Version:** 1.41.0
+**Last Updated:** 2026-12-21 (ST-15/ST-18/ST-19, EPIC-03, v9.20 — v9.20.0 entry: ai_endpoints.md v1.44, chat regime context and the trading-change check under ruling (A‴)); prior — 2026-12-21 (ST-14, EPIC-03, v9.20, BLG-AI-41 — v9.20.0 entry: trade_endpoints.md v2.12.0, debrief prompt v1.3, stop wording, Plan vs Reality R basis); prior — 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — v9.19.0 entry: trade_endpoints.md v2.9.0, debrief R basis); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -35,6 +35,32 @@ Rules:
 **Conformance check (this story):** reviewed all existing entries in this file (`v8.9.0` down through the backfilled `v7.9.0`/`v8.2.0` entries) against the template above. **All existing entries already conform** — no migration note required. This is expected: the template above is a formalisation of the structure every entry already used ad hoc, not a new structure being retrofitted.
 
 **Sign-off:** Head of Specs Team — Approved. Formalising an already-consistently-used structure (rather than introducing a new one requiring migration) is the right scope for this story — the conformance check confirms there was nothing to migrate. Sprint Execution Engine (agent-mediated, Head of Specs Team role — §5.3), 2026-09-08.
+
+---
+
+## v9.20.0 (2026-12-17 — Release v9.20)
+
+### trade_endpoints.md — v2.12.0 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-14, ST-16, ST-17
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /trades/{trade_id}/debrief | The focus-area prompt labels each figure with its unit, the exit price as the sale price, the stop at exit as a stop level and the notes as the trader's own words (BLG-AI-41). `prompt_version` v1.2 → v1.3. Response schema unchanged. |
+| Updated endpoint: POST /trades/{trade_id}/debrief | `summary_text` names a stop as hit only when the exit is at or below the stop × 1.02 (T = 2%, `metrics_definitions.md` §Debrief Stop-Hit Tolerance); otherwise it states the exit reason without naming the stop (BLG-BE-246). |
+| Updated endpoint: GET /trades/{trade_id}/plan-vs-reality | `r_achieved` and `r_delta` use the debrief's plan choice and R basis (plan stop when the plan has one below entry and an R target), and the response gains `r_basis` and `r_stop` (BLG-BE-245). A plan stop of 0 no longer fails the endpoint. |
+
+### ai_endpoints.md — v1.44 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-15, ST-18, ST-19
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /ai/chat (ST-15, v1.43) | The model context gains the market regime (US: SPY vs its 200-day MA; UK: FTSE vs its 200-day MA; Risk-On, Risk-Off or Unknown) and labels each position's flag "market risk-off exit (strategy_rules.md §8.2): flagged / not flagged, as of the last risk-off run". Position prices and stops carry the market's own symbol ($ for US). `CHAT_PROMPT_VERSION` v1.4. MA with a 1–3 digit period (MA200) is a known non-ticker word. Response shape unchanged (BLG-AI-42). Row added with ST-18/ST-19: the ST-15 commit missed it. |
+| Updated endpoint: POST /ai/daily-briefing (ST-15, v1.43) | Position prices and stops carry the market's own symbol; the regime lines come from the shared helper. `BRIEFING_PROMPT_VERSION` v1.5. Response shape unchanged. |
+| Updated endpoints: POST /ai/journal-summary, POST /ai/daily-briefing, POST /ai/chat (ST-18/ST-19, v1.44) | The shared trading-change check follows ruling `ESC-EXEC-20261221-02` (A‴): the sentence-initial imperative needs the subject directly after the verb (or after up/back and a determiner), and takes "cut" only after perhaps/maybe; reported speech exempts only the trader, you, I or the notes/journal, up to ", so/but/therefore/yet/and"; "e.g.", "i.e.", "etc.", "vs.", "approx." and a single line break no longer end a sentence unless a capital letter follows. As clarified twice on 2026-12-21: form (6) keeps its 40-character reach with a narrow not-an-object exclusion; a bullet or numbered "Cut …" fails; "I" is not an exempt speaker. Some descriptive summaries that were withheld now pass, and some advisory text that passed is now withheld (BLG-AI-30, BLG-AI-31). Response shapes unchanged. |
 
 ---
 

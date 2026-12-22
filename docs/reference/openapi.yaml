@@ -2,7 +2,7 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.59.0
+  version: 3.60.0
   # v3.59.0 (2026-12-15, ST-21, EPIC-03, v9.19, BLG-BE-228): POST /positions/{position_id}/exit gains optional idempotency_key
   # (a repeat is recorded once, already_recorded: true on the replay) and a 409 for a position changed mid-exit.
   # Numbered 3.59.0 because EPIC-05's branch holds 3.58.x.
@@ -2832,7 +2832,9 @@ paths:
                     properties:
                       plan_linked: { type: boolean }
                       trade_plan_id: { type: string, format: uuid }
-                      r_achieved: { type: number, nullable: true }
+                      r_achieved: { type: number, nullable: true, description: "R on the debrief's basis (plan stop when the plan is not abandoned, r_target > 0 and 0 < planned_stop_price < entry; else positions.initial_stop). ST-16, v9.20." }
+                      r_basis: { type: string, nullable: true, enum: [planned_stop, initial_stop, null], description: "The stop r_achieved is measured from; null when r_achieved is null. ST-16, v9.20." }
+                      r_stop: { type: number, nullable: true, description: "That stop, native currency; null when r_achieved is null. ST-16, v9.20." }
                       r_target: { type: number, nullable: true }
                       r_delta: { type: number, nullable: true }
                       entry_delta_pct: { type: number, nullable: true }
