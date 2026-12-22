@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.43.0
-**Last Updated:** 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — the Plan vs Reality panel uses §Debrief R Achieved Against the Plan Target); prior — 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — new §Debrief Stop-Hit Tolerance, T = 2%; ruling ESC-EXEC-20261221-01); prior — 2026-12-17 (owner ruling at post-ship closure `2026-12-10__release-v9.19` — Appendix E Backlog Item 4 marked Resolved, superseded by v9.15 ST-12; status only); prior history retained — see prior entries in version control
+**Version:** 1.44.0
+**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — §Exit Condition Category: `Rebalance Exit` maps to §8.4); prior — 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — the Plan vs Reality panel uses §Debrief R Achieved Against the Plan Target); prior — 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — new §Debrief Stop-Hit Tolerance, T = 2%; ruling ESC-EXEC-20261221-01); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -909,7 +909,7 @@ if total_trades = 0: return 0.0
 ## Exit Condition Category
 
 ### Definition
-The `strategy_rules.md` §8 exit condition a closed trade's `exit_reason` maps to. §8 defines four (v1.17): §8.1 Stop-loss trigger, §8.2 Market risk-off override, §8.3 Manual exit and §8.4 Month-end rebalance exit. Every allowed `exit_reason` maps to exactly one of the first three (v1.30.0; ST-02, BLG-SPEC-186). §8.4 has no stored value yet, so a rebalance exit is recorded as `Manual Exit` and counted under §8.3 until BLG-SPEC-206 adds one.
+The `strategy_rules.md` §8 exit condition a closed trade's `exit_reason` maps to. §8 defines four (v1.17): §8.1 Stop-loss trigger, §8.2 Market risk-off override, §8.3 Manual exit and §8.4 Month-end rebalance exit. Every allowed `exit_reason` maps to exactly one of them (v1.30.0; ST-02, BLG-SPEC-186). §8.4 has one value, `Rebalance Exit` (v1.44.0; ST-28, BLG-SPEC-206). Rebalance exits recorded before v9.20 were stored as `Manual Exit` and stay §8.3.
 
 ### Canonical Mapping
 
@@ -918,6 +918,7 @@ The `strategy_rules.md` §8 exit condition a closed trade's `exit_reason` maps t
 | `Stop Loss Hit` | §8.1 Stop-loss trigger |
 | `Trailing Stop` | §8.1 Stop-loss trigger |
 | `Risk-Off Signal` | §8.2 Market risk-off override |
+| `Rebalance Exit` | §8.4 Month-end rebalance exit |
 | `Manual Exit` | §8.3 Manual exit |
 | `Target Reached` | §8.3 Manual exit |
 | `Partial Profit Taking` | §8.3 Manual exit |
@@ -1835,6 +1836,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-22 | 1.44.0 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: §Exit Condition Category adds `Rebalance Exit` → §8.4 Month-end rebalance exit; `GET /reports/monthly-pnl` `by_exit_condition` gains `rebalance`. Earlier rebalance exits stay `Manual Exit` (§8.3). | Metrics Definitions & Analytics Owner |
 | 2026-12-21 | 1.43.0 | §Debrief R Achieved Against the Plan Target, Not changed: the Trade History Plan vs Reality panel now uses this definition and the debrief's plan choice (shared helper), resolving `BLG-BE-245`; its figures are computed on read and were never stored. ST-16 (EPIC-03, v9.20). | Sprint Execution Engine (ST-16; definition unchanged) |
 | 2026-12-21 | 1.42.0 | New §Debrief Stop-Hit Tolerance: the debrief summary names a recorded stop as hit only when the exit is a stop exit and `exit_price ≤ stop_at_exit × 1.02` (T = 2%, inclusive), in both stop sentences; otherwise it states the exit reason. ST-17 (EPIC-03, v9.20, `BLG-BE-246`). | Metrics Definitions & Analytics Owner (the user, in session; ESC-EXEC-20261221-01) |
 | 2026-12-17 | 1.41.1 | Appendix E Backlog Item 4 (`BLG-FE-240`) marked Resolved: superseded by v9.15 ST-12, which removed the legacy Dashboard that held both widgets. Status only; no definition change. Owner ruling at post-ship closure `2026-12-10__release-v9.19` (deviation consolidation reviews 2026-11-11 and 2026-12-17, Finding 1). | Metrics Definitions & Analytics Owner (the user, in session) |

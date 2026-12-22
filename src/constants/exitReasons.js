@@ -2,7 +2,7 @@
 // The only frontend source of exit-reason labels, badge colours and
 // strategy_rules.md §8 categories. Spec: trade_history.md §Exit Reason Labels
 // and Badges; design source docs/design/2026-10-16__release-v9.13/
-// exit-reason-badges/decision_record.md. The six stored values and their §8
+// exit-reason-badges/decision_record.md (+ v9.20 rebalance-exit-reason). The seven stored values and their §8
 // category come from data_model.md §3 Exit Reason Values (ST-02, DS-34);
 // backend/exit_reasons.py is the backend copy.
 
@@ -12,10 +12,13 @@ export const EXIT_REASON_RISK_OFF = "Risk-Off Signal";
 export const EXIT_REASON_MANUAL = "Manual Exit";
 export const EXIT_REASON_TARGET = "Target Reached";
 export const EXIT_REASON_PARTIAL = "Partial Profit Taking";
+// ST-28 (BLG-SPEC-206, v9.20, DS-47): strategy_rules.md §8.4 month-end rebalance.
+export const EXIT_REASON_REBALANCE = "Rebalance Exit";
 
 export const SECTION_8_STOP_LOSS = "§8.1 Stop-loss trigger";
 export const SECTION_8_RISK_OFF = "§8.2 Market risk-off override";
 export const SECTION_8_MANUAL = "§8.3 Manual exit";
+export const SECTION_8_REBALANCE = "§8.4 Month-end rebalance exit";
 
 const BADGE_BASE = "rounded-full border px-2 py-0.5 text-xs font-medium";
 
@@ -24,6 +27,8 @@ const BADGE_COLOURS = {
   rose: "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/20 dark:text-rose-400 dark:border-rose-500/30",
   cyan: "bg-cyan-100 text-cyan-800 border-cyan-200 dark:bg-cyan-500/20 dark:text-cyan-400 dark:border-cyan-500/30",
   amber: "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30",
+  // ST-28 (v9.20): Rebalance Exit, Product Owner decision 2026-12-17 (rebalance-exit-reason record §2).
+  teal: "bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-500/20 dark:text-teal-400 dark:border-teal-500/30",
   violet: "bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-500/20 dark:text-violet-400 dark:border-violet-500/30",
   emerald: "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30",
   blue: "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-500/30",
@@ -36,6 +41,8 @@ export const EXIT_REASONS = {
   [EXIT_REASON_STOP]: { label: "Stop Loss Hit", short: "Stop Hit", colour: "rose", category: SECTION_8_STOP_LOSS },
   [EXIT_REASON_TARGET]: { label: "Target Reached", short: "Target", colour: "emerald", category: SECTION_8_MANUAL },
   [EXIT_REASON_RISK_OFF]: { label: "Risk-Off Signal", short: "Risk-Off", colour: "amber", category: SECTION_8_RISK_OFF },
+  // After Risk-Off: the strategy-driven exits together (rebalance-exit-reason record §4).
+  [EXIT_REASON_REBALANCE]: { label: "Rebalance Exit", short: "Rebalance", colour: "teal", category: SECTION_8_REBALANCE },
   [EXIT_REASON_TRAILING]: { label: "Trailing Stop", short: "Trailing Stop", colour: "cyan", category: SECTION_8_STOP_LOSS },
   [EXIT_REASON_PARTIAL]: { label: "Partial Profit Taking", short: "Partial", colour: "blue", category: SECTION_8_MANUAL },
 };

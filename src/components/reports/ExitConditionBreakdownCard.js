@@ -20,6 +20,8 @@ const CATEGORIES = [
   { key: "stop_loss", label: "Stop-loss" },
   { key: "risk_off", label: "Risk-off" },
   { key: "manual", label: "Manual" },
+  // ST-28 (BLG-SPEC-206, v9.20): §8.4 month-end rebalance exits, now stored as Rebalance Exit.
+  { key: "rebalance", label: "Rebalance" },
 ];
 
 const toPennies = (value) => Math.round((value ?? 0) * 100);
@@ -149,10 +151,6 @@ export default function ExitConditionBreakdownCard({ rows }) {
               </tfoot>
             </table>
           </div>
-          {/* Removed when a §8.4 exit reason is added (BLG-SPEC-206). */}
-          <p data-testid="monthly-exit-condition-caption" className="px-6 py-3 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700/30">
-            Month-end rebalance exits are recorded as Manual Exit and counted under Manual until a separate exit reason exists.
-          </p>
         </>
       )}
     </div>

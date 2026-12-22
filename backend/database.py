@@ -2523,6 +2523,51 @@ def ensure_signals_allocation_insufficient_status():
         conn.commit()
 
 
+def ensure_exit_reason_checks():
+    """Keep the DS-34 exit_reason CHECKs on positions and trade_history in
+    step with backend/exit_reasons.py (idempotent).
+
+    ST-28 (BLG-SPEC-206, EPIC-05, v9.20, DS-47; ruling 2026-12-22: startup
+    ensure, the DS-45 pattern). DS-34's CHECKs were applied by hand, so this
+    only *updates* an existing constraint whose definition lacks an allowed
+    value: it drops and re-adds it in one transaction. A table with no such
+    constraint is left as it is (DS-34 governs adding one). Returns the names
+    of the constraints it re-created.
+    """
+    from exit_reasons import EXIT_REASONS
+    allowed = list(EXIT_REASONS)
+    values_sql = ", ".join("'" + v.replace("'", "''") + "'" for v in allowed)
+    updated = []
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            # Fail fast rather than queue an ACCESS EXCLUSIVE lock behind an open
+            # transaction (e.g. the old instance mid-deploy), which would stall every
+            # later read of these tables. A timeout is logged at startup and the
+            # step runs again on the next start (code review, ST-28).
+            cur.execute("SET LOCAL lock_timeout = '5s'")
+            for table, name in (("positions", "chk_positions_exit_reason"),
+                                ("trade_history", "chk_trade_history_exit_reason")):
+                cur.execute(
+                    "SELECT pg_get_constraintdef(c.oid) AS def FROM pg_constraint c "
+                    "WHERE c.conrelid = to_regclass(%s) AND c.conname = %s",
+                    (table, name),
+                )
+                row = cur.fetchone()
+                if not row:
+                    continue
+                definition = row["def"] if isinstance(row, dict) else row[0]
+                if all(f"'{v}'" in definition for v in allowed):
+                    continue
+                cur.execute(f"ALTER TABLE {table} DROP CONSTRAINT {name}")
+                cur.execute(
+                    f"ALTER TABLE {table} ADD CONSTRAINT {name} "
+                    f"CHECK (exit_reason IS NULL OR exit_reason IN ({values_sql}))"
+                )
+                updated.append(name)
+        conn.commit()
+    return updated
+
+
 def ensure_signals_reason_column():
     """Add nullable reason column to signals table (idempotent).
 

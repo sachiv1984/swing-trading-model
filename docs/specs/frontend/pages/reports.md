@@ -5,8 +5,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 0.33
-**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — PDF and CSV download failure toasts move to sonner at 8 s, reworded to §Error Messages); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)"); prior — 2026-12-10 (ST-03, EPIC-01, v9.19, BLG-UX-18 — §AI Summary: the AI data note under the badge line); prior history retained — see prior entries in version control
+**Version:** 0.34
+**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — Exit Condition Breakdown gains Rebalance; caption removed); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — PDF and CSV download failure toasts move to sonner at 8 s, reworded to §Error Messages); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)"); prior history retained — see prior entries in version control
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md
 **Design Source (v0.20 restated-notice year-scoped link):** docs/design/2026-09-28__release-v9.8/tax-year-restated-notice-year-scoped-link/decision_record.md
@@ -440,13 +440,14 @@ A card, "Realised P&L by exit condition" (`data-testid="monthly-exit-condition-c
 | Stop-loss | P&L, then a muted "{n} trade(s)" line |
 | Risk-off | Same |
 | Manual | Same |
+| Rebalance | Same *(v0.34 — ST-28, BLG-SPEC-206: §8.4 Month-end rebalance exits)* |
 | Total | The month's `realised_pnl_gbp` and `trade_count` (the Monthly Financial Table's figures) |
 
 - One row per month, in the Monthly Financial Table's order. A footer row, "Tax year total", sums each column.
 - A category with no trades shows "—" and no trade line.
 - P&L tone and format as the Monthly Financial Table. Light+dark pairs from §Light Theme.
 - Categories are `metrics_definitions.md` §Exit Condition Category, computed on the backend (`by_exit_condition` per month on `GET /reports/monthly-pnl`). Each month's categories sum to its Total.
-- Caption: "Month-end rebalance exits are recorded as Manual Exit and counted under Manual until a separate exit reason exists." Removed when a §8.4 exit reason is added (BLG-SPEC-206).
+- No caption *(v0.34 — ST-28, BLG-SPEC-206: the "recorded as Manual Exit" caption is removed now that §8.4 has its own exit reason; rebalance exits recorded before v9.20 stay under Manual)*.
 - **Unavailable** (field absent or failed): "Exit-condition breakdown unavailable." (`monthly-exit-condition-unavailable`). The Monthly Financial Table is unaffected.
 - **Narrow viewports:** horizontal scroll inside the card with a sticky Month column.
 - Exports, the AI summary's inputs and `monthly_pnl_snapshots` are unchanged.
@@ -616,6 +617,7 @@ A new **"Reconciliation"** tab (4th tab in the page's tab navigation, alongside 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.34 | 2026-12-22 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: §Exit Condition Breakdown gains a Rebalance column (§8.4) after Manual, and its caption is removed (the trigger it named). Design source: `docs/design/2026-12-17__release-v9.20/rebalance-exit-reason/decision_record.md`. |
 | 0.33 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315): the tax-year PDF and the tax-year and monthly CSV download failure toasts are `sonner` error toasts at 8 s (was the Radix toast at 5 s, below the §Toast Notification Timing error duration), reading "The PDF was not created. Try again in a moment." / "The CSV was not created. Try again in a moment." (`design_system.md` §Error Messages; Head of UX & Design ruling, 2026-12-11). |
 | 0.32 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 0.31 | 2026-12-10 | ST-03 (EPIC-01, v9.19, BLG-UX-18): §AI Summary gains the AI data note from the shared `AiDisclaimer` badge variant (`dashboard.md` v4.9 already names this card); hidden while the first summary is generated. Spec sync for the build. |

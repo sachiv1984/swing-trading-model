@@ -484,6 +484,13 @@ def on_startup():
     except Exception as _e:
         _log.error("ensure_signals_allocation_insufficient_status FAILED at startup: %s", _e)
     try:
+        # ST-28 (BLG-SPEC-206, v9.20, DS-47): the exit_reason CHECKs accept
+        # every value in exit_reasons.py (adds Rebalance Exit once).
+        from database import ensure_exit_reason_checks
+        _log.info("ensure_exit_reason_checks: OK (updated: %s)", ensure_exit_reason_checks() or "none")
+    except Exception as _e:
+        _log.error("ensure_exit_reason_checks FAILED at startup: %s", _e)
+    try:
         from database import ensure_signals_reason_column
         ensure_signals_reason_column()
         _log.info("ensure_signals_reason_column: OK")

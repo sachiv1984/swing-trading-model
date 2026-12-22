@@ -761,23 +761,27 @@
         "ST-26": {
           "title": "Daily Portfolio Summary notification carries only an open-position count",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2392,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "9e0c62acba9be3fdd54b326b2f5dc40e9e9c9405",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-22T12:58:14Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/notifications.md#Daily Portfolio Summary Message",
+            "docs/specs/api_contracts/alerts_endpoints.md#POST /alerts/evaluate",
+            "docs/design/2026-12-17__release-v9.20/notification-content/decision_record.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-22 pass A — 1 done (money from get_portfolio_summary: positions[].pnl GBP 2 dp, total_pnl deposit-adjusted float; snapshot total_pnl NUMERIC GBP from create_daily_snapshot = round(summary total_pnl, 2), same definition; design record names the table portfolio_snapshots but get_portfolio_snapshots reads portfolio_history, naming only); 1 count done (daily-snapshot.yml: 7 of last 8 runs success, at 07:31 to 22:45 UTC, so the snapshot used can be 1–3 days back; the label always names its date); 2 done (decision record §3.3–§3.6 plus 0/1/2 plurals, threshold exactly at gap, 0 change unsigned, non-exact rounding); 3 done (src/lib alertHistoryValues table tests extended); 8 done (today excluded, 7-day bound inclusive, weekend/late/missed snapshot cases, UTC date both sides); 17 done (readers of values_compared/context for daily_portfolio_summary: Alert History compact text keeps the pre-v9.20 {open_positions} row form; feed/Telegram show message); 18 done (fixtures from the writers: Decimal snapshot total_pnl, 2-dp GBP pnl); 19 N/A; 20 done (copy read for 0 positions, no snapshot, summary failure, stale); 7 done (near-stop count shares _stop_proximity_pct with the alert, so its exclusions cannot drift); cost: figures (live prices) computed only when a summary is written. 4,5(medium),6,11,21,23,24 N/A. | First-time-right: 2026-12-22 pass B — 9 done (strategy-copy lint flagged the literal 2 in the label; built from GRACE_WARNING_DAYS; source-inspection split test updated to the shared helper; two postgres test stubs gain get_portfolio_snapshots); 10 done (alerts_endpoints.md v0.18, api_changelog.md; notifications.md v0.19 already specifies the message); 13 done. /code-review high: 2 findings fixed in-story (stale_price_count formatted as $ via the _price branch → *_count keys are plain numbers, SC-AHV-06 asserts exact values; locale month \"Sept\" vs \"Sep\" → fixed English abbreviations in both _day_label and dayLabel, tested both sides). Local: test_alerts_service 53 passed; Jest alertHistoryValues 46 passed; Playwright alert-history-values + notifications 18 passed."
+          "notes": "First-time-right: 2026-12-22 pass A — 1 done (money from get_portfolio_summary: positions[].pnl GBP 2 dp, total_pnl deposit-adjusted float; snapshot total_pnl NUMERIC GBP from create_daily_snapshot = round(summary total_pnl, 2), same definition; design record names the table portfolio_snapshots but get_portfolio_snapshots reads portfolio_history, naming only); 1 count done (daily-snapshot.yml: 7 of last 8 runs success, at 07:31 to 22:45 UTC, so the snapshot used can be 1–3 days back; the label always names its date); 2 done (decision record §3.3–§3.6 plus 0/1/2 plurals, threshold exactly at gap, 0 change unsigned, non-exact rounding); 3 done (src/lib alertHistoryValues table tests extended); 8 done (today excluded, 7-day bound inclusive, weekend/late/missed snapshot cases, UTC date both sides); 17 done (readers of values_compared/context for daily_portfolio_summary: Alert History compact text keeps the pre-v9.20 {open_positions} row form; feed/Telegram show message); 18 done (fixtures from the writers: Decimal snapshot total_pnl, 2-dp GBP pnl); 19 N/A; 20 done (copy read for 0 positions, no snapshot, summary failure, stale); 7 done (near-stop count shares _stop_proximity_pct with the alert, so its exclusions cannot drift); cost: figures (live prices) computed only when a summary is written. 4,5(medium),6,11,21,23,24 N/A. | First-time-right: 2026-12-22 pass B — 9 done (strategy-copy lint flagged the literal 2 in the label; built from GRACE_WARNING_DAYS; source-inspection split test updated to the shared helper; two postgres test stubs gain get_portfolio_snapshots); 10 done (alerts_endpoints.md v0.18, api_changelog.md; notifications.md v0.19 already specifies the message); 13 done. /code-review high: 2 findings fixed in-story (stale_price_count formatted as $ via the _price branch → *_count keys are plain numbers, SC-AHV-06 asserts exact values; locale month \"Sept\" vs \"Sep\" → fixed English abbreviations in both _day_label and dayLabel, tested both sides). Local: test_alerts_service 53 passed; Jest alertHistoryValues 46 passed; Playwright alert-history-values + notifications 18 passed. | ci_pending: runs for 9e0c62acba9be3fdd54b326b2f5dc40e9e9c9405 (pushed 2026-12-22T12:58:14Z). Deviation check: none (matches notifications.md v0.19 and decision record §3; table name portfolio_history vs record’s portfolio_snapshots is naming only)."
         },
         "ST-27": {
           "title": "Log and count failed red-flag override writes instead of discarding them",
@@ -822,7 +826,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-22 pass A — 7 raised x2 → Product Owner / Data Model owner rulings (the user, AskUserQuestion, 2026-12-22): (1) DS-34 CHECKs were applied by hand and no startup code maintains them → ruled: idempotent startup ensure (DS-45 pattern), DS-47; (2) design record §4 premise false: no path opens the Exit dialog from a Month-End Exit signal card → ruled: ship the option without pre-selection and file the card action (AC narrowed). 17 done (readers of exit_reason: reports_service._exit_condition_key raises KeyError for an unmapped §8 category → GET reports would fail on a stored Rebalance Exit; fixed in-story with a rebalance bucket, contract and ExitConditionBreakdownCard; its \"recorded as Manual Exit\" note removed). "
+          "notes": "First-time-right: 2026-12-22 pass A — 7 raised x2 → Product Owner / Data Model owner rulings (the user, AskUserQuestion, 2026-12-22): (1) DS-34 CHECKs were applied by hand and no startup code maintains them → ruled: idempotent startup ensure (DS-45 pattern), DS-47; (2) design record §4 premise false: no path opens the Exit dialog from a Month-End Exit signal card → ruled: ship the option without pre-selection and file the card action (AC narrowed). 17 done (readers of exit_reason: reports_service._exit_condition_key raises KeyError for an unmapped §8 category → GET reports would fail on a stored Rebalance Exit; fixed in-story with a rebalance bucket, contract and ExitConditionBreakdownCard; its \"recorded as Manual Exit\" note removed). First-time-right: 2026-12-22 pass B — 9 own gaps fixed in-story (ensure lookup used nspname=public, unreachable in a schema-scoped test → to_regclass via search_path; position_endpoints.md exit_reason list was missing from the design-gate set → v2.27.0); 10 specs staged (data_model v2.78 DS-47, metrics 1.44.0, reports_endpoints v0.22, position_endpoints v2.27.0, reports.md v0.34, exit_modal v1.4, openapi v3.62.0, api_changelog 1.44.0); 13 tables read back (data_model §3, metrics category, reports.md breakdown); 18 fixtures from the writer formula (SC-MEC-08 categories sum to total); 19 matrix: select order, chosen value posted, no note. Follow-up filed: BLG-FE-360 (Month-End Exit card action with pre-selection; ruled). Local: Postgres test_exit_reason_checks_postgres 5 passed (fails with the step disabled); related backend 1750 passed; Playwright exit-reason-badges, positions-exit-modal, monthly-pnl-exit-condition-breakdown, exit-condition-surfacing, monitor-exit-queue 36 passed. /code-review high: 1 finding fixed in-story (startup ALTER had no lock_timeout, could queue ACCESS EXCLUSIVE behind the old instance mid-deploy → SET LOCAL lock_timeout 5s; Postgres test holds a lock and asserts fail-fast with nothing changed, 6 passed)."
         },
         "ST-29": {
           "title": "Trade Plan edit: clear the stored pre-entry snapshot when the form has no result",
@@ -1064,7 +1068,8 @@
     "ST-23",
     "ST-24",
     "ST-25",
-    "ST-27"
+    "ST-27",
+    "ST-26"
   ],
   "open_escalations": {
     "ESC-EXEC-20261221-01": {

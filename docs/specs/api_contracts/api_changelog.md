@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.43.0
-**Last Updated:** 2026-12-22 (ST-25/ST-27, EPIC-05, v9.20 — v9.20.0 entries: alerts_endpoints.md v0.17 grace warning day numbering; health_endpoints.md v1.11 red_flag_write_failures; openapi.yaml v3.61.0); prior — 2026-12-22 (ST-20/ST-21, EPIC-04, v9.20 — v9.20.0 entries: earnings_endpoints.md v0.4.2 token back-off; openapi.yaml v3.60.1 Position stop fields); prior — 2026-12-21 (ST-15/ST-18/ST-19, EPIC-03, v9.20 — v9.20.0 entry: ai_endpoints.md v1.44, chat regime context and the trading-change check under ruling (A‴)); prior history retained — see prior entries in version control
+**Version:** 1.44.0
+**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20 — v9.20.0 entry: reports_endpoints.md v0.22 `by_exit_condition.rebalance`, exit_reason `Rebalance Exit`; openapi.yaml v3.62.0); prior — 2026-12-22 (ST-25/ST-27, EPIC-05, v9.20 — v9.20.0 entries: alerts_endpoints.md v0.17 grace warning day numbering; health_endpoints.md v1.11 red_flag_write_failures; openapi.yaml v3.61.0); prior — 2026-12-22 (ST-20/ST-21, EPIC-04, v9.20 — v9.20.0 entries: earnings_endpoints.md v0.4.2 token back-off; openapi.yaml v3.60.1 Position stop fields); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,16 @@ Rules:
 ---
 
 ## v9.20.0 (2026-12-17 — Release v9.20)
+
+### reports_endpoints.md — v0.22, position_endpoints.md — v2.27.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-28
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /reports/monthly-pnl | `by_exit_condition` gains a fourth key, `rebalance` (§8.4 Month-end rebalance exit: trades with `exit_reason` `Rebalance Exit`). The four categories sum to the month's `realised_pnl_gbp` and `trade_count`. Additive; earlier rebalance exits stay under `manual`. |
+| Updated endpoint: POST /positions/{position_id}/exit | `exit_reason` accepts `Rebalance Exit` (data_model.md DS-47). Any other unlisted value still returns 400. openapi.yaml v3.62.0. |
 
 ### health_endpoints.md — v1.11 (UPDATED)
 

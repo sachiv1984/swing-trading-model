@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (BLG-OPS-238 raised P2 → P1 for v9.21 by Product Owner ruling at the PR #2407 review); prior — 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior — 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-FE-360, from ST-28/EPIC-05); prior — 2026-12-22 (BLG-OPS-238 raised P2 → P1 for v9.21 by Product Owner ruling at the PR #2407 review); prior — 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8382,6 +8382,29 @@ After ST-34, 56 of 99 axe scans are in `STRICT_INCOMPLETE_CONTRAST` (`tests/e2e/
 - A note of 501 characters is blocked; 500 is accepted (Playwright)
 - The exit endpoint returns 400 for an exit date before the entry date (pytest)
 - The stored-row count is recorded in the QA evidence log of the cycle that executes this item
+
+---
+
+### BLG-FE-360 — Add an Exit position action to the Month-End Exit signal card, pre-selecting Rebalance Exit
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Head of UX & Design
+**Source:** ST-28 (EPIC-05, v9.20) Pass A, Product Owner ruling (the user) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+ST-28 added the `Rebalance Exit` reason (§8.4). The v9.20 rebalance-exit-reason design record §4 says the Exit dialog pre-selects it when opened from a Signals "Month-End Exit" (`exit_rebalance`) card, but no such path exists: `SignalCard` has no action for `exit_rebalance`, and the Exit dialog's pre-selection only knows the stop and risk-off conditions. ST-28 shipped the reason without pre-selection (AC narrowed by ruling), so a user acting on a month-end exit signal must find the position and pick the reason by hand.
+
+**Scope**
+- Design-gate decision for an "Exit position" action on the Month-End Exit card (label, placement, phone layout)
+- The action opens `/#/Positions?exit=<position id>` with `Rebalance Exit` pre-selected and a pre-selection note, extending the existing Exit dialog pre-select
+- Update `signals.md`, `positions.md` §Exit Dialog Pre-Selection and `exit_modal.md`
+
+**Acceptance Criteria**
+- A Month-End Exit card for an open position shows the action; activating it opens that position's Exit dialog with `Rebalance Exit` selected and its note shown
+- Changing the selection hides the note, as for the other pre-selections
+- Playwright covers both, recorded in the executing cycle's QA evidence log
 
 ---
 

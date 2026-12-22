@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.26.0
-**Last Updated:** 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — POST /positions/{position_id}/exit: optional idempotency_key makes a repeated submit record once (already_recorded on the replay); the exit is one locked transaction; new 409 for a position changed mid-exit. Numbered 2.26.0 because EPIC-05's branch holds 2.25.0); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — POST /positions/nightly-stop-update `splits` gains `notices_caught_up`; a newly recorded split writes one split_to_confirm notification); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only); prior history retained — see prior entries in version control
+**Version:** 2.27.0
+**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — POST /positions/{position_id}/exit: exit_reason accepts Rebalance Exit); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — POST /positions/{position_id}/exit: optional idempotency_key makes a repeated submit record once (already_recorded on the replay); the exit is one locked transaction; new 409 for a position changed mid-exit. Numbered 2.26.0 because EPIC-05's branch holds 2.25.0); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — POST /positions/nightly-stop-update `splits` gains `notices_caught_up`; a newly recorded split writes one split_to_confirm notification); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,7 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.27.0 | 2026-12-22 | ST-28 (BLG-SPEC-206, EPIC-05, v9.20): `POST /positions/{position_id}/exit` accepts `exit_reason` `Rebalance Exit` (§8.4 Month-end rebalance exit; `data_model.md` DS-47). Additive. |
 | 2.26.0 | 2026-12-15 | ST-21 (BLG-BE-228, EPIC-03, v9.19): `POST /positions/{position_id}/exit` gains optional `idempotency_key` (UUID, DS-44): a repeat of a recorded request writes nothing and returns the first result with `already_recorded: true`; a reused key with different details returns 409. The exit's trade row, position and cash are one transaction that locks the position; new 409 for a position changed mid-exit. Numbered 2.26.0 because EPIC-05 held 2.25.0. Changelog row added at the EPIC-05 merge (it was missing from EPIC-03). |
 | 2.25.0 | 2026-12-14 | ST-32 (BLG-BE-231, EPIC-05, v9.19): `POST /positions/nightly-stop-update` `splits` gains `notices_caught_up`; split detection writes one `split_to_confirm` notification per newly recorded split, and the nightly run catches up a missing notice for an already-pending split. `data_model.md` DS-45. |
 | 2.24.1 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): split 409 (exit) and split share-count 400 messages drop "(strategy_rules.md §9.1)"; wording only. Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
@@ -498,6 +499,7 @@ User-confirmed exit using actual broker execution details.
   - `Stop Loss Hit`
   - `Target Reached`
   - `Risk-Off Signal`
+  - `Rebalance Exit` *(v2.27.0 — ST-28, BLG-SPEC-206: §8.4 Month-end rebalance exit, `data_model.md` DS-47)*
   - `Trailing Stop`
   - `Partial Profit Taking`
 - `exit_fx_rate` (number): **required for US stocks**; ignored for UK stocks.
