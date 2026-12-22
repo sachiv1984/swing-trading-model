@@ -34,7 +34,7 @@ Last Updated: 2026-12-22
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** no confirmation recorded
-- **Product Owner acceptance:** no confirmation recorded
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-22T11:48:30Z for PR #2407 at head `66f19733` (41 checks success, 5 skipped), after the agent-mediated reviews (PR comment 7948963105, Approved with Comments). Comments accepted: the staleness check warns instead of alerting after a restart (`255b9e5d`, production run 51046906981); BLG-OPS-241 and BLG-OPS-242 (P3) filed.
+- **Product Owner acceptance:** Product Owner (the user, human), given in session 2026-12-22T11:48:30Z for PR #2407. ST-20 accepted with partial business value (production earnings and sector data restored under BLG-OPS-238, raised to P1 for v9.21 by Product Owner ruling 2026-12-22T11:43Z); ST-21 to ST-24 accepted as built; scope additions BLG-OPS-235 (in ST-21) and the ST-24 detector fix accepted.
 - **Merge:** not merged
-- **P1/P2 found defects filed during this EPIC:** BLG-OPS-238 (P1 for v9.21 by Product Owner ruling 2026-12-22; filed P2: production earnings and sector data while Yahoo refuses the token), BLG-OPS-239 (P2, staleness check after free-plan restarts), BLG-OPS-240 (P2, `api_call_log` retention review) — PO and DoQ acceptance pending at the PR
+- **P1/P2 found defects filed during this EPIC:** BLG-OPS-238 (P1 for v9.21 by Product Owner ruling 2026-12-22; filed P2: production earnings and sector data while Yahoo refuses the token), BLG-OPS-239 (P2, staleness check after free-plan restarts), BLG-OPS-240 (P2, `api_call_log` retention review) — accepted by the Product Owner and Director of Quality at PR #2407 (2026-12-22T11:48:30Z) as follow-ups, not merge blockers; BLG-OPS-238 is P1 for v9.21
