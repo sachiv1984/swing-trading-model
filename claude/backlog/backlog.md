@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 1 new item(s) added: BLG-QA-292; lifecycle audit AUD-2026-12-22-004); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 12, `GROOM-20261222-01` — 34 completed items archived to backlog_archive.md); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 8 — 2 new items added: BLG-GOV-437, BLG-GOV-438; Source of BLG-OPS-234 and BLG-QA-289 gains their LL IDs; BLG-GOV-419 retargeted to v9.21); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (PMO Lead ruling, AUD-2026-12-22-003 — BLG-GOV-424 raised to P2, Provisional-Target v9.21); prior — 2026-12-22 (session — 1 new item(s) added: BLG-QA-292; lifecycle audit AUD-2026-12-22-004); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 12, `GROOM-20261222-01` — 34 completed items archived to backlog_archive.md); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -6049,12 +6049,12 @@ Questions about past trades come up during review (Trade History, Journal, Perfo
 ---
 
 ### BLG-GOV-424 — Archive Resolved escalation records out of .claude_current_state.json
-**Priority:** P3 (Low)
+**Priority:** P2 (Medium) — raised 2026-12-22 by the PMO Lead (agent-mediated, user-directed), AUD-2026-12-22-003: `.claude_current_state.json` is 71,680 bytes, over the 68,500-byte single-read cap
 **Type:** Governance Process
 **Owner:** PMO Lead
 **Source:** Lifecycle audit `AUD-2026-11-17` improvement AUD-2026-11-17-003 (follow-on named by AUD-2026-11-03-001 but never filed) — 2026-11-17
 **Effort:** M (~1–2d)
-**Provisional-Target:** TBD
+**Provisional-Target:** v9.21
 
 **Problem**
 `.claude_current_state.json` is 59,278 bytes, and 46,980 of them are 52 `Resolved` escalation records in `open_escalations` that are never pruned. The session-start hook hides them, but every whole-file read still costs ~21,600 tokens. That includes `execution_prompt.md` STEP -1.2A, the `post_ship_closure.md` SLA mirror and a literal CLAUDE.md §0 read. The file grows ~900 bytes with each resolved escalation.

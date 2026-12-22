@@ -31,7 +31,7 @@ PRIOR_AUDIT_OPEN_ITEMS = [
 ]
   # Same session, Head of Specs Team rulings: 001 applied (post_ship_closure.md v2.55 + backlog-add Step 3,
   # LL-v9.18-Closure-01 done), 002 applied (lessons_learnt_prompt.md v1.18), 004 filed as BLG-QA-292.
-  # 003 NOT applied (BLG-GOV-424 is owned by the PMO Lead). Items stay listed so the next audit verifies effect. Next audit: check whether 001 brought B7 back to 100% and
+  # 003 applied by the PMO Lead (BLG-GOV-424 → P2, v9.21). Items stay listed so the next audit verifies effect. Next audit: check whether 001 brought B7 back to 100% and
   # whether LL-v9.18-Closure-01 got a disposition; whether 002 produced a single STEP 5 reconciliation design
   # review; whether BLG-GOV-424 was seated and the state file is back under 68,500 bytes (003); and whether
   # the ST-35 fixture left claude/cycles/ (004). See

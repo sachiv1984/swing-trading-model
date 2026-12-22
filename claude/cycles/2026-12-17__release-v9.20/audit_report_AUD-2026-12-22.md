@@ -1,7 +1,7 @@
 Owner: Head of Specs Team
 Class: Governance Artefact (Class 3)
 Status: Active
-Last Updated: 2026-12-22 (post-publication note — Head of Specs Team rulings: 001, 002, 004 applied; 003 awaits PMO Lead); prior — 2026-12-22 (initial filing); prior history retained — see prior entries in version control
+Last Updated: 2026-12-22 (post-publication note — rulings: 001, 002, 004 applied by the Head of Specs Team; 003 applied by the PMO Lead); prior — 2026-12-22 (initial filing); prior history retained — see prior entries in version control
 Cycle: 2026-12-17__release-v9.20 (most recent closed cycle at time of run — governance-wide audit, not cycle-scoped)
 
 # Claude Lifecycle Audit — AUD-2026-12-22
@@ -441,7 +441,7 @@ No STEP was added to any engine in window. Sub-steps were added (§1.4c step 1d,
 > **Post-publication note (2026-12-22, same session) — Head of Specs Team rulings (agent-mediated, user-directed: "review the 4 items and make ruling if approved apply them"):**
 > - **001 — Approved, applied.** `post_ship_closure.md` v2.55: one 3rd-closure age limit for §6, Carry-Forward and Outstanding deferred patches rows; event targets name a backlog item. Three STEP 7.3 precedent citations moved to the changelog (75,729 bytes, within the 75,750 baseline; no raise). **`LL-v9.18-Closure-01` disposition: done.** `.claude/skills/backlog-add/SKILL.md` Step 3 now skips the separate confirmation stop inside a governed routine, but only for items whose content the user already ruled on in that session. Unruled fields still need confirmation, and standalone use always confirms. The next closure should treat v9.20 `closure_record.md` §6 row 9 as done, citing this note.
 > - **002 — Approved, applied.** `lessons_learnt_prompt.md` v1.18: in the §3.7 scope-gap rule, "section" is the top-level STEP, and Recurrence Note fold suggestions get a closure disposition. `OPERATIONAL_GUIDE.md` v4.278.
-> - **003 — Approved in substance, NOT applied: role mismatch.** `BLG-GOV-424`'s Owner is the PMO Lead, so the Head of Specs Team does not re-prioritise it unilaterally (CLAUDE.md §2 role-ownership rule). The recommendation (P2, v9.21) is put to the PMO Lead.
+> - **003 — Approved, applied by the item's owner.** `BLG-GOV-424`'s Owner is the PMO Lead, so the Head of Specs Team did not re-prioritise it (CLAUDE.md §2 role-ownership rule). The user then directed the PMO Lead role to rule. It is raised to P2 with `Provisional-Target: v9.21`.
 > - **004 — Approved, applied.** Filed as `BLG-QA-292` (P3, QA & Testing Owner).
 
 ### AUD-2026-12-22-001
