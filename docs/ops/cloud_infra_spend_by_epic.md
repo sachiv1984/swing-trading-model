@@ -108,7 +108,7 @@ Per `render.yaml`'s own header comment: "Production services are managed separat
 | `signals` | 759 |
 | `trade_plans` | 13 |
 
-**Trend note:** almost all the growth is `api_call_log` (added v9.5, BLG-OPS-154), now 24 MB, **57% of the database**. That passes the "over 10% of the database" trigger in `docs/operations/application_log_retention_policy.md`, so its 90-day retention is due for review (BLG-OPS-240). The other tables grew by kilobytes. `claude_audit_log` and `gemini_audit_log` are not in the top 10, so each is under 192 kB. The database is at 8% of the Free plan's 500 MB.
+**Trend note:** almost all the growth is `api_call_log` (added v9.5, BLG-OPS-154), now 24 MB, **57% of the database**. That passes the "over 10% of the database" trigger in `docs/operations/application_log_retention_policy.md`, so its 90-day retention is due for review (BLG-OPS-240). The other tables grew by kilobytes. `claude_audit_log` and `gemini_audit_log` are 64 kB each (0.1%; log-table query added by the ST-23 review, run 51038343636). The database is at 8% of the Free plan's 500 MB.
 
 **Schedule:** from this reading on, the workflow runs quarterly (06:00 UTC on 1 January, April, July and October; next 2027-01-01). It sends each reading by Telegram (the job fails if the message is not delivered), so the row can be appended here even after GitHub deletes the run log 90 days later; it also reports the three log tables' sizes and share of the database.
 

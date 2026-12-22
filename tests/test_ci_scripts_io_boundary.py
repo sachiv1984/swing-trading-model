@@ -190,9 +190,19 @@ def _run_main(health, monkeypatch, capsys):
     monkeypatch.setenv("API_URL", "https://api.example")
     monkeypatch.setenv("API_KEY", "k")
     monkeypatch.setattr(sys, "argv", ["check_nightly_stop_update_staleness.py"])
-    with patch.object(staleness, "get_scheduler_health", return_value=health):
+    calls = []
+    # ST-21 (BLG-OPS-227): main() wakes the free instance first. Stub it, so
+    # the test sends no request, and check it runs before the health read.
+    monkeypatch.setattr(staleness, "warm_up", lambda url, **kw: calls.append(("warm_up", url)) or True)
+
+    def fake_health(url, key):
+        calls.append(("health", url))
+        return health
+
+    with patch.object(staleness, "get_scheduler_health", side_effect=fake_health):
         with pytest.raises(SystemExit) as exc:
             staleness.main()
+    assert calls == [("warm_up", "https://api.example"), ("health", "https://api.example")]
     return exc.value.code, capsys.readouterr().out
 
 
