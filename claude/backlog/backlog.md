@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-QA-289, from ST-31/EPIC-05); prior — 2026-12-22 (session — 1 new item added: BLG-FE-360, from ST-28/EPIC-05); prior — 2026-12-22 (BLG-OPS-238 raised P2 → P1 for v9.21 by Product Owner ruling at the PR #2407 review); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 6 new items added: BLG-FE-361, BLG-BE-249, BLG-BE-250, BLG-QA-290, BLG-FE-362, BLG-FE-363, from the PR #2408 review); prior — 2026-12-22 (session — 1 new item added: BLG-QA-289, from ST-31/EPIC-05); prior — 2026-12-22 (session — 1 new item added: BLG-FE-360, from ST-28/EPIC-05); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8450,6 +8450,128 @@ ST-34 changed the dark card surface from a gradient to the solid `app-card` toke
 - The inventory's run line names a full-suite run (all specs, every shard) dated after 2026-12-22
 - Every state-changing call site that `scripts/check_frontend_api_calls.py` lists has a row
 - Any action the regenerated log shows as uncovered is listed with a tracking item, recorded in the QA evidence log of the cycle that executes this item
+
+---
+
+### BLG-FE-361 — Stop "Update Plan" after a first save from clearing the stored pre-entry snapshot while the check is loading or failed
+**Priority:** P1 (High)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** PR #2408 review (EPIC-05, `2026-12-17__release-v9.20`), agent-mediated Director of Quality finding 1 and Product Owner finding F2, on ST-29 — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20
+
+**Problem**
+`src/pages/TradePlan.js:849` leaves `pre_entry_validation_snapshot` out of the payload only when `editId` is set, but the save targets `editId || createdId` (line 852). After a first "Save Plan" on the create page, "Update Plan" sends a PUT with `editId` null. If the pre-entry check is loading or has failed, the panel reports `null`, the payload carries an explicit `null`, and since ST-29 the PUT clears the stored snapshot of an unlinked plan. That contradicts `trade_plan.md` §5e (v1.37/v1.38): while the panel is loading or failed, an edit keeps the stored result. Before ST-29 a `null` was ignored, so this is a regression.
+
+**Scope**
+- Base the guard on the save target (`editId || createdId`), not `editId`
+- Add a Playwright scenario: create a plan, make the check stay loading or fail, click "Update Plan", assert the request omits `pre_entry_validation_snapshot`
+
+**Acceptance Criteria**
+- An "Update Plan" after a first save, with the check loading or failed, sends no `pre_entry_validation_snapshot` (Playwright)
+- With Planned Shares empty it still sends `null` (SC-TPAR-10 unchanged)
+- Recorded in the QA evidence log of the cycle that executes this item
+
+---
+
+### BLG-BE-249 — Surface a failed startup schema-ensure step on GET /health
+**Priority:** P3 (Low)
+**Type:** Backend Engineering
+**Owner:** Infrastructure & Operations Owner; Data Model & Domain Schema Owner
+**Source:** PR #2408 review (EPIC-05, `2026-12-17__release-v9.20`), agent-mediated Director of Quality finding 3, on ST-28 — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`ensure_exit_reason_checks()` (DS-47) runs at startup with a 5 s `lock_timeout`. If it fails (an overlapping deploy holding the lock, or any other error), it rolls back and logs one ERROR line, leaving the old CHECK in place. The API and the Exit dialog already offer "Rebalance Exit", so every exit with that reason fails the CHECK until the next restart, and nothing on `GET /health` shows why.
+
+**Scope**
+- Record the outcome of each startup schema-ensure step (exit_reason CHECKs and the existing DS-45 pattern) and expose it on `GET /health`
+- Consider one retry after a lock timeout
+- Update `health_endpoints.md` and `openapi.yaml`
+
+**Acceptance Criteria**
+- A forced failure of the ensure step shows on `GET /health` with the step name and error (unit test)
+- A successful step reports as ok
+
+---
+
+### BLG-BE-250 — Enforce the linked-plan snapshot replace-only rule in the UPDATE statement
+**Priority:** P4 (Very Low)
+**Type:** Backend Engineering
+**Owner:** Head of Engineering
+**Source:** PR #2408 review (EPIC-05, `2026-12-17__release-v9.20`), agent-mediated Director of Quality finding 2, on ST-29 — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`backend/routers/trade_plans.py` decides "never clear a linked plan's snapshot" from a read (`get_trade_plan_by_id`) made before a separate UPDATE. If Trade Entry links the plan in between, its snapshot can still be cleared, against the §5e replace-only rule.
+
+**Scope**
+- Write the clear as `CASE WHEN position_id IS NULL THEN NULL ELSE pre_entry_validation_snapshot END` in the UPDATE
+
+**Acceptance Criteria**
+- A plan linked between the read and the write keeps its snapshot (test against real PostgreSQL)
+
+---
+
+### BLG-QA-290 — Remove create=True from the daily-summary portfolio_service patches
+**Priority:** P4 (Very Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** PR #2408 review (EPIC-05, `2026-12-17__release-v9.20`), agent-mediated Director of Quality finding 4, on ST-26 — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`tests/test_alerts_service.py` lines 731 and 881 patch `services.portfolio_service.get_portfolio_summary` with `create=True`. If the function were renamed or moved, the tests would still pass while production's import inside `_daily_summary_figures` failed and its broad `except` showed "—" for every money figure.
+
+**Scope**
+- Drop `create=True` from both patches
+
+**Acceptance Criteria**
+- Renaming `get_portfolio_summary` makes those tests fail
+
+---
+
+### BLG-FE-362 — Stop the deep-link re-scroll on a scrollbar drag
+**Priority:** P4 (Very Low)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering
+**Source:** PR #2408 review (EPIC-05, `2026-12-17__release-v9.20`), agent-mediated Director of Quality finding 5, on ST-32 — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+After a `?position=` deep link, `src/pages/Positions.js` keeps the card in view for 2000 ms and stops only on `wheel`, `touchstart` or `keydown`. Dragging the scrollbar or middle-click autoscroll does not stop it, so a late layout change can pull the user back to the card.
+
+**Scope**
+- Also stop on `pointerdown` (covers the scrollbar and middle click)
+- Extend SC-GPL-07 or add a scenario for it
+
+**Acceptance Criteria**
+- After a pointerdown, a layout change during the highlight does not scroll the page (Playwright)
+
+---
+
+### BLG-FE-363 — Explain on the Monthly P&L breakdown that rebalance exits before v9.20 are counted under Manual
+**Priority:** P4 (Very Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Product Owner
+**Source:** PR #2408 review (EPIC-05, `2026-12-17__release-v9.20`), agent-mediated Product Owner finding F1, on ST-28 — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+ST-28 removed the Exit Condition Breakdown caption ("Month-end rebalance exits are recorded as Manual Exit…") when it added the Rebalance column. Exits before v9.20, and any made since without changing the dialog's default reason (until BLG-FE-360), still sit under Manual, now with no explanation on screen.
+
+**Scope**
+- A short caption or tooltip on the breakdown card: rebalance exits recorded before v9.20 are counted under Manual
+- Update `reports.md`
+
+**Acceptance Criteria**
+- The note shows on the breakdown card (Playwright)
 
 ---
 
