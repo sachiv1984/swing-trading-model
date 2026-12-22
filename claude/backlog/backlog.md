@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-QA-291, the test-suite health audit from the v9.20 sprint-close review); prior — 2026-12-22 (BLG-FE-361 marked ✅ COMPLETE: fixed on the EPIC-05 branch before merge, `bdb8361f`); prior — 2026-12-22 (session — 6 new items added: BLG-FE-361, BLG-BE-249, BLG-BE-250, BLG-QA-290, BLG-FE-362, BLG-FE-363, from the PR #2408 review); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (delivery verification 2026-12-17__release-v9.20 — BLG-GOV-200 cross-reference added: ST-34 ACs 1–3 shipped, AC 4 open; no new items); prior — 2026-12-22 (session — 1 new item added: BLG-QA-291, the test-suite health audit from the v9.20 sprint-close review); prior — 2026-12-22 (BLG-FE-361 marked ✅ COMPLETE: fixed on the EPIC-05 branch before merge, `bdb8361f`); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2354,6 +2354,8 @@ Compute the rolling average from a structured source (e.g. a small per-cycle met
 - A script computes the rolling 3-rebalance average from that record, and a unit test covers it, including a record with fewer than 3 rows
 - `roadmap_prompt.md` STEP 7.1 reads the script's output instead of re-deriving the average from decision-log prose, with the CLAUDE.md §6 checklist applied and no prompt size baseline raised
 - The next rebalance appends its row and reports the same average the script prints; recorded in that cycle's run manifest
+
+**Cross-reference (delivery verification, added 2026-12-22):** ST-34/EPIC-06, cycle `2026-12-17__release-v9.20` (PR #2404, `3e7fe18e`): ACs 1–3 shipped. AC 2's "average" is read as §7.1's pooled rolling figure under the Metrics Definitions & Analytics Owner ruling of 2026-12-18 (`claude/economics/skill_silo_history.md` §Purpose), with no remainder. Only AC 4 stays open: record it, with the printed figure, in the run manifest of the rebalance that appends the row, then banner this item.
 
 ---
 

@@ -2,14 +2,14 @@
 **Class:** Living Document (Class 3)
 **Status:** Active
 **Version:** 4.62
-**Last Updated:** 2026-12-22 (sprint close 2026-12-17__release-v9.20 — new Sprint section added, no other corrections); prior — 2026-12-17 (sprint close 2026-12-10__release-v9.19 — new Sprint section added, no other corrections); prior — 2026-12-10 (delivery verification 2026-11-18__release-v9.18 — status line Sprint_Complete → Verified_with_deviations; EPIC-01 deviations cell names the accepted P2s; EPIC-05 cell records `BLG-QA-276` met); prior history retained — see prior entries in version control.
+**Last Updated:** 2026-12-22 (delivery verification 2026-12-17__release-v9.20 — status line Sprint_Complete → Verified_with_deviations; no other corrections); prior — 2026-12-22 (sprint close 2026-12-17__release-v9.20 — new Sprint section added, no other corrections); prior — 2026-12-17 (sprint close 2026-12-10__release-v9.19 — new Sprint section added, no other corrections); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
 
 ## Sprint: 2026-12-17__release-v9.20
 **Date:** 2026-12-22
-**Status:** Sprint_Complete — pending verification
+**Status:** Verified_with_deviations — 2026-12-22
 
 ### Capabilities now live (merged this sprint)
 
