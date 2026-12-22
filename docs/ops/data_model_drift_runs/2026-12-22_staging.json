@@ -1,0 +1,42 @@
+{
+  "target": "staging",
+  "command": "PGOPTIONS=\"-c default_transaction_read_only=on\" python3 scripts/check_data_model_drift.py docs/specs/data_model.md --json (with the ST-24 default-coverage fix)",
+  "run_utc": "2026-12-22",
+  "report": {
+    "tables": {
+      "settings": {
+        "undocumented_live_columns": [],
+        "missing_columns": [],
+        "nullable_mismatches": [],
+        "default_mismatches": [
+          {
+            "column": "atr_multiplier_initial",
+            "documented_default": "5.0",
+            "live_default": "2"
+          },
+          {
+            "column": "atr_multiplier_trailing",
+            "documented_default": "2.0",
+            "live_default": "3"
+          },
+          {
+            "column": "min_hold_days",
+            "documented_default": "10",
+            "live_default": "5"
+          }
+        ]
+      }
+    },
+    "missing_indexes": [
+      "idx_loop_events_type_created",
+      "idx_momentum_signal_runs_portfolio_date",
+      "idx_portfolio_history_portfolio",
+      "idx_position_audit_log_position_id",
+      "idx_trade_reflections_trade",
+      "uq_trade_history_idempotency_key"
+    ],
+    "missing_check_constraints": [
+      "settings_risk_percent_check"
+    ]
+  }
+}

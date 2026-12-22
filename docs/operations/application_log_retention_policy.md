@@ -62,13 +62,13 @@ The purges are **time-based and run daily** (`daily-snapshot.yml` → `POST /ops
 | Database headroom | Total database over 80% of the Supabase plan's limit (Free plan: 500 MB) | Same |
 | Purge failure | `POST /ops/purge-audit-logs` reports rows past retention that were not deleted, or fails on two consecutive days | The route's counts (`docs/ops/ai_audit_log_retention_policy.md`, silent-purge-failure visibility) and `daily-snapshot.yml` runs |
 
-**Review cadence:** quarterly, with the database storage snapshot (`cloud_infra_spend_by_epic.md`, "Database Storage Growth Trend"). Each quarter, the Infrastructure & Operations Owner reads the three log tables' sizes from the snapshot and records whether any trigger holds. On 2026-12-14 the whole database was 39 MB (`red_flag_events_retention_policy.md` §6), far below every threshold.
+**Review cadence:** quarterly, with the database storage snapshot (`cloud_infra_spend_by_epic.md`, "Database Storage Growth Trend"). Each quarter, the Infrastructure & Operations Owner reads the three log tables' sizes from the snapshot and records whether any trigger holds. **First reading (2026-12-22, `db-storage-size-snapshot.yml` run 51036717503):** the database is 42 MB, 8% of the Free plan's limit. `api_call_log` is 24 MB, **57% of the database**, which passes the 10% trigger, so its 90-day retention is under review (BLG-OPS-240). `claude_audit_log` and `gemini_audit_log` are each under 192 kB (outside the top 10 tables).
 
 ## Sign-off
 
 - [x] Supabase query log retention defined (platform-controlled, Free plan; no parameter-value statement logging beyond 7 days)
 - [x] Existing `claude_audit_log` policy cited, not redefined: 730 days, ruled the policy in force on 2026-12-22
-- [x] Archiving cadence defined: daily time-based purge, a quarterly review with the storage snapshot, and size or failure triggers
+- [x] Archiving cadence defined: daily time-based purge, a quarterly review with the storage snapshot, and size or failure triggers. First check (2026-12-22): `api_call_log` trigger met, review filed as BLG-OPS-240
 - [x] Gate condition (6+ months of audit log data): met, cleared 2026-12-10 (`claude_audit_log` introduced 2026-05-28, commit `1381d82d`)
 - Prepared by: Sprint Execution Engine (ST-22)
 - Date: 2026-12-22

@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.41.0
-**Last Updated:** 2026-12-21 (ST-15/ST-18/ST-19, EPIC-03, v9.20 — v9.20.0 entry: ai_endpoints.md v1.44, chat regime context and the trading-change check under ruling (A‴)); prior — 2026-12-21 (ST-14, EPIC-03, v9.20, BLG-AI-41 — v9.20.0 entry: trade_endpoints.md v2.12.0, debrief prompt v1.3, stop wording, Plan vs Reality R basis); prior — 2026-12-15 (ST-22, EPIC-03, v9.19, BLG-BE-226 — v9.19.0 entry: trade_endpoints.md v2.9.0, debrief R basis); prior history retained — see prior entries in version control
+**Version:** 1.42.0
+**Last Updated:** 2026-12-22 (ST-20/ST-21, EPIC-04, v9.20 — v9.20.0 entries: earnings_endpoints.md v0.4.2 token back-off; openapi.yaml v3.60.1 Position stop fields); prior — 2026-12-21 (ST-15/ST-18/ST-19, EPIC-03, v9.20 — v9.20.0 entry: ai_endpoints.md v1.44, chat regime context and the trading-change check under ruling (A‴)); prior — 2026-12-21 (ST-14, EPIC-03, v9.20, BLG-AI-41 — v9.20.0 entry: trade_endpoints.md v2.12.0, debrief prompt v1.3, stop wording, Plan vs Reality R basis); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,24 @@ Rules:
 ---
 
 ## v9.20.0 (2026-12-17 — Release v9.20)
+
+### earnings_endpoints.md — v0.4.2 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-20
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /earnings/{ticker} | `data_status: "unavailable"` also covers a Yahoo session-token back-off: after two refused token lookups 60 s to 6 h apart, no lookup is sent for 24 hours (BLG-OPS-226). The response shape is unchanged. |
+
+### openapi.yaml — v3.60.1 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-21
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | The OpenAPI `Position` schema now lists `stop_price_native` and `current_trailing_stop_native`, which the endpoint already returns and `position_endpoints.md` already documents (BLG-OPS-235). No change to the response. |
 
 ### trade_endpoints.md — v2.12.0 (UPDATED)
 

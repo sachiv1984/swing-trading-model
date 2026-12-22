@@ -310,3 +310,49 @@ def test_prose_create_index_if_not_exists_does_not_yield_if():
     assert parse_index_names(text) == []
     data_model = Path(__file__).resolve().parent.parent / "docs" / "specs" / "data_model.md"
     assert "IF" not in parse_index_names(data_model.read_text())
+
+
+# ST-24 (EPIC-04, v9.20, BLG-SPEC-208): the first live run showed defaults of
+# tables without a "## N. <Name> Table" section were never compared.
+def test_run_live_checks_compares_defaults_of_tables_without_a_table_section(monkeypatch):
+    import sys
+    import types
+
+    live = {
+        "widgets": [("id", "NO", None), ("name", "NO", None), ("note", "YES", None)],
+        "settings": [("min_hold_days", "YES", "5"), ("theme", "YES", "'dark'::character varying")],
+    }
+
+    class Cur:
+        def __init__(self):
+            self.rows = []
+
+        def execute(self, sql, params):
+            if "information_schema.columns" in sql:
+                self.rows = live.get(params[0], [])
+            else:
+                self.rows = []
+
+        def fetchall(self):
+            return self.rows
+
+    class Conn:
+        def cursor(self):
+            return Cur()
+
+        def close(self):
+            pass
+
+    monkeypatch.setitem(sys.modules, "psycopg2", types.SimpleNamespace(connect=lambda url: Conn()))
+    monkeypatch.setenv("DATABASE_URL", "postgresql://fake")
+    tables = {"widgets": {"id": False, "name": False, "note": True}}
+    documented_defaults = {"settings": {"min_hold_days": "10", "theme": "'dark'"}}
+    import check_data_model_drift as drift
+    report = drift.run_live_checks(tables, [], [], documented_defaults)
+    assert "widgets" not in report["tables"]
+    assert report["tables"]["settings"] == {
+        "undocumented_live_columns": [],
+        "missing_columns": [],
+        "nullable_mismatches": [],
+        "default_mismatches": [{"column": "min_hold_days", "documented_default": "10", "live_default": "5"}],
+    }

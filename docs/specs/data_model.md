@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.76
-**Last Updated:** 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior history retained — see prior entries in version control
+**Version:** 2.77
+**Last Updated:** 2026-12-22 (ST-24, EPIC-04, v9.20, BLG-SPEC-208 — v2.77: first live default comparison; `settings` live defaults for the three fixed strategy columns recorded, Drift Detector Triage addendum); prior — 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -375,6 +375,8 @@ CREATE TABLE settings (
 ### Strategy parameter context
 
 The default values (`min_hold_days: 10`, `atr_multiplier_initial: 5.0`, `atr_multiplier_trailing: 2.0`) reflect backtest-optimised parameters. **Since v9.10 (ST-01, `BLG-BE-138`, parameter-authority ruling (a)) no stop path reads these four columns** (`min_hold_days`, `atr_period`, `atr_multiplier_initial`, `atr_multiplier_trailing`). The fixed §11 values come from `backend/strategy_parameters.py`. The columns are retained for compatibility; editing them changes nothing. Removing them is a separate decision.
+
+> **Live defaults differ (ST-24, v9.20, 2026-12-22):** on staging and production the live column defaults are the pre-v9.10 values, not those in the `CREATE TABLE` above: `min_hold_days` 5 (documented 10), `atr_multiplier_initial` 2 (documented 5.0), `atr_multiplier_trailing` 3 (documented 2.0). No stop path reads them, and the Settings page shows the §11 constants, so nothing a user sees uses them. Only a newly created `settings` row would store and log them (`create_settings()` keeps column defaults, and `settings_change_log` records them). Aligning the live defaults is DDL for the owner: BLG-SPEC-247. See §Drift Detector Triage, 2026-12-22 addendum.
 
 ### `default_risk_percent` design note
 
@@ -4206,8 +4208,21 @@ Expect no rows. `tests/test_backend_rls_postgres.py` runs every `ensure_*` that 
 **Sign-off:**
 - Data Model & Domain Schema Owner: production `pg_indexes` read supplied in-session on 2026-10-13 (DEL-20261013-03, Human-Delegation, unblocked in-session). Triage review recorded in `qa_evidence_EPIC-05.md`.
 
+### Addendum — first live default comparison (2026-12-22, v2.77)
+
+**Story:** ST-24 (EPIC-04, `2026-12-17__release-v9.20`), BLG-SPEC-208. **Runs (read-only, with the user's permission):** staging through the script (`docs/ops/data_model_drift_runs/2026-12-22_staging.json`), production through the same catalog query run in the read-only Supabase MCP and compared offline with the script's own functions (`2026-12-22_production.json`). Triage: `docs/ops/data_model_drift_runs/2026-12-22_triage.md`.
+
+| Finding | Staging | Production | Disposition |
+|---------|---------|------------|-------------|
+| `settings.min_hold_days` default 10 documented, 5 live | Yes | Yes | **Documentation note (§6) and live action filed.** Inert since v9.10; BLG-SPEC-247 aligns the live defaults. |
+| `settings.atr_multiplier_initial` default 5.0 documented, 2 live | Yes | Yes | Same (BLG-SPEC-247). |
+| `settings.atr_multiplier_trailing` default 2.0 documented, 3 live | Yes | Yes | Same (BLG-SPEC-247). |
+| Detector compared defaults only for the 5 tables with a "## N. <Name> Table" section | — | — | **Detector fix, in this story.** It now compares every table with documented defaults; the three findings above were found only this way. Column and nullability checks still cover those 5 tables only: BLG-SPEC-248. |
+
+No other default mismatch is reported on either environment (124 documented defaults in 9 tables).
+
 ---
 
-**Document Version:** 2.76
+**Document Version:** 2.77
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — DS-44 (v2.74): `trade_history.idempotency_key` UUID, unique, the exit's request key; exit writes run in one locked transaction); prior history retained — see prior entries in version control
+**Last Review:** 2026-12-22 (ST-24, EPIC-04, v9.20, BLG-SPEC-208 — v2.77: first live default comparison; `settings` live defaults for the three fixed strategy columns recorded, Drift Detector Triage addendum); prior — 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — DS-45 (v2.75): `split_to_confirm` added to both notification alert_type CHECKs, one-per-split partial unique index); prior history retained — see prior entries in version control

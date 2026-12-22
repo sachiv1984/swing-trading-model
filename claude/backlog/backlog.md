@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior — 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior — 2026-12-22 (session — 2 new items added: BLG-AI-44, BLG-AI-45, from the BLG-AI-41 production re-run; BLG-AI-41 progress noted); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 4 new items added: BLG-OPS-239, BLG-OPS-240, BLG-SPEC-247, BLG-SPEC-248, from ST-21/ST-23/ST-24, EPIC-04; BLG-OPS-235 completed in-sprint by ST-21); prior — 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior — 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8518,6 +8518,9 @@ At the first Worker deploy (deploy run 50764929008, 2026-12-21), `EDGE_SHARED_SE
 - With a real-shaped `GET /positions` row whose `stop_price_native` > 0 and multiplier is a §11 value, the check reports no violation; with `stop_price_native` 0 or missing on a post-grace row, it reports one (pytest)
 - A dispatched `post-deploy-stop-health.yml` run against production passes while every open post-grace position has a stop, with the run ID recorded in the executing cycle's QA evidence log
 
+**Notes**
+- 2026-12-22 (ST-21, EPIC-04, v9.20): ✅ COMPLETE — resolved in-sprint on EPIC-04, commit `ce663565`: the check reads `stop_price_native`, fixtures and tests are built from real `get_positions_with_prices()` output, and `position_endpoints.md`/`openapi.yaml` were confirmed (the contract documents `stop_price_native`; OpenAPI's `Position` schema lacked it and `current_trailing_stop_native`, added in openapi.yaml v3.60.1). Dispatched run 51035584696 against production passed ("OK: 1 post-grace position(s) have a stop and a §11 multiplier"), recorded in `qa_evidence_EPIC-04.md`.
+
 ---
 
 ### BLG-OPS-236 — Remove the pillow CVE-2026-137940 ignore from the dependency scans once pillow ships a fix
@@ -8586,5 +8589,90 @@ Since 2026-12-02 04:51 UTC Yahoo has refused every session-token ("getcrumb") re
 - On a day Yahoo still refuses production's token, production `GET /earnings/{ticker}` returns `data_status: "ok"` with a date for a held US equity that has an upcoming report, recorded with the date in the executing cycle's `qa_evidence_EPIC-xx.md`
 - Held positions show their sector on production's Positions page on such a day
 - The YFM-02 reassessment is recorded, with date and owner, in `docs/operations/data_provider_risk_assessment.md`
+
+---
+
+### BLG-OPS-239 — Keep the nightly-stop staleness check meaningful when the free instance restarts
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure (Monitoring)
+**Owner:** Infrastructure & Operations Owner; Head of Engineering
+**Source:** ST-21 (EPIC-04, v9.20) dispatch run 51035591694 — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`nightly-stop-update-staleness-check.yml` (every 6 hours) reads `GET /health/scheduler`, whose job status is held in memory (`health_service._nightly_job_status`) and resets on every process restart. Production is on Render's free plan, which sleeps after 15 idle minutes and restarts on wake, so most runs find "no trailing_stop run has been recorded since the last deploy/restart" and send an OVERDUE Telegram alert even when the 22:30 UTC run succeeded. Before ST-21 the same runs timed out and sent the alert with an empty reason. Either way the alert fires about every 6 hours and says nothing about the nightly job.
+
+**Scope**
+- Make the trailing_stop job's last run and status survive a restart: store it when `POST /positions/nightly-stop-update` finishes (a small table or an existing run record), and have `GET /health/scheduler` read it
+- Or have the staleness script judge from stored data the nightly job writes (e.g. the latest `stop_calculated_at`), if that is a faithful signal for weekdays and holidays
+- Update `health_endpoints.md` and `openapi.yaml` if the response changes
+
+**Acceptance Criteria**
+- After a restart, `GET /health/scheduler` reports the trailing_stop job's real last run and status (pytest covering a restart)
+- A dispatched `nightly-stop-update-staleness-check.yml` run against a freshly woken production instance reports OK after a successful nightly run, with the run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-240 — Review api_call_log retention: 24 MB, 57% of the production database
+**Priority:** P2 (Medium)
+**Type:** Operations / Data Lifecycle
+**Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
+**Source:** ST-23 production storage snapshot (run 51036717503) checked against the ST-22 triggers (EPIC-04, v9.20) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`api_call_log` is 24 MB of production's 42 MB database (57%), past the "over 10% of the database" trigger in `docs/operations/application_log_retention_policy.md`. The database grew 26 MB in 136 days, nearly all of it this table, under its 90-day purge. At that rate the Free plan's 500 MB is years away, but this one table dominates the storage trend and every backup.
+
+**Scope**
+- Confirm the daily purge deletes rows past 90 days on production (the purge route's counts)
+- Measure rows per day by service and feature, and decide: a shorter window, a daily aggregate table that replaces raw rows after N days, or no change with the reason recorded
+- Record the decision in `docs/ops/ai_audit_log_retention_policy.md` and the application log policy
+
+**Acceptance Criteria**
+- The decision is recorded with its owner and date, and any change ships with tests
+- The next storage snapshot (2027-01-01 or later) shows `api_call_log` within the decided bound, with the run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-SPEC-247 — Align the settings table's live defaults for the fixed strategy columns
+**Priority:** P3 (Low)
+**Type:** Spec Debt / Schema
+**Owner:** Data Model & Domain Schema Owner
+**Source:** ST-24 first live default comparison (EPIC-04, v9.20, BLG-SPEC-208) — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+On staging and production, `settings.min_hold_days`, `atr_multiplier_initial` and `atr_multiplier_trailing` default to 5, 2 and 3. `data_model.md` documents 10, 5.0 and 2.0, the §11 values. No stop path reads the columns, but a newly created `settings` row would store the stale values and log them in `settings_change_log`, which the Settings page's last-change line shows.
+
+**Scope**
+- Decide: `ALTER TABLE settings ALTER COLUMN ... SET DEFAULT` to the §11 values on both environments (a DS migration), or drop the columns (the "separate decision" in `data_model.md` §6)
+- Apply through the owner's migration path; remove the §6 note and close the 2026-12-22 triage rows
+
+**Acceptance Criteria**
+- `check_data_model_drift.py` reports no `settings` default mismatch on staging and production, with the runs recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-SPEC-248 — Extend check_data_model_drift.py's column checks beyond the five "Table" sections
+**Priority:** P3 (Low)
+**Type:** Spec Debt / QA Tooling
+**Owner:** Data Model & Domain Schema Owner; QA & Testing Owner
+**Source:** ST-24 coverage check (EPIC-04, v9.20, BLG-SPEC-208) — 2026-12-22
+**Effort:** M (~1–2d)
+**Provisional-Target:** Unscheduled
+
+**Problem**
+The detector parses Fields tables only under "## N. <Name> Table" headings: 5 of the 41 public tables on staging. Undocumented, missing and nullability-mismatched columns in the other 36 (including `trade_history`, `trade_plans`, `settings` and `signals`) are never reported. ST-24 fixed the same gap for defaults.
+
+**Scope**
+- Parse the Fields tables wherever they appear (or a declared table list), and report which live tables have no documented Fields table
+- Triage the first run's new findings
+
+**Acceptance Criteria**
+- The detector reports column and nullability drift for every table with a Fields table in `data_model.md`, and lists live tables with none (pytest)
+- A staging run's findings are triaged and recorded in the executing cycle's QA evidence log
 
 ---

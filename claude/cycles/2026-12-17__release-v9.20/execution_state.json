@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-22T10:41:05Z",
+  "last_updated_utc": "2026-12-22T10:47:15Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -663,7 +663,7 @@
         "ST-24": {
           "title": "First live run of check_data_model_drift.py's default-mismatch comparison",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2390,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
@@ -679,7 +679,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Live runs approved by the user in session 2026-12-22: staging via the script, production via the read-only Supabase MCP (query shown) compared offline. First-time-right: 2026-12-22 pass A — 14 done (a coverage check before triage showed defaults were compared only for the 5 Table-section tables; the empty first staging result was not taken as clean); 12 done (production catalog query covers every documented default, index and CHECK name); 9 done (detector default-coverage fix in-branch with a test; column coverage filed BLG-SPEC-248); 16 done (settings defaults inert since v9.10; live alignment is DDL, filed BLG-SPEC-247). Pass B — 13 done (data_model addendum and triage tables read back); 10 done (data_model v2.77 in the same commit)."
         }
       }
     },
