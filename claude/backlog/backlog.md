@@ -8603,6 +8603,8 @@ Since 2026-12-02 04:51 UTC Yahoo has refused every session-token ("getcrumb") re
 **Problem**
 `nightly-stop-update-staleness-check.yml` (every 6 hours) reads `GET /health/scheduler`, whose job status is held in memory (`health_service._nightly_job_status`) and resets on every process restart. Production is on Render's free plan, which sleeps after 15 idle minutes and restarts on wake, so most runs find "no trailing_stop run has been recorded since the last deploy/restart" and send an OVERDUE Telegram alert even when the 22:30 UTC run succeeded. Before ST-21 the same runs timed out and sent the alert with an empty reason. Either way the alert fires about every 6 hours and says nothing about the nightly job.
 
+**Interim (PR #2407 review, 2026-12-22):** the script now reports "no run recorded" as UNKNOWN: a GitHub `::warning::`, exit 0, no Telegram alert. A stale timestamp or a failed last run still alerts. Until this item lands, a missed nightly run goes unreported whenever the instance has also restarted since, which on the free plan is most of the time. When this item ships, return UNKNOWN to an alert (`is_nightly_stop_update_overdue`).
+
 **Scope**
 - Make the trailing_stop job's last run and status survive a restart: store it when `POST /positions/nightly-stop-update` finishes (a small table or an existing run record), and have `GET /health/scheduler` read it
 - Or have the staleness script judge from stored data the nightly job writes (e.g. the latest `stop_calculated_at`), if that is a faithful signal for weekdays and holidays

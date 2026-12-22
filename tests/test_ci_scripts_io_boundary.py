@@ -222,9 +222,21 @@ def test_main_parses_stale_run_as_overdue(monkeypatch, capsys):
 
 @pytest.mark.parametrize("health", [{}, {"jobs": {}}, {"jobs": {"trailing_stop": {}}}])
 def test_main_treats_missing_job_fields_as_never_run(health, monkeypatch, capsys):
+    # PR #2407 review: no run recorded (a free-plan restart) warns and exits
+    # 0, so the workflow sends no Telegram alert.
     code, out = _run_main(health, monkeypatch, capsys)
-    assert code == 1
+    assert code == 0
+    assert out.startswith("[UNKNOWN]")
     assert "no trailing_stop run has been recorded" in out
+    assert "::warning::" in out
+    assert "[OVERDUE]" not in out
+
+
+def test_main_failed_last_run_still_alerts(monkeypatch, capsys):
+    recent = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    code, out = _run_main({"jobs": {"trailing_stop": {"last_run_utc": recent, "last_status": "error"}}}, monkeypatch, capsys)
+    assert code == 1
+    assert out.startswith("[OVERDUE]")
 
 
 def test_main_requires_api_url_and_key(monkeypatch):

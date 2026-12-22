@@ -24,9 +24,17 @@ docs/specs/api_contracts/health_endpoints.md #GET /health/scheduler): job
 status is tracked in-memory and resets on process restart. A
 `last_status: "never_run"` shortly after a Render deploy is expected, not a
 genuine missed run, and this script has no deploy-timestamp signal to tell
-the two cases apart -- it will alert in that window. Accepted for this
-S-effort story; a persisted per-run log (the si05_digest_log pattern) would
-resolve this but is out of scope here.
+the two cases apart. A persisted per-run log (the si05_digest_log pattern)
+would resolve this: BLG-OPS-239.
+
+No run recorded is UNKNOWN, not OVERDUE (ST-21 follow-up, PR #2407 review,
+v9.20): on Render's free plan the instance sleeps and restarts between most
+checks, so "no run recorded" is the normal answer, and alerting on it sent a
+false OVERDUE on most runs (dispatch run 51035591694). The script now prints
+a GitHub `::warning::` and exits 0, so no Telegram alert is sent. The cost:
+a missed nightly run goes unreported whenever the instance has also
+restarted since, until BLG-OPS-239. A stale timestamp or a failed last run
+still exits 1 and alerts.
 
 Usage:
     API_URL=... API_KEY=... python3 scripts/check_nightly_stop_update_staleness.py
@@ -67,11 +75,11 @@ def get_scheduler_health(api_url, api_key, timeout=30):
 def is_nightly_stop_update_overdue(last_run_utc, last_status, now, threshold_hours=DEFAULT_THRESHOLD_HOURS):
     """Pure comparison logic -- no I/O.
 
-    Returns (overdue: bool, reason: str).
+    Returns (overdue, reason): True, False, or None for unknown.
 
-    `last_run_utc` of None (no run recorded since the last deploy/restart --
-    this also covers a genuinely missed run) is always overdue -- there is
-    no baseline to be within threshold of.
+    `last_run_utc` of None (no run recorded since the last deploy/restart)
+    is unknown (None): the in-memory state was reset, so a missed run and a
+    restart look the same (PR #2407 review; BLG-OPS-239 resolves it).
 
     A most-recent run whose own status is not "ok" counts as "not
     succeeded" immediately, even if within the threshold window: the last
@@ -79,7 +87,10 @@ def is_nightly_stop_update_overdue(last_run_utc, last_status, now, threshold_hou
     failed attempt means no success is currently on record.
     """
     if last_run_utc is None:
-        return True, "no trailing_stop run has been recorded since the last deploy/restart"
+        return None, (
+            "no trailing_stop run has been recorded since the last deploy/restart, "
+            "so staleness cannot be checked (the API keeps job status in memory; BLG-OPS-239)"
+        )
 
     if last_status != "ok":
         return True, (
@@ -120,6 +131,11 @@ def main():
     now = datetime.now(timezone.utc)
 
     overdue, reason = is_nightly_stop_update_overdue(last_run_utc, last_status, now, args.threshold_hours)
+
+    if overdue is None:
+        print(f"[UNKNOWN] nightly trailing_stop update: {reason}")
+        print(f"::warning::Nightly trailing-stop staleness unknown: {reason}")
+        sys.exit(0)
 
     status = "OVERDUE" if overdue else "OK"
     print(f"[{status}] nightly trailing_stop update: {reason}")
