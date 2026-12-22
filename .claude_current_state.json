@@ -4,7 +4,7 @@
   "status": "Executing",
   "prior_status": "Sprint_Planning_Complete",
   "engine": "Sprint Execution",
-  "last_updated_utc": "2026-12-17T16:03:30Z",
+  "last_updated_utc": "2026-12-22T10:48:35Z",
   "execution_state_path": "claude/cycles/2026-12-17__release-v9.20/execution_state.json",
   "backlog_slice_path": "claude/cycles/2026-12-17__release-v9.20/stage4_backlog_slice.md",
   "design_gate_required": true,
@@ -872,6 +872,32 @@
       "owning_authority": "AI Compliance & Governance Officer",
       "resolved_by": "AI Compliance & Governance Officer (the user, in session)",
       "resolution_summary": "Ruling (A‴): form (6) needs the subject directly or after a determiner/possessive/up/back, \"cut\" only after perhaps/maybe; reported speech only for trader/you/I/notes/journal and ends at \", so/but/therefore/yet/and\"; abbreviations and single line breaks do not end a sentence."
+    },
+    "ESC-EXEC-20261222-01": {
+      "cycle": "2026-12-17__release-v9.20",
+      "trigger_type": "Lifecycle",
+      "raised_utc": "2026-12-22T10:00:42Z",
+      "sla_due_utc": "2026-12-23T10:00:42Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-22T10:00:42Z",
+      "summary": "ST-21/EPIC-04 — production hosting plan (Render free vs Starter) and the wake-up rule for scheduled jobs that call the API",
+      "owning_authority": "FinOps & Resource Architect",
+      "resolved_by": "FinOps & Resource Architect (the user, in session)",
+      "resolution_summary": "Stay on Render's free plan. Every scheduled job that calls the API wakes it first (GET /health, up to 3×60 s) or allows ≥120 s for its first call; no keep-alive pings; health-check-alert.yml exempt. Applied to post-deploy-stop-health, nightly-stop-update-staleness-check and api-key-cross-environment-check. Recorded in docs/ops/render_free_plan_decision_2026-12-22.md."
+    },
+    "ESC-EXEC-20261222-02": {
+      "cycle": "2026-12-17__release-v9.20",
+      "trigger_type": "Lifecycle",
+      "raised_utc": "2026-12-22T10:36:53Z",
+      "sla_due_utc": "2026-12-23T10:36:53Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-22T10:36:53Z",
+      "summary": "ST-22/EPIC-04 — claude_audit_log retention: Class 1 governance policy says 12 months, the enforced purge (v9.3) is 730 days",
+      "owning_authority": "AI Compliance & Governance Officer",
+      "resolved_by": "AI Compliance & Governance Officer (the user, in session)",
+      "resolution_summary": "730 days stands; ST-22 cites docs/ops/ai_audit_log_retention_policy.md and adds a superseded note to docs/governance/ai_audit_log_retention_policy.md. No data or code change."
     }
   },
   "deferred_escalations": {
