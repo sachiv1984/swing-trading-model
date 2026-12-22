@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.20
-**Last Updated:** 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-35, BLG-GOV-201 — split into Part 1, a log skeleton with only EPIC-specific fields, and Part 2, the guidance logs cite instead of repeating; guidance text moved unchanged); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — Result column note: a story whose only open ACs are seal-marked post-merge is graded `Pass`, with no qualifier (LL-v9.19-P4-01)); prior — 2026-10-08 (Sprint execution 2026-10-08__release-v9.11 EPIC-06/ST-36, BLG-GOV-370 — added the conditional 'Strategy values checked' DoQ line: stop/grace/ATR/exit/sizing values and formulas checked against strategy_rules.md §5–§11, sections cited); prior history retained — see prior entries in version control
+**Version:** 1.21
+**Last Updated:** 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — Part 1 "Scenarios run" names every `test_scenarios` path or a full-suite CI run ID (LL-v9.20-P4-01)); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-35, BLG-GOV-201 — split into Part 1, a log skeleton with only EPIC-specific fields, and Part 2, the guidance logs cite instead of repeating; guidance text moved unchanged); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — Result column note: a story whose only open ACs are seal-marked post-merge is graded `Pass`, with no qualifier (LL-v9.19-P4-01)); prior history retained — see prior entries in version control
 
 # QA Evidence Template
 
@@ -31,7 +31,7 @@ Last Updated: <date>
 
 **Checks:** AC coverage <ST-xx n, ST-yy n> · Frontend testing gate <N/A — no frontend-visible change, or Playwright IDs / staging date / backlog ID per AC> · Testing-gap consistency <none filed, or IDs> · Governance self-consistency <N/A, or `OPERATIONAL_GUIDE.md` x.y header, §14 self-row and Change Log agree> · AI evidence <only for an AI-touching story>
 
-**QA test coverage:** Scenarios run: <files or "manual acceptance review"> · Regression areas: <spec domains> · Known deviations: <None found — all stories' deviation checks completed with nothing to file, or refs>
+**QA test coverage:** Scenarios run: <every `test_scenarios` path for this EPIC, or "full suite, CI run <ID>", or "manual acceptance review"; scenario IDs alone or "the files above" are not enough (LL-v9.20-P4-01)> · Regression areas: <spec domains> · Known deviations: <None found — all stories' deviation checks completed with nothing to file, or refs>
 
 ## DoQ Sign-Off
 

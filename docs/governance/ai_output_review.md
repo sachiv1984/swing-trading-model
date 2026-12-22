@@ -66,6 +66,9 @@ Post-ship closure STEP 12.7 adds a row per AI feature changed in the release and
 |---------|------------|---------|------------|-----|--------|--------|
 | v9.19 (shipped 2026-12-17) | Post-trade debrief (`POST /trades/{trade_id}/debrief`) | ST-22 (R basis, prompt v1.2), ST-23 (number check) | ST-06 review (v8.9, conditional), including Condition 2; §13.2 | 2026-12-31 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production; the six debriefs regenerated for ST-23 AC 3 on 2026-12-17 may count, closure record §6) |
 | v9.19 (shipped 2026-12-17) | Daily briefing and chat (`POST /ai/daily-briefing`, `POST /ai/chat`) | ST-24 (briefing card's chat context now reaches the model) | BLG-FEAT-50/51 review (v6.2); §13.2 | 2026-12-31 | Open | — |
+| v9.20 (shipped 2026-12-22) | Post-trade debrief (`POST /trades/{trade_id}/debrief`) | ST-14 (prompt v1.3, labelled numbers), ST-17 (stop-hit wording in the summary) | ST-06 review (v8.9, conditional), including Condition 2; §13.2 | 2027-01-05 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production; the 12 v1.3 regenerations of 2026-12-22 in `docs/ops/debrief_numeric_check_failures_20261215.md` may count) |
+| v9.20 (shipped 2026-12-22) | Daily briefing and chat (`POST /ai/chat`) | ST-15 (market regime and labelled risk-off flag in the chat context) | BLG-FEAT-50/51 review (v6.2); §13.2 | 2027-01-05 | Done | `docs/ops/ai_output_review_v9.20.md` (5 production answers, 2026-12-22; observation filed as `BLG-AI-46`) |
+| v9.20 (shipped 2026-12-22) | Journal summary (`POST /ai/journal-summary`) | ST-18, ST-19 (output check: form (6) nouns, reported speech, past-tense "cut", sentence ends) | ST-28 journal summary re-read (v9.15); §13.2 | 2027-01-05 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production) |
 
 ## Changelog
 

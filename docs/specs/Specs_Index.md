@@ -4,7 +4,7 @@
 **Purpose:** Single map of canonical product truth
 **Audience:** Product, Engineering, Analytics, Strategy
 **Status:** Authoritative
-**Last Updated:** 2026-12-18 (sprint execution 2026-12-17__release-v9.20 ST-36, BLG-SPEC-245 — §8b Frontend — Pages registers `docs/specs/frontend/pages/help.md` (Active, v0.2) after Head of Specs Team review); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 7 — §59 Test Coverage Gaps (v9.19) added; STEP 7.3 sweep: 4 Open TSG entries checked, 0 resolved; the Help page spec flagged for registration); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 STEP 7 — §58 Test Coverage Gaps (v9.18) added; STEP 7.3 sweep: 5 Open TSG entries checked, 1 resolved (TSG-v9.12-02)); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 7 — §60 Test Coverage Gaps (v9.20) added; TSG-v9.13-02 and TSG-v9.13-03 resolved by the §7.3 sweep); prior — 2026-12-18 (sprint execution 2026-12-17__release-v9.20 ST-36, BLG-SPEC-245 — §8b Frontend — Pages registers `docs/specs/frontend/pages/help.md` (Active, v0.2) after Head of Specs Team review); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 7 — §59 Test Coverage Gaps (v9.19) added; STEP 7.3 sweep: 4 Open TSG entries checked, 0 resolved; the Help page spec flagged for registration); prior history retained — see prior entries in version control
 
 ---
 
@@ -1399,7 +1399,7 @@ Identified during delivery verification (`verification_report.md §6`): **5 test
 ### 53.2 TSG-v9.13-02 — EPIC-04: ST-25 addendum colour states have no assertions
 
 **Identified:** 2026-10-29 (delivery verification 2026-10-16__release-v9.13; first raised at the EPIC-04 DoQ review)
-**Status:** Open
+**Status:** ✅ RESOLVED — 2026-12-22 (cycle `2026-12-17__release-v9.20`, ST-08/EPIC-01; `BLG-QA-232` COMPLETE — post-ship closure STEP 7.3 sweep)
 **Owner:** QA & Testing Owner
 **Gap:** The rose-700 hover on 7 Buttons, the Cash Management deposit fill and submit text, and the System Status Refresh Health text have no Playwright assertion or recorded staging check. Qualifying reason: Observable UI ACs without Playwright coverage (`design_system.md`).
 **Backlog item:** BLG-QA-232
@@ -1407,7 +1407,7 @@ Identified during delivery verification (`verification_report.md §6`): **5 test
 ### 53.3 TSG-v9.13-03 — EPIC-04: 15 state-changing actions have no Playwright test
 
 **Identified:** 2026-10-29 (delivery verification 2026-10-16__release-v9.13; first raised at ST-24)
-**Status:** Open
+**Status:** ✅ RESOLVED — 2026-12-22 (cycle `2026-12-17__release-v9.20`, ST-31/EPIC-05; `BLG-QA-230` COMPLETE; the inventory regeneration from a full-suite call log follows in `BLG-QA-289` — post-ship closure STEP 7.3 sweep)
 **Owner:** QA & Testing Owner
 **Gap:** ST-24's inventory (`docs/testing/state_changing_action_coverage.md`) lists 15 state-changing actions that no Playwright test triggers, so the 404/405 guard cannot catch a broken route behind them. Qualifying reason: Core user journeys partly uncovered.
 **Backlog item:** BLG-QA-230
@@ -1549,6 +1549,22 @@ Identified during delivery verification (`verification_report.md §6`): **1 new 
 **Endpoint coverage drift check (STEP 6 advisory):** PASSED, no drift (`scripts/check_api_performance_baseline_drift.py` PASSED). v9.19 added no route; ST-18 added response fields only.
 
 **TSG backlog reconciliation (§7.3 — full-document sweep):** Scanned every `### N.N TSG-*` entry for `**Status:** Open` before adding §59. 4 Open entries found (TSG-v9.13-01..03, TSG-v9.14-01). Their items (`BLG-QA-229`, `BLG-QA-232`, `BLG-QA-230`, `BLG-QA-239`) are all still open; `BLG-QA-229` was v9.19 ST-35, returned to the backlog in flight. 0 resolved.
+
+---
+
+## 60. Test Coverage Gaps — v9.20 (2026-12-17__release-v9.20)
+
+Identified during delivery verification (`verification_report.md §6`): **0 new test coverage gaps needing a backlog item.** All 51 `test_scenarios` paths across the 6 EPICs exist on disk.
+
+| gap_id | EPIC | Description | Disposition |
+|--------|------|-------------|-------------|
+| TSG-v920-01 | EPIC-05 | `tests/e2e/notifications.spec.js` (SC-NOTIF) is in `test_scenarios` and was edited by ST-25, but `qa_evidence_EPIC-05.md` does not cite it as run | `not_applicable`: no scenario is missing. It ran in the full 8-shard Playwright suite at `39bc612e` and at the merge head `d6d78dd6` (Playwright E2E run 51123514735). The citation gap went to lessons learnt (Phase 4), not to a `TEST-GAP` item |
+
+**Spec registry check (STEP 7.2):** `scripts/check_specs_index_freshness.py` PASSED, no additions or removals. The Help page spec flagged at §59 was registered in §8b by v9.20 ST-36 (`BLG-SPEC-245`).
+
+**Endpoint coverage drift check (STEP 6 advisory):** PASSED, no drift (`scripts/check_api_performance_baseline_drift.py` PASSED). v9.20 added no route; ST-30 added the optional `?all=true` query parameter to `GET /positions/grace-period-alerts` only.
+
+**TSG backlog reconciliation (§7.3 — full-document sweep):** Scanned every `### N.N TSG-*` entry for `**Status:** Open` before adding §60. 4 Open entries found (TSG-v9.13-01..03, TSG-v9.14-01). 2 resolved: TSG-v9.13-02 (`BLG-QA-232`, v9.20 ST-08) and TSG-v9.13-03 (`BLG-QA-230`, v9.20 ST-31). TSG-v9.13-01 (`BLG-QA-229`) and TSG-v9.14-01 (`BLG-QA-239`) stay open; their items are open.
 
 ---
 

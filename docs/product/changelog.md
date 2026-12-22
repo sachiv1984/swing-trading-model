@@ -3,11 +3,84 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 — v9.19 entry added); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 — v9.18 entry added); prior — 2026-11-17 (post-ship closure 2026-11-11__release-v9.17 — v9.17 entry added); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 — v9.20 entry added); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 — v9.19 entry added); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 — v9.18 entry added); prior history retained — see prior entries in version control
 
 > This document is a human-maintained record of what was shipped in each product version and when. It records delivery milestones and notable decisions. It is not an immutable system record — for point-in-time system status reports, see `docs/operations/status_reports/`.
 
 > **Authoring convention — `User Impact` column (added v8.8, ST-13, BLG-FE-161):** each `### Changes shipped` table row carries a `User Impact` cell in addition to `Description`. Write `User Impact` only for EPICs that changed something a user can see, click, or notice the effect of — one to two sentences, present tense (or implied second person), no ticket IDs, no implementation nouns (endpoint/table/component names). Leave it `—` for backend/infra/governance/test-coverage rows with no user-facing effect. `Description` is retained unchanged as the engineering record — it is not replaced. `GET /changelog/latest` sources the in-app "What's New" panel from `User Impact` only; rows with a blank/`—` cell are excluded from that feed entirely (`docs/specs/api_contracts/changelog_endpoints.md`).
+
+---
+
+## v9.20 — Access Control, Accessibility and Correctness Follow-ups — 2026-12-22
+Cycle: 2026-12-17__release-v9.20
+Verified: Verified_with_deviations
+Verification report: claude/cycles/2026-12-17__release-v9.20/verification_report.md
+
+### Changes shipped
+| EPIC | Description | User Impact | Spec sections updated |
+|------|-------------|-------------|----------------------|
+| EPIC-01 | Accessibility and Phone Layout Fixes (build-and-ship): sortable table headers and Trade History row expansion work from the keyboard; every chart has a text alternative; the Signals card and two Performance rows no longer scroll sideways at 320 px; the Exit dialog, Trade Plan and Trade Entry forms meet the error-message standard (nine further forms follow in `BLG-FE-342`); the WCAG 2.2 Daily Position Monitor journey is reliable and out of quarantine; Trade Reflections empty-search copy; Playwright assertions for the v9.19 colour changes | You can sort tables and open Trade History rows from the keyboard, and every chart has a text summary a screen reader can read. On a small phone the Signals card and Performance rows now fit the screen. The Exit, Trade Plan and Trade Entry forms show what needs fixing next to each field and in a summary at the top. | `trade_history.md#Keyboard Sorting and Row Expansion`; `screener_results.md#Keyboard Sorting`; `performance.md#Keyboard Sorting`, `#Chart Text Alternatives`, `#320 px Reflow`; `design_system.md#Accessibility`, `#Error Messages`; `signals.md#320 px Reflow`; `exit_modal.md#Error Messages`; `journal.md`; `reflections.md` |
+| EPIC-02 | Access Control and Credential Hygiene: access control built in front of the site and the API (Cloudflare Worker behind Cloudflare Access, a Render shared-secret lock, the edge header in every production caller; switch-on and live checks open in `BLG-SEC-48`); the read-only Supabase MCP sign-in registered; row-level security on every backend-created table, checked in CI (DS-46; production re-read open in `BLG-BE-247`); dead Base44 client methods and the bearer-token path removed; secret scan before a PR opens, with a UUID allowlist | — | `access_control_runbook.md#3. Owner Set-Up (Human-Delegation)`; `threat_model.md#2. Attack Surfaces`; `credential_policy.md#1.1`, `#1.2 Supabase MCP Sign-In`; `data_model.md#DS-46`; `execution_prompt.md#3.2.B Pre-PR secret scan` |
+| EPIC-03 | AI Output and Trade Data Correctness: the debrief prompt labels each number it passes (prompt v1.3; AC 1–2 re-tested after `BLG-AI-44`); the chat receives the market regime and a labelled risk-off flag; Plan vs Reality compares R with the plan target on the plan's stop; the debrief summary names a stop as hit only when the exit is within 2% of it; journal-summary check false positives (form (6) nouns, reported speech, past-tense "cut", abbreviation and line-break sentence ends) fixed | The trade debrief now describes your exit price and P&L correctly, and only says a stop was hit when you exited near it. Plan vs Reality compares the R you achieved with your plan's target on the plan's stop. The AI chat now knows the current market regime. | `trade_endpoints.md#POST /trades/{trade_id}/debrief`, `#GET /trades/{trade_id}/plan-vs-reality`; `ai_endpoints.md#POST /ai/chat`, `#POST /ai/journal-summary`; `metrics_definitions.md#Debrief R Achieved Against the Plan Target`, `#Debrief Stop-Hit Tolerance`; `trade_history.md#Plan vs Reality R Basis` |
+| EPIC-04 | Production Operations and Data Records: the cause of the Yahoo failure rise found (token refusal) with a back-off and a re-recorded failure baseline; production recorded as the Render free plan, and the API woken before scheduled checks; application log retention policy; quarterly production storage snapshot; first live run of the data-model drift default-mismatch comparison | — | `data_pipeline_cost_baseline.md#4 Market data failure baseline`; `render_free_plan_decision_2026-12-22.md`; `scheduled_workflows_inventory.md#Wake-up rule`; `application_log_retention_policy.md`; `cloud_infra_spend_by_epic.md#Database Storage Growth Trend`; `data_model.md#Drift Detector Triage` |
+| EPIC-05 | Positions, Trade Plans, Alerts and Exits: the grace-period warning numbers days as the Positions page does; the Daily Portfolio Summary notification carries five figures; failed red-flag override writes are logged and counted in `GET /health`; a seventh exit reason, "Rebalance Exit" (DS-47; pre-selection from the Month-End Exit card follows in `BLG-FE-360`); the Trade Plan pre-entry snapshot is cleared on edit when Planned Shares is empty; a trade plan link for every in-grace position; Playwright coverage for 15 state-changing actions; the grace-panel deep-link viewport check fixed | Grace-period warnings now count days the same way as the Positions page, and the daily portfolio summary tells you more than how many positions are open. You can record an exit as "Rebalance Exit". Every position in its grace period on the Positions page now shows its trade plan. | `notifications.md#Grace Period Warning Message`, `#Daily Portfolio Summary Message`; `health_endpoints.md#GET /health`; `data_model.md#DS-47`; `exit_modal.md#Exit Reason`; `trade_plan.md#5e. Pre-Entry Snapshot on Save`; `trade_plan_endpoints.md#PUT /trade-plans/{id}`; `grace_period_alert_endpoint.md#GET /positions/grace-period-alerts`; `positions.md#Grace Period View`, `#Position Deep Link`; `state_changing_action_coverage.md#Primary Actions` |
+| EPIC-06 | Governance Process and Record Fixes: the execution state check fails unfiled cycle escalations and unmerged stories under a merged EPIC; the Skill-Silo rolling figure computed from a structured record by script (AC 4 at the next rebalance, `BLG-GOV-200`); the QA evidence log template consolidated; the Help page spec registered in the Specs Index | — | `execution_prompt.md#9.2 State Update Rule (Hard Requirement)`; `roadmap_prompt.md#7.1 Skill-Silo Alert`; `qa_evidence_template.md`; `Specs_Index.md#8b. Full Spec File Registry` |
+
+### Deviations accepted
+| Ref | Priority | Description | Accepted by |
+|-----|----------|-------------|-------------|
+| BLG-OPS-238 (ST-20 found condition) | P1 | Yahoo refuses the production token, so earnings, sector and gap-risk data are missing; ST-20 found the cause and added the back-off, restoring the data is v9.21 work | PO + DoQ (2026-12-22T11:48:30Z) |
+| BLG-SEC-48 (ST-09 Pass_with_deviation) | P2 | Access control is built but not yet switched on: runbook §3 Part B and the §5 live checks are open (`DEL-20261218-01`), so `credential_policy.md` §1.1 cannot yet record the remedy as in place | PO + DoQ (2026-12-21T08:06:01Z) |
+| BLG-OPS-239 (ST-21 found defect) | P2 | The nightly-stop staleness check misfires after free-plan restarts | PO + DoQ (2026-12-22T11:48:30Z) |
+| BLG-OPS-240 (ST-23 found condition) | P2 | `api_call_log` is 24 MB, 57% of the production database | PO + DoQ (2026-12-22T11:48:30Z) |
+| BLG-AI-44 (ST-14 post-merge) | P2 | The debrief focus sentence repeats note dates, so two of six sampled trades lose their sentence | PO + DoQ (2026-12-22T18:09:38Z) |
+| BLG-OPS-234 (ST-09 post-merge) | P2 | `deploy.yml` does not check the Worker secret's type; preview URLs are on (secret rotated 2026-12-21) | PO + DoQ (2026-12-22T18:09:38Z) |
+| BLG-OPS-235 (ST-09 post-merge) | P2 | The post-grace stop-health check reads `current_stop`, which `GET /positions` does not return | PO + DoQ (2026-12-22T18:09:38Z) |
+
+One further P1 was closed in the cycle and carries nothing: `BLG-FE-361` (Update Plan after a first save cleared the stored snapshot), fixed on the EPIC-05 branch before merge (`bdb8361f`).
+
+3 minor deviations (P3) — see `verification_report.md §4`: ST-28 scope (`BLG-FE-360`), ST-31 method (`BLG-QA-289`) and ST-34 AC 2 wording (settled by Owner ruling, no remainder). Found P3s filed: `BLG-SPEC-246`, `BLG-FE-359`, `BLG-SPEC-248`, `BLG-GOV-436`, `BLG-OPS-236`.
+
+### Tech backlog items shipped
+- [ST-01] [U] Sortable table column headers work from the keyboard (BLG-FE-345)
+- [ST-02] [U] Trade History rows expand from the keyboard (BLG-FE-351)
+- [ST-03] [U] Every chart has a text alternative (BLG-FE-350)
+- [ST-04] [U] Signals card and two Performance rows no longer scroll sideways at 320 px (BLG-FE-357)
+- [ST-05] [U] Exit dialog, Trade Plan and Trade Entry forms meet the error-message standard; the nine other forms remain in BLG-FE-342 (BLG-FE-342, P2 part)
+- [ST-06] [D] WCAG 2.2 Daily Position Monitor journey made reliable and released from quarantine (BLG-QA-287)
+- [ST-07] [U] Trade Reflections empty-search copy corrected (BLG-FE-229)
+- [ST-08] [D] Playwright assertions for the v9.19 ST-25 colour changes (BLG-QA-232)
+- [ST-09] [D] Access control built in front of the site and the API; switch-on and live checks open (BLG-SEC-48)
+- [ST-10] [D] Read-only Supabase MCP sign-in added to the credential register (BLG-SEC-51)
+- [ST-11] [D] Row-level security on every backend-created table, checked in CI; production re-read open (BLG-BE-247)
+- [ST-12] [D] Dead Base44 client methods and the unused bearer-token path removed (BLG-FE-230)
+- [ST-13] [G] Secret scan runs before a PR opens; example UUIDs allowlisted (BLG-OPS-231)
+- [ST-14] [U] Debrief prompt labels each number; AC 1–2 re-tested after BLG-AI-44 (BLG-AI-41)
+- [ST-15] [U] Chat gets the market regime and a labelled risk-off flag (BLG-AI-42)
+- [ST-16] [U] Plan vs Reality compares R with the plan target on the plan's stop (BLG-BE-245)
+- [ST-17] [U] Debrief summary names a stop as hit only near the exit (BLG-BE-246)
+- [ST-18] [D] Journal summary check: form (6) noun false positives and reported-speech gaps (BLG-AI-30)
+- [ST-19] [D] Journal summary check: past-tense "cut" and abbreviation or line-break sentence ends (BLG-AI-31)
+- [ST-20] [D] Cause of the Yahoo failure rise found; back-off added and baseline re-recorded (BLG-OPS-226)
+- [ST-21] [D] Hosting docs corrected to the Render free plan; API woken before scheduled checks (BLG-OPS-227)
+- [ST-22] [D] Application log retention policy expanded (BLG-OPS-53)
+- [ST-23] [D] Production database storage snapshot re-run quarterly (BLG-OPS-208)
+- [ST-24] [D] First live run of the data-model drift default-mismatch comparison (BLG-SPEC-208)
+- [ST-25] [U] Grace-period warning numbers days as the Positions page does (BLG-BE-183)
+- [ST-26] [U] Daily Portfolio Summary notification carries five figures (BLG-BE-184)
+- [ST-27] [D] Failed red-flag override writes logged and counted (BLG-BE-185)
+- [ST-28] [U] Seventh exit reason, "Rebalance Exit"; card pre-selection follows in BLG-FE-360 (BLG-SPEC-206)
+- [ST-29] [D] Trade Plan edit clears the stored pre-entry snapshot when Planned Shares is empty (BLG-FE-277)
+- [ST-30] [U] Positions grace view shows a trade plan link for every in-grace position (BLG-BE-215)
+- [ST-31] [D] Playwright coverage for 15 uncovered state-changing actions; inventory regeneration follows in BLG-QA-289 (BLG-QA-230)
+- [ST-32] [D] Grace-panel deep-link viewport check fixed (BLG-QA-231)
+- [ST-33] [G] Execution state check fails unfiled cycle escalations and unmerged stories under a merged EPIC (BLG-GOV-435)
+- [ST-34] [G] Skill-Silo rolling figure automated; AC 4 at the next rebalance (BLG-GOV-200)
+- [ST-35] [G] QA evidence log template consolidated (BLG-GOV-201)
+- [ST-36] [D] Help page spec registered in the Specs Index (BLG-SPEC-245)
+
+Sign-off: Product Owner — 2026-12-22
+QA sign-off: Director of Quality — 2026-12-22
 
 ---
 

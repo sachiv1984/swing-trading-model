@@ -1,9 +1,14 @@
 Owner: Head of Specs Team
 Class: Planning Document (Class 4)
-Status: Active
+Status: Superseded
 Release: v9.20
 Cycle: 2026-12-17__release-v9.20
-Last Updated: 2026-12-17 (created; Release Planning `2026-12-17__release-v9.20` STEP 2)
+Last Updated: 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 4 — Active → Superseded); prior — 2026-12-17 (created; Release Planning `2026-12-17__release-v9.20` STEP 2)
+
+Superseded by: v9.20 ship — 2026-12-22
+Changelog: docs/product/changelog.md#v9.20
+Verification report: claude/cycles/2026-12-17__release-v9.20/verification_report.md
+Cycle: 2026-12-17__release-v9.20
 
 ## Release Scope — v9.20 Access Control, Accessibility and Correctness Follow-ups
 
