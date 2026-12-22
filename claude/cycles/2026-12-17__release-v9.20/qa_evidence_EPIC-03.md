@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-22 (ST-15 AC 3 post-release review: met); prior — 2026-12-22 (ST-14 post-merge re-run result); prior — 2026-12-22 (DoQ sign-off recorded; pre-PR review fixes `ca91497f`, `1e3eb269`); prior history retained — see prior entries in version control
+Last Updated: 2026-12-22 (sprint close: PO + DoQ acceptance of post-merge P2 BLG-AI-44); prior — 2026-12-22 (ST-15 AC 3 post-release review: met); prior — 2026-12-22 (ST-14 post-merge re-run result); prior history retained — see prior entries in version control
 
 # QA Evidence — EPIC-03: AI Output and Trade Data Correctness
 
@@ -47,3 +47,4 @@ Last Updated: 2026-12-22 (ST-15 AC 3 post-release review: met); prior — 2026-1
 - **Security risk acceptance (dependency scan):** Cybersecurity & Trust Lead and Head of Engineering (the user, human), given in session 2026-12-22T07:58:36Z for PR #2406: CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, pillow ≤ 13.0.0, medium, no fix) is ignored in `vulnerability-scan.yml` and `dependency-vuln-rescan.yml`. pillow is transitive through `reportlab` (PDF report only); nothing calls `PIL.ImageMath`. Not caused by EPIC-03 (advisory published 2026-12-22T00:26Z). Removal tracked by BLG-OPS-236; the gate's severity handling by BLG-OPS-237.
 - **Merge:** sachiv1984 (the user, holding the Director of Quality and Product Owner roles), 2026-12-22T08:11:11Z, merge commit `daae9619`, after the human QA sign-off, PO acceptance and security risk acceptance above.
 - **P1/P2 found defects filed during this EPIC:** none (BLG-AI-43 and BLG-BE-248, filed at the pre-PR review, are P3)
+- **P1/P2 found after the merge (LL-v9.19-P3-02):** BLG-AI-44 (P2, v9.21), filed 2026-12-22 from the BLG-AI-41 production re-run (ST-14, prompt v1.3): the debrief focus sentence repeats note dates. Accepted by the user as Product Owner and Director of Quality at sprint close, 2026-12-22T18:09:38Z, as an open follow-up and not a blocker to the seal. Rationale: a post-merge check found it; ST-14's in-sprint ACs are unaffected, and its AC 1–2 stay post-merge under BLG-AI-41, which the v1.4 prompt fix closes. BLG-AI-45 from the same re-run is P3.

@@ -5,8 +5,8 @@
   "backlog_slice_addendum": "claude/cycles/2026-12-17__release-v9.20/stage4_backlog_slice_addendum.md",
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
-  "status": "Running",
-  "last_updated_utc": "2026-12-22T11:59:25Z",
+  "status": "Sealed",
+  "last_updated_utc": "2026-12-22T18:13:49Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -386,7 +386,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-18 pass A (written after the build; disclosed as for ST-12) — 3 done (allowlist proof fails on a real-format Anthropic key and a generic 40-char key, passes a UUID; samples built at runtime so the test file itself does not trip the scan); 7 done (CLAUDE.md and claude/system grepped for other secret-scan rules: none restates the pre-PR step); 24 done (gitleaks pinned v8.30.1 with SHA-256 in install script and CI; local scan and CI use the same .gitleaks.toml) | AC 1 shown 2026-12-18 on a local scratch branch (deleted): a UUID example in docs/specs/api_contracts scanned clean (exit 0); a real-format key in the same file stopped (exit 1, anthropic-api-key); gitleaks absent → HALT exit 2. AC 2: DEL-20261218-03 (Cybersecurity & Trust Lead, 2026-12-18). | First-time-right: 2026-12-18 pass B — 9 done (code-review high: 4 findings, all fixed in this commit: CI gate pinned to gitleaks 8.30.1 (the action defaulted to 8.24.3, which misses the Anthropic key; full 6888-commit history scans clean under 8.30.1); Last Updated chains trimmed to 3; allowlist paths ^-anchored to the two repo-root locations, with a nested-path test; gitleaks errors now exit 4, not reported as findings); 24 done (local scan, CI gate and proof job all run 8.30.1 with the same .gitleaks.toml) | CI at 3709212c: all checks green, incl. Playwright E2E Acceptance and Frontend Unit Tests (2026-12-18)."
         }
-      }
+      },
+      "merge_commit": "e41d20d5592ca825badb99e5af047cb8407d1c4e",
+      "merged_utc": "2026-12-21T08:26:30Z"
     },
     "EPIC-03": {
       "title": "AI Output and Trade Data Correctness",
@@ -564,7 +566,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-21 pass A — 3 done (near misses both directions: ruled speakers pass, other speakers and advice after ', so/but/and' fail; abbreviation and soft line break tested both ways; hard boundaries — blank line, bullet, numbered item — still end the reported clause); 7 done (detector shared by journal summary, briefing and chat via _trading_change_found/parameter_change_failures; user decision 2026-12-21 applies A‴ to all three; ai_endpoints.md 'journal summary check is unchanged' line corrected); 15 done (readers: journal_summary_language_failures, parameter_change_failures, _sentence_suggests_change; existing 147 cases unchanged); 21 done (a line start stays a form (6) candidate so 'x\\nTighten stops.' still fails as before v9.20 — conservative, documented in the contract); 1,2,4,5,6,8,11,17-20,23,24 N/A (no UI, data or units) | pass B — 9 done (finditer endpos hid a hard line break's lookahead: whole-text scan, test); 10 done (ai_endpoints 1.44, api_changelog ai_endpoints v1.44 section — also adds ST-15's missed row); timing 50k chars < 1 s; 334 AI tests pass | Review (high, pre-commit): 3 findings — the ruled form (6) let 'Tighten the trailing stop on NVDA.'/'Tighten all stops.' through, and reported speech/form (6) ran on across '\\nTighten…' and 'etc. Tighten…'; raised to the AI Compliance & Governance Officer in the same turn, clarified 2026-12-21T15:10:24Z (ESC-EXEC-20261221-02 Clarification), implemented with 20 more cases (354 AI tests pass) | Re-review (high): 7 findings — 3 raised to the AI Compliance & Governance Officer in the same turn and ruled (second clarification: form (6) back to A″'s reach with a not-an-object exclusion; list-item 'Cut' fails; 'I' not exempt), 4 fixed in scope (briefing/chat declined clause ends at a capital start; notes speaker needs the/your/my/the trader's or clause start; form (6) tried after any abbreviation; abbreviation + capital ends a gap); plus the '1.' item-number split found while testing; 375 AI tests pass | Third review (high): 6 findings fixed within the rulings (advice after ', but/so' consumed by a match starting in the reported clause — bounded one-level re-check, after its first form went exponential in a timing probe; declined clause ends at any line break or abbreviation; a line break before a capital ends a gap; item number after a colon; a ticker after an abbreviation does not end a gap; 'my notes' not exempt); 388 AI tests pass | Fourth review (high): 4 findings fixed (clock time/ratio not an item number; capital after an abbreviation ends a reported clause in the re-check; imperative after a soft start not reported; exclusion list narrowed so main's catches hold — recorded as an implementation note on ESC-EXEC-20261221-02); then a differential sweep against main found 2 more loosenings (item number ends a reported clause; 'consider' after a soft start), fixed — every remaining difference is ruled; 405 AI tests pass | CI: all 7 workflows success on e4f8012c (CI Pytest Suite 50837097640); ci_pending cleared | Pre-PR review (medium, 2026-12-21): 2 findings fixed — an item number after a full stop, a bullet or a word on the same line now starts a new sentence (chat/briefing split kept 'Cut' bare); the form (6) 'from … -ed' exclusion no longer takes an adjective ('Move from a fixed stop to a trailing stop.' fails); corpus extended (+183 texts, 0 existing results changed; every remaining difference from main is ruled)"
         }
-      }
+      },
+      "merge_commit": "daae9619c3b214e62a3a69a1987b449d1300e34c",
+      "merged_utc": "2026-12-22T08:11:11Z"
     },
     "EPIC-04": {
       "title": "Production Operations and Data Records",
@@ -714,7 +718,9 @@
           "sign_off_record": null,
           "notes": "Live runs approved by the user in session 2026-12-22: staging via the script, production via the read-only Supabase MCP (query shown) compared offline. First-time-right: 2026-12-22 pass A — 14 done (a coverage check before triage showed defaults were compared only for the 5 Table-section tables; the empty first staging result was not taken as clean); 12 done (production catalog query covers every documented default, index and CHECK name); 9 done (detector default-coverage fix in-branch with a test; column coverage filed BLG-SPEC-248); 16 done (settings defaults inert since v9.10; live alignment is DDL, filed BLG-SPEC-247). Pass B — 13 done (data_model addendum and triage tables read back); 10 done (data_model v2.77 in the same commit). | CI for 1015d841: all 7 workflows success (CI Pytest Suite 51040444115, Playwright 51040444123). (9a0ad173's only CI failure was the ST-21 test fixed in 1015d841.) Deviation check: none against the AC; BLG-SPEC-247 (align live settings defaults) and BLG-SPEC-248 (column coverage) filed."
         }
-      }
+      },
+      "merge_commit": "c89cca3ff33214a866ae43a454e7f80ba30cdaba",
+      "merged_utc": "2026-12-22T11:58:47Z"
     },
     "EPIC-05": {
       "title": "Positions, Trade Plans, Alerts and Exits",
@@ -940,7 +946,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: Pass A 2026-12-22 — value shown: none; shared function: the Positions ?position= highlight effect (also reached by ?split= for a confirmed split), so the fix stays inside that effect and its 2000 ms window; stored fields: none; spec premise: positions.md §Position Deep Link step 2 (scroll to centre) — checked and extended rather than contradicted; fixtures: unchanged. Reproduce before fixing: pre-fix build 1/20 failed, viewport ratio 0. First-time-right: Pass B 2026-12-22 — the first fixed build exposed a second, test-side cause (highlight count asserted after the 2000 ms window, 2-3/20); fixed in the test, not by lengthening the highlight. Post-fix 40/40; pre-fix build with only the test reorder also 40/40, so the app fix's necessity is unproven at a ~5% base rate, stated as such in flaky_test_quarantine_process.md v1.6. Spec positions.md v2.36 staged; ?split= path shares the effect and gains the same re-scroll (no spec change needed: §Split Deep Link defers to §Position Deep Link). Code review (medium, 2026-12-22): 1 nit, fixed in this commit — the re-scroll could pull back a user who scrolled away during the 2 s; any wheel, touchstart or keydown now ends it. New SC-GPL-06 (forced layout change during the held highlight) fails on the pre-fix build with viewport ratio 0, so the app fix is shown to be needed; new SC-GPL-07 (user wheel, then layout change) fails on the build without the guard (scrollY 1142). CI: 30e74348 11/11 workflows success (CI Pytest 51108136335, Playwright E2E 51108136327); SC-GPL-01..07 also pass at 39bc612e (51111905210)."
         }
-      }
+      },
+      "merge_commit": "d005d64c471ead9986f403cd1e757355791fff7f",
+      "merged_utc": "2026-12-22T18:03:37Z"
     },
     "EPIC-06": {
       "title": "Governance Process and Record Fixes",
@@ -1061,7 +1069,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-18 pass A — 7 done (help.md header read: owner Frontend Specifications & UX Documentation Owner, Class 2, Active v0.2; matches the row); 13 done (§8b table read back, 4 cells per row); all others N/A (index registration only) | Deviation check: none. CI for 5587e004: all 7 workflows success (CI Pytest 50259729410, Playwright 50259729580)."
         }
-      }
+      },
+      "merge_commit": "7b6c7d9a1c63b06e4085542fbe3ef05f1478c71e",
+      "merged_utc": "2026-12-18T09:54:01Z"
     }
   },
   "blocked_items": [],
@@ -1182,8 +1192,9 @@
     "2026-12-21T14:06:14Z: EPIC-03 run started (run sprint --epic EPIC-03). STEP -1 passed (main level with origin, status Executing, sprint sealed; no SLA-breached open escalation). STEP 1: issues #2380-#2385 pre-exist. STEP 2: branch exec/2026-12-17__release-v9.20/EPIC-03 cut from main 970368aa. ST-17/ST-18/ST-19 rulings given by the user in session (ESC-EXEC-20261221-01, -02, both Resolved); the three stories reclassified delegated_decision → autonomous. ST-14 stays delegated_backend as ST-09 did: the engine builds the code, and the real-model re-run (AC 1-2) is a Human-Delegation.",
     "2026-12-22T16:57:48Z EPIC-05 PR #2408 opened (state OPEN, mergeable MERGEABLE, mergeStateStatus BLOCKED pending checks and human QA sign-off / Product Owner acceptance). Pre-PR gates: API performance baseline drift PASSED; pre_pr_secret_scan clean; all commits on origin/main..HEAD tagged [EPIC-05].",
     "2026-12-22T17:34:08Z: Director of Quality sign-off and Product Owner acceptance given by the user (human) in session for PR #2408 at head d6d78dd6 (55 checks success, 5 skipped), after the agent-mediated reviews and the BLG-FE-361 fix (bdb8361f). Recorded in qa_evidence_EPIC-05.md Merge Gate Confirmations. Merge rests with the user.",
-    "2026-12-22T18:03:37Z: EPIC-05 PR #2408 merged by sachiv1984 (the user, holding the Director of Quality and Product Owner roles), merge commit d005d64c, after the human QA sign-off and PO acceptance (2026-12-22T17:34:08Z). STEP 4 sync on main: EPIC-05 and its 8 stories set merged; merge_gate all_merged true. Orphaned post-merge commit check: git log origin/main..origin/exec/2026-12-17__release-v9.20/EPIC-05 empty, nothing to reconcile."
+    "2026-12-22T18:03:37Z: EPIC-05 PR #2408 merged by sachiv1984 (the user, holding the Director of Quality and Product Owner roles), merge commit d005d64c, after the human QA sign-off and PO acceptance (2026-12-22T17:34:08Z). STEP 4 sync on main: EPIC-05 and its 8 stories set merged; merge_gate all_merged true. Orphaned post-merge commit check: git log origin/main..origin/exec/2026-12-17__release-v9.20/EPIC-05 empty, nothing to reconcile.",
+    "2026-12-22T18:13:49Z: STEP 5 sprint close on main. STEP 5.0: DEL-20261218-01 (ST-09) moved from Pending to Unblocked for the in-sprint part; AC 1-3 carried post-merge under BLG-SEC-48. Both planned Human-Delegations have trackers (BLG-SEC-48, BLG-AI-41). STEP 5.0A: all six PRs MERGED per gh; merge_commit/merged_utc added for EPIC-02 to EPIC-06. STEP 5.1: 36/36 stories match the slice, acceptance_verified and deviations_filed true, 126 spec_references resolve, every QA evidence log has Merge Gate Confirmations and a dated sign-off, orphaned-commit checks empty, no unpushed commits. STEP 5.3: post-merge P2s BLG-AI-44, BLG-OPS-234 and BLG-OPS-235 had no acceptance; the user accepted all three as PO and DoQ at 2026-12-22T18:09:38Z (qa_evidence_EPIC-03.md, qa_evidence_EPIC-02.md). sprint_close.md, lessons_learnt_cycle.md Phase 3 and the System Status Report section written."
   ],
-  "sealed": false,
-  "sealed_utc": null
+  "sealed": true,
+  "sealed_utc": "2026-12-22T18:13:49Z"
 }

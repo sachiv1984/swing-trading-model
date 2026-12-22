@@ -1,7 +1,7 @@
 Owner: PMO Lead
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-22 (DEL-20261221-01 production re-run result)
+Last Updated: 2026-12-22 (DEL-20261218-01 outcome recorded at sprint close); prior — 2026-12-22 (DEL-20261221-01 production re-run result)
 
 # Delegation Log — 2026-12-17__release-v9.20
 
@@ -20,7 +20,7 @@ Last Updated: 2026-12-22 (DEL-20261221-01 production re-run result)
 - **Unblock criteria:** the §5 checks recorded with dates (unauthenticated site and API refused; the owner's browser works; each production workflow in §4 has a successful run after the lock), supplied in session or found on resume; then the engine records `credential_policy.md` §1.1 as in place with the 2026-10-15 acceptance ended (AC 3). If not met in-sprint: AC 1–2 are `post-merge`, tracked by BLG-SEC-48, which stays open (sealed `sprint_backlog.md` ST-09 Staging-only ACs).
 - **Commit format required:** `[EPIC-02][ST-09] <description>` pushed to `exec/2026-12-17__release-v9.20/EPIC-02`
 - **Progress (2026-12-18T14:32:53Z):** Part A of runbook §3 done by the owner in session. Premise confirmed: Cloudflare Access is offered on the Worker's `workers.dev` address on the free plan (Worker URL → protect → All traffic; Cloudflare account login; policy session 1 month). Engine checks (read-only): GitHub secrets `EDGE_SHARED_SECRET`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` present; variables `EDGE_ACCESS_AUD`, `EDGE_ACCESS_TEAM_DOMAIN` (`steep-base-d8d3.cloudflareaccess.com`, certs endpoint serves RS256 keys), `EDGE_API_ORIGIN` (matches the production API URL used by the workflows), `EDGE_APP_URL` set; `EDGE_DEPLOY` unset; the app URL unauthenticated returns 302 to the Access login. Worker secret not visible to the engine (owner-confirmed). Part B (switch, lock, rotate, §5 checks) needs the merged code on `main`, so AC 1–2 become post-merge, tracked by BLG-SEC-48.
-- **Status:** Pending
+- **Status:** Unblocked (in-sprint part) — recorded at sprint close 2026-12-22. ST-09 merged with EPIC-02 (PR #2405; story commit `1d9d1fc5`). Runbook §3 Part B was started after the merge: the first Worker deploy ran on 2026-12-21 (deploy run 50764929008; its secret-type failure is filed as BLG-OPS-234). The §5 checks and AC 3 (`credential_policy.md` §1.1 "in place") are not yet recorded, so AC 1–3 are carried post-merge under BLG-SEC-48, which stays open.
 
 ## DEL-20261218-02
 

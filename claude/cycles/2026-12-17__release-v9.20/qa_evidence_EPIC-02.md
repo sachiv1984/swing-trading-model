@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-18
+Last Updated: 2026-12-22 (sprint close: PO + DoQ acceptance of post-merge P2s BLG-OPS-234, BLG-OPS-235); prior — 2026-12-18
 
 # QA Evidence — EPIC-02: Access Control and Credential Hygiene
 
@@ -38,3 +38,4 @@ Last Updated: 2026-12-18
 - **Product Owner acceptance:** Product Owner (the user, human), given in session 2026-12-21T08:06:01Z on PR #2405. ST-09 accepted as Pass_with_deviation, with AC 1–3 post-merge under BLG-SEC-48; ST-11's production re-read post-merge under BLG-BE-247.
 - **Merge:** sachiv1984 (the user, holding the Director of Quality and Product Owner roles), 2026-12-21T08:26:30Z, merge commit `e41d20d5`, after the human QA sign-off and PO acceptance above.
 - **P1/P2 found defects filed during this EPIC:** none (BLG-OPS-233, filed at PR review, is P3)
+- **P1/P2 found after the merge (LL-v9.19-P3-02):** BLG-OPS-234 (P2, v9.21; the first Worker deploy, run 50764929008 on 2026-12-21, removed a plain-text `EDGE_SHARED_SECRET`. `deploy.yml` does not check the secret's type, and Worker preview URLs are on. The value was rotated the same day) and BLG-OPS-235 (P2, v9.21; the post-grace stop-health check reads `current_stop`, which `GET /positions` never returns, so run 50796980933 raised a false "no stop" alarm for WDC). Both were filed 2026-12-21 during runbook §3 Part B (BLG-SEC-48). Accepted by the user as Product Owner and Director of Quality at sprint close, 2026-12-22T18:09:38Z, as open follow-ups and not blockers to the seal. Rationale: post-merge checks found both. Neither changes ST-09's in-sprint ACs, whose AC 1–3 stay post-merge under BLG-SEC-48. BLG-OPS-235's field mismatch predates this cycle.
