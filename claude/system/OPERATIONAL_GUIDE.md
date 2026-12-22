@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.277
-**Last Updated:** 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — `release_planning_prompt.md` v2.78, `execution_prompt.md` v3.104, `qa_evidence_template.md` v1.21, `post_ship_closure.md` v2.54: source-prompt lines and §14 rows updated); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-02/ST-13, BLG-OPS-231 — `execution_prompt.md` v3.103 (§3.2.B pre-PR secret scan): §8 source-prompt line and §14 row updated); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-35, BLG-GOV-201 — `qa_evidence_template.md` v1.20 (Part 1 log skeleton, Part 2 guidance): §14 row updated); prior history retained — see prior entries in version control
+**Version:** 4.278
+**Last Updated:** 2026-12-22 (AUD-2026-12-22 fixes, Head of Specs Team ruling, user-directed — `post_ship_closure.md` v2.55 and `lessons_learnt_prompt.md` v1.18; §14 rows and §10 source-prompt line updated); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — `release_planning_prompt.md` v2.78, `execution_prompt.md` v3.104, `qa_evidence_template.md` v1.21, `post_ship_closure.md` v2.54: source-prompt lines and §14 rows updated); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-02/ST-13, BLG-OPS-231 — `execution_prompt.md` v3.103 (§3.2.B pre-PR secret scan): §8 source-prompt line and §14 row updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -1068,7 +1068,7 @@ If test scenario gaps are found (scenarios that exist in `docs/testing/` but wer
 
 ## 10. Post-Ship Closure
 
-**Source prompt:** `claude/system/post_ship_closure.md` (v2.54)
+**Source prompt:** `claude/system/post_ship_closure.md` (v2.55)
 **Process document:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); `claude/system/post_ship_closure.md` is the sole authority.
 **Owner:** PMO Lead
 **Trigger:** Phase 4 complete — `.claude_current_state.json` status = `Verified` or `Verified_with_deviations`
@@ -1388,7 +1388,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.277 |
+| Version | 4.278 |
 | Last Updated | 2026-12-22 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1411,10 +1411,10 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.21 |
 | Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.20 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
-| Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.54 |
+| Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.55 |
 | Shared Standards | `claude/system/shared_standards.md` v3.43 |
 | Governance Invariants | `claude/system/invariants.md` v1.0 |
-| Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` v1.17 |
+| Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` v1.18 |
 | Prompt Change Log | `claude/system/prompt_change_log.md` |
 | GitHub Issue Template | `claude/system/gh_issue_template.md` v1.0 |
 | PR DoQ Enforcement Template | `.github/pull_request_template.md` v1.3 |
@@ -1529,6 +1529,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 **Header-drift prevention (added v4.85, roadmap rebalance 2026-07-08__scheduled, Friction Item — 4th recurrence of this exact pattern per the 4.79/4.80/4.81 entries below):** Before bumping the top `**Version:**`/`**Last Updated:**` header fields, read the highest version number already present in this table's top row — do not increment from the header field alone, since it has drifted below the table's actual latest entry on at least 4 prior occasions.
 
 | Version | Date | Change Summary |
+| 4.278 | 2026-12-22 | **Lifecycle audit `AUD-2026-12-22`, Head of Specs Team ruling (agent-mediated, user-directed: "review the 4 items and make ruling if approved apply them") — 2 source prompts bumped.** `post_ship_closure.md` v2.54→v2.55: one 3rd-closure age limit for §6, Carry-Forward and Outstanding deferred patches rows; event targets name a backlog item (AUD-2026-12-22-001). `lessons_learnt_prompt.md` v1.17→v1.18: §3.7 scope-gap "section" is the top-level STEP; Recurrence Note fold suggestions get a disposition (AUD-2026-12-22-002). §10 source-prompt line, §14 rows and self-row updated. |
 | 4.277 | 2026-12-22 | **Post-ship closure `2026-12-17__release-v9.20` STEP 8 — 4 governance files bumped (immediate lessons-learnt actions).** `release_planning_prompt.md` v2.77→v2.78: §1.4c step 1d seats items the prior closure names for this release (LL-v9.20-Release-02, Head of Specs Team ruling, user-directed); not-ready exclusions re-read each run (LL-v9.20-Release-01). `execution_prompt.md` v3.103→v3.104: §5.3 lists carried checks with outcomes and links seal-named trackers (LL-v9.20-P4-02). `qa_evidence_template.md` v1.20→v1.21: "Scenarios run" names every `test_scenarios` path or a full-suite CI run ID (LL-v9.20-P4-01). `post_ship_closure.md` v2.53→v2.54: STEP 3.1, an owner's dated keep-open ruling wins over case (ii) (LL-v9.20-Closure-01). §6B, §8 and post-ship source-prompt lines and §14 rows updated; §14 self-row → 4.277/2026-12-22. |
 | 4.276 | 2026-12-18 | **Sprint execution `2026-12-17__release-v9.20` EPIC-02/ST-13 (BLG-OPS-231) — 1 source prompt bumped.** `execution_prompt.md` v3.102→v3.103: §3.2.B runs `scripts/pre_pr_secret_scan.sh` before `gh pr create` and halts when gitleaks is missing (`scripts/install_gitleaks.sh` installs the pinned version). §8 source-prompt header and §14 Execution Engine Source row updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-13 sealed AC; allowlist decision Cybersecurity & Trust Lead, 2026-12-18). |
 | 4.275 | 2026-12-18 | **Sprint execution `2026-12-17__release-v9.20` EPIC-06/ST-35 (BLG-GOV-201) — 1 governance template bumped.** `qa_evidence_template.md` v1.19→v1.20: Part 1 is a log skeleton carrying only EPIC-specific fields (sprint goal by pointer, one checks line, one-line autonomous-class checkbox); Part 2 holds the result-value notes, evidence-table rules, sign-off rules and addenda, moved unchanged, which logs cite instead of repeating. Every field Delivery Verification STEP -1.3 and 2.1–2.3, `quality_gate.yml` and `check_doq_signoff_staleness.py` read stays in Part 1. A sample v9.19 EPIC-06 log from the skeleton is 40.1% shorter (5,510 vs 9,204 bytes). No phase source-prompt line names this template; §14 row, self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine); sealed `sprint_backlog.md` ST-35 AC (BLG-GOV-201); item owner QA Lead. |

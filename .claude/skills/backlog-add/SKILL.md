@@ -67,6 +67,8 @@ For each item, collect the following. Infer as much as possible from the user's 
 
 Draft the full item and show it to the user for confirmation before writing to the file. If adding multiple items, show all drafts together.
 
+**Inside a governed routine (LL-v9.18-Closure-01, Head of Specs Team ruling 2026-12-22, AUD-2026-12-22-001):** when a governed routine (`run sprint`, `run delivery verification`, `run post-ship`, `run audit` follow-ups and the like) files an item whose content the user has already ruled on in this session, write it without a separate confirmation stop, and list its ID, title and priority in the routine's output. Any field the user has not ruled on (priority, owner, target) still needs confirmation. Standalone use always confirms.
+
 ## Step 4 — Find the insertion point
 
 New items go under the **correct existing type section** in the active items area. The backlog is organised by type — never create a new numbered session section.

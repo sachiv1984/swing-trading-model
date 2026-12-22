@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.54
-**Last Updated:** 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — STEP 3.1: an owner's dated ruling to keep a source item open wins over case (ii) (LL-v9.20-Closure-01)); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — STEP 9 §6: the Carry-Forward age limit also applies to carried Outstanding Actions rows (LL-v9.19-Closure-01)); prior — 2026-12-15 (sprint execution `2026-12-10__release-v9.19` ST-25, BLG-GOV-431 — new STEP 12.7: review 5–10 real outputs of each changed AI feature within 14 days of release; a missed review is a carried action); prior history retained — see prior entries in version control
+**Version:** 2.55
+**Last Updated:** 2026-12-22 (AUD-2026-12-22-001, Head of Specs Team ruling, user-directed — STEP 9 §6: one 3rd-closure age limit for §6, Carry-Forward and Outstanding deferred patches rows; event targets name a backlog item); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — STEP 3.1: an owner's dated ruling to keep a source item open wins over case (ii) (LL-v9.20-Closure-01)); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — STEP 9 §6: the Carry-Forward age limit also applies to carried Outstanding Actions rows (LL-v9.19-Closure-01)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Process Reference:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); this prompt is the sole authority for the Post-Ship Closure Engine.
@@ -536,7 +536,7 @@ From `verification_report.md §6` (Test Coverage Assessment) and `qa_evidence_EP
 
 ### 7.3 TSG backlog reconciliation (AUD-2026-06-22-005)
 
-**No fixed section number (LL-v8.4-Closure-01, self-confirmed at `2026-08-08__release-v8.5` closure):** `Specs_Index.md`'s Test Coverage Gap register is append-only and chronologically numbered — a new `## N. Test Coverage Gaps — vX.Y` section is appended each cycle one fires, so the section number drifts every cycle and no fixed number (the historical "§27" reference below is already stale) reliably names the register. Scan the full document for `**Status:** Open` fields belonging to a `TSG-*`-prefixed entry (pattern: a `### N.N TSG-<id> — <title>` heading followed by a `**Status:**` field) instead of relying on any single section number.
+**No fixed section number (LL-v8.4-Closure-01):** `Specs_Index.md`'s Test Coverage Gap register is append-only and chronologically numbered — a new `## N. Test Coverage Gaps — vX.Y` section is appended each cycle one fires, so the section number drifts every cycle and no fixed number reliably names the register. Scan the full document for `**Status:** Open` fields belonging to a `TSG-*`-prefixed entry (pattern: a `### N.N TSG-<id> — <title>` heading followed by a `**Status:**` field) instead of relying on any single section number.
 
 For each such entry found with status "Open":
 1. Look up the corresponding BLG item ID cited in the entry's own `**Backlog item:**` field, in `claude/backlog/backlog.md`.
@@ -545,7 +545,7 @@ For each such entry found with status "Open":
 
 Record any corrections made in `lessons_learnt_closure.md` "What worked well" or "Friction Log" as applicable. This prevents stale "Open" TSG entries from accumulating across cycles and misleading roadmap engine STEP 0 gap-checks.
 
-**Mandatory explicit reporting (LL-v9.0-Closure-01):** This full-document sweep is not optional or discretionary — every Post-Ship Closure run must perform it and record the result. `closure_record.md §2` (Documents Updated, Step 7/Specs Index row) must explicitly state the sweep outcome in the form "STEP 7.3 full-document sweep: N Open TSG entries checked, M resolved" — never omit this line or fold it silently into a general "N resolved; N gaps added" summary. Add a new dated `## N. Test Coverage Gaps — vX.Y` section every cycle per §7.2, even when it records "0 new gaps this cycle" (per the `2026-08-11__release-v8.6` §39 precedent) — never omit the section simply because there is nothing new to add.
+**Mandatory explicit reporting (LL-v9.0-Closure-01):** This full-document sweep is not optional or discretionary — every Post-Ship Closure run must perform it and record the result. `closure_record.md §2` (Documents Updated, Step 7/Specs Index row) must explicitly state the sweep outcome in the form "STEP 7.3 full-document sweep: N Open TSG entries checked, M resolved" — never omit this line or fold it silently into a general "N resolved; N gaps added" summary. Add a new dated `## N. Test Coverage Gaps — vX.Y` section every cycle per §7.2, even when it records "0 new gaps this cycle" — never omit the section simply because there is nothing new to add.
 
 Update `Last Updated` on `docs/specs/Specs_Index.md` to today's date if any changes were made.
 
@@ -666,7 +666,7 @@ Closure run: <ISO-8601 UTC>
 
 If there are no outstanding actions: write "None — all steps completed."
 
-**Age limit for carried rows (LL-v9.19-Closure-01):** apply STEP 8.5's Carry-Forward age limit to §6 rows too. A row carried unchanged into a 4th closure gets one owner disposition in this run: done, dropped (dated reason) or converted to a backlog item.
+**Age limit for carried rows (LL-v9.19-Closure-01, AUD-2026-12-22-001):** STEP 8.5's Carry-Forward age limit also applies, at the same threshold, to §6 rows and to `lessons_learnt_closure.md` Outstanding deferred patches rows. A row carried unchanged into a 3rd consecutive closure gets one owner disposition in this run: done, dropped (dated reason) or converted to a backlog item. A row whose target is an event ("next skill edit"), not a release or date, names a backlog item when first carried.
 
 **§7 — Closure Confirmation**
 ```

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 12, `GROOM-20261222-01` — 34 completed items archived to backlog_archive.md); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 8 — 2 new items added: BLG-GOV-437, BLG-GOV-438; Source of BLG-OPS-234 and BLG-QA-289 gains their LL IDs; BLG-GOV-419 retargeted to v9.21); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 3 — 32 items ✅ COMPLETE (31 v9.20 stories + BLG-GOV-430); 4 kept open with remainder estimates: BLG-SEC-48, BLG-BE-247, BLG-AI-41, BLG-GOV-200; BLG-FE-342 keeps its nine-form P3 remainder); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 1 new item(s) added: BLG-QA-292; lifecycle audit AUD-2026-12-22-004); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 12, `GROOM-20261222-01` — 34 completed items archived to backlog_archive.md); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 8 — 2 new items added: BLG-GOV-437, BLG-GOV-438; Source of BLG-OPS-234 and BLG-QA-289 gains their LL IDs; BLG-GOV-419 retargeted to v9.21); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8211,5 +8211,28 @@ The test suite has grown over many cycles to about 5,400 tests (3,719 pytest tes
 - The `waitForTimeout` count is lower, and each one kept has a comment saying why. The per-shard CI duration is recorded in the report
 - Each pytest skip and Playwright `skip`/`fixme` that is kept has a reason and a tracking item. The open BLG-QA items are triaged, with each outcome listed in the report
 - The findings report is filed and linked from the executing cycle's QA evidence log
+
+---
+
+### BLG-QA-292 — Move the ST-35 QA evidence sample fixture out of the cycle folder
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** Lifecycle audit `AUD-2026-12-22` improvement AUD-2026-12-22-004 (Head of Specs Team ruling, user-directed) — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`claude/cycles/2026-12-17__release-v9.20/st35_sample_log_v9.19_EPIC-06.md` is a pytest fixture read by `tests/test_qa_evidence_template.py` (line 13, `SAMPLE`), but it is filed in a governance cycle folder. No OPERATIONAL_GUIDE §13 artefact type covers it, and its header reads as a QA evidence log for a different cycle (v9.19), so cycle-folder scans can misread it. The audit counted it as an unregistered artefact (Stage 3 G4, BP-12).
+
+**Scope**
+- Move the file to `tests/fixtures/qa_evidence_sample_log.md` (`git mv`).
+- Repoint `SAMPLE` in `tests/test_qa_evidence_template.py`.
+- Do not register a one-off fixture in §13.
+
+**Acceptance Criteria**
+- The fixture lives under `tests/fixtures/`, and no copy remains in `claude/cycles/`.
+- `tests/test_qa_evidence_template.py` reads it from the new path and passes (`backend/.venv/bin/python3 -m pytest tests/test_qa_evidence_template.py`).
+- `grep -rn "claude/cycles" tests/` shows no test reading a file under `claude/cycles/` as a fixture; the evidence goes in the QA evidence log of the cycle that executes this item.
 
 ---
