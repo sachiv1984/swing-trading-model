@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-22T07:45:20Z",
+  "last_updated_utc": "2026-12-22T09:05:47Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -390,10 +390,10 @@
     },
     "EPIC-03": {
       "title": "AI Output and Trade Data Correctness",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
       "pr_number": 2406,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-03.md",
       "test_scenarios": [
@@ -410,7 +410,7 @@
         "ST-14": {
           "title": "Label what each number in the debrief prompt is, so the focus sentence states it correctly",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2380,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
@@ -434,7 +434,7 @@
         "ST-15": {
           "title": "Give the chat the market regime and label the risk-off flag it reads",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2381,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
@@ -459,7 +459,7 @@
         "ST-16": {
           "title": "Make the Plan vs Reality panel compare R with the plan target on the plan's stop",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2382,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
@@ -486,7 +486,7 @@
         "ST-17": {
           "title": "Stop the debrief summary saying a stop was hit when the exit was far above it",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2383,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
@@ -511,7 +511,7 @@
         "ST-18": {
           "title": "Journal summary check: form (6) noun false positives and reported-speech gaps",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2384,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
@@ -539,7 +539,7 @@
         "ST-19": {
           "title": "Journal summary check: past-tense \"cut\" and abbreviation or line-break sentence ends",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2385,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-03",
@@ -1044,10 +1044,10 @@
     "epics_merged": [
       "EPIC-01",
       "EPIC-02",
+      "EPIC-03",
       "EPIC-06"
     ],
     "epics_pending": [
-      "EPIC-03",
       "EPIC-04",
       "EPIC-05"
     ],
