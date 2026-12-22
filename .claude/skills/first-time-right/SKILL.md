@@ -5,8 +5,8 @@ description: Run the first-time-right checks for a sprint story so it ships righ
 
 # First-Time-Right Checks
 
-Twenty-four checks (with sub-checks), each learned from a real miss in v9.17 (EPIC-01 filed 12 follow-ups; EPIC-02 to -07 added the rest) or v9.18 EPIC-01. Run them in two passes:
-- **Pass A, before build:** checks 1–8, 11, 17–21, 23 and 24. These shape what you build.
+Twenty-six checks (with sub-checks), each learned from a real miss in v9.17 (EPIC-01 filed 12 follow-ups; EPIC-02 to -07 added the rest) or v9.18 EPIC-01. Run them in two passes:
+- **Pass A, before build:** checks 1–8, 11, 17–21 and 23–26. These shape what you build.
 - **Pass B, before commit or review:** checks 9, 10, 12–16 and 22, plus a re-run of 18, 19 and 24 against the tests and tooling you wrote.
 
 **Apply each check to everything the change touches, not only the new code.** Moved code, reused copy, child components and every reader of a renamed page count. Most of EPIC-02's follow-ups came from applying an existing check too narrowly (EPIC-02, v9.17).
@@ -101,6 +101,9 @@ For each check, write one line: **done**, **N/A** (with the reason), or **raised
     - **Pin every tool CI installs** with a committed lockfile and `npm ci` (or a hashed requirements file). An unpinned `npm install tool@x.y.z` still floats its transitive dependencies. *(v9.18 ST-06: `lighthouse@13.6.0` pulled an `@sentry` version not yet on the registry and the PR run failed.)*
     - **Read quantifiers in an AC literally.** "Each PR", "every page", "all types": no path filter, sample or allowlist may narrow them unless the narrowing is raised and ruled. *(v9.18 ST-06: a `pull_request` path filter narrowed "on each PR" and missed build inputs; DoQ round 1 blocked it.)*
     - **A state or pointer change committed to `main` carries what it points at.** `scripts/check_staged_state_path.py` (pre-commit) now enforces this for `.claude_current_state.json`. *(v9.18 sprint start: `Executing` on `main` without `execution_state.json` failed every PR from `main` — BLG-GOV-430.)*
+
+25. **A new startup, migration or schema step can fail.** For any step that runs at startup or deploy (an `ensure_*` function, an ALTER or CHECK change, a backfill, a cache warm-up), write what the app does when the step fails or times out: a lock held by an overlapping deploy, a timeout, a permission error. List every feature that assumes the step succeeded (a new dropdown value, a new column the API already reads) and say what each does in the failed state. Make the failure visible where the owner looks (`GET /health`, a startup ERROR line naming the step, a Telegram alert), not only in a log nobody reads. Raise it if the app would offer something the database will reject. *(v9.20 ST-28: `ensure_exit_reason_checks()` rolls back on a 5 s `lock_timeout` and leaves the old CHECK, while the Exit dialog already offers "Rebalance Exit", so every such exit fails until a restart and `/health` does not say why — BLG-BE-249.)*
+26. **Read-then-write races.** When the story decides whether to write from a value it read in an earlier, separate statement ("only clear it if the plan is not linked", "only insert if none exists"), name every other writer that can change that value in between: another request, Trade Entry, a scheduled job. Put the condition in the write itself (`UPDATE … WHERE <condition>`, `INSERT … ON CONFLICT`, a row lock), or say why the race cannot happen. Where a rule says "never" ("replace-only", "never clear"), the database statement enforces it, not the code before it. *(v9.20 ST-29: `trade_plans.py` read the plan to decide "never clear a linked plan's snapshot", then ran a separate UPDATE; a link made in between could still clear it — BLG-BE-250.)*
 
 ## Step 3 — Pass B (before commit or review)
 
