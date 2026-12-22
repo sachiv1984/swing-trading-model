@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 4 new items added: BLG-OPS-239, BLG-OPS-240, BLG-SPEC-247, BLG-SPEC-248, from ST-21/ST-23/ST-24, EPIC-04; BLG-OPS-235 completed in-sprint by ST-21); prior — 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior — 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 6 new items added: BLG-OPS-239, BLG-OPS-240, BLG-OPS-241, BLG-OPS-242, BLG-SPEC-247, BLG-SPEC-248, from EPIC-04 and its PR #2407 review; BLG-OPS-235 completed in-sprint by ST-21); prior — 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior — 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8674,5 +8674,48 @@ The detector parses Fields tables only under "## N. <Name> Table" headings: 5 of
 **Acceptance Criteria**
 - The detector reports column and nullability drift for every table with a Fields table in `data_model.md`, and lists live tables with none (pytest)
 - A staging run's findings are triaged and recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-241 — Restore the Yahoo failure baseline and alert threshold once production has earnings and sector data again
+**Priority:** P3 (Low)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner
+**Source:** PR #2407 review (EPIC-04, v9.20), Director of Quality: ST-20 re-recorded `data_pipeline_cost_baseline.md` §4 from 21 to 85 Yahoo failures a week (threshold 170) because of the token refusal, and BLG-OPS-238 has no step to bring it back down — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+**Depends on:** BLG-OPS-238 (token-free earnings and sector source)
+
+**Problem**
+The §4 baseline and the `market-data-volume-check.yml` advisory threshold were raised to fit the token refusal. Once BLG-OPS-238 stops those lookups failing, the true failure rate should fall back toward the old 21 a week. A threshold left at 170 would let a new failure source of up to about 8 times the old baseline go unreported.
+
+**Scope**
+- After BLG-OPS-238 ships, read two full weeks of production Yahoo failures by feature
+- Re-record §4 with the new baseline and its reason, and set the threshold to 2 times it
+
+**Acceptance Criteria**
+- §4 records the post-fix baseline with its date and the weeks it was measured on, and the threshold equals 2 times that baseline
+- The next scheduled volume check after the change reports within the new threshold, with its run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-242 — Confirm Render's log retention on the free plan
+**Priority:** P3 (Low)
+**Type:** Operations / Data Lifecycle
+**Owner:** Infrastructure & Operations Owner
+**Source:** PR #2407 review (EPIC-04, v9.20), Product Owner: `application_log_retention_policy.md` and `render_log_retention_policy.md` state 7 days, recorded for the Starter tier and "not re-confirmed for the free plan" — 2026-12-22
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+ST-21 found that production runs on Render's free plan, not Starter. The 7-day application log retention in both retention policies was recorded for Starter and has not been checked on the free plan, so the policy may state a window Render does not keep. Incident triage relies on that window.
+
+**Scope**
+- Read the log retention shown for production and staging in the Render dashboard (Human-Delegation: dashboard only)
+- Correct both policies' Render rows with the confirmed figure and date
+
+**Acceptance Criteria**
+- Both policies state the free plan's confirmed retention with the date and who confirmed it, and no longer say "not re-confirmed"
+- The confirmation is recorded in the executing cycle's QA evidence log
 
 ---
