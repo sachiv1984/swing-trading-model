@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.4
-**Last Updated:** 2026-10-29 (v9.14 design gate — ST-28/BLG-FE-217: `/reports` endpoints group under Analytics; the Replay row corrected to the shipped Analytics mapping); prior — 2026-10-16 (v9.13 design gate — ST-10/BLG-SPEC-188: new §Stop Freshness Panel); prior — 2026-09-28 (v9.8 design gate — ST-04/BLG-FE-191: new §Endpoint Test Category Labels documenting the endpoint-test-grid categorisation scheme, including the new Replay category); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-22 (v9.21 design gate — §Stop Freshness Panel: age format rounds before choosing hours or days and clamps negative ages; the panel follows Refresh Health and Auto-refresh; Retry on the unavailable state; never-recalculated hint; threshold rejected, Product Owner 2026-12-22); prior — 2026-10-29 (v9.14 design gate — ST-28/BLG-FE-217: `/reports` endpoints group under Analytics; the Replay row corrected to the shipped Analytics mapping); prior — 2026-10-16 (v9.13 design gate — ST-10/BLG-SPEC-188: new §Stop Freshness Panel); prior history retained — see prior entries in version control
+**Design Source (v1.5 stop freshness formats, refresh and states):** docs/design/2026-12-22__release-v9.21/stop-freshness/decision_record.md
 **Design Source (v1.3 stop freshness):** docs/design/2026-10-16__release-v9.13/stop-freshness-status/decision_record.md
 **Design Source (v1.2 endpoint category labels):** docs/design/2026-09-28__release-v9.8/system-status-replay-categorisation/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
@@ -85,10 +86,12 @@ A full-width card placed after Component Health Checks and before Endpoint Tests
 | Never recalculated | "{m} never recalculated", only when `m > 0` | `stop-freshness-never` |
 | As-of | "As of {local time}" (muted) | — |
 
-- **Age format:** hours with one decimal below 48 h ("18.4 h"), otherwise days and hours ("3 d 6 h").
+- **Age format** *(v1.5)*: a null age shows "—". A negative age is clamped to 0. The age is rounded to one decimal first: below 48.0 it shows as hours with one decimal ("18.4 h"). Otherwise it is rounded to whole hours and shown as days and hours ("3 d 6 h"). Examples: 47.94 → "47.9 h"; 47.96 → "2 d 0 h"; −0.4 → "0.0 h"; 77.4 → "3 d 5 h".
 - NULL `stop_calculated_at` positions are excluded from the median and maximum and counted as never recalculated.
-- **Neutral display:** no status colour or threshold in v1.3.
-- **States:** no open positions shows "No open positions." (muted). Source unavailable shows "Stop freshness unavailable." (muted, `stop-freshness-unavailable`) and leaves the rest of the page unaffected. Loading shows a single-line `Skeleton`.
+- **Neutral display:** no status colour or threshold. *(v1.5)* The Product Owner decided on 2026-12-22 not to add one; the rationale is on `metrics_definitions.md` §Stop Freshness's "Threshold: none" line.
+- **Refresh** *(v1.5)*: **Refresh Health** also refetches `GET /positions/stop-freshness`. With **Auto-refresh** on, the panel uses the health query's interval (5 s). "As of" comes from each response's `as_of`. During a refetch the figures stay; there is no skeleton.
+- **Never-recalculated hint** *(v1.5)*: when `never_recalculated > 0`, a muted line under "{m} never recalculated" (`text-xs text-slate-600 dark:text-slate-400`, `data-testid="stop-freshness-never-hint"`) reads "A stop is first recalculated after the position's grace period ends, by the nightly job or when Positions loads." Hidden at 0.
+- **States:** no open positions shows "No open positions." (muted). Source unavailable shows "Stop freshness unavailable." (muted, `stop-freshness-unavailable`), then *(v1.5)* a "Retry" text button (`data-testid="stop-freshness-retry"`) that refetches the panel only. It leaves the rest of the page unaffected. Loading shows a single-line `Skeleton`.
 - **Tokens:** card `bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/50`; values `text-slate-900 dark:text-white`; labels `text-slate-600 dark:text-slate-400` (`design_system.md` §Light-Theme Colour Tokens).
 
 **§13:** display only.

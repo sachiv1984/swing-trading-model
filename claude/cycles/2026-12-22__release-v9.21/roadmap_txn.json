@@ -1,0 +1,10 @@
+{
+  "cycle_id": "2026-12-22__release-v9.21",
+  "release": "v9.21",
+  "txn_id": "RATX-20261222-01",
+  "state": "committed",
+  "prepared_utc": "2026-12-22T21:22:36Z",
+  "marker": "RA:v9.21:2026-12-22__release-v9.21",
+  "target_file": "claude/roadmap/current_roadmap.md",
+  "committed_utc": "2026-12-22T21:22:36Z"
+}
