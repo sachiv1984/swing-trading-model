@@ -3,9 +3,10 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.36
-**Last Updated:** 2026-12-22 (ST-32, EPIC-05, v9.20, BLG-QA-231 — §Position Deep Link: the highlighted row or card is scrolled back into view if a layout change moves it out during the highlight); prior — 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — DEV-EPIC01-ST04-01 resolved: grace view plan line for every in-grace row); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — §Exit Submit: one key per dialog open; the Positions page shows "Exiting…" and a failed exit inline, no alert); prior history retained — see prior entries in version control
+**Version:** 2.37
+**Last Updated:** 2026-12-22 (v9.21 design gate — new §Month-End Ranking and §Open R; §Default Columns and §Expanded Row gain them; §Monitor Suggestions footer wording; §Ask the AI Widget app-written notes); prior — 2026-12-22 (ST-32, EPIC-05, v9.20, BLG-QA-231 — §Position Deep Link: the highlighted row or card is scrolled back into view if a layout change moves it out during the highlight); prior — 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — DEV-EPIC01-ST04-01 resolved: grace view plan line for every in-grace row); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
+**Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
 **Design Source (v9.11 additions):** docs/design/2026-10-08__release-v9.11/grace-alert-calendar-days/decision_record.md
 **Design Source (v9.10 additions):** docs/design/2026-10-06__release-v9.10/stop-cell-provenance/decision_record.md, docs/design/2026-10-06__release-v9.10/exit-condition-surfacing/decision_record.md, docs/design/2026-10-06__release-v9.10/lifecycle-badge-grace-calendar-days/decision_record.md, docs/design/2026-10-06__release-v9.10/gap-risk-trigger-label-alignment/decision_record.md
@@ -29,6 +30,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.37 | 2026-12-22 | v9.21 design gate (BLG-FEAT-105, BLG-FEAT-106, BLG-FE-236, BLG-UX-07): new §Month-End Ranking ("Outside ranking" marker, expanded-row line, header date; five new `GET /positions` fields) and §Open R (native price basis, same formula as Trade History's R; Product Owner decisions 2026-12-22). §Default Columns adds both. §Monitor Suggestions adds the footer rule for in-grace breaches. §Ask the AI Widget adds app-written notes (`response_notes`). Design sources: `docs/design/2026-12-22__release-v9.21/` `month-end-ranking`, `open-r`, `monitor-footer`, `ai-system-text`. To be built in v9.21 EPIC-01; until then the shipped page is planned work, not a deviation. |
 | 2.36 | 2026-12-22 | ST-32, EPIC-05, v9.20, BLG-QA-231: §Position Deep Link step 2 — while the 2000 ms highlight lasts, a layout change that moves the row or card out of the viewport scrolls it back to the centre (the cause of SC-GPL-01's intermittent viewport failure). No rule change. |
 | 2.35 | 2026-12-22 | ST-30, EPIC-05, v9.20, BLG-BE-215: Known Deviation DEV-EPIC01-ST04-01 resolved — §Grace Period View reads `GET /positions/grace-period-alerts?all=true`, so every in-grace row has its trade plan line. No rule change. |
 | 2.33 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
@@ -176,13 +178,47 @@ Within a tier: stop distance % ascending, then ticker A–Z; a null distance sor
 
 ### Default Columns
 
-Expand chevron · **Ticker** (with market pill) · **Price** (with stale marker) · **Stop** (trailing stop, breach badge, frozen indicator; in grace "Not enforced (grace)") · **To stop** · **P&L %** · **Action needed** · Actions (unchanged icon buttons).
+Expand chevron · **Ticker** (with market pill; *v2.37:* the "Outside ranking" marker under it, §Month-End Ranking) · **Price** (with stale marker) · **Stop** (trailing stop, breach badge, frozen indicator; in grace "Not enforced (grace)") · **To stop** · **P&L %** · **Open R** (*v2.37*, §Open R) · **Action needed** · Actions (unchanged icon buttons).
 
 **Action needed** (`data-testid="action-needed"`): tier 0 "Split detected — confirm adjustment" (§Split Detected State); tier 1 the existing "RISK OFF" pill; tier 2 the existing "STOP REACHED" pill; tier 3 "Near stop" (`text-xs font-medium text-app-negative`); in grace with `grace_days_remaining = 1` "Grace ends today" (`text-xs text-app-warning`); otherwise "—".
 
 ### Expanded Row
 
-The chevron (`aria-expanded`, `aria-controls="position-detail-{id}"`, `aria-label="Show details for {TICKER}"`) opens a full-width row `data-testid="position-detail"` with a label/value grid (2 columns below `lg`, 4 at `lg`): Entry price · Initial stop · Shares · P&L (GBP) · Days held · State (lifecycle badge) · Grace (days-remaining pill) · Earnings · Alerts · Last reviewed · stop provenance line. Collapsed by default; several may be open; not persisted; a `?position=` deep link opens its row. No animation.
+The chevron (`aria-expanded`, `aria-controls="position-detail-{id}"`, `aria-label="Show details for {TICKER}"`) opens a full-width row `data-testid="position-detail"` with a label/value grid (2 columns below `lg`, 4 at `lg`): Entry price · Initial stop · Shares · P&L (GBP) · Days held · State (lifecycle badge) · Grace (days-remaining pill) · Earnings · Alerts · Last reviewed · Momentum ranking (*v2.37*, §Month-End Ranking) · stop provenance line. Collapsed by default; several may be open; not persisted; a `?position=` deep link opens its row. No animation.
+
+### Month-End Ranking
+
+*Added v2.37 (v9.21 design gate). Design source: `docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md`. Product Owner decision 2026-12-22: no rank number.*
+
+Shows, before month end, which holdings are outside the momentum ranking that the month-end rebalance exit (`strategy_rules.md` §8.4) tests.
+
+- **Data:** each `GET /positions` row carries:
+  - `in_top_ranking`: bool, or null when no run has ever completed.
+  - `momentum_rank`: the holding's 1–5 place in the latest run's stored ranking, or null. It is not displayed.
+  - `ranking_run_date`.
+  - `next_rebalance_date` and `trading_days_to_rebalance`, both from the month-end job's own last-trading-day helper for the row's market.
+
+  The browser never computes a month-end date.
+- **Outside:** `in_top_ranking === false`, and none of these: `getExitCondition` returns `riskOff` or `stopBreach` (that condition governs), or a split is pending. The shared predicate is `isOutsideRanking` (`src/lib/exitCondition.js`). It applies in grace.
+- **Marker:** under the ticker (Table view and Grid card), an "Outside ranking" text button, `text-xs font-medium text-app-warning`, `data-testid="outside-ranking-{ticker}"`. It is focusable and has the `StaleMarker` hover/focus/tap tooltip: "Not in the latest momentum ranking ({d MMM yyyy} run): the top 5 tickers by 12-month momentum that are above their 200-day average in a risk-on market. If it is still outside on {d MMM yyyy}, it meets the month-end rebalance exit condition."
+- **Expanded row:** "Momentum ranking" reads one of:
+  - "In ranking ({d MMM} run)"
+  - "Outside ranking ({d MMM} run)"
+  - "Outside ranking — {risk-off | stop reached | split to confirm} applies"
+  - "Not available" (no run)
+- **Header:** the description reads "{n} active positions · Next month-end rebalance: {EEE d MMM yyyy}" (`data-testid="next-rebalance-date"`). When the markets' dates differ: "US {EEE d MMM} · UK {EEE d MMM}". There is no line with no open positions.
+- The urgency order is unchanged; the marker sets no tier.
+- **§13:** display only. It shows the state of an existing strategy test; nothing is labelled a recommendation before the evaluation day, and no rank or score is displayed.
+- **Worked examples and dependent states:** design record §6.3–§6.4.
+
+### Open R
+
+*Added v2.37 (v9.21 design gate). Design source: `docs/design/2026-12-22__release-v9.21/open-r/decision_record.md`. Product Owner decision 2026-12-22: native price basis.*
+
+- **Formula:** `(current_price_native − entry_price) ÷ (entry_price − initial_stop)`, all native, from the `GET /positions` row. It is the same formula as Trade History's R-Multiple column (`trade_history.md` §R-Multiple Column), so a closed trade's R equals its last Open R at the exit price. No FX enters it. Computed by `src/lib/openR.js` (`computeOpenR`).
+- **Format:** `formatR`, signed 2 dp ("+0.85R"). Positive `text-emerald-700 dark:text-emerald-400`, negative `text-rose-700 dark:text-rose-400`, zero neutral. Cell `data-testid="open-r"`, right-aligned, after P&L %. Grid card: an "Open R" tile after P&L %.
+- **Cannot be computed:** "—" (`text-app-muted`) with a `text-xs text-app-muted` reason below it. First match wins: "Split to confirm" (split pending), "No initial stop" (null or ≤ 0), "Stop at or above entry", "No price".
+- A stale price still shows the figure; the Price cell's marker explains it. The figure is shown in grace.
 
 ---
 
@@ -795,6 +831,16 @@ The Monitor derives each row from the shared predicate `getExitCondition()` (`sr
 
 Risk-off takes precedence when both apply. An in-grace position is never suggested for a stop exit (`strategy_rules.md` §8.1).
 
+**Footer** *(v2.37; design source `docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md`)*. `s` = selected, `e` = exit suggestions, `g` = rows reading "In grace: stop not enforced". First match wins; `data-testid="monitor-footer-status"`:
+
+| Condition | Footer |
+|-----------|--------|
+| `s > 0` | "{s} position{s} selected for exit" |
+| `e > 0`, `g = 0` | "{e} exit suggestion{s}" |
+| `e > 0`, `g > 0` | "{e} exit suggestion{s} · {g} in grace below {its stop \| their stops}" |
+| `e = 0`, `g > 0` | "No exits suggested · {g} in grace below {its stop \| their stops}" |
+| `e = 0`, `g = 0` | "All positions healthy" |
+
 ---
 
 ## Stale Price Marker (v2.21 — ST-07/ST-08, BLG-BE-168/BLG-FE-214)
@@ -901,6 +947,12 @@ Each AI answer that `POST /ai/chat` returns with an `answer_id` (a model respons
 | Already rated (server reports a prior rating) | Shown as Rated with the stored value |
 
 The rating is stored server-side against the answer and feeds the Response Acceptance Rate (`metrics_definitions.md` § AI Chat Engagement). It changes nothing else. Widget history still clears on close.
+
+### App-Written Notes
+
+*Added v2.37 (v9.21 design gate). Design source: `docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md` §3–§4.*
+
+`POST /ai/chat` returns `response` (model text only) and `response_notes` (`[{kind, text}]`, kind `stop_time` or `withheld`). Under the answer bubble's model text, each note is its own line (`data-testid="ai-app-note"`, `data-kind`): an `Info` icon (`aria-hidden`), "**Added by the app:**", then the text, `text-xs text-app-muted`. A withheld answer has an empty `response` and shows only its note. The withheld wording is ruled by the AI Compliance & Governance Officer (design record §5). The same `AppNote` component is used on the Dashboard briefing card (`dashboard.md` §5).
 
 ### Stateless per request
 
