@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 6 new items added: BLG-FE-361, BLG-BE-249, BLG-BE-250, BLG-QA-290, BLG-FE-362, BLG-FE-363, from the PR #2408 review); prior — 2026-12-22 (session — 1 new item added: BLG-QA-289, from ST-31/EPIC-05); prior — 2026-12-22 (session — 1 new item added: BLG-FE-360, from ST-28/EPIC-05); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (BLG-FE-361 marked ✅ COMPLETE: fixed on the EPIC-05 branch before merge, `bdb8361f`); prior — 2026-12-22 (session — 6 new items added: BLG-FE-361, BLG-BE-249, BLG-BE-250, BLG-QA-290, BLG-FE-362, BLG-FE-363, from the PR #2408 review); prior — 2026-12-22 (session — 1 new item added: BLG-QA-289, from ST-31/EPIC-05); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8459,7 +8459,7 @@ ST-34 changed the dark card surface from a gradient to the solid `app-card` toke
 **Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
 **Source:** PR #2408 review (EPIC-05, `2026-12-17__release-v9.20`), agent-mediated Director of Quality finding 1 and Product Owner finding F2, on ST-29 — 2026-12-22
 **Effort:** XS (<1h)
-**Provisional-Target:** v9.20
+**Provisional-Target:** ✅ COMPLETE — 2026-12-22 — fixed on the EPIC-05 branch before merge, commit `bdb8361f` (PR #2408)
 
 **Problem**
 `src/pages/TradePlan.js:849` leaves `pre_entry_validation_snapshot` out of the payload only when `editId` is set, but the save targets `editId || createdId` (line 852). After a first "Save Plan" on the create page, "Update Plan" sends a PUT with `editId` null. If the pre-entry check is loading or has failed, the panel reports `null`, the payload carries an explicit `null`, and since ST-29 the PUT clears the stored snapshot of an unlinked plan. That contradicts `trade_plan.md` §5e (v1.37/v1.38): while the panel is loading or failed, an edit keeps the stored result. Before ST-29 a `null` was ignored, so this is a regression.
@@ -8472,6 +8472,9 @@ ST-34 changed the dark card surface from a gradient to the solid `app-card` toke
 - An "Update Plan" after a first save, with the check loading or failed, sends no `pre_entry_validation_snapshot` (Playwright)
 - With Planned Shares empty it still sends `null` (SC-TPAR-10 unchanged)
 - Recorded in the QA evidence log of the cycle that executes this item
+
+**Notes**
+- 2026-12-22 (ST-29, EPIC-05, v9.20): ✅ COMPLETE — resolved on the EPIC-05 branch before merge, commit `bdb8361f`: the guard uses the save target (`editId || createdId`); new SC-TPAR-12 fails on the pre-fix build and passes after; `trade_plan.md` v1.39 §5e. Recorded in `qa_evidence_EPIC-05.md`.
 
 ---
 
