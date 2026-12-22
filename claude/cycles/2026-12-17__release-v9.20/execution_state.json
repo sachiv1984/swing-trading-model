@@ -718,10 +718,10 @@
     },
     "EPIC-05": {
       "title": "Positions, Trade Plans, Alerts and Exits",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
       "pr_number": 2408,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-17__release-v9.20/qa_evidence_EPIC-05.md",
       "test_scenarios": [
@@ -747,7 +747,7 @@
         "ST-25": {
           "title": "Grace-period warning numbers days differently from the Positions page",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2391,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -772,7 +772,7 @@
         "ST-26": {
           "title": "Daily Portfolio Summary notification carries only an open-position count",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2392,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -797,7 +797,7 @@
         "ST-27": {
           "title": "Log and count failed red-flag override writes instead of discarding them",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2393,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -821,7 +821,7 @@
         "ST-28": {
           "title": "Add a seventh exit_reason, \"Rebalance Exit\", for §8.4 exits",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2394,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -848,7 +848,7 @@
         "ST-29": {
           "title": "Trade Plan edit: clear the stored pre-entry snapshot when the form has no result",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2395,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -872,7 +872,7 @@
         "ST-30": {
           "title": "Give the Positions grace view a trade plan link for every in-grace position",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2396,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -896,7 +896,7 @@
         "ST-31": {
           "title": "Add Playwright coverage for 15 uncovered state-changing actions",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2397,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -919,7 +919,7 @@
         "ST-32": {
           "title": "Fix the intermittent viewport check in the grace-panel deep-link test",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2398,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -1164,12 +1164,11 @@
       "EPIC-02",
       "EPIC-03",
       "EPIC-06",
-      "EPIC-04"
-    ],
-    "epics_pending": [
+      "EPIC-04",
       "EPIC-05"
     ],
-    "all_merged": false
+    "epics_pending": [],
+    "all_merged": true
   },
   "process_notes": [
     "2026-12-17T16:03:30Z STEP 0: initialised from stage4_backlog_slice.md + addendum by the EPIC-01 run (execution_state.json owner); all 36 stories recorded with sealed delegation classes; GitHub issues #2367-#2402 pre-exist from sync gh (STEP 1, no gap). Per-story spec_references are populated as each EPIC executes. Committed to main with status Executing (BLG-GOV-430).",
@@ -1182,7 +1181,8 @@
     "2026-12-21T08:27:22Z: EPIC-02 PR #2405 merged by sachiv1984 at 2026-12-21T08:26:30Z (merge commit e41d20d5); merge-gate resume-sync on main: EPIC-02 and its 5 stories set merged. Orphaned post-merge commit check: none (origin/main..EPIC-02 empty). Sibling sync (step 3c): no EPIC-03/04/05 branch exists yet. Post-merge trackers open: BLG-SEC-48 (runbook §3 Part B, ST-09 AC 1-3), BLG-BE-247 (production RLS re-read).",
     "2026-12-21T14:06:14Z: EPIC-03 run started (run sprint --epic EPIC-03). STEP -1 passed (main level with origin, status Executing, sprint sealed; no SLA-breached open escalation). STEP 1: issues #2380-#2385 pre-exist. STEP 2: branch exec/2026-12-17__release-v9.20/EPIC-03 cut from main 970368aa. ST-17/ST-18/ST-19 rulings given by the user in session (ESC-EXEC-20261221-01, -02, both Resolved); the three stories reclassified delegated_decision → autonomous. ST-14 stays delegated_backend as ST-09 did: the engine builds the code, and the real-model re-run (AC 1-2) is a Human-Delegation.",
     "2026-12-22T16:57:48Z EPIC-05 PR #2408 opened (state OPEN, mergeable MERGEABLE, mergeStateStatus BLOCKED pending checks and human QA sign-off / Product Owner acceptance). Pre-PR gates: API performance baseline drift PASSED; pre_pr_secret_scan clean; all commits on origin/main..HEAD tagged [EPIC-05].",
-    "2026-12-22T17:34:08Z: Director of Quality sign-off and Product Owner acceptance given by the user (human) in session for PR #2408 at head d6d78dd6 (55 checks success, 5 skipped), after the agent-mediated reviews and the BLG-FE-361 fix (bdb8361f). Recorded in qa_evidence_EPIC-05.md Merge Gate Confirmations. Merge rests with the user."
+    "2026-12-22T17:34:08Z: Director of Quality sign-off and Product Owner acceptance given by the user (human) in session for PR #2408 at head d6d78dd6 (55 checks success, 5 skipped), after the agent-mediated reviews and the BLG-FE-361 fix (bdb8361f). Recorded in qa_evidence_EPIC-05.md Merge Gate Confirmations. Merge rests with the user.",
+    "2026-12-22T18:03:37Z: EPIC-05 PR #2408 merged by sachiv1984 (the user, holding the Director of Quality and Product Owner roles), merge commit d005d64c, after the human QA sign-off and PO acceptance (2026-12-22T17:34:08Z). STEP 4 sync on main: EPIC-05 and its 8 stories set merged; merge_gate all_merged true. Orphaned post-merge commit check: git log origin/main..origin/exec/2026-12-17__release-v9.20/EPIC-05 empty, nothing to reconcile."
   ],
   "sealed": false,
   "sealed_utc": null
