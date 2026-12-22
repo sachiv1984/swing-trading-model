@@ -780,7 +780,7 @@
         "ST-27": {
           "title": "Log and count failed red-flag override writes instead of discarding them",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2393,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -796,7 +796,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-22 pass A — 7 done (writer grep: three non-blocking red_flag_events writers with except: pass, trade_plans.py pre_entry_override and checklist_skipped, main.py Trade Entry pre_entry_override; all three covered, the backlog item named only the first); 1 done (count is in-memory since process start, as last_alert_evaluation and external_apis, documented as resetting on restart); 8 done (Render free-plan restarts reset it to 0, stated in the contract); 9 done; 2,3,4,6,11,17-21,23,24 N/A (no UI, no stored state). | First-time-right: 2026-12-22 pass B — 10 done (health_endpoints.md v1.11, openapi.yaml v3.61.0, api_changelog.md in the commit); 13 done (changelog tables read back); 18 done (forced failure through the real writer functions, database calls mocked). Local: 45 passed (new tests/test_red_flag_write_failures.py, health schema, health extensions, trade plan snapshot)."
         },
         "ST-28": {
           "title": "Add a seventh exit_reason, \"Rebalance Exit\", for §8.4 exits",

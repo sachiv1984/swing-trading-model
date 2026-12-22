@@ -43,6 +43,7 @@ class TestGetHealthResponseSchema:
         expected_keys = {
             "status", "db", "last_market_status_check", "last_alert_evaluation",
             "external_apis", "ai_journal",
+            "red_flag_write_failures",  # ST-27 (BLG-BE-185, v9.20)
         }
         assert expected_keys.issubset(result.keys()), (
             f"Missing keys: {expected_keys - result.keys()}"

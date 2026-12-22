@@ -12,6 +12,7 @@ from services.rate_limiter import _ai_limiter
 from typing import Optional, List, Any
 from datetime import timezone, datetime
 from utils.checklist import count_unchecked_judgement_items
+from services.health_service import record_red_flag_write_failure
 from database import (
     get_portfolio,
     create_trade_plan,
@@ -185,8 +186,8 @@ def _maybe_write_override_event(ticker: str, position_id=None) -> None:
             position_id=str(position_id) if position_id else None,
             context={"source": "trade_plan", "override_acknowledged": True},
         )
-    except Exception:
-        pass
+    except Exception as exc:
+        record_red_flag_write_failure("pre_entry_override", ticker, exc)
 
 
 def _unchecked_count(checklist_items) -> tuple:
@@ -227,8 +228,8 @@ def _maybe_write_checklist_skipped_event(plan: dict, checklist_items) -> None:
                 "total_items": total,
             },
         )
-    except Exception:
-        pass
+    except Exception as exc:
+        record_red_flag_write_failure("checklist_skipped", plan.get("ticker", ""), exc)
 
 
 @router.post("", status_code=201)

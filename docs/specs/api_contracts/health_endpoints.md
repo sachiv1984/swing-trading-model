@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.10
-**Last Updated:** 2026-11-05 (ST-34, EPIC-06, v9.15, BLG-SPEC-194 — `POST /test/endpoints` example gains the top-level `status` the handler returns, and states that the response has no `data` envelope); prior — 2026-10-29 (ST-06, EPIC-01, v9.14, BLG-OPS-194 — `GET /health/detailed`'s Yahoo Finance check reports `degraded`/`unhealthy` with a `reason` when the FX or regime fetch falls back); prior — 2026-10-27 (ST-29, EPIC-05, v9.13, BLG-OPS-189 — added `render_service_id` to `GET /health/detailed`); prior history retained — see prior entries in version control
+**Version:** 1.11
+**Last Updated:** 2026-12-22 (ST-27, EPIC-05, v9.20, BLG-BE-185 — `GET /health` gains `red_flag_write_failures`, the count of failed red-flag event writes since process start); prior — 2026-11-05 (ST-34, EPIC-06, v9.15, BLG-SPEC-194 — `POST /test/endpoints` example gains the top-level `status` the handler returns, and states that the response has no `data` envelope); prior — 2026-10-29 (ST-06, EPIC-01, v9.14, BLG-OPS-194 — `GET /health/detailed`'s Yahoo Finance check reports `degraded`/`unhealthy` with a `reason` when the FX or regime fetch falls back); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -81,7 +81,8 @@ No parameters.
     "usage_rate": 3.5714,
     "error_rate": 0.0,
     "p95_latency_ms": 1820
-  }
+  },
+  "red_flag_write_failures": 0
 }
 ```
 
@@ -93,6 +94,7 @@ No parameters.
 - `last_alert_evaluation`: ISO 8601 timestamp of the most recent alert evaluation run, or `null` if none has run since startup.
 - `external_apis`: object keyed by external API name (currently `alpaca`, `yahoo_finance`). Each value is `{ last_successful_call: ISO-8601|null, error_rate: float (0–1, over a rolling window of the last 100 calls), p95_latency_ms: int|null }`. An API with no recorded calls since process start reports `last_successful_call: null`, `error_rate: 0.0`, `p95_latency_ms: null`. (ST-08, BLG-OPS-related)
 - `ai_journal`: `{ usage_rate: float (AI summaries produced per day, 7-day window), error_rate: float (0–1, 24h window), p95_latency_ms: int|null }`. If no AI journal activity has occurred in the last 7 days (usage) or 24 hours (errors), or the underlying query fails, returns `{ "status": "unavailable" }` instead of the three metric fields. (ST-09)
+- `red_flag_write_failures`: integer, the number of `red_flag_events` writes that failed since process start (in memory; resets on restart or deploy, as `last_alert_evaluation` does). Counts the three non-blocking writers: the Trade Plan `pre_entry_override` and `checklist_skipped` events (`POST`/`PUT /trade-plans`) and the Trade Entry `pre_entry_override` event (`POST /portfolio/position`). Each failure is also logged at WARNING (logger `red_flag_events`) with the event type and ticker; the plan or position is saved regardless. Does not change `status`. *(v1.11, ST-27/BLG-BE-185)*
 
 ### Status values
 
@@ -558,6 +560,7 @@ None — all known deviations resolved as of v1.1 (BLG-SPEC-D14, 2026-03-25).
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.11 | 2026-12-22 | ST-27 (BLG-BE-185, EPIC-05, v9.20): `GET /health` gains `red_flag_write_failures` (integer, since process start). A failed red-flag event write was discarded by `except Exception: pass`; it is now logged at WARNING with event type and ticker and counted. Non-blocking, as before. `openapi.yaml` v3.61.0. Authority: API Contracts & Documentation Owner. |
 | 1.10 | 2026-11-05 | ST-34 (BLG-SPEC-194, EPIC-06, v9.15): `POST /test/endpoints` example now shows the top-level `"status": "ok"` that `backend/routers/test.py` returns, with a note that the response has no `data` envelope. `openapi.yaml` v3.47.3 corrects `OkEndpointTest` to the same flat shape (it had declared a `data` wrapper the handler never returned). Found by `scripts/check_contract_example_freshness.py`. Authority: API Contracts & Documentation Owner. |
 | 1.9 | 2026-10-29 | ST-06 (BLG-OPS-194, EPIC-01, v9.14): `GET /health/detailed`'s `checks.yahooFinance` reads the FX source and the regime sources and reports `degraded` or `unhealthy`, with a `details.reason`, when Yahoo Finance fails; previously it reported `healthy` whenever the fallback FX rate came back. Also corrected: the example's check key is `yahooFinance` (as returned), not `yahoo_finance`. Authority: Infrastructure & Operations Owner. |
 | 1.8 | 2026-10-27 | ST-29 (BLG-OPS-189, EPIC-05, v9.13): Added `render_service_id` to `GET /health/detailed` — lets the staging smoke test confirm the host behind `STAGING_API_URL` is the staging backend service. Authority: Infrastructure & Operations Owner. |

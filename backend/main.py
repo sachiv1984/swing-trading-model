@@ -809,8 +809,10 @@ def _write_trade_entry_override_event(ticker, position_id=None) -> None:
             position_id=str(position_id) if position_id else None,
             context={"source": "trade_entry", "override_acknowledged": True},
         )
-    except Exception:
-        pass
+    except Exception as exc:
+        # ST-27 (BLG-BE-185, v9.20): logged and counted, still non-blocking.
+        from services.health_service import record_red_flag_write_failure
+        record_red_flag_write_failure("pre_entry_override", ticker, exc)
 
 
 @app.post("/portfolio/position")

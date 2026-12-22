@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.42.0
-**Last Updated:** 2026-12-22 (ST-20/ST-21, EPIC-04, v9.20 — v9.20.0 entries: earnings_endpoints.md v0.4.2 token back-off; openapi.yaml v3.60.1 Position stop fields); prior — 2026-12-21 (ST-15/ST-18/ST-19, EPIC-03, v9.20 — v9.20.0 entry: ai_endpoints.md v1.44, chat regime context and the trading-change check under ruling (A‴)); prior — 2026-12-21 (ST-14, EPIC-03, v9.20, BLG-AI-41 — v9.20.0 entry: trade_endpoints.md v2.12.0, debrief prompt v1.3, stop wording, Plan vs Reality R basis); prior history retained — see prior entries in version control
+**Version:** 1.43.0
+**Last Updated:** 2026-12-22 (ST-25/ST-27, EPIC-05, v9.20 — v9.20.0 entries: alerts_endpoints.md v0.17 grace warning day numbering; health_endpoints.md v1.11 red_flag_write_failures; openapi.yaml v3.61.0); prior — 2026-12-22 (ST-20/ST-21, EPIC-04, v9.20 — v9.20.0 entries: earnings_endpoints.md v0.4.2 token back-off; openapi.yaml v3.60.1 Position stop fields); prior — 2026-12-21 (ST-15/ST-18/ST-19, EPIC-03, v9.20 — v9.20.0 entry: ai_endpoints.md v1.44, chat regime context and the trading-change check under ruling (A‴)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,24 @@ Rules:
 ---
 
 ## v9.20.0 (2026-12-17 — Release v9.20)
+
+### health_endpoints.md — v1.11 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-27
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /health | Gains `red_flag_write_failures` (integer): failed red-flag event writes from Trade Plan and Trade Entry since process start. Each failure is also logged at WARNING with event type and ticker; the writes stay non-blocking (BLG-BE-185). `openapi.yaml` v3.61.0. |
+
+### alerts_endpoints.md — v0.17 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-25
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /alerts/evaluate | The `grace_period_warning` message numbers the entry day as Day 1, as Positions ("{TICKER}: grace period ends tomorrow (day 9 of 10)." / "… ends today (day 10 of 10)."); `context` and `values_compared` gain `grace_day`. Firing rule unchanged (BLG-BE-183). |
 
 ### earnings_endpoints.md — v0.4.2 (UPDATED)
 
