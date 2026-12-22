@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-22T09:05:47Z",
+  "last_updated_utc": "2026-12-22T10:12:22Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -568,7 +568,7 @@
     },
     "EPIC-04": {
       "title": "Production Operations and Data Records",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
       "pr_number": null,
       "pr_status": "none",
@@ -579,10 +579,10 @@
         "ST-20": {
           "title": "Find why Yahoo failures rose to 286 a week, 13 times the baseline",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2386,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -595,7 +595,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Yahoo token ruling 2026-12-22 (Infrastructure & Operations Owner, the user, in session): back off 24h after a token refusal and re-record §4 with the refusal as the reason; file a P2 to restore earnings/sector. Staging read-only api_call_log query approved and run 2026-12-22T09:34Z. First-time-right: 2026-12-22 pass A — 14 done (production Q2 per-day crumb success separated a steady refusal since 2026-12-02 04:51Z from bursts before naming the cause; sandbox probe and staging read placed it on the Render host, not code); 1 done (failure = exception or HTTP>=400, status not stored); 7 raised (Yahoo fix approach → ruling above); 15/17 done (6 Ticker.info callers traced: 3 via yahoo_info, 3 direct and absent from failures; shared callers already map an exception to 'unknown'); 8 done (24h window is UTC, Render free sleep resets in-memory state → window read from api_call_log, replay 286→85, 317→57 after review fixes); 2,3,4,5,6,11,18-21,23,24 N/A or folded in (no UI, no src/lib) First-time-right: 2026-12-22 pass B — 9 done (four /code-review medium passes; every finding in this diff fixed here: two-lookup confirmation bounded 60 s–6 h, first read after start waited for, bounded dedicated DB read with TCP timeout, stuck-read recovery, HTTP 200 empty/HTML token answer counted as a refusal); 10 done (baseline §4 v1.6, earnings contract 0.4.2 staged with the code); 13 done (both edited tables read back); 18 done (stored-state fixtures built from the real get_yahoo_token_results shape, Phase B 8 tests on PG18; token answers built from yfinance 1.7.0's own crumb checks); mutation checks: confirmation, 6 h ceiling, first-read wait, read-before-slot, body check, stuck read each fail tests when removed; 16 done (no stored value changes meaning; api_call_log getcrumb rows written from now on record an empty 200 as a failure)."
         },
         "ST-21": {
           "title": "Correct the hosting docs that say production is on Render Starter, and keep the free instance awake for the scheduled checks",
@@ -603,7 +603,7 @@
           "status": "not_started",
           "assigned_to": "human",
           "github_issue": 2387,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -624,7 +624,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2388,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -645,7 +645,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2389,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,
@@ -666,7 +666,7 @@
           "status": "not_started",
           "assigned_to": "engine",
           "github_issue": 2390,
-          "branch": null,
+          "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
           "commit_sha": null,
           "delegation_record_id": null,
           "blocked_since_utc": null,

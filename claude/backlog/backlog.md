@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior — 2026-12-22 (session — 2 new items added: BLG-AI-44, BLG-AI-45, from the BLG-AI-41 production re-run; BLG-AI-41 progress noted); prior — 2026-12-22 (session — 2 new items added: BLG-OPS-236, BLG-OPS-237, from the EPIC-03 PR #2406 dependency scan); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-22 (session — 1 new item added: BLG-OPS-238, from ST-20/EPIC-04); prior — 2026-12-22 (session — 1 new item added: BLG-AI-46, from the v9.20 chat output review; BLG-AI-42 closed); prior — 2026-12-22 (session — 2 new items added: BLG-AI-44, BLG-AI-45, from the BLG-AI-41 production re-run; BLG-AI-41 progress noted); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8563,5 +8563,28 @@ CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, published 2026-12-22, GitHub severity medi
 - A finding with no severity data still blocks, and the comment says the severity was unknown.
 - Every PR comment lists the IDs in `--ignore-vuln` with their backlog items.
 - The header comment in both workflows matches what they do.
+
+---
+
+### BLG-OPS-238 — Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner
+**Source:** ST-20/EPIC-04 (`2026-12-17__release-v9.20`, BLG-OPS-226): production `api_call_log` reads showed Yahoo has refused every session-token request from production since 2026-12-02 04:51 UTC; filed by Infrastructure & Operations Owner ruling (the user, in session) — 2026-12-22
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.21
+
+**Problem**
+Since 2026-12-02 04:51 UTC Yahoo has refused every session-token ("getcrumb") request from production's Render host, and most from staging's, while token-free price charts still work (`docs/ops/data_pipeline_cost_baseline.md` §4, ST-20). Every `Ticker.info` and `Ticker.calendar` lookup therefore fails, so production shows "earnings unknown", no sector and no gap-risk earnings warning for every position, and the `strategy_rules.md` §4.2.3 pre-entry earnings check has no date to check. ST-20's 24-hour token back-off only stops the repeated failing calls; it restores no data. `docs/operations/data_provider_risk_assessment.md` reassessment trigger 1 (Yahoo unavailable or blocked for more than 1 trading day) is arguably met for this token-based reference-data path (YFM-02), though prices are unaffected.
+
+**Scope**
+- Find a source for the next earnings date and for sector/industry that needs no Yahoo session token (another provider, or a token-free Yahoo endpoint), or a way for production to obtain the token
+- Wire it into `earnings_service` and `sector_service` behind the existing cache, keeping `data_status: "unavailable"` for a genuine failure
+- Reassess the risk assessment's YFM-02 row and record the outcome
+
+**Acceptance Criteria**
+- On a day Yahoo still refuses production's token, production `GET /earnings/{ticker}` returns `data_status: "ok"` with a date for a held US equity that has an upcoming report, recorded with the date in the executing cycle's `qa_evidence_EPIC-xx.md`
+- Held positions show their sector on production's Positions page on such a day
+- The YFM-02 reassessment is recorded, with date and owner, in `docs/operations/data_provider_risk_assessment.md`
 
 ---

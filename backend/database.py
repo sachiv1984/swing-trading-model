@@ -3524,6 +3524,62 @@ def get_api_call_attribution(services: tuple, window: str = "weekly") -> list:
             return [dict(r) for r in cur.fetchall()]
 
 
+def get_yahoo_token_results(hours: int = 30, conn=None) -> dict:
+    """Yahoo session-token requests ("getcrumb") in the last `hours`: the
+    latest success (`last_ok`) and the times of the failures after it
+    (`refusals`, oldest first, at most 500), as UTC datetimes
+    (ST-20, BLG-OPS-226, v9.20). utils/yahoo_info reads it so its token
+    back-off survives a restart (Render's free instance sleeps when idle).
+
+    It runs on a request thread, so it uses its own connection with a 3 s
+    connect timeout, a 5 s TCP timeout and a 2 s statement timeout, never the shared
+    connection of exit_transaction(). `conn` is for tests. Raises on any
+    failure; the caller then sends lookups as before."""
+    own = conn is None
+    if own:
+        # connect_timeout bounds connecting; tcp_user_timeout and keepalives
+        # bound a socket that stalls after it (statement_timeout is enforced
+        # by the server, so it cannot end a stalled connection).
+        conn = psycopg2.connect(
+            _clean_db_url(DATABASE_URL), cursor_factory=RealDictCursor, connect_timeout=3,
+            tcp_user_timeout=5000, keepalives=1, keepalives_idle=2, keepalives_interval=1, keepalives_count=2,
+        )
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SET LOCAL statement_timeout = '2s'")
+            cur.execute(
+                """
+                WITH t AS (
+                    SELECT called_at, success
+                    FROM api_call_log
+                    WHERE service = 'yahoo'
+                      AND endpoint = '/v1/test/getcrumb'
+                      AND called_at >= NOW() - make_interval(hours => %s)
+                ), ok AS (
+                    SELECT MAX(called_at) AS last_ok FROM t WHERE success
+                )
+                SELECT ok.last_ok,
+                       COALESCE((
+                           SELECT array_agg(called_at ORDER BY called_at)
+                           FROM (
+                               SELECT t.called_at FROM t
+                               WHERE NOT t.success AND (ok.last_ok IS NULL OR t.called_at > ok.last_ok)
+                               ORDER BY t.called_at DESC
+                               LIMIT 500
+                           ) latest
+                       ), ARRAY[]::timestamptz[]) AS refusals
+                FROM ok
+                """,
+                (int(hours),),
+            )
+            row = cur.fetchone()
+        conn.rollback()  # read-only: end the transaction (and SET LOCAL) cleanly
+        return {"last_ok": row["last_ok"], "refusals": list(row["refusals"] or [])}
+    finally:
+        if own:
+            conn.close()
+
+
 def get_api_call_report(service: str, window: str = "daily") -> dict:
     """Aggregate api_call_log call counts for `service` over `window`
     ("daily" = today UTC, "weekly" = last 7 days). ST-11.

@@ -231,9 +231,26 @@ def find_exceedances(report, baseline):
     return found
 
 
-def top_features(report, source, n=TOP_FEATURES):
+def top_features(report, source, n=TOP_FEATURES, measure="calls"):
     """Features ranked by their calls to `source` (by_feature[].by_service),
-    or, for "combined", the report's own top_contributors."""
+    or, for "combined", the report's own top_contributors.
+
+    For a failures advisory (ST-20, BLG-OPS-226, v9.20) features that call
+    `source` are ranked by their failure_count instead, for "combined" too.
+    The report counts a feature's failures across all providers, not per
+    provider, so a feature that also fails on another provider counts those
+    failures here. Ranking by calls named POST /signals/generate for the
+    2026-12-14 Yahoo failures advisory, a feature with no failures.
+    """
+    if measure == "failures":
+        ranked = []
+        for row in report.get("by_feature", []):
+            uses_source = source == COMBINED or ((row.get("by_service") or {}).get(source, 0) or 0) > 0
+            failures = row.get("failure_count", 0) or 0
+            if uses_source and failures > 0:
+                ranked.append((-failures, row["feature"], failures))
+        ranked.sort()
+        return [f"{feature} ({failures:,} failures)" for _, feature, failures in ranked[:n]]
     if source == COMBINED:
         return list(report.get("top_contributors", []))[:n]
     ranked = []
@@ -261,7 +278,7 @@ def build_message(exceedances, report):
     for item in exceedances:
         source = item["source"]
         label = "all sources" if source == COMBINED else source
-        features = top_features(report, source)
+        features = top_features(report, source, measure=item["measure"])
         lines.append(
             f"- {label}: {_MEASURE_LABEL[item['measure']]} {_fmt(item['measure'], item['actual'])} "
             f"vs baseline {_fmt(item['measure'], item['baseline'])}. "
