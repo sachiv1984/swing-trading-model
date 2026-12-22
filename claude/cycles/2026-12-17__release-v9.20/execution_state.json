@@ -861,28 +861,28 @@
         "ST-30": {
           "title": "Give the Positions grace view a trade plan link for every in-grace position",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2396,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "91cce7bf",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-22T15:30:08Z",
+          "acceptance_verified": true,
           "spec_references": [],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
-          "last_completed_substep": null,
+          "deviations_filed": true,
+          "last_completed_substep": "3.1.A.done",
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-22 pass A — data source choice (story scope, design gate Pre-Approved): GET /positions/grace-period-alerts?all=true (query option, no new route, so no test.py/SystemStatus/SC-SS-01b change); default unchanged for any other caller. 7 premise 'the view lists grace_period === true': GET /positions sets grace_period = calendar holding_days < 10, while the endpoint filters position_state = GRACE, so a lagging state would give an in-grace row with no plan line; all=true therefore selects position_state GRACE OR calendar days held < 10 (same day rule, _calendar_days_since == calculate_holding_days). 17 readers of the widened list: graceRows (planKnown now true for every in-grace row; alert-only rows while GET /positions loads or fails now cover every in-grace position, matching the view intent and the strip count), the strip summary count and next-ends date (from graceSource; unchanged rule). base44Client.gracePeriodAlerts is unused. 2 boundaries: 6 days left with plan -> summary + link; no plan -> 'No trade plan linked.'; 0 left (ended, state GRACE) -> kept as before; 10+ days and state not GRACE -> excluded. First-time-right: 2026-12-22 pass B — 6 collision grep: 25 Playwright mocks across 18 files routed the exact URL /positions/grace-period-alerts, which does not match ?all=true; all switched to the same glob with a trailing * (still matches the plain URL other pages call); includes() matchers needed nothing. 9 own gaps fixed: GracePeriodView planKnown comment, grace contract had no Changelog section (added). 10 specs staged: grace_period_alert_endpoint v1.3.0, openapi v3.63.0 (query parameter), api_changelog 1.46.0, positions.md v2.35 (DEV-EPIC01-ST04-01 resolved). 13 tables read back. Local: test_grace_alerts_all_option 6 passed (in the full collection; tests/test_grace_alert_calendar_days.py fails standalone before and after this change, an existing isolation quirk, passes in the collection); grace/contract/openapi backend subset 325 passed; Playwright 26 specs that mock grace alerts 253 passed. Code review (medium, 2026-12-22): 2 findings, both fixed in this commit. (1) tests/test_grace_alerts_all_option.py failed alone (5 of 6) because conftest stubs apply_split_adjustments; both grace alert test files now pass rows through it and pass standalone (6 and 3). (2) With ?all=true a just-exited position stayed in the grace view for up to the 60 s staleTime; the exit (success and error), add-position and trade plan save handlers now invalidate gracePeriodAlerts (Playwright SC-POSGV-10). positions.md DEV-EPIC01-ST04-01 resolution text notes the refresh."
         },
         "ST-31": {
           "title": "Add Playwright coverage for 15 uncovered state-changing actions",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2397,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -898,12 +898,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: Pass A 2026-12-22 — value shown: none (test coverage story); shared functions: tests/e2e/fixtures/api-status-guard.js call log read only; stored fields: none; spec premise: docs/testing/state_changing_action_coverage.md v1.1 rows 6, 7, 8, 11, 16, 17, 19, 24, 26, 30, 34, 39, 46, 52 are the uncovered set and coverage is per control, so bulk-action tests that hit the same route do not count; fixtures: each request body asserted against the client code that builds it (useWatchlistEntryForm buildPriceFields, TradeReflectionModal handleSave, Settings handleSave minus FIXED_STRATEGY_FIELDS, TickerUniverse reactivate). Plan: one new spec tests/e2e/state-changing-actions.spec.js (SC-SCA-01..14) driving each real control; fix SC-RCN-06's unanswered PATCH with its own route; regenerate the inventory from a full API_CALL_LOG run."
         },
         "ST-32": {
           "title": "Fix the intermittent viewport check in the grace-panel deep-link test",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2398,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-05",
@@ -919,7 +919,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: Pass A 2026-12-22 — value shown: none; shared function: the Positions ?position= highlight effect (also reached by ?split= for a confirmed split), so the fix stays inside that effect and its 2000 ms window; stored fields: none; spec premise: positions.md §Position Deep Link step 2 (scroll to centre) — checked and extended rather than contradicted; fixtures: unchanged. Reproduce before fixing: pre-fix build 1/20 failed, viewport ratio 0. First-time-right: Pass B 2026-12-22 — the first fixed build exposed a second, test-side cause (highlight count asserted after the 2000 ms window, 2-3/20); fixed in the test, not by lengthening the highlight. Post-fix 40/40; pre-fix build with only the test reorder also 40/40, so the app fix's necessity is unproven at a ~5% base rate, stated as such in flaky_test_quarantine_process.md v1.6. Spec positions.md v2.36 staged; ?split= path shares the effect and gains the same re-scroll (no spec change needed: §Split Deep Link defers to §Position Deep Link). Code review (medium, 2026-12-22): 1 nit, fixed in this commit — the re-scroll could pull back a user who scrolled away during the 2 s; any wheel, touchstart or keydown now ends it. New SC-GPL-06 (forced layout change during the held highlight) fails on the pre-fix build with viewport ratio 0, so the app fix is shown to be needed; new SC-GPL-07 (user wheel, then layout change) fails on the build without the guard (scrollY 1142)."
         }
       }
     },
@@ -1080,7 +1080,8 @@
     "ST-27",
     "ST-26",
     "ST-28",
-    "ST-29"
+    "ST-29",
+    "ST-30"
   ],
   "open_escalations": {
     "ESC-EXEC-20261221-01": {

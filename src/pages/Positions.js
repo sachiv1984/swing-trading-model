@@ -1203,13 +1203,40 @@ export default function Positions() {
 
   useEffect(() => {
     if (!highlightedPositionId) return undefined;
-    const el = document.querySelector(`[data-position-id="${CSS.escape(highlightedPositionId)}"]`);
-    if (el) {
-      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    const selector = `[data-position-id="${CSS.escape(highlightedPositionId)}"]`;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const scrollToTarget = () => {
+      const el = document.querySelector(selector);
+      if (el) el.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    scrollToTarget();
+    // ST-32 (BLG-QA-231, v9.20): one scroll at highlight time could end off target
+    // when the layout above the card changed afterwards (rows expanding, data
+    // arriving, the card remounting), leaving the highlighted card out of view.
+    // While the highlight lasts, re-query the card on each layout change and bring
+    // it back if it has left the viewport. Any user scroll input ends this, so
+    // the page never pulls the user back after they scroll away (code review).
+    let observer;
+    const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown"];
+    const stopFollowing = () => {
+      observer?.disconnect();
+      USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, stopFollowing));
+    };
+    if (typeof ResizeObserver === "function") {
+      observer = new ResizeObserver(() => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= window.innerHeight) scrollToTarget();
+      });
+      observer.observe(document.body);
+      USER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, stopFollowing, { passive: true }));
     }
     const timer = setTimeout(() => setHighlightedPositionId(null), POSITION_HIGHLIGHT_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      stopFollowing();
+    };
   }, [highlightedPositionId]);
 
   // FIXED: Exit mutation now accepts exitData directly from ExitModal

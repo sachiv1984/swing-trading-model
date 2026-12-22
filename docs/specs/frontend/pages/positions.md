@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.35
-**Last Updated:** 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — DEV-EPIC01-ST04-01 resolved: grace view plan line for every in-grace row); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — §Exit Submit: one key per dialog open; the Positions page shows "Exiting…" and a failed exit inline, no alert); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)"); prior history retained — see prior entries in version control
+**Version:** 2.36
+**Last Updated:** 2026-12-22 (ST-32, EPIC-05, v9.20, BLG-QA-231 — §Position Deep Link: the highlighted row or card is scrolled back into view if a layout change moves it out during the highlight); prior — 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — DEV-EPIC01-ST04-01 resolved: grace view plan line for every in-grace row); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — §Exit Submit: one key per dialog open; the Positions page shows "Exiting…" and a failed exit inline, no alert); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
 **Design Source (v9.11 additions):** docs/design/2026-10-08__release-v9.11/grace-alert-calendar-days/decision_record.md
@@ -29,6 +29,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.36 | 2026-12-22 | ST-32, EPIC-05, v9.20, BLG-QA-231: §Position Deep Link step 2 — while the 2000 ms highlight lasts, a layout change that moves the row or card out of the viewport scrolls it back to the centre (the cause of SC-GPL-01's intermittent viewport failure). No rule change. |
 | 2.35 | 2026-12-22 | ST-30, EPIC-05, v9.20, BLG-BE-215: Known Deviation DEV-EPIC01-ST04-01 resolved — §Grace Period View reads `GET /positions/grace-period-alerts?all=true`, so every in-grace row has its trade plan line. No rule change. |
 | 2.33 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): ATR trail footnote and no-raise note drop "(§7.2)" and "(§7.3)". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 2.32 | 2026-12-10 | v9.19 design gate. (ST-03, BLG-UX-18) §AI Trade Advisor Widget renamed §Ask the AI Widget: launcher and header "Ask the AI" (Product Owner and AI Compliance & Governance Officer decision 2026-12-10); footer gains the AI data note. (ST-32, BLG-BE-231) new §Split Deep Link `?split={position_id}`. (ST-19, BLG-UX-20) new §Stop Direction (decided, not built; Product Owner decision 2026-12-10). Design sources: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5, `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §2, §3.4 |
@@ -814,7 +815,7 @@ Explanation (accessible description and tooltip): "Live price unavailable, so th
 
 **Behaviour:**
 1. Find the position in the current view (Table or Grid). The view and the filters are not changed.
-2. Scroll it to the centre of the viewport. The scroll is smooth, or instant under `prefers-reduced-motion`.
+2. Scroll it to the centre of the viewport. The scroll is smooth, or instant under `prefers-reduced-motion`. While the highlight lasts, if a later layout change (a row expanding, data arriving) moves the row or card out of the viewport, scroll it back to the centre, unless the user has scrolled (wheel, touch or a key) since the link opened (v2.36, ST-32).
 3. Apply `ring-2 ring-cyan-500` and `data-highlighted="true"` to the row or card for **2000 ms**, then remove them with no transition.
 4. Remove the parameter with `replace`, as `?exit=` does.
 
