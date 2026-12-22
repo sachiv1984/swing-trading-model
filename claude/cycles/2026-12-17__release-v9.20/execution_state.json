@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-17T16:03:30Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-22T10:12:22Z",
+  "last_updated_utc": "2026-12-22T10:34:56Z",
   "epics": {
     "EPIC-01": {
       "title": "Accessibility and Phone Layout Fixes (build-and-ship)",
@@ -599,9 +599,9 @@
         },
         "ST-21": {
           "title": "Correct the hosting docs that say production is on Render Starter, and keep the free instance awake for the scheduled checks",
-          "classification": "delegated_decision",
-          "status": "not_started",
-          "assigned_to": "human",
+          "classification": "autonomous",
+          "status": "in_progress",
+          "assigned_to": "engine",
           "github_issue": 2387,
           "branch": "exec/2026-12-17__release-v9.20/EPIC-04",
           "commit_sha": null,
@@ -616,7 +616,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Plan ruling 2026-12-22 (FinOps & Resource Architect, the user, in session; ESC-EXEC-20261222-01): stay on the free plan with a wake-first rule for scheduled jobs; reclassified delegated_decision → autonomous. First-time-right: 2026-12-22 pass A — 7 done (every scheduled API workflow's first-call timeout read, and the logs of those under 120 s: staleness 28/30 and cross-env 29/30 runs timed out behind green runs, folded into the ruled rule); 24 done (AC grep read literally: 17 documents classified, 12 ops docs corrected or noted, 4 historical records left as they are); 18 done (stop-health fixtures rebuilt from get_positions_with_prices output; BLG-OPS-235's stop_price_native fix folded in, same script and test file); 9 done (scheduled workflows need a dispatch run before done); 1-6,8,11,17,19-23 N/A (no UI, no stored data). First-time-right: 2026-12-22 pass B — 9 done (/code-review high: worst-case warm-ups outran 5-min job timeouts, fixed with timeouts 8–10 min and a test tying each to its worst case; dispatch runs of the three workflows from this branch recorded before done); 10 done (decision record, inventory rule and 12 docs in this commit); 13 done (arc5, log retention and build-minutes tables read back); 18 done (stop-health fixtures from real get_positions_with_prices output, date/datetime types)."
         },
         "ST-22": {
           "title": "Application log retention policy expansion (Supabase + claude_audit_log)",
@@ -1038,6 +1038,19 @@
       "owning_authority": "AI Compliance & Governance Officer",
       "resolved_by": "AI Compliance & Governance Officer (the user, in session)",
       "resolution_summary": "Ruling (A‴): form (6) needs the subject directly or after a determiner/possessive/up/back, \"cut\" only after perhaps/maybe; reported speech only for trader/you/I/notes/journal and ends at \", so/but/therefore/yet/and\"; abbreviations and single line breaks do not end a sentence."
+    },
+    "ESC-EXEC-20261222-01": {
+      "cycle": "2026-12-17__release-v9.20",
+      "trigger_type": "Lifecycle",
+      "raised_utc": "2026-12-22T10:00:42Z",
+      "sla_due_utc": "2026-12-23T10:00:42Z",
+      "blocks_execution": false,
+      "disposition": "Resolved",
+      "resolved_utc": "2026-12-22T10:00:42Z",
+      "summary": "ST-21/EPIC-04 — production hosting plan (Render free vs Starter) and the wake-up rule for scheduled jobs that call the API",
+      "owning_authority": "FinOps & Resource Architect",
+      "resolved_by": "FinOps & Resource Architect (the user, in session)",
+      "resolution_summary": "Stay on Render's free plan. Every scheduled job that calls the API wakes it first (GET /health, up to 3×60 s) or allows ≥120 s for its first call; no keep-alive pings; health-check-alert.yml exempt. Applied to post-deploy-stop-health, nightly-stop-update-staleness-check and api-key-cross-environment-check. Recorded in docs/ops/render_free_plan_decision_2026-12-22.md."
     }
   },
   "merge_gate": {

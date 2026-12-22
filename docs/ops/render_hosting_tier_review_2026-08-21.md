@@ -2,11 +2,13 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-08-21
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior — 2026-08-21
 **Story:** ST-25 (BLG-OPS-101, EPIC-05, v9.0)
 **Prior assessment:** `docs/ops/render_starter_tier_headroom_reassessment_2026-08-13.md` v1.0 (2026-08-13, ST-15/BLG-OPS-139/EPIC-06/v8.7) — 8 days prior. This is a re-check against that assessment, not a from-scratch review; see that document for the fuller v4.6→v8.7 historical trend this one continues.
 
 ---
+
+> **Superseded in part (2026-12-22, ST-21, BLG-OPS-227, v9.20):** production runs on Render's **free plan**, not Starter (confirmed by the user on 2026-12-14). A free instance sleeps after 15 idle minutes, and the first request then waits while it starts (48.6 s measured 2026-12-21). Reasoning below that assumes a Starter instance that never sleeps is kept as written, as a dated record. The current plan, the decision to stay on it and the wake-up rule for scheduled jobs are in `docs/ops/render_free_plan_decision_2026-12-22.md`.
 
 # Render Hosting Tier Review — 8-Day Re-Check
 

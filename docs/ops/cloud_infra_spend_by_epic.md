@@ -1,12 +1,12 @@
 Owner: FinOps & Resource Architect
 Class: Operational Record (Class 3)
 Status: Active
-Last Updated: 2026-08-08
+Last Updated: 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — production plan corrected: Render's free plan, not Starter; production spend is $0); prior — 2026-08-08
 Story: ST-23 (BLG-OPS-123, EPIC-05, v8.4) — storage-growth trend view added; ST-12 (BLG-OPS-120, EPIC-12, v7.9) — original cost-tag report
 
 # Cloud Infrastructure Spend Attribution by EPIC
 
-> **This report covers $0/month staging resources only — it does not attribute actual (paid, production) spend to any EPIC.** Production runs on Render's Starter tier (paid) per `docs/ops/arc5_hosting_cost_projection.md`, but production services have no git history in this repo (dashboard-managed) and are therefore out of this report's scope — see § "Known limitation". Do not read this document as "cost attribution solved."
+> **This report covers $0/month staging resources only — it does not attribute actual (paid, production) spend to any EPIC.** Production runs on Render's free plan ($0; confirmed by the user on 2026-12-14 — earlier versions said the paid Starter tier, see `docs/ops/render_free_plan_decision_2026-12-22.md`), but production services have no git history in this repo (dashboard-managed) and are therefore out of this report's scope — see § "Known limitation". Do not read this document as "cost attribution solved."
 
 ## Purpose
 
@@ -35,7 +35,7 @@ Both staging resources are on Render's free tier — **$0/month attributable spe
 
 ### Resources not defined in this repository (production)
 
-Per `render.yaml`'s own header comment: "Production services are managed separately in the Render dashboard — this file only defines staging." Production is where actual paid spend lives (`docs/ops/arc5_hosting_cost_projection.md` records the backend API on Render's **Starter** tier, a paid plan), but:
+Per `render.yaml`'s own header comment: "Production services are managed separately in the Render dashboard — this file only defines staging." Production's backend API is on Render's **free plan** (corrected 2026-12-22; this section first said the paid Starter tier), so it adds no Render spend today. Were it moved to a paid plan:
 
 - Production services have no git history in this repository — there is no version-controlled record of which EPIC provisioned or resized them.
 - Render's dashboard is the only source of truth for production plan tier and actual dollar spend; this document cannot reproduce that from repo state alone.

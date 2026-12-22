@@ -42,7 +42,9 @@ jobs:
   cross-environment-check:
     name: Confirm staging/production API keys remain distinct
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # ST-21 (BLG-OPS-227, v9.20): room for two warm-ups (production, staging) of up to 190 s each, then four 15 s probes, so a
+    # sleeping or unreachable API still ends in the script's own exit code and alert.
+    timeout-minutes: 10
 
     steps:
       - name: Checkout

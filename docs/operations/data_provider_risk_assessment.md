@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-10-27 (agent-mediated review findings applied: false-healthy Yahoo check, cost basis for §4, Alpaca feed condition); prior — 2026-10-27 (created)
+**Version:** 1.2
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — §4 corrected: production runs on Render's free plan, not Starter); prior — 2026-10-27 (agent-mediated review findings applied: false-healthy Yahoo check, cost basis for §4, Alpaca feed condition); prior — 2026-10-27 (created)
 **Source:** ST-33 (`BLG-OPS-77`), EPIC-05, cycle `2026-10-16__release-v9.13`
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -103,7 +103,7 @@ QW-1 to QW-4 and QW-6 are filed as backlog items (§6). Under QW-2, the strategy
 
 ## 4. Accepted Risk
 
-**Statement.** The system accepts reliance on Yahoo Finance as the sole source for UK prices and bars, GBP/USD FX, the FTSE regime and reference data (earnings, sectors, gap risk), and on Alpaca's free tier as the primary US source. The reason is cost. Both sources are free. The cheapest second source with UK daily bars is Twelve Data's Grow plan: **$79 per month**, which lists the London Stock Exchange (XLON) at end-of-day level for Grow and above (twelvedata.com/pricing and /exchanges?level=grow, checked 2026-10-27). That is about $950 a year. Current external spend is far below it: Anthropic API spend is estimated at $0.05 – $0.25 a month (`docs/ops/anthropic_api_cost_trend_2026.md`), the staging services are $0 (`render.yaml`), and production runs on Render Starter. Paying $79 a month to cover UK data for a single-user system with a handful of UK positions is not justified while the outage risk can be reduced for free (§3).
+**Statement.** The system accepts reliance on Yahoo Finance as the sole source for UK prices and bars, GBP/USD FX, the FTSE regime and reference data (earnings, sectors, gap risk), and on Alpaca's free tier as the primary US source. The reason is cost. Both sources are free. The cheapest second source with UK daily bars is Twelve Data's Grow plan: **$79 per month**, which lists the London Stock Exchange (XLON) at end-of-day level for Grow and above (twelvedata.com/pricing and /exchanges?level=grow, checked 2026-10-27). That is about $950 a year. Current external spend is far below it: Anthropic API spend is estimated at $0.05 – $0.25 a month (`docs/ops/anthropic_api_cost_trend_2026.md`), the staging services are $0 (`render.yaml`), and production runs on Render's free plan, also $0 (corrected 2026-12-22; this line first said Starter — `docs/ops/render_free_plan_decision_2026-12-22.md`). Paying $79 a month to cover UK data for a single-user system with a handful of UK positions is not justified while the outage risk can be reduced for free (§3).
 
 The fail-open regime (§2), frozen FX and false-healthy monitoring are **not** accepted as permanent behaviour: QW-1 to QW-4 and QW-6 are filed to close them. Until they ship, the System Status Yahoo Finance check cannot be trusted to show an outage. The operator should treat the regime as unconfirmed whenever System Status shows a GBP/USD rate of exactly 1.27 (in the expanded Yahoo Finance check's details), because that value only appears when the FX fetch has failed. It can lag an outage by up to 5 minutes, while the cached rate is still served (`utils/pricing.py:153-155`). The Dashboard regime cards show only risk-on or risk-off, so they give no sign of a failed fetch.
 

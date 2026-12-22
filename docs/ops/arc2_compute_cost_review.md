@@ -2,10 +2,12 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-10-30 (ST-38, BLG-OPS-21, EPIC-06, v9.14 — created)
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior — 2026-10-30 (ST-38, BLG-OPS-21, EPIC-06, v9.14 — created)
 **Cycle:** 2026-10-29__release-v9.14 (ST-38)
 
 ---
+
+> **Superseded in part (2026-12-22, ST-21, BLG-OPS-227, v9.20):** production runs on Render's **free plan**, not Starter (confirmed by the user on 2026-12-14). A free instance sleeps after 15 idle minutes, and the first request then waits while it starts (48.6 s measured 2026-12-21). Reasoning below that assumes a Starter instance that never sleeps is kept as written, as a dated record. The current plan, the decision to stay on it and the wake-up rule for scheduled jobs are in `docs/ops/render_free_plan_decision_2026-12-22.md`.
 
 # Arc 2 Compute Cost Review
 

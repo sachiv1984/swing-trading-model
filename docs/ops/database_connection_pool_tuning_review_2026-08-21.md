@@ -1,11 +1,13 @@
 **Owner:** Backend Engineering Patterns Owner; Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Last Updated:** 2026-08-21
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior — 2026-08-21
 **Story:** ST-24 (BLG-BE-54, EPIC-05, v9.0)
 **Prior related assessment:** `docs/specs/si02/arc5_backend_architecture_review.md` §2.3 (records the current Supavisor ceiling); `docs/ops/api_performance_baseline.md` v1.2 (records Supavisor's original 2026-04-16 enablement and its latency impact)
 
 ---
+
+> **Superseded in part (2026-12-22, ST-21, BLG-OPS-227, v9.20):** production runs on Render's **free plan**, not Starter (confirmed by the user on 2026-12-14). A free instance sleeps after 15 idle minutes, and the first request then waits while it starts (48.6 s measured 2026-12-21). Reasoning below that assumes a Starter instance that never sleeps is kept as written, as a dated record. The current plan, the decision to stay on it and the wake-up rule for scheduled jobs are in `docs/ops/render_free_plan_decision_2026-12-22.md`.
 
 # Database Connection Pool Tuning Review
 

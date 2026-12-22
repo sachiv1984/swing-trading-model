@@ -35,8 +35,12 @@ import argparse
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from api_warm_up import warm_up  # noqa: E402  (ST-21, BLG-OPS-227: the free instance sleeps)
 
 DEFAULT_THRESHOLD_HOURS = 26  # daily job (22:30 UTC) + ~3.5h grace over the 24h cadence
 
@@ -105,6 +109,9 @@ def main():
     if not api_url or not api_key:
         raise SystemExit("API_URL and API_KEY must be set.")
 
+    # ST-21 (BLG-OPS-227, v9.20): wake the free-plan instance first. Without
+    # it the 30 s read timed out in 28 of the last 30 runs (2026-12-22).
+    warm_up(api_url, label="production")
     health = get_scheduler_health(api_url, api_key)
     job = health.get("jobs", {}).get("trailing_stop", {})
     last_run_raw = job.get("last_run_utc")

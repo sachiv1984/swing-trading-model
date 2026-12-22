@@ -98,3 +98,25 @@ def test_custom_threshold_is_respected():
         threshold_hours=24,
     )
     assert overdue is True
+
+
+# ST-21 (BLG-OPS-227, v9.20): the free-plan instance sleeps, and the 30 s read
+# timed out in 28 of the last 30 runs. main() wakes it first.
+def test_main_wakes_the_api_before_reading_scheduler_health(monkeypatch):
+    from unittest.mock import patch
+
+    import check_nightly_stop_update_staleness as staleness
+
+    order = []
+    monkeypatch.setenv("API_URL", "https://api.example")
+    monkeypatch.setenv("API_KEY", "k")
+    monkeypatch.setattr(sys, "argv", ["check"])
+    recent = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    with patch.object(staleness, "warm_up", side_effect=lambda url, **kw: order.append(("warm", url))), \
+         patch.object(staleness, "get_scheduler_health", side_effect=lambda url, key: order.append(("read", url)) or {
+             "jobs": {"trailing_stop": {"last_run_utc": recent, "last_status": "ok"}}}):
+        try:
+            staleness.main()
+        except SystemExit as exc:
+            assert exc.code == 0
+    assert order == [("warm", "https://api.example"), ("read", "https://api.example")]

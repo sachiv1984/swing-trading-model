@@ -1,13 +1,15 @@
 **Owner:** FinOps & Resource Architect
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-09-16 (first quarterly pass recorded, ST-10, BLG-OPS-157, EPIC-02, v9.5)
+**Version:** 1.1
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — production plan corrected to Render's free plan; the 2026-09-16 pass's "Starter" line kept as recorded, with a note); prior — 2026-09-16 (first quarterly pass recorded, ST-10, BLG-OPS-157, EPIC-02, v9.5)
 **Story:** ST-10 (BLG-OPS-157, EPIC-02, v9.5)
 
 ---
 
 # Quarterly Hosting-Cost Trend Review Cadence
+
+> **Production plan (2026-12-22, ST-21, BLG-OPS-227, v9.20):** production runs on Render's free plan ($0), not Starter as passes before this date recorded. A pass now also confirms the plan in the Render dashboard when access is available, and checks scheduled jobs against the wake-up rule in `docs/ops/render_free_plan_decision_2026-12-22.md`.
 
 ## 1. Purpose
 
@@ -57,7 +59,7 @@ Growth since the last review: +7 endpoints (+5.1%) over 26 days — a much shall
 
 ### 3.2 Cost-side: confirmed flat, no plan-tier change since the last review
 
-`git log --since="2026-08-21" -- render.yaml` returns **zero commits** — `render.yaml` has not changed at all since the last review (not just "no plan-tier diff within changed commits," as the prior review phrased it — there were no commits to the file whatsoever in this window). Production remains Render Starter tier, dashboard-managed (unchanged from the prior review's finding). No tier change, no new paid service added.
+`git log --since="2026-08-21" -- render.yaml` returns **zero commits** — `render.yaml` has not changed at all since the last review (not just "no plan-tier diff within changed commits," as the prior review phrased it — there were no commits to the file whatsoever in this window). Production remains Render Starter tier [corrected 2026-12-22: production is on Render's free plan, confirmed by the user on 2026-12-14; see `docs/ops/render_free_plan_decision_2026-12-22.md`], dashboard-managed (unchanged from the prior review's finding). No tier change, no new paid service added.
 
 ### 3.3 Reading the trend together
 

@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-11-13 (ST-16, BLG-OPS-195, EPIC-06, v9.17 — `market-data-volume-check.yml` row added); prior — 2026-10-30 (ST-42, BLG-OPS-188, EPIC-06, v9.14 — `ci-usage-report.yml` row: the report goes to a branch and a PR, not a push to `main`); prior — 2026-10-15 (ST-32, BLG-GOV-371, EPIC-04, v9.12 — initial version)
+**Version:** 1.3
+**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, EPIC-04, v9.20 — wake-up rule for jobs that call the API added); prior — 2026-11-13 (ST-16, BLG-OPS-195, EPIC-06, v9.17 — `market-data-volume-check.yml` row added); prior — 2026-10-30 (ST-42, BLG-OPS-188, EPIC-06, v9.14 — `ci-usage-report.yml` row: the report goes to a branch and a PR, not a push to `main`); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -54,6 +54,10 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 § 18 runs against 22 weekdays in the window. See Observations.
 
 ¶ Added 2026-11-13 (ST-16, BLG-OPS-195, v9.17), after this inventory's 30-day window, so it has no runs yet. Avg min/run is an estimate (checkout, Python setup and one GET, like `nightly-stop-update-staleness-check.yml`); minutes/month is 0.5 × 4.35 weekly runs.
+
+## Wake-up rule for jobs that call the API
+
+Production and staging run on Render's free plan, which sleeps after 15 idle minutes (ST-21, BLG-OPS-227, v9.20). Every scheduled or dispatched job that calls the API must wake it first (`GET /health`, retrying a timeout, a connection error or a 502/503/504, up to 3 attempts of 60 s: `scripts/api_warm_up.py`) or allow at least 120 s for its first call. Check a new workflow against this rule when its row is added above. `health-check-alert.yml` is the one exception. The rule and its evidence are in `docs/ops/render_free_plan_decision_2026-12-22.md`.
 
 ## Method
 

@@ -86,3 +86,33 @@ def test_exit_codes_are_distinct():
     """The whole fix depends on these three staying distinct integers so the
     workflow's alert steps can route on `exit_code` without ambiguity."""
     assert len({EXIT_OK, EXIT_CROSS_WIRED, EXIT_ERROR}) == 3
+
+
+# ST-21 (BLG-OPS-227, v9.20): both environments sleep on the free plan, and
+# the 15 s probes timed out in 29 of the last 30 runs. main() wakes each one
+# before any probe.
+def test_main_wakes_both_environments_before_probing(monkeypatch):
+    from unittest.mock import patch
+
+    import check_api_key_cross_environment as cross_env
+
+    order = []
+    monkeypatch.setenv("PROD_API_URL", "https://prod.example")
+    monkeypatch.setenv("PROD_API_KEY", "p")
+    monkeypatch.setenv("STAGING_API_URL", "https://staging.example")
+    monkeypatch.setenv("STAGING_API_KEY", "s")
+    statuses = {("https://prod.example", "p"): 200, ("https://prod.example", "s"): 401,
+                ("https://staging.example", "s"): 200, ("https://staging.example", "p"): 401}
+
+    def fake_probe(url, key, edge=None):
+        order.append(("probe", url))
+        return statuses[(url, key)]
+
+    with patch.object(cross_env, "warm_up", side_effect=lambda url, **kw: order.append(("warm", url))), \
+         patch.object(cross_env, "probe", side_effect=fake_probe):
+        try:
+            cross_env.main()
+        except SystemExit as exc:
+            assert exc.code == cross_env.EXIT_OK
+    assert order[:2] == [("warm", "https://prod.example"), ("warm", "https://staging.example")]
+    assert [kind for kind, _ in order[2:]] == ["probe"] * 4

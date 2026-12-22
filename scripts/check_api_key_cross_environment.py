@@ -23,8 +23,12 @@ Usage:
 """
 import os
 import sys
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from api_warm_up import warm_up  # noqa: E402  (ST-21, BLG-OPS-227: the free instances sleep)
 
 CHECK_PATH = "/health/detailed"
 
@@ -135,6 +139,11 @@ def main():
     config = get_env_config()
 
     edge = os.environ.get("EDGE_SHARED_SECRET") or None
+    # ST-21 (BLG-OPS-227, v9.20): both environments run on Render's free plan
+    # and sleep; the 15 s probes timed out in 29 of the last 30 runs
+    # (2026-12-22). Wake each one before probing it.
+    warm_up(config["PROD_API_URL"], label="production")
+    warm_up(config["STAGING_API_URL"], label="staging")
     prod_with_prod_key = probe(config["PROD_API_URL"], config["PROD_API_KEY"], edge)
     prod_with_staging_key = probe(config["PROD_API_URL"], config["STAGING_API_KEY"], edge)
     staging_with_staging_key = probe(config["STAGING_API_URL"], config["STAGING_API_KEY"])

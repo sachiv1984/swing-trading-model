@@ -2,12 +2,14 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 2.46
+**Version:** 2.47
 **Date:** 2026-11-27
 **Story:** ST-11 (BLG-OPS-05) — initial baseline; ST-06 (v2.5 EPIC-02) — outlier investigation; ST-01 (v2.7 EPIC-01) — Supavisor baseline re-run; ST-05 (v6.1 EPIC-02) — PATCH /trades/{id}/costs registration; ST-11 (v6.4 EPIC-03, BLG-OPS-82) — v6.3 endpoint registration; ST-04 (v6.5 EPIC-02, BLG-OPS-83) — v6.4 endpoint registration; ST-01 (v6.9 EPIC-01, BLG-FEAT-64) — GET /positions/{id}/compliance-recheck registration; ST-02 (v6.9 EPIC-02, BLG-FEAT-65) — GET /positions/{id}/gap-risk registration; ST-15 (v7.0 EPIC-03, BLG-FEAT-68) — PATCH /positions/{id}/mark-reviewed registration; ST-02 (v7.5 EPIC-02, BLG-FE-116) — GET/POST /price-alerts, DELETE /price-alerts/{id} registration; ST-03 (v7.5 EPIC-03, BLG-FE-117) — bulk actions toolbar endpoint registration; ST-04 (v7.5 EPIC-04, BLG-FE-118) — saved filters & daily P&L endpoint registration; ST-09 (v9.4 EPIC-03, BLG-OPS-151) — POST /ai/check-endpoint-anomalies registration; ST-09/ST-06 (v9.5 EPIC-02, BLG-OPS-156/BLG-OPS-153) — GET /positions/{id}, GET /ai/spend-trend-by-feature registration; ST-01b (v9.7 EPIC-01, BLG-FEAT-74) — POST /replay/run registration; ST-17 (v9.12 EPIC-03, BLG-BE-146) — GET /market/atr/{ticker} registration
 **Cycle:** 2026-03-31__release-v2.4 (baseline); 2026-04-05__release-v2.5 (ST-06 update); 2026-04-13__release-v2.7 (Supavisor re-run)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 ---
+
+> **Hosting plan note (2026-12-22, ST-21, BLG-OPS-227, v9.20):** entries below that label staging as "Render starter tier" are kept as recorded. Staging runs on Render's free plan (`render.yaml`, `plan: free`), and so does production (confirmed by the user on 2026-12-14). A free instance sleeps after 15 idle minutes, so a first request after a quiet spell includes the start-up time; see `docs/ops/render_free_plan_decision_2026-12-22.md`.
 
 # API Endpoint Performance Baseline — v2.5
 
@@ -2397,6 +2399,7 @@ Registered by: Sprint Execution Engine — 2026-11-27. Infrastructure & Operatio
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 2.47 | 2026-12-22 | Sprint Execution Engine | ST-21, BLG-OPS-227, v9.20: hosting plan note added under the header — the "Render starter tier" staging labels are kept as recorded; staging and production both run on Render's free plan. |
 | 2.46 | 2026-11-27 | Sprint Execution Engine | ST-17 (v9.18 EPIC-03, BLG-FEAT-103): §55 added — POST /digest/events registered pending live measurement (estimate p50 20–60ms, p95 60–150ms). |
 | 2.45 | 2026-11-23 | Sprint Execution Engine | ST-27 (v9.18 EPIC-05, BLG-BE-223): §54 added — POST /positions/{id}/split-adjustment/confirm registered pending live measurement (estimate p50 150–350ms, p95 300–700ms). |
 | 2.44 | 2026-11-11 | Sprint Execution Engine | ST-14 (v9.16 EPIC-04, BLG-OPS-198): §53.2 filled from production — p50 237.6 s, p95 249.2 s, threshold 356.4 s over 10 runs (2026-10-29 to 2026-11-11); window note on the DS-36 deploy date; §53.4 p50/p95 AC PASS. |
