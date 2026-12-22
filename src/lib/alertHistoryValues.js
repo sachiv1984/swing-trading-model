@@ -11,6 +11,7 @@ const VALUE_LABELS = {
   holding_days:   "Days held",
   min_hold_days:  "Grace period (days)",
   days_remaining: "Days left",
+  grace_day:      "Grace day",
   spy_risk_on:    "US regime",
   ftse_risk_on:   "UK regime",
   open_positions: "Open positions",
@@ -30,6 +31,14 @@ function regimeText(value) {
 
 const has = (obj, ...keys) => keys.every((k) => k in obj);
 
+// Day number from days held (entry day = Day 1). A number or a whole-number
+// string gains 1; anything else passes through for formatValue to show.
+export function graceDay(holdingDays) {
+  if (typeof holdingDays === "number" && Number.isFinite(holdingDays)) return holdingDays + 1;
+  if (typeof holdingDays === "string" && /^\d+$/.test(holdingDays.trim())) return Number(holdingDays) + 1;
+  return holdingDays;
+}
+
 // Compact text per rule type; null when the row lacks the keys, so the
 // generic fallback shows whatever it does have.
 const COMPACT_TEXT = {
@@ -37,9 +46,11 @@ const COMPACT_TEXT = {
     has(v, "current_price", "stop_price", "gap_pct")
       ? `Price ${formatValue("current_price", v.current_price, currency)} · Stop ${formatValue("stop_price", v.stop_price, currency)} · Gap ${formatValue("gap_pct", v.gap_pct)}`
       : null,
+  // ST-25 (BLG-BE-183, v9.20): the entry day is Day 1, as Positions. Built from
+  // holding_days + 1 (not grace_day) so rows written before v9.20 read right too.
   grace_period_warning: (v) =>
     has(v, "holding_days", "min_hold_days", "days_remaining")
-      ? `Day ${formatValue("holding_days", v.holding_days)} of ${formatValue("min_hold_days", v.min_hold_days)} · ${formatValue("days_remaining", v.days_remaining)} day(s) left`
+      ? `Day ${formatValue("holding_days", graceDay(v.holding_days))} of ${formatValue("min_hold_days", v.min_hold_days)} · ${formatValue("days_remaining", v.days_remaining)} day(s) left`
       : null,
   // {} (not triggered) falls through to compactValues' "—".
   market_regime_change: (v) =>

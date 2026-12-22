@@ -618,15 +618,43 @@ class TestGraceWarningIgnoresSettingsMinHoldDays(unittest.TestCase):
         self.assertEqual(self._grace_warning_days([3, 4, 7, 8, 9, 10]), [8, 9])
 
     def test_warning_message_names_the_10_day_period(self):
-        positions = [_position(ticker="AAPL", holding_days=8)]
-        messages = []
+        # ST-25 (BLG-BE-183, v9.20): entry day is Day 1, as Positions.
+        self.assertEqual(self._messages_and_contexts(8)[0],
+                         ["AAPL: grace period ends tomorrow (day 9 of 10)."])
+
+    def test_last_grace_day_message_matches_positions_day_10(self):
+        # ST-25 AC 1: on the last grace day (holding_days 9) Positions shows
+        # "Day 10 of 10" (Positions.js, holding_days + 1); the alert says day 10.
+        messages, contexts, values = self._messages_and_contexts(9)
+        self.assertEqual(messages, ["AAPL: grace period ends today (day 10 of 10)."])
+        self.assertEqual(contexts[0]["grace_day"], 10)
+        self.assertEqual(contexts[0]["holding_days"], 9)
+        self.assertEqual(contexts[0]["days_remaining"], 1)
+        self.assertEqual(values[0]["grace_day"], 10)
+        self.assertEqual(values[0]["holding_days"], 9)
+
+    def test_non_firing_day_records_grace_day_in_values(self):
+        messages, contexts, values = self._messages_and_contexts(7)
+        self.assertEqual(messages, [])
+        self.assertEqual(values[0]["grace_day"], 8)
+
+    def _messages_and_contexts(self, holding_days):
+        positions = [_position(ticker="AAPL", holding_days=holding_days)]
+        messages, contexts, values = [], [], []
+
+        def record(cur, pid, t, title, message, ctx):
+            messages.append(message)
+            contexts.append(ctx)
+            return "notif-id"
+
+        def record_eval(cur, pid, rule_type, ticker, triggered, sent, vals):
+            values.append(vals)
         with patch.object(alerts_service, "get_db") as mock_db, \
              patch.object(alerts_service, "get_settings", return_value=[self.SETTINGS_ROW]), \
              patch.object(alerts_service, "ensure_alerts_tables"), \
              patch.object(alerts_service, "_notif_exists_today_for_ticker", return_value=False), \
-             patch.object(alerts_service, "_insert_evaluation"), \
-             patch.object(alerts_service, "_insert_notification",
-                          side_effect=lambda cur, pid, t, title, message, ctx: messages.append(message)):
+             patch.object(alerts_service, "_insert_evaluation", side_effect=record_eval), \
+             patch.object(alerts_service, "_insert_notification", side_effect=record):
             mock_conn = MagicMock()
             mock_db.return_value.__enter__.return_value = mock_conn
             mock_conn.cursor.return_value.__enter__.return_value = self._make_cursor(
@@ -634,7 +662,7 @@ class TestGraceWarningIgnoresSettingsMinHoldDays(unittest.TestCase):
                 prefs=[], daily_exists=False, stale_notifs=[], settings_row=self.SETTINGS_ROW,
             )
             evaluate_alerts("portfolio-1", lambda nid: None)
-        self.assertEqual(messages, ["AAPL has 2 day(s) remaining in the 10-day grace period (day 8 of 10)."])
+        return messages, contexts, values
 
 
 # ---------------------------------------------------------------------------

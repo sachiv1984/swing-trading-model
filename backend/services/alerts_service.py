@@ -5,7 +5,8 @@ Business logic for alert rules, evaluation engine, and notification management.
 
 Alert types:
   - stop_loss_approach: fires when stop is within threshold_percent of current price
-  - grace_period_warning: fires on last 2 days of grace period (days 8+9 with default 10-day hold)
+  - grace_period_warning: fires on last 2 days of grace period (holding_days 8 and 9, numbered
+    Day 9 and Day 10 of 10 with the entry day as Day 1)
   - market_regime_change: fires on transition to risk_off (state change, not sustained state)
   - daily_portfolio_summary: fires once per portfolio per UTC calendar day
   - reflection_reminder: fires once per closed trade with no saved reflection, on the first
@@ -840,10 +841,16 @@ def evaluate_alerts(portfolio_id: str, enqueue_delivery) -> Dict:
                     condition_met = (holding_days >= min_hold_days - 2) and (holding_days < min_hold_days)
                     triggered = False
                     notification_sent = False
+                    # ST-25 (BLG-BE-183, v9.20): the entry day is Day 1, as
+                    # Positions and the grace view number it (notifications.md
+                    # v0.19 §Grace Period Warning Message). holding_days stays
+                    # the stored fact (days since entry).
+                    grace_day = holding_days + 1
                     values = {
                         "holding_days": holding_days,
                         "min_hold_days": min_hold_days,
                         "days_remaining": min_hold_days - holding_days,
+                        "grace_day": grace_day,
                     }
                     if condition_met and _notif_exists_today_for_ticker(
                             cur, portfolio_id, "grace_period_warning", ticker):
@@ -854,15 +861,17 @@ def evaluate_alerts(portfolio_id: str, enqueue_delivery) -> Dict:
                     elif condition_met:
                         days_remaining = min_hold_days - holding_days
                         title = f"Grace Period Warning — {ticker}"
+                        ends = "today" if days_remaining == 1 else "tomorrow"
                         message = (
-                            f"{ticker} has {days_remaining} day(s) remaining in the "
-                            f"{min_hold_days}-day grace period (day {holding_days} of {min_hold_days})."
+                            f"{ticker}: grace period ends {ends} "
+                            f"(day {grace_day} of {min_hold_days})."
                         )
                         context = {
                             "ticker": ticker,
                             "holding_days": holding_days,
                             "min_hold_days": min_hold_days,
                             "days_remaining": days_remaining,
+                            "grace_day": grace_day,
                         }
                         notif_id = _insert_notification(
                             cur, portfolio_id, "grace_period_warning", title, message, context

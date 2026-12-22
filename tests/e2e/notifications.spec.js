@@ -215,6 +215,10 @@ test('SC-NOTIF-06: preferences page renders all 4 alert types', async ({ page })
   await expect(page.getByText('Market Regime Change').first()).toBeVisible();
   await expect(page.getByText('Daily Portfolio Summary').first()).toBeVisible();
 
+  // v9.20 ST-25 (BLG-BE-183): the grace copy names the warning window, not day numbers.
+  await expect(page.getByText('Notify on the last 2 days of the grace period')).toBeVisible();
+  await expect(page.getByText(/days 8/)).toHaveCount(0);
+
   // "Preferences" tab has active indicator
   const prefsTab = page.getByRole('link', { name: /Preferences/i }).or(
     page.locator('a, button').filter({ hasText: /Preferences/i })

@@ -74,7 +74,7 @@ const TD_NOTIF_C = {
         id: 'notif-3',
         alert_type: 'grace_period_warning',
         title: 'Grace Period Warning',
-        message: 'TSLA has 2 days remaining in its grace period.',
+        message: 'TSLA: grace period ends tomorrow (day 9 of 10).',
         read: false,
         created_at: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
         portfolio_id: 'portfolio-test-001',

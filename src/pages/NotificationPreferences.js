@@ -8,6 +8,7 @@ import AlertThresholdsSection from "../components/notifications/AlertThresholdsS
 import CustomPriceAlertsSection from "../components/notifications/CustomPriceAlertsSection";
 import { apiFetch } from "../api/base44Client";
 import { createPageUrl } from "../utils";
+import { GRACE_WARNING_DAYS } from "../constants/strategy";
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
@@ -18,7 +19,8 @@ const ALERT_META = {
   },
   grace_period_warning: {
     label: "Grace Period Warning",
-    description: "Notify on days 8–9 of the grace period",
+    // ST-25 (BLG-BE-183, v9.20): no hard-coded day numbers (notifications.md v0.19).
+    description: `Notify on the last ${GRACE_WARNING_DAYS} days of the grace period`,
   },
   market_regime_change: {
     label: "Market Regime Change",
