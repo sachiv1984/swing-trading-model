@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T14:48:36Z",
+  "last_updated_utc": "2026-12-23T14:51:35Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -18,15 +18,21 @@
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-01.md",
       "test_scenarios": [
         "src/lib/monthEndRanking.test.js",
+        "src/lib/openR.test.js",
         "tests/e2e/ai-app-notes.spec.js",
         "tests/e2e/dashboard-today-list.spec.js",
+        "tests/e2e/positions-decision-cards.spec.js",
+        "tests/e2e/positions-decision-first.spec.js",
+        "tests/e2e/positions-exit-modal.spec.js",
         "tests/e2e/positions-outside-ranking.spec.js",
+        "tests/e2e/system-status.spec.js",
         "tests/test_ai_app_notes_routes.py",
         "tests/test_ai_stop_time_check.py",
         "tests/test_briefing_chat_parameter_change_check.py",
         "tests/test_briefing_summary_ticker_check.py",
         "tests/test_momentum_evaluated_postgres.py",
-        "tests/test_positions_month_end_ranking.py"
+        "tests/test_positions_month_end_ranking.py",
+        "tests/test_positions_open_r.py"
       ],
       "stories": {
         "ST-01": {
@@ -66,44 +72,60 @@
         "ST-02": {
           "title": "Show each open position's open R on Positions",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2413,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "403cd4fc0cce6f80f571a1dfc685685695285747",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T14:51:31Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/metrics_definitions.md",
+            "docs/specs/frontend/pages/positions.md",
+            "docs/specs/api_contracts/position_endpoints.md",
+            "docs/reference/openapi.yaml"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — check 1 (2 dp or 4 dp) should have caught that GET /positions rounds its prices; the high review did (open_r now comes from unrounded prices). Worked examples and reasons per open-r decision record §4; Trade History basis checked native. First-time-right: 2026-12-23 pass B — 1280px screenshot showed the ninth column pushed the row's actions off screen (px-4 cells, asserted in SC-POSDF-12)."
+          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — check 1 (2 dp or 4 dp) should have caught that GET /positions rounds its prices; the high review did (open_r now comes from unrounded prices). Worked examples and reasons per open-r decision record §4; Trade History basis checked native. First-time-right: 2026-12-23 pass B — 1280px screenshot showed the ninth column pushed the row's actions off screen (px-4 cells, asserted in SC-POSDF-12).",
+          "test_scenarios": [
+            "tests/test_positions_open_r.py",
+            "src/lib/openR.test.js",
+            "tests/e2e/positions-decision-first.spec.js",
+            "tests/e2e/positions-decision-cards.spec.js"
+          ]
         },
         "ST-03": {
           "title": "Positions page exit failures still use a browser alert; adopt ExitModal's inline error",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2411,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "403cd4fc0cce6f80f571a1dfc685685695285747",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T14:51:31Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — the inline error shipped at v9.19; only three guard alerts were left. The guards throw a 4xx-shaped error so ExitModal says nothing was changed. First-time-right: 2026-12-23 pass B — SC-PEM-02 now asserts the kept values."
+          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — the inline error shipped at v9.19; only three guard alerts were left. The guards throw a 4xx-shaped error so ExitModal says nothing was changed. First-time-right: 2026-12-23 pass B — SC-PEM-02 now asserts the kept values.",
+          "test_scenarios": [
+            "tests/e2e/positions-exit-modal.spec.js"
+          ]
         },
         "ST-04": {
           "title": "Stop Freshness panel: fix the 48 h and negative-age formats, follow page refresh, and explain its states",
@@ -129,23 +151,28 @@
         "ST-05": {
           "title": "Decide whether Stop Freshness needs a staleness threshold",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2414,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "403cd4fc0cce6f80f571a1dfc685685695285747",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T14:51:31Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/metrics_definitions.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 not applicable — documentation only. Product Owner decision 2026-12-22 (no threshold) recorded with its reason in metrics_definitions.md §Stop Freshness."
+          "notes": "First-time-right: 2026-12-23 not applicable — documentation only. Product Owner decision 2026-12-22 (no threshold) recorded with its reason in metrics_definitions.md §Stop Freshness.",
+          "test_scenarios": [
+            "tests/e2e/system-status.spec.js"
+          ]
         },
         "ST-06": {
           "title": "Mark a position's price as stale when the live price fetch fails",

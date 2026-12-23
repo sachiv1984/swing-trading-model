@@ -16,7 +16,7 @@
  *             never "Other" (ST-28, EPIC-04, v9.14, BLG-FE-217; system_status.md v1.4)
  *   SC-SS-09: Stop Freshness panel (ST-10, EPIC-02, v9.13, BLG-SPEC-188) — formatted figures from
  *             GET /positions/stop-freshness, never-recalculated line only when m > 0, no-open-positions
- *             and unavailable states, placement between Component Health Checks and Endpoint Tests
+ *             and unavailable states, Retry, Refresh Health and Auto-refresh (ST-04, EPIC-01, v9.21, BLG-FE-233), placement between Component Health Checks and Endpoint Tests
  *
  * Infrastructure:
  * - Playwright page.route() network interception. No live backend required.
@@ -522,17 +522,22 @@ test.describe('SC-SS-09 — Stop Freshness panel', () => {
     await expect(page.getByTestId('stop-freshness-max')).toHaveAttribute('title', STOP_FRESHNESS.oldest_stop_calculated_at);
     await expect(page.getByTestId('stop-freshness-coverage')).toHaveText('4 of 5 open positions');
     await expect(page.getByTestId('stop-freshness-never')).toHaveText('1 never recalculated');
+    await expect(page.getByTestId('stop-freshness-never-hint')).toHaveText(
+      "A stop is first recalculated after the position's grace period ends, by the nightly job or when Positions loads."
+    );
     await expect(panel.getByText(/^As of /)).toBeVisible();
   });
 
-  test('SC-SS-09b: never-recalculated line is absent when every open position has a stamp', async ({ page }) => {
+  test('SC-SS-09b: never-recalculated line and hint are absent when every open position has a stamp; 47.96 h and a negative age format', async ({ page }) => {
     await mockBaseEndpoints(page);
-    await mockStopFreshness(page, { data: { ...STOP_FRESHNESS, recalculated_positions: 5, never_recalculated: 0, max_age_hours: 47.96 } });
+    await mockStopFreshness(page, { data: { ...STOP_FRESHNESS, recalculated_positions: 5, never_recalculated: 0, median_age_hours: -0.4, max_age_hours: 47.96 } });
     await page.goto('/#/SystemStatus');
 
     await expect(page.getByTestId('stop-freshness-coverage')).toHaveText('5 of 5 open positions', { timeout: 8000 });
-    await expect(page.getByTestId('stop-freshness-max')).toHaveText('48.0 h · AAPL'); // below 48 h: hours, one decimal
+    await expect(page.getByTestId('stop-freshness-max')).toHaveText('2 d 0 h · AAPL'); // rounds to 48.0, so days
+    await expect(page.getByTestId('stop-freshness-median')).toHaveText('0.0 h'); // clamped
     await expect(page.getByTestId('stop-freshness-never')).toHaveCount(0);
+    await expect(page.getByTestId('stop-freshness-never-hint')).toHaveCount(0);
   });
 
   test('SC-SS-09c: no open positions shows the muted empty line', async ({ page }) => {
@@ -555,6 +560,69 @@ test.describe('SC-SS-09 — Stop Freshness panel', () => {
     await expect(page.getByTestId('stop-freshness-unavailable')).toHaveText('Stop freshness unavailable.', { timeout: 8000 });
     await expect(page.getByRole('heading', { name: 'Component Health Checks' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Endpoint Tests' })).toBeVisible();
+  });
+
+  test('SC-SS-09f: Retry refetches the panel only', async ({ page }) => {
+    await mockBaseEndpoints(page);
+    await mockStopFreshness(page, { status: 500 });
+    let health = 0;
+    page.on('request', (r) => { if (r.url().includes('/health/detailed')) health += 1; });
+    await page.goto('/#/SystemStatus');
+    const retry = page.getByTestId('stop-freshness-retry');
+    await expect(retry).toBeVisible({ timeout: 8000 });
+    const before = health;
+    await mockStopFreshness(page);
+    await retry.click();
+    await expect(page.getByTestId('stop-freshness-median')).toHaveText('18.4 h');
+    await expect(retry).toHaveCount(0);
+    expect(health).toBe(before);
+  });
+
+  // The figures come from the response, so "As of" moves with each refetch.
+  async function mockChangingStopFreshness(page) {
+    const state = { calls: 0 };
+    await page.route(`${API}/positions/stop-freshness`, (route) => {
+      state.calls += 1;
+      const minute = String(state.calls).padStart(2, '0');
+      return route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({ status: 'ok', data: { ...STOP_FRESHNESS, as_of: `2026-10-17T09:${minute}:00+00:00` } }),
+      });
+    });
+    return state;
+  }
+
+  test('SC-SS-09g: Refresh Health refetches the panel and updates "As of"', async ({ page }) => {
+    await mockBaseEndpoints(page);
+    const state = await mockChangingStopFreshness(page);
+    await page.goto('/#/SystemStatus');
+    const asOf = page.getByTestId('stop-freshness-panel').getByText(/^As of /);
+    await expect(asOf).toBeVisible({ timeout: 8000 });
+    const first = await asOf.textContent();
+    const before = state.calls;
+    await page.getByRole('button', { name: 'Refresh Health' }).click();
+    await expect.poll(() => state.calls).toBe(before + 1);
+    await expect(asOf).not.toHaveText(first);
+  });
+
+  test('SC-SS-09h: Auto-refresh refetches the panel every 5 s, and stops when off', async ({ page }) => {
+    await page.clock.install();
+    await mockBaseEndpoints(page);
+    const state = await mockChangingStopFreshness(page);
+    await page.goto('/#/SystemStatus');
+    const asOf = page.getByTestId('stop-freshness-panel').getByText(/^As of /);
+    await expect(asOf).toBeVisible({ timeout: 8000 });
+    const first = await asOf.textContent();
+    const before = state.calls;
+    const toggle = page.getByRole('switch', { name: 'Auto-refresh' });
+    await toggle.click();
+    await page.clock.runFor(5100);
+    await expect.poll(() => state.calls).toBeGreaterThan(before);
+    await expect(asOf).not.toHaveText(first);
+    await toggle.click();
+    const stopped = state.calls;
+    await page.clock.runFor(11000);
+    expect(state.calls).toBe(stopped);
   });
 
   test('SC-SS-09e: the panel sits after Component Health Checks and before Endpoint Tests', async ({ page }) => {
