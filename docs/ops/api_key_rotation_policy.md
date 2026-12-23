@@ -2,7 +2,7 @@
 **Class:** Operational Policy (Class 2)
 **Status:** Active
 **Version:** 1.6
-**Last Updated:** 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: next key type and scope note); prior — 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214 — Anthropic routine-rotation row: last rotated 2026-11-11, next due 2027-10-28); prior — 2026-09-14 (ST-27, EPIC-05, v9.3, DEL-20260910-01 — added `## Rotation Drill History` section, first entry: News API Key drill, General Procedure confirmed working as written); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: next key type and scope note; Alpha Vantage key added); prior — 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214 — Anthropic routine-rotation row: last rotated 2026-11-11, next due 2027-10-28); prior — 2026-09-14 (ST-27, EPIC-05, v9.3, DEL-20260910-01 — added `## Rotation Drill History` section, first entry: News API Key drill, General Procedure confirmed working as written); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01)
 
 ---
@@ -32,6 +32,7 @@ This policy covers all external API credentials listed in `docs/security/api_key
 | Supabase DB Connection | `DATABASE_URL` | On suspected compromise only |
 | Application X-API-Key | `API_KEY` (backend/Render), `REACT_APP_API_KEY` (frontend build-time) | Annual minimum (12 months) |
 | Telegram Bot Token | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Annual minimum (12 months) |
+| Alpha Vantage API Key | `ALPHA_VANTAGE_API_KEY` | Annual minimum (12 months) |
 
 ---
 
@@ -47,6 +48,7 @@ This policy covers all external API credentials listed in `docs/security/api_key
 | Supabase DB Connection | Not scheduled — see emergency trigger table | Rotate only on suspected breach |
 | Application X-API-Key | Annual (12 months) | Calendar schedule; last rotated 2026-08-04 (ST-06, BLG-SEC-27, v8.2), next due 2026-08-04 + 12 months |
 | Telegram Bot Token | Annual (12 months) | Calendar schedule; last rotation unknown (pre-register baseline) — see register entry §7 |
+| Alpha Vantage API Key | Annual (12 months) | Calendar schedule; due 12 months after creation. Not in Render yet (BLG-OPS-238) — see register entry §8 |
 
 ### Emergency Rotation Triggers (All Credentials)
 

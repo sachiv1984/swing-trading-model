@@ -58,7 +58,7 @@ This document is the authoritative inventory of all external API credentials use
 | Service | Anthropic (Claude API) |
 | Purpose | AI thesis generation for trade plans (`POST /trade-plans/{plan_id}/generate-thesis`); calls `claude-haiku-4-5` via Anthropic SDK |
 | Credential type | API Key |
-| Scope | Personal key, linked to the account owner and named "Trading model", in the organisation's default workspace (owner's console read, 2026-12-23; basis in `docs/security/anthropic_api_key_scope_review.md` §3.4). A key can be limited to one workspace, but not to particular models or endpoints, so application-level controls still apply |
+| Scope | Personal key, linked to the account owner and named "Trading model" (owner's console read, 2026-12-23). Workspace: the default workspace, worked out, because the console does not show one (`docs/security/anthropic_api_key_scope_review.md` §3.4). A key can be limited to one workspace, but not to particular models or endpoints, so application-level controls still apply |
 | Storage location | Render environment variables: `ANTHROPIC_API_KEY` |
 | Rotation policy | Rotate annually (12 months, per `docs/ops/api_key_rotation_policy.md`) or on suspected compromise. Step-by-step: (1) generate new key in Anthropic Console → Settings → API Keys; (2) update `ANTHROPIC_API_KEY` in Render staging env; (3) verify thesis generation on staging; (4) update production env; (5) revoke old key in Anthropic Console; (6) update `last_rotated` in this file |
 | Last rotated | 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214, DEL-20261111-01): new key created and set on Render staging then production, "Improve with AI" checked on both, 2026-05-25 key revoked. The new key expires 2027-11-11 (console expiry set at creation) |

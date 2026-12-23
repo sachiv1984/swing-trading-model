@@ -85,7 +85,7 @@ A personal or service account key is limited to one workspace or covers the whol
 **The key in use** (created 2026-11-11, named "Trading model"):
 
 - **Type:** personal key. The console shows the account owner as its linked account.
-- **Workspace:** the organisation's default workspace. The console does not name a workspace for the key, so this is worked out from two facts: the Workspaces page lists none and offers to create one, and the application sends no workspace header, which an organisation-wide key would need.
+- **Workspace:** the organisation's default workspace. The console does not name a workspace for the key, so this is worked out. The application sends no workspace header, which an organisation-wide key would need, so the key is limited to one workspace. The Workspaces page lists none and offers to create one, so that is the default workspace.
 
 **Assessment.** Accepted until the rotation due 2027-10-28: this is a single-user application, and the linked person is its owner. Anthropic recommends a service account key for unattended workloads, so the next key should be one, limited to one workspace.
 

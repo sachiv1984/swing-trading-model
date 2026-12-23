@@ -141,7 +141,7 @@ jobs:
           LAST_CODE: ${{ steps.front_end.outputs.last_code }}
         run: |
           RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          MESSAGE="Production front end check: the login page did not answer (HTTP ${LAST_CODE}) on 3/3 consecutive polls. ${RUN_URL}"
+          MESSAGE="Production front end check: expected the login redirect but got HTTP ${LAST_CODE} on 3/3 consecutive polls. The site is down, or the login is not in front of it. ${RUN_URL}"
           echo "$MESSAGE"
           curl -sS --fail --max-time 30 -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \

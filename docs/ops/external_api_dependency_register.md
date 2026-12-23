@@ -113,7 +113,7 @@ This register documents all external API dependencies of the Momentum Trading As
 |----|---------------|------------|
 | MIT-07 | YFM-03 | `backend/utils/upstream_call.py` configures a distinct, longer timeout (`yfinance_history`, 15s) for history-shaped calls, separate from the standard `yfinance` timeout (10s), plus bounded retry via `retry_with_backoff` (BLG-BE-71, BLG-BE-122). |
 | MIT-08 | YFM-01, YFM-02 | `screener_data_service.py` falls back to Stooq and Twelve Data as secondary/tertiary tiers when a yfinance call fails or returns empty data — not a fix for the root cause, but bounds its blast radius on the screener path. |
-| MIT-18 | YFM-04 | When `Ticker.info` fails, sectors come from Yahoo's search endpoint, which needs no token. US earnings dates come from Alpha Vantage (§7). `provider-outage-check.yml` sends a Telegram message while the refusal lasts. |
+| MIT-18 | YFM-04 | When `Ticker.info` fails, sectors come from Yahoo's search endpoint, which needs no token. Once `ALPHA_VANTAGE_API_KEY` is set in Render, US earnings dates come from Alpha Vantage (§7). `provider-outage-check.yml` sends a Telegram message while the refusal lasts. |
 
 #### Monitoring Approach
 
