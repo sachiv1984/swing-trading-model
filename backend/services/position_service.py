@@ -161,6 +161,13 @@ def native_entry_price(pos: Dict, live_fx_rate: float) -> float:
     return float(pos['entry_price']) * float(pos.get('fx_rate') or live_fx_rate)
 
 
+def _stored_stop(pos: Dict) -> float:
+    """The stored trailing stop, or the initial stop when none is stored. current_stop
+    is nullable, and a NULL used to fail the whole positions list."""
+    stop = pos.get('current_stop')
+    return stop if stop is not None else pos.get('initial_stop') or 0
+
+
 def get_positions_with_prices() -> List[Dict]:
     """
     Get all open positions with live prices and P&L calculations
@@ -249,7 +256,7 @@ def get_positions_with_prices() -> List[Dict]:
             print(f"   🆕 Grace period: {holding_days}/{GRACE_PERIOD_DAYS} days - No stop active")
         else:
             # After grace period: Show stop from database (already in native currency)
-            stop_price_native = pos.get('current_stop', pos.get('initial_stop', 0))
+            stop_price_native = _stored_stop(pos)
         
         # Convert stop to GBP for portfolio aggregation
         if pos['market'] == 'US':
@@ -288,7 +295,7 @@ def get_positions_with_prices() -> List[Dict]:
 
         # ST-01 (BLG-FEAT-46): current_trailing_stop — always the computed stop value,
         # non-zero even during grace period (informational; stop_price is 0 during grace)
-        current_trailing_stop_native = pos.get('current_stop', 0) or 0
+        current_trailing_stop_native = _stored_stop(pos)
         if pos['market'] == 'US':
             current_trailing_stop_gbp = current_trailing_stop_native / live_fx_rate if current_trailing_stop_native > 0 else 0
         else:
@@ -346,13 +353,16 @@ def get_positions_with_prices() -> List[Dict]:
         previous_stop = pos.get('previous_stop')
         previous_stop = round(float(previous_stop), 2) if previous_stop is not None else None
 
-        # ST-02 (BLG-FEAT-106, v9.21): Open R from the unrounded native prices
-        # (metrics_definitions.md §Open R). The row's own prices are rounded to
-        # 2 dp, too coarse for a share priced under £1.
-        open_r = None
+        # ST-02 (BLG-FEAT-106, v9.21): Open R, and the distance to the trailing stop
+        # in R, from the unrounded native prices (metrics_definitions.md §Open R;
+        # positions.md §Stop Distance). The row's own prices are rounded to 2 dp,
+        # too coarse for a share priced under £1.
+        open_r = stop_distance_r = None
         if not split_pending and initial_stop and 0 < initial_stop < entry_price_display:
-            open_r = round(float((current_price_native - entry_price_display)
-                                 / (entry_price_display - initial_stop)), 6)
+            initial_risk = entry_price_display - initial_stop
+            open_r = round(float((current_price_native - entry_price_display) / initial_risk), 6)
+            if current_trailing_stop_native > 0:
+                stop_distance_r = round(float((current_price_native - current_trailing_stop_native) / initial_risk), 6)
 
         # Build position dict
         positions_list.append({
@@ -392,6 +402,7 @@ def get_positions_with_prices() -> List[Dict]:
             "current_price_native": round(current_price_native, 2),
             "price_is_stale": price_is_stale,
             "open_r": open_r,
+            "stop_distance_r": stop_distance_r,
             # ST-27 (BLG-BE-223, v9.18): split to confirm / splits applied.
             "split_pending": split_pending,
             "split_adjustments": split_adjustments,
@@ -572,7 +583,7 @@ def analyze_positions() -> Dict:
         print(f"   Days held: {holding_days}")
         
         # Get current stop from database (stored in NATIVE currency)
-        current_stop_native = pos.get('current_stop', pos.get('initial_stop', 0))
+        current_stop_native = _stored_stop(pos)
         
         # Check grace period
         grace_period = holding_days < GRACE_PERIOD_DAYS

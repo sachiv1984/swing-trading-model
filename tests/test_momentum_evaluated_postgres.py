@@ -86,6 +86,14 @@ def test_latest_run_in_the_window_is_read(old_table):
     assert database.get_momentum_signal_run(PORTFOLIO, _utc(2027, 1, 2), _utc(2027, 1, 3)) is None
 
 
+def test_latest_run_date_counts_a_run_that_wrote_no_marker(old_table):
+    """BLG-BE-207: a run with other settings saves signals but no marker. Exits must
+    not be dated before it, or the Signals page's newest-date view hides them."""
+    _sql(f"INSERT INTO signals (portfolio_id, ticker, signal_date) VALUES ('{PORTFOLIO}', 'TOP10', '2027-01-04')")
+    run = database.get_momentum_signal_run(PORTFOLIO, _utc(2026, 12, 31, 16), _utc(2027, 1, 1, 12))
+    assert (run["tickers_ranked"], run["latest_run_date"]) == (["AAA"], "2027-01-04")
+
+
 def test_evaluation_is_saved_once(old_table):
     assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31") is False
     rows = database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", [_signal("WDC")])

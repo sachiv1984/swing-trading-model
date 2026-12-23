@@ -33,6 +33,7 @@ from database import (
 )
 from services.ticker_universe_service import get_all_tickers
 
+from config import MA_PERIOD, MOMENTUM_LOOKBACK_DAYS, TOP_N_SIGNALS
 from utils.pricing import get_live_fx_rate
 from utils.formatting import decimal_to_float
 from .sizing_service import size_position, size_batch_inv_vol
@@ -78,6 +79,10 @@ def generate_momentum_signals(
     print("\n" + "="*70)
     print("🎯 GENERATING MOMENTUM SIGNALS")
     print("="*70)
+    # BLG-BE-207: only a run with the strategy_rules.md §8.4 settings may set the
+    # ranking that the month-end job tests and Positions shows.
+    is_strategy_ranking = (lookback_days, top_n, ma_period) == (
+        MOMENTUM_LOOKBACK_DAYS, TOP_N_SIGNALS, MA_PERIOD)
     
     portfolio = get_portfolio()
     if not portfolio:
@@ -341,7 +346,8 @@ def generate_momentum_signals(
     
     if not signals:
         print("⚠️  No qualifying signals found\n")
-        _record_run_completed(portfolio_id, signal_date_str, [])
+        if is_strategy_ranking:
+            _record_run_completed(portfolio_id, signal_date_str, [])
         return {
             "signals_generated": 0,
             "new_signals": 0,
@@ -385,7 +391,8 @@ def generate_momentum_signals(
         create_signal(portfolio_id, decimal_to_float(signal_data))
     
     print(f"✓ Saved {len(signals_sorted)} signals\n")
-    _record_run_completed(portfolio_id, signal_date_str, [s['ticker'] for s in signals_sorted])
+    if is_strategy_ranking:
+        _record_run_completed(portfolio_id, signal_date_str, [s['ticker'] for s in signals_sorted])
     print("="*70 + "\n")
     
     return {

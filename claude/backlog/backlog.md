@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (session — 4 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245, BLG-QA-296); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (session — 1 new item(s) added: BLG-OPS-246; BLG-BE-207 and BLG-FE-365 completed; BLG-FE-292 part done); prior — 2026-12-23 (session — 4 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245, BLG-QA-296); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -4363,6 +4363,7 @@ A code audit of every `anthropic.Anthropic` call site finds six live endpoints u
 ---
 
 ### BLG-BE-207 — Keep a non-default momentum run from replacing the month-end §8.4 ranking
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, from the PR #2506 review): resolved in-sprint on EPIC-01. Only a run with the §8.4 settings writes the ranking marker; no new column was needed. Tests: `tests/test_momentum_signal_run_marker.py`.**
 **Priority:** P3 (Low)
 **Type:** Backend Engineering / Strategy Correctness
 **Owner:** Backend Engineering Patterns Owner; Strategy Rules & System Intent Owner
@@ -5412,7 +5413,7 @@ Three grace rules disagree after ST-04. First, `risk_dashboard.md` v0.1.16 §5.2
 Four small gaps in the v9.17 Positions code. First, `stopDistanceR` (`src/lib/positionUrgency.js`) has no `stop > 0` guard, unlike `stopDistancePct`. With `current_trailing_stop_native = 0` it reports a large made-up R (for example "10.4R · —"). Second, when there is no trailing stop, `StopValue` falls back to `stop_price`, but `StopDistance` and the urgency tier read only `current_trailing_stop`. That row shows a stop but gets no distance and sorts last in tier 4. Third, the `drawdown-status` query is written out twice in `src/pages/Positions.js`, in `PositionsWarningStrip` and `Positions()`, under one cache key. A nearby comment also still names the removed `DrawdownReviewPrompt`. Fourth, `?grace=open` stays in the URL, so following the same link again while on Positions does not re-open or re-scroll a collapsed grace entry.
 
 **Scope**
-- Guard `stopDistanceR` on a positive stop
+- ~~Guard `stopDistanceR` on a positive stop~~ Done 2026-12-23 (v9.21, EPIC-01): the server sends no R without a trailing stop
 - Decide with the spec owner whether the distance and tier use the `stop_price` fallback, and apply the decision
 - Extract one `useDrawdownStatus()` hook and fix the stale comment
 - Drop `?grace=open` after it is handled, as `?position=` does, or re-open the entry on each arrival
@@ -8334,6 +8335,7 @@ Trade History shows an R-multiple for closed trades, but `src/pages/Positions.js
 ---
 
 ### BLG-FE-365 — Explain the month-end rebalance and the profit-aware stop on Help
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, from the PR #2506 review): resolved in-sprint on EPIC-01. Also covers "Outside ranking" and Open R. SC-HW-02 and SC-HW-07 cover the page; `help.md` v0.5 matches it.**
 **Priority:** P3 (Low)
 **Type:** Frontend / Content — user-facing
 **Owner:** Frontend Specifications & UX Documentation Owner
@@ -8803,6 +8805,28 @@ Two effects showed in PR #2505's first CI runs after the switch. Workflows that 
 - An alert fires before either allowance runs out
 - `main` again refuses a merge with a failing required check, or the accepted risk is recorded
 - `scheduled_workflows_inventory.md`, `arc2_compute_cost_review.md` and the CI usage report script describe a private repository
+
+---
+
+### BLG-OPS-246 — Check the month-end row and the "Added by the app:" line on live data
+**Priority:** P3 (Low)
+**Type:** Operations / Live verification
+**Owner:** Product Owner
+**Source:** Agent-mediated PR #2506 review (EPIC-01, cycle `2026-12-22__release-v9.21`, ST-01/ST-08), user-approved — 2026-12-23
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+ST-01's month-end row on the Dashboard and ST-08's "Added by the app:" line are covered by automated tests, but nobody has seen either with live data. The month-end row shows only in the last three trading days of a month, and only while a holding is outside the momentum ranking. In December 2026 that is 29 to 31 December. The check needs PR #2506 merged and deployed first.
+
+**Scope**
+- Between 29 and 31 December 2026, compare the Dashboard's month-end row with the "Outside ranking" markers on Positions
+- If PR #2506 is not live by then, or no holding is outside the ranking, repeat in the last three trading days of the next month
+- When an AI briefing or chat answer next carries an "Added by the app:" line, check that it is set apart from the AI's own text
+
+**Acceptance Criteria**
+- The month-end row's date and holding count match Positions on a day in the window, with the date checked recorded in the executing cycle's QA evidence log
+- One live "Added by the app:" line is recorded there with its date
 
 ---
 

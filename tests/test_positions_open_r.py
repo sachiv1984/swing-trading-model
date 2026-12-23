@@ -3,6 +3,7 @@ GET /positions open_r (ST-02, BLG-FEAT-106, EPIC-01, v9.21): the row's native
 prices before rounding, (price - entry) / (entry - initial stop).
 metrics_definitions.md §Open R. src/lib/openR.test.js runs Trade History's R on
 the same four priced cases, so a closed trade's R equals its last Open R.
+Also stop_distance_r, the distance to the trailing stop on the same basis.
 """
 import pytest
 
@@ -44,3 +45,36 @@ def test_pending_split_is_null(monkeypatch):
     monkeypatch.setattr(position_service, "split_preview", lambda pos, fx: {"ratio_label": "2:1"})
     monkeypatch.setattr(position_service, "valuation_price", lambda pos, price: price)
     assert _open_r(101.0) is None
+
+
+def _stop_distance_r(price=0.6049, **row):
+    fields = {"market": "UK", "entry_price": 0.5549, "fill_price": 0.5549, "initial_stop": 0.5051, "current_stop": 0.5251}
+    return _positions_row(_us_row(**{**fields, **row}), price)["stop_distance_r"]
+
+
+@pytest.mark.parametrize("row, expected", [
+    ({}, 1.60241),   # a sub-£1 share: from the row's 2 dp prices this would read 1.75
+    ({"price": 0.5151}, -0.200803),   # below the stop
+    ({"market": "US", "entry_price": 95.0, "fill_price": 120.0, "initial_stop": 110.0, "current_stop": 117.0, "price": 130.0}, 1.3),
+    ({"current_stop": 0}, None),
+    ({"current_stop": None}, 2.004016),   # measured to the initial stop
+    ({"initial_stop": None}, None),
+    ({"initial_stop": 0.5549}, None),
+])
+def test_stop_distance_r_uses_unrounded_native_prices(row, expected):
+    assert _stop_distance_r(**row) == expected
+
+
+def test_stop_distance_r_is_null_while_a_split_is_pending(monkeypatch):
+    monkeypatch.setattr(position_service, "is_split_pending", lambda pos: True)
+    monkeypatch.setattr(position_service, "split_preview", lambda pos, fx: {"ratio_label": "2:1"})
+    monkeypatch.setattr(position_service, "valuation_price", lambda pos, price: price)
+    assert _stop_distance_r() is None
+
+
+def test_a_null_trailing_stop_shows_the_initial_stop():
+    """A NULL current_stop used to raise, so no position was returned. Every stop
+    field uses the fallback, so the page can mark the stop as reached."""
+    row = _positions_row(_us_row(current_stop=None, initial_stop=90.0), 85.0)
+    assert (row["stop_price_native"], row["current_trailing_stop_native"]) == (90.0, 90.0)
+    assert row["current_trailing_stop"] == row["stop_price"] > row["current_price"]

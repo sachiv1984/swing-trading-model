@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.40
-**Last Updated:** 2026-12-23 (ST-10, EPIC-01, v9.21, BLG-FE-236 — §Monitor Suggestions footer: a split-pending row is not counted as in grace below its stop); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — §Open R: the value is `open_r` from GET /positions; table cells `px-3`); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Month-End Ranking: a month-end the late job has not evaluated yet stays the next rebalance date; the marker also shows on the narrow decision card); prior history retained — see prior entries in version control
+**Version:** 2.41
+**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — §Stop Distance: R is `stop_distance_r` from GET /positions); prior — 2026-12-23 (ST-10, EPIC-01, v9.21, BLG-FE-236 — §Monitor Suggestions footer: a split-pending row is not counted as in grace below its stop); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — §Open R: the value is `open_r` from GET /positions; table cells `px-3`); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
@@ -30,6 +30,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.41 | 2026-12-23 | ST-02 (EPIC-01, v9.21): §Stop Distance R comes from `GET /positions` `stop_distance_r` (unrounded prices), the same basis as §Open R; from the PR #2506 review. |
 | 2.40 | 2026-12-23 | ST-10 (EPIC-01, v9.21, BLG-FE-236): §Monitor Suggestions footer excludes split-pending rows from the in-grace count, a high-review finding. |
 | 2.39 | 2026-12-23 | ST-02 (EPIC-01, v9.21, BLG-FEAT-106): §Open R value comes from `GET /positions` `open_r` (unrounded prices) instead of the row's 2 dp prices, a high-review finding; table cell padding `px-3`. |
 | 2.38 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-FEAT-105) implementation: §Month-End Ranking — `next_rebalance_date` stays on a month-end the job has not evaluated yet; the marker also shows on the decision card used at phone width. |
@@ -175,7 +176,7 @@ Within a tier: stop distance % ascending, then ticker A–Z; a null distance sor
 ### Stop Distance
 
 - **%:** `(current_price − current_trailing_stop) ÷ current_price × 100` on the GBP basis of the breach test, 1 decimal place.
-- **R:** `(current_price_native − current_trailing_stop_native) ÷ (entry_price − initial_stop)`, 1 decimal place; "—" when the denominator is ≤ 0 or an input is null.
+- **R:** `(price − trailing stop) ÷ (entry − initial stop)`, all native, 1 decimal place. *(v2.41)* It is `stop_distance_r` on the `GET /positions` row, from unrounded prices like §Open R; "—" when it is null (no usable initial stop, or a trailing stop of 0). A position with no stored trailing stop uses its initial stop in every stop field.
 - **Cell:** "{x.x}R · {y.y}%", `data-testid="stop-distance"`. ≤ 5% `text-app-negative`, ≤ 15% `text-app-warning`, otherwise `text-app-fg`.
 - **In grace:** "Not enforced (grace)", `text-xs text-app-muted`, no colour band (as `risk_dashboard.md` §6.2a).
 

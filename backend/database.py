@@ -4584,14 +4584,19 @@ def get_momentum_signal_run(portfolio_id: str, completed_from, completed_before)
     """The latest momentum signal run completed in [completed_from,
     completed_before), as {"id", "run_date", "completed_at", "tickers_ranked",
     "ranked_count", "latest_run_date"}, or None. latest_run_date is the newest
-    run_date of any run, inside the window or not."""
+    date of any run, inside the window or not. A run with non-default settings
+    writes no marker (BLG-BE-207), so its date comes from the signals it saved."""
     ensure_momentum_signal_runs_table()
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
                 SELECT id, run_date, completed_at, tickers_ranked, ranked_count,
-                       (SELECT MAX(l.run_date) FROM momentum_signal_runs l
-                        WHERE l.portfolio_id = r.portfolio_id) AS latest_run_date
+                       GREATEST(
+                           (SELECT MAX(l.run_date) FROM momentum_signal_runs l
+                            WHERE l.portfolio_id = r.portfolio_id),
+                           (SELECT MAX(s.signal_date) FROM signals s
+                            WHERE s.portfolio_id = r.portfolio_id)
+                       ) AS latest_run_date
                 FROM momentum_signal_runs r
                 WHERE portfolio_id = %s AND completed_at >= %s AND completed_at < %s
                 ORDER BY completed_at DESC

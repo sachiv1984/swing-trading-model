@@ -19,7 +19,7 @@ import { knownFailing } from "../test-utils/knownFailing";
 
 // A US position out of grace: GBP fields on the breach/percentage basis, native
 // fields on the R basis (current_trailing_stop = native ÷ 1.30 FX). Price is 10%
-// above the stop; R = (130 − 117) ÷ (120 − 110) = 1.3.
+// above the stop; stop_distance_r = (130 − 117) ÷ (120 − 110) = 1.3.
 function pos(overrides = {}) {
   return {
     ticker: "AAA",
@@ -32,6 +32,7 @@ function pos(overrides = {}) {
     current_trailing_stop_native: 117,
     entry_price: 120,
     initial_stop: 110,
+    stop_distance_r: 1.3,
     ...overrides,
   };
 }
@@ -81,58 +82,17 @@ describe("stopDistancePct", () => {
 });
 
 describe("stopDistanceR", () => {
-  test("base case: (130 − 117) ÷ (120 − 110) = 1.3", () => {
-    expect(stopDistanceR(pos())).toBeCloseTo(1.3);
-  });
-
-  const FIELDS = ["current_price_native", "current_trailing_stop_native", "entry_price", "initial_stop"];
-
-  test.each(FIELDS.flatMap((f) => [[f, null], [f, undefined], [f, ""], [f, "abc"]]))("%s = %p → null", (field, value) => {
-    expect(stopDistanceR(pos({ [field]: value }))).toBeNull();
-  });
-
-  test.each(FIELDS)("missing %s → null", (field) => {
-    expect(stopDistanceR(without(field))).toBeNull();
-  });
-
+  // The value is computed on the server: tests/test_positions_open_r.py.
   test.each([
-    ["current_price_native", "130"],
-    ["current_trailing_stop_native", "117"],
-    ["entry_price", "120"],
-    ["initial_stop", "110"],
-  ])("%s as numeric string %p → 1.3", (field, value) => {
-    expect(stopDistanceR(pos({ [field]: value }))).toBeCloseTo(1.3);
+    ["the server value", { stop_distance_r: 1.3 }, 1.3],
+    ["zero", { stop_distance_r: 0 }, 0],
+    ["negative, below the stop", { stop_distance_r: -0.5 }, -0.5],
+    ["null", { stop_distance_r: null }, null],
+    ["missing", { stop_distance_r: undefined }, null],
+    ["split pending", { stop_distance_r: 1.3, split_pending: { ratio_label: "2:1" } }, null],
+  ])("%s", (_label, overrides, expected) => {
+    expect(stopDistanceR(pos(overrides))).toBe(expected);
   });
-
-  test.each([
-    ["entry equals the initial stop", { entry_price: 110 }],
-    ["entry below the initial stop", { entry_price: 100 }],
-    ["entry 0", { entry_price: 0 }],
-  ])("no positive risk (%s) → null", (_label, overrides) => {
-    expect(stopDistanceR(pos(overrides))).toBeNull();
-  });
-
-  test("initial stop 0 keeps a positive risk: (130 − 117) ÷ 120", () => {
-    expect(stopDistanceR(pos({ initial_stop: 0 }))).toBeCloseTo(13 / 120);
-  });
-
-  test("price below the stop is a negative R", () => {
-    expect(stopDistanceR(pos({ current_price_native: 112 }))).toBeCloseTo(-0.5);
-  });
-
-  // AC (ST-19): a 0 stop has no distance. stopDistanceR has no stop > 0 guard,
-  // unlike stopDistancePct, so it reports (130 − 0) ÷ 10 = 13R.
-  knownFailing("a 0 trailing stop → null", ["BLG-FE-292"], () => {
-    expect(stopDistanceR(pos({ current_trailing_stop_native: 0 }))).toBeNull();
-  });
-
-  knownFailing("a negative trailing stop → null", ["BLG-FE-292"], () => {
-    expect(stopDistanceR(pos({ current_trailing_stop_native: -1 }))).toBeNull();
-  });
-
-  // No case for a 0 native price: GET /positions never sends one (a missing
-  // live price falls back to the stored price, then the entry price,
-  // position_service.py get_positions_with_prices).
 });
 
 describe("isInGrace", () => {
@@ -280,16 +240,16 @@ describe("stopDistanceClass", () => {
 describe("formatStopDistance", () => {
   test.each([
     ["both parts", {}, "1.3R · 10.0%"],
-    ["no R (entry at the initial stop)", { entry_price: 110 }, "— · 10.0%"],
+    ["no R", { stop_distance_r: null }, "— · 10.0%"],
     ["no percentage (GBP price missing)", { current_price: null }, "1.3R · —"],
-    ["neither part", { current_price: null, entry_price: null }, "—"],
-    ["breached", { current_price: 80, current_price_native: 104 }, "-1.3R · -12.5%"],
+    ["neither part", { current_price: null, stop_distance_r: null }, "—"],
+    ["breached", { current_price: 80, stop_distance_r: -1.3 }, "-1.3R · -12.5%"],
   ])("%s → %s", (_label, overrides, text) => {
     expect(formatStopDistance(pos(overrides))).toBe(text);
   });
 
-  // BLG-FE-292 AC: a position with current_trailing_stop_native = 0 shows "—" for R.
-  knownFailing("a 0 stop shows \"—\"", ["BLG-FE-292"], () => {
-    expect(formatStopDistance(pos({ current_trailing_stop: 0, current_trailing_stop_native: 0 }))).toBe("—");
+  // BLG-FE-292 AC: with a 0 trailing stop the server sends no R.
+  test("a 0 stop shows \"—\"", () => {
+    expect(formatStopDistance(pos({ current_trailing_stop: 0, stop_distance_r: null }))).toBe("—");
   });
 });

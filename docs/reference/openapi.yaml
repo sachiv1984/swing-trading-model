@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.70.0
+  version: 3.71.0
+  # v3.71.0 (2026-12-23, ST-01/ST-02, EPIC-01, v9.21, BLG-BE-207): GET /positions gains stop_distance_r; POST /signals/generate
+  # with non-default settings does not set the month-end ranking. No new path.
   # v3.70.0 (2026-12-23, ST-02, EPIC-01, v9.21, BLG-FEAT-106): GET /positions gains open_r. No new path.
   # v3.69.0 (2026-12-23, ST-08, EPIC-01, v9.21, BLG-UX-07): POST /ai/daily-briefing and POST /ai/chat gain *_notes
   # lists for code-written text (new AiAppNotes schema). No new path.
@@ -3026,6 +3028,7 @@ paths:
     post:
       tags: [Signals]
       summary: Generate momentum signals
+      description: Only a run with the default parameters sets the ranking used by the month-end rebalance and GET /positions (v9.21 ST-01, BLG-BE-207).
       parameters:
         - in: query
           name: lookback_days
@@ -7462,6 +7465,11 @@ components:
               nullable: true
               readOnly: true
               description: v9.21 ST-02 (BLG-FEAT-106) — open R multiple, (price - entry) / (entry - initial stop), from unrounded native prices. Null while a split is pending or without a usable initial stop.
+            stop_distance_r:
+              type: number
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-02 — distance to the trailing stop in R, (price - trailing stop) / (entry - initial stop), from unrounded native prices. Null while a split is pending, or without a usable initial stop or trailing stop. A position with no stored trailing stop uses its initial stop.
             in_top_ranking:
               type: boolean
               nullable: true

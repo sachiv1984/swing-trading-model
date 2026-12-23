@@ -60,8 +60,13 @@ function positionDetail(page, ticker) {
 
 const TODAY = new Date().toISOString();
 
+// GET /positions computes stop_distance_r from the row's native prices.
+function stopDistanceR({ current_price_native: price, current_trailing_stop_native: stop, entry_price: entry, initial_stop: initial, split_pending: split }) {
+  return split || !(stop > 0) || !(initial > 0 && initial < entry) ? null : (price - stop) / (entry - initial);
+}
+
 function makePosition(overrides = {}) {
-  return {
+  const row = {
     id: 'pos-x',
     ticker: 'XXX',
     market: 'US',
@@ -89,6 +94,7 @@ function makePosition(overrides = {}) {
     last_reviewed_at: TODAY,
     ...overrides,
   };
+  return { stop_distance_r: stopDistanceR(row), ...row };
 }
 
 // Tier 4 (other): 16.7% from the stop.

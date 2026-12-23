@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T14:51:51Z",
+  "last_updated_utc": "2026-12-23T16:15:04Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -69,7 +69,7 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — UK tickers are compared with their .L suffix (the rows drop it, the ranking stores it); one weekday-guarded rebalance-day test is shared by the month-end job and next_rebalance_date; a failed ranking read gives nulls and never fails GET /positions; states covered: in ranking, outside, no run, empty run, risk-off, stop reached, split pending, in grace, differing market dates, old ranking. First-time-right: 2026-12-23 pass B — reviewed high; the review found the month-end row vanishing at midnight UTC before a late job (fixed: an unevaluated month-end stays) and an aria-label that hid the row's text (removed); contract, OpenAPI, page specs and metrics updated in the same commit.",
+          "notes": "First-time-right: 2026-12-23 pass A — UK tickers are compared with their .L suffix (the rows drop it, the ranking stores it); one weekday-guarded rebalance-day test is shared by the month-end job and next_rebalance_date; a failed ranking read gives nulls and never fails GET /positions; states covered: in ranking, outside, no run, empty run, risk-off, stop reached, split pending, in grace, differing market dates, old ranking. First-time-right: 2026-12-23 pass B — reviewed high; the review found the month-end row vanishing at midnight UTC before a late job (fixed: an unevaluated month-end stays) and an aria-label that hid the row's text (removed); contract, OpenAPI, page specs and metrics updated in the same commit. First-time-right: 2026-12-23 pass A (review follow-ups BLG-BE-207, BLG-FE-365) — 1,7 done (momentum_signal_runs has one writer, _record_run_completed; lookback_days/top_n reach it from POST /signals/generate only, and the one caller, daily-snapshot.yml, sends neither); 2,8 done (non-default run after a default run: ranking unchanged; non-default only: month-end job 503); 17 done (readers: rebalance-exit, GET /positions, evaluated-month-end mark; all want the §8.4 ranking); 20 done (Help copy checked against §8.4 and §7.2 breakeven floor, stop never falls: calculations.py calculate_trailing_stop); 6 done (SC-HW-02/07 count steps and terms); 3,18 done; 4,5,11,19,21,23,24,25,26 N/A. First-time-right: 2026-12-23 pass B (review follow-ups) — 9 done (high review: 1 finding, exits dated before a non-default run, fixed); 10,13 done; 18 done (real-Postgres test for latest_run_date).",
           "test_scenarios": [
             "tests/test_positions_month_end_ranking.py",
             "tests/test_momentum_evaluated_postgres.py",
@@ -102,7 +102,7 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — check 1 (2 dp or 4 dp) should have caught that GET /positions rounds its prices; the high review did (open_r now comes from unrounded prices). Worked examples and reasons per open-r decision record §4; Trade History basis checked native. First-time-right: 2026-12-23 pass B — 1280px screenshot showed the ninth column pushed the row's actions off screen (px-4 cells, asserted in SC-POSDF-12).",
+          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — check 1 (2 dp or 4 dp) should have caught that GET /positions rounds its prices; the high review did (open_r now comes from unrounded prices). Worked examples and reasons per open-r decision record §4; Trade History basis checked native. First-time-right: 2026-12-23 pass B — 1280px screenshot showed the ninth column pushed the row's actions off screen (px-4 cells, asserted in SC-POSDF-12). First-time-right: 2026-12-23 pass A (review follow-up, To stop R) — 1 done (current_stop, entry and initial stop all native in get_positions_with_prices; row values are 2 dp); 2 done (60p share: 1.7R from rounded prices, 1.6R true; stop 0/null and split pending: null); 6,17 done (stopDistanceR read only by formatStopDistance on Positions; urgency order uses the %, unchanged); 11 raised (the % beside it has its own open decision, BLG-SPEC-232, left alone); 18 done (e2e makePosition derives the field from the row); 3 done; others N/A. First-time-right: 2026-12-23 pass B (review follow-up) — 9 done (null current_stop used to fail GET /positions, fixed; high review: 1 finding, fallback now in every stop field); 10,13,18 done.",
           "test_scenarios": [
             "tests/test_positions_open_r.py",
             "src/lib/openR.test.js",
