@@ -32,7 +32,7 @@
         "tests/e2e/system-status.spec.js",
         "tests/e2e/trade-entry-atr-preview.spec.js",
         "tests/test_add_position_stop_handling.py",
-        "tests/test_ai_app_notes_routes.py",
+        "tests/test_chat_answer_rating.py",
         "tests/test_ai_stop_time_check.py",
         "tests/test_briefing_chat_parameter_change_check.py",
         "tests/test_briefing_summary_ticker_check.py",
@@ -278,7 +278,7 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — change matrix: 3 note kinds x 4 surfaces (briefing summary, action, briefing chat, widget) x withheld or not; writers of code text grepped in ai_service.py; ai-system-text decision record §3-§4 followed; miss rate in sprint_planning_notes.md (0 of 5). First-time-right: 2026-12-23 pass B — high review found the routes' response models dropped summary_notes and response_notes (fixed, with route tests).",
           "test_scenarios": [
-            "tests/test_ai_app_notes_routes.py",
+            "tests/test_chat_answer_rating.py",
             "tests/test_ai_stop_time_check.py",
             "tests/test_briefing_summary_ticker_check.py",
             "tests/test_briefing_chat_parameter_change_check.py",
