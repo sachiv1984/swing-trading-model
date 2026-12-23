@@ -52,6 +52,7 @@ from database import (
 from utils.formatting import decimal_to_float
 from utils.ai_sampling import sample_ai_output
 from ai_models import CLAUDE_HAIKU_4_5
+from strategy_parameters import GRACE_PERIOD_DAYS
 from services.trade_r_basis import choose_trade_plan, r_achieved_on_plan_basis
 from utils.upstream_call import anthropic_retryable_exceptions, bounded_upstream_call, get_timeout
 
@@ -81,6 +82,7 @@ PROMPT_VERSION = "v1.4"
 # metrics_definitions.md §Debrief Stop-Hit Tolerance). The same v1.3 prompt
 # also carries this flag (one combined bump with ST-14; neither has shipped).
 STOP_HIT_TOLERANCE = 0.02
+EXIT_IN_GRACE = "not applicable, the exit was in the grace period, when stops are not enforced"
 _ENDPOINT = "POST /trades/{trade_id}/debrief"
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
@@ -124,16 +126,28 @@ def scan_prescriptive(text: str) -> bool:
 # suggesting a stop change, so it fails. The gap below the stop may be named
 # as the cause: "below/through the stop" is set aside before the check.
 _LOSS_WORD = (r"(?:declin\w*|fall\w*|fell|drop\w*|los(?:s|ses|e|es|ing)|lost|slid\w*|slip\w*"
-              r"|drawdowns?|erod\w*|erosion|giv(?:e|ing)\s+back|gave\s+back)")
+              r"|drawdowns?|erod\w*|erosion|giv(?:e|ing)\s+back|gave\s+back"
+              r"|downside|(?:go(?:es|ing)?|went)\s+down)")
 _BLAME_VERB = r"(?:allow|let|permit|enabl|caus)\w*"
 _NOT_BEFORE = r"(?<!not )(?<!n't )(?<!never )"
 # Within one sentence, and not across a word saying the loss was limited,
 # avoided or came later ("let you lock in gains before the price fell"); a
 # decimal point is not a sentence end.
 _IN_SENTENCE = r"(?:(?!\b(?:(?:limit|capp|contain|reduc|avoid)\w*|before|despite|no|without)\b)(?:[^.!?;\n]|\.(?=\d))){0,%d}?"
+# Between the stop and the verb, a joining word that brings its own subject
+# ("the stop was 1045.26 and the overnight gap caused ...") ends the match.
+# "after the entry", "after the exit" are times, not subjects.
+_SAME_SUBJECT = (r"(?:(?!\b(?:and|after|as|when|while|because|since|but)\s+"
+                 r"(?!(?:(?:the|a|an|its|your|this|that)\s+)?(?:entry|purchase|exit|peak|open|grace)\b)"
+                 r"(?:(?:the|a|an|its|your|this|that)\s+)?"
+                 r"(?:(?!(?:and|or|which|that|it|stops?)\b)[\w'-]+\s+){1,4}?" + _BLAME_VERB + r"\b)"
+                 r"(?!\b(?:(?:limit|capp|contain|reduc|avoid)\w*|before|despite|no|without)\b)"
+                 r"(?:[^.!?;\n]|\.(?=\d))){0,120}?")
+# "allowed you to keep most of the gain when the price dropped"
+_NOT_A_GAIN_KEPT = r"(?!(?:\s+[\w'-]+){0,3}?\s+(?:keep|lock|retain|protect|preserve|capture|secure)\b)"
 _STOP_BLAME_RES = [re.compile(p, re.IGNORECASE) for p in (
     # "the stop ... allowed ... the decline"
-    rf"\bstops?\b{_IN_SENTENCE % 120}{_NOT_BEFORE}\b{_BLAME_VERB}\b{_IN_SENTENCE % 60}\b{_LOSS_WORD}\b",
+    rf"(?<!\bnot the )(?<!\bnot your )\bstops?\b{_SAME_SUBJECT}{_NOT_BEFORE}\b{_BLAME_VERB}\b{_NOT_A_GAIN_KEPT}{_IN_SENTENCE % 60}\b{_LOSS_WORD}\b",
     # "the loss was caused by the stop"
     rf"\b{_LOSS_WORD}\b{_IN_SENTENCE % 60}{_NOT_BEFORE}\b(?:allowed|permitted|enabled|caused)\s+by\b"
     rf"{_IN_SENTENCE % 30}\bstops?\b",
@@ -552,7 +566,13 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
     exit_vs_stop = None
     if (not _is_stop_exit(trade.get("exit_reason")) and stop_at_exit is not None and stop_at_exit > 0
             and exit_price is not None and closing_exit):
-        exit_vs_stop = "at or below it" if exit_price <= stop_at_exit else "above it"
+        held = _num(trade.get("holding_days"))
+        if held is not None and held < GRACE_PERIOD_DAYS:
+            # §6.3: a stop is not enforced on days 0-9, so a price below it is
+            # not a missed stop.
+            exit_vs_stop = EXIT_IN_GRACE
+        else:
+            exit_vs_stop = "at or below it" if exit_price <= stop_at_exit else "above it"
 
     trailing_stop_exit = None
     if stop_at_exit is not None and entry is not None:

@@ -29,6 +29,8 @@ Last Updated: 2026-12-23
 - **Added at the user's direction (DEL-20261223-11), outside the sealed stories:** BLG-AI-48 (journal summary passes "should not be moved"), BLG-AI-49 (a manual exit's position against the stop), BLG-BE-252 (the briefing counts the entry day as grace, §6.2).
 - **More debrief sentences may be omitted.** Three checks were added. Of the 8 stored production sentences, only the STX one fails the two §13.2 checks; number words also reject output 4 ("six days earlier"), as ST-34 intends.
 - **Code reviews:** medium (9 findings) and low (2 findings), all fixed before the commits.
+- **Independent reviews after the PR opened (2026-12-23):** one agent for the Director of Quality role and one for the Product Owner role, neither of which wrote the work; both reviewed `3013dcfc3` and returned Approved with Comments, with no failed criterion. Fixed since: a manual exit on days 0–9 is no longer described as at or below an enforced stop (§6.3); the journal summary again withholds advice placed beside a negated change; the stop-blame check passes sentences that name another cause; real trade prices removed from the audit document. The reviewers have not seen these fixes. Left as it is: number words that count things ("sold in two parts") still fail, since the check fails closed by ruling; the live re-test (BLG-AI-45) will show how often a sentence is omitted.
+- **CI after the PR opened:** Playwright run 51404511584 failed on `a9f048f4c` (SC-POR-02 read a tooltip that was still closing). `3013dcfc3` makes the test read only the open tooltip; all 68 checks passed on it. The checks on the merged head are recorded under Merge Gate Confirmations.
 - **First-time-right pass A** was recorded before the code for ST-32 to ST-35, and after the build for ST-39 to ST-41.
 - **Local run:** 5,448 passed and 2 failed before the review fixes, then 997 passed on the affected files after them. The 2 failures (`tests/test_backend_import_path_isolation.py`) come from a leftover git-ignored `backend/mutants/` folder; both pass in a copy without it. CI Pytest Suite 51402119204 passed on `99268d06a`, with both tests in it.
 
@@ -45,7 +47,7 @@ Last Updated: 2026-12-23
 - [x] Strategy values checked: ST-40 and BLG-BE-252 — §6.2 grace (days 0–9), §8 exit conditions; no value changed
 - Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
 - Date: 2026-12-23
-- Comments: Approved by the engine that built the work, not by a separate reviewer. Post-merge ACs: BLG-AI-44 (ST-32), BLG-AI-41 (ST-33), BLG-AI-45 (ST-34), BLG-GOV-399 (ST-43)
+- Comments: First approved by the engine that built the work; a separate agent-mediated Director of Quality review then approved it with comments (2026-12-23, Notes above). Post-merge ACs: BLG-AI-44 (ST-32), BLG-AI-41 (ST-33), BLG-AI-45 (ST-34), BLG-GOV-399 (ST-43)
 
 ## Merge Gate Confirmations
 

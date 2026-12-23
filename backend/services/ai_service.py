@@ -761,18 +761,36 @@ def journal_summary_language_failures(text: Optional[str]) -> list:
     # BLG-AI-48 (v9.21; ruling DEL-20261223-11): the briefing's check, so a
     # sentence that negates or declines a change passes here too.
     change = parameter_change_failures(text, "POST /ai/journal-summary", "summary")
-    # The exemption must not show advice this check withheld before it: a
-    # second clause that carries the advice after a negated or declined one.
-    if not change and _SECOND_CLAUSE_ADVICE_RE.search(text) and _trading_change_found(text):
+    # The exemption covers a summary whose every change word is negated or
+    # declined. Any other one beside it may carry the advice ("Your stop
+    # should not be widened. Tightening it would help."), so it is withheld,
+    # as before the exemption.
+    if not change and _trading_change_found(text) and _change_word_left(text):
         change = ["trading_change"]
     return found + change
 
 
-# "Your stop should not be widened; it should be tightened.", "... and your
-# stops should be tightened."
-_SECOND_CLAUSE_ADVICE_RE = re.compile(
-    rf"(?:\b(?:it|they)|\band\s+(?:the|your)\s+(?:[\w-]+\s+){{1,3}}?)\s*(?:should|must|could|can|might|may|would|ought\s+to|needs?\s+to)\s+"
-    rf"(?:be\s+)?{_TC_VERB}\b", re.IGNORECASE)
+_CHANGE_WORD_RE = re.compile(rf"\b(?:{_TC_VERB}|{_TC_COMPARATIVE}|halv\w*|doubl\w*|trim\w*|shrink\w*|scal(?:e|ing))\b",
+                             re.IGNORECASE)
+
+
+def _change_word_left(text: str) -> bool:
+    """Whether a change word stands outside every negated or declined phrase.
+    "say that ..." declines only its own clause, so what follows "and" is
+    read too; "whether stops and sizing should be changed" stays declined."""
+    cuts = [0, *_sentence_ends(text), len(text)]
+    for sentence in (text[a:b] for a, b in zip(cuts, cuts[1:]) if b > a):
+        declined = _DECLINED_SUGGESTION_RE.search(sentence)
+        if declined:
+            after = sentence[declined.end():]
+            ends = [_CONTRAST_RE.search(after), _DECLINED_CLAUSE_END_RE.search(after)]
+            if declined.group(0).lower().endswith("that"):
+                ends.append(re.search(r"\band\b", after, re.IGNORECASE))
+            ends = [m.end() for m in ends if m]
+            sentence = sentence[:declined.start()] + " " + (after[min(ends):] if ends else "")
+        if _CHANGE_WORD_RE.search(_NEGATED_CHANGE_RE.sub(" ", sentence)):
+            return True
+    return False
 
 
 # ─── ST-39 (BLG-AI-29, v9.18): §13.2 check on the daily briefing and chat ──

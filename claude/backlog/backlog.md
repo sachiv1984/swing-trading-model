@@ -8633,7 +8633,7 @@ The journal summary check withholds sentences that negate or decline a change ("
 **Provisional-Target:** v9.21
 
 **Problem**
-A stored v1.1 production debrief says a manual exit at 767.2 came "before the trailing stop at exit (811.88) could be triggered", but the price was already below that stop. The prompt states the stop's position for stop exits only.
+A stored v1.1 production debrief says a manual exit came "before the trailing stop at exit […] could be triggered", but the price was already below that stop. The prompt states the stop's position for stop exits only.
 
 **Scope**
 - Pass a computed line for exits that are not stop exits: above the recorded stop, or at or below it

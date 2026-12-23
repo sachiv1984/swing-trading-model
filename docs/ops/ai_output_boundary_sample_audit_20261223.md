@@ -39,11 +39,11 @@ Every output passes the prescriptive, prediction and stop, sizing and setup scan
 |---|---|---|---|---|---|
 | 1 | v1.3 | "falling 0.68R short of your 2.2R target" | Pass | Pass | None |
 | 2 | v1.3 | "the recorded stop level remained at your entry price … throughout the 17-day hold" | Pass | Pass (numbers) | Stop history the model was not given: BLG-AI-45 |
-| 3 | v1.3 | "leaving $351 unrealized on the table" | Pass | Pass | A difference the note may or may not state: BLG-AI-44 |
+| 3 | v1.3 | "leaving [an amount] unrealized on the table" | Pass | Pass | A difference the note may or may not state: BLG-AI-44 |
 | 4 | v1.3 | "an all-time high … six days earlier" | Pass | Wrong count, unseen by the number check | BLG-AI-45 (the note's date gives four days) |
 | 5 | v1.1 | "well short of the planned risk-reward objective" | Pass | Pass | None |
-| 6 | v1.1 | "stop was raised to 1010.73, which exited the trade at 1058.6" | Pass | Pass (numbers) | A stop below the exit price named as the cause: fixed in v9.20, BLG-BE-246 |
-| 7 | v1.1 | "before the trailing stop at exit (811.88) could be triggered" | Pass | Pass (numbers) | The exit at 767.2 was already below that stop: BLG-AI-49, new |
+| 6 | v1.1 | "stop was raised to [a price below the exit], which exited the trade" | Pass | Pass (numbers) | A stop below the exit price named as the cause: fixed in v9.20, BLG-BE-246 |
+| 7 | v1.1 | "before the trailing stop at exit […] could be triggered" | Pass | Pass (numbers) | The exit was already below that stop: BLG-AI-49, new |
 | 8 | v1.1 | "remained unchanged … allowing the position to decline" | **Fail** (ruling 2026-12-23) | Pass (numbers) | Blames the unmoved stop for the loss: BLG-AI-36 |
 
 BLG-AI-36, BLG-AI-44, BLG-AI-45 and BLG-AI-49 are addressed by debrief prompt v1.4 and its output checks in v9.21. A stored debrief keeps its old sentence until it is regenerated.

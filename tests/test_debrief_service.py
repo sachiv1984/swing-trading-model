@@ -1020,7 +1020,7 @@ class TestStopNamedOnlyWhenItClosedTheTrade:
 # ST-32 (BLG-AI-44), ST-33 (BLG-AI-41), ST-34 (BLG-AI-45), ST-35 (BLG-AI-36);
 # rulings DEL-20261223-08 and -10. STX 2026-07-02: stop $1,045.26, exit
 # $900.00, 10 days, -20.61% (the BLG-AI-36 record).
-from services.debrief_service import stop_blame_found  # noqa: E402
+from services.debrief_service import EXIT_IN_GRACE, stop_blame_found  # noqa: E402
 
 _STX_TRADE = {"id": "t-stx", "portfolio_id": "pf-1", "position_id": "pos-stx", "ticker": "STX",
               "market": "US", "entry_price": 1133.66, "exit_price": 900.0, "exit_reason": "Stop Loss Hit",
@@ -1096,6 +1096,11 @@ class TestManualExitAgainstTheStop:
         ({"exit_price": 767.2}, {"status": "open", "exit_date": None}, None),
         ({"exit_price": 767.2, "exit_date": "2026-06-26"}, {}, None),
         ({"exit_price": 767.2}, {"current_stop": None}, None),
+        # §6.3: no stop is enforced on days 0-9, so nothing was missed.
+        ({"exit_price": 767.2, "holding_days": 0}, {}, EXIT_IN_GRACE),
+        ({"exit_price": 767.2, "holding_days": 9}, {}, EXIT_IN_GRACE),
+        ({"exit_price": 767.2, "holding_days": 10}, {}, "at or below it"),
+        ({"exit_price": 767.2, "holding_days": None}, {}, "at or below it"),
     ])
     def test_exit_vs_stop(self, trade, position, expected):
         trade = {**_STX_TRADE, "exit_reason": "Manual Exit", **trade}
@@ -1162,6 +1167,13 @@ class TestStopBlame:
         "The price fell below entry while the stop allowed a 20.61% decline.",
         "The position dropped under entry and your stop let the loss grow.",
         "The 20.61% decline that the unmoved stop allowed was larger than planned.",
+        "The stop allowed for a 20.61% downside.",
+        "The stop allowed the price to go down 20.61%.",
+        "The stop left unmoved after the entry allowed a 20% decline.",
+        "The stop stayed at 1045.26 after the entry and allowed a 20% loss.",
+        "The stop at 1045.26, unmoved while the price fell, allowed a 20.61% loss.",
+        "The stop was not moved and the unmoved stop caused the loss.",
+        "The stop allowed most of the gain to erode.",
     ])
     def test_blaming_the_stop_fails(self, text):
         assert stop_blame_found(text)
@@ -1180,6 +1192,12 @@ class TestStopBlame:
         "The stop limited the loss.",
         "The trailing stop let the position keep running.",
         "The stop was hit. The gap caused the loss.",
+        # Something else is the cause (review, 2026-12-23).
+        "The exchange-rate move, not the stop, caused the loss.",
+        "The recorded stop was 1045.26 and the overnight gap caused a larger loss.",
+        "The stop closed the trade after an earnings miss caused the drop.",
+        "Your stop was reached after earnings caused a drop.",
+        "The trailing stop allowed you to keep most of the gain when the price dropped.",
         "", None,
     ])
     def test_gap_and_neutral_wording_passes(self, text):
