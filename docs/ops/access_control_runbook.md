@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-23 (EPIC-03, v9.21 — the repository is private, so GitHub Pages is off); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §5.1 records the live checks; the access layer is in place); prior — 2026-12-23 (ST-27, EPIC-03, v9.21, BLG-OPS-234 — the Worker's edge secret must be type Secret; `deploy.yml` checks it before deploying); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-23 (BLG-SEC-52 — §5.1 lists what must be done before the repository is public again); prior — 2026-12-23 (EPIC-03, v9.21 — the repository is private, so GitHub Pages is off); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §5.1 records the live checks; the access layer is in place); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-48 (ST-09, EPIC-02, v9.20); decision RISK-02, 2026-12-17 (`sprint_backlog.md` §Product Owner Sign-Off)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -142,7 +142,7 @@ The lock went on 2026-12-21. All HTTP checks below were made without signing in,
 
 Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. Four runs failed after the switch-on for reasons other than access: `alert-evaluation.yml` 50795075976 started at 11:55 UTC while the API key was being rotated, and passed at 11:58; `post-deploy-stop-health.yml` failed twice on a wrong field name (BLG-OPS-235); `backtest.yml` 51000140837 imported its data and then stopped on its own P&L-change alarm.
 
-**Later the same day:** the owner made the GitHub repository private, because database backups and one workflow's log held portfolio data that signed-in GitHub users could read. GitHub Pages switched off with it, so the old address now answers 404 instead of redirecting. **Do not make the repository public again before `BLG-SEC-52` ships.** `BLG-OPS-245` covers the CI minutes limit and the lost branch protection.
+**Later the same day:** the owner made the GitHub repository private, because database backups and one workflow's log held portfolio data that signed-in GitHub users could read. GitHub Pages switched off with it, so the old address now answers 404 instead of redirecting. **Do not make the repository public again before `BLG-SEC-52` is complete:** the change merged, the owner's key tested on an encrypted backup, and the older plain dumps and run logs deleted. Merging the change alone is not enough. `BLG-OPS-245` covers the CI minutes limit and the lost branch protection.
 
 ## 6. Rollback
 
@@ -153,6 +153,7 @@ Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. F
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.5 | 2026-12-23 | BLG-SEC-52: §5.1 lists what must be done before the repository is public again. |
 | 1.4 | 2026-12-23 | The repository became private (owner's decision): §2, §5.1 and §6 say GitHub Pages is off, and §5.1 says what must ship before it is public again (BLG-SEC-52). |
 | 1.3 | 2026-12-23 | ST-26 (BLG-SEC-48, EPIC-03, v9.21): §5.1 records the live checks; §4 gains the v9.21 workflows and the site check. |
 | 1.2 | 2026-12-23 | ST-27 (BLG-OPS-234, EPIC-03, v9.21): §3 Part A step 6 says the Worker value must be type Secret, why, and what to do when the deploy check stops. The deploy log shows only wrangler lines that cannot hold a variable value, and preview URLs are off (`edge/wrangler.toml`). `API_ORIGIN`, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` still appear in the step's settings: they are not confidential (the sign-in redirect and this repository show them to anyone). |

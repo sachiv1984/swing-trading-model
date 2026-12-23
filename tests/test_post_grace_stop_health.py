@@ -3,6 +3,7 @@ ST-18 (BLG-OPS-179, EPIC-03, v9.11) — the post-deploy stop health check fails
 on a fixture with a non-§11 multiplier or a missing post-grace stop, and the
 workflow alerts through the existing Telegram path.
 """
+import json
 import importlib.util
 from pathlib import Path
 
@@ -198,3 +199,19 @@ def test_the_positions_read_comes_after_the_warm_up(capsys):
     with patch.object(stop_health.urllib.request, "urlopen", side_effect=fake_urlopen):
         assert stop_health.main(["--api-url", "https://api.example", "--api-key", "k"]) == 0
     assert order == [("health", 60), ("positions", 60)]
+
+
+def test_with_a_details_file_the_log_has_counts_and_no_tickers(tmp_path, capsys):
+    positions = [
+        {"ticker": "AMD", "status": "open", "grace_period": False, "stop_price_native": None,
+         "active_atr_multiplier": 2.0, "holding_days": 30},
+        {"ticker": "NVDA", "status": "open", "grace_period": False, "stop_price_native": 90.0,
+         "active_atr_multiplier": None, "stop_calculated_at": None, "holding_days": 10},
+    ]
+    fixture, details = tmp_path / "positions.json", tmp_path / "details.txt"
+    fixture.write_text(json.dumps(positions))
+    assert stop_health.main(["--fixture", str(fixture), "--details-file", str(details)]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL: 1 stop-health violation(s)" in out and "PENDING: 1 position(s)" in out
+    assert "AMD" not in out and "NVDA" not in out
+    assert "AMD: post-grace position has no stop" in details.read_text() and "NVDA" in details.read_text()

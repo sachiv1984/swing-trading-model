@@ -66,7 +66,7 @@ jobs:
           MESSAGE="Staging smoke test FAILED (independent scheduled run, not tied to a deploy). ${RUN_URL}"
           echo "$MESSAGE"
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-            curl -sS --max-time 30 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            curl -sS -o /dev/null -w "Telegram HTTP %{http_code}\n" --max-time 30 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=${MESSAGE}"
           else
