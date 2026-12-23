@@ -28,8 +28,8 @@ _POSITIONS = [
     {"ticker": "WDC", "market": "US", "current_price": 50.0, "current_stop": 51.0, "pnl_pct": -2.0,
      "pnl": -20.0, "holding_days": 3, "risk_off_exit": False, "stop_calculated_at": None},
 ]
-NVDA_NOTE = "(NVDA stop last recalculated 2026-10-12 21:05 UTC)"
-WDC_NOTE = "(WDC stop not recalculated since entry)"
+NVDA_NOTE = "NVDA stop last recalculated 2026-10-12 21:05 UTC."
+WDC_NOTE = "WDC stop not recalculated since entry."
 
 
 @pytest.fixture
@@ -61,68 +61,74 @@ def _audit_result(db):
 
 # ─── Detection (AC 1) ─────────────────────────────────────────────────────
 
+def _texts(result):
+    """(note texts, outcome) of a stop-time check; every note is a stop_time note."""
+    notes, outcome = result
+    assert all(n["kind"] == "stop_time" for n in notes)
+    return [n["text"] for n in notes], outcome
+
+
 def _check(text, own_ticker=None):
-    from services.ai_service import _append_missing_stop_times
-    return _append_missing_stop_times(text, _POSITIONS, "POST /ai/chat", "response", "v1.1", own_ticker)
+    from services.ai_service import _missing_stop_time_notes
+    return _texts(_missing_stop_time_notes(text, _POSITIONS, "POST /ai/chat", "response", "v1.1", own_ticker))
 
 
 class TestDetection:
     def test_stop_without_time_is_caught(self):
         text = "NVDA is near its trailing stop."
-        assert _check(text) == (f"{text} {NVDA_NOTE}", "appended")
+        assert _check(text) == ([NVDA_NOTE], "appended")
 
     def test_stop_with_full_label_passes(self):
         text = "NVDA's stop (last recalculated 2026-10-12 21:05 UTC) is close."
-        assert _check(text) == (text, None)
+        assert _check(text) == ([], None)
 
     def test_stop_with_date_only_passes(self):
         text = "NVDA's stop of £450.00, set on 2026-10-12, is close."
-        assert _check(text) == (text, None)
+        assert _check(text) == ([], None)
 
     def test_null_stop_phrase_passes(self):
         text = "WDC is below its stop, which has not recalculated since entry."
-        assert _check(text) == (text, None)
+        assert _check(text) == ([], None)
 
     def test_null_stop_without_phrase_is_caught(self):
         text = "WDC breached its stop."
-        assert _check(text) == (f"{text} {WDC_NOTE}", "appended")
+        assert _check(text) == ([WDC_NOTE], "appended")
 
     def test_text_without_stop_is_not_flagged(self):
-        assert _check("NVDA is up 4% today.") == ("NVDA is up 4% today.", None)
+        assert _check("NVDA is up 4% today.") == ([], None)
 
     def test_ticker_not_an_open_position_is_ignored(self):
-        assert _check("TSLA hit its stop yesterday.") == ("TSLA hit its stop yesterday.", "unattributed")
+        assert _check("TSLA hit its stop yesterday.") == ([], "unattributed")
 
     def test_no_ticker_logs_unattributed_and_appends_nothing(self, caplog):
         text = "Two positions are near their stops."
         with caplog.at_level(logging.WARNING, logger="services.ai_service"):
-            assert _check(text) == (text, "unattributed")
+            assert _check(text) == ([], "unattributed")
         assert any("ticker=unattributed action=unattributed_no_append" in r.getMessage() for r in caplog.records)
 
     def test_ticker_matched_as_whole_word_only(self):
-        assert _check("NVDAX is near its stop.") == ("NVDAX is near its stop.", "unattributed")
+        assert _check("NVDAX is near its stop.") == ([], "unattributed")
 
     def test_each_ticker_appended_once_in_order(self):
         text = "WDC breached its stop. NVDA is near its stop. NVDA's stop is tight."
         out, outcome = _check(text)
-        assert out == f"{text} {WDC_NOTE} {NVDA_NOTE}"
-        assert out.count(NVDA_NOTE) == 1 and outcome == "appended"
+        assert out == [WDC_NOTE, NVDA_NOTE] and outcome == "appended"
 
     def test_action_own_ticker_attributed(self):
         out, outcome = _check("Within 3% of trailing stop — watch closely.", own_ticker="NVDA")
-        assert out.endswith(f" {NVDA_NOTE}") and outcome == "appended"
+        assert out == [NVDA_NOTE] and outcome == "appended"
 
     def test_unparseable_timestamp_quoted_raw_counts_as_present(self):
-        from services.ai_service import _append_missing_stop_times
+        from services.ai_service import _missing_stop_time_notes
         positions = [{"ticker": "MU", "stop_calculated_at": "yesterday evening"}]
         text = "MU's stop (stop last recalculated yesterday evening) is close."
-        assert _append_missing_stop_times(text, positions, "POST /ai/chat", "response", "v1.1") == (text, None)
+        assert _missing_stop_time_notes(text, positions, "POST /ai/chat", "response", "v1.1") == ([], None)
 
     def test_fails_open(self, caplog):
         from services import ai_service
         with patch.object(ai_service, "_stop_time_present", side_effect=RuntimeError("boom")), \
              caplog.at_level(logging.ERROR, logger="services.ai_service"):
-            assert _check("NVDA is near its stop.") == ("NVDA is near its stop.", "error")
+            assert _check("NVDA is near its stop.") == ([], "error")
         assert any("stop-time check failed" in r.getMessage() for r in caplog.records)
 
 
@@ -136,9 +142,13 @@ class TestBriefing:
         ]})
         with caplog.at_level(logging.WARNING, logger="services.ai_service"):
             result, sample = _run("generate_daily_briefing", text=body)
-        assert result["summary"] == f"NVDA is near its trailing stop. {NVDA_NOTE}"
-        assert result["actions"][0]["description"] == f"Within 3% of trailing stop. {NVDA_NOTE}"
-        assert result["actions"][1]["description"] == "Stop breached (stop not recalculated since entry)."
+        # ST-08 (BLG-UX-07, v9.21): notes sit beside the model text, not in it.
+        note = [{"kind": "stop_time", "text": NVDA_NOTE}]
+        assert (result["summary"], result["summary_notes"]) == ("NVDA is near its trailing stop.", note)
+        first, second = result["actions"]
+        assert (first["description"], first["description_notes"]) == ("Within 3% of trailing stop.", note)
+        assert second["description"] == "Stop breached (stop not recalculated since entry)."
+        assert second["description_notes"] == []
         assert result["actions"][0]["type"] == "MONITOR" and result["actions"][0]["ticker"] == "NVDA"
         assert _audit_result(db) == "stop_time_missing_appended"
         warnings = [r.getMessage() for r in caplog.records if "stop-time check" in r.getMessage()]
@@ -151,7 +161,7 @@ class TestBriefing:
     def test_clean_briefing_records_pass(self, db):
         body = json.dumps({"summary": "All quiet.", "actions": []})
         result, _ = _run("generate_daily_briefing", text=body)
-        assert result["summary"] == "All quiet."
+        assert (result["summary"], result["summary_notes"]) == ("All quiet.", [])
         assert _audit_result(db) == "pass"
 
     def test_unattributed_only_records_unattributed(self, db):
@@ -170,7 +180,7 @@ class TestBriefing:
 
     def test_unparseable_response_still_audited_then_falls_back(self, db):
         result, _ = _run("generate_daily_briefing", text="not json")
-        assert result["summary"] is None and result["error"]
+        assert result["summary"] is None and result["summary_notes"] == [] and result["error"]
         db.create_claude_audit_entry.assert_called_once()
         assert _audit_result(db) is None
 
@@ -180,8 +190,8 @@ class TestChat:
         raw = "NVDA is closest to its trailing stop, 2.8% above £450.00."
         with caplog.at_level(logging.WARNING, logger="services.ai_service"):
             result, sample = _run("ai_chat", "Which stop is closest?", text=raw)
-        assert result["response"] == f"{raw} {NVDA_NOTE}"
-        assert result["response"].count(NVDA_NOTE) == 1
+        assert result["response"] == raw
+        assert result["response_notes"] == [{"kind": "stop_time", "text": NVDA_NOTE}]
         assert _audit_result(db) == "stop_time_missing_appended"
         assert any("endpoint=POST /ai/chat field=response ticker=NVDA action=appended prompt_version=v1.4"
                    in r.getMessage() for r in caplog.records)
@@ -190,7 +200,7 @@ class TestChat:
     def test_response_with_time_unchanged(self, db):
         raw = "NVDA's stop was last recalculated 2026-10-12 21:05 UTC."
         result, _ = _run("ai_chat", "q", text=raw)
-        assert result["response"] == raw
+        assert (result["response"], result["response_notes"]) == (raw, [])
         assert _audit_result(db) == "pass"
 
     def test_check_failure_returns_model_text(self, db):

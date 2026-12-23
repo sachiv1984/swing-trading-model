@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from services.ai_service import _append_missing_stop_times
+from services.ai_service import _missing_stop_time_notes
 
 _POSITIONS = [
     {"ticker": "NVDA", "market": "US", "current_price": 470.0, "current_stop": 450.0,
@@ -28,36 +28,43 @@ _POSITIONS = [
 ]
 _MU = {"ticker": "MU", "market": "US", "current_price": 100.0, "current_stop": 95.0, "pnl": 1.0,
        "risk_off_exit": False, "stop_calculated_at": datetime(2026, 10, 20, 21, 5, tzinfo=timezone.utc)}
-NVDA_NOTE = "(NVDA stop last recalculated 2026-10-12 21:05 UTC)"
-MU_NOTE = "(MU stop last recalculated 2026-10-20 21:05 UTC)"
-VOD_NOTE = "(VOD.L stop not recalculated since entry)"
+NVDA_NOTE = "NVDA stop last recalculated 2026-10-12 21:05 UTC."
+MU_NOTE = "MU stop last recalculated 2026-10-20 21:05 UTC."
+VOD_NOTE = "VOD.L stop not recalculated since entry."
+
+
+def _texts(result):
+    """(note texts, outcome) of a stop-time check; every note is a stop_time note."""
+    notes, outcome = result
+    assert all(n["kind"] == "stop_time" for n in notes)
+    return [n["text"] for n in notes], outcome
 
 
 def _check(text, focus=None, own=None, endpoint="POST /ai/chat"):
-    return _append_missing_stop_times(text, _POSITIONS, endpoint, "response", "v1.2",
-                                      own_ticker=own, focus_ticker=focus)
+    return _texts(_missing_stop_time_notes(text, _POSITIONS, endpoint, "response", "v1.2",
+                                           own_ticker=own, focus_ticker=focus))
 
 
 class TestFocusAttribution:
     def test_focused_reply_without_ticker_gets_note(self, caplog):
         text = "Your stop is at £450."
         with caplog.at_level(logging.WARNING):
-            assert _check(text, focus="NVDA") == (f"{text} {NVDA_NOTE}", "appended")
+            assert _check(text, focus="NVDA") == ([NVDA_NOTE], "appended")
         assert any("ticker=NVDA action=appended prompt_version=v1.2 attribution=focus" in r.getMessage()
                    for r in caplog.records)
 
     def test_without_focus_still_unattributed(self):
         text = "Your stop is at £450."
-        assert _check(text) == (text, "unattributed")
+        assert _check(text) == ([], "unattributed")
 
     def test_focus_not_held_stays_unattributed(self):
         text = "Your stop is at £450."
-        assert _check(text, focus="AAPL") == (text, "unattributed")
+        assert _check(text, focus="AAPL") == ([], "unattributed")
 
     def test_sentence_naming_another_holding_not_given_to_focus(self, caplog):
         text = "VOD.L is below its stop."
         with caplog.at_level(logging.WARNING):
-            assert _check(text, focus="NVDA") == (f"{text} {VOD_NOTE}", "appended")
+            assert _check(text, focus="NVDA") == ([VOD_NOTE], "appended")
         assert not any("attribution=focus" in r.getMessage() for r in caplog.records)
 
     def test_sentence_naming_a_ticker_not_held_not_given_to_focus(self, caplog):
@@ -68,15 +75,14 @@ class TestFocusAttribution:
                                    "stop_calculated_at": datetime(2026, 10, 20, 21, 5, tzinfo=timezone.utc)}]
         text = "TSLA's stop was hit last week."
         with caplog.at_level(logging.WARNING):
-            out, outcome = _append_missing_stop_times(text, positions, "POST /ai/chat", "response", "v1.2",
-                                                      focus_ticker="MU")
-        assert (out, outcome) == (text, "unattributed")
-        assert "MU stop" not in out
+            out, outcome = _texts(_missing_stop_time_notes(text, positions, "POST /ai/chat", "response", "v1.2",
+                                                           focus_ticker="MU"))
+        assert (out, outcome) == ([], "unattributed")
         assert "attribution=focus" not in caplog.text
 
     def test_non_ticker_words_do_not_block_focus(self):
         out, outcome = _check("Your stop is above the MA and ATR stays OK.", focus="NVDA")
-        assert (out, outcome) == (f"Your stop is above the MA and ATR stays OK. {NVDA_NOTE}", "appended")
+        assert (out, outcome) == ([NVDA_NOTE], "appended")
 
     @pytest.mark.parametrize("text", [
         "Your stop was hit at 3 PM.",
@@ -89,34 +95,34 @@ class TestFocusAttribution:
         # ST-26 (BLG-AI-25, EPIC-04, v9.15): the five sentences in BLG-AI-25's
         # Problem, with focus MU held, get the MU note (v9.13 behaviour).
         positions = _POSITIONS + [_MU]
-        out, outcome = _append_missing_stop_times(text, positions, "POST /ai/chat", "response", "v1.2",
-                                                  focus_ticker="MU")
-        assert (out, outcome) == (f"{text} {MU_NOTE}", "appended")
+        out, outcome = _texts(_missing_stop_time_notes(text, positions, "POST /ai/chat", "response", "v1.2",
+                                                       focus_ticker="MU"))
+        assert (out, outcome) == ([MU_NOTE], "appended")
 
     def test_focus_named_by_itself_still_attributed(self):
         assert _check("NVDA: stop at £450.", focus="NVDA")[1] == "appended"
 
     def test_focus_suffix_folded(self):
         text = "Your stop has not moved."
-        assert _check(text, focus="VOD") == (f"{text} {VOD_NOTE}", "appended")
+        assert _check(text, focus="VOD") == ([VOD_NOTE], "appended")
 
     def test_focused_reply_with_time_passes(self):
         text = "Your stop, last recalculated 2026-10-12, is at £450."
-        assert _check(text, focus="NVDA") == (text, None)
+        assert _check(text, focus="NVDA") == ([], None)
 
 
 class TestActionTickerCase:
     def test_lower_case_held_action_ticker_gets_note(self):
         text = "Price is through the stop."
-        out = _append_missing_stop_times(text, _POSITIONS, "POST /ai/daily-briefing",
-                                         "actions[0].description", "v1.3", own_ticker="nvda")
-        assert out == (f"{text} {NVDA_NOTE}", "appended")
+        out = _texts(_missing_stop_time_notes(text, _POSITIONS, "POST /ai/daily-briefing",
+                                              "actions[0].description", "v1.3", own_ticker="nvda"))
+        assert out == ([NVDA_NOTE], "appended")
 
     def test_action_focus_rule_not_applied(self):
         # Briefing actions keep their own_ticker behaviour only (ruling condition 4).
         text = "VOD.L is below its stop."
-        out = _append_missing_stop_times(text, _POSITIONS, "POST /ai/daily-briefing",
-                                         "actions[0].description", "v1.3", own_ticker="NVDA")
+        out = _texts(_missing_stop_time_notes(text, _POSITIONS, "POST /ai/daily-briefing",
+                                              "actions[0].description", "v1.3", own_ticker="NVDA"))
         assert out[1] == "appended" and NVDA_NOTE in out[0] and VOD_NOTE in out[0]
 
 
@@ -144,7 +150,8 @@ def _chat(question, context, text):
 def test_chat_focused_on_position_gets_note_and_raw_text_sampled(db):
     raw = "Your stop is at £450."
     result, sample = _chat("Where is my stop?", {"ticker": "NVDA"}, raw)
-    assert result["response"] == f"{raw} {NVDA_NOTE}"
+    assert result["response"] == raw
+    assert result["response_notes"] == [{"kind": "stop_time", "text": NVDA_NOTE}]
     assert sample.call_args.args[1] == raw
     assert db.create_claude_audit_entry.call_args.kwargs["compliance_check_result"] == "stop_time_missing_appended"
 

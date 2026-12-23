@@ -19,19 +19,26 @@ from datetime import datetime, timezone
 
 import pytest
 
-from services.ai_service import _append_missing_stop_times, _summary_ticker_caveat
+from services.ai_service import _missing_stop_time_notes, _summary_ticker_caveat
 
 _MU = {"ticker": "MU", "market": "US", "current_price": 100.0, "current_stop": 95.0, "pnl": 1.0,
        "risk_off_exit": False, "stop_calculated_at": datetime(2026, 10, 20, 21, 5, tzinfo=timezone.utc)}
 _PM = {"ticker": "PM", "market": "US", "current_price": 120.0, "current_stop": 110.0, "pnl": 1.0,
        "risk_off_exit": False, "stop_calculated_at": datetime(2026, 10, 21, 21, 5, tzinfo=timezone.utc)}
-MU_NOTE = "(MU stop last recalculated 2026-10-20 21:05 UTC)"
-PM_NOTE = "(PM stop last recalculated 2026-10-21 21:05 UTC)"
+MU_NOTE = "MU stop last recalculated 2026-10-20 21:05 UTC."
+PM_NOTE = "PM stop last recalculated 2026-10-21 21:05 UTC."
+
+
+def _texts(result):
+    """(note texts, outcome) of a stop-time check; every note is a stop_time note."""
+    notes, outcome = result
+    assert all(n["kind"] == "stop_time" for n in notes)
+    return [n["text"] for n in notes], outcome
 
 
 def _chat(text, positions=(_MU,), focus="MU"):
-    return _append_missing_stop_times(text, list(positions), "POST /ai/chat", "response", "v1.2",
-                                      focus_ticker=focus)
+    return _texts(_missing_stop_time_notes(text, list(positions), "POST /ai/chat", "response", "v1.2",
+                                           focus_ticker=focus))
 
 
 class TestChatFocusRule:
@@ -39,13 +46,12 @@ class TestChatFocusRule:
         # ST-20 AC 2, first sentence: focus MU held, PM not held -> no MU note.
         text = "PM's stop was hit last week."
         out, outcome = _chat(text)
-        assert (out, outcome) == (text, "unattributed")
-        assert "MU stop" not in out
+        assert (out, outcome) == ([], "unattributed")
 
     def test_pm_after_a_time_still_gets_the_focus_note(self):
         # ST-20 AC 2, second sentence.
         text = "Your stop was hit at 3 PM."
-        assert _chat(text) == (f"{text} {MU_NOTE}", "appended")
+        assert _chat(text) == ([MU_NOTE], "appended")
 
     @pytest.mark.parametrize("text", [
         "Your stop was hit at 3:30 PM.",
@@ -58,7 +64,7 @@ class TestChatFocusRule:
         "Your stop held while RISK ON.",
     ])
     def test_usual_usages_still_get_the_focus_note(self, text):
-        assert _chat(text) == (f"{text} {MU_NOTE}", "appended")
+        assert _chat(text) == ([MU_NOTE], "appended")
 
     @pytest.mark.parametrize("text", [
         "You bought 100 PM shares and the stop was hit.",
@@ -68,11 +74,11 @@ class TestChatFocusRule:
         "AM stop was hit.",
     ])
     def test_other_collisions_as_tickers_are_not_given_to_the_focus(self, text):
-        assert _chat(text) == (text, "unattributed")
+        assert _chat(text) == ([], "unattributed")
 
     def test_a_held_collision_ticker_is_still_cited(self):
         text = "PM's stop was hit last week."
-        assert _chat(text, positions=(_MU, _PM)) == (f"{text} {PM_NOTE}", "appended")
+        assert _chat(text, positions=(_MU, _PM)) == ([PM_NOTE], "appended")
 
 
 class TestBriefingSummaryCheck:
@@ -95,7 +101,7 @@ class TestBriefingSummaryCheck:
     ])
     def test_a_collision_used_as_a_ticker_is_caveated(self, token, summary):
         assert _summary_ticker_caveat(summary, [], "") == (
-            f"(Note: {token} is not one of your open positions or today's top signals.)", "appended")
+            f"{token} is not one of your open positions or today's top signals.", "appended")
 
     def test_a_held_or_context_collision_ticker_is_not_caveated(self):
         assert _summary_ticker_caveat("PM rallied after earnings.", ["PM"], "") == (None, None)

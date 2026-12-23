@@ -41,12 +41,12 @@ _TICKERS = ["NVDA", "VOD.L", "AAPL"]
 class TestDetection:
     def test_unknown_ticker_caught(self):
         assert _summary_ticker_caveat("Consider NEW_SIGNAL today.", _TICKERS, _CONTEXT) == (
-            "(Note: NEW_SIGNAL is not one of your open positions or today's top signals.)", "appended")
+            "NEW_SIGNAL is not one of your open positions or today's top signals.", "appended")
 
     def test_several_unknown_tickers_in_first_appearance_order_once_each(self):
         caveat, outcome = _summary_ticker_caveat("TSLA rallied; MSFT too. TSLA again.", _TICKERS, _CONTEXT)
         assert outcome == "appended"
-        assert caveat == "(Note: TSLA, MSFT are not among your open positions or today's top signals.)"
+        assert caveat == "TSLA, MSFT are not among your open positions or today's top signals."
 
     def test_context_tickers_pass_unchanged(self):
         text = "NVDA and VOD are held; AAPL leads today's signals. SPY is above its MA200 and FTSE is Risk-On."
@@ -126,7 +126,10 @@ def test_briefing_unknown_ticker_gets_caveat_logged_and_counted(db, caplog):
     raw = "NEW_SIGNAL shows strong momentum."
     with caplog.at_level(logging.WARNING):
         result, sample, body = _brief(raw)
-    assert result["summary"] == f"{raw} (Note: NEW_SIGNAL is not one of your open positions or today's top signals.)"
+    assert result["summary"] == raw
+    assert result["summary_notes"] == [{
+        "kind": "ticker_outside_context",
+        "text": "NEW_SIGNAL is not one of your open positions or today's top signals."}]
     assert sample.call_args.args[1] == body
     assert _audit(db) == "ticker_outside_context_appended"
     msgs = [r.getMessage() for r in caplog.records]
@@ -137,13 +140,16 @@ def test_briefing_unknown_ticker_gets_caveat_logged_and_counted(db, caplog):
 def test_briefing_caveat_follows_stop_time_note(db):
     raw = "NVDA is near its stop; TSLA is rising."
     result, _, _ = _brief(raw)
-    assert result["summary"] == (f"{raw} (NVDA stop last recalculated 2026-10-12 21:05 UTC) "
-                                 "(Note: TSLA is not one of your open positions or today's top signals.)")
+    assert result["summary"] == raw
+    # Stop-time notes first, then the caveat.
+    assert result["summary_notes"] == [
+        {"kind": "stop_time", "text": "NVDA stop last recalculated 2026-10-12 21:05 UTC."},
+        {"kind": "ticker_outside_context", "text": "TSLA is not one of your open positions or today's top signals."}]
     assert _audit(db) == "stop_time_missing_appended+ticker_outside_context_appended"
 
 
 def test_briefing_context_only_summary_unchanged(db):
     raw = "NVDA and VOD.L are open; AAPL leads the signals."
     result, _, _ = _brief(raw)
-    assert result["summary"] == raw
+    assert result["summary"] == raw and result["summary_notes"] == []
     assert _audit(db) == "pass"

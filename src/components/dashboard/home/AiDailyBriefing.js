@@ -8,6 +8,7 @@ import AiDisclaimer from '../../shared/AiDisclaimer';
 import { useQuietDay, useQuietDayFold } from "./QuietDay";
 import { MORNING_BRIEFING_KEYS, shownCount } from "../../../lib/quietDay";
 import { FOCUS_RING } from "../../../lib/focusRing";
+import AppNote from "../../ai/AppNote";
 
 const STORAGE_KEY = 'ai-briefing-collapsed-sections-v1';
 
@@ -105,7 +106,7 @@ export default function AiDailyBriefing() {
       // {ticker, position_id} only; the briefing summary string was rejected
       // (422) on every question. The chat builds the portfolio context itself.
       const data = await api.ai.chat(chatQuestion.trim());
-      setChatResponse(data.response);
+      setChatResponse(data);
     } catch {
       setChatError('Unable to get a response. Try again.');
     } finally {
@@ -199,9 +200,13 @@ export default function AiDailyBriefing() {
             collapsed={!!collapsed.market_context}
             onToggle={toggleSection}
           >
-            {briefing.summary
-              ? <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed pt-2">{briefing.summary}</p>
-              : <p className="text-xs text-slate-600 dark:text-slate-400 italic pt-2">No market context available.</p>}
+            {briefing.summary && (
+              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed pt-2">{briefing.summary}</p>
+            )}
+            <AppNote notes={briefing.summary_notes} />
+            {!briefing.summary && !briefing.summary_notes?.length && (
+              <p className="text-xs text-slate-600 dark:text-slate-400 italic pt-2">No market context available.</p>
+            )}
           </Section>
 
           {/* Signals */}
@@ -220,11 +225,11 @@ export default function AiDailyBriefing() {
                     >
                       {action.type}
                     </span>
-                    <span>
+                    <div>
                       <span className="font-semibold text-slate-900 dark:text-white">{action.ticker}</span>
-                      {' — '}
-                      {action.description}
-                    </span>
+                      {action.description && ` — ${action.description}`}
+                      <AppNote notes={action.description_notes} />
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -267,9 +272,12 @@ export default function AiDailyBriefing() {
                 <p className="text-xs text-rose-400" data-testid="briefing-chat-error">{chatError}</p>
               )}
               {chatResponse && (
-                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed" data-testid="briefing-chat-response">
-                  {chatResponse}
-                </p>
+                <div data-testid="briefing-chat-response">
+                  {chatResponse.response && (
+                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{chatResponse.response}</p>
+                  )}
+                  <AppNote notes={chatResponse.response_notes} />
+                </div>
               )}
             </div>
           </Section>

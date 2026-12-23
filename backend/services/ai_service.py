@@ -10,20 +10,21 @@ Contract: docs/specs/api_contracts/ai_endpoints.md v1.31
 Post-generation stop-time check (ST-04, BLG-AI-10, v9.12; AI Compliance &
 Governance Officer ruling, ESC-EXEC-20261013-01): when a briefing or chat
 response cites a position's stop without its recalculation time, code
-appends "(<TICKER> <_stop_recalculated_label()>)" after the model's text in
-that field. This is a deterministic, code-authored addition built only from
+returns "<TICKER> <_stop_recalculated_label()>." as a note beside that
+field. This is a deterministic, code-authored addition built only from
 the context the model was given: model text is never edited, reordered or
 removed, and the boundary-sample hook receives the raw model output.
 Every miss is logged and counted in claude_audit_log.compliance_check_result.
 
 Summary ticker check (ST-17, BLG-AI-16, v9.13; ruling ESC-EXEC-20261027-02):
 a ticker named in the briefing summary that is outside the context gets a
-code-written caveat appended the same way, logged and counted.
+code-written caveat the same way, logged and counted.
 
 §13.2 parameter-change check (ST-39, BLG-AI-29, v9.18; ruling
 ESC-EXEC-20261120-01): briefing summary, action descriptions and chat
 answers that suggest changing stops, sizing or setups are regenerated once,
-then replaced by code-written text; logged and counted the same way.
+then withheld; logged and counted the same way. Code-written text is returned
+in *_notes fields, never inside model text (ST-08, BLG-UX-07, v9.21).
 """
 
 import hashlib
@@ -244,10 +245,17 @@ def _stop_time_present(text: str, position: dict) -> bool:
     return _NOT_RECALCULATED_RE.search(text) is not None
 
 
-def _append_missing_stop_times(text, positions: list, endpoint: str, field: str,
-                               prompt_version: str, own_ticker: Optional[str] = None,
-                               focus_ticker: Optional[str] = None):
-    """Return (text, outcome) for one response field. outcome is None (no
+def _app_note(kind: str, text: str) -> dict:
+    """One code-written note, returned beside the model text it belongs to and
+    never inside it (ST-08, BLG-UX-07, v9.21; ai_endpoints.md §App-written
+    notes). kind: stop_time, ticker_outside_context or withheld."""
+    return {"kind": kind, "text": text}
+
+
+def _missing_stop_time_notes(text, positions: list, endpoint: str, field: str,
+                             prompt_version: str, own_ticker: Optional[str] = None,
+                             focus_ticker: Optional[str] = None):
+    """Return (notes, outcome) for one response field. outcome is None (no
     miss), "appended" or "unattributed". Per the ESC-EXEC-20261013-01 ruling:
     a sentence containing the word "stop" or "stops" cites a stop; it is attributed to every
     open-position ticker it names (whole word), plus `own_ticker` for an
@@ -259,9 +267,9 @@ def _append_missing_stop_times(text, positions: list, endpoint: str, field: str,
     token is not given to the focus ticker (ST-17, BLG-AI-22, v9.14;
     condition 3 as amended by ESC-EXEC-20261030-03). A cited position whose stop_calculated_at date (or "not
     recalculated since entry", when NULL) appears nowhere in the field gets
-    its label appended after the model's text. Fails open."""
+    its label in a stop_time note. Fails open."""
     if not isinstance(text, str) or not text:
-        return text, None
+        return [], None
     try:
         by_ticker, by_normalised = {}, {}
         for p in positions or []:
@@ -295,12 +303,12 @@ def _append_missing_stop_times(text, positions: list, endpoint: str, field: str,
             logger.warning("stop-time check: endpoint=%s field=%s ticker=unattributed action=unattributed_no_append "
                            "prompt_version=%s", endpoint, field, prompt_version)
         if missing:
-            notes = " ".join(f"({t} {_stop_recalculated_label(by_ticker[t])})" for t in missing)
-            return f"{text} {notes}", "appended"
-        return text, "unattributed" if unattributed else None
+            return [_app_note("stop_time", f"{t} {_stop_recalculated_label(by_ticker[t])}.")
+                    for t in missing], "appended"
+        return [], "unattributed" if unattributed else None
     except Exception:
         logger.error("stop-time check failed for %s %s; response returned unchanged", endpoint, field, exc_info=True)
-        return text, "error"
+        return [], "error"
 
 
 def _stop_time_check_result(outcomes) -> str:
@@ -315,24 +323,24 @@ def _stop_time_check_result(outcomes) -> str:
     return "pass"
 
 
-def _check_briefing_stop_times(parsed: dict, positions: list):
-    """Apply the stop-time check to the briefing summary and each action
-    description. Returns (summary, actions, compliance_check_result)."""
+def _check_briefing_stop_times(summary, actions: list, positions: list):
+    """Run the stop-time check on the briefing summary and each action
+    description. Returns (summary_notes, actions, compliance_check_result);
+    each action gains description_notes."""
     endpoint = "POST /ai/daily-briefing"
-    summary, outcome = _append_missing_stop_times(parsed.get("summary", ""), positions, endpoint,
-                                                  "summary", BRIEFING_PROMPT_VERSION)
+    summary_notes, outcome = _missing_stop_time_notes(summary, positions, endpoint, "summary",
+                                                      BRIEFING_PROMPT_VERSION)
     outcomes = [outcome]
-    actions = []
-    for i, action in enumerate(parsed.get("actions", []) or []):
-        if isinstance(action, dict) and isinstance(action.get("description"), str):
-            desc, outcome = _append_missing_stop_times(
-                action["description"], positions, endpoint, f"actions[{i}].description",
+    checked = []
+    for i, action in enumerate(actions):
+        if isinstance(action, dict):
+            notes, outcome = _missing_stop_time_notes(
+                action.get("description"), positions, endpoint, f"actions[{i}].description",
                 BRIEFING_PROMPT_VERSION, own_ticker=action.get("ticker"))
             outcomes.append(outcome)
-            if desc != action["description"]:
-                action = {**action, "description": desc}
-        actions.append(action)
-    return summary, actions, _stop_time_check_result(outcomes)
+            action = {**action, "description_notes": notes}
+        checked.append(action)
+    return summary_notes, checked, _stop_time_check_result(outcomes)
 
 
 # ─── ST-17 (BLG-AI-16, v9.13): briefing summary tickers outside the context ─
@@ -340,7 +348,7 @@ def _check_briefing_stop_times(parsed: dict, positions: list):
 # ticker-like token in the raw summary that is not an open position or a
 # context signal (ST-15 normalised), does not appear in the context sent to
 # the model, and is not a known non-ticker word gets a code-written caveat
-# appended after the model's text (and after any stop-time notes). Logged and
+# note (after any stop-time notes). Logged and
 # counted; model text is never edited; fails open.
 _TICKER_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_.&$£])[A-Z][A-Z0-9_]{1,14}(?:\.[A-Z]{1,2})?(?![A-Za-z0-9_&])")
 # ST-16 (BLG-AI-21, v9.14): indicator, earnings, macro and exchange
@@ -406,7 +414,7 @@ def _word_in(token: str, text: str) -> bool:
 
 def _summary_ticker_caveat(summary, context_tickers, context: str):
     """Return (caveat, outcome) for the raw briefing summary. caveat is the
-    text to append (or None); outcome is None (no hit), "appended" or "error"."""
+    note text (or None); outcome is None (no hit), "appended" or "error"."""
     if not isinstance(summary, str) or not summary:
         return None, None
     try:
@@ -424,8 +432,8 @@ def _summary_ticker_caveat(summary, context_tickers, context: str):
             logger.warning("ticker check: endpoint=POST /ai/daily-briefing field=summary ticker=%s "
                            "action=caveat_appended prompt_version=%s", token, BRIEFING_PROMPT_VERSION)
         if len(unknown) == 1:
-            return f"(Note: {unknown[0]} is not one of your open positions or today's top signals.)", "appended"
-        return f"(Note: {', '.join(unknown)} are not among your open positions or today's top signals.)", "appended"
+            return f"{unknown[0]} is not one of your open positions or today's top signals.", "appended"
+        return f"{', '.join(unknown)} are not among your open positions or today's top signals.", "appended"
     except Exception:
         logger.error("ticker check failed for the briefing summary; summary returned unchanged", exc_info=True)
         return None, "error"
@@ -1108,25 +1116,24 @@ def generate_daily_briefing() -> dict:
         context_tickers = [p.get("ticker") for p in positions] + [s.get("ticker") for s in top_signals]
 
         def _finalise(raw_summary, actions, failing, attempt):
-            """Terminal output: each failing field is replaced by code-written
-            text (action type and ticker kept). The stop-time and ticker checks
-            run on the kept model text only, never on the replacement."""
+            """Terminal output: each failing field becomes "" with one withheld
+            note (action type and ticker kept). The stop-time and ticker checks
+            run on the kept model text only, never on a withheld field."""
             if "summary" in failing:
                 raw_summary = ""
             withheld = {i for i in range(len(actions)) if f"actions[{i}].description" in failing}
             actions = [{**a, "description": ""} if i in withheld else a for i, a in enumerate(actions)]
-            summary, actions, result = _check_briefing_stop_times(
-                {"summary": raw_summary, "actions": actions}, positions)
+            summary_notes, actions, result = _check_briefing_stop_times(raw_summary, actions, positions)
             caveat, ticker_outcome = _summary_ticker_caveat(raw_summary, context_tickers, context)
             if caveat:
-                summary = f"{summary} {caveat}"
+                summary_notes.append(_app_note("ticker_outside_context", caveat))
             if "summary" in failing:
-                summary = BRIEFING_SUMMARY_WITHHELD
-            actions = [{**a, "description": BRIEFING_ACTION_WITHHELD} if i in withheld else a
-                       for i, a in enumerate(actions)]
+                summary_notes = [_app_note("withheld", BRIEFING_SUMMARY_WITHHELD)]
+            actions = [{**a, "description_notes": [_app_note("withheld", BRIEFING_ACTION_WITHHELD)]} if i in withheld
+                       else a for i, a in enumerate(actions)]
             result = _with_regenerate_result(_with_ticker_result(result, ticker_outcome), attempt,
                                              _categories(failing) if failing else None)
-            return summary, actions, result
+            return raw_summary, summary_notes, actions, result
 
         first_failed = None  # (raw_summary, actions, failing) of a failing first output
         for attempt in (1, 2):
@@ -1151,7 +1158,7 @@ def generate_daily_briefing() -> dict:
                 # fallback instead of losing the whole briefing.
                 logger.error("daily briefing regeneration failed; first output returned with the §13.2 "
                              "fallback", exc_info=True)
-                summary, actions, _ = _finalise(*first_failed, 2)
+                summary, summary_notes, actions, _ = _finalise(*first_failed, 2)
                 break
             # ST-13 (BLG-BE-128, v9.7): includes retry backoff sleep time by design -- see ai_endpoints.md Implementation constraints
             elapsed_ms = int((time.time() - t0) * 1000)
@@ -1191,10 +1198,10 @@ def generate_daily_briefing() -> dict:
                     stop_time_result = f"fail_regenerate:{_categories(failing)}"
                     first_failed = (raw_summary, actions, failing)
                 else:
-                    summary, actions, stop_time_result = _finalise(raw_summary, actions, failing, attempt)
+                    summary, summary_notes, actions, stop_time_result = _finalise(raw_summary, actions, failing, attempt)
             elif first_failed is not None:
                 # Unparseable regeneration: the first output takes the fallback.
-                summary, actions, stop_time_result = _finalise(*first_failed, 2)
+                summary, summary_notes, actions, stop_time_result = _finalise(*first_failed, 2)
 
             try:
                 cost_usd = None
@@ -1226,6 +1233,7 @@ def generate_daily_briefing() -> dict:
                 break
         return {
             "summary": summary,
+            "summary_notes": summary_notes,
             "actions": actions,
             "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "advisory": True,
@@ -1241,6 +1249,7 @@ def generate_daily_briefing() -> dict:
 def _briefing_error(message: str, now: datetime) -> dict:
     return {
         "summary": None,
+        "summary_notes": [],
         "actions": [],
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "advisory": True,
@@ -1331,12 +1340,13 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
     if not api_key:
         return {
             "response": "AI Trade Advisor is currently unavailable — ANTHROPIC_API_KEY not configured.",
+            "response_notes": [],
             "advisory": True,
         }
 
     portfolio = get_portfolio()
     if not portfolio:
-        return {"response": "Unable to load portfolio data.", "advisory": True}
+        return {"response": "Unable to load portfolio data.", "response_notes": [], "advisory": True}
 
     portfolio_id = str(portfolio["id"])
     positions = get_positions(portfolio_id, status="open")
@@ -1426,7 +1436,8 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
                 # The regeneration failed after a failing first answer: that
                 # answer is still withheld, never shown.
                 logger.error("chat regeneration failed; returning the §13.2 withheld message", exc_info=True)
-                return {"response": CHAT_WITHHELD_MESSAGE, "advisory": True, "model": MODEL_BRIEFING}
+                return {"response": "", "response_notes": [_app_note("withheld", CHAT_WITHHELD_MESSAGE)],
+                        "advisory": True, "model": MODEL_BRIEFING}
             # ST-13 (BLG-BE-128, v9.7): includes retry backoff sleep time by design -- see ai_endpoints.md Implementation constraints
             elapsed_ms = int((time.time() - t0) * 1000)
 
@@ -1440,14 +1451,17 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
             if failures:
                 logger.warning("chat answer failed the §13.2 check (attempt %d, categories=%s, prompt_version=%s)",
                                attempt, "+".join(failures), CHAT_PROMPT_VERSION)
+            notes = []
             if failures and attempt == 1:
                 checked, result_value = content, "fail_regenerate:" + "+".join(failures)
             elif failures:
-                checked, result_value = CHAT_WITHHELD_MESSAGE, "fail_fallback:" + "+".join(failures)
+                checked, result_value = "", "fail_fallback:" + "+".join(failures)
+                notes = [_app_note("withheld", CHAT_WITHHELD_MESSAGE)]
             else:
-                checked, outcome = _append_missing_stop_times(content, positions, "POST /ai/chat", "response",
-                                                              CHAT_PROMPT_VERSION,
-                                                              focus_ticker=(context_opts or {}).get("ticker"))
+                checked = content
+                notes, outcome = _missing_stop_time_notes(content, positions, "POST /ai/chat", "response",
+                                                          CHAT_PROMPT_VERSION,
+                                                          focus_ticker=(context_opts or {}).get("ticker"))
                 result_value = _with_regenerate_result(_stop_time_check_result([outcome]), attempt)
 
             answer_id = None
@@ -1478,7 +1492,7 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
                 sample_ai_output("chat (POST /ai/chat)", content, MODEL_BRIEFING)
             if not (failures and attempt == 1):
                 break
-        result = {"response": checked, "advisory": True, "model": MODEL_BRIEFING}
+        result = {"response": checked, "response_notes": notes, "advisory": True, "model": MODEL_BRIEFING}
         # Only a model answer with a stored audit row can be rated (fixed
         # messages, including the ST-39 withheld message, carry no answer_id;
         # decision record §2.1).
@@ -1488,7 +1502,7 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
     except Exception:
         # ST-03 (BLG-BE-151, v9.11): log the cause before returning the fallback.
         logger.error("ai_chat failed; returning fallback message", exc_info=True)
-        return {"response": "Unable to get a response. Please try again.", "advisory": True}
+        return {"response": "Unable to get a response. Please try again.", "response_notes": [], "advisory": True}
 
 
 # ---------------------------------------------------------------------------

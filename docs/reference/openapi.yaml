@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.68.0
+  version: 3.69.0
+  # v3.69.0 (2026-12-23, ST-08, EPIC-01, v9.21, BLG-UX-07): POST /ai/daily-briefing and POST /ai/chat gain *_notes
+  # lists for code-written text (new AiAppNotes schema). No new path.
   # v3.68.0 (2026-12-23, ST-01, EPIC-01, v9.21, BLG-FEAT-105): GET /positions gains in_top_ranking, momentum_rank,
   # ranking_run_date, next_rebalance_date and trading_days_to_rebalance. No new path.
   # v3.67.0 (2026-12-23, ST-30, EPIC-03, v9.21, BLG-SEC-47): every response except GET /health sends
@@ -4341,7 +4343,9 @@ paths:
                   summary:
                     type: string
                     nullable: true
-                    description: Plain-English portfolio summary (2-4 sentences).
+                    description: Plain-English portfolio summary (2-4 sentences). Model text only; empty when withheld.
+                  summary_notes:
+                    $ref: "#/components/schemas/AiAppNotes"
                   actions:
                     type: array
                     items:
@@ -4354,6 +4358,9 @@ paths:
                           type: string
                         description:
                           type: string
+                          description: Model text only; empty when withheld.
+                        description_notes:
+                          $ref: "#/components/schemas/AiAppNotes"
                   generated_at:
                     type: string
                     format: date-time
@@ -4426,7 +4433,9 @@ paths:
                 properties:
                   response:
                     type: string
-                    description: AI-generated answer grounded in live portfolio state.
+                    description: AI-generated answer grounded in live portfolio state. Model text or a fixed fallback message; empty when withheld.
+                  response_notes:
+                    $ref: "#/components/schemas/AiAppNotes"
                   advisory:
                     type: boolean
                     description: Always true.
@@ -7472,6 +7481,21 @@ components:
               type: integer
               readOnly: true
               description: v9.21 ST-01 — trading days after today up to and including next_rebalance_date; 0 on the day itself.
+
+    AiAppNotes:
+      type: array
+      description: |
+        v9.21 ST-08 (BLG-UX-07). Text written by the app's code about one AI text field, in display order.
+        Empty when there is none. The model's own text is never in here.
+      items:
+        type: object
+        required: [kind, text]
+        properties:
+          kind:
+            type: string
+            enum: [stop_time, ticker_outside_context, withheld]
+          text:
+            type: string
 
     PortfolioSnapshot:
       type: object

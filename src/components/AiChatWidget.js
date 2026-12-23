@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { api } from '../api/base44Client';
 import AiDisclaimer from './shared/AiDisclaimer';
+import AppNote from './ai/AppNote';
 import { FOCUS_RING } from "../lib/focusRing";
 
 // ST-22 (EPIC-03, v9.13, BLG-FE-208): useful / not-useful rating under each
@@ -113,7 +114,7 @@ export default function AiChatWidget() {
 
     try {
       const data = await api.ai.chat(question);
-      setMessages(prev => [...prev, { role: 'ai', text: data.response, answerId: data.answer_id || null, rating: null, ratingState: 'unrated' }]);
+      setMessages(prev => [...prev, { role: 'ai', text: data.response, notes: data.response_notes, answerId: data.answer_id || null, rating: null, ratingState: 'unrated' }]);
     } catch {
       setError('Unable to get a response. Please try again.');
     } finally {
@@ -165,16 +166,19 @@ export default function AiChatWidget() {
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div className="max-w-[80%]">
-                  <div
-                    className={`rounded-lg px-3 py-2 text-sm ${
-                      msg.role === 'user'
-                        ? 'bg-blue-700 text-white'
-                        : 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
-                    }`}
-                    data-testid={msg.role === 'ai' ? 'ai-chat-answer' : undefined}
-                  >
-                    {msg.text}
-                  </div>
+                  {msg.text && (
+                    <div
+                      className={`rounded-lg px-3 py-2 text-sm ${
+                        msg.role === 'user'
+                          ? 'bg-blue-700 text-white'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
+                      }`}
+                      data-testid={msg.role === 'ai' ? 'ai-chat-answer' : undefined}
+                    >
+                      {msg.text}
+                    </div>
+                  )}
+                  <AppNote notes={msg.notes} />
                   {msg.role === 'ai' && msg.answerId && (
                     <AnswerRating msg={msg} onRate={rating => handleRate(i, msg.answerId, rating)} />
                   )}

@@ -16,7 +16,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from services.ai_service import (
-    _append_missing_stop_times,
+    _missing_stop_time_notes,
     _filter_actions_to_context,
     _normalise_ticker,
 )
@@ -57,31 +57,38 @@ class TestFilter:
         assert _filter_actions_to_context(actions, {"VOD.L"}) == []
 
 
+def _texts(result):
+    """(note texts, outcome) of a stop-time check; every note is a stop_time note."""
+    notes, outcome = result
+    assert all(n["kind"] == "stop_time" for n in notes)
+    return [n["text"] for n in notes], outcome
+
+
 def _check(text, held, own_ticker=None):
-    return _append_missing_stop_times(text, [_position(held)], "POST /ai/daily-briefing",
-                                      "summary", "v1.3", own_ticker)
+    return _texts(_missing_stop_time_notes(text, [_position(held)], "POST /ai/daily-briefing",
+                                           "summary", "v1.3", own_ticker))
 
 
 class TestStopTimeAttribution:
-    NOTE = "(VOD.L stop last recalculated 2026-10-20 21:05 UTC)"
+    NOTE = "VOD.L stop last recalculated 2026-10-20 21:05 UTC."
 
     def test_bare_mention_attributed_to_suffixed_holding(self):
         text = "VOD is close to its stop."
-        assert _check(text, "VOD.L") == (f"{text} {self.NOTE}", "appended")
+        assert _check(text, "VOD.L") == ([self.NOTE], "appended")
 
     def test_suffixed_mention_attributed_to_bare_holding(self):
         text = "VOD.L is close to its stop."
         out, outcome = _check(text, "VOD")
         assert outcome == "appended"
-        assert out.endswith("(VOD stop last recalculated 2026-10-20 21:05 UTC)")
+        assert out == ["VOD stop last recalculated 2026-10-20 21:05 UTC."]
 
     def test_action_own_ticker_bare_for_suffixed_holding(self):
         text = "Price is through the stop."
-        assert _check(text, "VOD.L", own_ticker="VOD") == (f"{text} {self.NOTE}", "appended")
+        assert _check(text, "VOD.L", own_ticker="VOD") == ([self.NOTE], "appended")
 
     def test_longer_ticker_is_not_a_match(self):
         text = "VODA is close to its stop."
-        assert _check(text, "VOD.L") == (text, "unattributed")
+        assert _check(text, "VOD.L") == ([], "unattributed")
 
 
 def test_briefing_keeps_bare_exit_for_held_uk_position(database_stub):
@@ -101,4 +108,5 @@ def test_briefing_keeps_bare_exit_for_held_uk_position(database_stub):
          patch.dict("os.environ", {"ANTHROPIC_API_KEY": "k"}):
         result = ai_service.generate_daily_briefing()
     assert [a["ticker"] for a in result["actions"]] == ["VOD"]
-    assert result["actions"][0]["description"].endswith(TestStopTimeAttribution.NOTE)
+    assert result["actions"][0]["description"] == "VOD breached its stop."
+    assert result["actions"][0]["description_notes"] == [{"kind": "stop_time", "text": TestStopTimeAttribution.NOTE}]

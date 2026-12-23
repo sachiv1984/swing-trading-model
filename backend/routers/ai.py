@@ -173,8 +173,15 @@ def check_endpoint_anomalies():
     return run_scheduled_anomaly_check()
 
 
+class AppNote(BaseModel):
+    """Code-written text about an AI field (ST-08, BLG-UX-07, v9.21)."""
+    kind: Literal["stop_time", "ticker_outside_context", "withheld"]
+    text: str
+
+
 class DailyBriefingResponse(BaseModel):
     summary: Optional[str]
+    summary_notes: List[AppNote] = []
     actions: List[Any]
     generated_at: str
     advisory: bool
@@ -211,6 +218,7 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     response: str
+    response_notes: List[AppNote] = []
     advisory: bool
     model: Optional[str] = None
     # ST-22 (BLG-FE-208, v9.13): present only for a model answer that can be rated.
