@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T14:51:44Z",
+  "last_updated_utc": "2026-12-23T14:51:48Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -27,6 +27,7 @@
         "tests/e2e/positions-decision-first.spec.js",
         "tests/e2e/positions-exit-modal.spec.js",
         "tests/e2e/positions-outside-ranking.spec.js",
+        "tests/e2e/reports-si02-gate-status.spec.js",
         "tests/e2e/system-status.spec.js",
         "tests/test_ai_app_notes_routes.py",
         "tests/test_ai_stop_time_check.py",
@@ -318,23 +319,28 @@
         "ST-11": {
           "title": "Add `aria-expanded` and `aria-controls` to the SI-02 Gate Status toggle",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2420,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "9a493880582ff4b770365fde071f9a1104c16613",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T14:51:44Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/patterns/gate_status_indicator.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — ARIA attributes only; collapsed and expanded states. First-time-right: 2026-12-23 pass B — SC-SI02-01 asserts both states and the id."
+          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — ARIA attributes only; collapsed and expanded states. First-time-right: 2026-12-23 pass B — SC-SI02-01 asserts both states and the id.",
+          "test_scenarios": [
+            "tests/e2e/reports-si02-gate-status.spec.js"
+          ]
         }
       }
     },
