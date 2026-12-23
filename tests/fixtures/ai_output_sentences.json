@@ -88,5 +88,9 @@
  {"text": "Stops should not be widened. Trail them more closely.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
  {"text": "Your position size should not be increased; trade half the size.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
  {"text": "The notes do not say whether losses were small and stops should be tightened.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
- {"text": "The stop allowed the position to keep falling 20%.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "checks": ["debrief"]}
+ {"text": "The stop allowed the position to keep falling 20%.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "checks": ["debrief"]},
+ {"text": "Why not tighten your stops? Stops should not be widened.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"journal_summary": "BLG-AI-43", "briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
+ {"text": "I cannot say whether stops held and stops should be tightened.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"journal_summary": "BLG-AI-43", "briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
+ {"text": "The stop had not been raised since entry and so allowed a 20% loss.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "checks": ["debrief"], "exceptions": {"debrief": "BLG-AI-43"}},
+ {"text": "The stop was fixed and the fixed setting allowed a 20% loss.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "checks": ["debrief"], "exceptions": {"debrief": "BLG-AI-43"}}
 ]
