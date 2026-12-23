@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (session — 3 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (session — 4 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245, BLG-QA-296); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8786,13 +8786,13 @@ GitHub Actions minutes were free while the repository was public. A private repo
 
 Artifact storage is limited too. On 2026-12-23 the repository held 2,475 unexpired artifacts, about 1,382 MB, of which the 89 database backups are 143 MB. If that is over the plan's storage allowance (about 500 MB on the free plan, to be confirmed on the billing page), uploads fail, and the database backup is an upload.
 
-Two effects showed in PR #2505's first CI runs after the switch. Workflows that did not state `contents: read` could not check out the repository; that is fixed in the same PR (`tests/test_workflow_permissions.py`). Four visual-baseline tests also failed or needed a retry in one Playwright run (shard 8, run 51337380443), with the page captured before it had settled, and passed on the same commit in run 51337663194. GitHub gives private repositories smaller runners, which may be the cause; it is not confirmed.
+Two effects showed in PR #2505's first CI runs after the switch. Workflows that did not state `contents: read` could not check out the repository; that is fixed in the same PR (`tests/test_workflow_permissions.py`). Four visual-baseline tests also failed or needed a retry in one Playwright run (shard 8, run 51337380443), with the page captured before it had settled, and passed on the same commit in run 51337663194. In the next run SC-RAH-01 and SC-SS-08b failed on timing. GitHub gives private repositories runners with 2 CPUs instead of 4, and most E2E shards took about 4 to 6 minutes instead of 3. PR #2505 cuts `playwright.config.js` from 4 workers to 2 and makes both tests wait for the event itself. It also gives the visual baselines more time and hides the one-time "Press ⌘K" tip from them; their remaining problems are BLG-QA-296.
 
 **Scope**
 - Owner decision: a paid plan, a spending limit, a self-hosted runner, or less CI
 - Read the real minutes and storage allowances and use from the billing page; shorten the retention of CI artifacts and, with the owner's approval, delete old ones, never `db-backup-*`; reduce duplicate push and pull-request runs first
 - Protect the scheduled trading jobs from being starved by CI
-- Check whether the visual-baseline tests are now flaky on the smaller runners, and fix the wait if so
+- Review the 8-shard split, since each shard repeats about 70 seconds of set-up
 - Restore branch protection on `main` (5 required checks and one approving review), or record the accepted alternative
 - Correct the documents that say the repository is public and minutes are not billed
 
@@ -8839,6 +8839,28 @@ E2E specs build one-off fixtures, and staging's positions do not cover every sta
 
 **Acceptance Criteria**
 - The module exists and at least the Positions and Dashboard specs use it; CI passes
+
+---
+
+### BLG-QA-296 — Regenerate the out-of-date visual baselines and decide whether they block a merge
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Director of Quality
+**Source:** CI failures on PR #2505, EPIC-03 (`2026-12-22__release-v9.21`) — 2026-12-23
+**Effort:** S (half a day)
+**Provisional-Target:** v9.22
+
+**Problem**
+`dashboard-home-dark` still shows the old product name "Position Manager" and the old "Docs" link, both replaced in v9.19. It passes because the difference is under the 2% tolerance, so a visible change of that size goes unnoticed, and the stale image leaves little room before an unrelated change fails. `playwright.config.js` also says these baselines are advisory only, but they run in the blocking shards: the project's own `testIgnore` replaces the top-level one.
+
+**Scope**
+- Regenerate every baseline on the CI runner, including those that currently pass within tolerance
+- Decide whether the baselines block a merge or are advisory, and make the config and its comments match
+- Decide whether 2% is the right tolerance
+
+**Acceptance Criteria**
+- Every baseline shows the current product name and navigation
+- The baselines run either in the blocking shards or in the advisory job, as decided, and not in both
 
 ---
 

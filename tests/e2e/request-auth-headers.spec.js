@@ -45,8 +45,13 @@ const withAuthorization = (reqs) => reqs.filter((r) => 'authorization' in r.head
 test('SC-RAH-01: page loads send no Authorization header, even with a stored app_token', async ({ page }) => {
   const apiRequests = await setUp(page);
   for (const route of ['/#/DashboardHome', '/#/Signals', '/#/Positions', '/#/Settings']) {
+    // Leave the app first. Moving between hash routes is not a page load: the data
+    // is already cached, so Positions and Settings would send nothing to check.
+    await page.goto('about:blank');
+    const before = apiRequests.length;
     await page.goto(route);
     await expect(page.locator('main')).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => apiRequests.length, { message: `${route} sends API requests` }).toBeGreaterThan(before);
     await page.waitForLoadState('networkidle');
   }
   expect(apiRequests.length).toBeGreaterThan(5);

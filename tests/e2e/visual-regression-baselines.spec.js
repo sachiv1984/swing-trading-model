@@ -57,9 +57,17 @@ const API = 'http://localhost:8000';
 // Theme helper
 // ---------------------------------------------------------------------------
 
+// A full-page shot (Analytics is 10,196 px tall) did not finish in the default 5 s
+// on the 2-CPU CI runner (PR #2505, 2026-12-23).
+const SHOT = { fullPage: true, timeout: 20000 };
+test.setTimeout(90000);
+
 async function setTheme(page, theme) {
   await page.addInitScript((t) => {
     window.localStorage.setItem('theme', t);
+    // Layout.js shows the one-time "Press ⌘K" tip for a few seconds: whether it is
+    // in the shot would depend on how fast the runner is.
+    window.localStorage.setItem('command-palette-tooltip-seen', 'true');
   }, theme);
 }
 
@@ -150,7 +158,7 @@ test.describe('Visual regression baselines — contrast-sensitive pages (ST-18)'
       await setTheme(page, theme);
       await page.goto('/#/DashboardHome');
       await page.waitForLoadState('networkidle');
-      await expect(page).toHaveScreenshot(`dashboard-home-${theme}.png`, { fullPage: true });
+      await expect(page).toHaveScreenshot(`dashboard-home-${theme}.png`, SHOT);
     });
 
     // ST-09 (EPIC-02, v9.18, BLG-UX-11): the baseline above is the quiet day
@@ -170,28 +178,28 @@ test.describe('Visual regression baselines — contrast-sensitive pages (ST-18)'
       await page.goto('/#/DashboardHome');
       await page.waitForLoadState('networkidle');
       await expect(page.getByTestId('dashboard-status-row')).toBeVisible({ timeout: 15000 });
-      await expect(page).toHaveScreenshot(`dashboard-home-populated-${theme}.png`, { fullPage: true });
+      await expect(page).toHaveScreenshot(`dashboard-home-populated-${theme}.png`, SHOT);
     });
 
     test(`Positions baseline — ${theme} theme`, async ({ page }) => {
       await setTheme(page, theme);
       await page.goto('/#/positions');
       await page.waitForLoadState('networkidle');
-      await expect(page).toHaveScreenshot(`positions-${theme}.png`, { fullPage: true });
+      await expect(page).toHaveScreenshot(`positions-${theme}.png`, SHOT);
     });
 
     test(`TradePlan baseline — ${theme} theme`, async ({ page }) => {
       await setTheme(page, theme);
       await page.goto('/#/TradePlan?ticker=AAPL&market=US');
       await expect(page.locator('h1, [class*="PageHeader"]').filter({ hasText: /Trade Plan/i })).toBeVisible({ timeout: 10000 });
-      await expect(page).toHaveScreenshot(`trade-plan-${theme}.png`, { fullPage: true });
+      await expect(page).toHaveScreenshot(`trade-plan-${theme}.png`, SHOT);
     });
 
     test(`Settings baseline — ${theme} theme`, async ({ page }) => {
       await setTheme(page, theme);
       await page.goto('/#/Settings');
       await page.waitForLoadState('networkidle');
-      await expect(page).toHaveScreenshot(`settings-${theme}.png`, { fullPage: true });
+      await expect(page).toHaveScreenshot(`settings-${theme}.png`, SHOT);
     });
   }
 });
@@ -211,7 +219,7 @@ test.describe('Visual regression baseline — chart-heavy component (ST-18)', ()
       // ResponsiveContainer renders 0x0 for one frame before measuring
       // its parent, which would otherwise make the baseline flaky.
       await expect(page.locator('.recharts-wrapper svg').first()).toBeVisible({ timeout: 10000 });
-      await expect(page).toHaveScreenshot(`performance-analytics-${theme}.png`, { fullPage: true });
+      await expect(page).toHaveScreenshot(`performance-analytics-${theme}.png`, SHOT);
     });
   }
 });
