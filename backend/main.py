@@ -234,7 +234,8 @@ app = FastAPI(title=API_TITLE)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
+    # No allow_credentials (ST-29, BLG-SEC-45): the front end authenticates with
+    # the X-API-Key header and never sends cookies cross-origin.
     allow_methods=["*"],
     allow_headers=["*"],
 )

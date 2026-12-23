@@ -3,7 +3,7 @@ ST-43 (BLG-SEC-43, EPIC-06, v9.14) — per-environment CORS allow-list.
 
 backend/config.py used one ALLOWED_ORIGINS list for every environment, so
 production accepted credentialed cross-origin requests from
-http://localhost:3000 and the staging frontend (allow_credentials=True,
+http://localhost:3000 and the staging frontend (then allow_credentials=True,
 allow_methods=["*"]). The list is now chosen per deployment:
 CORS_ALLOWED_ORIGINS overrides; otherwise DEPLOY_ENV, or the Render
 service it runs on, picks a documented default
@@ -13,6 +13,9 @@ service it runs on, picks a documented default
   is rejected and one from the Pages origin is accepted.
 - AC 2 (staging and production preflight checks on the deployed services)
   is post-merge, tracked by BLG-SEC-44.
+
+ST-29 (BLG-SEC-45, EPIC-03, v9.21): allow_credentials is off, so no answer
+carries access-control-allow-credentials.
 """
 import importlib.util
 import json
@@ -50,7 +53,7 @@ config = _load_config()
 def _app(origins):
     """An app with main.py's CORS settings and the given origins."""
     app = FastAPI()
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
+    app.add_middleware(CORSMiddleware, allow_origins=origins,
                        allow_methods=["*"], allow_headers=["*"])
 
     @app.get("/positions")
@@ -84,7 +87,12 @@ class TestProductionPreflight:
         resp = _preflight(self.client, PAGES)
         assert resp.status_code == 200
         assert resp.headers["access-control-allow-origin"] == PAGES
-        assert resp.headers["access-control-allow-credentials"] == "true"
+        assert "access-control-allow-credentials" not in resp.headers
+
+    def test_an_accepted_get_carries_no_credentials_header(self):
+        resp = self.client.get("/positions", headers={"Origin": PAGES})
+        assert resp.headers["access-control-allow-origin"] == PAGES
+        assert "access-control-allow-credentials" not in resp.headers
 
 
 class TestResolution:
@@ -133,9 +141,10 @@ def test_module_level_list_follows_the_process_environment():
 
 
 def test_main_passes_config_allowed_origins_to_cors_middleware():
-    """main.py wires config.ALLOWED_ORIGINS into CORSMiddleware with
-    credentials allowed, so the preflight results above are what the real
+    """main.py wires config.ALLOWED_ORIGINS into CORSMiddleware without
+    credentials (ST-29), so the preflight results above are what the real
     app answers for the same list."""
     src = (BACKEND / "main.py").read_text()
     assert "allow_origins=ALLOWED_ORIGINS" in src
     assert "from config import (\n    API_TITLE,\n    ALLOWED_ORIGINS," in src
+    assert "allow_credentials=" not in src
