@@ -77,6 +77,8 @@ import { GRACE_PERIOD_DAYS, ATR_PERIOD_DAYS } from "../constants/strategy";
 import StaleMarker, { STALE_EXPLANATION_POSITIONS } from "../components/ui/StaleMarker";
 import SplitConfirmDialog, { SplitDetectedButton, splitPausedLine } from "../components/positions/SplitConfirmDialog";
 import { isSplitPending } from "../lib/exitCondition";
+import { nextRebalanceText, rankingDetailText } from "../lib/monthEndRanking";
+import OutsideRankingMarker from "../components/positions/OutsideRankingMarker";
 import { FOCUS_RING } from "../lib/focusRing";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
@@ -922,6 +924,7 @@ function PositionDetailGrid({ position, currency, drawdownActive }) {
       <DetailItem label="Earnings"><PositionEarningsValue ticker={position.ticker} market={position.market} /></DetailItem>
       <DetailItem label="Alerts"><AlertsCell position={position} /></DetailItem>
       <DetailItem label="Last reviewed"><LastReviewedValue position={position} drawdownActive={drawdownActive} /></DetailItem>
+      <DetailItem label="Momentum ranking">{rankingDetailText(position)}</DetailItem>
       <DetailItem label="Stop provenance">
         {isStopFrozen(position) ? <span className="text-app-muted text-xs">—</span> : <StopProvenanceLine position={position} currency={currency} />}
       </DetailItem>
@@ -1034,9 +1037,12 @@ function PositionDecisionCard({ position, expanded, highlighted, onToggle, drawd
     >
       <div className="p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-semibold text-slate-900 dark:text-white">{position.ticker}</span>
-            <MarketPill market={position.market} />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-slate-900 dark:text-white">{position.ticker}</span>
+              <MarketPill market={position.market} />
+            </div>
+            <OutsideRankingMarker position={position} />
           </div>
           <ActionNeeded position={position} onConfirmSplit={actionProps?.onConfirmSplit} />
         </div>
@@ -1345,6 +1351,7 @@ export default function Positions() {
   // part of the decision-first table.
   const openPositionsByEntry = useMemo(() => allPositions.filter((p) => p.status === "open"), [positions]); // eslint-disable-line react-hooks/exhaustive-deps
   const openPositions = useMemo(() => sortByUrgency(openPositionsByEntry), [positions]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nextRebalance = nextRebalanceText(openPositions);
   const openTradePlan = (position) =>
     navigate(`/TradePlan?position_id=${position.id}&ticker=${position.ticker}&market=${position.market}`);
 
@@ -1352,9 +1359,17 @@ export default function Positions() {
     <div className="space-y-6">
       <PageHeader
         title={PAGE_LABELS.Positions}
-        description={`${openPositions.length} active position${
-          openPositions.length !== 1 ? "s" : ""
-        }`}
+        description={
+          <>
+            {`${openPositions.length} active position${openPositions.length !== 1 ? "s" : ""}`}
+            {nextRebalance && (
+              <>
+                {" · "}
+                <span data-testid="next-rebalance-date">{nextRebalance}</span>
+              </>
+            )}
+          </>
+        }
         actions={
           // ST-12 follow-up (v9.15): wraps at phone width now that the header
           // also carries the Daily Monitor button.
@@ -1536,6 +1551,7 @@ export default function Positions() {
                           </span>
                           <MarketPill market={position.market} />
                         </div>
+                        <OutsideRankingMarker position={position} />
                       </TableCell>
 
                       <TableCell className="text-slate-700 dark:text-slate-300">

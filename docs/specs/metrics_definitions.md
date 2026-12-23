@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.44.0
-**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — §Exit Condition Category: `Rebalance Exit` maps to §8.4); prior — 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — the Plan vs Reality panel uses §Debrief R Achieved Against the Plan Target); prior — 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — new §Debrief Stop-Hit Tolerance, T = 2%; ruling ESC-EXEC-20261221-01); prior history retained — see prior entries in version control
+**Version:** 1.45.0
+**Last Updated:** 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Core Loop Metrics: the Month-end rebalance row also records `due_today_action`); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — §Exit Condition Category: `Rebalance Exit` maps to §8.4); prior — 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — the Plan vs Reality panel uses §Debrief R Achieved Against the Plan Target); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -1711,7 +1711,7 @@ if count(n) = 0: null
 The four rates are plans ÷ signals, entries ÷ plans, reflections ÷ entries and reviews ÷ reflections. They compare counts in one week, not the same items moving through the loop (a reflection this week may be on a trade entered last month), so a rate can exceed 1. With weekly counts of 0–5 a rate is noise, so the Weekly Digest shows counts only (`weekly_digest.md` §2).
 
 ### Recorded, not counted: Due today action
-`loop_events` also records `due_today_action`: one row per click on a Today list link (Review exit, a Grace or Stops row, Research, Plan this). It is defined here for analysis and is not one of the five counts and not shown in v9.18. Nothing else is tracked; there is no other page-view tracking.
+`loop_events` also records `due_today_action`: one row per click on a Today list link (Review exit, the Month-end rebalance row, a Grace or Stops row, Research, Plan this). It is defined here for analysis and is not one of the five counts and not shown in v9.18. Nothing else is tracked; there is no other page-view tracking.
 
 ### Events
 - `weekly_digest_opened`: one row per Weekly Digest page load, written by the page once on mount, not on a refetch or a Refresh click.
@@ -1836,6 +1836,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-23 | 1.45.0 | ST-01 (EPIC-01, v9.21, `BLG-FEAT-105`): §Core Loop Metrics — the Today list's Month-end rebalance row joins the links that record `due_today_action` (`dashboard.md` TL-39). No formula change. | Sprint Execution Engine (ST-01) |
 | 2026-12-22 | 1.44.0 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: §Exit Condition Category adds `Rebalance Exit` → §8.4 Month-end rebalance exit; `GET /reports/monthly-pnl` `by_exit_condition` gains `rebalance`. Earlier rebalance exits stay `Manual Exit` (§8.3). | Metrics Definitions & Analytics Owner |
 | 2026-12-21 | 1.43.0 | §Debrief R Achieved Against the Plan Target, Not changed: the Trade History Plan vs Reality panel now uses this definition and the debrief's plan choice (shared helper), resolving `BLG-BE-245`; its figures are computed on read and were never stored. ST-16 (EPIC-03, v9.20). | Sprint Execution Engine (ST-16; definition unchanged) |
 | 2026-12-21 | 1.42.0 | New §Debrief Stop-Hit Tolerance: the debrief summary names a recorded stop as hit only when the exit is a stop exit and `exit_price ≤ stop_at_exit × 1.02` (T = 2%, inclusive), in both stop sentences; otherwise it states the exit reason. ST-17 (EPIC-03, v9.20, `BLG-BE-246`). | Metrics Definitions & Analytics Owner (the user, in session; ESC-EXEC-20261221-01) |

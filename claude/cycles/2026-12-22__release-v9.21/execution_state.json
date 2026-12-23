@@ -6,11 +6,11 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T13:57:27Z",
+  "last_updated_utc": "2026-12-23T14:32:28Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
       "pr_number": null,
       "pr_status": "none",
@@ -21,7 +21,7 @@
         "ST-01": {
           "title": "Show which holdings are outside the momentum ranking on Positions and the Dashboard, before month end",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2412,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -37,7 +37,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — UK tickers are compared with their .L suffix (the rows drop it, the ranking stores it); one weekday-guarded rebalance-day test is shared by the month-end job and next_rebalance_date; a failed ranking read gives nulls and never fails GET /positions; states covered: in ranking, outside, no run, empty run, risk-off, stop reached, split pending, in grace, differing market dates, old ranking. First-time-right: 2026-12-23 pass B — reviewed high; the review found the month-end row vanishing at midnight UTC before a late job (fixed: an unevaluated month-end stays) and an aria-label that hid the row's text (removed); contract, OpenAPI, page specs and metrics updated in the same commit."
         },
         "ST-02": {
           "title": "Show each open position's open R on Positions",

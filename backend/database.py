@@ -4614,6 +4614,30 @@ def get_momentum_signal_run(portfolio_id: str, completed_from, completed_before)
     }
 
 
+def get_latest_momentum_signal_run(portfolio_id: str) -> Optional[Dict]:
+    """The newest completed momentum signal run, as {"run_date",
+    "tickers_ranked"} (tickers in rank order), or None if no run has completed.
+    For display (ST-01, BLG-FEAT-105); the month-end job uses
+    get_momentum_signal_run's window."""
+    ensure_momentum_signal_runs_table()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT run_date, tickers_ranked FROM momentum_signal_runs
+                WHERE portfolio_id = %s
+                ORDER BY run_date DESC, completed_at DESC
+                LIMIT 1
+            """, (portfolio_id,))
+            row = cur.fetchone()
+    if not row:
+        return None
+    tickers = row["tickers_ranked"]
+    if isinstance(tickers, str):
+        import json as _json
+        tickers = _json.loads(tickers)
+    return {"run_date": str(row["run_date"])[:10], "tickers_ranked": list(tickers or [])}
+
+
 @ensure_once
 def ensure_chat_answer_ratings_table() -> None:
     """DS-35 Up Migration, idempotent. One row per rated chat answer."""

@@ -9,14 +9,15 @@ import { REGIME_RISK_ON, REGIME_UNKNOWN, regimeStatusOf, unknownRegimeExplanatio
 import { getExitCondition, isSplitPending } from "../../../lib/exitCondition";
 import { formatSplitDate } from "../../positions/SplitConfirmDialog";
 import { isGraceEndingToday } from "../../../lib/positionUrgency";
+import { monthEndRebalanceText } from "../../../lib/monthEndRanking";
 import { planThisUrl, PLAN_THIS_SIGNAL_STATUSES } from "../../../lib/planThis";
 import { formatCurrency, currencyForMarket } from "../../../lib/format";
 import { recordLoopEvent } from "../../../api/loopEvents";
 import { POSITIONS_QUERY_KEY, SIGNALS_QUERY_KEY, usePositionsQuery, useSignalsQuery } from "../../../hooks/useSharedQueries";
 
 // A click on a Today list item link records one "Due today action" (ST-17,
-// metrics_definitions.md §Core Loop Metrics): Review exit, a Grace or Stops
-// row, Research, Plan this. It never prevents or delays the navigation.
+// metrics_definitions.md §Core Loop Metrics): Review exit, the Month-end
+// rebalance row, a Grace or Stops row, Research, Plan this. It never prevents or delays the navigation.
 const logDueTodayAction = () => recordLoopEvent("due_today_action");
 
 // ST-06 (BLG-FE-254, EPIC-02, v9.16): dashboard.md v4.0 §1B Today list ("Due today").
@@ -36,6 +37,7 @@ const GROUP_NAMES = {
   regime: "Market regime",
   splits: "Split to confirm",
   exits: "Exits due",
+  rebalance: "Month-end rebalance",
   grace: "Grace ends today",
   stops: "Stops moved",
   signals: "New signals",
@@ -240,10 +242,12 @@ export default function TodayList() {
   const splits = selectSplitsToConfirm(positions);
   const exits = selectExitsDue(positions);
   const grace = selectGraceEndsToday(positions);
-  const stops = selectStopsMoved(positions, stopsMovedWindow());
+  const recentDays = stopsMovedWindow();
+  const rebalance = monthEndRebalanceText(positions, recentDays[1]);
+  const stops = selectStopsMoved(positions, recentDays);
   const signals = selectTodaySignals(Array.isArray(signalsQuery.data) ? signalsQuery.data : [], today);
 
-  const isQuiet = allResolved && !anyFailed && splits.length === 0 && exits.length === 0 && grace.length === 0 && stops.length === 0 && signals.length === 0;
+  const isQuiet = allResolved && !anyFailed && splits.length === 0 && exits.length === 0 && !rebalance && grace.length === 0 && stops.length === 0 && signals.length === 0;
 
   const retryAll = () => queries.forEach((q) => q.refetch());
 
@@ -299,11 +303,12 @@ export default function TodayList() {
           </div>
         )}
 
-        {/* 2. Split to confirm, 3. Exits due, 4. Grace ends today and 5. Stops moved: GET /positions */}
+        {/* 2. Split to confirm, 3. Exits due, 4. Month-end rebalance, 5. Grace ends today and 6. Stops moved: GET /positions */}
         {positionsQuery.isLoading ? (
           <>
             <SkeletonGroup group="splits" />
             <SkeletonGroup group="exits" />
+            <SkeletonGroup group="rebalance" />
             <SkeletonGroup group="grace" />
             <SkeletonGroup group="stops" />
           </>
@@ -311,6 +316,7 @@ export default function TodayList() {
           <>
             <ErrorGroup group="splits" onRetry={() => positionsQuery.refetch()} />
             <ErrorGroup group="exits" onRetry={() => positionsQuery.refetch()} />
+            <ErrorGroup group="rebalance" onRetry={() => positionsQuery.refetch()} />
             <ErrorGroup group="grace" onRetry={() => positionsQuery.refetch()} />
             <ErrorGroup group="stops" onRetry={() => positionsQuery.refetch()} />
           </>
@@ -393,6 +399,19 @@ export default function TodayList() {
                 </div>
               );
             })()}
+            {rebalance && (
+              <div data-testid="today-group-rebalance" className="space-y-1">
+                <GroupHeader name={GROUP_NAMES.rebalance} />
+                <Link
+                  to="/Positions"
+                  onClick={logDueTodayAction}
+                  data-testid="today-item-rebalance"
+                  className={`block text-sm rounded hover:bg-slate-100 dark:hover:bg-slate-700/40 ${MUTED}`}
+                >
+                  {rebalance}
+                </Link>
+              </div>
+            )}
             {grace.length > 0 && (
               <PositionLinkGroup
                 group="grace"
@@ -404,7 +423,7 @@ export default function TodayList() {
           </>
         )}
 
-        {/* 6. New signals: GET /signals, API order, no rank shown */}
+        {/* 7. New signals: GET /signals, API order, no rank shown */}
         {signalsQuery.isLoading ? (
           <SkeletonGroup group="signals" />
         ) : signalsQuery.isError ? (

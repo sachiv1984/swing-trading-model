@@ -166,7 +166,7 @@ def test_get_positions_response_does_not_expose_native_entry_price():
     with real_database_imports():
         from fastapi.testclient import TestClient
         import main
-    row = {"id": "pos-us-1", "market": "US", "entry_date": str(date.today() - timedelta(days=20)),
+    row = {"id": "pos-us-1", "ticker": "NVDA", "market": "US", "entry_date": str(date.today() - timedelta(days=20)),
            "entry_price": 100.0, "native_entry_price": 100.0, "current_price_native": 105.0,
            "state_history": [], "display_status": "PROFITABLE"}
     client = TestClient(main.app, raise_server_exceptions=False)

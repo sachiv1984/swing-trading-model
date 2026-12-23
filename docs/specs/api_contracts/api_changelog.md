@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.49.0
-**Last Updated:** 2026-12-23 (ST-30, EPIC-03, v9.21 — v9.21.0 entry: conventions.md v1.6; openapi.yaml v3.67.0); prior — 2026-12-23 (ST-13, EPIC-02, v9.21 — v9.21.0 entry: health_endpoints.md v1.12; openapi.yaml v3.65.0); prior — 2026-12-23 (hotfix, BLG-BE-251 — v9.21.0 entry: signal_endpoints.md v1.14; openapi.yaml v3.64.0); prior history retained — see prior entries in version control
+**Version:** 1.50.0
+**Last Updated:** 2026-12-23 (ST-01, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.28.0; openapi.yaml v3.68.0); prior — 2026-12-23 (ST-30, EPIC-03, v9.21 — v9.21.0 entry: conventions.md v1.6; openapi.yaml v3.67.0); prior — 2026-12-23 (ST-13, EPIC-02, v9.21 — v9.21.0 entry: health_endpoints.md v1.12; openapi.yaml v3.65.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
+
+### position_endpoints.md — v2.28.0 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-01
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Gains `in_top_ranking`, `momentum_rank`, `ranking_run_date`, `next_rebalance_date` and `trading_days_to_rebalance`, so Positions and the Dashboard can show before month end which holdings are outside the momentum ranking (BLG-FEAT-105). `openapi.yaml` v3.68.0. |
 
 ### signal_endpoints.md — v1.14 (UPDATED)
 

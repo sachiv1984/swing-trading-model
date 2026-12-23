@@ -18,6 +18,7 @@ import { formatCurrency, formatPercent, currencyForMarket } from "../../lib/form
 import StaleMarker, { STALE_EXPLANATION_POSITIONS } from "../ui/StaleMarker";
 import { SplitDetectedButton, splitPausedLine } from "./SplitConfirmDialog";
 import { isSplitPending } from "../../lib/exitCondition";
+import OutsideRankingMarker from "./OutsideRankingMarker";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -183,6 +184,7 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
               {position.market}
             </span>
           </div>
+          <OutsideRankingMarker position={position} />
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             {daysHeld} days held • {position.shares} shares
           </p>

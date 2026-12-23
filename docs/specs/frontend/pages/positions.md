@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.37
-**Last Updated:** 2026-12-22 (v9.21 design gate — new §Month-End Ranking and §Open R; §Default Columns and §Expanded Row gain them; §Monitor Suggestions footer wording; §Ask the AI Widget app-written notes); prior — 2026-12-22 (ST-32, EPIC-05, v9.20, BLG-QA-231 — §Position Deep Link: the highlighted row or card is scrolled back into view if a layout change moves it out during the highlight); prior — 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — DEV-EPIC01-ST04-01 resolved: grace view plan line for every in-grace row); prior history retained — see prior entries in version control
+**Version:** 2.38
+**Last Updated:** 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Month-End Ranking: a month-end the late job has not evaluated yet stays the next rebalance date; the marker also shows on the narrow decision card); prior — 2026-12-22 (v9.21 design gate — new §Month-End Ranking and §Open R; §Default Columns and §Expanded Row gain them; §Monitor Suggestions footer wording; §Ask the AI Widget app-written notes); prior — 2026-12-22 (ST-32, EPIC-05, v9.20, BLG-QA-231 — §Position Deep Link: the highlighted row or card is scrolled back into view if a layout change moves it out during the highlight); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
@@ -30,6 +30,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.38 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-FEAT-105) implementation: §Month-End Ranking — `next_rebalance_date` stays on a month-end the job has not evaluated yet; the marker also shows on the decision card used at phone width. |
 | 2.37 | 2026-12-22 | v9.21 design gate (BLG-FEAT-105, BLG-FEAT-106, BLG-FE-236, BLG-UX-07): new §Month-End Ranking ("Outside ranking" marker, expanded-row line, header date; five new `GET /positions` fields) and §Open R (native price basis, same formula as Trade History's R; Product Owner decisions 2026-12-22). §Default Columns adds both. §Monitor Suggestions adds the footer rule for in-grace breaches. §Ask the AI Widget adds app-written notes (`response_notes`). Design sources: `docs/design/2026-12-22__release-v9.21/` `month-end-ranking`, `open-r`, `monitor-footer`, `ai-system-text`. To be built in v9.21 EPIC-01; until then the shipped page is planned work, not a deviation. |
 | 2.36 | 2026-12-22 | ST-32, EPIC-05, v9.20, BLG-QA-231: §Position Deep Link step 2 — while the 2000 ms highlight lasts, a layout change that moves the row or card out of the viewport scrolls it back to the centre (the cause of SC-GPL-01's intermittent viewport failure). No rule change. |
 | 2.35 | 2026-12-22 | ST-30, EPIC-05, v9.20, BLG-BE-215: Known Deviation DEV-EPIC01-ST04-01 resolved — §Grace Period View reads `GET /positions/grace-period-alerts?all=true`, so every in-grace row has its trade plan line. No rule change. |
@@ -196,11 +197,11 @@ Shows, before month end, which holdings are outside the momentum ranking that th
   - `in_top_ranking`: bool, or null when no run has ever completed.
   - `momentum_rank`: the holding's 1–5 place in the latest run's stored ranking, or null. It is not displayed.
   - `ranking_run_date`.
-  - `next_rebalance_date` and `trading_days_to_rebalance`, both from the month-end job's own last-trading-day helper for the row's market.
+  - `next_rebalance_date` and `trading_days_to_rebalance`, both from the month-end job's own last-trading-day helper for the row's market. *(v2.38)* The job often starts after midnight UTC: until it has evaluated a month-end, for up to 7 days, that date stays and the count is 0.
 
   The browser never computes a month-end date.
 - **Outside:** `in_top_ranking === false`, and none of these: `getExitCondition` returns `riskOff` or `stopBreach` (that condition governs), or a split is pending. The shared predicate is `isOutsideRanking` (`src/lib/exitCondition.js`). It applies in grace.
-- **Marker:** under the ticker (Table view and Grid card), an "Outside ranking" text button, `text-xs font-medium text-app-warning`, `data-testid="outside-ranking-{ticker}"`. It is focusable and has the `StaleMarker` hover/focus/tap tooltip: "Not in the latest momentum ranking ({d MMM yyyy} run): the top 5 tickers by 12-month momentum that are above their 200-day average in a risk-on market. If it is still outside on {d MMM yyyy}, it meets the month-end rebalance exit condition."
+- **Marker:** under the ticker (Table view, Grid card and, *v2.38*, the narrow decision card), an "Outside ranking" text button, `text-xs font-medium text-app-warning`, `data-testid="outside-ranking-{ticker}"`. It is focusable and has the `StaleMarker` hover/focus/tap tooltip: "Not in the latest momentum ranking ({d MMM yyyy} run): the top 5 tickers by 12-month momentum that are above their 200-day average in a risk-on market. If it is still outside on {d MMM yyyy}, it meets the month-end rebalance exit condition."
 - **Expanded row:** "Momentum ranking" reads one of:
   - "In ranking ({d MMM} run)"
   - "Outside ranking ({d MMM} run)"

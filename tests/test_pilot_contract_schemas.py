@@ -98,6 +98,12 @@ POSITION_SCHEMA = {
     "exit_note": STR_OR_NONE,
     "tags": list,
     "last_reviewed_at": STR_OR_NONE,
+    # ST-01 (BLG-FEAT-105, v9.21), added by the endpoint itself.
+    "in_top_ranking": (bool, type(None)),
+    "momentum_rank": (int, type(None)),
+    "ranking_run_date": STR_OR_NONE,
+    "next_rebalance_date": str,
+    "trading_days_to_rebalance": int,
 }
 
 MOCK_POSITION_FULL = {
@@ -147,6 +153,9 @@ MOCK_LIFECYCLE_FIELDS = {
 
 class TestPositionsContractSchema:
 
+    @patch("services.signal_service.get_portfolio", return_value={"id": "p-1"})
+    @patch("services.signal_service.get_latest_momentum_signal_run",
+           return_value={"run_date": "2026-12-22", "tickers_ranked": ["NVDA"]})
     @patch("main.get_lifecycle_fields_for_position", return_value=MOCK_LIFECYCLE_FIELDS)
     @patch("main.get_positions_with_prices", return_value=[dict(MOCK_POSITION_FULL)])
     def test_get_positions_matches_documented_schema(self, *_):

@@ -33,6 +33,14 @@ export function getExitCondition(position) {
   return { reason, riskOff, stopBreach };
 }
 
+// positions.md §Month-End Ranking (ST-01, BLG-FEAT-105, v9.21): the holding is
+// outside the ranking the month-end rebalance (§8.4) tests, and no condition that
+// takes precedence over §8.4 applies. In grace it still counts, as §8.4 does.
+export function isOutsideRanking(position) {
+  if (position?.in_top_ranking !== false || isSplitPending(position)) return false;
+  return getExitCondition(position).reason === null;
+}
+
 export function exitPreselectNote(position) {
   const { riskOff, stopBreach } = getExitCondition(position);
   if (riskOff) {

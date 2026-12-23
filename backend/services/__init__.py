@@ -70,6 +70,7 @@ from .signal_service import (
     update_signal_status,
     delete_signal,
     generate_rebalance_exit_signals,
+    add_month_end_ranking_fields,
 )
 
 # Health service
@@ -128,6 +129,7 @@ __all__ = [
     'get_signals',
     'update_signal_status',
     'delete_signal',
+    'add_month_end_ranking_fields',
     # Health service
     'get_basic_health',
     'get_detailed_health',

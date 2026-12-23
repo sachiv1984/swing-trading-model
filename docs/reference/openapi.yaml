@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.67.0
+  version: 3.68.0
+  # v3.68.0 (2026-12-23, ST-01, EPIC-01, v9.21, BLG-FEAT-105): GET /positions gains in_top_ranking, momentum_rank,
+  # ranking_run_date, next_rebalance_date and trading_days_to_rebalance. No new path.
   # v3.67.0 (2026-12-23, ST-30, EPIC-03, v9.21, BLG-SEC-47): every response except GET /health sends
   # Cache-Control: no-store and Pragma: no-cache (shared headers in components/headers; conventions.md §2.3). No new path.
   # v3.65.0 (2026-12-23, ST-13, EPIC-02, v9.21, BLG-OPS-239): GET /health/scheduler reports stored runs, which survive a
@@ -7445,6 +7447,31 @@ components:
               enum: [missing_data]
               nullable: true
               description: v9.10 ST-12 (BLG-FE-196) — why the position is UNKNOWN. missing_data = no entry price, current price or entry date. Null for every other state. v9.10 ST-11 (BLG-SPEC-185) removed flat_after_grace — post-grace states follow strategy_rules.md §9's P&L sign.
+            in_top_ranking:
+              type: boolean
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-01 (BLG-FEAT-105) — true when the ticker is in the latest completed momentum run's ranking (DS-39). Null when no run has completed or the ranking could not be read.
+            momentum_rank:
+              type: integer
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-01 — 1-based place in that ranking; null when not in it.
+            ranking_run_date:
+              type: string
+              format: date
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-01 — that run's date.
+            next_rebalance_date:
+              type: string
+              format: date
+              readOnly: true
+              description: v9.21 ST-01 — the next month-end rebalance evaluation day on or after today (UTC), by the month-end job's own test. A past month-end the job has not evaluated yet, and still can (up to 7 days), stays here until it has.
+            trading_days_to_rebalance:
+              type: integer
+              readOnly: true
+              description: v9.21 ST-01 — trading days after today up to and including next_rebalance_date; 0 on the day itself.
 
     PortfolioSnapshot:
       type: object
