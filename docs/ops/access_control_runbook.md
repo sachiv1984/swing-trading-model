@@ -129,7 +129,7 @@ The lock went on 2026-12-21. All HTTP checks below were made without signing in,
 | `backtest.yml` (import) | 51271134449 | 2026-12-23 |
 | `daily-snapshot.yml` | 51169971593 | 2026-12-22 |
 | `deploy.yml` | 51329168306 | 2026-12-23 |
-| `health-check-alert.yml` | 51306158683 | 2026-12-23 |
+| `health-check-alert.yml` | 51304444890 | 2026-12-23 |
 | `market-data-volume-check.yml` | 50860731792 | 2026-12-21 |
 | `nightly-stop-update-staleness-check.yml` | 51246815098 | 2026-12-23 |
 | `nightly-stop-update.yml` | 51230054595 | 2026-12-23 |
@@ -140,7 +140,7 @@ The lock went on 2026-12-21. All HTTP checks below were made without signing in,
 | `si05-weekly-digest.yml` | **Not yet run since the lock**; next scheduled Sunday 2026-12-27 (`BLG-SEC-48`) | — |
 | `st08-proxy-ip-verification.yml` | Not run: manual only, and it calls only the open `/health` | — |
 
-Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. Three runs failed after the switch-on for reasons other than access: `alert-evaluation.yml` 50795075976 started at 11:55 UTC while the API key was being rotated, and passed at 11:58; `post-deploy-stop-health.yml` failed twice on a wrong field name (BLG-OPS-235); `backtest.yml` 51000140837 imported its data and then stopped on its own P&L-change alarm.
+Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. Four runs failed after the switch-on for reasons other than access: `alert-evaluation.yml` 50795075976 started at 11:55 UTC while the API key was being rotated, and passed at 11:58; `post-deploy-stop-health.yml` failed twice on a wrong field name (BLG-OPS-235); `backtest.yml` 51000140837 imported its data and then stopped on its own P&L-change alarm.
 
 ## 6. Rollback
 

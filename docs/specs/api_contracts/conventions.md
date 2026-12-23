@@ -3,7 +3,7 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.5
+**Version:** 1.6
 **Last Updated:** 2026-12-23 (v1.6 — §2.3 Cache Headers, ST-30/EPIC-03/v9.21); prior — 2026-10-13 (v1.5 — §12.1 lists DELETE /trade-plans/{id} and DELETE /ticker-universe/{ticker} as named exceptions to the DELETE envelope, ST-33/EPIC-05/v9.12); prior — 2026-09-08 (v1.4 — §14.4 cross-references the new deprecated_endpoint_sunset_tracker.md, ST-43/EPIC-05/v9.2); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 

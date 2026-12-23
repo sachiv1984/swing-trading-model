@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior — 2026-12-23 (session — 5 new item(s) added: BLG-FE-367, BLG-FE-368, BLG-FE-369, BLG-FE-370, BLG-FE-371); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-366); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior — 2026-12-23 (session — 5 new item(s) added: BLG-FE-367, BLG-FE-368, BLG-FE-369, BLG-FE-370, BLG-FE-371); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8505,6 +8505,27 @@ The position card mentions earnings only when the date could not be fetched ("Ea
 - A holding with a known earnings date shows the date and days remaining on its card, with a browser test
 - "Earnings: unknown" and the GAP RISK badge keep their current meaning, with tests for each state
 - `positions.md` describes every earnings state on the card
+
+---
+
+### BLG-FE-373 — Name Cloudflare, not GitHub Pages, in the Help page's list of outside services
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Cybersecurity & Trust Lead
+**Source:** ST-26 Director of Quality review (agent-mediated), EPIC-03, `2026-12-22__release-v9.21` — 2026-12-23
+**Effort:** XS (<1h, plus a browser test)
+**Provisional-Target:** v9.22
+
+**Problem**
+Since 2026-12-21 the app is served by a Cloudflare Worker behind Cloudflare Access, and every API request passes through it. The Help page (`src/pages/Help.js`, `help.md`) still says GitHub Pages serves the app and receives "Nothing of yours". The list leaves out Cloudflare, which handles the owner's sign-in and carries all of the app's data in transit.
+
+**Scope**
+- Replace the GitHub Pages row with a Cloudflare row that says what it receives (the sign-in and every request the app makes) and when
+- Update `help.md` in the same change
+
+**Acceptance Criteria**
+- The Help page lists Cloudflare with what it receives, and no longer says GitHub Pages serves the app, with a browser test
+- `help.md` matches the page
 
 ---
 
