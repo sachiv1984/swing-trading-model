@@ -14,3 +14,30 @@ Last Updated: 2026-12-23
 | ST-21 | `docs/ops/ci_pipeline_baseline.md` §11 | Evidence record; no code change | AC 1: PR #2144 shows all five required checks reported, and the five suites' code tests skipped (Phase A ran only its docs-coupled step, by design). AC 2: nothing missing and no suite ran, so no defect filed | Pending DoQ | None |
 | ST-23 | `.github/workflows/update-visual-snapshots.yml` | Pre-met on `main` by v9.18 ST-34 (BLG-OPS-220); no change this sprint | AC 1: dispatched run 48750832273 on `exec/2026-12-10__release-v9.19/EPIC-01` (2026-12-11) concluded success and pushed changed baselines as `8808f58a` (`e70ba7c..8808f58`), with no 403 in its log. Read on the branch: the job has `permissions: contents: write` and the header comment is current | Pending DoQ | None |
 | ST-14 | `docs/ops/ai_audit_log_retention_policy.md` §`api_call_log` review; `docs/operations/application_log_retention_policy.md` §Cadence and triggers | Decision record; no code or schema change | AC 1: decision (keep 90 days) recorded with owners and date 2026-12-23, on production figures read 2026-12-22; purge confirmed by runs 50917724995 and 51169971593. AC 2: `post-merge` at seal (snapshot on or after 2027-01-01), tracked by BLG-OPS-240 | Pending DoQ | None |
+| ST-20 | `docs/ops/scheduled_workflows_inventory.md` | Decision (manual pull request plus a monthly reminder, 2026-12-22) and the reminder: `scripts/check_ci_report_prs.py`, `ci-usage-report.yml` | Decision recorded with security review; `tests/test_ci_usage_report_workflow.py`; dispatch run 51295652798 succeeded and sent one Telegram reminder naming 2026-10 and 2026-11 | Pending DoQ | None |
+| ST-13 | `health_endpoints.md` v1.12; `data_model.md` DS-48 | `nightly_job_runs` table; `GET /health/scheduler` reads it; the staleness check follows the weekday slots | AC 1: `tests/test_nightly_job_runs.py` restart tests on real Postgres. AC 2: `post-merge` at seal, tracked by BLG-OPS-239 | Pending DoQ | None |
+| ST-19 | `data_model.md` DS-49 | `screener_runs.market_data_calls` and one log line per run | `tests/test_api_call_attribution.py` and `tests/test_screener_run_duration.py`; start, duration and ticker count were already stored (DS-36) | Pending DoQ | None |
+| ST-15 | `docs/ops/data_pipeline_cost_baseline.md` §5 | `provider-outage-check.yml` and `scripts/check_provider_zero_success.py` | AC 1: `tests/test_provider_zero_success.py` replays production's counts (alert on 2026-12-03, quiet on 11-24, 11-26 and 12-02), and on real Postgres a refusal still alerts on a day the back-off sent no lookup. Not yet run against production | Pending DoQ | None |
+| ST-16 | `docs/infrastructure/staging_setup.md` §6 | `staging-nightly-jobs.yml` | Run 51298420859 on staging, 2026-12-23: success. Read before and after: `stop_calculated_at` was NULL for BARC.L and LGEN.L, then 2026-12-23 09:32:52 and 09:32:54 UTC; `risk_off_exit` false for both, matching the run's UK regime (risk-on) | Pending DoQ | None |
+| ST-17 | `metrics_definitions.md` §Stop Freshness | Staging check; no code change | Staging, 2026-12-23. Panel at 09:34:53 UTC: median 0.0 h, oldest 0.0 h (BARC.L), 2 of 2 positions. Query at 09:34:54 UTC: BARC.L 0.034 h, LGEN.L 0.033 h, no NULL rows, so median 0.034 h and oldest BARC.L. They match | Pending DoQ | None |
+| ST-18 | `reports_endpoints.md` §GET /reports/tax-year | Reconciliation; no code change | See "Tax-year report reconciliation" below | Pending DoQ | None |
+| ST-22 | `data_model.md` DS-39 Sign-off | Live confirmation recorded; no code change | Production confirmed 2026-12-22 and 2026-12-23. Staging is open: no momentum run has created the table there, tracked by BLG-OPS-212 | Pending DoQ | None |
+
+## Tax-year report reconciliation (ST-18, 2026-12-23)
+
+**Data.** Production `trade_history` rows with an exit date from 2026-04-06 to 2027-04-05, read 2026-12-22 (read-only): 16 closed trades, exits 2026-05-06 to 2026-09-30, all US. Staging has no closed trade in that tax year.
+
+**Method.** The report code on this branch (`get_tax_year_report(2026)`, its CSV and `get_reconciliation_report(2026)`) was run locally on those 16 rows. The production endpoint itself was not called.
+
+| Check | Result |
+|-------|--------|
+| Report total, CSV total, sum of the CSV rows, sum of `trade_history.pnl` | All four equal, to the penny |
+| Net proceeds less total cost | Equals the report total |
+| Gross profit, gross loss, wins, losses, win rate | Match the rows |
+| Each row: `pnl` = `net_proceeds` − `total_cost` | Exact for all 16 |
+| Each row: cost and proceeds recomputed from price, shares, stored FX rate and fees | Within £0.10 (rounding of the 4-decimal FX rate) |
+| Trades with more than one plan (would duplicate a row) | None |
+
+**Not exercised by this data:** a stock split on a closed trade, the Rebalance Exit reason, and a UK trade. None exists in the tax year yet.
+
+**Limit found.** The report totals each trade's own profit. It does not apply the UK share-matching rules (same day, then the next 30 days, then the pooled cost), and the report does not say so; it only tells the user to verify the figures and take tax advice. They matter here: DELL, MU, STX and INTC were sold and bought back within 30 days. Product Owner ruling 2026-12-23: file a note on the report (BLG-FE-366, P2, v9.22).

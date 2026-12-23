@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T09:10:02Z",
+  "last_updated_utc": "2026-12-23T09:36:04Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -259,7 +259,17 @@
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-02.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/test_nightly_job_runs.py",
+        "tests/test_nightly_stop_update_staleness.py",
+        "tests/test_provider_zero_success.py",
+        "tests/test_staging_nightly_jobs_workflow.py",
+        "tests/test_api_call_attribution.py",
+        "tests/test_screener_run_duration.py",
+        "tests/test_ci_usage_report_workflow.py",
+        "tests/test_us_earnings_calendar.py",
+        "tests/e2e/help-page.spec.js"
+      ],
       "stories": {
         "ST-12": {
           "title": "Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token",
@@ -280,28 +290,31 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — 1 done (dates checked against the live CSV; the calendar lacks NVDA, so a missing symbol reads unknown, not \"no report\"); 2 done (Help page data table, research and gap risk read the same source); 3,18 done (fixtures copied from the live CSV and search answers); 7 done (research contract named a data_source never returned: fixed); 8 done (today kept, past dropped, calendar dropped after 3 days); 17 done (industry dash matched to Ticker.info); 25 done (storage failure reads unknown and sends nothing); 26 done (one atomic claim protects the 25-a-day allowance); 4,5,6,11,19-24 N/A."
         },
         "ST-13": {
           "title": "Keep the nightly-stop staleness check meaningful when the free instance restarts",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2424,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "9a139a2d2f95fb462d7f31fcd23034d211d70ff0",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:22:19Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/api_contracts/health_endpoints.md",
+            "docs/specs/data_model.md#DS-48"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — 7 done (premise \"daily job\" false: the cron is weekdays only, and 17 of the last 67 gaps exceed 26 h, so restoring the alert on a flat 26 h would fire every weekend; now judged against the last weekday 22:30 UTC slot); 8 done (weekend, late start up to 23.1 h, Friday run finishing Saturday); 17 done (readers: GET /health/scheduler, staleness script); 25 done (table write or read fails: job still succeeds, endpoint falls back to memory and says so); 26 done (upsert keeps the newer run); 18 done (detail with NaN, date); 1-6,11,19-21,23,24 N/A. First-time-right: 2026-12-23 pass B — 9 done (review found a displaced @ensure_once on ensure_momentum_signal_runs_table; restored, with a test); 10 done (health_endpoints 1.12, openapi 3.65.0, DS-48); 13, 18 done."
+          "notes": "First-time-right: 2026-12-23 pass A — 7 done (premise \"daily job\" false: the cron is weekdays only, and 17 of the last 67 gaps exceed 26 h, so restoring the alert on a flat 26 h would fire every weekend; now judged against the last weekday 22:30 UTC slot); 8 done (weekend, late start up to 23.1 h, Friday run finishing Saturday); 17 done (readers: GET /health/scheduler, staleness script); 25 done (table write or read fails: job still succeeds, endpoint falls back to memory and says so); 26 done (upsert keeps the newer run); 18 done (detail with NaN, date); 1-6,11,19-21,23,24 N/A. First-time-right: 2026-12-23 pass B — 9 done (review found a displaced @ensure_once on ensure_momentum_signal_runs_table; restored, with a test); 10 done (health_endpoints 1.12, openapi 3.65.0, DS-48); 13, 18 done. Pass B done. AC 2 is post-merge (BLG-OPS-239)."
         },
         "ST-14": {
           "title": "Review api_call_log retention: 24 MB, 57% of the production database",
@@ -330,44 +343,48 @@
         "ST-15": {
           "title": "Alert within one trading day when a data provider feature has no successful call",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2423,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "a2fbeeafcddf658298b7bb498e751b82b57d1c03",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:30:03Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/ops/data_pipeline_cost_baseline.md#5"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — 1/18 done (fixtures from production counts read 2026-12-22); 3 done (normal days 11-24, 11-26 and 12-02 stay quiet; 12-03 alerts); 7 done (the screener's refused tokens are harmless: its price request works without one, screener_data_service.py:151); 8 done (weekend, start up to 23 h late: 01:10 UTC slot); 24 done (psycopg2 pinned); 2,4-6,11,17,19-23,25,26 N/A."
+          "notes": "First-time-right: 2026-12-23 pass A — 1/18 done (fixtures from production counts read 2026-12-22); 3 done (normal days 11-24, 11-26 and 12-02 stay quiet; 12-03 alerts); 7 done (the screener's refused tokens are harmless: its price request works without one, screener_data_service.py:151); 8 done (weekend, start up to 23 h late: 01:10 UTC slot); 24 done (psycopg2 pinned); 2,4-6,11,17,19-23,25,26 N/A. Pass B done; 6 review findings fixed. The workflow has not run against production yet: it needs the owner to allow its query, or its first run after merge (BLG-OPS-244)."
         },
         "ST-16": {
           "title": "Run the nightly position jobs against staging, or say on staging that they do not run",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2426,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "a2fbeeafcddf658298b7bb498e751b82b57d1c03",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:30:03Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/infrastructure/staging_setup.md#6"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — 7 done (staging sends alerts to the owner's Telegram, render.yaml, so alert evaluation is manual only; the two position jobs send none); 8 done (after the production jobs); 24 done (wakes the free instance first); 9 done (a workflow not yet on main cannot be dispatched, so it is proved by a temporary push trigger); 1-6,11,17-23,25,26 N/A."
+          "notes": "First-time-right: 2026-12-23 pass A — 7 done (staging sends alerts to the owner's Telegram, render.yaml, so alert evaluation is manual only; the two position jobs send none); 8 done (after the production jobs); 24 done (wakes the free instance first); 9 done (a workflow not yet on main cannot be dispatched, so it is proved by a temporary push trigger); 1-6,11,17-23,25,26 N/A. Pass B done. Proved on staging by run 51298420859 (2026-12-23)."
         },
         "ST-17": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",
@@ -414,44 +431,48 @@
         "ST-19": {
           "title": "Log the nightly screener run's server-side duration",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2431,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "1608b3704557bc5310dbf49027e896be7cfa16ed",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:29:59Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/data_model.md#DS-49"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — 7 done (premise partly met already: start, duration and ticker count are stored since v9.13, DS-36; only the market-data call count was missing); 17 done (new column has no reader yet; NULL before v9.21); 25 done (column added at startup like DS-36; if that fails, the startup log names it and the run's insert fails, shown as an error in /health/scheduler); 18 done (counted by the real recorder, threads included); 1-6,8,11,19-24,26 N/A."
+          "notes": "First-time-right: 2026-12-23 pass A — 7 done (premise partly met already: start, duration and ticker count are stored since v9.13, DS-36; only the market-data call count was missing); 17 done (new column has no reader yet; NULL before v9.21); 25 done (column added at startup like DS-36; if that fails, the startup log names it and the run's insert fails, shown as an error in /health/scheduler); 18 done (counted by the real recorder, threads included); 1-6,8,11,19-24,26 N/A. Pass B done."
         },
         "ST-20": {
           "title": "Choose an automated path for the monthly CI usage report's pull request",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2429,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "22fd650541ef9ec7ac15354bf06f8006a8d11461",
           "delegation_record_id": "DEL-20261223-03",
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:15:47Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/ops/scheduled_workflows_inventory.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "Owner ruling 2026-12-22: manual PR with a reminder (DEL-20261223-03). First-time-right: 2026-12-23 pass A — 2 done (no PR, open, merged, closed-only, closed then reopened); 7 done (Actions may not create PRs here: runs 41307517112 and 46784915228 left branches without PRs); 9/24 done (a dispatch from a branch would push its commits to the report branch, so the push is main-only); 1,3-6,8,11,17-21,23,25,26 N/A."
+          "notes": "Owner ruling 2026-12-22: manual PR with a reminder (DEL-20261223-03). First-time-right: 2026-12-23 pass A — 2 done (no PR, open, merged, closed-only, closed then reopened); 7 done (Actions may not create PRs here: runs 41307517112 and 46784915228 left branches without PRs); 9/24 done (a dispatch from a branch would push its commits to the report branch, so the push is main-only); 1,3-6,8,11,17-21,23,25,26 N/A. Pass B done. Proved by dispatch run 51295652798."
         },
         "ST-21": {
           "title": "Confirm on main that governance-only PRs skip the five code-test suites",
@@ -2011,7 +2032,12 @@
   "completed_items": [
     "ST-21",
     "ST-23",
-    "ST-14"
+    "ST-14",
+    "ST-13",
+    "ST-15",
+    "ST-16",
+    "ST-19",
+    "ST-20"
   ],
   "open_escalations": {},
   "merge_gate": {
