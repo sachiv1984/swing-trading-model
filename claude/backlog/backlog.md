@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior — 2026-12-23 (session — 1 new item(s) added: BLG-OPS-246; BLG-BE-207 and BLG-FE-365 completed; BLG-FE-292 part done); prior — 2026-12-23 (session — 4 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245, BLG-QA-296); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior — 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior — 2026-12-23 (session — 1 new item(s) added: BLG-OPS-246; BLG-BE-207 and BLG-FE-365 completed; BLG-FE-292 part done); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -3364,6 +3364,8 @@ ST-23's first AC reviews 10 production AI outputs drawn from the `BLG-AI-06` sam
 **Acceptance Criteria**
 - A dated audit doc records the outcome for each of the 10 outputs, citing every §13 clause that names AI output
 - Each finding is filed as a backlog item
+
+**Progress (2026-12-23, ST-43 / EPIC-04, `2026-12-22__release-v9.21`):** `docs/ops/ai_output_boundary_sample_audit_20261223.md` reviews the 8 AI outputs production holds, all debriefs. The sampling store does not exist there, because sampling was never switched on. Open: at least 2 more outputs, covering the briefing, chat, thesis or narrative, once the user sets `AI_OUTPUT_SAMPLING_ENABLED` on the Render production service (agreed 2026-12-23).
 
 ---
 
@@ -8599,6 +8601,52 @@ Since 2026-12-21 the app is served by a Cloudflare Worker behind Cloudflare Acce
 
 ---
 
+### BLG-AI-48 — Journal summary check: pass sentences that say not to change a stop
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-39 shared sentence set — 2026-12-23
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+The journal summary check withholds sentences that negate or decline a change ("Your stop should not be moved."), which the briefing, chat, debrief and monthly narrative checks pass. The exemption was ruled for the briefing and chat only (`ESC-EXEC-20261120-01`).
+
+**Scope**
+- Rule on sharing the exemption (ruled 2026-12-23, `DEL-20261223-11`)
+- Use the shared check in `journal_summary_language_failures()`
+
+**Acceptance Criteria**
+- Negated and declined sentences pass; advice beside a negation still fails, in tests
+- The pinned corpus and every existing journal test keep their results
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+
+### BLG-AI-49 — Debrief: tell the model where a manual exit stood against the recorded stop
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-43 production output review (output 7) — 2026-12-23
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+A stored v1.1 production debrief says a manual exit at 767.2 came "before the trailing stop at exit (811.88) could be triggered", but the price was already below that stop. The prompt states the stop's position for stop exits only.
+
+**Scope**
+- Pass a computed line for exits that are not stop exits: above the recorded stop, or at or below it
+- Tell the prompt never to say such an exit came before the stop could be triggered
+
+**Acceptance Criteria**
+- Prompt and figure tests cover above, at, below, a partial exit and no recorded stop
+- The change ships in prompt v1.4
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+
 ### BLG-SPEC-250 — Name the provider in the earnings and sector responses
 **Priority:** P3 (Low)
 **Type:** Spec / API contract
@@ -9016,3 +9064,25 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 - Production: the 2026-12-31 month-end is evaluated, by a run on or after that date (post-merge)
 
 ---
+
+### BLG-BE-252 — Count the entry day as grace in the daily briefing context
+**Priority:** P2 (Medium)
+**Type:** Backend / Correctness
+**Owner:** Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-40 — 2026-12-23
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+`generate_daily_briefing()` treated grace as days 1–9. On the entry day a price at or below the stop was sent to the model as "STOP BREACH" with no grace note, which can produce an EXIT recommendation that `strategy_rules.md` §6.2 forbids (days 0–9 are grace).
+
+**Scope**
+- Use `holding_days < GRACE_PERIOD_DAYS`
+
+**Acceptance Criteria**
+- Tests cover days 0, 9 and 10
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+

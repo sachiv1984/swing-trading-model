@@ -154,3 +154,18 @@ Last Updated: 2026-12-23
 - **Unblock criteria:** a dated ruling, recorded before the code change.
 - **Commit format required:** `[EPIC-04][ST-39] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
 - **Status:** Unblocked. Ruled in session 2026-12-23: both features run the briefing's check (negations pass) inside their existing regenerate-once step
+
+## DEL-20261223-11
+
+- **ST Item:** ST-39 — One shared set of advice and non-advice sentences for every §13.2 output check
+- **EPIC:** EPIC-04
+- **Classification:** autonomous (one ruling needed mid-story)
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2448
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-04
+- **Delegated at:** 2026-12-23T17:50:31Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Whether the journal summary shares the briefing's exemption for negated and declined changes (BLG-AI-48). Asked together with BLG-AI-49 and BLG-BE-252, as "may I file these".
+- **Spec reference:** `strategy_rules.md` §13.2 (AI-text sentence)
+- **Unblock criteria:** a dated ruling, recorded before the commit.
+- **Commit format required:** `[EPIC-04][ST-39] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
+- **Status:** Unblocked. The user answered "Fix all three" in session 2026-12-23. Read as: the journal summary shares the exemption, and BLG-AI-48, BLG-AI-49 and BLG-BE-252 are fixed in this EPIC (unplanned additions at the user's direction)
