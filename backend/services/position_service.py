@@ -352,7 +352,7 @@ def get_positions_with_prices() -> List[Dict]:
         open_r = None
         if not split_pending and initial_stop and 0 < initial_stop < entry_price_display:
             open_r = round(float((current_price_native - entry_price_display)
-                                 / (entry_price_display - initial_stop)), 4)
+                                 / (entry_price_display - initial_stop)), 6)
 
         # Build position dict
         positions_list.append({

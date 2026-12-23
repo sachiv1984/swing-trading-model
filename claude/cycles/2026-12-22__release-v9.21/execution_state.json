@@ -40,7 +40,8 @@
         "tests/test_momentum_evaluated_postgres.py",
         "tests/test_portfolio_price_integrity.py",
         "tests/test_positions_month_end_ranking.py",
-        "tests/test_positions_open_r.py"
+        "tests/test_positions_open_r.py",
+        "tests/test_positions_price_is_stale.py"
       ],
       "stories": {
         "ST-01": {
@@ -209,8 +210,9 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: not applicable — verify and close, no code. Both ACs shipped at v9.14: tests/test_portfolio_price_integrity.py TestStalePriceFallback and tests/test_fx_market_matrix.py pass (2026-12-23), stale-price-marker.spec.js SC-SPM-01a/01b pass locally.",
+          "notes": "First-time-right: not applicable — verify and close, no code. Both ACs shipped at v9.14: tests/test_portfolio_price_integrity.py TestStalePriceFallback and tests/test_fx_market_matrix.py pass (2026-12-23), stale-price-marker.spec.js SC-SPM-01a/01b pass locally. Correction 2026-12-23: AC 1 is asserted by tests/test_positions_price_is_stale.py; the two tests the addendum names cover GET /portfolio.",
           "test_scenarios": [
+            "tests/test_positions_price_is_stale.py",
             "tests/test_portfolio_price_integrity.py",
             "tests/test_fx_market_matrix.py",
             "tests/e2e/stale-price-marker.spec.js"

@@ -310,8 +310,8 @@ An open position's gain or loss so far as a multiple of its initial risk. It is 
 open_r = (current_price_native - entry_price) / (entry_price - initial_stop)
 ```
 
-- **Basis:** native. All three inputs are in the position's market currency, before `GET /positions` rounds them to 2 dp: a share priced under £1 loses too much precision when rounded. No FX rate enters the formula, so a US position with a NULL `entry_fx_rate` is computed normally (Product Owner decision, 2026-12-22).
-- **Rounding:** returned to 4 dp (`GET /positions` `open_r`); shown signed to 2 dp ("+0.85R", "−1.10R", "0.00R").
+- **Basis:** native. All three inputs are in the position's market currency, before `GET /positions` rounds them to 2 dp: a share priced under £1 loses too much precision when rounded. The formula has no FX term, so a US position with a NULL `entry_fx_rate` is computed normally (Product Owner decision, 2026-12-22). A legacy US row with no `fill_price` has its native entry derived from a rate by `native_entry_price()`, as everywhere else.
+- **Rounding:** returned to 6 dp (`GET /positions` `open_r`); shown signed to 2 dp ("+0.85R", "−1.10R", "0.00R").
 - **Not computed** (first match): a split is waiting to be confirmed; `initial_stop` is NULL or ≤ 0; `initial_stop` is at or above `entry_price`; there is no current price. The page shows "—" and the reason.
 - A stale price and a position in grace are computed normally.
 

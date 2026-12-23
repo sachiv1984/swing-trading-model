@@ -17,9 +17,9 @@ def _open_r(price, **row):
 @pytest.mark.parametrize("market, entry, stop, price, expected", [
     ("UK", 1000.0, 900.0, 1085.0, 0.85),
     ("US", 200.0, 180.0, 178.0, -1.1),
-    ("US", 123.45, 111.11, 130.0, 0.5308),
+    ("US", 123.45, 111.11, 130.0, 0.530794),
     # A sub-£1 share: from the row's 2 dp prices this would read 1.25.
-    ("UK", 0.5549, 0.5051, 0.6049, 1.004),
+    ("UK", 0.5549, 0.5051, 0.6049, 1.004016),
 ])
 def test_open_r_uses_unrounded_native_prices(market, entry, stop, price, expected):
     assert _open_r(price, market=market, entry_price=entry, fill_price=entry, initial_stop=stop) == expected
