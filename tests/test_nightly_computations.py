@@ -195,6 +195,8 @@ def _rebind_service_db(database_stub):
     _ss.get_positions = database_stub.get_positions
     _ss.db_get_signals = database_stub.get_signals
     # Fan the one-transaction save out to the per-signal stub the RX tests assert on.
+    # No backend module imports this name, so the conftest stub does not have it.
+    database_stub.create_rebalance_exit_signal = MagicMock()
     _ss.save_month_end_evaluation = lambda portfolio_id, run_id, month_end, signals: [
         database_stub.create_rebalance_exit_signal(portfolio_id=portfolio_id, **s) for s in signals]
     _ss.is_month_end_evaluated = lambda portfolio_id, month_end: False
