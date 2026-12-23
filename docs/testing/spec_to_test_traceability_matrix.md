@@ -29,7 +29,7 @@ Map every acceptance criterion (AC) in the three canonical API specs below to ei
 | Scenario file | Scenarios | Automation status |
 |--------------|-----------|-------------------|
 | `docs/testing/notifications_scenarios.md` | SC-NOTIF-01 – SC-NOTIF-08 | SC-NOTIF-01: staging/cron; SC-NOTIF-02–08: Playwright (9/9 pass) |
-| `docs/testing/risk_dashboard_scenarios.md` | SC-RD-01 – SC-RD-27 | SC-RD-02–12, SC-RD-15–18, SC-RD-24–25: Playwright (17/17 pass) |
+| `docs/testing/risk_dashboard_scenarios.md` | SC-RD-01 – SC-RD-27, SC-RD-29, SC-RD-30 | SC-RD-02–12, SC-RD-15–18, SC-RD-24–25, SC-RD-29–30: Playwright |
 | `docs/testing/watchlist_scenarios.md` | SC-WATCH-01 – SC-WATCH-06 | Pending execution; Playwright spec not yet written |
 
 **HoST finding — spec drift:** `GET /alerts/history` is implemented in the backend (ST-05) and confirmed with 12 evaluation rows in live DB, but the endpoint is **absent from `alerts_endpoints.md` (still v0.2)** and **absent from `docs/reference/openapi.yaml`**. The qa_evidence_EPIC-02 claimed a v0.3 bump; that update was not committed. This is registered as TEST-GAP-007 below and requires a HoST spec patch in v2.3.
