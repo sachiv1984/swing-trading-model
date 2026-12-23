@@ -78,7 +78,7 @@ jobs:
           ${RUN_URL}"
           echo "$MESSAGE"
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-            curl -sS --fail-with-body --max-time 30 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            curl -sS --fail -o /dev/null -w "Telegram HTTP %{http_code}\n" --max-time 30 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=${MESSAGE}"
           else
@@ -95,7 +95,7 @@ jobs:
           MESSAGE="Market-data volume check FAILED: this week's call volume is unknown (report call or workflow error). ${RUN_URL}"
           echo "$MESSAGE"
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-            curl -sS --max-time 30 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            curl -sS -o /dev/null -w "Telegram HTTP %{http_code}\n" --max-time 30 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
               --data-urlencode "text=${MESSAGE}"
           else

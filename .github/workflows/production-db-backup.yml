@@ -7,19 +7,26 @@ name: Production Database Backup
 # is the only backup mechanism for the production database.
 #
 # Stores the dump as a GitHub Actions artifact (no new cloud infrastructure
-# required). Artifacts require repo-authenticated access to download, even
-# on a public repo, but the dump contains real trading/portfolio data —
-# treat access to this workflow's artifacts as sensitive.
+# required). On a public repository anyone signed in to GitHub can download an
+# artifact, so the dump is encrypted to the owner's public key
+# (.github/backup-recipients.txt) before upload, and the plain dump is deleted
+# (BLG-SEC-52). Without a public key the run fails and uploads nothing.
 
 on:
   schedule:
     - cron: '0 3 * * *'  # daily, 3 AM UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Install PostgreSQL 17 client
         # ubuntu-latest's default `postgresql-client` package tracks whatever
         # Ubuntu ships (currently v16), which is older than the Supabase
@@ -30,7 +37,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y postgresql-common
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-client-17
+          sudo apt-get install -y postgresql-client-17 age
 
       - name: Dump production database
         env:
@@ -64,100 +71,37 @@ jobs:
           echo "Backup complete: $(du -h "$DUMP_FILE")"
           echo "DUMP_FILE=$DUMP_FILE" >> "$GITHUB_ENV"
 
-      - name: Upload backup artifact
+      - name: Encrypt the backup
+        run: |
+          set -euo pipefail
+          scripts/backup/encrypt_backup.sh "$DUMP_FILE" "$DUMP_FILE.age" "$RUNNER_TEMP/check-key.txt"
+
+      - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: db-backup-${{ github.run_id }}
-          path: ${{ env.DUMP_FILE }}
+          path: ${{ env.DUMP_FILE }}.age
+          if-no-files-found: error
           retention-days: 90
 
-  restore_dry_run:
-    name: Restore Dry-Run (verify backup is actually restorable)
-    runs-on: ubuntu-latest
-    needs: backup
-    # Disposable Postgres 17 service container — never restores into
-    # staging or production. Verifies the dump this run just produced can
-    # actually be restored, not just that pg_dump exited 0.
-    services:
-      scratch_db:
-        image: postgres:17
+      # Runs after the upload, so a failed check never costs the day's backup.
+      # Restores the encrypted file itself, using the one-off key made above,
+      # into a throwaway Postgres 17: never staging, never production.
+      - name: Check that the encrypted backup restores
         env:
-          POSTGRES_PASSWORD: scratch_dry_run_password
-          POSTGRES_DB: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
-    steps:
-      - name: Install PostgreSQL 17 client
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y postgresql-common
-          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-client-17
-
-      - name: Download backup artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: db-backup-${{ github.run_id }}
-
-      - name: Restore into scratch database
+          SCRATCH_URL: postgresql://postgres:scratch_dry_run_password@127.0.0.1:5432/postgres
+          PSQL: /usr/lib/postgresql/17/bin/psql
         run: |
           set -euo pipefail
-          PSQL=/usr/lib/postgresql/17/bin/psql
-          SCRATCH_URL="postgresql://postgres:scratch_dry_run_password@localhost:5432/postgres"
-          DUMP_FILE=$(ls backup-*.sql)
+          docker run -d --name scratch_db -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_PASSWORD=scratch_dry_run_password postgres:17 > /dev/null
+          # The image restarts once while it initialises; only the final server listens on TCP.
+          for _ in $(seq 1 30); do
+            if "$PSQL" "$SCRATCH_URL" -c 'SELECT 1' > /dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          scripts/backup/verify_backup_restore.sh "$DUMP_FILE.age" "$RUNNER_TEMP/check-key.txt" "$SCRATCH_URL"
 
-          # Strip everything specific to extensions that exist only inside
-          # Supabase's own hosted Postgres image (confirmed live:
-          # "supabase_vault" is not available on a vanilla postgres:17
-          # container). These are Supabase-managed internals, not something
-          # our application data depends on, so their absence here doesn't
-          # indicate a real restore problem — a genuine recovery restores
-          # into another Supabase project, which already has these.
-          # Extensions bundled with vanilla Postgres (pgcrypto, uuid-ossp,
-          # pg_stat_statements) are NOT filtered — those succeed here and
-          # should keep being verified.
-          #
-          # Two things need stripping, not just one (confirmed live, in
-          # order): (a) the CREATE EXTENSION / COMMENT ON EXTENSION
-          # statements themselves, and (b) whole COPY ... FROM stdin ... \.
-          # data blocks Supabase marks for backup inside these extensions'
-          # own schemas (e.g. vault.secrets) — the extension never gets
-          # created here, so a lone COPY into its table fails with
-          # "relation does not exist". A single-line sed can't safely skip
-          # a multi-line COPY block, so this uses awk to track schema-scoped
-          # COPY blocks by name and skip through to their `\.` terminator.
-          FILTERED_DUMP="filtered-${DUMP_FILE}"
-          awk '
-            BEGIN { skip = 0 }
-            /^COPY (vault|cron|graphql|net|pgsodium)\./ { skip = 1; next }
-            skip && /^\\\.$/ { skip = 0; next }
-            skip { next }
-            /CREATE EXTENSION IF NOT EXISTS "?(supabase_vault|pg_graphql|pgjwt|pgsodium|pg_net|pg_cron)"?/ { next }
-            /COMMENT ON EXTENSION "?(supabase_vault|pg_graphql|pgjwt|pgsodium|pg_net|pg_cron)"?/ { next }
-            { print }
-          ' "$DUMP_FILE" > "$FILTERED_DUMP"
-
-          # ON_ERROR_STOP=1 is required — psql's default behaviour is to
-          # continue past a failed statement and still exit 0, which would
-          # let a genuinely broken dump "pass" this dry-run silently.
-          "$PSQL" "$SCRATCH_URL" -v ON_ERROR_STOP=1 -f "$FILTERED_DUMP"
-
-      - name: Verify restored data
-        run: |
-          set -euo pipefail
-          PSQL=/usr/lib/postgresql/17/bin/psql
-          SCRATCH_URL="postgresql://postgres:scratch_dry_run_password@localhost:5432/postgres"
-
-          COUNT=$("$PSQL" "$SCRATCH_URL" -t -A -c "SELECT COUNT(*) FROM portfolios;")
-          echo "Restored portfolios row count: $COUNT"
-          if [ "$COUNT" -lt 1 ]; then
-            echo "::error::Restore verification failed — portfolios table is empty after restore"
-            exit 1
-          fi
-          echo "Restore dry-run verified: portfolios table has $COUNT row(s) after restore."
+      - name: Delete the one-off key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/check-key.txt"

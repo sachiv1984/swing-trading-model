@@ -135,24 +135,40 @@ def main(argv=None):
     src.add_argument("--fixture")
     src.add_argument("--api-url")
     ap.add_argument("--api-key")
+    ap.add_argument("--details-file",
+                    help="write the full result, with tickers, here and print only counts (BLG-SEC-52)")
     args = ap.parse_args(argv)
+    details = []
+
+    def report(line, private=""):
+        """`private` names tickers: printed only when there is no details file."""
+        details.append(line + private)
+        print(line if args.details_file else line + private)
+
+    code = _check(args, report)
+    if args.details_file:
+        Path(args.details_file).write_text("\n".join(details) + "\n")
+    return code
+
+
+def _check(args, report):
     try:
         positions = _positions(_load(args))
     except Exception as exc:  # network, auth or JSON failure
-        print(f"ERROR: could not read positions: {exc}")
+        report(f"ERROR: could not read positions ({type(exc).__name__})", f": {exc}")
         return 2
     violations = find_violations(positions)
     checked = sum(1 for p in positions if p.get("grace_period") is not True)
     pending = [p.get("ticker", "?") for p in positions
                if p.get("grace_period") is not True and awaiting_first_recompute(p)]
     if pending:
-        print(f"PENDING: {len(pending)} position(s) just past grace, awaiting first stop recompute: {', '.join(pending)}")
+        report(f"PENDING: {len(pending)} position(s) just past grace, awaiting first stop recompute",
+               f": {', '.join(pending)}")
     if violations:
-        print(f"FAIL: {len(violations)} stop-health violation(s) across {checked} post-grace position(s):")
-        for v in violations:
-            print(f"  - {v}")
+        report(f"FAIL: {len(violations)} stop-health violation(s) across {checked} post-grace position(s)",
+               ":" + "".join(f"\n  - {v}" for v in violations))
         return 1
-    print(f"OK: {checked} post-grace position(s) have a stop and a §11 multiplier {ALLOWED_MULTIPLIERS}.")
+    report(f"OK: {checked} post-grace position(s) have a stop and a §11 multiplier {ALLOWED_MULTIPLIERS}.")
     return 0
 
 

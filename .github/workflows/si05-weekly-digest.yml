@@ -27,7 +27,7 @@ jobs:
           EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           echo "Triggering SI-05 weekly digest at $(date -u)..."
-          curl -f --max-time 120 -X POST "${API_URL}/digest/si05/send" \
+          curl -sS --fail -o /dev/null -w "HTTP %{http_code}\n" --max-time 120 -X POST "${API_URL}/digest/si05/send" \
             -H "X-API-Key: ${API_KEY}" \
             -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}" \
             -H "Content-Type: application/json"
