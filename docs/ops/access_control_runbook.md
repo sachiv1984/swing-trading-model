@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-12-23 (ST-27, EPIC-03, v9.21, BLG-OPS-234 — the Worker's edge secret must be type Secret; `deploy.yml` checks it before deploying); prior — 2026-12-18 (ST-09 — §3 split into Part A (before merge, done 2026-12-18) and Part B (after merge), with the dashboard steps the owner used); prior — 2026-12-18 (ST-09, EPIC-02, v9.20, BLG-SEC-48 — created: access layer design, owner set-up steps, workflow authentication inventory, checks and rollback); prior history retained — see prior entries in version control
+**Version:** 1.3
+**Last Updated:** 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §5.1 records the live checks; the access layer is in place); prior — 2026-12-23 (ST-27, EPIC-03, v9.21, BLG-OPS-234 — the Worker's edge secret must be type Secret; `deploy.yml` checks it before deploying); prior — 2026-12-18 (ST-09 — §3 split into Part A (before merge, done 2026-12-18) and Part B (after merge), with the dashboard steps the owner used); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-48 (ST-09, EPIC-02, v9.20); decision RISK-02, 2026-12-17 (`sprint_backlog.md` §Product Owner Sign-Off)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -73,7 +73,7 @@ Every workflow in `.github/workflows/` that calls the production site or API, an
 | `api-key-cross-environment-check.yml` | schedule | `GET /health/detailed` on production and staging | Edge header on the two production probes only (`check_api_key_cross_environment.py`); staging probes unchanged |
 | `backtest.yml` | schedule | `GET /health` warm-up; `POST /backtest/import` | Health: open. Import: API key + edge header (`import_backtest.py`) |
 | `daily-snapshot.yml` | schedule | `GET /positions/analyze`, `POST /portfolio/snapshot`, `POST /signals/generate`, `POST /ops/purge-audit-logs` | API key + edge header (curl, 4 steps) |
-| `health-check-alert.yml` | schedule | `GET /health` | None needed: `/health` stays open |
+| `health-check-alert.yml` | schedule | `GET /health`; the site address | None needed: `/health` stays open, and the site check expects the redirect to the Access sign-in |
 | `market-data-volume-check.yml` | schedule | `GET /ops/api-call-attribution` | API key + edge header (`check_market_data_volume.py`) |
 | `nightly-stop-update-staleness-check.yml` | schedule | `GET /health/scheduler` | API key + edge header (`check_nightly_stop_update_staleness.py`) |
 | `nightly-stop-update.yml` | schedule | `POST /positions/nightly-stop-update` | API key + edge header (curl) |
@@ -85,16 +85,16 @@ Every workflow in `.github/workflows/` that calls the production site or API, an
 | `st08-proxy-ip-verification.yml` | dispatch | `GET /health` | None needed: `/health` stays open |
 | `deploy.yml` | push to main | Publishes the front end | Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for `edge/deploy.sh` (lists the Worker's secret names, then `wrangler deploy`); `GITHUB_TOKEN` for the Pages redirect |
 | `api-performance-baseline-measurement.yml` | dispatch | Staging API | Staging, unchanged (`STAGING_API_KEY`) |
-| `staging-deploy.yml`, `staging-smoke-test.yml`, `staging-deploy-drift-check.yml` | push, schedule | Staging API, Render platform API | Staging, unchanged |
+| `staging-deploy.yml`, `staging-smoke-test.yml`, `staging-deploy-drift-check.yml`, `staging-nightly-jobs.yml` | push, schedule | Staging API, Render platform API | Staging, unchanged |
 | `render-si05-log-query.yml` | dispatch | Render platform API (logs) | `RENDER_PLATFORM_API_KEY`; not the app API |
-| `seed-preview.yml`, `si05-digest-staleness-check.yml`, `csv-export-content-regression-check.yml` | dispatch, schedule | Databases directly or local code | No app API call |
+| `seed-preview.yml`, `si05-digest-staleness-check.yml`, `csv-export-content-regression-check.yml`, `provider-outage-check.yml`, `us-earnings-calendar-refresh.yml` | dispatch, schedule | Databases directly or local code | No app API call |
 | `smoke-tests.yml`, `lighthouse-ci.yml`, `validate-analytics.yml`, `frontend-production-build.yml`, Playwright | PR, push | A local build and a local or mocked API | No production call |
 
-Evidence that each production row works after the lock (one successful run per workflow, with run ID) is recorded in `qa_evidence_EPIC-02.md` (ST-09 AC 2). Until then the post-merge tracker is `BLG-SEC-48`.
+Evidence that each production row works after the lock is in §5.1. The one row still to be seen, `si05-weekly-digest.yml`, is tracked by `BLG-SEC-48`.
 
 ## 5. Checks (ST-09 AC 1 and AC 2)
 
-Record each with the date in `qa_evidence_EPIC-02.md`.
+Record each with the date in the running cycle's QA evidence log. The first full record is §5.1.
 
 1. **Site, unauthenticated:** `curl -sI https://<EDGE_APP_URL>/` → a redirect to `<team>.cloudflareaccess.com` (or 403), never the app.
 2. **API through the Worker, unauthenticated:** `curl -s -o /dev/null -w '%{http_code}' https://<EDGE_APP_URL>/api/positions` → 302 or 403.
@@ -103,6 +103,44 @@ Record each with the date in `qa_evidence_EPIC-02.md`.
 5. **Owner's browser:** sign in through Access; Dashboard, Positions and a write (e.g. a note) work.
 6. **Health:** `<Render URL>/health` → 200; Render shows the service healthy.
 7. **Workflows:** dispatch each production row of §4 once (or wait for its schedule) and record its run ID and conclusion.
+
+### 5.1 Live Record, 2026-12-23 (ST-26, v9.21)
+
+The lock went on 2026-12-21. All HTTP checks below were made without signing in, 2026-12-23 12:17–12:21 UTC.
+
+| Check | Result |
+|-------|--------|
+| 1. Site, unauthenticated | 302 to the Cloudflare Access sign-in |
+| 2. API through the Worker (`/api/positions`) | 302 to the Cloudflare Access sign-in |
+| 3. API direct, no edge header (`/positions`, `/ai/journal-summary/history`) | 403. Sent without an API key; that a valid key does not help is covered by `tests/test_edge_secret_middleware.py` |
+| 4. Old site | Redirect page only; no `static/js` |
+| 5. Owner's browser | Signs in, Dashboard and Positions load, a small write saves (owner's confirmation, 2026-12-23) |
+| 6. `/health` | 200 |
+| Part B steps 3, 5, 6 | `FRONTEND_URL` updated; no other public copy of the production front end; API key rotated (owner's confirmation; both GitHub secrets were last changed 2026-12-21 11:54–11:55 UTC) |
+
+**7. Workflows after the lock** (latest successful run):
+
+| Workflow | Run | Date |
+|----------|-----|------|
+| `ai-daily-cost-check.yml` | 51262659919 | 2026-12-23 |
+| `ai-endpoint-anomaly-check.yml` | 51085771694 | 2026-12-22 |
+| `alert-evaluation.yml` | 51220312625 | 2026-12-23 |
+| `api-key-cross-environment-check.yml` | 51069666728 | 2026-12-22 |
+| `backtest.yml` (import) | 51271134449 | 2026-12-23 |
+| `daily-snapshot.yml` | 51169971593 | 2026-12-22 |
+| `deploy.yml` | 51329168306 | 2026-12-23 |
+| `health-check-alert.yml` | 51306158683 | 2026-12-23 |
+| `market-data-volume-check.yml` | 50860731792 | 2026-12-21 |
+| `nightly-stop-update-staleness-check.yml` | 51246815098 | 2026-12-23 |
+| `nightly-stop-update.yml` | 51230054595 | 2026-12-23 |
+| `post-deploy-stop-health.yml` | 51092410945 | 2026-12-22 |
+| `rebalance-exit.yml` | 51232933136 | 2026-12-23 |
+| `risk-off-alerts.yml` | 51228048384 | 2026-12-23 |
+| `screener-refresh.yml` | 51223104708 | 2026-12-23 |
+| `si05-weekly-digest.yml` | **Not yet run since the lock**; next scheduled Sunday 2026-12-27 (`BLG-SEC-48`) | — |
+| `st08-proxy-ip-verification.yml` | Not run: manual only, and it calls only the open `/health` | — |
+
+Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. Three runs failed after the switch-on for reasons other than access: `alert-evaluation.yml` 50795075976 started at 11:55 UTC while the API key was being rotated, and passed at 11:58; `post-deploy-stop-health.yml` failed twice on a wrong field name (BLG-OPS-235); `backtest.yml` 51000140837 imported its data and then stopped on its own P&L-change alarm.
 
 ## 6. Rollback
 
@@ -113,6 +151,7 @@ Record each with the date in `qa_evidence_EPIC-02.md`.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.3 | 2026-12-23 | ST-26 (BLG-SEC-48, EPIC-03, v9.21): §5.1 records the live checks; §4 gains the v9.21 workflows and the site check. |
 | 1.2 | 2026-12-23 | ST-27 (BLG-OPS-234, EPIC-03, v9.21): §3 Part A step 6 says the Worker value must be type Secret, why, and what to do when the deploy check stops. The deploy log shows only wrangler lines that cannot hold a variable value, and preview URLs are off (`edge/wrangler.toml`). `API_ORIGIN`, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` still appear in the step's settings: they are not confidential (the sign-in redirect and this repository show them to anyone). |
 | 1.1 | 2026-12-18 | §3 rewritten as Part A (before merge; done by the owner 2026-12-18: dashboard-created Worker, Access on the Worker URL for all traffic, Cloudflare account login, 1-month session, token name/permission/12-month expiry) and Part B (after merge: switch, lock, rotate). |
 | 1.0 | 2026-12-18 | Created. ST-09 (BLG-SEC-48, EPIC-02, v9.20). |
