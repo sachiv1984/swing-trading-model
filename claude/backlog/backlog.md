@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (session — 1 new item(s) added: BLG-FE-366); prior — 2026-12-23 (session — 1 new item(s) added: BLG-BE-251); prior — 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` STEP 9 — 20 items filed: BLG-FEAT-105/106, BLG-SPEC-249/250, BLG-FE-364/365, BLG-AI-47, BLG-GOV-439–446, BLG-OPS-243/244, BLG-QA-293–295; BLG-GOV-200 AC 4 met and BLG-GOV-438 delivered, both bannered); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (session — 5 new item(s) added: BLG-FE-367, BLG-FE-368, BLG-FE-369, BLG-FE-370, BLG-FE-371); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-366); prior — 2026-12-23 (session — 1 new item(s) added: BLG-BE-251); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8369,6 +8369,118 @@ The tax-year report adds up each trade's own profit. UK capital gains rules matc
 **Acceptance Criteria**
 - The page, the PDF and the CSV each carry the statement, with tests
 - The specs hold the same wording
+
+---
+
+### BLG-FE-367 — Show readable signal statuses on the Research page
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Head of UX & Design
+**Source:** User report and Product Owner ruling, in session — 2026-12-23
+**Effort:** XS (<1h, plus a browser test)
+**Provisional-Target:** v9.22
+
+**Problem**
+The Momentum Signal badge on a ticker's Research page shows raw codes such as `exit_rebalance`. `SignalBadge` in `src/pages/Research.js` knows only `active`, `watch` and `no_signal`, but signals are stored as `new`, `entered`, `already_held`, `dismissed`, `watchlisted`, `allocation_insufficient` and `exit_rebalance`. The page also shows the latest signal without its date, so an old month-end exit recommendation looks current.
+
+**Scope**
+- Use one shared list of signal status labels for the Signals cards and the Research page
+- Show the signal's date beside its status on Research
+- Update `research_view.md`, which lists only Active, Watch and others
+
+**Acceptance Criteria**
+- Every stored signal status shows the same label on Research as on Signals (`exit_rebalance` reads "Month-End Exit"), with a unit test over all of them
+- A browser test shows the label and the signal date on Research
+- `research_view.md` lists the statuses, labels and date
+
+---
+
+### BLG-FE-368 — Show the sector on the position card
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report and Product Owner ruling, in session; ST-12 AC 2 assumed the Positions page showed it — 2026-12-23
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.22
+
+**Problem**
+`GET /positions` returns `sector` and `industry` for each holding, but the Positions page has never shown either. The user has to open Research to see a holding's sector, although the sector concentration limit applies to open positions.
+
+**Scope**
+- Design decision on where the sector sits on the position card and in the table view
+- Show `sector`, and decide what an unknown sector shows
+- Update `positions.md`
+
+**Acceptance Criteria**
+- A held position with a known sector shows it on the Positions page, with a browser test
+- A null sector shows the agreed text or nothing, never "null"
+- `positions.md` describes the field
+
+---
+
+### BLG-FE-369 — Fill in sector and industry when a ticker is added
+**Priority:** P3 (Low)
+**Type:** Frontend / Backend
+**Owner:** Head of UX & Design; Backend Engineering Patterns Owner
+**Source:** User report and Product Owner ruling, in session — 2026-12-23
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.22
+
+**Problem**
+The Add Ticker form on Ticker Universe asks the user to type the sector and industry. Left blank, they are stored as null. The Risk Dashboard's sector tiles read the sector stored with the ticker, so a blank one makes them less useful. The server can already look both up (`backend/services/sector_service.py`).
+
+**Scope**
+- Look up sector and industry for the entered ticker and market, and fill the form's fields
+- Let the user change them, and never overwrite what they typed
+- Say so plainly when no classification is found, and still allow the ticker to be added
+- Update `ticker_universe.md` and the API contract
+
+**Acceptance Criteria**
+- Entering a known US ticker and a known UK ticker fills both fields, with browser tests
+- A value the user typed is kept when the lookup answers later
+- A failed lookup does not block adding the ticker
+
+---
+
+### BLG-FE-370 — Put Ticker Universe back in the sidebar
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design
+**Source:** User report and Product Owner ruling, in session — 2026-12-23
+**Effort:** XS (<1h, plus a browser test)
+**Provisional-Target:** v9.22
+
+**Problem**
+Ticker Universe moved under Settings in v9.18 (`navigation.md` v2.5, BLG-FE-323) and has no sidebar entry. The user could not find the page to add a ticker: the only way in is a link in the Preferences card on Settings.
+
+**Scope**
+- Design decision, reversing that part of v2.5: which sidebar group it belongs to and what happens to the Settings link
+- Add the entry and update `navigation.md` and `ticker_universe.md`
+
+**Acceptance Criteria**
+- Ticker Universe opens from the sidebar in one click, and its entry is highlighted on that page, with a browser test
+- `navigation.md` records the change and why
+
+---
+
+### BLG-FE-371 — Stop Settings rebuilding its cards on every change
+**Priority:** P2 (Medium)
+**Type:** Frontend / Bug
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report and Product Owner ruling, in session: fix now, outside the sprint plan — 2026-12-23
+**Effort:** XS (<1h, plus a browser test)
+**Provisional-Target:** v9.21
+
+**Problem**
+`SectionCard` is defined inside the `Settings` component (`src/pages/Settings.js`), so React treats it as a new component on every render and rebuilds every card. The cards replay their entrance animation on each change, and a text field loses focus after each character typed. No value is lost.
+
+**Scope**
+- Define `SectionCard` once, outside the component
+- Add a browser test that types several characters in one field
+
+**Acceptance Criteria**
+- Typing several characters into a Settings field keeps the cursor in it, and the field is not rebuilt, with a browser test
+- The cards look the same as before
 
 ---
 
