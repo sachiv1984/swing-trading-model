@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T12:38:23Z",
+  "last_updated_utc": "2026-12-23T12:39:58Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -612,8 +612,8 @@
       "title": "Access Control and Security",
       "status": "done",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2505,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-03.md",
       "test_scenarios": [
@@ -659,7 +659,7 @@
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": "2026-12-23T12:32:40Z",
-          "acceptance_verified": false,
+          "acceptance_verified": true,
           "spec_references": [
             "docs/ops/access_control_runbook.md",
             "edge/deploy.sh"
@@ -669,7 +669,7 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — 3 done (stub wrangler: missing, plain-text, similar-name, non-JSON and failed listing all stop before deploy; sample uses wrangler's real coloured wording); 7 done (secret list prints JSON with name and type only, read in wrangler 4.176.0); 25 done (failed listing stops the deploy); others N/A. Recorded at commit time, after the build. AC 2 post-merge, BLG-OPS-234. ci_pending: edge-worker-tests.yml run ID (AC 1), runs when the PR opens."
+          "notes": "First-time-right: 2026-12-23 pass A — 3 done (stub wrangler: missing, plain-text, similar-name, non-JSON and failed listing all stop before deploy; sample uses wrangler's real coloured wording); 7 done (secret list prints JSON with name and type only, read in wrangler 4.176.0); 25 done (failed listing stops the deploy); others N/A. Recorded at commit time, after the build. AC 2 post-merge, BLG-OPS-234. AC 1 CI run 51334260275 (success)."
         },
         "ST-28": {
           "title": "Turn on row-level security for every table the backend creates, and check it in CI",

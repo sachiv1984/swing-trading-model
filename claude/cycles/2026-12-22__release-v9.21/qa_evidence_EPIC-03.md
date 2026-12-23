@@ -40,7 +40,7 @@ Last Updated: 2026-12-23
 - [x] Strategy values checked: N/A — no stop, grace, ATR, exit or sizing logic touched
 - Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
 - Date: 2026-12-23
-- Comments: Approved by an agent-mediated Director of Quality review on 2026-12-23, on its second pass. The first pass was Blocked on three wrong record lines (a workflow count, a failed-run count and a version header); no acceptance criterion failed. They and its stale-text findings are fixed in `743719539`; the Help page's outdated GitHub Pages row is filed as BLG-FE-373 (P3). Code review (high): one important finding, fixed in `69662df99` before commit. Post-merge at seal: ST-26's weekly digest run (BLG-SEC-48), ST-27 AC 2 (BLG-OPS-234), ST-29 AC 1 and AC 2 (BLG-SEC-45). ST-27 AC 1's CI run ID: recorded once the pull request has run.
+- Comments: Approved by an agent-mediated Director of Quality review on 2026-12-23, on its second pass. The first pass was Blocked on three wrong record lines (a workflow count, a failed-run count and a version header); no acceptance criterion failed. They and its stale-text findings are fixed in `743719539`; the Help page's outdated GitHub Pages row is filed as BLG-FE-373 (P3). Code review (high): one important finding, fixed in `69662df99` before commit. Post-merge at seal: ST-26's weekly digest run (BLG-SEC-48), ST-27 AC 2 (BLG-OPS-234), ST-29 AC 1 and AC 2 (BLG-SEC-45). ST-27 AC 1's scripted test passed in CI: `edge-worker-tests.yml` run 51334260275 on `9a5233107`. Later commits change records only.
 
 ## Merge Gate Confirmations
 
