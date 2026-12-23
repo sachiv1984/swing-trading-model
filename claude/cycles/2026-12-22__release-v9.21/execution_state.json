@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T14:51:48Z",
+  "last_updated_utc": "2026-12-23T14:51:51Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -28,12 +28,17 @@
         "tests/e2e/positions-exit-modal.spec.js",
         "tests/e2e/positions-outside-ranking.spec.js",
         "tests/e2e/reports-si02-gate-status.spec.js",
+        "tests/e2e/stale-price-marker.spec.js",
         "tests/e2e/system-status.spec.js",
+        "tests/e2e/trade-entry-atr-preview.spec.js",
+        "tests/test_add_position_stop_handling.py",
         "tests/test_ai_app_notes_routes.py",
         "tests/test_ai_stop_time_check.py",
         "tests/test_briefing_chat_parameter_change_check.py",
         "tests/test_briefing_summary_ticker_check.py",
+        "tests/test_fx_market_matrix.py",
         "tests/test_momentum_evaluated_postgres.py",
+        "tests/test_portfolio_price_integrity.py",
         "tests/test_positions_month_end_ranking.py",
         "tests/test_positions_open_r.py"
       ],
@@ -186,41 +191,51 @@
         "ST-06": {
           "title": "Mark a position's price as stale when the live price fetch fails",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2416,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "841f8754359a74cf82a84acd12595b6e280aa79b",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T14:51:48Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: not applicable — verify and close, no code. Both ACs shipped at v9.14: tests/test_portfolio_price_integrity.py TestStalePriceFallback and tests/test_fx_market_matrix.py pass (2026-12-23), stale-price-marker.spec.js SC-SPM-01a/01b pass locally."
+          "notes": "First-time-right: not applicable — verify and close, no code. Both ACs shipped at v9.14: tests/test_portfolio_price_integrity.py TestStalePriceFallback and tests/test_fx_market_matrix.py pass (2026-12-23), stale-price-marker.spec.js SC-SPM-01a/01b pass locally.",
+          "test_scenarios": [
+            "tests/test_portfolio_price_integrity.py",
+            "tests/test_fx_market_matrix.py",
+            "tests/e2e/stale-price-marker.spec.js"
+          ]
         },
         "ST-07": {
           "title": "Plain-language guidance when Trade Entry has no valid stop, and no internal references in stop-rule errors",
           "classification": "delegated_decision",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2418,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "841f8754359a74cf82a84acd12595b6e280aa79b",
           "delegation_record_id": "DEL-20261223-05",
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T14:51:48Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/components/position_form.md",
+            "docs/specs/api_contracts/portfolio_endpoints.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": {
             "role": "Strategy Rules & System Intent Owner",
@@ -229,7 +244,11 @@
             "date": "2026-12-23",
             "evidence": "delegation_log.md DEL-20261223-05"
           },
-          "notes": "First-time-right: not applicable — copy shipped at v9.19 and v9.20; no code. AC 3: Strategy Rules & System Intent Owner confirmation, agent-mediated per §5.3, Approved 2026-12-23: both guards' conditions are identical before and after 6c079c9aa and at HEAD. Its two non-blocking spec findings are fixed in position_form.md v1.18."
+          "notes": "First-time-right: not applicable — copy shipped at v9.19 and v9.20; no code. AC 3: Strategy Rules & System Intent Owner confirmation, agent-mediated per §5.3, Approved 2026-12-23: both guards' conditions are identical before and after 6c079c9aa and at HEAD. Its two non-blocking spec findings are fixed in position_form.md v1.18.",
+          "test_scenarios": [
+            "tests/test_add_position_stop_handling.py",
+            "tests/e2e/trade-entry-atr-preview.spec.js"
+          ]
         },
         "ST-08": {
           "title": "Mark code-written notes in AI briefing and chat answers as system-added",
@@ -277,18 +296,14 @@
           "unblock_criteria": null,
           "completed_utc": "2026-12-23T14:51:38Z",
           "acceptance_verified": true,
-          "spec_references": [
-            "docs/specs/frontend/pages/positions.md"
-          ],
-          "spec_reference_not_applicable": false,
-          "spec_reference_not_applicable_reason": null,
+          "spec_references": [],
+          "spec_reference_not_applicable": true,
+          "spec_reference_not_applicable_reason": "Removes uncalled client methods; no spec describes them",
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — sweep: no definition or caller in src or tests/e2e for the five methods. First-time-right: 2026-12-23 pass B — grep repeated, none.",
-          "test_scenarios": [
-            "tests/e2e/positions-exit-modal.spec.js"
-          ]
+          "test_scenarios": []
         },
         "ST-10": {
           "title": "Daily Position Monitor footer says \"All positions healthy\" while an in-grace position is below its stop",
@@ -2181,7 +2196,18 @@
     "ST-27",
     "ST-28",
     "ST-29",
-    "ST-30"
+    "ST-30",
+    "ST-01",
+    "ST-02",
+    "ST-03",
+    "ST-04",
+    "ST-05",
+    "ST-06",
+    "ST-07",
+    "ST-08",
+    "ST-09",
+    "ST-10",
+    "ST-11"
   ],
   "open_escalations": {},
   "merge_gate": {
