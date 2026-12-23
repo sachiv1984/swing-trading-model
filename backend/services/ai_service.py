@@ -758,9 +758,21 @@ def journal_summary_language_failures(text: Optional[str]) -> list:
     found = []
     if scan_prescriptive(text):
         found.append("prescriptive")
-    if _trading_change_found(text):
-        found.append("trading_change")
-    return found
+    # BLG-AI-48 (v9.21; ruling DEL-20261223-11): the briefing's check, so a
+    # sentence that negates or declines a change passes here too.
+    change = parameter_change_failures(text, "POST /ai/journal-summary", "summary")
+    # The exemption must not show advice this check withheld before it: a
+    # second clause that carries the advice after a negated or declined one.
+    if not change and _SECOND_CLAUSE_ADVICE_RE.search(text) and _trading_change_found(text):
+        change = ["trading_change"]
+    return found + change
+
+
+# "Your stop should not be widened; it should be tightened.", "... and your
+# stops should be tightened."
+_SECOND_CLAUSE_ADVICE_RE = re.compile(
+    rf"(?:\b(?:it|they)|\band\s+(?:the|your)\s+(?:[\w-]+\s+){{1,3}}?)\s*(?:should|must|could|can|might|may|would|ought\s+to|needs?\s+to)\s+"
+    rf"(?:be\s+)?{_TC_VERB}\b", re.IGNORECASE)
 
 
 # ─── ST-39 (BLG-AI-29, v9.18): §13.2 check on the daily briefing and chat ──
@@ -774,23 +786,45 @@ def journal_summary_language_failures(text: Optional[str]) -> list:
 # (2)(A) regenerate once, then a code-written fallback per failing field.
 # Extends the BLG-FEAT-50/51 §13 review (Criterion 3, Binding Condition 5)
 # with an output-side control; no new write path, memory or automation.
+# The strings below never name the parameter the withheld text wanted to change
+# (AI Compliance & Governance Officer ruling DEL-20261223-09, ST-40,
+# BLG-AI-38, v9.21; they replace the ESC-EXEC-20261120-01 wording).
 BRIEFING_SUMMARY_WITHHELD = (
-    "The AI summary was withheld because it suggested changing a stop, position size or setup."
+    "The AI summary isn't shown because it didn't pass the strategy-advice check. "
+    "Select Regenerate for a new summary."
 )
-BRIEFING_ACTION_WITHHELD = (
-    "Description withheld because it suggested changing a stop, position size or setup."
-)
+BRIEFING_ACTION_WITHHELD = "Description not shown: it didn't pass the strategy-advice check."
+BRIEFING_EXIT_RISK_OFF = "Exit condition met: market risk-off."
+BRIEFING_EXIT_STOP = "Exit condition met: stop reached."
 CHAT_WITHHELD_MESSAGE = (
-    "The answer was withheld because it suggested changing a stop, position size or setup. "
-    "Please ask again or rephrase your question."
+    "The assistant doesn't advise on changing the strategy's settings. "
+    "It can explain your positions, signals, stops and the strategy's rules."
 )
+
+
+def _withheld_action_note(action: dict, positions: list) -> str:
+    """The note for a withheld action description. An EXIT gives its reason
+    from the briefing's own position rows when one holds, by the predicate of
+    src/lib/exitCondition.js: risk-off first, then the price at or below the
+    stop once grace is over; neither while a split is unconfirmed (§9.1)."""
+    if action.get("type") == "EXIT":
+        ticker = _normalise_ticker(action.get("ticker"))
+        held = [p for p in positions if _normalise_ticker(p.get("ticker")) == ticker and not p.get("split_pending")]
+        if any(p.get("risk_off_exit") for p in held):
+            return BRIEFING_EXIT_RISK_OFF
+        for p in held:
+            stop = float(p.get("current_stop") or p.get("initial_stop") or 0)
+            price = float(p.get("current_price") or 0)
+            if live_holding_days(p) >= GRACE_PERIOD_DAYS and 0 < price <= stop:
+                return BRIEFING_EXIT_STOP
+    return BRIEFING_ACTION_WITHHELD
 
 
 # A sentence that says a parameter should NOT change, or declines to advise,
 # does not suggest a change ("Your stop should not be moved.", "I cannot
-# suggest whether stops should be tightened."). Briefing and chat only: the
-# new prompt line invites exactly this wording (ST-39 code review). The
-# exemption covers only the negated phrase itself: each "not/never/n't
+# suggest whether stops should be tightened."). Applies to every
+# §13.2 check since v9.21 (BLG-AI-48); the briefing and chat prompts invite
+# exactly this wording (ST-39 code review). The exemption covers only the negated phrase itself: each "not/never/n't
 # [need to] [be] <change verb>" and "no need to <change verb>" phrase is
 # removed and the rest of the sentence is checked again, so advice beside a
 # negation still fails ("Consider tightening stops since NVDA has not
@@ -843,7 +877,7 @@ def _sentence_suggests_change(sentence: str) -> bool:
 
 
 def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optional[str] = None) -> list:
-    """The failed §13.2 categories for one briefing or chat text ([] passes).
+    """The failed §13.2 categories for one AI-written text ([] passes).
     Checked per sentence (";" ends a clause, as in _TC_GAP); a sentence that
     only negates or declines a change passes. Each exempted sentence is
     logged (endpoint, field, action=negation_exempt; never model text), as
@@ -1054,7 +1088,8 @@ def generate_daily_briefing() -> dict:
             # ST-12 (BLG-BE-153, v9.11): live calendar days, not the stored column.
             holding_days = live_holding_days(p)
             risk_off = bool(p.get("risk_off_exit", False))
-            grace = holding_days > 0 and holding_days < GRACE_PERIOD_DAYS
+            # §6.2: days 0-9 are grace, the entry day included (BLG-BE-252).
+            grace = holding_days < GRACE_PERIOD_DAYS
             grace_days_left = max(0, GRACE_PERIOD_DAYS - holding_days) if grace else None
             breach = stop > 0 and price > 0 and price <= stop
             alerts = []
@@ -1129,7 +1164,7 @@ def generate_daily_briefing() -> dict:
                 summary_notes.append(_app_note("ticker_outside_context", caveat))
             if "summary" in failing:
                 summary_notes = [_app_note("withheld", BRIEFING_SUMMARY_WITHHELD)]
-            actions = [{**a, "description_notes": [_app_note("withheld", BRIEFING_ACTION_WITHHELD)]} if i in withheld
+            actions = [{**a, "description_notes": [_app_note("withheld", _withheld_action_note(a, positions))]} if i in withheld
                        else a for i, a in enumerate(actions)]
             result = _with_regenerate_result(_with_ticker_result(result, ticker_outcome), attempt,
                                              _categories(failing) if failing else None)

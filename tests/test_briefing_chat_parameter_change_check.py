@@ -21,15 +21,19 @@ import json
 import logging
 import sys
 from datetime import datetime, timezone
+from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from services.ai_service import (
     BRIEFING_ACTION_WITHHELD,
+    BRIEFING_EXIT_RISK_OFF,
+    BRIEFING_EXIT_STOP,
     BRIEFING_SUMMARY_WITHHELD,
     CHAT_WITHHELD_MESSAGE,
     _with_regenerate_result,
+    _withheld_action_note,
     parameter_change_failures,
 )
 
@@ -386,3 +390,62 @@ def test_advice_beside_a_negation_or_disclaimer_fails(text, caplog):
 ])
 def test_declined_clause_with_inner_comma_errs_toward_withholding(text):
     assert parameter_change_failures(text) == ["trading_change"]
+
+
+# ─── ST-40 (BLG-AI-38, v9.21): withheld copy, ruling DEL-20261223-09 ──────
+
+def test_withheld_strings_are_the_ruled_ones():
+    assert BRIEFING_SUMMARY_WITHHELD == ("The AI summary isn't shown because it didn't pass the strategy-advice "
+                                         "check. Select Regenerate for a new summary.")
+    assert BRIEFING_ACTION_WITHHELD == "Description not shown: it didn't pass the strategy-advice check."
+    assert BRIEFING_EXIT_RISK_OFF == "Exit condition met: market risk-off."
+    assert BRIEFING_EXIT_STOP == "Exit condition met: stop reached."
+    assert CHAT_WITHHELD_MESSAGE == ("The assistant doesn't advise on changing the strategy's settings. "
+                                     "It can explain your positions, signals, stops and the strategy's rules.")
+
+
+@pytest.mark.parametrize("action, position, expected", [
+    ("EXIT", {"current_price": 440.0}, BRIEFING_EXIT_STOP),
+    ("EXIT", {"current_price": 450.0}, BRIEFING_EXIT_STOP),                       # at the stop
+    ("EXIT", {"current_price": 440.0, "risk_off_exit": True}, BRIEFING_EXIT_RISK_OFF),
+    ("EXIT", {"risk_off_exit": True, "holding_days": 0}, BRIEFING_EXIT_RISK_OFF),  # risk-off ignores grace
+    ("EXIT", {}, BRIEFING_ACTION_WITHHELD),                                       # no condition holds
+    ("EXIT", {"current_price": 440.0, "holding_days": 10}, BRIEFING_EXIT_STOP),   # first day after grace
+    ("EXIT", {"current_price": 440.0, "holding_days": 9}, BRIEFING_ACTION_WITHHELD),
+    ("EXIT", {"current_price": 440.0, "holding_days": 0}, BRIEFING_ACTION_WITHHELD),
+    ("EXIT", {"current_price": 440.0, "risk_off_exit": True, "split_pending": {"ratio": 2.0}},
+     BRIEFING_ACTION_WITHHELD),
+    ("EXIT", {"current_price": 440.0, "current_stop": None, "initial_stop": 445.0}, BRIEFING_EXIT_STOP),
+    ("EXIT", {"current_price": None}, BRIEFING_ACTION_WITHHELD),
+    ("EXIT", {"current_price": Decimal("440"), "current_stop": Decimal("450")}, BRIEFING_EXIT_STOP),
+    ("HOLD", {"current_price": 440.0, "risk_off_exit": True}, BRIEFING_ACTION_WITHHELD),
+])
+def test_withheld_action_reason(action, position, expected):
+    rows = [{**_POSITIONS[0], **position}, _POSITIONS[1]]
+    assert _withheld_action_note({"type": action, "ticker": "NVDA"}, rows) == expected
+
+
+def test_withheld_exit_reason_matches_a_ticker_without_its_suffix_and_skips_signals():
+    rows = [_POSITIONS[0], {**_POSITIONS[1], "current_price": 60.0}]
+    assert _withheld_action_note({"type": "EXIT", "ticker": "VOD"}, rows) == BRIEFING_EXIT_STOP
+    assert _withheld_action_note({"type": "EXIT", "ticker": "AAPL"}, rows) == BRIEFING_ACTION_WITHHELD
+
+
+def test_withheld_exit_reason_reaches_the_response(db):
+    db.get_positions.return_value = [{**_POSITIONS[0], "current_price": 440.0}, _POSITIONS[1]]
+    actions = [{"type": "EXIT", "ticker": "NVDA", "description": ADVICE},
+               {"type": "HOLD", "ticker": "VOD.L", "description": ADVICE}]
+    result, _, _ = _run("generate_daily_briefing", outputs=[_body("Two positions are open.", actions)] * 2)
+    assert [a["description_notes"] for a in result["actions"]] == [
+        _withheld(BRIEFING_EXIT_STOP), _withheld(BRIEFING_ACTION_WITHHELD)]
+
+
+@pytest.mark.parametrize("days, expected", [
+    (0, "STOP BREACH (grace 10d remaining"),   # BLG-BE-252: the entry day is grace (§6.2)
+    (9, "STOP BREACH (grace 1d remaining"),
+    (10, "[STOP BREACH]"),
+])
+def test_briefing_context_marks_a_breach_in_grace(db, days, expected):
+    db.get_positions.return_value = [{**_POSITIONS[0], "current_price": 440.0, "holding_days": days}]
+    _, create, _ = _run("generate_daily_briefing", outputs=[_body("One position is open.")])
+    assert expected in create.call_args.kwargs["messages"][0]["content"]

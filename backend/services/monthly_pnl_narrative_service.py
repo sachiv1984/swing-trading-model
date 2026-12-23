@@ -184,7 +184,10 @@ def scan_language(text: str) -> list:
         found.append("tax_advice")
     if text and _INSTRUMENT_DIRECTIVE_RE.search(text):
         found.append("instrument_directive")
-    return found
+    # ST-39 (BLG-AI-37, v9.21; ruling DEL-20261223-10): §13.2 stop, sizing and
+    # setup changes, the briefing's check (negations pass).
+    from services.ai_service import parameter_change_failures
+    return found + parameter_change_failures(text, ENDPOINT, "narrative_text")
 
 
 # ─── Condition 3: direction check for signed money figures ────────────────
