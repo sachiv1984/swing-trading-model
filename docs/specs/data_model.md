@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.81
-**Last Updated:** 2026-12-23 (ST-19, EPIC-02, v9.21, BLG-OPS-209 — DS-49 (v2.81): `screener_runs.market_data_calls`); prior — 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — DS-48 (v2.80): `nightly_job_runs`, the last run of each nightly job); prior — 2026-12-23 (hotfix, BLG-BE-251 — DS-39 addendum (v2.79): `momentum_signal_runs.evaluated_month_end`); prior history retained — see prior entries in version control
+**Version:** 2.82
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50 (v2.82): `us_earnings_calendar`); prior — 2026-12-23 (ST-19, EPIC-02, v9.21, BLG-OPS-209 — DS-49 (v2.81): `screener_runs.market_data_calls`); prior — 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — DS-48 (v2.80): `nightly_job_runs`, the last run of each nightly job); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -3797,6 +3797,8 @@ Expect 6 columns, none nullable; `idx_momentum_signal_runs_portfolio_date` and t
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: new, self-contained append-only table, reversible, created at runtime by an idempotent ensure-function; no existing table touched, no backfill (no earlier run completion is recorded anywhere to backfill from). Live Confirmation on staging and production is post-merge (the table is created on first use after deploy), tracked by `BLG-OPS-212`.
+- **Live Confirmation — production, read 2026-12-22 and 2026-12-23 (ST-22, v9.21):** 6 columns, none nullable, with the names and types above; `idx_momentum_signal_runs_portfolio_date` and `momentum_signal_runs_pkey` present; the row for 2026-12-04 ranks MRNA, CRL, PAYC, EPAM and PANW, the tickers of that day's signals. Read-only queries through the Supabase MCP connection, with the user's approval. The `evaluated_month_end` column and its unique index (`BLG-BE-251`) are added on the first momentum run after 2026-12-23's deploy, so they were not there yet.
+- **Live Confirmation — staging: open.** Staging has no `momentum_signal_runs` table: `daily-snapshot.yml` runs on production only, so no momentum run has created it. Tracked by `BLG-OPS-212`.
 
 ### Addendum — `evaluated_month_end` (v2.79, 2026-12-23, BLG-BE-251)
 
@@ -4361,6 +4363,43 @@ FROM screener_runs ORDER BY run_timestamp DESC LIMIT 5;
 
 ---
 
-**Document Version:** 2.81
+## DS-50 — Add us_earnings_calendar (v2.82, 2026-12-23)
+
+**Authority:** Data Model & Domain Schema Owner. ST-12 (BLG-OPS-238, EPIC-02, v9.21).
+
+Holds the last US earnings calendar from Alpha Vantage, so one provider call a day serves every symbol and a restart does not spend another. The free key allows 25 calls a day. One row, replaced on each refresh.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| `id` | SMALLINT, primary key | NO | Always 1 |
+| `last_attempt_at` | TIMESTAMPTZ | NO | When a call was last tried. A new one is allowed 2 hours later at the earliest |
+| `fetched_at` | TIMESTAMPTZ | YES | When `dates` was fetched. `NULL` until the first success |
+| `dates` | JSONB | NO | `{symbol: [report dates, ascending]}`. Symbols use `-` for a share class (`BRK-B`) |
+
+**Up Migration (applied by `ensure_us_earnings_calendar_table()` on first use, with row-level security enabled):**
+
+```sql
+CREATE TABLE IF NOT EXISTS us_earnings_calendar (
+    id              SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    last_attempt_at TIMESTAMPTZ NOT NULL,
+    fetched_at      TIMESTAMPTZ,
+    dates           JSONB NOT NULL DEFAULT '{}'
+);
+```
+
+**Down Migration:** `DROP TABLE IF EXISTS us_earnings_calendar;` Earnings lookups then use Yahoo Finance alone.
+
+**Verification:**
+
+```sql
+SELECT last_attempt_at, fetched_at, (SELECT COUNT(*) FROM jsonb_object_keys(dates)) AS symbols
+FROM us_earnings_calendar;
+```
+
+**Sign-off:** the table is created only once `ALPHA_VANTAGE_API_KEY` is set, so live confirmation follows the key (BLG-OPS-238).
+
+---
+
+**Document Version:** 2.82
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-23 (ST-19, BLG-OPS-209 — DS-49 (v2.81): `screener_runs.market_data_calls`)
+**Last Review:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50 (v2.82): `us_earnings_calendar`)

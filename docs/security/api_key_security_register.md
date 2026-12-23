@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.11
-**Last Updated:** 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214 — Anthropic key entry: rotated 2026-11-11, next due 2027-10-28, key expiry 2027-11-11); prior — 2026-11-11 (ST-12, EPIC-04, v9.16, BLG-OPS-213 — Anthropic key entry: no frontend key or flag; the Pages build no longer receives a key copy); prior — 2026-10-30 (ST-22, EPIC-03, v9.14, BLG-BE-163 — Anthropic key entry: purpose and rotation step 3 verify with `POST /trade-plans/generate-plan`; `generate-thesis` retired); prior history retained — see prior entries in version control
+**Version:** 1.12
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; not created yet); prior — 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214 — Anthropic key entry: rotated 2026-11-11, next due 2027-10-28, key expiry 2027-11-11); prior — 2026-11-11 (ST-12, EPIC-04, v9.16, BLG-OPS-213 — Anthropic key entry: no frontend key or flag; the Pages build no longer receives a key copy); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01: entry #4 updated)
 
 ---
@@ -138,6 +138,21 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 | Last rotation date | Unknown (pre-register baseline) |
 | Next rotation due | 12 months from last rotation |
 | Notes | Identified as a gap during the ST-17 system threat model review (BLG-OPS-71, EPIC-03, v6.8) — this credential was already in production use (`backend/config.py:57-58`) but had never been added to this register. Bot token scope reviewed as minimal-permission (send-only) in `docs/security/security_register.md`; BotFather-side configuration itself was noted there as unverified. |
+
+### 8. Alpha Vantage API Key
+
+| Field | Value |
+|-------|-------|
+| Key name | Alpha Vantage API Key |
+| Env var | `ALPHA_VANTAGE_API_KEY` |
+| Purpose | US earnings calendar, one call a day |
+| Scope | Read-only public market data; no account or trading access. If it leaks, the only loss is the 25-calls-a-day allowance |
+| Storage location | Render environment variables |
+| Rotation cadence | Annual minimum (12 months) |
+| Rotation procedure | Request a new free key → replace the Render variable → open `https://www.alphavantage.co/query?function=EARNINGS_CALENDAR&horizon=6month&apikey=<new key>` and check it downloads a CSV of dates, not a message. `GET /earnings/WDC` does not prove the key: a stored calendar answers it for up to 3 days |
+| Last rotation date | Not created yet (BLG-OPS-238) |
+| Next rotation due | 12 months after creation |
+| Notes | The provider takes the key in the URL, so the code logs an exception's class only |
 
 ---
 

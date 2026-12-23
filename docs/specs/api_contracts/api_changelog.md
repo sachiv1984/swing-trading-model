@@ -59,6 +59,15 @@ Rules:
 |--------|---------|
 | Updated endpoint: GET /health/scheduler | Reports each job's stored last run, so the status survives a restart (BLG-OPS-239). New `status_source` (`database` or `memory`); `last_status` `degraded` documented (already returned). `openapi.yaml` v3.65.0. |
 
+### earnings_endpoints.md — v0.5 (UPDATED)
+
+**EPIC:** EPIC-02
+**ST:** ST-12
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /earnings/{ticker} | US dates come from Alpha Vantage's daily calendar first, then Yahoo (BLG-OPS-238). `data_source` can be `alpha_vantage`. No shape change. `openapi.yaml` v3.66.0. |
+
 ---
 
 ## v9.20.0 (2026-12-17 — Release v9.20)

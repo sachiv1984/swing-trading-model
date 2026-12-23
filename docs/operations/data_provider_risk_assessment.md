@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — §4 corrected: production runs on Render's free plan, not Starter); prior — 2026-10-27 (agent-mediated review findings applied: false-healthy Yahoo check, cost basis for §4, Alpaca feed condition); prior — 2026-10-27 (created)
+**Version:** 1.3
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — YFM-02 reassessed after the session-token refusal; Alpha Vantage added as a provider); prior — 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — §4 corrected: production runs on Render's free plan, not Starter); prior — 2026-10-27 (agent-mediated review findings applied: false-healthy Yahoo check, cost basis for §4, Alpaca feed condition); prior history retained — see prior entries in version control
 **Source:** ST-33 (`BLG-OPS-77`), EPIC-05, cycle `2026-10-16__release-v9.13`
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -27,7 +27,9 @@ Findings are from the code at `exec/2026-10-16__release-v9.13/EPIC-05`, read on 
 | Alpaca Market Data API (`data.alpaca.markets`) | REST, key and secret | Free tier, while `ALPACA_DATA_FEED` is unset or `iex` (`alpaca_service.py:41-43`); `sip` is a paid feed | US prices, US daily bars (ATR, screener), US news headlines |
 | Alpaca Paper Trading API (`paper-api.alpaca.markets`) | REST, key and secret | Free | Mirroring opened and closed **US** positions to a paper account; the Paper Trading page |
 | Yahoo Finance chart API (`query1.finance.yahoo.com/v8/finance/chart`) | Undocumented REST, no key | None | UK prices; US price and bar fallback; GBP/USD FX; SPY and FTSE 200-day regime |
-| Yahoo Finance via the `yfinance` package | Undocumented, no key | None | Earnings dates, sector and industry, company names, watchlist details, gap risk, backtests and replay |
+| Yahoo Finance via the `yfinance` package | Undocumented, no key | None | Earnings dates (UK, and US companies Alpha Vantage does not list), company names, watchlist details, gap risk, backtests and replay |
+| Yahoo Finance search (`query1.finance.yahoo.com/v1/finance/search`) | Undocumented REST, no key and no session token | None | Sector and industry, when `Ticker.info` fails |
+| Alpha Vantage earnings calendar | REST, key | Free tier, 25 calls a day | US earnings dates, once the owner has created the key (BLG-OPS-238) |
 
 **Present in the code but not active:**
 
@@ -70,6 +72,21 @@ Yahoo is the larger risk. It has no contract, no SLA and no key, and can block R
 | Rate limit or IP block (YFM-02) | Empty responses or 429s; the crumb-based path shares a cooldown with earnings lookups. | As the rows above, intermittently. |
 | `yfinance` reference data unavailable | Earnings dates, sectors, company names, watchlist details and gap-risk checks return nothing or an error. | Low to medium: pre-entry checks have less context (no earnings date, no gap risk), but no price or rule depends on them. |
 | Monitoring reports Yahoo healthy during an outage | The System Status Yahoo Finance check calls `get_live_fx_rate()` and reports healthy unless it raises (`health_service.py:310-320`). `get_live_fx_rate()` never raises: it returns 1.27 on failure (`utils/pricing.py:184-189`). The rolling `yahoo_finance` call metrics are fed only by screener calls and are reset on restart (`health_service.py:63-80`). | **High:** an outage is invisible on System Status, so the fail-open regime and frozen FX above go unnoticed. |
+
+### YFM-02 reassessment (2026-12-23)
+
+**Owner:** Infrastructure & Operations Owner. **Story:** ST-12 (BLG-OPS-238), v9.21.
+
+**What happened.** From 2026-12-02 04:51 UTC Yahoo refused production the session token that `yfinance` lookups need. Earnings dates, sectors and gap-risk warnings were missing on production for three weeks. Prices, bars, FX and the regime use the chart endpoint, which needs no token, and kept working. The refusal was not intermittent, as the row above assumed, and nobody was alerted.
+
+**Outcome.** Likelihood is raised from occasional to **high**: production was still refused when last read on 2026-12-22, and staging has been refused on most days. The remaining impact is **low**:
+
+- Sectors no longer depend on the token: when `Ticker.info` is refused, Yahoo search answers.
+- US earnings dates no longer need Yahoo (Alpha Vantage), except for companies its calendar lacks, which show "unknown".
+- Still exposed: UK earnings dates show "unknown", and research market cap, company names and watchlist details are missing while the refusal lasts. No rule depends on these.
+- A refusal is now reported by Telegram on the next trading day (`provider-outage-check.yml`, ST-15).
+
+**Not covered:** a block that reached the chart endpoint would still remove UK prices, FX and the regime. §4 and §5 are unchanged for that case.
 
 ### Impact if a provider is lost for an extended period
 

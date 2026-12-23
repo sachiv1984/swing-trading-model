@@ -5,11 +5,12 @@ Fetches sector and industry classification for tickers via Yahoo Finance.
 Used for screener results enrichment and position sector display.
 
 Scope: US and UK tickers. UK tickers use the .L suffix for Yahoo Finance.
-Data source: yfinance Ticker.info ('sector', 'industry' fields).
+Data source: yfinance Ticker.info; when that fails, Yahoo's search endpoint,
+which needs no session token (ST-12, BLG-OPS-238, v9.21).
 """
 import yfinance as yf
 
-from utils import yahoo_info
+from utils import yahoo_info, yahoo_search
 from typing import Optional, Tuple
 
 
@@ -20,18 +21,21 @@ def get_sector_and_industry(ticker: str, market: str) -> Tuple[Optional[str], Op
     Returns (sector, industry). Both may be None if Yahoo Finance
     does not carry classification for this ticker (common for some UK stocks).
     """
+    yf_ticker = ticker
+    if market == "UK" and not ticker.endswith(".L"):
+        yf_ticker = ticker + ".L"
     try:
-        yf_ticker = ticker if not ticker.endswith(".L") else ticker
-        if market == "UK" and not ticker.endswith(".L"):
-            yf_ticker = ticker + ".L"
-
         # ST-15 (BLG-OPS-217, v9.17): shared Ticker.info cache and concurrency
         # cap; GET /positions looked this up once per position on every load.
+        # It stays first because it also fills the cache earnings lookups use.
         t = yf.Ticker(yf_ticker)
         info = yahoo_info.get_info(yf_ticker, lambda: t.info)
-        sector = info.get("sector") or None
-        industry = info.get("industry") or None
-        return sector, industry
+        if yahoo_info.is_usable_info(info) or info.get("sector"):
+            return info.get("sector") or None, info.get("industry") or None
+    except Exception:
+        pass  # refused, backing off or failed: search needs no token
+    try:
+        return yahoo_search.classification(yf_ticker)
     except Exception:
         return None, None
 

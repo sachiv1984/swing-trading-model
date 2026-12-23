@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-11-11 (ST-11, EPIC-04, v9.16 — Anthropic key rotated 2026-11-11; next rotation due 2027-10-28, ahead of the new key's 2027-11-11 expiry, BLG-OPS-214); prior — 2026-11-06 (ST-29, EPIC-05, v9.15 — Anthropic key `Last rotated` recorded as never rotated since its 2026-05-25 creation, overdue since 2026-08-25, BLG-OPS-214); prior — 2026-05-27
+**Version:** 1.4
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; not created yet); prior — 2026-11-11 (ST-11, EPIC-04, v9.16 — Anthropic key rotated 2026-11-11; next rotation due 2027-10-28, ahead of the new key's 2027-11-11 expiry, BLG-OPS-214); prior — 2026-11-06 (ST-29, EPIC-05, v9.15 — Anthropic key `Last rotated` recorded as never rotated since its 2026-05-25 creation, overdue since 2026-08-25, BLG-OPS-214); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -64,6 +64,20 @@ This document is the authoritative inventory of all external API credentials use
 | Last rotated | 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214, DEL-20261111-01): new key created and set on Render staging then production, "Improve with AI" checked on both, 2026-05-25 key revoked. The new key expires 2027-11-11 (console expiry set at creation) |
 | Rotation due | 2027-10-28: annual cadence, brought forward two weeks so the rotation lands before the key's 2027-11-11 expiry takes AI features down |
 | Notes | Legacy service file `backend/services/gemini_service.py` uses this key (filename retained for backward compatibility). Cost audit logging active via `gemini_audit_log` table. Monthly threshold: $5.00 (`docs/ops/gemini_cost_tracking.md`). |
+
+### 4. Alpha Vantage API Key
+
+| Field | Value |
+|-------|-------|
+| Service | Alpha Vantage |
+| Purpose | US earnings dates: one `EARNINGS_CALENDAR` call a day (`backend/services/us_earnings_calendar.py`) |
+| Credential type | API Key, sent as the `apikey` query parameter, so the code never logs a request URL or an exception's text |
+| Scope | Read-only public market data; no account or trading access |
+| Storage location | Render environment variables: `ALPHA_VANTAGE_API_KEY` |
+| Rotation policy | Rotate annually or on suspected compromise: request a new free key, replace the Render variable, open `https://www.alphavantage.co/query?function=EARNINGS_CALENDAR&horizon=6month&apikey=<new key>` and check it downloads a CSV of dates, not a message. `GET /earnings/WDC` does not prove the key: a stored calendar answers it for up to 3 days |
+| Last rotated | Not created yet (BLG-OPS-238) |
+| Rotation due | 12 months after creation |
+| Notes | Free tier: 25 calls a day. Without the key, earnings dates come from Yahoo Finance alone |
 
 ---
 

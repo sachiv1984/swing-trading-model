@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Specification (Class 2)
 **Status:** Active
-**Version:** 0.4.2
-**Last Updated:** 2026-12-22 (ST-20, EPIC-04, v9.20, BLG-OPS-226 — for up to 24 hours after Yahoo refuses its session token, a lookup returns `unavailable` without calling Yahoo); prior — 2026-11-24 (BLG-BE-235, EPIC-06, v9.18 — an empty calendar answer is cached 30 minutes, not 12 hours; ST-33 v0.4 otherwise unchanged); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — data_status: ok | unavailable tells a failed lookup from no upcoming date); prior history retained — see prior entries in version control
+**Version:** 0.5
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — US dates come from Alpha Vantage first; `data_source` can be `alpha_vantage`); prior — 2026-12-22 (ST-20, EPIC-04, v9.20, BLG-OPS-226 — for up to 24 hours after Yahoo refuses its session token, a lookup returns `unavailable` without calling Yahoo); prior — 2026-11-24 (BLG-BE-235, EPIC-06, v9.18 — an empty calendar answer is cached 30 minutes, not 12 hours; ST-33 v0.4 otherwise unchanged); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-07)
 
 ---
@@ -11,7 +11,7 @@
 
 ## Purpose
 
-Documents the Earnings Calendar endpoints. Provides next earnings date for tickers sourced from Yahoo Finance. Used to display upcoming earnings proximity on screener, watchlist, and positions pages.
+Documents the Earnings Calendar endpoints. Provides next earnings date for tickers: for US tickers from Alpha Vantage's daily earnings calendar, then Yahoo Finance; for UK tickers from Yahoo Finance. Used to display upcoming earnings proximity on screener, watchlist, and positions pages.
 
 **Data freshness note:** Yahoo Finance earnings dates are generally reliable 2–4 weeks out. Dates further in the future may shift. Null is returned gracefully when no date is available.
 
@@ -84,10 +84,12 @@ Returns the next scheduled earnings date for a given ticker.
 | next_earnings_date | string \| null | ISO 8601 date string (`YYYY-MM-DD`) or null if unavailable. A timestamp from the data source is dated in America/New_York, so an after-close release (e.g. 21:00 ET) is that ET day (v0.2, ST-22, BLG-BE-174). It is the earliest of Yahoo's `earningsDate`, `earningsTimestampStart`, `earningsTimestampEnd` and `earningsTimestamp` that is on or after the current US market date; a release today is kept (`days_until_earnings` 0). When every date Yahoo gives is in the past, it is null (v0.3, ST-15, BLG-OPS-217: after a report, `earningsTimestamp` keeps the past date while `earningsTimestampStart` holds the next one, e.g. AAPL on 2026-11-13: 2026-11-02 and 2027-01-28; before v0.3 the past date was returned with a negative `days_until_earnings`). Only when Yahoo gives no date at all is `Ticker.calendar` read, and not for funds and indices (`quoteType` ETF, MUTUALFUND, INDEX and similar), which have no earnings. |
 | days_until_earnings | integer \| null | Calendar days from the current US market date (America/New_York) to `next_earnings_date`, or null. `0` throughout ET day D for a release on D, whatever the UTC date (v0.2, BLG-BE-204; was counted from the server date) |
 | fiscal_quarter | string \| null | Fiscal quarter identifier if available from Yahoo Finance, otherwise null |
-| data_source | string | Always `"yahoo_finance"` |
+| data_source | string | *(v0.5)* `"alpha_vantage"` when the date came from the daily US calendar, otherwise `"yahoo_finance"` |
 | data_status | string | *(v0.4, ST-33, BLG-FE-294)* `"ok"` when Yahoo answered: a usable `Ticker.info` (one carrying `quoteType`), a cached answer, or a calendar date. `next_earnings_date` may still be null (no upcoming date, a fund, only past dates). `"unavailable"` when the lookup failed: an exception, no free lookup slot within 30 seconds, a throttled answer with no `quoteType` and no date, or a Yahoo session-token refusal in the last 24 hours, when no lookup is sent (v0.4.2, Known Limitations, Caching). The frontend shows "Unknown" for `unavailable`, holds it for 60 seconds and never caches it for the session, so the first render after that retries (Product Owner ruling 2026-11-24, DEV-EPIC06-ST33-01); `GET /positions/{position_id}/gap-risk` passes it on as its own `data_status`. An `unavailable` answer is never cached here either (Known Limitations, Caching). |
 
 ### Known Limitations
+
+- **US dates from Alpha Vantage (v0.5, ST-12, BLG-OPS-238).** With `ALPHA_VANTAGE_API_KEY` set, one call a day fetches the US earnings calendar, which is stored (`data_model.md` DS-50) and serves every US symbol: `next_earnings_date` is its first report date on or after the US market date, and `fiscal_quarter` is null. A symbol the calendar does not list is looked up on Yahoo as described below. The calendar is incomplete (on 2026-12-23 it had WDC, AAPL and INTC but not NVDA), so a missing symbol is never read as "no report": while Yahoo also fails, the answer is `unavailable`. A failed refresh is retried after 2 hours and the last calendar is used for up to 3 days. Without the key, US tickers use Yahoo alone, as before v0.5.
 
 - Yahoo Finance does not provide a reliable `fiscal_quarter` field via `yfinance.Ticker.info`; this field will typically be null.
 - Earnings dates beyond ~4 weeks are subject to revision.
@@ -101,6 +103,7 @@ Returns the next scheduled earnings date for a given ticker.
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.5 | 2026-12-23 | ST-12 (EPIC-02, v9.21, BLG-OPS-238): US dates come from Alpha Vantage's daily calendar first, so they show while Yahoo refuses its session token; `data_source` is then `"alpha_vantage"` (Known Limitations). UK tickers are unchanged. No shape change. |
 | 0.4.2 | 2026-12-22 | ST-20 (EPIC-04, v9.20, BLG-OPS-226): for up to 24 hours after a confirmed Yahoo session-token refusal, a lookup returns `data_status: "unavailable"` without calling Yahoo (Known Limitations, Caching). Production has shown `unavailable` for every uncached symbol since 2026-12-02 for this reason; the back-off only stops the repeated failing calls. No shape change. |
 | 0.4.1 | 2026-11-24 | BLG-BE-235 (EPIC-06, v9.18, pre-PR review follow-up): an equity whose calendar fallback came back empty is cached 30 minutes instead of 12 hours (Known Limitations, Caching). No shape change. |
 | 0.4 | 2026-11-24 | ST-33 (EPIC-06, v9.18, BLG-FE-294): new `data_status` (`ok` \| `unavailable`), so a failed lookup is distinguishable from a successful lookup with no upcoming date (both return a null date). Additive. The Screener makes no lookup for UK rows (`screener_results.md` v1.12). Also fixed: the `Ticker.calendar` fallback read only the old DataFrame shape, but the pinned yfinance 1.7.0 returns a dict of dates, so the fallback never found a date; both shapes are read now, so an equity whose `Ticker.info` has no earnings fields can now get a date from its calendar (and, for a US position, a gap-risk flag). |

@@ -61,6 +61,7 @@ PROVIDER_HOSTS: Dict[str, str] = {
     "guce.yahoo.com": "yahoo",
     "api.twelvedata.com": "twelve_data",
     "stooq.com": "stooq",
+    "www.alphavantage.co": "alpha_vantage",
 }
 ALPACA_NEWS_PATH_PREFIX = "/v1beta1/news"
 ALPACA_NEWS_SERVICE = "alpaca_news"
@@ -78,6 +79,7 @@ UNIT_COST_USD: Dict[str, float] = {
     "yahoo": 0.0,
     "twelve_data": 0.0,
     "stooq": 0.0,
+    "alpha_vantage": 0.0,
 }
 PROVIDER_SERVICES: Tuple[str, ...] = tuple(UNIT_COST_USD)
 

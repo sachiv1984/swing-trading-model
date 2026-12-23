@@ -101,6 +101,8 @@ UPSTREAM_TIMEOUTS: Dict[str, float] = {
     "stooq": 5,
     "twelve_data": 15,
     "telegram": 10,
+    # One daily CSV of about 130 KB (ST-12, BLG-OPS-238, v9.21).
+    "alpha_vantage": 20,
 }
 
 # Retry budget per provider: max_attempts (including the first, non-retry

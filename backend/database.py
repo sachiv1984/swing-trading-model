@@ -4437,6 +4437,62 @@ def get_nightly_job_runs() -> List[Dict]:
             return [dict(r) for r in cur.fetchall()]
 
 
+@ensure_once
+def ensure_us_earnings_calendar_table() -> None:
+    """DS-50 Up Migration, idempotent. One row: the last Alpha Vantage earnings
+    calendar and when a call was last tried (ST-12, BLG-OPS-238)."""
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS us_earnings_calendar (
+                    id              SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+                    last_attempt_at TIMESTAMPTZ NOT NULL,
+                    fetched_at      TIMESTAMPTZ,
+                    dates           JSONB NOT NULL DEFAULT '{}'
+                )
+            """)
+            enable_rls(cur, "us_earnings_calendar")
+        conn.commit()
+
+
+def get_us_earnings_calendar() -> Optional[Dict]:
+    """{fetched_at, dates}, or None before the first attempt. Raises on failure."""
+    ensure_us_earnings_calendar_table()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT fetched_at, dates FROM us_earnings_calendar WHERE id = 1")
+            row = cur.fetchone()
+            return dict(row) if row else None
+
+
+def claim_us_earnings_calendar_attempt(min_seconds: int) -> bool:
+    """True for the one caller allowed to call the provider now: no attempt was
+    made in the last `min_seconds`. One statement, so two callers cannot both win."""
+    ensure_us_earnings_calendar_table()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO us_earnings_calendar AS stored (id, last_attempt_at)
+                VALUES (1, NOW())
+                ON CONFLICT (id) DO UPDATE SET last_attempt_at = NOW()
+                WHERE stored.last_attempt_at <= NOW() - make_interval(secs => %s)
+                RETURNING id
+            """, (min_seconds,))
+            claimed = cur.fetchone() is not None
+        conn.commit()
+    return claimed
+
+
+def save_us_earnings_calendar(dates: Dict) -> None:
+    """Replace the stored calendar. claim_us_earnings_calendar_attempt made the row."""
+    import json as _json
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE us_earnings_calendar SET fetched_at = NOW(), dates = %s WHERE id = 1",
+                        (_json.dumps(dates),))
+        conn.commit()
+
+
 # ---------------------------------------------------------------------------
 # momentum_signal_runs — completion marker for each momentum signal run
 # (ST-30/ST-32, EPIC-05, v9.15, BLG-OPS-190/BLG-OPS-192; data_model.md DS-39)

@@ -1,7 +1,9 @@
 """
 Earnings Calendar Service (DS-04)
 
-Fetches next earnings date for tickers via Yahoo Finance (yfinance).
+Fetches next earnings date for tickers. US: Alpha Vantage's daily calendar
+(services/us_earnings_calendar.py, ST-12, BLG-OPS-238, v9.21), then Yahoo Finance
+(yfinance) for a symbol it does not list. UK: Yahoo Finance only.
 Returns structured earnings data including days until earnings and fiscal quarter.
 
 Data freshness: Yahoo Finance earnings dates are generally reliable 2-4 weeks out.
@@ -11,6 +13,7 @@ import yfinance as yf
 from datetime import date, datetime, timezone
 from typing import Optional, Dict, Any
 
+from services import us_earnings_calendar
 from services.us_market_calendar import US_MARKET_TZ, us_market_date
 from utils import yahoo_info
 from zoneinfo import ZoneInfo
@@ -188,6 +191,18 @@ def get_earnings(ticker: str, market: str = "US") -> Dict[str, Any]:
         # BLG-BE-204 (PR #2190 review, ST-22 follow-through): the US market date,
         # the same basis as next_earnings_date.
         today = us_market_date()
+
+        if market != "UK":
+            reported = us_earnings_calendar.next_report_date(ticker, today)
+            if reported is not None:
+                return {
+                    "ticker": ticker,
+                    "next_earnings_date": reported.isoformat(),
+                    "days_until_earnings": (reported - today).days,
+                    "fiscal_quarter": None,
+                    "data_source": "alpha_vantage",
+                    "data_status": DATA_STATUS_OK,
+                }
 
         key = yf_symbol.upper()
         cached = _result_cache.get(key)

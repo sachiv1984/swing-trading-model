@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-05-16
+**Version:** 1.3
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `earnings.data_source` values); prior — 2026-05-16
 **Story:** ST-08 (EPIC-03, v3.3) — BLG-SPEC-25
 **Cross-reference:** `docs/specs/data_provenance/research_view_provenance.md`
 **Regression test anchor:** `docs/qa/acceptance_protocols/research_view_regression_protocol.md`
@@ -87,7 +87,7 @@ else → market = "US"
       "next_earnings_date": "2026-07-25",
       "days_until_earnings": 76,
       "fiscal_quarter": "Q3 2026",
-      "data_source": "yfinance"
+      "data_source": "alpha_vantage"
     },
     "news_headlines": [
       {
@@ -163,7 +163,7 @@ else → market = "US"
 | `next_earnings_date` | string (date) | Yes | ISO date of next scheduled earnings |
 | `days_until_earnings` | integer | Yes | Calendar days from today |
 | `fiscal_quarter` | string | Yes | e.g. `"Q3 2026"` |
-| `data_source` | string | Yes | Always `"yfinance"` currently |
+| `data_source` | string | Yes | *(v1.3)* Passed through from `GET /earnings/{ticker}`: `"alpha_vantage"` or `"yahoo_finance"` |
 
 ### `news_headlines` Array Items
 
@@ -222,6 +222,7 @@ Yahoo Finance (price) is treated as a **critical source**: total unavailability 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.3 | 2026-12-23 | ST-12, EPIC-02, v9.21, BLG-OPS-238: `earnings.data_source` is `"alpha_vantage"` or `"yahoo_finance"`. It was documented as `"yfinance"`, which the endpoint never returned. |
 | 1.2 | 2026-05-16 | ST-07 (EPIC-03, v3.6): §Error Responses updated — 404 (ticker not found) and 503 (YF unavailable) added; DEV-v33-02 marked resolved; §Best-Effort Sourcing clarified. Closes BLG-SPEC-27. |
 | 1.1 | 2026-05-15 | ST-10 (EPIC-03, v3.5) — Added regression test anchor cross-reference to `research_view_regression_protocol.md`. |
 | 1.0 | 2026-05-10 | Initial creation — ST-08 (EPIC-03, v3.3). Full response schema, source attribution, error codes, rate limit policy. |

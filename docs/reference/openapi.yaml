@@ -2,7 +2,7 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.65.0
+  version: 3.66.0
   # v3.65.0 (2026-12-23, ST-13, EPIC-02, v9.21, BLG-OPS-239): GET /health/scheduler reports stored runs, which survive a
   # restart; gains status_source; last_status enum gains degraded (already returned). No new path.
   # v3.64.0 (2026-12-23, hotfix, BLG-BE-251): POST /signals/rebalance-exit evaluates the month-end when its job starts late,
@@ -6288,12 +6288,17 @@ paths:
                   next_earnings_date: { type: string, nullable: true, description: "ISO 8601 date or null" }
                   days_until_earnings: { type: integer, nullable: true }
                   fiscal_quarter: { type: string, nullable: true }
-                  data_source: { type: string, example: "yahoo_finance" }
+                  data_source:
+                    type: string
+                    enum: [alpha_vantage, yahoo_finance]
+                    description: >-
+                      v9.21 ST-12 (BLG-OPS-238): alpha_vantage when the date came from
+                      the daily US earnings calendar, otherwise yahoo_finance.
                   data_status:
                     type: string
                     enum: [ok, unavailable]
                     description: >-
-                      v9.18 ST-33 (BLG-FE-294): ok when Yahoo answered (next_earnings_date
+                      v9.18 ST-33 (BLG-FE-294): ok when a source answered (next_earnings_date
                       may still be null); unavailable when the lookup failed (error,
                       throttled answer, or no free lookup slot). Never cached by the backend; the frontend holds it 60 s.
 
