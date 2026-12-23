@@ -1,7 +1,7 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-11-13 (ST-16, EPIC-06, v9.17, BLG-OPS-195 — `market-data-volume-check.yml` added to the `API_KEY`, `API_URL` and Telegram rows); prior — 2026-11-11 (ST-12, EPIC-04, v9.16, BLG-OPS-213 — `REACT_APP_ANTHROPIC_API_KEY` no longer read by `deploy.yml`; secret deletion is post-merge, BLG-OPS-215); prior — 2026-10-28 (BLG-OPS-196 — `RENDER_STAGING_DEPLOY_HOOK` deleted); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-20, EPIC-02, v9.21, BLG-OPS-210 — `ci-usage-report.yml` and `db-storage-size-snapshot.yml` added to the Telegram row); prior — 2026-11-13 (ST-16, EPIC-06, v9.17, BLG-OPS-195 — `market-data-volume-check.yml` added to the `API_KEY`, `API_URL` and Telegram rows); prior — 2026-11-11 (ST-12, EPIC-04, v9.16, BLG-OPS-213 — `REACT_APP_ANTHROPIC_API_KEY` no longer read by `deploy.yml`; secret deletion is post-merge, BLG-OPS-215); prior history retained — see prior entries in version control
 
 ---
 
@@ -34,7 +34,7 @@ Every `secrets.*` reference across `.github/workflows/*.yml`, current as of this
 | `STAGING_API_KEY` | `api-key-cross-environment-check.yml`, `api-performance-baseline-measurement.yml`, `staging-deploy.yml`, `staging-smoke-test.yml` | Staging | Read-write — the staging `X-API-Key` |
 | `STAGING_API_URL` | `staging-deploy.yml`, `staging-smoke-test.yml` | Staging | N/A — config value (staging API base URL), not a credential |
 | `STAGING_DATABASE_URL` | `reset-and-seed-staging.yml`, `seed-preview.yml` (also consumed outside GitHub Actions by `scripts/reset_staging_db.sh`) | Staging | Read-write — both consuming workflows run destructive resets and seed inserts/updates against the staging schema |
-| `TELEGRAM_BOT_TOKEN` | `ai-daily-cost-check.yml`, `api-key-cross-environment-check.yml`, `backtest.yml`, `csv-export-content-regression-check.yml`, `health-check-alert.yml`, `market-data-volume-check.yml`, `nightly-stop-update-staleness-check.yml`, `post-deploy-stop-health.yml`, `si05-digest-staleness-check.yml`, `staging-deploy-drift-check.yml`, `staging-smoke-test.yml` | N/A (Telegram) | Write-only to the Telegram Bot API — sends alert messages; no read access to any application data |
+| `TELEGRAM_BOT_TOKEN` | `ai-daily-cost-check.yml`, `api-key-cross-environment-check.yml`, `backtest.yml`, `ci-usage-report.yml`, `csv-export-content-regression-check.yml`, `db-storage-size-snapshot.yml`, `health-check-alert.yml`, `market-data-volume-check.yml`, `nightly-stop-update-staleness-check.yml`, `post-deploy-stop-health.yml`, `si05-digest-staleness-check.yml`, `staging-deploy-drift-check.yml`, `staging-smoke-test.yml` | N/A (Telegram) | Write-only to the Telegram Bot API — sends alert messages; no read access to any application data |
 | `TELEGRAM_CHAT_ID` | *(same consumer list as `TELEGRAM_BOT_TOKEN`)* | N/A (Telegram) | N/A — a destination chat identifier, not a credential |
 
 ## Aliasing relationships

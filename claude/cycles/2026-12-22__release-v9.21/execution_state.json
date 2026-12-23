@@ -451,7 +451,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "Owner ruling 2026-12-22: manual PR with a reminder (DEL-20261223-03)."
+          "notes": "Owner ruling 2026-12-22: manual PR with a reminder (DEL-20261223-03). First-time-right: 2026-12-23 pass A — 2 done (no PR, open, merged, closed-only, closed then reopened); 7 done (Actions may not create PRs here: runs 41307517112 and 46784915228 left branches without PRs); 9/24 done (a dispatch from a branch would push its commits to the report branch, so the push is main-only); 1,3-6,8,11,17-21,23,25,26 N/A."
         },
         "ST-21": {
           "title": "Confirm on main that governance-only PRs skip the five code-test suites",

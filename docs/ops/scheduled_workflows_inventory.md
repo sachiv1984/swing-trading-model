@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-12-22 (ST-23, BLG-OPS-208, EPIC-04, v9.20 — `db-storage-size-snapshot.yml` row added, now quarterly); prior — 2026-12-22 (ST-21, BLG-OPS-227, EPIC-04, v9.20 — wake-up rule for jobs that call the API added); prior — 2026-11-13 (ST-16, BLG-OPS-195, EPIC-06, v9.17 — `market-data-volume-check.yml` row added); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-23 (ST-20, BLG-OPS-210, EPIC-02, v9.21 — manual pull request with a reminder chosen for the monthly CI usage report); prior — 2026-12-22 (ST-23, BLG-OPS-208, EPIC-04, v9.20 — `db-storage-size-snapshot.yml` row added, now quarterly); prior — 2026-12-22 (ST-21, BLG-OPS-227, EPIC-04, v9.20 — wake-up rule for jobs that call the API added); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -27,7 +27,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | `api-key-cross-environment-check.yml` | Cybersecurity & Trust Lead | `0 6 * * *` | None (read-only); Telegram | 30 | 0.76 | 22.8 |
 | `audit-cadence-reminder.yml` | PMO Lead | `17 6 * * *` | GitHub issue (open/update/close); no database | 30 | 0.23 | 6.9 |
 | `backtest.yml` | Infrastructure & Operations Owner | `0 1 * * *` | `backtest_trades`, `backtest_yearly_performance`, `backtest_open_positions`, `backtest_import_history` (via `POST /strategy/benchmark/import`; `production_strategy.py` only reads `ticker_universe`); Telegram | 30 | 2.85 | 85.5 |
-| `ci-usage-report.yml` | FinOps & Resource Architect | `0 6 1 * *` (monthly) | Commits `docs/ops/ci_usage_reports/<YYYY-MM>.md` to branch `ci-usage-report/<YYYY-MM>`, uploads it as an artifact and opens a `[GOVERNANCE]` PR to `main` (ST-42, v9.14); no database | 1 | 1.88 | 1.9 |
+| `ci-usage-report.yml` | FinOps & Resource Architect | `0 6 1 * *` (monthly) | Commits `docs/ops/ci_usage_reports/<YYYY-MM>.md` to branch `ci-usage-report/<YYYY-MM>`, uploads it as an artifact and sends a Telegram reminder for each report branch with no PR (ST-20, v9.21); no database | 1 | 1.88 | 1.9 |
 | `csv-export-content-regression-check.yml` | Director of Quality | `0 6 1 1,4,7,10 *` (quarterly) | None (read-only); Telegram | 1 | 0.33 | 0.3 |
 | `daily-snapshot.yml` | Infrastructure & Operations Owner | `0 16 * * 1-5` | `positions` (stops, via `GET /positions/analyze`); `portfolio_history`, `sector_regime_history` (`POST /portfolio/snapshot`); `signals` (`POST /signals/generate`); deletes from `api_call_log`, `claude_audit_log`, `gemini_audit_log` (`POST /ops/purge-audit-logs`); `api_call_log` | 22 | 5.37 | 118.1 |
 | `db-storage-size-snapshot.yml` | FinOps & Resource Architect | `0 6 1 1,4,7,10 *` (quarterly) | None (read-only queries on production via `PROD_DATABASE_URL`) | 0 ∥ | 1.5 ∥ | 0.5 ∥ |
@@ -61,6 +61,23 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 ## Wake-up rule for jobs that call the API
 
 Production and staging run on Render's free plan, which sleeps after 15 idle minutes (ST-21, BLG-OPS-227, v9.20). Every scheduled or dispatched job that calls the API must wake it first (`GET /health`, retrying a timeout, a connection error or a 502/503/504, up to 3 attempts of 60 s: `scripts/api_warm_up.py`) or allow at least 120 s for its first call. Check a new workflow against this rule when its row is added above. `health-check-alert.yml` is the one exception. The rule and its evidence are in `docs/ops/render_free_plan_decision_2026-12-22.md`.
+
+## Monthly CI usage report: manual pull request with a reminder
+
+**Decision (2026-12-22, Infrastructure & Operations Owner and Cybersecurity & Trust Lead, the user, in session; ST-20, BLG-OPS-210):** the owner opens the pull request by hand, and `ci-usage-report.yml` sends a Telegram reminder with a link.
+
+| Option | Outcome | Security review |
+|---|---|---|
+| Let Actions create pull requests (repository setting) | Not chosen | The setting covers every workflow in the repository and also lets Actions approve pull requests. Checks still do not start on a PR opened with `GITHUB_TOKEN` |
+| GitHub App or fine-grained token (`contents`, `pull-requests`) | Not chosen | Checks would start, but it adds a long-lived credential with write access, to store and rotate, for one PR a month |
+| **Manual pull request with a reminder** | **Chosen** | No new credential or setting. The workflow's `pull-requests` permission drops from write to read, and the reminder job only reads |
+
+**How to use it:**
+1. Each run, monthly on the 1st or dispatched, checks every `ci-usage-report/<YYYY-MM>` branch. One Telegram message lists each branch with no open or merged PR. A report regenerated after its PR merged is listed again.
+2. Open the link, create the PR (the title is filled in), then review and merge it. Checks start on their own, because a person opened it.
+3. To drop a report, delete its branch. A PR closed without merging does not stop the reminder.
+
+If GitHub cannot be read or the message cannot be sent, the run fails, so GitHub's failure email replaces the reminder. The logic is in `scripts/check_ci_report_prs.py`.
 
 ## Method
 
