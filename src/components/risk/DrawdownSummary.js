@@ -25,7 +25,7 @@ export default function DrawdownSummary({ drawdownPercent, peakValue, error }) {
     : "text-app-negative";
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-800/50 dark:to-slate-900/50 border border-app-line backdrop-blur-sm p-6 space-y-4">
+    <div className="rounded-2xl bg-app-card border border-app-line p-6 space-y-4">
       <div className="flex items-center gap-3">
         <div className="p-2 rounded-lg bg-gradient-to-br from-rose-500/30 to-orange-500/30">
           <TrendingDown className="w-5 h-5 text-app-negative" />

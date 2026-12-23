@@ -49,17 +49,17 @@ jobs:
 
       - name: Refresh risk-off flags
         run: |
-          curl -sS --fail-with-body --max-time 120 -X POST "${STAGING_API_URL}/positions/risk-off-alerts" \
+          curl -sS --fail -o /dev/null -w "HTTP %{http_code}\n" --max-time 120 -X POST "${STAGING_API_URL}/positions/risk-off-alerts" \
             -H "X-API-Key: ${STAGING_API_KEY}"
 
       - name: Recalculate trailing stops
         if: ${{ !cancelled() }}
         run: |
-          curl -sS --fail-with-body --max-time 120 -X POST "${STAGING_API_URL}/positions/nightly-stop-update" \
+          curl -sS --fail -o /dev/null -w "HTTP %{http_code}\n" --max-time 120 -X POST "${STAGING_API_URL}/positions/nightly-stop-update" \
             -H "X-API-Key: ${STAGING_API_KEY}"
 
       - name: Evaluate alerts (manual runs only)
         if: ${{ !cancelled() && inputs.evaluate_alerts }}
         run: |
-          curl -sS --fail-with-body --max-time 120 -X POST "${STAGING_API_URL}/alerts/evaluate" \
+          curl -sS --fail -o /dev/null -w "HTTP %{http_code}\n" --max-time 120 -X POST "${STAGING_API_URL}/alerts/evaluate" \
             -H "X-API-Key: ${STAGING_API_KEY}"

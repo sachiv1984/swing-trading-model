@@ -38,7 +38,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | `nightly-stop-update-staleness-check.yml` | Infrastructure & Operations Owner | `0 */6 * * *` | None (reads `GET /health/scheduler`); Telegram | 79 ‡ | 0.73 | 57.7 |
 | `nightly-stop-update.yml` | Infrastructure & Operations Owner | `30 22 * * 1-5` | `positions` (trailing stops), `api_call_log` | 18 § | 0.23 | 4.1 |
 | `post-deploy-stop-health.yml` | Infrastructure & Operations Owner | `30 7 * * 1-5` (also after each production deploy) | None (read-only); Telegram | 2 † | 0.73 | 15.8 † |
-| `production-db-backup.yml` | Infrastructure & Operations Owner | `0 3 * * *` | GitHub Actions artifact (`pg_dump` of production); no database writes | 30 | 1.58 | 47.4 |
+| `production-db-backup.yml` | Infrastructure & Operations Owner | `0 3 * * *` | GitHub Actions artifact (encrypted `pg_dump` of production); no database writes | 30 | 1.58 | 47.4 |
 | `provider-outage-check.yml` | Infrastructure & Operations Owner | `5 0 * * 2-6` | None (reads `api_call_log` and `us_earnings_calendar` on production via `PROD_DATABASE_URL`, read-only session); Telegram | 0 # | 0.5 # | 10.9 # |
 | `rebalance-exit.yml` | Infrastructure & Operations Owner | `45 22 * * 1-5` | `signals` (`exit_rebalance`) | 18 § | 0.39 | 7.0 |
 | `risk-off-alerts.yml` | Infrastructure & Operations Owner | `15 22 * * 1-5` | `positions` (`risk_off_exit` alert) | 22 | 0.91 | 20.0 |

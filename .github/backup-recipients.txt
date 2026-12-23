@@ -1,0 +1,6 @@
+# Public key(s) the production database backup is encrypted to (BLG-SEC-52).
+# One age public key per line, starting "age1". Public keys are safe to commit.
+# The matching private key is held by the owner and must never enter this repository
+# or GitHub's secrets. How to create, test and replace it:
+# docs/ops/database_backup_disaster_recovery_runbook.md, "Backup encryption key".
+age1fhv9k09epnzp99cve9kx4xggs6yp5c5q7ps34qwwnu7zvw203p9sglt9tv

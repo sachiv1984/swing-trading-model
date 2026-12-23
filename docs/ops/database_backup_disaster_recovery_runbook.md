@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Operational Runbook (Class 5)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-08-03
+**Version:** 1.3
+**Last Updated:** 2026-12-23 (BLG-SEC-52 — backups are encrypted before upload; §3.4 restore steps and §3.7 key handling); prior — 2026-08-03
 **Story:** ST-17 (BLG-OPS-126, EPIC-04, v8.0); ST-02 (BLG-OPS-127, EPIC-02, v8.1)
 
 ---
@@ -61,13 +61,23 @@ Production database: Supabase (Postgres), per `docs/infrastructure/staging_setup
 
 **Gap closed (2026-08-03, ST-02, BLG-OPS-127):** A recurring manual `pg_dump` schedule now exists — `.github/workflows/production-db-backup.yml`, daily at 3 AM UTC (`workflow_dispatch` also available for on-demand runs). Confirmed live via manual trigger: produces a ~1.2M `.sql` dump, uploaded as a GitHub Actions artifact with 90-day retention. The prior gap ("no recovery path exists if an incident occurred today") is closed.
 
-**Restore procedure has been dry-run tested, not just documented.** The same workflow includes a second job, `restore_dry_run`, which runs automatically after every backup: restores the just-produced dump into a disposable `postgres:17` service container (never staging, never production) and verifies application data landed correctly (`portfolios` table row count check). Confirmed live (2026-08-03): both jobs succeeded — hundreds of rows across `portfolios`/`positions`/`trade_history`/etc. restored correctly, `portfolios` table showed 1 row post-restore as expected for this single-portfolio system.
+**The backup is encrypted (2026-12-23, BLG-SEC-52).** The workflow encrypts the dump to the owner's public key (`.github/backup-recipients.txt`) with [age](https://github.com/FiloSottile/age), deletes the plain dump and uploads only `backup-<date>.sql.age`. Without a public key in that file the run fails and uploads nothing. Artifacts made before this change are plain `.sql`.
 
-**Known, deliberate exclusion from the dry-run verification:** the dry-run filters out `CREATE EXTENSION`/`COMMENT ON EXTENSION` statements and `COPY` data blocks for Supabase-managed internals (`supabase_vault`, `pg_graphql`, `pgjwt`, `pgsodium`, `pg_net`, `pg_cron` — schemas `vault`/`cron`/`graphql`/`net`/`pgsodium`) before restoring into the vanilla Postgres container, since those extensions/schemas don't exist outside Supabase's own hosted image. This is not a gap in the *real* backup — the actual dump artifact still contains this data unmodified; only the disposable verification container skips it, since a genuine recovery restores into another Supabase project, which already has these extensions.
+**Every backup is restored to prove it works.** After the upload, the same job decrypts the uploaded file, restores it into a throwaway `postgres:17` container (never staging, never production) and checks that `portfolios` has rows (`scripts/backup/verify_backup_restore.sh`). It uses a one-off key made for that run, because GitHub never holds the owner's private key. That key is deleted when the job ends and is never uploaded. This does not prove that the owner still has the private key: §3.7 covers that. A restore error prints only the dump line and Postgres error code, because the full message can quote stored rows.
+
+**Known, deliberate exclusion from the dry-run verification:** the dry-run filters out `CREATE EXTENSION`/`COMMENT ON EXTENSION` statements and `COPY` data blocks for Supabase-managed internals (`supabase_vault`, `pg_graphql`, `pgjwt`, `pgsodium`, `pg_net`, `pg_cron` — schemas `vault`/`cron`/`graphql`/`net`/`pgsodium`) before restoring into the vanilla Postgres container, since those extensions/schemas don't exist outside Supabase's own hosted image. This is not a gap in the *real* backup — the encrypted artifact still contains this data unmodified; only the disposable verification container skips it, since a genuine recovery restores into another Supabase project, which already has these extensions.
 
 To restore an existing dump (production incident, or the artifact from the workflow above):
 ```bash
-psql "$NEW_DATABASE_URL" -f <dump_file>.sql
+age -d -i <private-key-file> -o backup.sql backup-<date>.sql.age   # skip for an older plain .sql
+psql "$NEW_DATABASE_URL" -v ON_ERROR_STOP=1 -f backup.sql
+rm backup.sql
+```
+
+**To take a backup by hand** (for example while GitHub Actions is not running), with the PostgreSQL client at version 17 or later and the production connection string in `PROD_DATABASE_URL`:
+```bash
+pg_dump "$PROD_DATABASE_URL" --no-owner --no-acl -f backup-manual.sql
+scripts/backup/encrypt_backup.sh backup-manual.sql backup-manual.sql.age
 ```
 
 ### 3.5 Cutover to the restored database
@@ -83,6 +93,15 @@ psql "$NEW_DATABASE_URL" -f <dump_file>.sql
 2. File a post-incident note in the current cycle's QA evidence log: date, what was lost/restored, root cause if known
 3. If the incident was caused by an application bug (not infrastructure failure), ensure a hotfix is deployed before resuming normal write traffic, to avoid immediately recreating the same corruption
 4. Re-run `docs/operations/render_rollback_runbook.md`'s post-rollback checklist if a code rollback was also part of the response
+
+### 3.7 Backup encryption key
+
+Only the owner holds the private key. **If it is lost, every encrypted backup is unreadable.** Keep two copies, such as a password manager and an offline copy. Never put it in this repository or in GitHub's secrets.
+
+1. **Create:** `age-keygen -o swing-backup-key.txt`. It prints the public key, which starts `age1`.
+2. **Install:** add the public key as a line in `.github/backup-recipients.txt` through a pull request.
+3. **Test, now and every quarter:** download the newest `db-backup-*` artifact and run `scripts/backup/verify_backup_restore.sh <file>.age swing-backup-key.txt <empty scratch database URL>` with the real private key. Record the date in the running cycle's QA evidence log.
+4. **Replace:** create a new key and swap the line. Keep the old private key until the last backup made with it expires (90 days).
 
 ---
 

@@ -27,7 +27,7 @@ jobs:
           EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           echo "Running position analysis..."
-          curl --fail --show-error --max-time 300 -X GET "${API_URL}/positions/analyze" -H "X-API-Key: ${API_KEY}" -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}"
+          curl -sS --fail -o /dev/null -w "HTTP %{http_code}\n" --max-time 300 -X GET "${API_URL}/positions/analyze" -H "X-API-Key: ${API_KEY}" -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}"
 
       - name: Create Portfolio Snapshot
         env:
@@ -36,7 +36,7 @@ jobs:
           EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           echo "Creating portfolio snapshot..."
-          curl --fail --show-error --max-time 300 -X POST "${API_URL}/portfolio/snapshot" -H "X-API-Key: ${API_KEY}" -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}"
+          curl -sS --fail -o /dev/null -w "HTTP %{http_code}\n" --max-time 300 -X POST "${API_URL}/portfolio/snapshot" -H "X-API-Key: ${API_KEY}" -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}"
 
       - name: Generate Signals
         env:
@@ -45,7 +45,7 @@ jobs:
           EDGE_SHARED_SECRET: ${{ secrets.EDGE_SHARED_SECRET }}
         run: |
           echo "Generating Signals..."
-          curl --fail --show-error --max-time 300 -X POST "${API_URL}/signals/generate" -H "X-API-Key: ${API_KEY}" -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}"
+          curl -sS --fail -o /dev/null -w "HTTP %{http_code}\n" --max-time 300 -X POST "${API_URL}/signals/generate" -H "X-API-Key: ${API_KEY}" -H "X-Edge-Secret: ${EDGE_SHARED_SECRET}"
 
       - name: Purge AI Audit Logs
         env:
