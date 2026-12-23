@@ -153,7 +153,7 @@ def test_a_refused_alpha_vantage_key_alerts_although_every_call_is_logged_as_a_s
     assert code == 0
     assert sent == [
         f"Data provider outage on Thu 2026-12-03 (UTC).\nAlpha Vantage's earnings calendar {text}, although it was "
-        "asked for. Check ALPHA_VANTAGE_API_KEY in Render: US earnings dates may be missing."
+        "asked for. Check the US Earnings Calendar Refresh runs on GitHub: US earnings dates may be missing."
     ]
 
 

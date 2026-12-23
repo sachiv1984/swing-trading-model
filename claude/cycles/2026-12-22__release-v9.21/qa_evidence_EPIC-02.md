@@ -68,6 +68,13 @@ Amounts are left out because this repository is public.
 
 The branch was rebuilt as `exec/2026-12-22__release-v9.21/EPIC-02-r2` at the owner's request. The files are unchanged by the rebuild. Workflow runs cited above that predate it show different commit IDs for the same code.
 
+## Post-merge production check (2026-12-23)
+
+- **Deployed:** production runs `4b56029a` (owner's Render read).
+- **ST-12 AC 1 (earnings date): not met yet.** The app asked Alpha Vantage for the calendar at 10:48 UTC and was refused, so nothing was stored and a held US stock shows "unknown" (owner's screen, Render log, production row read 10:48 and 10:49 UTC). Alpha Vantage does not show the reason.
+- **ST-12 AC 2 (sector): not checked yet.**
+- **Follow-up:** `us-earnings-calendar-refresh.yml` fetches the calendar from GitHub and stores it, approved by the owner. Fetch test: run 51316729631, attempt 2, received 2,142 companies on all four runners; one was refused first and answered a minute later. BLG-OPS-238 stays open until a date shows on production.
+
 ## Merge Gate Confirmations
 
 - **QA sign-off and Product Owner acceptance:** confirmed by merge — sachiv1984 (the user, holding both roles), 2026-12-23T10:41:49Z, merge commit `4b56029a`. No separate written confirmation was given. An agent-mediated review for both roles is on the PR (Approved with Comments; its two findings were fixed in `363d9741` before the merge).

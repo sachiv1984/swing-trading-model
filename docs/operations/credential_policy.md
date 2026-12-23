@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.8
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key added to the inventory and rotation table; created 2026-12-23); prior — 2026-12-18 (ST-09, BLG-SEC-48 — Cloudflare deploy token and edge shared secret added to the inventory and rotation table); prior — 2026-12-18 (ST-09/ST-12, EPIC-02, v9.20 — §1.1: access layer built, switch-on pending (BLG-SEC-48); the frontend sends only X-API-Key (BLG-FE-230)); prior history retained — see prior entries in version control
+**Version:** 1.9
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — the Alpha Vantage key is also a GitHub Actions secret); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key added to the inventory and rotation table; created 2026-12-23); prior — 2026-12-18 (ST-09, BLG-SEC-48 — Cloudflare deploy token and edge shared secret added to the inventory and rotation table); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-05 (v3.2 ST-15)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -29,7 +29,7 @@
 | Supabase MCP sign-in (production, read-only) | None (OAuth token, not an env var) | Supabase MCP server (`mcp.supabase.com`), used by Claude Code sessions | Claude Code credential store on the machine running the session (`~/.claude/.credentials.json`, mode 600, key `mcpOAuth`); never in the repo | Configured: production project only, `read_only=true`, features `database,debugging,docs`. OAuth grant: wider (see §1.2) | Authorised 2026-12-14 |
 | Cloudflare API token `github-actions-deploy-swing-trading-model` | `CLOUDFLARE_API_TOKEN` (+ `CLOUDFLARE_ACCOUNT_ID`, not secret) | Cloudflare API, used by `deploy.yml` to deploy the access-layer Worker (ST-09, BLG-SEC-48) | GitHub Actions repository secret only | Account → Workers Scripts → Edit, owner's account only; expires 12 months after creation | Created 2026-12-18 |
 | Edge shared secret | `EDGE_SHARED_SECRET` | Worker → Render: proves a request came through the access layer (`X-Edge-Secret`) | Owner's password manager; Worker secret; GitHub Actions secret; Render production env (from switch-on) | Any request to the production API (with `X-API-Key`); not a user credential | Created 2026-12-18 |
-| Alpha Vantage API Key | `ALPHA_VANTAGE_API_KEY` | Alpha Vantage earnings calendar (free tier, 25 calls a day) | Render environment variables | Read-only public market data; no account or trading access | Active; created 2026-12-23, set on staging and production |
+| Alpha Vantage API Key | `ALPHA_VANTAGE_API_KEY` | Alpha Vantage earnings calendar (free tier, 25 calls a day) | Render environment variables; GitHub Actions secret | Read-only public market data; no account or trading access | Active; created 2026-12-23, set on staging, production and GitHub Actions |
 
 ### Storage Notes
 
@@ -148,6 +148,7 @@ If a credential is suspected compromised:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.9 | 2026-12-23 | ST-12, EPIC-02, v9.21, BLG-OPS-238: the Alpha Vantage key is also a GitHub Actions secret. |
 | 1.8 | 2026-12-23 | ST-12, EPIC-02, v9.21, BLG-OPS-238: §1 and §2 rows for the Alpha Vantage key. The code ships first; the owner creates the key. |
 | 1.7 | 2026-12-18 | ST-09 (BLG-SEC-48, EPIC-02, v9.20): §1 inventory and §2 rotation rows for the Cloudflare deploy token (`github-actions-deploy-swing-trading-model`, Workers Scripts: Edit, 12-month expiry) and the edge shared secret, created by the owner 2026-12-18 (runbook §3 Part A). |
 | 1.6 | 2026-12-18 | ST-09 (BLG-SEC-48) and ST-12 (BLG-FE-230), EPIC-02, v9.20: §1.1 records the access layer as built with switch-on pending (`docs/ops/access_control_runbook.md`, DEL-20261218-01), so the read-access risk stays open and the 2026-10-15 acceptance still stands until the live checks; and that the frontend sends only `X-API-Key` (bearer-token path removed). |

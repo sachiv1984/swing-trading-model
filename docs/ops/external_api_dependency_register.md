@@ -1,8 +1,8 @@
 **Owner:** PMO Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage added; Yahoo session-token refusal added as YFM-04); prior — 2026-10-01 (ST-33, EPIC-05, v9.9, BLG-SPEC-168 — CFM-03's citation corrected from `BLG-BE-128` to the correct `BLG-BE-129`; documentation only); prior — 2026-09-24 (ST-28, EPIC-07, v9.7, BLG-OPS-167 — added yfinance, Anthropic, Supabase, and Render entries, covering all 5 dependencies named in this cycle's failure-mode-matrix story; Alpaca and News API entries unchanged); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §7: refusals from Render and the scheduled refresh); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage added; Yahoo session-token refusal added as YFM-04); prior — 2026-10-01 (ST-33, EPIC-05, v9.9, BLG-SPEC-168 — CFM-03's citation corrected from `BLG-BE-128` to the correct `BLG-BE-129`; documentation only); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -239,14 +239,14 @@ This register documents all external API dependencies of the Momentum Trading As
 
 | ID | Mode | Description |
 |----|------|-------------|
-| AVM-01 | Refused with HTTP 200 | Over the allowance, or for a plan that does not cover the call, it answers 200 with a JSON message instead of the CSV. |
+| AVM-01 | Refused with HTTP 200 | Over the allowance, or for a plan that does not cover the call, it answers 200 with a message instead of a calendar. It refused production's first request from Render on 2026-12-23 (the reason was not shown), and one of four sent together from GitHub, which worked a minute later. |
 | AVM-02 | Missing symbols | The calendar does not list every US company. |
 
 #### Mitigations in Place
 
 | ID | Mode Addressed | Mitigation |
 |----|---------------|------------|
-| MIT-19 | AVM-01 | An answer that is not a calendar is discarded and logged; the stored one is used for up to 3 days, and a retry waits 2 hours. |
+| MIT-19 | AVM-01 | An answer that is not a calendar is discarded and logged; the stored one is used for up to 3 days, and a retry waits 2 hours. `us-earnings-calendar-refresh.yml` fetches it twice a day from GitHub and stores it, trying again after a minute. |
 | MIT-20 | AVM-02 | A missing symbol is looked up on Yahoo, and shown as unknown if that fails too. |
 
 #### Monitoring Approach

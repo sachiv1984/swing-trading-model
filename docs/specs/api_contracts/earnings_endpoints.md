@@ -2,7 +2,7 @@
 **Class:** Specification (Class 2)
 **Status:** Active
 **Version:** 0.5
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — US dates come from Alpha Vantage first; `data_source` can be `alpha_vantage`); prior — 2026-12-22 (ST-20, EPIC-04, v9.20, BLG-OPS-226 — for up to 24 hours after Yahoo refuses its session token, a lookup returns `unavailable` without calling Yahoo); prior — 2026-11-24 (BLG-BE-235, EPIC-06, v9.18 — an empty calendar answer is cached 30 minutes, not 12 hours; ST-33 v0.4 otherwise unchanged); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — a scheduled job also fetches the US calendar; no contract change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — US dates come from Alpha Vantage first; `data_source` can be `alpha_vantage`); prior — 2026-12-22 (ST-20, EPIC-04, v9.20, BLG-OPS-226 — for up to 24 hours after Yahoo refuses its session token, a lookup returns `unavailable` without calling Yahoo); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-07)
 
 ---
@@ -89,7 +89,7 @@ Returns the next scheduled earnings date for a given ticker.
 
 ### Known Limitations
 
-- **US dates from Alpha Vantage (v0.5, ST-12, BLG-OPS-238).** With `ALPHA_VANTAGE_API_KEY` set, one call a day fetches the US earnings calendar, which is stored (`data_model.md` DS-50) and serves every US symbol: `next_earnings_date` is its first report date on or after the US market date, and `fiscal_quarter` is null. A symbol the calendar does not list is looked up on Yahoo as described below. The calendar is incomplete (on 2026-12-23 it had WDC, AAPL and INTC but not NVDA), so a missing symbol is never read as "no report": while Yahoo also fails, the answer is `unavailable`. A failed refresh is retried after 2 hours and the last calendar is used for up to 3 days. Without the key, US tickers use Yahoo alone, as before v0.5.
+- **US dates from Alpha Vantage (v0.5, ST-12, BLG-OPS-238).** With `ALPHA_VANTAGE_API_KEY` set, the US earnings calendar is fetched by a scheduled job twice a day, or by the app when the stored one is a day old. It is stored (`data_model.md` DS-50) and serves every US symbol: `next_earnings_date` is its first report date on or after the US market date, and `fiscal_quarter` is null. A symbol the calendar does not list is looked up on Yahoo as described below. The calendar is incomplete (on 2026-12-23 it had WDC, AAPL and INTC but not NVDA), so a missing symbol is never read as "no report": while Yahoo also fails, the answer is `unavailable`. A failed refresh is retried after 2 hours and the last calendar is used for up to 3 days. Without the key, US tickers use Yahoo alone, as before v0.5.
 
 - Yahoo Finance does not provide a reliable `fiscal_quarter` field via `yfinance.Ticker.info`; this field will typically be null.
 - Earnings dates beyond ~4 weeks are subject to revision.
