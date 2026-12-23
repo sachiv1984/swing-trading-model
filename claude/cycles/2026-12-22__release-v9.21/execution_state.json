@@ -12,8 +12,8 @@
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
       "status": "done",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2506,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-01.md",
       "test_scenarios": [
