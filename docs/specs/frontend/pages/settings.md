@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.14
-**Last Updated:** 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives for the AI spend trend chart); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Strategy Parameters caption and helper text drop the § references); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: page description matches the read-only strategy block); prior history retained — see prior entries in version control
+**Version:** 1.15
+**Last Updated:** 2026-12-23 (hotfix, BLG-FE-371 — §Number Fields added); prior — 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives for the AI spend trend chart); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Strategy Parameters caption and helper text drop the § references); prior history retained — see prior entries in version control
 **Design Source (§1 Strategy Parameter Editability):** docs/design/2026-10-06__release-v9.10/stop-parameter-settings-presentation/decision_record.md
 **Design Source (§6a AI Spend Trend Chart):** docs/design/2026-07-24__release-v7.8/ai-spend-trend-chart/ux_spec.md
 **Design Source (§6 AI Usage & Costs):** docs/design/2026-07-20__release-v7.6/consolidated-ai-cost-view/ux_spec.md (v1.1 addendum)
@@ -272,6 +272,12 @@ Added directly below the current-month figure, inside the same card — not a ne
   - A success toast appears: "Settings saved successfully".
   - Button temporarily shows "Saved!".
 
+### Number Fields (v1.15 — BLG-FE-371)
+- Each number field keeps the text as typed until Save; it is not converted or refilled while the user types. `.5` saves as 0.5.
+- Changing one field does not rebuild the cards: the cursor stays in the field and the entrance animation plays only when the page opens.
+- An empty or unreadable number is not saved. Nothing is sent, the toast reads "Please fix the errors below before saving", and the field shows "Enter a number." until it is edited.
+- Minimum Trades for Analytics is saved as a whole number.
+
 ### Last Change Line (v1.9 — ST-26, BLG-SEC-41)
 
 **Design source:** `docs/design/2026-10-12__release-v9.12/settings-copy-and-last-change/decision_record.md`
@@ -342,6 +348,7 @@ Charts on this page: AI spend trend (§6a).
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.15 | 2026-12-23 | Hotfix (BLG-FE-371), user direction: §Number Fields. A number stays as typed until Save, and an empty one is not saved. |
 | 1.14 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.13 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Strategy Parameters caption and helper text drop the § references. Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
 | 1.12 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): page description "Set fees, risk limits and preferences. Strategy parameters are shown for reference." (was "Configure your strategy parameters and preferences", which contradicted the read-only strategy block). Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 8 |

@@ -20,6 +20,43 @@ import { GRACE_PERIOD_DAYS, ATR_PERIOD_DAYS, INITIAL_ATR_MULTIPLIER, PROFIT_ATR_
 // ST-01 (BLG-BE-138, v9.10, ruling (a)): fixed by strategy_rules.md §11, not user settings.
 const FIXED_STRATEGY_FIELDS = ["min_hold_days", "atr_period", "atr_multiplier_initial", "atr_multiplier_trailing"];
 
+// Numbers stay as typed until Save (BLG-FE-371): converting on each keystroke
+// turned ".5" into 5 and refilled a field the user had just emptied.
+const NUMBER_FIELDS = [
+  "default_risk_percent",
+  "uk_commission",
+  "us_commission",
+  "stamp_duty_rate",
+  "fx_fee_rate",
+  "concentration_position_threshold_pct",
+  "concentration_sector_threshold_pct",
+  "min_trades_for_analytics",
+];
+
+const FieldError = ({ message }) =>
+  message ? <p className="text-xs text-red-700 dark:text-red-400">{message}</p> : null;
+
+// Defined outside Settings (BLG-FE-371): defined inside, it was a new component on
+// every render, so each change rebuilt the cards and the field being typed in.
+const SectionCard = ({ icon: Icon, title, iconColor, children }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="rounded-2xl bg-app-card border border-app-line p-6"
+  >
+    <div className="flex items-center gap-3 mb-6">
+      <div className={cn("p-2.5 rounded-xl", iconColor)}>
+        <Icon className="w-5 h-5" />
+      </div>
+      {/* ST-02 (EPIC-02, v9.2, BLG-FE-170): was h3, skipping h2 under
+          PageHeader's h1 -- axe-core heading-order finding. Tag bumped to
+          h2; className unchanged, so no visual/layout change. */}
+      <h2 className="font-semibold text-app-fg">{title}</h2>
+    </div>
+    {children}
+  </motion.div>
+);
+
 export default function Settings() {
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState(null);
@@ -132,6 +169,18 @@ export default function Settings() {
     const payload = { ...formData };
     FIXED_STRATEGY_FIELDS.forEach((f) => delete payload[f]);
     delete payload.last_change;  // ST-26: read-only, from GET /settings
+    const errors = {};
+    NUMBER_FIELDS.forEach((f) => {
+      if (typeof payload[f] !== "string") return;  // not edited
+      const number = parseFloat(payload[f]);
+      if (Number.isNaN(number)) errors[f] = "Enter a number.";
+      payload[f] = f === "min_trades_for_analytics" ? Math.trunc(number) : number;
+    });
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      toast.error("Please fix the errors below before saving", { duration: 8000 });
+      return;
+    }
     saveMutation.mutate(payload);
   };
 
@@ -142,25 +191,6 @@ export default function Settings() {
       </div>
     );
   }
-
-  const SectionCard = ({ icon: Icon, title, iconColor, children }) => (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl bg-app-card border border-app-line p-6"
-    >
-      <div className="flex items-center gap-3 mb-6">
-        <div className={cn("p-2.5 rounded-xl", iconColor)}>
-          <Icon className="w-5 h-5" />
-        </div>
-        {/* ST-02 (EPIC-02, v9.2, BLG-FE-170): was h3, skipping h2 under
-            PageHeader's h1 -- axe-core heading-order finding. Tag bumped to
-            h2; className unchanged, so no visual/layout change. */}
-        <h2 className="font-semibold text-app-fg">{title}</h2>
-      </div>
-      {children}
-    </motion.div>
-  );
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
@@ -246,7 +276,7 @@ export default function Settings() {
                 min="0.01"
                 max="100"
                 value={formData.default_risk_percent}
-                onChange={(e) => handleChange("default_risk_percent", parseFloat(e.target.value))}
+                onChange={(e) => handleChange("default_risk_percent", e.target.value)}
                 className={cn(
                   "bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg",
                   fieldErrors.default_risk_percent && "border-red-500 focus:border-red-500"
@@ -278,9 +308,10 @@ export default function Settings() {
                 type="number"
                 step="0.01"
                 value={formData.uk_commission}
-                onChange={(e) => handleChange("uk_commission", parseFloat(e.target.value))}
+                onChange={(e) => handleChange("uk_commission", e.target.value)}
                 className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg"
               />
+              <FieldError message={fieldErrors.uk_commission} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="settings-us-commission" className="text-slate-600 dark:text-slate-400">US Commission ($)</Label>
@@ -289,9 +320,10 @@ export default function Settings() {
                 type="number"
                 step="0.01"
                 value={formData.us_commission}
-                onChange={(e) => handleChange("us_commission", parseFloat(e.target.value))}
+                onChange={(e) => handleChange("us_commission", e.target.value)}
                 className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg"
               />
+              <FieldError message={fieldErrors.us_commission} />
             </div>
           </div>
 
@@ -303,9 +335,10 @@ export default function Settings() {
                 type="number"
                 step="0.001"
                 value={formData.stamp_duty_rate}
-                onChange={(e) => handleChange("stamp_duty_rate", parseFloat(e.target.value))}
+                onChange={(e) => handleChange("stamp_duty_rate", e.target.value)}
                 className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg"
               />
+              <FieldError message={fieldErrors.stamp_duty_rate} />
               <p className="text-xs text-slate-600 dark:text-slate-400">Default: 0.005 (0.5%)</p>
             </div>
             <div className="space-y-2">
@@ -315,9 +348,10 @@ export default function Settings() {
                 type="number"
                 step="0.0001"
                 value={formData.fx_fee_rate}
-                onChange={(e) => handleChange("fx_fee_rate", parseFloat(e.target.value))}
+                onChange={(e) => handleChange("fx_fee_rate", e.target.value)}
                 className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg"
               />
+              <FieldError message={fieldErrors.fx_fee_rate} />
               <p className="text-xs text-slate-600 dark:text-slate-400">Default: 0.0015 (0.15%)</p>
             </div>
           </div>
@@ -392,9 +426,10 @@ export default function Settings() {
                 min="1"
                 max="100"
                 value={formData.concentration_position_threshold_pct ?? 15}
-                onChange={(e) => handleChange("concentration_position_threshold_pct", parseFloat(e.target.value))}
+                onChange={(e) => handleChange("concentration_position_threshold_pct", e.target.value)}
                 className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg"
               />
+              <FieldError message={fieldErrors.concentration_position_threshold_pct} />
               <p className="text-xs text-slate-600 dark:text-slate-400">Alert when 1 position exceeds this % of total portfolio heat (default: 15%)</p>
             </div>
             <div className="space-y-2">
@@ -406,9 +441,10 @@ export default function Settings() {
                 min="1"
                 max="100"
                 value={formData.concentration_sector_threshold_pct ?? 30}
-                onChange={(e) => handleChange("concentration_sector_threshold_pct", parseFloat(e.target.value))}
+                onChange={(e) => handleChange("concentration_sector_threshold_pct", e.target.value)}
                 className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg"
               />
+              <FieldError message={fieldErrors.concentration_sector_threshold_pct} />
               <p className="text-xs text-slate-600 dark:text-slate-400">Alert when 1 sector exceeds this % of total portfolio heat (default: 30%)</p>
             </div>
           </div>
@@ -428,10 +464,11 @@ export default function Settings() {
             type="number"
             step="1"
             min="1"
-            value={formData.min_trades_for_analytics || 10}
-            onChange={(e) => handleChange("min_trades_for_analytics", parseInt(e.target.value))}
+            value={formData.min_trades_for_analytics ?? 10}
+            onChange={(e) => handleChange("min_trades_for_analytics", e.target.value)}
             className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg"
           />
+          <FieldError message={fieldErrors.min_trades_for_analytics} />
           <p className="text-xs text-slate-600 dark:text-slate-400">Minimum number of closed trades required to display analytics</p>
         </div>
       </SectionCard>
