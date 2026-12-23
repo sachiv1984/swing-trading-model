@@ -31,6 +31,8 @@ Last Updated: 2026-12-23
 - **First-time-right pass A** was recorded at commit time, after the build, for ST-02, ST-03, ST-04, ST-08, ST-09, ST-10 and ST-11.
 - **CI:** all 11 workflows are green on `c8acd3347`, including CI Pytest Suite 51365743926 (which runs the real-Postgres tests) and Playwright E2E 51365743876.
 - **Local test run (`60da8062c`):** 5,003 passed, 2 failed. Both failures (`tests/test_backend_import_path_isolation.py`) come from a leftover, git-ignored `backend/mutants/` folder on this machine, which CI does not have.
+- **Added after the sign-off below, from the PR #2506 review (`e74e6e301`):** "To stop" R comes from the server like Open R (`tests/test_positions_open_r.py`, SC-POSDF-03); only a momentum run with the strategy settings sets the month-end ranking (BLG-BE-207; `tests/test_momentum_signal_run_marker.py`, `tests/test_momentum_evaluated_postgres.py`); a null trailing stop no longer fails `GET /positions`; Help gains a step and four terms (BLG-FE-365; SC-HW-02, SC-HW-07). A high code review found two defects, both fixed before the commit. Local run: 5,020 backend tests passed with the same 2 `backend/mutants` failures; 41 Playwright and 681 Jest tests passed. The sign-off at `c8acd3347` does not cover this commit: the human Director of Quality review does.
+- **Live check still to do:** the month-end row and an "Added by the app:" line on live data (BLG-OPS-246).
 - **After deployment, for a minute or so,** a browser holding the old front end shows AI answers without the app's notes, until it reloads.
 
 ## Checks and coverage
