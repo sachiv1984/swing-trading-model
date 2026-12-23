@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T09:36:04Z",
+  "last_updated_utc": "2026-12-23T09:49:15Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -581,7 +581,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before the commit) — 7 raised (the site is behind Cloudflare Access, so an outside poll gets a 302 and never the app: Product Owner ruling 2026-12-23, check the login redirect, bundle marker dropped); 9 done (dispatch runs needed before done); 3 done (wrong host, 200, 5xx and no answer tested); 24 done (repo variables, no new secret); the rest N/A."
         }
       }
     },

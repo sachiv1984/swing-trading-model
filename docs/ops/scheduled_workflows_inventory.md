@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-23 (ST-15/ST-16, BLG-OPS-244/BLG-OPS-232, EPIC-02, v9.21 — `provider-outage-check.yml` and `staging-nightly-jobs.yml` rows added); prior — 2026-12-23 (ST-20, BLG-OPS-210, EPIC-02, v9.21 — manual pull request with a reminder chosen for the monthly CI usage report); prior — 2026-12-22 (ST-23, BLG-OPS-208, EPIC-04, v9.20 — `db-storage-size-snapshot.yml` row added, now quarterly); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-23 (ST-25, BLG-OPS-222, EPIC-02, v9.21 — `health-check-alert.yml` also polls the front end); prior — 2026-12-23 (ST-15/ST-16, BLG-OPS-244/BLG-OPS-232, EPIC-02, v9.21 — `provider-outage-check.yml` and `staging-nightly-jobs.yml` rows added); prior — 2026-12-23 (ST-20, BLG-OPS-210, EPIC-02, v9.21 — manual pull request with a reminder chosen for the monthly CI usage report); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -33,7 +33,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | `db-storage-size-snapshot.yml` | FinOps & Resource Architect | `0 6 1 1,4,7,10 *` (quarterly) | None (read-only queries on production via `PROD_DATABASE_URL`) | 0 ∥ | 1.5 ∥ | 0.5 ∥ |
 | `dependency-vuln-rescan.yml` | Cybersecurity & Trust Lead | `0 7 1 * *` (monthly) | GitHub issue; no database | 1 | 0.86 | 0.9 |
 | `escalation-sla-reminder.yml` | PMO Lead | `23 7 * * *` | GitHub issue (`escalation-sla`); no database | 6 † | 0.22 | 6.7 † |
-| `health-check-alert.yml` | Infrastructure & Operations Owner | `*/15 * * * *` | None (read-only); Telegram | 159 ‡ | 1.20 | 190.8 |
+| `health-check-alert.yml` | Infrastructure & Operations Owner | `*/15 * * * *` | None (read-only: the API's `/health`, and since v9.21 (ST-25) the front end's login redirect); Telegram | 159 ‡ | 1.20 | 190.8 |
 | `market-data-volume-check.yml` | Infrastructure & Operations Owner | `0 8 * * 1` (weekly) | None (reads `api_call_log` through `GET /ops/api-call-attribution?window=weekly`); Telegram | 0 ¶ | 0.5 ¶ | 2.2 ¶ |
 | `nightly-stop-update-staleness-check.yml` | Infrastructure & Operations Owner | `0 */6 * * *` | None (reads `GET /health/scheduler`); Telegram | 79 ‡ | 0.73 | 57.7 |
 | `nightly-stop-update.yml` | Infrastructure & Operations Owner | `30 22 * * 1-5` | `positions` (trailing stops), `api_call_log` | 18 § | 0.23 | 4.1 |
