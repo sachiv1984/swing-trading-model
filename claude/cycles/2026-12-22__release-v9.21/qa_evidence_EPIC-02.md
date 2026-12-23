@@ -49,20 +49,20 @@ Amounts are left out because this repository is public.
 
 ## Checks and coverage
 
-**Checks:** AC coverage: all 14 stories, every AC named in its row · Frontend testing gate: ST-12's Help row is covered by SC-HW-08 (`tests/e2e/help-page.spec.js`), CI run 51302194340 (read in its shard 3 report: passed); ST-12 AC 2 (sector shown on production's Positions page) is `post-merge` at seal, BLG-OPS-238; ST-17 is a staging check dated 2026-12-23 · Testing-gap consistency: none filed · Governance self-consistency: N/A (no `claude/system/` file changed) · AI evidence: N/A
+**Checks:** AC coverage: all 14 stories, every AC named in its row · Frontend testing gate: ST-12's Help row is covered by SC-HW-08 (`tests/e2e/help-page.spec.js`), CI run 51306485259 (read in its shard 3 report: passed); ST-12 AC 2 (sector shown on production's Positions page) is `post-merge` at seal, BLG-OPS-238; ST-17 is a staging check dated 2026-12-23 · Testing-gap consistency: none filed · Governance self-consistency: N/A (no `claude/system/` file changed) · AI evidence: N/A
 
-**QA test coverage:** Scenarios run: every path under "Test scenarios used", plus the full backend suite locally on 2026-12-23 (4,861 passed, 0 failed, run just before ST-12's last two small fixes) and CI on the same code as `5965fd25` (CI Pytest 51302194366, Smoke 51302194269, Playwright E2E 51302194340) · Regression areas: earnings, research and gap risk, sectors, scheduler health, screener runs, scheduled workflows, provider failure counts · Known deviations: ST-22's staging half (BLG-OPS-212)
+**QA test coverage:** Scenarios run: every path under "Test scenarios used", plus the full backend suite locally on 2026-12-23 (4,861 passed, 0 failed, run just before ST-12's last two small fixes) and CI on `7f8fc077` (CI Pytest 51306485254, Smoke 51306485444, Playwright E2E 51306485259) · Regression areas: earnings, research and gap risk, sectors, scheduler health, screener runs, scheduled workflows, provider failure counts · Known deviations: ST-22's staging half (BLG-OPS-212)
 
 ## DoQ Sign-Off
 
-- [ ] All acceptance criteria verified against canonical spec
-- [ ] No unresolved P0 or P1 deviations
-- [ ] Regression areas checked
-- [ ] Direct URL construction (not via api.*) exposes its URL-base variable: N/A — no new direct URL construction in `src/`
-- [ ] Strategy values checked: N/A — ST-12 changes only the named earnings source in `strategy_rules.md` §4.2.3; no stop, grace, ATR, exit or sizing logic touched
-- Signed off by:
-- Date:
-- Comments:
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
+- [x] Direct URL construction (not via api.*) exposes its URL-base variable: N/A — no new direct URL construction in `src/`
+- [x] Strategy values checked: N/A — ST-12 changes only the named earnings source in `strategy_rules.md` §4.2.3; no stop, grace, ATR, exit or sizing logic touched
+- Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
+- Date: 2026-12-23
+- Comments: Approved by an agent-mediated Director of Quality review on 2026-12-23, with no blocking findings; the grades above are its grades. Seven of its findings were text or record fixes: six are fixed on this branch. The seventh is for `groom backlog`, because Sprint Execution may not edit an existing item: BLG-OPS-212 should say that production is confirmed, that staging needs a momentum run to create the table, and that DS-39 now has a nullable seventh column (`evaluated_month_end`), so its "6 columns, none nullable" will stop matching. CI: all 11 workflows passed on `7f8fc077` (CI Pytest 51306485254, Playwright E2E 51306485259, Smoke 51306485444, Frontend Unit 51306485383). Later commits change documents and records only. ST-25's alert text was changed after its two evidence runs and re-tested in run 51306158683 (one alert). Owner rulings, all given in session: ST-14, ST-15's production run, ST-18's follow-up, ST-20 and ST-25's scope. Delegations DEL-20261223-01 and -04 are cleared. Open after the merge: BLG-OPS-238 (ST-12 AC 1 and AC 2), BLG-OPS-239 (ST-13 AC 2), BLG-OPS-240 (ST-14 AC 2), BLG-OPS-212 (ST-22, staging half). This does not replace the human QA sign-off and Product Owner acceptance on the pull request
 
 ## Branch rebuild (2026-12-23)
 
