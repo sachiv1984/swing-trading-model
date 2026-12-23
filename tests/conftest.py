@@ -9,7 +9,7 @@ import os
 import sys
 import types
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 import pytest
 
 # Add backend to sys.path so all test files can import backend modules directly
@@ -254,6 +254,20 @@ def _backend_services_not_on_sys_path(request):
     if services_entries:
         _remove_backend_services_path_entries(services_entries)
         pytest.fail(f"{request.node.nodeid} {_SERVICES_PATH_HINT}", pytrace=False)
+
+
+@pytest.fixture(autouse=True)
+def _no_yahoo_search_network():
+    """Sector lookups fall back to Yahoo's search endpoint (ST-12, v9.21). Unless
+    a test supplies its own answer, that search fails, so no test needs the
+    network. Not monkeypatch: the utils leak guard relies on its teardown order."""
+    module = sys.modules.get("utils.yahoo_search")
+    if module is None:
+        yield
+        return
+    offline = MagicMock(get=MagicMock(side_effect=ConnectionError("no network in tests")))
+    with patch.object(module, "requests", offline):
+        yield
 
 
 @pytest.fixture(autouse=True)

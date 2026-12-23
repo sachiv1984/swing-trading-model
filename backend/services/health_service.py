@@ -22,7 +22,10 @@ import urllib.parse
 import urllib.request
 import json
 
-from database import get_portfolio, get_settings, get_database_size_bytes
+from database import (
+    get_portfolio, get_settings, get_database_size_bytes,
+    save_nightly_job_run, get_nightly_job_runs,
+)
 from utils.pricing import get_live_fx_rate, get_fx_rate_info, check_market_regime
 import subprocess
 
@@ -94,7 +97,8 @@ _last_db_size_alert_utc: Optional[datetime] = None
 
 # Nightly job last-run status (ST-13, BLG-OPS-79).
 # Updated by each nightly computation endpoint on completion.
-# Resets on process restart (Render spins up a fresh process on each deploy).
+# ST-13 (BLG-OPS-239, v9.21): each run is also stored in nightly_job_runs, so it
+# survives a restart; this copy is the fallback when the database cannot be read.
 _NIGHTLY_JOB_NAMES = ("trailing_stop", "rebalance_exit", "inv_vol_sizing", "custom_price_alerts", "screener_refresh", "risk_off_alerts")
 _nightly_job_status: Dict = {
     job: {
@@ -538,14 +542,33 @@ def test_all_endpoints(base_url: str = None, api_key: str = None) -> Dict:
 }
 
 
+def _detail_json(detail: Optional[Dict]) -> Optional[str]:
+    """`detail` as JSON for the JSONB column, or None when it cannot be stored
+    (NaN and Infinity are not valid JSON)."""
+    if detail is None:
+        return None
+    try:
+        return json.dumps(detail, default=str, allow_nan=False)
+    except (TypeError, ValueError):
+        return None
+
+
 def record_nightly_job(job_name: str, status: str, detail: Optional[Dict] = None, error: Optional[str] = None) -> None:
-    """Record completion of a nightly computation job (ST-13, BLG-OPS-79)."""
+    """Record completion of a nightly computation job (ST-13, BLG-OPS-79), in
+    memory and in nightly_job_runs (BLG-OPS-239). Never raises: a failed write
+    must not fail the job that just finished."""
     if job_name not in _nightly_job_status:
         return
-    _nightly_job_status[job_name]["last_run_utc"] = datetime.now(timezone.utc).isoformat()
-    _nightly_job_status[job_name]["last_status"] = status
-    _nightly_job_status[job_name]["last_error"] = error
-    _nightly_job_status[job_name]["detail"] = detail
+    now = datetime.now(timezone.utc)
+    _nightly_job_status[job_name].update(
+        last_run_utc=now.isoformat(), last_status=status, last_error=error, detail=detail,
+    )
+    try:
+        save_nightly_job_run(job_name, now, status, error, _detail_json(detail))
+    except Exception as exc:
+        logging.getLogger(__name__).error(
+            "Nightly job run not stored (%s, %s): %s", job_name, status, exc,
+        )
 
 
 def get_scheduler_health() -> Dict:
@@ -558,17 +581,27 @@ def get_scheduler_health() -> Dict:
           custom_price_alerts (co-invoked by POST /alerts/evaluate, ST-02/BLG-FE-116),
           screener_refresh (POST /screener/run, ST-01/BLG-OPS-144, v8.8),
           risk_off_alerts (POST /positions/risk-off-alerts, ST-02/BLG-OPS-145, v8.8).
-    Status resets on process restart — Render spins up a fresh process on each deploy.
+    Each job's newest run is reported, from nightly_job_runs or from memory
+    (a run whose database write failed). `status_source` is "memory" when the
+    table could not be read: the status then covers this process only.
     """
-    jobs = {}
-    for job_name, state in _nightly_job_status.items():
-        jobs[job_name] = {
-            "last_run_utc": state["last_run_utc"],
-            "last_status": state["last_status"],
-            "last_error": state["last_error"],
-            "detail": state["detail"],
-        }
-    all_ok = all(s["last_status"] in ("ok", "never_run") for s in _nightly_job_status.values())
+    jobs = {name: dict(state) for name, state in _nightly_job_status.items()}
+    status_source = "database"
+    try:
+        stored = get_nightly_job_runs()
+    except Exception as exc:
+        logging.getLogger(__name__).error("Stored nightly job runs not read: %s", exc)
+        stored, status_source = [], "memory"
+    for row in stored:
+        job = jobs.get(row["job_name"])
+        if job is None:
+            continue
+        stored_at = row["last_run_utc"].astimezone(timezone.utc)
+        if job["last_run_utc"] and datetime.fromisoformat(job["last_run_utc"]) > stored_at:
+            continue
+        job.update(last_run_utc=stored_at.isoformat(), last_status=row["last_status"],
+                   last_error=row["last_error"], detail=row["detail"])
+    all_ok = all(j["last_status"] in ("ok", "never_run") for j in jobs.values())
     return {
         "scheduler_type": "github_actions_external_cron",
         "trigger_endpoints": {
@@ -580,8 +613,13 @@ def get_scheduler_health() -> Dict:
             "risk_off_alerts": "POST /positions/risk-off-alerts",
         },
         "overall_status": "ok" if all_ok else "degraded",
+        "status_source": status_source,
         "jobs": jobs,
-        "note": "Status resets on process restart. A never_run status after a recent deploy is normal.",
+        "note": (
+            "Stored runs survive a restart. never_run means no run has been recorded."
+            if status_source == "database" else
+            "Stored runs could not be read. Status covers this process only."
+        ),
     }
 
 

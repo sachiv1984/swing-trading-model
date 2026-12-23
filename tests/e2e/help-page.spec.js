@@ -18,7 +18,7 @@
  *             the brand wraps without truncating and stays inside its bar at 1440 and 320 px
  *   SC-HW-06  The palette lists "How this works" and opens /Help
  *   SC-HW-07  The daily-routine links go to Dashboard, Positions, Positions, Signals in that order
- *   SC-HW-08  The data table lists the seven services in order (Alpaca added after the
+ *   SC-HW-08  The data table lists the eight services in order (Alpha Vantage added in v9.21 ST-12; Alpaca after the
  *             EPIC-01 DoQ review, 2026-12-11); Telegram links to Notification
  *             Preferences (HW-04, v9.19 ST-03). HW-05 (the data note's link) is SC-AC-07 in
  *             epic02-v62-ai-briefing-chat.spec.js
@@ -164,7 +164,7 @@ test('SC-HW-07: the daily routine links follow the Today list order', async ({ p
   await expect(steps.locator('a')).toHaveText(['Dashboard', 'Positions', 'Positions', 'Signals']);
 });
 
-test('SC-HW-08: the data table lists the seven services and links Telegram to its preferences', async ({ page }) => {
+test('SC-HW-08: the data table lists the eight services and links Telegram to its preferences', async ({ page }) => {
   await page.goto('/#/Help#data');
   const section = page.getByTestId('help-section-data');
   await expect(section).toBeInViewport({ timeout: 15000 });
@@ -177,6 +177,7 @@ test('SC-HW-08: the data table lists the seven services and links Telegram to it
     'Render (app server)',
     'GitHub Pages',
     'Yahoo Finance',
+    'Alpha Vantage',
     'Alpaca (US market data and paper trading)',
   ]);
   // Alpaca receives the user's US positions, not only prices: the row must say so.

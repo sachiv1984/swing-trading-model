@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Head of Engineering
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-22 (ST-22, BLG-OPS-53, EPIC-04, v9.20 — created)
+**Version:** 1.1
+**Last Updated:** 2026-12-23 (ST-14, BLG-OPS-240, EPIC-02, v9.21 — `api_call_log` review outcome: 90 days kept); prior — 2026-12-22 (ST-22, BLG-OPS-53, EPIC-04, v9.20 — created)
 **Story:** ST-22 (BLG-OPS-53, EPIC-04, `2026-12-17__release-v9.20`)
 
 ---
@@ -62,7 +62,7 @@ The purges are **time-based and run daily** (`daily-snapshot.yml` → `POST /ops
 | Database headroom | Total database over 80% of the Supabase plan's limit (Free plan: 500 MB) | Same |
 | Purge failure | `POST /ops/purge-audit-logs` reports rows past retention that were not deleted, or fails on two consecutive days | The route's counts (`docs/ops/ai_audit_log_retention_policy.md`, silent-purge-failure visibility) and `daily-snapshot.yml` runs |
 
-**Review cadence:** quarterly, with the database storage snapshot (`cloud_infra_spend_by_epic.md`, "Database Storage Growth Trend"). Each quarter, the Infrastructure & Operations Owner reads the three log tables' sizes from the snapshot and records whether any trigger holds. **First reading (2026-12-22, `db-storage-size-snapshot.yml` run 51036717503):** the database is 42 MB, 8% of the Free plan's limit. `api_call_log` is 24 MB, **57% of the database**, which passes the 10% trigger, so its 90-day retention is under review (BLG-OPS-240). `claude_audit_log` and `gemini_audit_log` are 64 kB each, 0.1% (run 51038343636).
+**Review cadence:** quarterly, with the database storage snapshot (`cloud_infra_spend_by_epic.md`, "Database Storage Growth Trend"). Each quarter, the Infrastructure & Operations Owner reads the three log tables' sizes from the snapshot and records whether any trigger holds. **First reading (2026-12-22, `db-storage-size-snapshot.yml` run 51036717503):** the database is 42 MB, 8% of the Free plan's limit. `api_call_log` is 24 MB, **57% of the database**, which passes the 10% trigger, so its 90-day retention was reviewed (BLG-OPS-240). **Outcome (2026-12-23, the owners, in session):** 90 days kept, no change; reasons and figures in `docs/ops/ai_audit_log_retention_policy.md`. The table is expected to level off at about 33 MB, so it will keep passing the 10% trigger at each quarterly reading. `claude_audit_log` and `gemini_audit_log` are 64 kB each, 0.1% (run 51038343636).
 
 ## Sign-off
 

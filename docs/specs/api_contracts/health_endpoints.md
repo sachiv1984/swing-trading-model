@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.11
-**Last Updated:** 2026-12-22 (ST-27, EPIC-05, v9.20, BLG-BE-185 — `GET /health` gains `red_flag_write_failures`, the count of failed red-flag event writes since process start); prior — 2026-11-05 (ST-34, EPIC-06, v9.15, BLG-SPEC-194 — `POST /test/endpoints` example gains the top-level `status` the handler returns, and states that the response has no `data` envelope); prior — 2026-10-29 (ST-06, EPIC-01, v9.14, BLG-OPS-194 — `GET /health/detailed`'s Yahoo Finance check reports `degraded`/`unhealthy` with a `reason` when the FX or regime fetch falls back); prior history retained — see prior entries in version control
+**Version:** 1.12
+**Last Updated:** 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — `GET /health/scheduler` reports stored runs, which survive a restart, and gains `status_source`); prior — 2026-12-22 (ST-27, EPIC-05, v9.20, BLG-BE-185 — `GET /health` gains `red_flag_write_failures`, the count of failed red-flag event writes since process start); prior — 2026-11-05 (ST-34, EPIC-06, v9.15, BLG-SPEC-194 — `POST /test/endpoints` example gains the top-level `status` the handler returns, and states that the response has no `data` envelope); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -488,6 +488,7 @@ No request body.
     "risk_off_alerts": "POST /positions/risk-off-alerts"
   },
   "overall_status": "ok",
+  "status_source": "database",
   "jobs": {
     "trailing_stop": {
       "last_run_utc": "2026-06-29T16:00:00+00:00",
@@ -526,7 +527,7 @@ No request body.
       "detail": { "flagged": 0 }
     }
   },
-  "note": "Status resets on process restart. A never_run status after a recent deploy is normal."
+  "note": "Stored runs survive a restart. never_run means no run has been recorded."
 }
 ```
 
@@ -535,16 +536,17 @@ No request body.
 | Field | Type | Values |
 |-------|------|--------|
 | `scheduler_type` | string | Always `"github_actions_external_cron"` |
-| `overall_status` | string | `"ok"` — all jobs ok or never_run; `"degraded"` — at least one job errored |
-| `jobs[*].last_run_utc` | ISO 8601 timestamp or null | null if job has never run since last deploy |
-| `jobs[*].last_status` | string | `"ok"`, `"error"`, `"never_run"` |
+| `overall_status` | string | `"ok"` — all jobs ok or never_run; `"degraded"` — at least one job's last run was not ok |
+| `status_source` | string | `"database"` — each job's newest run, stored or in this process; `"memory"` — the stored runs could not be read, so only this process's runs are shown |
+| `jobs[*].last_run_utc` | ISO 8601 timestamp or null | When the last run finished (UTC); null if no run is recorded |
+| `jobs[*].last_status` | string | `"ok"`, `"error"`, `"degraded"` (`custom_price_alerts` only: some alerts failed), `"never_run"` |
 | `jobs[*].last_error` | string or null | Error message if `last_status == "error"` |
 | `jobs[*].detail` | object or null | Job-specific result summary |
 
 ### Notes
 
-- Status is in-memory; a `"never_run"` status after a recent Render deploy is expected and normal.
-- `"degraded"` overall_status indicates at least one job's most recent invocation returned an error. Check `last_error` for the specific failure.
+- Each run is stored in `nightly_job_runs` (`data_model.md` DS-48) when it finishes, so the status survives a restart. `"never_run"` means that no run is recorded, or, with `status_source` `"memory"`, that none has finished in this process.
+- `"degraded"` overall_status indicates at least one job's most recent run ended in `error` or `degraded`. Check `last_error` for the specific failure.
 
 ---
 
@@ -560,6 +562,7 @@ None — all known deviations resolved as of v1.1 (BLG-SPEC-D14, 2026-03-25).
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.12 | 2026-12-23 | ST-13 (BLG-OPS-239, EPIC-02, v9.21): `GET /health/scheduler` reports each job's stored last run (`nightly_job_runs`, DS-48), so it survives a restart. New `status_source`. `last_status` `degraded` documented (already returned). Authority: Infrastructure & Operations Owner; Head of Engineering. |
 | 1.11 | 2026-12-22 | ST-27 (BLG-BE-185, EPIC-05, v9.20): `GET /health` gains `red_flag_write_failures` (integer, since process start). A failed red-flag event write was discarded by `except Exception: pass`; it is now logged at WARNING with event type and ticker and counted. Non-blocking, as before. `openapi.yaml` v3.61.0. Authority: API Contracts & Documentation Owner. |
 | 1.10 | 2026-11-05 | ST-34 (BLG-SPEC-194, EPIC-06, v9.15): `POST /test/endpoints` example now shows the top-level `"status": "ok"` that `backend/routers/test.py` returns, with a note that the response has no `data` envelope. `openapi.yaml` v3.47.3 corrects `OkEndpointTest` to the same flat shape (it had declared a `data` wrapper the handler never returned). Found by `scripts/check_contract_example_freshness.py`. Authority: API Contracts & Documentation Owner. |
 | 1.9 | 2026-10-29 | ST-06 (BLG-OPS-194, EPIC-01, v9.14): `GET /health/detailed`'s `checks.yahooFinance` reads the FX source and the regime sources and reports `degraded` or `unhealthy`, with a `details.reason`, when Yahoo Finance fails; previously it reported `healthy` whenever the fallback FX rate came back. Also corrected: the example's check key is `yahooFinance` (as returned), not `yahoo_finance`. Authority: Infrastructure & Operations Owner. |

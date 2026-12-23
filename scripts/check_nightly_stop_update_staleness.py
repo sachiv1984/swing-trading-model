@@ -2,13 +2,13 @@
 """
 Nightly Trailing-Stop Update Dead-Man's-Switch (ST-14, BLG-OPS-166, EPIC-04, v9.6).
 
-Alerts when the nightly trailing-stop update job (the `trailing_stop` entry
+Alerts when a scheduled nightly trailing-stop run (the `trailing_stop` entry
 in `GET /health/scheduler`) has not succeeded within a threshold window
-(default 26 hours -- the job runs once daily at 22:30 UTC per
-.github/workflows/nightly-stop-update.yml; 26h gives a ~3.5h grace period
-over the 24h cadence). Read-only: this script only ever queries
-GET /health/scheduler, it never calls POST /positions/nightly-stop-update
-itself, so it cannot disturb live stops (RISK-04).
+(default 26 hours after its slot: 22:30 UTC, Monday to Friday, per
+.github/workflows/nightly-stop-update.yml). Read-only: this script only ever
+queries GET /health/scheduler, it never calls POST
+/positions/nightly-stop-update itself, so it cannot disturb live stops
+(RISK-04).
 
 Follows the same pure-comparison-logic pattern as
 scripts/check_si05_digest_staleness.py (BLG-OPS-130, v8.3): the staleness
@@ -18,23 +18,15 @@ within the window") is satisfied by a deliberately-stale unit test case
 (tests/test_nightly_stop_update_staleness.py), not by exercising the live
 workflow or disturbing a real position's stop.
 
-Known limitation (disclosed, not solved -- inherited from
-GET /health/scheduler's own documented caveat, see
-docs/specs/api_contracts/health_endpoints.md #GET /health/scheduler): job
-status is tracked in-memory and resets on process restart. A
-`last_status: "never_run"` shortly after a Render deploy is expected, not a
-genuine missed run, and this script has no deploy-timestamp signal to tell
-the two cases apart. A persisted per-run log (the si05_digest_log pattern)
-would resolve this: BLG-OPS-239.
+The window runs from each weekday slot, not from the last run (ST-13,
+BLG-OPS-239, v9.21). The job does not run at weekends, so a flat 26 hours
+since the last run was exceeded every weekend. GitHub also starts scheduled
+runs late: the slowest of the 68 runs from 2026-09-18 to 2026-12-23 finished
+23.1 hours after its slot.
 
-No run recorded is UNKNOWN, not OVERDUE (ST-21 follow-up, PR #2407 review,
-v9.20): on Render's free plan the instance sleeps and restarts between most
-checks, so "no run recorded" is the normal answer, and alerting on it sent a
-false OVERDUE on most runs (dispatch run 51035591694). The script now prints
-a GitHub `::warning::` and exits 0, so no Telegram alert is sent. The cost:
-a missed nightly run goes unreported whenever the instance has also
-restarted since, until BLG-OPS-239. A stale timestamp or a failed last run
-still exits 1 and alerts.
+No run recorded is OVERDUE. The last run is stored in the database
+(nightly_job_runs), so it survives the restarts of Render's free plan. If the
+API could not read the table (`status_source: "memory"`), the alert says so.
 
 Usage:
     API_URL=... API_KEY=... python3 scripts/check_nightly_stop_update_staleness.py
@@ -50,7 +42,8 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from api_warm_up import warm_up  # noqa: E402  (ST-21, BLG-OPS-227: the free instance sleeps)
 
-DEFAULT_THRESHOLD_HOURS = 26  # daily job (22:30 UTC) + ~3.5h grace over the 24h cadence
+DEFAULT_THRESHOLD_HOURS = 26  # after each weekday slot; late starts of up to 23.1 h were seen
+SLOT_HOUR, SLOT_MINUTE = 22, 30  # nightly-stop-update.yml: 30 22 * * 1-5 (UTC)
 
 
 def _edge_headers():
@@ -72,25 +65,27 @@ def get_scheduler_health(api_url, api_key, timeout=30):
     return resp.json()
 
 
+def latest_due_slot(now, threshold_hours=DEFAULT_THRESHOLD_HOURS):
+    """The newest weekday 22:30 UTC slot that is at least `threshold_hours`
+    old, so its run should have succeeded by `now`."""
+    latest = now.astimezone(timezone.utc) - timedelta(hours=threshold_hours)
+    slot = latest.replace(hour=SLOT_HOUR, minute=SLOT_MINUTE, second=0, microsecond=0)
+    if slot > latest:
+        slot -= timedelta(days=1)
+    while slot.weekday() > 4:
+        slot -= timedelta(days=1)
+    return slot
+
+
 def is_nightly_stop_update_overdue(last_run_utc, last_status, now, threshold_hours=DEFAULT_THRESHOLD_HOURS):
-    """Pure comparison logic -- no I/O.
+    """Pure comparison logic -- no I/O. Returns (overdue, reason).
 
-    Returns (overdue, reason): True, False, or None for unknown.
-
-    `last_run_utc` of None (no run recorded since the last deploy/restart)
-    is unknown (None): the in-memory state was reset, so a missed run and a
-    restart look the same (PR #2407 review; BLG-OPS-239 resolves it).
-
-    A most-recent run whose own status is not "ok" counts as "not
-    succeeded" immediately, even if within the threshold window: the last
-    recorded attempt is the only success signal this endpoint tracks, so a
-    failed attempt means no success is currently on record.
+    A most-recent run whose own status is not "ok" is overdue at once: the
+    last recorded attempt is the only success signal this endpoint tracks, so
+    a failed attempt means no success is currently on record.
     """
     if last_run_utc is None:
-        return None, (
-            "no trailing_stop run has been recorded since the last deploy/restart, "
-            "so staleness cannot be checked (the API keeps job status in memory; BLG-OPS-239)"
-        )
+        return True, "no trailing_stop run is recorded"
 
     if last_status != "ok":
         return True, (
@@ -98,16 +93,13 @@ def is_nightly_stop_update_overdue(last_run_utc, last_status, now, threshold_hou
             f"(last_status={last_status!r})"
         )
 
-    deadline = last_run_utc + timedelta(hours=threshold_hours)
-    if now >= deadline:
+    slot = latest_due_slot(now, threshold_hours)
+    last = f"last successful trailing_stop run was {last_run_utc.isoformat()}"
+    if last_run_utc < slot:
         return True, (
-            f"last successful trailing_stop run was {last_run_utc.isoformat()}, "
-            f"which exceeds the {threshold_hours}-hour threshold (deadline was {deadline.isoformat()})"
+            f"{last}; the run due {slot.isoformat()} has not succeeded within {threshold_hours} hours"
         )
-    return False, (
-        f"last successful trailing_stop run was {last_run_utc.isoformat()}, "
-        f"within the {threshold_hours}-hour threshold (deadline {deadline.isoformat()})"
-    )
+    return False, f"{last}, covering the run due {slot.isoformat()}"
 
 
 def main():
@@ -132,10 +124,8 @@ def main():
 
     overdue, reason = is_nightly_stop_update_overdue(last_run_utc, last_status, now, args.threshold_hours)
 
-    if overdue is None:
-        print(f"[UNKNOWN] nightly trailing_stop update: {reason}")
-        print(f"::warning::Nightly trailing-stop staleness unknown: {reason}")
-        sys.exit(0)
+    if overdue and health.get("status_source") == "memory":
+        reason += " (the API could not read its stored runs, so this covers only runs since its last restart)"
 
     status = "OVERDUE" if overdue else "OK"
     print(f"[{status}] nightly trailing_stop update: {reason}")

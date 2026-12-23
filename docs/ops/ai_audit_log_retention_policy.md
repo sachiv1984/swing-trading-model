@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-09-16 (ST-07/ST-06, BLG-OPS-154/BLG-OPS-153 — scope extended to `api_call_log`; added storage/row-count projection and silent-purge-failure visibility); prior — 2026-09-10 (ST-13, BLG-OPS-94 — initial policy for gemini_audit_log/claude_audit_log).
+**Version:** 1.2
+**Last Updated:** 2026-12-23 (ST-14, BLG-OPS-240, EPIC-02, v9.21 — `api_call_log` window reviewed on production figures: 90 days kept); prior — 2026-09-16 (ST-07/ST-06, BLG-OPS-154/BLG-OPS-153 — scope extended to `api_call_log`; added storage/row-count projection and silent-purge-failure visibility); prior — 2026-09-10 (ST-13, BLG-OPS-94 — initial policy for gemini_audit_log/claude_audit_log)
 **Source:** ST-13 (BLG-OPS-94, EPIC-03, v9.3 sprint execution); ST-07/ST-06 (BLG-OPS-154/BLG-OPS-153, EPIC-02, v9.5 sprint execution)
 
 ---
@@ -33,6 +33,36 @@ Three tables accumulate call-audit metadata (never AI-generated content itself �
 
 **This is a genuine policy change from `render_log_retention_policy.md`'s prior "no row-level expiry configured" assessment** — see that document's own §3.1 update (same commit) acknowledging the change and pointing here.
 
+### `api_call_log` review — 90 days kept (2026-12-23)
+
+**Decision:** keep 90 days, with no aggregate table and no schema change. Ruled by the Infrastructure & Operations Owner and FinOps & Resource Architect (the user, in session, 2026-12-23; ST-14, BLG-OPS-240).
+
+**Production figures (read-only, 2026-12-22):**
+
+| Measure | Value |
+|---|---|
+| Size | 24 MB (table 8.9 MB, indexes 15 MB) of a 42 MB database |
+| Rows | 83,727; oldest 2026-09-23 21:21 UTC |
+| Rows per day (28-day average) | About 1,270 |
+| Purge | Working: 1,348 rows deleted on 2026-12-21 and 599 on 2026-12-22 (`daily-snapshot.yml` runs 50917724995 and 51169971593), no `possible_silent_failure` |
+
+| Service and feature | Rows per day |
+|---|---:|
+| Yahoo, `POST /signals/generate` | 412 |
+| Alpaca call counter (`alpaca`, no feature) | 369 |
+| Alpaca data, `POST /screener/run` | 362 |
+| Yahoo, `POST /screener/run` | 80 |
+| Everything else | About 50 |
+
+**Reasons:**
+- The table is already near its full 90 days. At the current rate it levels off at about 114,000 rows, about 33 MB, against the 500 MB limit.
+- A shorter window would save a few megabytes and lose the history used to trace slow-building provider failures, such as Yahoo's token refusal from 2026-12-02.
+- An aggregate table would add a schema change and a job to save the same small amount.
+
+**Not duplicates to remove:** each Alpaca price call writes two rows by design, one under `alpaca` for `GET /ops/alpaca-call-report` and one under `alpaca_data` for `GET /ops/api-call-attribution` (`backend/utils/api_attribution.py`).
+
+**Check:** the storage snapshot on or after 2027-01-01 should show the table at no more than about 33 MB (BLG-OPS-240).
+
 ## Archival/Deletion Procedure
 
 **Method: hard delete, not archive.** No external archival store (S3, cold-storage table, etc.) is configured anywhere in this codebase, and adding one is out of this story's scope (ST-13 is `autonomous` — policy definition + implementation, per `sprint_backlog.md`; provisioning new infrastructure is a larger decision). Rows past their retention window are deleted outright via SQL `DELETE`, matching `gemini_audit_log`'s pre-existing (if previously unenforced) approach.
@@ -58,7 +88,7 @@ Rough estimate at current observed call volume — no live production database i
 |-------|----------------|------------------------|-------------------|--------------------------|--------------------------|
 | `claude_audit_log` | ~150 bytes/row (UUID, 3 short TEXT columns, 2 INTEGER, 1 NUMERIC, 1 TIMESTAMPTZ, nullable TEXT) | 6 AI-invoking endpoints (per `docs/ops/ai_feature_cost_trend_2026_q3.md` §3), each triggered by discretionary user action — no fixed cadence, but bounded by realistic manual usage (order of 10s of calls/day across all 6 combined at current adoption, not a scheduled job) | 730 days | ~7,300–36,500 rows (10–50/day × 730) | ~1.1–5.5 MB |
 | `gemini_audit_log` | ~130 bytes/row (narrower schema — see `gemini_cost_tracking.md`) | 2 call sites (`generate-plan`, `generate-thesis`), same discretionary-usage bound | 90 days | ~450–1,800 rows | <0.5 MB |
-| `api_call_log` | ~90 bytes/row (UUID, 2 short TEXT, TEXT session_id, TIMESTAMPTZ, BOOLEAN) | Instrumentation on every Alpaca/Research external call — much higher-frequency than the AI tables above (per-request, not per-user-action; order of 100s–1000s/day plausible under active trading-session usage) | 90 days | ~9,000–90,000 rows (100–1000/day × 90) | ~0.8–8 MB |
+| `api_call_log` | ~90 bytes/row (UUID, 2 short TEXT, TEXT session_id, TIMESTAMPTZ, BOOLEAN) | Instrumentation on every Alpaca/Research external call — much higher-frequency than the AI tables above (per-request, not per-user-action; order of 100s–1000s/day plausible under active trading-session usage) | 90 days | ~9,000–90,000 rows (100–1000/day × 90) | ~0.8–8 MB. **Superseded 2026-12-23:** measured at about 300 bytes a row including indexes, about 114,000 rows and 33 MB (see the review above) |
 
 **Conclusion:** even at the high end of these ranges, combined steady-state storage across all three tables is low single-digit megabytes — an order of magnitude below anything that would independently justify shortening a retention window on storage-cost grounds alone. This projection exists to make that conclusion explicit and re-checkable (re-derive from real row counts via `SELECT COUNT(*), pg_size_pretty(pg_total_relation_size(...))` once a live database connection is available — flagged as a `[staging-only evidence]`-style follow-up, not blocking this story), not because the current estimate suggests a problem.
 

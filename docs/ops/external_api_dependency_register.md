@@ -1,8 +1,8 @@
 **Owner:** PMO Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-10-01 (ST-33, EPIC-05, v9.9, BLG-SPEC-168 — CFM-03's citation corrected from `BLG-BE-128` to the correct `BLG-BE-129`; documentation only); prior — 2026-09-24 (ST-28, EPIC-07, v9.7, BLG-OPS-167 — added yfinance, Anthropic, Supabase, and Render entries, covering all 5 dependencies named in this cycle's failure-mode-matrix story; Alpaca and News API entries unchanged)
+**Version:** 1.3
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage added; Yahoo session-token refusal added as YFM-04); prior — 2026-10-01 (ST-33, EPIC-05, v9.9, BLG-SPEC-168 — CFM-03's citation corrected from `BLG-BE-128` to the correct `BLG-BE-129`; documentation only); prior — 2026-09-24 (ST-28, EPIC-07, v9.7, BLG-OPS-167 — added yfinance, Anthropic, Supabase, and Render entries, covering all 5 dependencies named in this cycle's failure-mode-matrix story; Alpaca and News API entries unchanged); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -105,6 +105,7 @@ This register documents all external API dependencies of the Momentum Trading As
 | YFM-01 | Silent schema/shape drift | Because `yfinance` has no versioned contract, a Yahoo-side change to response field names or structure can silently return empty/malformed data rather than a clear error, since the package itself has no way to detect an upstream contract change. |
 | YFM-02 | Rate limiting / IP-level blocking | High request volume from a single IP (e.g. Render's shared egress IP range) can trigger Yahoo's anti-scraping throttling, returning empty responses or HTTP 429-equivalent behaviour with no formal rate-limit header contract to read. |
 | YFM-03 | Timeout on large history pulls | A 1-year daily-bar history pull for a 200-day moving average is a materially larger payload than a single-day quote lookup and is more likely to exceed a short timeout under slow upstream conditions. |
+| YFM-04 | Session token refused | Yahoo refuses the token ("getcrumb") that earnings, sector and quote lookups need, while prices keep working. Seen on production from 2026-12-02. |
 
 #### Mitigations in Place
 
@@ -112,6 +113,7 @@ This register documents all external API dependencies of the Momentum Trading As
 |----|---------------|------------|
 | MIT-07 | YFM-03 | `backend/utils/upstream_call.py` configures a distinct, longer timeout (`yfinance_history`, 15s) for history-shaped calls, separate from the standard `yfinance` timeout (10s), plus bounded retry via `retry_with_backoff` (BLG-BE-71, BLG-BE-122). |
 | MIT-08 | YFM-01, YFM-02 | `screener_data_service.py` falls back to Stooq and Twelve Data as secondary/tertiary tiers when a yfinance call fails or returns empty data — not a fix for the root cause, but bounds its blast radius on the screener path. |
+| MIT-18 | YFM-04 | When `Ticker.info` fails, sectors come from Yahoo's search endpoint, which needs no token. US earnings dates come from Alpha Vantage (§7). `provider-outage-check.yml` sends a Telegram message while the refusal lasts. |
 
 #### Monitoring Approach
 
@@ -219,6 +221,37 @@ This register documents all external API dependencies of the Momentum Trading As
 
 - Scheduled synthetic uptime monitoring (`health-check-alert.yml`) with Telegram alerting on failure
 - Render's own deploy logs and dashboard for build/deploy-time failures (external to this repo's own logging)
+
+---
+
+### 7. Alpha Vantage
+
+| Field | Value |
+|-------|-------|
+| Service | Alpha Vantage |
+| Type | Documented REST API |
+| Usage | US earnings dates |
+| Endpoint(s) | `www.alphavantage.co/query?function=EARNINGS_CALENDAR` (CSV) |
+| Auth | API key (`ALPHA_VANTAGE_API_KEY`) in the query string |
+| SLA/uptime | None on the free tier; 25 calls a day |
+
+#### Known Failure Modes
+
+| ID | Mode | Description |
+|----|------|-------------|
+| AVM-01 | Refused with HTTP 200 | Over the allowance, or for a plan that does not cover the call, it answers 200 with a JSON message instead of the CSV. |
+| AVM-02 | Missing symbols | The calendar does not list every US company. |
+
+#### Mitigations in Place
+
+| ID | Mode Addressed | Mitigation |
+|----|---------------|------------|
+| MIT-19 | AVM-01 | An answer that is not a calendar is discarded and logged; the stored one is used for up to 3 days, and a retry waits 2 hours. |
+| MIT-20 | AVM-02 | A missing symbol is looked up on Yahoo, and shown as unknown if that fails too. |
+
+#### Monitoring Approach
+
+- Failed calls (network errors, HTTP 400 and above) are in `api_call_log`, so `provider-outage-check.yml` covers them. A refusal under AVM-01 is logged there as a success, so the same workflow also alerts when the calendar was asked for that day but none was stored in the 36 hours before (PR #2502 review). Each refusal is also a WARNING in the Render log
 
 ---
 

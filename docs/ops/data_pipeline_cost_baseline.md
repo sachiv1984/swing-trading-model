@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-22 (ST-20, EPIC-04, v9.20, BLG-OPS-226 — §4: Yahoo failures 286 and 317 a week traced to a session-token refusal since 2026-12-02, a 24-hour token back-off added, and the Yahoo failure baseline re-recorded 21 → 85; §5 names top features by failures for a failures advisory); prior — 2026-12-14 (ST-29, EPIC-04, v9.19, BLG-OPS-223 — §5: the volume check wakes the API before the report call and logs both durations); prior — 2026-11-24 (ST-32, EPIC-06, v9.18, BLG-OPS-217 — §4 re-recorded from the post-fix production weekly report: Yahoo failures 665 → 21); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §4: expected Alpha Vantage row); prior — 2026-12-23 (ST-15, EPIC-02, v9.21, BLG-OPS-244 — §5: daily alert for a provider feature with failures and no success, and for a stale Alpha Vantage calendar); prior — 2026-12-22 (ST-20, EPIC-04, v9.20, BLG-OPS-226 — §4: Yahoo failures 286 and 317 a week traced to a session-token refusal since 2026-12-02, a 24-hour token back-off added, and the Yahoo failure baseline re-recorded 21 → 85; §5 names top features by failures for a failures advisory); prior history retained — see prior entries in version control
 **Source:** ST-30 (`BLG-OPS-18`), EPIC-05, cycle `2026-10-16__release-v9.13`
 
 # Data Pipeline Cost Baseline
@@ -42,7 +42,10 @@ Before v9.13 only Alpaca bar calls were counted (`service = 'alpaca'`, `GET /ops
 | Alpaca news (`alpaca_news`) | 1 | 0 | $0.00 |
 | Alpaca paper (`alpaca_paper`) | 0 | 0 | $0.00 |
 | Yahoo Finance (`yahoo`) | 3,690 | 85 | $0.00 |
-| **Combined** | **6,255** | **85** | **$0.00** |
+| Alpha Vantage (`alpha_vantage`) | 7 | 3 | $0.00 |
+| **Combined** | **6,262** | **88** | **$0.00** |
+
+*Alpha Vantage row added 2026-12-23 (ST-12, BLG-OPS-238, v9.21): expected, not measured, at one calendar call a day with a few retries. Re-record it after the first full week with the key set.*
 
 **Recorded:** 2026-11-24, from one production `GET /ops/api-call-attribution?window=weekly` report (the last 7 days, about 2026-11-17 to 2026-11-24, all after the ST-15 fix in PR #2259, merged 2026-11-13), supplied by the user (Infrastructure & Operations Owner) in session (ST-32, EPIC-06, v9.18, `DEL-20261124-01`). `total_calls` 6,254; `top_contributors`: `POST /screener/run` (3,089 calls: 2,535 Alpaca data, 554 Yahoo; 14 failures), `POST /signals/generate` (3,035 Yahoo; 0 failures), `GET /positions` (32 calls: 28 Yahoo, 4 Alpaca data; 7 failures). No call was made to `alpaca_news`, `alpaca_paper`, `alpaca_trading`, `twelve_data` or `stooq`. **Kept, not re-recorded:** `alpaca_news` stays at 1 call a week (2026-11-11 figure), because a 0 baseline would make §5 flag every news view; the Combined row is therefore 6,255, one more than the report's total. All other figures are this report's.
 
@@ -119,6 +122,8 @@ An advisory is a prompt to check the attribution report's `by_feature` breakdown
 - **Exactly 2× is not an advisory**; the rule is "more than".
 - **A zero baseline exceeds on any non-zero figure.** This applies to the $0.00 cost baseline (rule 2), to a source whose §4 calls or failures are 0 (for example one Alpaca data failure), and to a source not in §4 at all (`alpaca_trading`, `twelve_data`, `stooq`). Those are sources this baseline expects to be idle, so any use is worth a look.
 - Per-source failures are compared per source; the combined row compares the sum across sources.
+
+**Daily zero-success check (ST-15, `BLG-OPS-244`, v9.21).** The weekly thresholds cannot see a feature that fails every call at low volume, as Yahoo's lookups did from 2026-12-03. `.github/workflows/provider-outage-check.yml` runs at 00:05 UTC, Tuesday to Saturday, and checks the weekday that just ended. It sends a Telegram message for each provider feature with failures on at least two endpoints and no success that day. Alpaca news and Alpha Vantage have one endpoint each, so two failures are enough for them. It also sends one when Yahoo has refused the session token to page loads and has issued none since, for up to 7 days after the last refusal, because the 24-hour back-off (§4) stops the lookups that would otherwise fail. It also sends one when the Alpha Vantage calendar was asked for that day but none was stored in the 36 hours before, because a refused key is answered with HTTP 200 and logged as a success. Yahoo prices, lookups that need the token, and requests that do not are judged separately. Closing a position with no Alpaca paper copy answers 404, which counts as a normal answer. `scripts/check_provider_zero_success.py` holds the rule.
 
 The threshold is reviewed when a baseline is first recorded, and whenever the active ticker universe grows by more than 25% (screener volume scales with it).
 

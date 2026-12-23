@@ -109,6 +109,11 @@ export const DATA_SERVICES = [
     when: "When prices, history, earnings dates, sectors or splits are fetched (US price history comes from Alpaca first)",
   },
   {
+    service: "Alpha Vantage",
+    receives: "Nothing of yours; it sends the app a list of US earnings dates",
+    when: "Once a day, when an earnings date is needed",
+  },
+  {
     service: "Alpaca (US market data and paper trading)",
     receives: "The ticker and share count of each US position you open, and the ticker when you close it, to mirror it in a paper-trading account; US ticker symbols for price history and news",
     when: "When you open or close a US position, and when US prices, history or news are fetched",

@@ -25,6 +25,13 @@ name: Production Health Check Alert
 # (docs/ops/render_free_plan_decision_2026-12-22.md), because its purpose is
 # to see whether the API answers, so it keeps its short timeouts and its
 # "3 consecutive failed polls" rule.
+#
+# Front end (ST-25, BLG-OPS-222, EPIC-02, v9.21): the site sits behind
+# Cloudflare Access, so an outside poll is redirected to the login page and
+# never sees the app. The poll therefore expects that redirect: a 302 to the
+# Access team domain (Product Owner ruling 2026-12-23, no new credential). It
+# alerts when the Worker or Access stops answering, and when the login is no
+# longer in front of the site. It cannot tell whether the app bundle loads.
 
 on:
   schedule:
@@ -42,6 +49,10 @@ on:
           production API's /health endpoint.
         required: false
         type: string
+      test_front_end_url:
+        description: 'Test only: poll this URL instead of the front end (a wrong one sends one alert)'
+        required: false
+        type: string
 
 concurrency:
   group: production-health-check
@@ -49,7 +60,7 @@ concurrency:
 
 jobs:
   health-check:
-    name: Poll /health and alert on sustained 5xx
+    name: Poll /health and the front end
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -93,3 +104,45 @@ jobs:
           else
             echo "::warning::TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not configured as repo secrets (ST-14, BLG-OPS-115) — alert not sent. Message would have been: ${MESSAGE}"
           fi
+
+      - name: Poll the front end (3 attempts, 20s apart)
+        id: front_end
+        if: ${{ !cancelled() }}
+        env:
+          APP_URL: ${{ vars.EDGE_APP_URL }}
+          TEAM_DOMAIN: ${{ vars.EDGE_ACCESS_TEAM_DOMAIN }}
+          TEST_URL: ${{ inputs.test_front_end_url }}
+        run: |
+          set +e
+          TARGET="${TEST_URL:-$APP_URL}"
+          if [ -z "$TARGET" ] || [ -z "$TEAM_DOMAIN" ]; then
+            echo "::error::EDGE_APP_URL or EDGE_ACCESS_TEAM_DOMAIN is not set"
+            exit 1
+          fi
+          fail_count=0
+          for i in 1 2 3; do
+            answer=$(curl --max-time 15 -s -o /dev/null -w "%{http_code} %{redirect_url}" "$TARGET")
+            code="${answer%% *}"
+            echo "Attempt ${i}: HTTP ${code}"
+            case "$answer" in
+              "302 https://${TEAM_DOMAIN}/"*) break ;;
+            esac
+            fail_count=$((fail_count + 1))
+            [ "$i" -lt 3 ] && sleep 20
+          done
+          echo "fail_count=${fail_count}" >> "$GITHUB_OUTPUT"
+          echo "last_code=${code}" >> "$GITHUB_OUTPUT"
+
+      - name: Send alert when the front end failed all 3 attempts
+        if: ${{ !cancelled() && steps.front_end.outputs.fail_count == '3' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LAST_CODE: ${{ steps.front_end.outputs.last_code }}
+        run: |
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          MESSAGE="Production front end check: expected the login redirect but got HTTP ${LAST_CODE} on 3/3 consecutive polls. The site is down, or the login is not in front of it. ${RUN_URL}"
+          echo "$MESSAGE"
+          curl -sS --fail --max-time 30 -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}"

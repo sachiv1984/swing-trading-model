@@ -61,6 +61,7 @@ PROVIDER_HOSTS: Dict[str, str] = {
     "guce.yahoo.com": "yahoo",
     "api.twelvedata.com": "twelve_data",
     "stooq.com": "stooq",
+    "www.alphavantage.co": "alpha_vantage",
 }
 ALPACA_NEWS_PATH_PREFIX = "/v1beta1/news"
 ALPACA_NEWS_SERVICE = "alpaca_news"
@@ -78,6 +79,7 @@ UNIT_COST_USD: Dict[str, float] = {
     "yahoo": 0.0,
     "twelve_data": 0.0,
     "stooq": 0.0,
+    "alpha_vantage": 0.0,
 }
 PROVIDER_SERVICES: Tuple[str, ...] = tuple(UNIT_COST_USD)
 
@@ -113,6 +115,28 @@ def feature_scope(feature: str) -> Iterator[None]:
         _feature_var.reset(token)
 
 
+class CallCounter:
+    """Provider calls made inside a count_calls() block."""
+
+    def __init__(self) -> None:
+        self.count = 0
+
+
+_counter_var: contextvars.ContextVar = contextvars.ContextVar("api_call_counter", default=None)
+
+
+@contextlib.contextmanager
+def count_calls() -> Iterator[CallCounter]:
+    """Count the provider calls made inside the block, including those of
+    worker threads that run in a copy of its context (ST-19, BLG-OPS-209)."""
+    counter = CallCounter()
+    token = _counter_var.set(counter)
+    try:
+        yield counter
+    finally:
+        _counter_var.reset(token)
+
+
 def classify(url: str) -> Optional[Tuple[str, str]]:
     """Return (service, path) for a provider URL, or None for any other host."""
     try:
@@ -139,9 +163,14 @@ EXPECTED_STATUSES = frozenset({("fc.yahoo.com", 404)})
 def is_expected_status(url: str, status: int) -> bool:
     """True when `status` from this URL's host is a normal answer."""
     try:
-        host = (urlsplit(url).hostname or "").lower()
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower()
     except ValueError:
         return False
+    # "No such paper position": the paper sync asks to close a position that
+    # was never mirrored (ST-15, BLG-OPS-244, v9.21).
+    if host == "paper-api.alpaca.markets" and status == 404 and parts.path.startswith("/v2/positions/"):
+        return True
     return (host, status) in EXPECTED_STATUSES
 
 
@@ -189,8 +218,11 @@ def record_call(url: str, success: bool) -> None:
     if service == "yahoo" and path == YAHOO_TOKEN_PATH:
         _note_yahoo_token(success)
     row = (service, path, get_feature(), success, datetime.now(timezone.utc))
+    counter = _counter_var.get()
     with _buffer_lock:
         _buffer.append(row)
+        if counter is not None:
+            counter.count += 1
         full = len(_buffer) >= FLUSH_THRESHOLD
     if full:
         flush()

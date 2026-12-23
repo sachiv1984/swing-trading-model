@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-05-27
+**Version:** 1.1
+**Last Updated:** 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — §3.4 added: current key types, and the type of the key in use); prior — 2026-05-27
 **Cycle:** 2026-05-26__release-v4.1 (ST-14, BLG-GOV-49)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -42,6 +42,8 @@ Unlike Google Cloud credentials, Anthropic API keys are **not scoped to specific
 
 **Assessment:** Anthropic does not currently support key-level scope restriction (as of 2026-05-27). The key grants broad API access. Scope minimization at the key level is not technically feasible with the current Anthropic platform.
 
+> **Updated 2026-12-23:** keys can now be limited to one workspace and linked to a person or a service account (§3.4). They still cannot be limited to particular models or endpoints.
+
 ### 3.2 Application-Level Scope Enforcement
 
 Since key-level scope restriction is not available, application-level controls are the primary risk mitigation:
@@ -68,13 +70,33 @@ Since key-level scope restriction is not available, application-level controls a
 
 **Recommendation (P3 — low priority):** Add a per-portfolio daily call limit (e.g. max 50 thesis generations per portfolio per day) to the thesis generation endpoint as a cost guard. File as backlog item.
 
+### 3.4 Key Type and Workspace (checked 2026-12-23)
+
+**Options now.** Per Anthropic's Developer API keys documentation, read 2026-12-23, a new key is linked to one of these:
+
+| Linked account | Type | Stops working when |
+|----------------|------|--------------------|
+| A person | Personal key | That person leaves the organisation |
+| A service account | Service account key | The service account is archived |
+| Not linked | Workspace key (legacy) | Its workspace is archived |
+
+A personal or service account key is limited to one workspace or covers the whole organisation.
+
+**The key in use** (created 2026-11-11, named "Trading model"):
+
+- **Type:** personal key. The console shows the account owner as its linked account.
+- **Workspace:** the organisation's default workspace. The console does not name a workspace for the key, so this is worked out. The application sends no workspace header, which an organisation-wide key would need, so the key is limited to one workspace. The Workspaces page lists none and offers to create one, so that is the default workspace.
+
+**Assessment.** Accepted until the rotation due 2027-10-28: this is a single-user application, and the linked person is its owner. Anthropic recommends a service account key for unattended workloads, so the next key should be one, limited to one workspace.
+
 ---
 
 ## 4. Findings and Disposition
 
 | Finding | Severity | Disposition |
 |---------|----------|-------------|
-| Anthropic API key scope restriction not available at platform level | ℹ️ Informational | Accepted — platform limitation; application-level controls are the primary mitigation |
+| Anthropic API keys cannot be limited to particular models or endpoints | ℹ️ Informational | Accepted — platform limitation; application-level controls are the primary mitigation |
+| The key in use is a personal key (added 2026-12-23) | ℹ️ Informational | Accepted until the 2027-10-28 rotation, then a service account key limited to one workspace |
 | No application-level rate limit on thesis endpoint | P3 Low | Accepted with advisory — file P3 backlog item for daily call limit |
 | Key stored securely in environment variables | ✅ Pass | No action needed |
 | Cost audit logging active | ✅ Pass | No action needed |

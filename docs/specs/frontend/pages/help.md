@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.2
-**Last Updated:** 2026-12-11 (§3.4: Alpaca added and the Yahoo Finance row narrowed, from the EPIC-01 Director of Quality review; ruling by the user as Head of UX & Design / AI Compliance owner, 2026-12-11); prior — 2026-12-10 (v9.19 design gate — new spec for the "How this works" view, ST-01/BLG-UX-16, and its "Where your data goes" section, ST-03/BLG-UX-18); prior history retained — see prior entries in version control
+**Version:** 0.3
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §3.4: Alpha Vantage row added); prior — 2026-12-11 (§3.4: Alpaca added and the Yahoo Finance row narrowed, from the EPIC-01 Director of Quality review; ruling by the user as Head of UX & Design / AI Compliance owner, 2026-12-11); prior — 2026-12-10 (v9.19 design gate — new spec for the "How this works" view, ST-01/BLG-UX-16, and its "Where your data goes" section, ST-03/BLG-UX-18); prior history retained — see prior entries in version control
 **Design Source (v0.1):** docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -71,6 +71,7 @@ Anchor `id="data"`. The intro reads "Your data is stored and processed by these 
 | Render (app server) | Every request the app makes | Always: it runs the app's server |
 | GitHub Pages | Nothing of yours; it serves the app's files to your browser | When the app loads |
 | Yahoo Finance | Ticker symbols the app looks up | When prices, history, earnings dates, sectors or splits are fetched (US price history comes from Alpaca first) |
+| Alpha Vantage | Nothing of yours; it sends the app a list of US earnings dates | Once a day, when an earnings date is needed |
 | Alpaca (US market data and paper trading) | The ticker and share count of each US position you open, and the ticker when you close it, to mirror it in a paper-trading account; US ticker symbols for price history and news | When you open or close a US position, and when US prices, history or news are fetched |
 
 If a service is added or removed, this table changes in the same story. The writers checked for v0.2: `backend/services/alpaca_paper_sync_service.py` (called from `backend/main.py` on US position open and close; skipped when no Alpaca paper key is set), `backend/services/news_service.py` (US only) and `screener_data_service.py` (Alpaca first for US history, Yahoo for UK). Its Twelve Data and Stooq fetchers have no callers, so neither service receives anything and neither is listed.
@@ -92,11 +93,12 @@ Factual description only, with no recommendation (§13.1, §13.2). "It never pla
 | HW-01 | `/Help` renders the four sections, with one `h1` and four `h2`s | Playwright |
 | HW-02 | The terms R, ATR, grace period, market regime and portfolio heat are each defined; the grace period shows `GRACE_PERIOD_DAYS` | Playwright |
 | HW-03 | The sidebar footer link "How this works" opens `/Help`; no sidebar link has `href="#"` | Playwright |
-| HW-04 | The data table lists Anthropic, Telegram, Supabase, Render, GitHub Pages and Yahoo Finance | Playwright |
+| HW-04 | The data table lists Anthropic, Telegram, Supabase, Render, GitHub Pages, Yahoo Finance, Alpha Vantage and Alpaca | Playwright |
 | HW-05 | The AI data note's link opens `/Help#data` with the data section in view | Playwright |
 
 ## 7. Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.3 | 2026-12-23 | ST-12, EPIC-02, v9.21, BLG-OPS-238: §3.4 data table gains Alpha Vantage, the new source of US earnings dates. |
 | 0.1 | 2026-12-10 | v9.19 design gate. New spec: the "How this works" view (ST-01, BLG-UX-16) and its "Where your data goes" section (ST-03, BLG-UX-18). Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` |

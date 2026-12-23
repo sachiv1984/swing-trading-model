@@ -5,8 +5,8 @@ name: Nightly Trailing Stop Update Staleness Check
 # trailing-stop recompute (nightly-stop-update.yml). Runs GET
 # /health/scheduler only -- never calls POST /positions/nightly-stop-update
 # itself, so it cannot disturb live stops (RISK-04). Alerts if the
-# trailing_stop job has not succeeded within the last 26 hours (job cadence
-# is daily at 22:30 UTC; 26h gives a ~3.5h grace period).
+# trailing_stop job has not succeeded within 26 hours of its last weekday
+# 22:30 UTC slot (ST-13, BLG-OPS-239, v9.21).
 #
 # Alert pattern reused from si05-digest-staleness-check.yml / health-check-
 # alert.yml (curl/requests + Telegram + ::warning:: graceful fallback when
@@ -15,9 +15,8 @@ name: Nightly Trailing Stop Update Staleness Check
 # The "simulated missed run" ACs for this story (AC-01/AC-02) are satisfied
 # by tests/test_nightly_stop_update_staleness.py (CI-reproducible pure-logic
 # unit tests), not by this workflow -- this workflow is the live wiring, not
-# the AC evidence itself. See scripts/check_nightly_stop_update_staleness.py
-# for the disclosed known limitation (in-memory job status resets on
-# process restart).
+# the AC evidence itself. The job's last run is stored in the database, so it
+# survives a restart of the free-plan instance (ST-13, v9.21).
 
 on:
   schedule:

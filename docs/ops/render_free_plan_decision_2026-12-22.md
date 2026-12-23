@@ -56,6 +56,7 @@ New scheduled workflows are checked against this rule when they are added to `sc
 - [x] Production plan recorded: Render free plan, sleeps after 15 idle minutes, confirmed by the user on 2026-12-14
 - [x] Plan decision: stay on the free plan. FinOps & Resource Architect (the user, in session), 2026-12-22
 - [x] Staleness check after a wake (PR #2407 review, 2026-12-22): waking the instance restarts it, which clears the in-memory job status `nightly-stop-update-staleness-check.yml` reads. "No run recorded" is therefore reported as UNKNOWN (a GitHub warning, no Telegram alert) until BLG-OPS-239 stores the status.
+- [x] Follow-up (ST-13, BLG-OPS-239, v9.21, 2026-12-23): the last run is now stored in the database, so it survives a wake, and "no run recorded" alerts again
 - [x] Wake-up rule for scheduled jobs recorded (above) and applied to `post-deploy-stop-health.yml`, `nightly-stop-update-staleness-check.yml` and `api-key-cross-environment-check.yml`. Every other scheduled workflow that calls the API already complies: `daily-snapshot.yml` and `backtest.yml` wake it with a curl `GET /health` (90 s, 3 retries), and the rest allow at least 120 s for their first call. `st08-proxy-ip-verification.yml` has no schedule (dispatch only)
 - Prepared by: Sprint Execution Engine (ST-21)
 - Date: 2026-12-22
