@@ -69,7 +69,8 @@ test('SC-POR-02: the marker takes keyboard focus and explains the ranking and th
     await page.keyboard.press('Tab');
   }
   await expect(marker).toBeFocused();
-  await expect(page.getByRole('tooltip')).toContainText('it meets the month-end rebalance exit condition');
+  // The previous control's tooltip can still be closing, so match only the open one.
+  await expect(page.locator('[role="tooltip"]:not([data-state="closed"])')).toContainText('it meets the month-end rebalance exit condition');
 });
 
 test('SC-POR-03: the header shows the next month-end rebalance, and not with no open position', async ({ page }) => {
