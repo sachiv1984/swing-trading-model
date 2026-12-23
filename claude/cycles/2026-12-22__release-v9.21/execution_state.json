@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T09:55:00Z",
+  "last_updated_utc": "2026-12-23T10:04:04Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -571,7 +571,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 not applicable — documentation only. Owner's console read, 2026-12-23: personal key linked to the account owner; the Workspaces page lists none, so the default workspace."
         },
         "ST-25": {
           "title": "Poll the GitHub Pages front end as well as the API's /health",
