@@ -101,6 +101,7 @@ jobs:
     name: Sibling-Branch Shape Diff (advisory)
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - name: Checkout

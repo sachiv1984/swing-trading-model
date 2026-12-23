@@ -41,6 +41,7 @@ on:
 
 permissions:
   contents: write
+  actions: read  # run and artifact figures, needed on a private repository
 
 concurrency:
   group: ci-usage-report

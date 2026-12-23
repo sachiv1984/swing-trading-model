@@ -32,6 +32,7 @@ jobs:
     name: OpenAPI Drift Detection (ST-08)
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
 
     steps:

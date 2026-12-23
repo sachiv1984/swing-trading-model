@@ -47,5 +47,6 @@ Last Updated: 2026-12-23
 
 - **QA sign-off and Product Owner acceptance:** not yet given.
 - **Merge:** not yet merged.
-- **P1/P2 found defects filed during this EPIC:** BLG-SEC-52 (P1, v9.22) and BLG-OPS-245 (P1, v9.22), both older than or outside this EPIC's code.
+- **P1/P2 found defects filed during this EPIC:** BLG-SEC-52 (P1, v9.22), BLG-OPS-245 (P1, v9.22) and BLG-SEC-53 (P2, v9.22), all older than or outside this EPIC's code.
+- **CI after the switch to private:** nine workflows lacked a read permission that a private repository needs, and eight of them failed or would have failed. Fixed on this branch, with `tests/test_workflow_permissions.py`.
 - **Branch protection:** off since the repository became private on 2026-12-23, so GitHub no longer blocks a merge with failing checks. Whoever merges must confirm the checks are green.

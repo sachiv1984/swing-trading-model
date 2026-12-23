@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (session — 2 new item(s) added: BLG-SEC-52, BLG-OPS-245); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (session — 3 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8752,6 +8752,27 @@ Yahoo's token refusal started 2026-12-02 and was found 2026-12-22. The weekly fa
 
 ---
 
+### BLG-SEC-53 — Scan every commit of a pull request for secrets, not only the first 30
+**Priority:** P2 (Medium)
+**Type:** Security / CI
+**Owner:** Cybersecurity & Trust Lead
+**Source:** Code review during EPIC-03 (`2026-12-22__release-v9.21`), PR #2505 — 2026-12-23
+**Effort:** S (half a day)
+**Provisional-Target:** v9.22
+
+**Problem**
+`secret-scanning.yml` uses gitleaks-action v2, which asks GitHub for the pull request's commits once and gets at most 30, oldest first. It scans up to the last one returned, so commits 31 onwards are not scanned and the check still passes. The scan on `main` after the merge uses `--no-merges --first-parent`, so it skips them too. PR #2360 had 34 commits. The local pre-commit hook and `scripts/pre_pr_secret_scan.sh` still scan commits made on a machine that has them.
+
+**Scope**
+- Run the pinned gitleaks over `origin/<base>..HEAD` in CI, as `scripts/pre_pr_secret_scan.sh` does
+- Scan the history once for commits that were missed
+
+**Acceptance Criteria**
+- A test secret in commit 31 or later of a pull request fails the check
+- The one-off scan's result is recorded, and any finding is dealt with
+
+---
+
 ### BLG-OPS-245 — Keep the scheduled trading jobs running within the private repository's CI allowance
 **Priority:** P1 (High)
 **Type:** Operations / CI
@@ -8765,10 +8786,13 @@ GitHub Actions minutes were free while the repository was public. A private repo
 
 Artifact storage is limited too. On 2026-12-23 the repository held 2,475 unexpired artifacts, about 1,382 MB, of which the 89 database backups are 143 MB. If that is over the plan's storage allowance (about 500 MB on the free plan, to be confirmed on the billing page), uploads fail, and the database backup is an upload.
 
+Two effects showed in PR #2505's first CI runs after the switch. Workflows that did not state `contents: read` could not check out the repository; that is fixed in the same PR (`tests/test_workflow_permissions.py`). Four visual-baseline tests also failed or needed a retry in one Playwright run (shard 8, run 51337380443), with the page captured before it had settled, and passed on the same commit in run 51337663194. GitHub gives private repositories smaller runners, which may be the cause; it is not confirmed.
+
 **Scope**
 - Owner decision: a paid plan, a spending limit, a self-hosted runner, or less CI
 - Read the real minutes and storage allowances and use from the billing page; shorten the retention of CI artifacts and, with the owner's approval, delete old ones, never `db-backup-*`; reduce duplicate push and pull-request runs first
 - Protect the scheduled trading jobs from being starved by CI
+- Check whether the visual-baseline tests are now flaky on the smaller runners, and fix the wait if so
 - Restore branch protection on `main` (5 required checks and one approving review), or record the accepted alternative
 - Correct the documents that say the repository is public and minutes are not billed
 
