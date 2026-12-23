@@ -162,7 +162,7 @@ jobs:
         ACCESS_AUD: ${{ vars.EDGE_ACCESS_AUD }}
       # ST-27 (BLG-OPS-234): refuses to deploy unless EDGE_SHARED_SECRET is
       # stored on the Worker as a Secret, and keeps variable values out of
-      # this public log.
+      # a log that may be public.
       run: bash deploy.sh
 
     # GitHub Pages keeps serving whatever was last published until replaced.

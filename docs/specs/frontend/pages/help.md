@@ -101,6 +101,6 @@ Factual description only, with no recommendation (§13.1, §13.2). "It never pla
 
 | Version | Date | Change |
 |---------|------|--------|
-| 0.4 | 2026-12-23 | BLG-FE-373, EPIC-03, v9.21: §3.4 data table names Cloudflare in place of GitHub Pages, and gains GitHub, which holds the daily database backup and runs the scheduled jobs. Since 2026-12-21 the owner's sign-in and all browser traffic pass through it (`docs/ops/access_control_runbook.md` §2). |
+| 0.4 | 2026-12-23 | BLG-FE-373, EPIC-03, v9.21: §3.4 data table names Cloudflare in place of GitHub Pages, and gains GitHub, which holds the daily database backup and runs the scheduled jobs. Since 2026-12-21 the owner's sign-in and all browser traffic pass through Cloudflare (`docs/ops/access_control_runbook.md` §2). |
 | 0.3 | 2026-12-23 | ST-12, EPIC-02, v9.21, BLG-OPS-238: §3.4 data table gains Alpha Vantage, the new source of US earnings dates. |
 | 0.1 | 2026-12-10 | v9.19 design gate. New spec: the "How this works" view (ST-01, BLG-UX-16) and its "Where your data goes" section (ST-03, BLG-UX-18). Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` |

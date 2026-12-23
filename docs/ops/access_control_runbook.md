@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §5.1 records the live checks; the access layer is in place); prior — 2026-12-23 (ST-27, EPIC-03, v9.21, BLG-OPS-234 — the Worker's edge secret must be type Secret; `deploy.yml` checks it before deploying); prior — 2026-12-18 (ST-09 — §3 split into Part A (before merge, done 2026-12-18) and Part B (after merge), with the dashboard steps the owner used); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-23 (EPIC-03, v9.21 — the repository is private, so GitHub Pages is off); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §5.1 records the live checks; the access layer is in place); prior — 2026-12-23 (ST-27, EPIC-03, v9.21, BLG-OPS-234 — the Worker's edge secret must be type Secret; `deploy.yml` checks it before deploying); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-48 (ST-09, EPIC-02, v9.20); decision RISK-02, 2026-12-17 (`sprint_backlog.md` §Product Owner Sign-Off)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -25,7 +25,7 @@ owner's browser ──► Cloudflare Access (workers.dev hostname, owner's ident
 GitHub Actions ──► Render API directly (X-API-Key + X-Edge-Secret from GitHub secrets)
 Render health check, uptime alert ──► GET /health (left open)
 direct call to the public onrender.com URL without X-Edge-Secret ──► 403
-GitHub Pages ──► redirect page only (no app bundle, no key)
+GitHub Pages ──► off since 2026-12-23, when the repository became private
 ```
 
 - **Cloudflare Access** (free plan, up to 50 users) is the sign-in. Its screen belongs to Cloudflare; no app screen changes (design gate: Design Not Applicable, Product Owner, 2026-12-17).
@@ -48,7 +48,7 @@ Done in the owner's own Cloudflare, Render and GitHub accounts. No governed rout
 3. **Protect it with Access:** Worker → Settings → Domains & Routes → the **Worker URL** row ("This Worker is not protected by Access") → protect it → scope **All traffic** (not *Preview*, which leaves the main address open) → allow **Cloudflare account** members (not an *email domain*, which on a public mail provider admits anyone there). Zero Trust is set up on its Free plan if asked. If the option is not offered on the free plan, stop and escalate (do not buy a domain): `ESC-EXEC` to the Cybersecurity & Trust Lead and Infrastructure & Operations Owner.
 4. **Policy session duration: 1 month** (Zero Trust → Access → the policy). The sign-in is the owner's Cloudflare login, so that login's two-factor authentication protects the app, and inviting anyone to the Cloudflare account admits them too. Optional: change the policy's Include rule to **Emails** = the owner's address.
 5. **Copy the AUD tag and the team domain** from the pop-up. Cloudflare shows the JWKS address `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`; the team domain is `<team>.cloudflareaccess.com`.
-6. **Shared secret** (48+ random characters, e.g. `openssl rand -base64 48`), kept in the owner's password manager. It goes in three places only: the Worker now (Worker → Settings → Variables and Secrets, name `EDGE_SHARED_SECRET`), the GitHub secret now, and Render at Part B. **The Worker value must be type *Secret*, never *Text*.** Each deploy replaces the Worker's plain-text variables with the ones in the repository's config, so a *Text* value is deleted and the Worker then refuses every request. Cloudflare also shows a *Text* value to anyone with dashboard access, and wrangler can print it in a deploy log, which is public here. That is what happened at the first deploy (2026-12-21, BLG-OPS-234). `edge/deploy.sh` now stops before deploying unless the value is stored as a Secret. If it stops you: delete the *Text* variable, generate a new value (treat the old one as exposed), add it as a Secret here, update the GitHub secret and Render, then re-run *Deploy front end*.
+6. **Shared secret** (48+ random characters, e.g. `openssl rand -base64 48`), kept in the owner's password manager. It goes in three places only: the Worker now (Worker → Settings → Variables and Secrets, name `EDGE_SHARED_SECRET`), the GitHub secret now, and Render at Part B. **The Worker value must be type *Secret*, never *Text*.** Each deploy replaces the Worker's plain-text variables with the ones in the repository's config, so a *Text* value is deleted and the Worker then refuses every request. Cloudflare also shows a *Text* value to anyone with dashboard access, and wrangler can print it in a deploy log, which may be public. That is what happened at the first deploy (2026-12-21, BLG-OPS-234). `edge/deploy.sh` now stops before deploying unless the value is stored as a Secret. If it stops you: delete the *Text* variable, generate a new value (treat the old one as exposed), add it as a Secret here, update the GitHub secret and Render, then re-run *Deploy front end*.
 7. **Cloudflare API token for CI:** My Profile → API Tokens → Create Token, named `github-actions-deploy-swing-trading-model`, permission **Account → Workers Scripts → Edit**, account resources = the owner's account, no IP filter, **expiry 12 months** (renew before it lapses: §2 of `credential_policy.md`). If the first deploy fails on permissions, add **Account → Account Settings → Read**.
 8. **GitHub → Settings → Secrets and variables → Actions:** secrets `EDGE_SHARED_SECRET`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variables `EDGE_ACCESS_AUD`, `EDGE_ACCESS_TEAM_DOMAIN`, `EDGE_API_ORIGIN` (the Render production URL, no trailing slash), `EDGE_APP_URL` (`https://swing-trading-model.<subdomain>.workers.dev`). **Not** `EDGE_DEPLOY` yet.
 
@@ -142,15 +142,18 @@ The lock went on 2026-12-21. All HTTP checks below were made without signing in,
 
 Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. Four runs failed after the switch-on for reasons other than access: `alert-evaluation.yml` 50795075976 started at 11:55 UTC while the API key was being rotated, and passed at 11:58; `post-deploy-stop-health.yml` failed twice on a wrong field name (BLG-OPS-235); `backtest.yml` 51000140837 imported its data and then stopped on its own P&L-change alarm.
 
+**Later the same day:** the owner made the GitHub repository private, because database backups and one workflow's log held portfolio data that signed-in GitHub users could read. GitHub Pages switched off with it, so the old address now answers 404 instead of redirecting. **Do not make the repository public again before `BLG-SEC-52` ships.** `BLG-OPS-245` covers the CI minutes limit and the lost branch protection.
+
 ## 6. Rollback
 
 - **API refuses legitimate calls:** remove `EDGE_SHARED_SECRET` from Render and redeploy. The API is then open to `X-API-Key` alone, as before v9.20.
-- **Worker or Access problem:** unset the `EDGE_DEPLOY` variable and re-run `deploy.yml` to republish GitHub Pages (this re-exposes the app; treat as an incident and record it in `credential_policy.md` §1.1).
+- **Worker or Access problem:** unset the `EDGE_DEPLOY` variable and re-run `deploy.yml` to republish GitHub Pages (this re-exposes the app; treat as an incident and record it in `credential_policy.md` §1.1). **Not available while the repository is private on the free plan:** Pages is off. Roll the Worker back to its previous version in the Cloudflare dashboard instead (Worker → Deployments).
 
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.4 | 2026-12-23 | The repository became private (owner's decision): §2, §5.1 and §6 say GitHub Pages is off, and §5.1 says what must ship before it is public again (BLG-SEC-52). |
 | 1.3 | 2026-12-23 | ST-26 (BLG-SEC-48, EPIC-03, v9.21): §5.1 records the live checks; §4 gains the v9.21 workflows and the site check. |
 | 1.2 | 2026-12-23 | ST-27 (BLG-OPS-234, EPIC-03, v9.21): §3 Part A step 6 says the Worker value must be type Secret, why, and what to do when the deploy check stops. The deploy log shows only wrangler lines that cannot hold a variable value, and preview URLs are off (`edge/wrangler.toml`). `API_ORIGIN`, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` still appear in the step's settings: they are not confidential (the sign-in redirect and this repository show them to anyone). |
 | 1.1 | 2026-12-18 | §3 rewritten as Part A (before merge; done by the owner 2026-12-18: dashboard-created Worker, Access on the Worker URL for all traffic, Cloudflare account login, 1-month session, token name/permission/12-month expiry) and Part B (after merge: switch, lock, rotate). |

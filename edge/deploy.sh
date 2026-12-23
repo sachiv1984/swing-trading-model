@@ -8,7 +8,7 @@
 #    then refuses every request (what happened on 2026-12-21).
 # 2. Keeps wrangler's full output out of the log. After a dashboard edit,
 #    wrangler prints a diff that includes plain-text variable values, and this
-#    repository's run logs are public. Only lines that cannot hold a value are
+#    repository's run logs may be public. Only lines that cannot hold a value are
 #    printed: a line this script does not recognise is counted, not shown.
 #
 # Tests: edge/deploy.test.mjs. Runbook: docs/ops/access_control_runbook.md.

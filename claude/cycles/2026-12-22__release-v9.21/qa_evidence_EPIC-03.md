@@ -6,7 +6,7 @@ Last Updated: 2026-12-23
 # QA Evidence — EPIC-03: Access Control and Security
 
 **EPIC:** EPIC-03 — Access Control and Security · **Cycle:** 2026-12-22__release-v9.21 · **Sprint goal:** `sprint_goal.md`
-**Test scenarios used:** `tests/test_no_store_header.py`, `tests/test_cors_allow_list.py`, `tests/test_edge_secret_middleware.py`; also `edge/deploy.test.mjs` and `edge/worker.test.mjs` (Node, `edge-worker-tests.yml`)
+**Test scenarios used:** `tests/test_no_store_header.py`, `tests/test_cors_allow_list.py`, `tests/test_edge_secret_middleware.py`, `tests/e2e/help-page.spec.js`; also `edge/deploy.test.mjs` and `edge/worker.test.mjs` (Node, `edge-worker-tests.yml`)
 **Rules:** `claude/system/templates/qa_evidence_template.md` Part 2 (result values, AC coverage, gates, sign-off formats).
 
 | ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
@@ -16,6 +16,7 @@ Last Updated: 2026-12-23
 | ST-29 | `docs/infrastructure/cors_allow_list.md` §No credentials | `allow_credentials` removed from `backend/main.py`. `4fd9f7394` | AC 1 and AC 2: `post-merge` at seal, tracked by BLG-SEC-45. In-sprint: `tests/test_cors_allow_list.py` shows an accepted preflight and GET without the credentials header | Pass | None |
 | ST-30 | `docs/specs/api_contracts/conventions.md` v1.6 §2.3; `docs/reference/openapi.yaml` v3.67.0 | `no_store_middleware` with `/health` as the only exempt path. `4ad2eb63c`, `743719539` | AC 1: `tests/test_no_store_header.py` asserts both headers on a 200 from 10 route groups and on 401, 403 and 404, and their absence on `/health`. AC 2: declared in `components/headers` and on 34 of 35 shared responses (`/health`'s excepted); drift gate passes | Pass | None |
 | ST-28 | `docs/specs/data_model.md` v2.84 DS-46 Live reads | Dated live reads. No code. `d0f54f1fb` | AC 1: no table without row-level security on production (45 tables, 2026-12-23T12:21:34Z, after the first v9.21 backend deploy) and staging (41 tables, 12:22:20Z) | Pass | None |
+| ST-26 (BLG-FE-373, added at the owner's request) | `docs/specs/frontend/pages/help.md` v0.4 §3.4, HW-04 | The Help page's list of outside services names Cloudflare instead of GitHub Pages, and gains GitHub (daily backup copy). `941cce993` | AC 1: SC-HW-08 checks both rows' text and that "GitHub Pages" is gone. AC 2: `help.md` table matches the page | Pass | None |
 
 ## Notes for the reviewer
 
@@ -27,7 +28,7 @@ Last Updated: 2026-12-23
 
 ## Checks and coverage
 
-**Checks:** AC coverage: all 5 stories, every AC named in its row · Frontend testing gate: N/A (no file under `src/` changed) · Testing-gap consistency: none filed · Governance self-consistency: N/A (no `claude/system/` file changed) · AI evidence: N/A
+**Checks:** AC coverage: all 5 stories, every AC named in its row · Frontend testing gate: SC-HW-08 (`tests/e2e/help-page.spec.js`) covers the one `src/` change, `src/pages/Help.js`; passed locally against a production build on 2026-12-23; its CI run is named in the PR review comment · Testing-gap consistency: none filed · Governance self-consistency: N/A (no `claude/system/` file changed) · AI evidence: N/A
 
 **QA test coverage:** Scenarios run: every path under "Test scenarios used", plus the full backend suite locally (see Notes) and CI (see Comments) · Regression areas: Worker deploy and access checks, API key and edge-secret refusals, CORS, response headers on every route · Known deviations: none found
 
@@ -36,14 +37,15 @@ Last Updated: 2026-12-23
 - [x] All acceptance criteria verified against canonical spec
 - [x] No unresolved P0 or P1 deviations
 - [x] Regression areas checked
-- [x] Direct URL construction (not via api.*) exposes its URL-base variable: N/A — no `src/` change
+- [x] Direct URL construction (not via api.*) exposes its URL-base variable: N/A — `Help.js` changes static copy only
 - [x] Strategy values checked: N/A — no stop, grace, ATR, exit or sizing logic touched
 - Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
 - Date: 2026-12-23
-- Comments: Approved by an agent-mediated Director of Quality review on 2026-12-23, on its second pass. The first pass was Blocked on three wrong record lines (a workflow count, a failed-run count and a version header); no acceptance criterion failed. They and its stale-text findings are fixed in `743719539`; the Help page's outdated GitHub Pages row is filed as BLG-FE-373 (P3). Code review (high): one important finding, fixed in `69662df99` before commit. Post-merge at seal: ST-26's weekly digest run (BLG-SEC-48), ST-27 AC 2 (BLG-OPS-234), ST-29 AC 1 and AC 2 (BLG-SEC-45). ST-27 AC 1's scripted test passed in CI: `edge-worker-tests.yml` run 51334260275 on `9a5233107`. Later commits change records only.
+- Comments: Approved by an agent-mediated Director of Quality review on 2026-12-23, on its second pass. The first pass was Blocked on three wrong record lines (a workflow count, a failed-run count and a version header); no acceptance criterion failed. They and its stale-text findings are fixed in `743719539`; the Help page's outdated GitHub Pages row was filed as BLG-FE-373 and then fixed here in `941cce993`. A second agent-mediated Director of Quality review on 2026-12-23 covered the branch at `941cce993` (Approved with Comments, no code defect); its record findings are fixed in the commit that follows. Code review (high): one important finding, fixed in `69662df99` before commit. Post-merge at seal: ST-26's weekly digest run (BLG-SEC-48), ST-27 AC 2 (BLG-OPS-234), ST-29 AC 1 and AC 2 (BLG-SEC-45). ST-27 AC 1's scripted test passed in CI: `edge-worker-tests.yml` run 51334260275 on `9a5233107`.
 
 ## Merge Gate Confirmations
 
 - **QA sign-off and Product Owner acceptance:** not yet given.
 - **Merge:** not yet merged.
-- **P1/P2 found defects filed during this EPIC:** none.
+- **P1/P2 found defects filed during this EPIC:** BLG-SEC-52 (P1, v9.22) and BLG-OPS-245 (P1, v9.22), both older than or outside this EPIC's code.
+- **Branch protection:** off since the repository became private on 2026-12-23, so GitHub no longer blocks a merge with failing checks. Whoever merges must confirm the checks are green.

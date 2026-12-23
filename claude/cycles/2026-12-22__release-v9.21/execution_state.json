@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T12:39:58Z",
+  "last_updated_utc": "2026-12-23T12:54:51Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -645,7 +645,10 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 not applicable — evidence and policy records, no code. Owner confirmed the browser check, key rotation, FRONTEND_URL and no other public copy in session. si05-weekly-digest.yml has not run since the lock: post-merge, BLG-SEC-48."
+          "notes": "First-time-right: 2026-12-23 not applicable — evidence and policy records, no code. Owner confirmed the browser check, key rotation, FRONTEND_URL and no other public copy in session. si05-weekly-digest.yml has not run since the lock: post-merge, BLG-SEC-48. Added after the PR opened, at the owner's request: BLG-FE-373, static Help page copy (941cce993), covered by SC-HW-08.",
+          "test_scenarios": [
+            "tests/e2e/help-page.spec.js"
+          ]
         },
         "ST-27": {
           "title": "Check the Worker's edge secret before deploying it, and turn off Worker preview URLs",
@@ -2105,7 +2108,8 @@
   },
   "process_notes": [
     "2026-12-22T22:22:57Z: STEP 0 initialised for all 8 EPICs from the slice and its addendum; this invocation is scoped to EPIC-02 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
-    "2026-12-23T12:38:23Z: EPIC-03 stories built together and committed one by one; one high code review covered the whole code diff. DoQ review Blocked once on record lines, Approved on retry 1."
+    "2026-12-23T12:38:23Z: EPIC-03 stories built together and committed one by one; one high code review covered the whole code diff. DoQ review Blocked once on record lines, Approved on retry 1.",
+    "2026-12-23T12:54:51Z: The owner made the repository private during PR #2505's review, because database backup artifacts and a workflow log held portfolio data. Filed BLG-SEC-52 and BLG-OPS-245 (both P1)."
   ],
   "sealed": false,
   "sealed_utc": null

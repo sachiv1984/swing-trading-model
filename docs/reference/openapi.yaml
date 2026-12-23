@@ -8237,12 +8237,12 @@ components:
       description: API key authentication via X-API-Key header
 
   # ST-30 (v9.21, BLG-SEC-47): sent on every response of every path, including the ones whose
-  # responses are written inline and do not reference them, except GET /health (conventions.md §2.3).
+  # responses are written inline and do not reference them, except GET /health and an unhandled 500 (conventions.md §2.3).
   headers:
     CacheControlNoStore:
       description: >
         Always no-store: the response may carry portfolio data, so no browser or proxy may keep a copy.
-        Sent on every response except those of /health.
+        Sent on every response except those of /health and an unhandled 500.
       schema:
         type: string
         enum: [no-store]

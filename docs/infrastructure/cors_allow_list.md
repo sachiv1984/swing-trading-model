@@ -25,7 +25,7 @@ The API's CORS allow-list is chosen per deployment. Until v9.14, `backend/config
 
 | Environment | Origins |
 |-------------|---------|
-| `production` | `https://sachiv1984.github.io` (GitHub Pages; only a redirect page since 2026-12-21, and the app itself is now same-origin through the Worker); `https://trading-assistant-api-c0f9.onrender.com` (the API's own origin) |
+| `production` | `https://sachiv1984.github.io` (GitHub Pages; off since 2026-12-23, and the app itself is now same-origin through the Worker); `https://trading-assistant-api-c0f9.onrender.com` (the API's own origin) |
 | `staging` | `https://trading-assistant-staging.onrender.com` (staging frontend, `render.yaml`); `http://localhost:3000` (a local frontend pointed at staging) |
 | `development` | `http://localhost:3000`; `http://127.0.0.1:3000` |
 

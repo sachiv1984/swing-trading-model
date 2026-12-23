@@ -14,7 +14,7 @@
 
 | Component | Production | Staging |
 |-----------|-----------|---------|
-| Frontend | Cloudflare Worker behind Cloudflare Access (`docs/ops/access_control_runbook.md`); GitHub Pages only redirects to it | Render Static Site (`trading-assistant-staging.onrender.com`) |
+| Frontend | Cloudflare Worker behind Cloudflare Access (`docs/ops/access_control_runbook.md`); GitHub Pages is off | Render Static Site (`trading-assistant-staging.onrender.com`) |
 | API | Render Web Service (`trading-assistant-api-c0f9.onrender.com`) | Render Web Service (`trading-assistant-api-staging.onrender.com`) |
 | Database | Supabase (production project) | Supabase (staging project — separate) |
 
