@@ -1509,7 +1509,7 @@ export default function Positions() {
           </ul>
           ) : (
           // Narrower cells than the shared table's: nine columns fit a 1280px page.
-          <DataTable className="[&_th]:px-4 [&_td]:px-4">
+          <DataTable className="[&_th]:px-3 [&_td]:px-3">
             <TableHeader>
               <TableHead className="w-12 px-3"><span className="sr-only">Details</span></TableHead>
               <TableHead>Ticker</TableHead>

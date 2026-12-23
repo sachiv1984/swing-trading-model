@@ -4,7 +4,7 @@
 **Class:** Class 1
 **Status:** Canonical
 **Version:** 2.40
-**Last Updated:** 2026-12-23 (ST-10, EPIC-01, v9.21, BLG-FE-236 — §Monitor Suggestions footer: a split-pending row is not counted as in grace below its stop); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — §Open R: the value is `open_r` from GET /positions; table cells `px-4`); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Month-End Ranking: a month-end the late job has not evaluated yet stays the next rebalance date; the marker also shows on the narrow decision card); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-10, EPIC-01, v9.21, BLG-FE-236 — §Monitor Suggestions footer: a split-pending row is not counted as in grace below its stop); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — §Open R: the value is `open_r` from GET /positions; table cells `px-3`); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Month-End Ranking: a month-end the late job has not evaluated yet stays the next rebalance date; the marker also shows on the narrow decision card); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
@@ -31,7 +31,7 @@
 | Version | Date | Change |
 |---------|------|--------|
 | 2.40 | 2026-12-23 | ST-10 (EPIC-01, v9.21, BLG-FE-236): §Monitor Suggestions footer excludes split-pending rows from the in-grace count, a high-review finding. |
-| 2.39 | 2026-12-23 | ST-02 (EPIC-01, v9.21, BLG-FEAT-106): §Open R value comes from `GET /positions` `open_r` (unrounded prices) instead of the row's 2 dp prices, a high-review finding; table cell padding `px-4`. |
+| 2.39 | 2026-12-23 | ST-02 (EPIC-01, v9.21, BLG-FEAT-106): §Open R value comes from `GET /positions` `open_r` (unrounded prices) instead of the row's 2 dp prices, a high-review finding; table cell padding `px-3`. |
 | 2.38 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-FEAT-105) implementation: §Month-End Ranking — `next_rebalance_date` stays on a month-end the job has not evaluated yet; the marker also shows on the decision card used at phone width. |
 | 2.37 | 2026-12-22 | v9.21 design gate (BLG-FEAT-105, BLG-FEAT-106, BLG-FE-236, BLG-UX-07): new §Month-End Ranking ("Outside ranking" marker, expanded-row line, header date; five new `GET /positions` fields) and §Open R (native price basis, same formula as Trade History's R; Product Owner decisions 2026-12-22). §Default Columns adds both. §Monitor Suggestions adds the footer rule for in-grace breaches. §Ask the AI Widget adds app-written notes (`response_notes`). Design sources: `docs/design/2026-12-22__release-v9.21/` `month-end-ranking`, `open-r`, `monitor-footer`, `ai-system-text`. To be built in v9.21 EPIC-01; until then the shipped page is planned work, not a deviation. |
 | 2.36 | 2026-12-22 | ST-32, EPIC-05, v9.20, BLG-QA-231: §Position Deep Link step 2 — while the 2000 ms highlight lasts, a layout change that moves the row or card out of the viewport scrolls it back to the centre (the cause of SC-GPL-01's intermittent viewport failure). No rule change. |
@@ -222,7 +222,7 @@ Shows, before month end, which holdings are outside the momentum ranking that th
 - **Format:** `formatR`, signed 2 dp ("+0.85R"). Positive `text-emerald-700 dark:text-emerald-400`, negative `text-rose-700 dark:text-rose-400`, zero neutral. Cell `data-testid="open-r"`, right-aligned, after P&L %. Grid card: an "Open R" tile after P&L %.
 - **Cannot be computed:** "—" (`text-app-muted`) with a `text-xs text-app-muted` reason below it. First match wins: "Split to confirm" (split pending), "No initial stop" (null or ≤ 0), "Stop at or above entry", "No price".
 - A stale price still shows the figure; the Price cell's marker explains it. The figure is shown in grace.
-- **Width** *(v2.39)*: the table's cells use `px-4` instead of the shared `px-6`, so nine columns fit a 1280px page and the row's actions stay on screen.
+- **Width** *(v2.39)*: the table's cells use `px-3` instead of the shared `px-6`, so nine columns fit a 1280px page and the row's actions stay on screen.
 
 ---
 
