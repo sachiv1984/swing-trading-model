@@ -77,6 +77,11 @@ FAILED_LOOKUPS = [("yahoo", "GET /positions", "/v7/finance/quote", False, 2),
     # Alpha Vantage has one endpoint for every symbol.
     ([("alpha_vantage", "GET /earnings/{ticker}", "/query", False, 1)], False),
     ([("alpha_vantage", "GET /earnings/{ticker}", "/query", False, 2)], True),
+    # So has Alpaca news.
+    ([("alpaca_news", "GET /news/{ticker}", "/v1beta1/news", False, 1)], False),
+    ([("alpaca_news", "GET /news/{ticker}", "/v1beta1/news", False, 2)], True),
+    ([("alpaca_news", "GET /news/{ticker}", "/v1beta1/news", False, 2),
+      ("alpaca_news", "GET /news/{ticker}", "/v1beta1/news", True, 1)], False),
     # Requests that need no token succeed during a refusal and must not hide it
     # (data_pipeline_cost_baseline.md §4: a refused load on 2026-11-19).
     ([("yahoo", "GET /positions", TOKEN, False, 3), ("yahoo", "GET /positions", "/v10/finance/quoteSummary/WDC", False, 2),
@@ -110,11 +115,11 @@ def test_last_ended_weekday(now, day):
     assert check.last_ended_weekday(now) == date.fromisoformat(day)
 
 
-def _main(monkeypatch, rows, send=None, refused_since=None):
+def _main(monkeypatch, rows, send=None, refused_since=None, calendar_stored=None):
     sent = []
     monkeypatch.setenv("PROD_DATABASE_URL", "postgresql://u:p@db.example/x")
     monkeypatch.setattr(sys, "argv", ["check", "--date", "2026-12-03"])
-    monkeypatch.setattr(check, "fetch", rows if callable(rows) else lambda url, day: (rows, refused_since))
+    monkeypatch.setattr(check, "fetch", rows if callable(rows) else lambda url, day: (rows, refused_since, calendar_stored))
     monkeypatch.setattr(check, "send_telegram", send or sent.append)
     return check.main(), sent
 
@@ -135,6 +140,20 @@ def test_a_refusal_alerts_on_a_day_the_back_off_sent_no_lookup(monkeypatch):
     assert sent == [
         "Data provider outage on Thu 2026-12-03 (UTC).\nYahoo has refused its session token since at least "
         "Thu 2026-12-03, so earnings, sector and quote lookups may be missing."
+    ]
+
+
+@pytest.mark.parametrize("stored, text", [
+    ("never", "has never been stored"),
+    (datetime(2026, 12, 1, 9, tzinfo=timezone.utc), "was last stored Tue 2026-12-01"),
+])
+def test_a_refused_alpha_vantage_key_alerts_although_every_call_is_logged_as_a_success(monkeypatch, stored, text):
+    rows = EVERYDAY + [("alpha_vantage", "GET /earnings/{ticker}", "/query", True, 6)]
+    code, sent = _main(monkeypatch, rows, calendar_stored=stored)
+    assert code == 0
+    assert sent == [
+        f"Data provider outage on Thu 2026-12-03 (UTC).\nAlpha Vantage's earnings calendar {text}, although it was "
+        "asked for. Check ALPHA_VANTAGE_API_KEY in Render: US earnings dates may be missing."
     ]
 
 
@@ -190,12 +209,14 @@ def call_log(monkeypatch):
             conn.close()
 
     def fetch(rows, day):
-        sql("INSERT INTO api_call_log VALUES (%s, %s, %s, %s, %s)", rows)
+        if rows:
+            sql("INSERT INTO api_call_log VALUES (%s, %s, %s, %s, %s)", rows)
         return check.fetch(_DATABASE_URL, date.fromisoformat(day))
 
     sql(f"DROP SCHEMA IF EXISTS {schema} CASCADE; CREATE SCHEMA {schema}")
     monkeypatch.setenv("PGOPTIONS", f"-c search_path={schema}")
     sql("CREATE TABLE api_call_log (service TEXT, endpoint TEXT, feature TEXT, success BOOLEAN, called_at TIMESTAMPTZ)")
+    fetch.sql = sql
     yield fetch
     monkeypatch.delenv("PGOPTIONS")
     sql(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
@@ -204,7 +225,7 @@ def call_log(monkeypatch):
 @needs_postgres
 def test_query_reads_one_utc_day_on_real_postgres(call_log):
     quote = ("yahoo", "/v7/finance/quote", "GET /positions")
-    rows, refused_since = call_log([
+    rows, refused_since, calendar_stored = call_log([
         (*quote, False, "2026-12-03 00:00Z"), (*quote, False, "2026-12-03 23:59:59Z"),
         (*quote, True, "2026-12-02 23:59:59Z"), (*quote, True, "2026-12-04 00:00Z"),
         ("alpaca", "/v2/stocks/bars", None, False, "2026-12-03 12:00Z"),
@@ -215,6 +236,7 @@ def test_query_reads_one_utc_day_on_real_postgres(call_log):
         ("yahoo", "GET /positions", "/v7/finance/quote", False, 2),
     ]
     assert refused_since is None
+    assert calendar_stored is None  # the table does not exist before the first lookup
 
 
 PAGE, SCREENER = "GET /positions", "POST /screener/run"
@@ -239,3 +261,17 @@ FIRST = datetime(2026, 12, 3, 9, tzinfo=timezone.utc)
 def test_a_refusal_carries_over_on_real_postgres(call_log, tokens, day, since):
     rows = [("yahoo", TOKEN, feature, success, at) for feature, success, at in tokens]
     assert call_log(rows, day)[1] == since
+
+
+@needs_postgres
+@pytest.mark.parametrize("tried, stored, expected", [
+    ("2026-12-03 09:00Z", None, "never"),
+    ("2026-12-03 21:00Z", "2026-12-02 09:00Z", datetime(2026, 12, 2, 9, tzinfo=timezone.utc)),  # 36 hours
+    ("2026-12-03 20:59Z", "2026-12-02 09:00Z", None),
+    ("2026-12-03 09:00Z", "2026-12-03 09:00:05Z", None),  # a normal refresh
+    ("2026-12-02 23:59Z", None, None),  # not asked for that day: the app was not used
+])
+def test_a_stale_calendar_is_found_on_real_postgres(call_log, tried, stored, expected):
+    call_log.sql("CREATE TABLE us_earnings_calendar (id SMALLINT, last_attempt_at TIMESTAMPTZ, fetched_at TIMESTAMPTZ)")
+    call_log.sql("INSERT INTO us_earnings_calendar VALUES (1, %s, %s)", [(tried, stored)])
+    assert call_log([], "2026-12-03")[2] == expected

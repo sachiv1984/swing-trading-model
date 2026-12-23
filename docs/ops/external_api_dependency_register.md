@@ -251,7 +251,7 @@ This register documents all external API dependencies of the Momentum Trading As
 
 #### Monitoring Approach
 
-- Failed calls (network errors, HTTP 400 and above) are in `api_call_log`, so `provider-outage-check.yml` covers them. A refusal under AVM-01 is a WARNING in the Render log only
+- Failed calls (network errors, HTTP 400 and above) are in `api_call_log`, so `provider-outage-check.yml` covers them. A refusal under AVM-01 is logged there as a success, so the same workflow also alerts when the calendar was asked for that day but none was stored in the 36 hours before (PR #2502 review). Each refusal is also a WARNING in the Render log
 
 ---
 

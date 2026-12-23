@@ -22,13 +22,18 @@ groups them by service, feature and kind of request:
 
 A group alerts when it has no success and its failures name at least two
 different endpoints. yfinance sends a failed request twice, so two failures
-on one endpoint can be a single bad ticker.
+on one endpoint can be a single bad ticker. Alpha Vantage and Alpaca news have
+one endpoint for every symbol, so two failures are enough there.
 
 After a refusal the app stops sending lookups for 24 hours (utils/yahoo_info),
 so a day can pass with no failed lookup while Yahoo still refuses. The check
 therefore also alerts when the newest page-load tokens, within
 REFUSAL_WINDOW_DAYS, were refused at least REFUSAL_CONFIRM apart and none was
 issued since.
+
+Alpha Vantage answers a refused key with HTTP 200, which the log counts as a
+success. The check therefore also alerts when the earnings calendar was asked
+for that day but none was stored in the CALENDAR_STALE before that call.
 
 The day checked is the latest weekday that has ended (UTC). GitHub starts
 scheduled runs up to a day late, so the workflow runs just after midnight.
@@ -52,13 +57,14 @@ from check_si05_digest_staleness import _clean_db_url  # noqa: E402
 from telegram_notify import send_telegram  # noqa: E402
 
 MIN_FAILED_ENDPOINTS = 2
-ONE_ENDPOINT_SERVICES = {"alpha_vantage"}  # one URL serves every symbol
+ONE_ENDPOINT_SERVICES = {"alpha_vantage", "alpaca_news"}  # one URL serves every symbol
 MIN_FAILURES = 2  # for those
 YAHOO_PRICE_PATH = "/v8/finance/chart/"
 YAHOO_LOOKUP_PATHS = ("/v10/finance/quoteSummary/", "/v7/finance/quote")
 TOKEN_NOT_NEEDED = {"POST /screener/run"}  # screener_data_service._yahoo_fetch_ohlcv
 REFUSAL_WINDOW_DAYS = 7
 REFUSAL_CONFIRM = timedelta(minutes=1)
+CALENDAR_STALE = timedelta(hours=36)  # refreshed daily, dropped after 3 days (us_earnings_calendar.MAX_AGE)
 
 QUERY = """
     SELECT service, COALESCE(feature, 'unattributed') AS feature, endpoint, success, COUNT(*) AS calls
@@ -78,6 +84,11 @@ REFUSAL_QUERY = """
     WHERE NOT success AND NOT feature = ANY(%s)
       AND called_at > COALESCE((SELECT MAX(called_at) FROM tokens WHERE success), '-infinity')
 """
+# One row at most: a calendar that was tried since the day began but is stale.
+CALENDAR_QUERY = """
+    SELECT fetched_at FROM us_earnings_calendar
+    WHERE last_attempt_at >= %s AND (fetched_at IS NULL OR last_attempt_at - fetched_at >= %s)
+"""
 
 
 def last_ended_weekday(now):
@@ -89,7 +100,8 @@ def last_ended_weekday(now):
 
 def fetch(database_url, day):
     """([(service, feature, endpoint, success, calls)] for one UTC day,
-    when the current token refusal began or None)."""
+    when the current token refusal began or None, when the stale earnings
+    calendar was stored: a time, "never", or None if it is not stale)."""
     import psycopg2
 
     start = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
@@ -103,9 +115,16 @@ def fetch(database_url, day):
             cur.execute(REFUSAL_QUERY, (YAHOO_TOKEN_PATH, end - timedelta(days=REFUSAL_WINDOW_DAYS), end,
                                         list(TOKEN_NOT_NEEDED)))
             first, last = cur.fetchone()
+            # The app creates this table on the first lookup that has a key.
+            cur.execute("SELECT to_regclass('us_earnings_calendar') IS NOT NULL")
+            stale = None
+            if cur.fetchone()[0]:
+                cur.execute(CALENDAR_QUERY, (start, CALENDAR_STALE))
+                stale = cur.fetchone()
     finally:
         conn.close()
-    return rows, first if first and last - first >= REFUSAL_CONFIRM else None
+    refused_since = first if first and last - first >= REFUSAL_CONFIRM else None
+    return rows, refused_since, (stale[0] or "never") if stale else None
 
 
 def _kind(service, endpoint):
@@ -150,7 +169,7 @@ def find_outages(rows):
     )
 
 
-def build_message(day, outages, refused_since=None):
+def build_message(day, outages, refused_since=None, calendar_stored=None):
     lines = [f"Data provider outage on {day:%a %Y-%m-%d} (UTC)."]
     if outages:
         lines.append("Every request failed that day for:")
@@ -158,6 +177,10 @@ def build_message(day, outages, refused_since=None):
     if refused_since:
         lines.append(f"Yahoo has refused its session token since at least {refused_since:%a %Y-%m-%d}, "
                      "so earnings, sector and quote lookups may be missing.")
+    if calendar_stored:
+        stored = "has never been stored" if calendar_stored == "never" else f"was last stored {calendar_stored:%a %Y-%m-%d}"
+        lines.append(f"Alpha Vantage's earnings calendar {stored}, although it was asked for. "
+                     "Check ALPHA_VANTAGE_API_KEY in Render: US earnings dates may be missing.")
     return "\n".join(lines)
 
 
@@ -171,17 +194,17 @@ def main():
         print("::error::PROD_DATABASE_URL is not set")
         return 1
     try:
-        rows, refused_since = fetch(url, day)
+        rows, refused_since, calendar_stored = fetch(url, day)
     except Exception as exc:
         # The class only: a connection error's text can hold the database host.
-        print(f"::error::api_call_log not read ({type(exc).__name__})")
+        print(f"::error::the database was not read ({type(exc).__name__})")
         return 1
     print(f"{day}: {sum(r[4] for r in rows)} provider calls")
     outages = find_outages(rows)
-    if not outages and not refused_since:
+    if not outages and not refused_since and not calendar_stored:
         print("No provider feature failed all day.")
         return 0
-    message = build_message(day, outages, refused_since)
+    message = build_message(day, outages, refused_since, calendar_stored)
     print(message)
     try:
         send_telegram(message)
