@@ -367,7 +367,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — 7 done (staging sends alerts to the owner's Telegram, render.yaml, so alert evaluation is manual only; the two position jobs send none); 8 done (after the production jobs); 24 done (wakes the free instance first); 9 done (a workflow not yet on main cannot be dispatched, so it is proved by a temporary push trigger); 1-6,11,17-23,25,26 N/A."
         },
         "ST-17": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",
@@ -430,7 +430,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — 7 done (premise partly met already: start, duration and ticker count are stored since v9.13, DS-36; only the market-data call count was missing); 17 done (new column has no reader yet; NULL before v9.21); 25 done (column added at startup like DS-36; if that fails, the startup log names it and the run's insert fails, shown as an error in /health/scheduler); 18 done (counted by the real recorder, threads included); 1-6,8,11,19-24,26 N/A."
         },
         "ST-20": {
           "title": "Choose an automated path for the monthly CI usage report's pull request",

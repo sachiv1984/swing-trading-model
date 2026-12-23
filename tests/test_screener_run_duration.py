@@ -38,15 +38,19 @@ class TestRecording:
             ensure_screener_results_table()
         sql = " ".join(c[0][0] for c in cur.execute.call_args_list)
         assert "ADD COLUMN IF NOT EXISTS duration_seconds NUMERIC" in sql
+        assert "ADD COLUMN IF NOT EXISTS market_data_calls INTEGER" in sql
 
     def test_persist_run_writes_duration(self):
         from services.screener_batch_service import _persist_run
         conn, cur = _db()
         with patch("services.screener_batch_service.get_db", return_value=conn):
-            _persist_run("r1", "2026-10-27T22:00:00Z", 10, 2, "risk_on", "risk_on", duration_seconds=412.6)
+            _persist_run("r1", "2026-10-27T22:00:00Z", 10, 2, "risk_on", "risk_on", duration_seconds=412.6,
+                         market_data_calls=531)
         sql, params = cur.execute.call_args[0]
-        assert "duration_seconds" in sql
-        assert params[-1] == 412.6
+        columns = sql.split("(", 1)[1].split(")", 1)[0].replace("\n", " ").split(",")
+        row = dict(zip([c.strip() for c in columns], params, strict=True))
+        assert (row["duration_seconds"], row["market_data_calls"]) == (412.6, 531)
+        assert sql.count("%s") == len(params)
 
     @pytest.mark.parametrize("stored,returned", [(412.6, 412.6), (None, None)])
     def test_history_returns_duration(self, stored, returned):

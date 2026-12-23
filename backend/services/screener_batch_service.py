@@ -69,7 +69,8 @@ def ensure_screener_results_table() -> None:
                     ADD COLUMN IF NOT EXISTS failure_rate NUMERIC,
                     ADD COLUMN IF NOT EXISTS tickers_requested INTEGER DEFAULT 0,
                     ADD COLUMN IF NOT EXISTS failed_tickers JSONB DEFAULT '[]',
-                    ADD COLUMN IF NOT EXISTS duration_seconds NUMERIC
+                    ADD COLUMN IF NOT EXISTS duration_seconds NUMERIC,
+                    ADD COLUMN IF NOT EXISTS market_data_calls INTEGER
             """)
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_screener_runs_ts
@@ -174,7 +175,8 @@ def _persist_run(run_id: str, run_timestamp: str, tickers_evaluated: int,
                  degraded_run: bool = False, failure_rate: Optional[float] = None,
                  tickers_requested: int = 0,
                  failed_tickers: Optional[List[str]] = None,
-                 duration_seconds: Optional[float] = None) -> None:
+                 duration_seconds: Optional[float] = None,
+                 market_data_calls: Optional[int] = None) -> None:
     import json as _json
     with get_db() as conn:
         with conn.cursor() as cur:
@@ -183,14 +185,14 @@ def _persist_run(run_id: str, run_timestamp: str, tickers_evaluated: int,
                 INSERT INTO screener_runs
                   (run_id, run_timestamp, tickers_evaluated, tickers_passed,
                    regime_us, regime_uk, degraded_run, failure_rate,
-                   tickers_requested, failed_tickers, duration_seconds)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                   tickers_requested, failed_tickers, duration_seconds, market_data_calls)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (run_id) DO NOTHING
                 """,
                 (run_id, run_timestamp, tickers_evaluated, tickers_passed,
                  regime_us, regime_uk, degraded_run, failure_rate,
                  tickers_requested, _json.dumps(failed_tickers or []),
-                 duration_seconds),
+                 duration_seconds, market_data_calls),
             )
         conn.commit()
 
@@ -250,76 +252,108 @@ def run_screener(ticker_universe: Optional[List[str]] = None,
         _run_in_progress = True
 
     try:
-        if run_id is None:
-            run_id = str(uuid.uuid4())
-        run_timestamp = datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        # ST-32 (BLG-OPS-23): duration covers ticker load, regime and OHLCV
-        # fetches and scoring, up to persistence.
-        started = time.monotonic()
+        with api_attribution.count_calls() as provider_calls:
+            return _run_screener(ticker_universe, run_id, provider_calls)
+    finally:
+        api_attribution.flush()
+        with _run_lock:
+            _run_in_progress = False
 
-        # Resolve ticker list — keep full row dicts to preserve sector/industry
-        if ticker_universe is None:
-            ticker_rows = get_all_tickers(active_only=True)
-        else:
-            ticker_rows = [{"ticker": t, "market": "UK" if t.upper().endswith(".L") else "US",
-                            "sector": None, "industry": None}
-                           for t in ticker_universe]
 
-        total_tickers = len(ticker_rows)
+def _run_screener(ticker_universe: Optional[List[str]], run_id: Optional[str],
+                  provider_calls: api_attribution.CallCounter) -> Dict:
+    """run_screener()'s work, once the run lock is held."""
+    if run_id is None:
+        run_id = str(uuid.uuid4())
+    run_timestamp = datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # ST-32 (BLG-OPS-23): duration covers ticker load, regime and OHLCV
+    # fetches and scoring, up to persistence.
+    started = time.monotonic()
 
-        # Fetch regime data (once per market)
-        us_regime = _fetch_index_regime("SPY")
-        uk_regime = _fetch_index_regime("^FTSE")
+    # Resolve ticker list — keep full row dicts to preserve sector/industry
+    if ticker_universe is None:
+        ticker_rows = get_all_tickers(active_only=True)
+    else:
+        ticker_rows = [{"ticker": t, "market": "UK" if t.upper().endswith(".L") else "US",
+                        "sector": None, "industry": None}
+                       for t in ticker_universe]
 
-        if us_regime is None:
-            us_regime = {"regime_status": "risk_off", "regime_index": "SPY",
-                         "regime_index_price": 0.0, "regime_index_ma200": 0.0}
-        if uk_regime is None:
-            uk_regime = {"regime_status": "risk_off", "regime_index": "^FTSE",
-                         "regime_index_price": 0.0, "regime_index_ma200": 0.0}
+    total_tickers = len(ticker_rows)
 
-        results = []
-        tickers_evaluated = 0
-        ohlcv_failures = 0
-        failed_ticker_list: List[str] = []
+    # Fetch regime data (once per market)
+    us_regime = _fetch_index_regime("SPY")
+    uk_regime = _fetch_index_regime("^FTSE")
 
-        def _process_row_tracked(row: Dict) -> tuple:
-            """Returns (result_or_None, had_ohlcv)."""
-            ticker = row["ticker"]
-            market = row.get("market") or ("UK" if ticker.upper().endswith(".L") else "US")
-            sector = row.get("sector")
-            industry = row.get("industry")
-            regime = uk_regime if market == "UK" else us_regime
-            ohlcv = fetch_ohlcv(ticker, market, days=30)
-            if not ohlcv:
-                return None, False, ticker
-            record = compute_screener_result(
-                ticker=ticker,
-                market=market,
-                ohlcv_data=ohlcv,
-                run_id=run_id,
-                run_timestamp=run_timestamp,
-                sector=sector,
-                industry=industry,
-                **regime,
-            )
-            return record, True, ticker
+    if us_regime is None:
+        us_regime = {"regime_status": "risk_off", "regime_index": "SPY",
+                     "regime_index_price": 0.0, "regime_index_ma200": 0.0}
+    if uk_regime is None:
+        uk_regime = {"regime_status": "risk_off", "regime_index": "^FTSE",
+                     "regime_index_price": 0.0, "regime_index_ma200": 0.0}
 
-        # Split UK and US so we can use different fetch strategies.
-        # UK: sequential with inter-request delay — Yahoo Finance rate-limits hard
-        #     under concurrent load; 0.3s spacing keeps it under the threshold.
-        # US: concurrent thread pool — Alpaca handles concurrency fine.
-        def _is_uk(row: Dict) -> bool:
-            m = row.get("market") or ("UK" if row["ticker"].upper().endswith(".L") else "US")
-            return m == "UK"
+    results = []
+    tickers_evaluated = 0
+    ohlcv_failures = 0
+    failed_ticker_list: List[str] = []
 
-        uk_rows = [r for r in ticker_rows if _is_uk(r)]
-        us_rows = [r for r in ticker_rows if not _is_uk(r)]
+    def _process_row_tracked(row: Dict) -> tuple:
+        """Returns (result_or_None, had_ohlcv)."""
+        ticker = row["ticker"]
+        market = row.get("market") or ("UK" if ticker.upper().endswith(".L") else "US")
+        sector = row.get("sector")
+        industry = row.get("industry")
+        regime = uk_regime if market == "UK" else us_regime
+        ohlcv = fetch_ohlcv(ticker, market, days=30)
+        if not ohlcv:
+            return None, False, ticker
+        record = compute_screener_result(
+            ticker=ticker,
+            market=market,
+            ohlcv_data=ohlcv,
+            run_id=run_id,
+            run_timestamp=run_timestamp,
+            sector=sector,
+            industry=industry,
+            **regime,
+        )
+        return record, True, ticker
 
-        for row in uk_rows:
-            time.sleep(0.3)
+    # Split UK and US so we can use different fetch strategies.
+    # UK: sequential with inter-request delay — Yahoo Finance rate-limits hard
+    #     under concurrent load; 0.3s spacing keeps it under the threshold.
+    # US: concurrent thread pool — Alpaca handles concurrency fine.
+    def _is_uk(row: Dict) -> bool:
+        m = row.get("market") or ("UK" if row["ticker"].upper().endswith(".L") else "US")
+        return m == "UK"
+
+    uk_rows = [r for r in ticker_rows if _is_uk(r)]
+    us_rows = [r for r in ticker_rows if not _is_uk(r)]
+
+    for row in uk_rows:
+        time.sleep(0.3)
+        try:
+            record, had_ohlcv, ticker = _process_row_tracked(row)
+            if not had_ohlcv:
+                ohlcv_failures += 1
+                failed_ticker_list.append(ticker)
+            else:
+                tickers_evaluated += 1
+                if record is not None:
+                    results.append(record)
+        except Exception as exc:
+            logger.warning("Screener batch error for %s: %s", row.get("ticker"), exc)
+            ohlcv_failures += 1
+            failed_ticker_list.append(row.get("ticker", "unknown"))
+
+    with ThreadPoolExecutor(max_workers=YF_MAX_CONCURRENT) as executor:
+        # Each worker runs in a copy of this context so its provider calls
+        # keep this run's attribution feature (ST-31, utils/api_attribution.py).
+        futures = {executor.submit(contextvars.copy_context().run, _process_row_tracked, row): row
+                   for row in us_rows}
+        for future in as_completed(futures):
+            row = futures[future]
             try:
-                record, had_ohlcv, ticker = _process_row_tracked(row)
+                record, had_ohlcv, ticker = future.result()
                 if not had_ohlcv:
                     ohlcv_failures += 1
                     failed_ticker_list.append(ticker)
@@ -332,59 +366,38 @@ def run_screener(ticker_universe: Optional[List[str]] = None,
                 ohlcv_failures += 1
                 failed_ticker_list.append(row.get("ticker", "unknown"))
 
-        with ThreadPoolExecutor(max_workers=YF_MAX_CONCURRENT) as executor:
-            # Each worker runs in a copy of this context so its provider calls
-            # keep this run's attribution feature (ST-31, utils/api_attribution.py).
-            futures = {executor.submit(contextvars.copy_context().run, _process_row_tracked, row): row
-                       for row in us_rows}
-            for future in as_completed(futures):
-                row = futures[future]
-                try:
-                    record, had_ohlcv, ticker = future.result()
-                    if not had_ohlcv:
-                        ohlcv_failures += 1
-                        failed_ticker_list.append(ticker)
-                    else:
-                        tickers_evaluated += 1
-                        if record is not None:
-                            results.append(record)
-                except Exception as exc:
-                    logger.warning("Screener batch error for %s: %s", row.get("ticker"), exc)
-                    ohlcv_failures += 1
-                    failed_ticker_list.append(row.get("ticker", "unknown"))
+    failure_rate = ohlcv_failures / total_tickers if total_tickers > 0 else 0.0
+    degraded_run = failure_rate > 0.20
 
-        failure_rate = ohlcv_failures / total_tickers if total_tickers > 0 else 0.0
-        degraded_run = failure_rate > 0.20
+    regime_us_status = us_regime.get("regime_status", "risk_off")
+    regime_uk_status = uk_regime.get("regime_status", "risk_off")
+    duration_seconds = round(time.monotonic() - started, 1)
+    _persist_run(run_id, run_timestamp, tickers_evaluated, len(results),
+                 regime_us_status, regime_uk_status, degraded_run, failure_rate,
+                 tickers_requested=total_tickers,
+                 failed_tickers=failed_ticker_list,
+                 duration_seconds=duration_seconds,
+                 market_data_calls=provider_calls.count)
+    _persist_results(results)
+    logger.info("Screener run %s: %.1f s, %d tickers, %d market-data calls",
+                run_id, duration_seconds, total_tickers, provider_calls.count)
 
-        regime_us_status = us_regime.get("regime_status", "risk_off")
-        regime_uk_status = uk_regime.get("regime_status", "risk_off")
-        duration_seconds = round(time.monotonic() - started, 1)
-        _persist_run(run_id, run_timestamp, tickers_evaluated, len(results),
-                     regime_us_status, regime_uk_status, degraded_run, failure_rate,
-                     tickers_requested=total_tickers,
-                     failed_tickers=failed_ticker_list,
-                     duration_seconds=duration_seconds)
-        _persist_results(results)
-
-        return {
-            "run_id": run_id,
-            "status": "completed",
-            "count": len(results),
-            "tickers_evaluated": tickers_evaluated,
-            "tickers_passed": len(results),
-            "regime_us": regime_us_status,
-            "regime_uk": regime_uk_status,
-            "degraded_run": degraded_run,
-            "failure_rate": failure_rate,
-            "tickers_requested": total_tickers,
-            "tickers_loaded": tickers_evaluated,
-            "tickers_failed": failed_ticker_list,
-            "duration_seconds": duration_seconds,
-        }
-    finally:
-        api_attribution.flush()
-        with _run_lock:
-            _run_in_progress = False
+    return {
+        "run_id": run_id,
+        "status": "completed",
+        "count": len(results),
+        "tickers_evaluated": tickers_evaluated,
+        "tickers_passed": len(results),
+        "regime_us": regime_us_status,
+        "regime_uk": regime_uk_status,
+        "degraded_run": degraded_run,
+        "failure_rate": failure_rate,
+        "tickers_requested": total_tickers,
+        "tickers_loaded": tickers_evaluated,
+        "tickers_failed": failed_ticker_list,
+        "duration_seconds": duration_seconds,
+        "market_data_calls": provider_calls.count,
+    }
 
 
 def is_run_in_progress() -> bool:

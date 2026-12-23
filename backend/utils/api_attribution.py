@@ -113,6 +113,28 @@ def feature_scope(feature: str) -> Iterator[None]:
         _feature_var.reset(token)
 
 
+class CallCounter:
+    """Provider calls made inside a count_calls() block."""
+
+    def __init__(self) -> None:
+        self.count = 0
+
+
+_counter_var: contextvars.ContextVar = contextvars.ContextVar("api_call_counter", default=None)
+
+
+@contextlib.contextmanager
+def count_calls() -> Iterator[CallCounter]:
+    """Count the provider calls made inside the block, including those of
+    worker threads that run in a copy of its context (ST-19, BLG-OPS-209)."""
+    counter = CallCounter()
+    token = _counter_var.set(counter)
+    try:
+        yield counter
+    finally:
+        _counter_var.reset(token)
+
+
 def classify(url: str) -> Optional[Tuple[str, str]]:
     """Return (service, path) for a provider URL, or None for any other host."""
     try:
@@ -189,8 +211,11 @@ def record_call(url: str, success: bool) -> None:
     if service == "yahoo" and path == YAHOO_TOKEN_PATH:
         _note_yahoo_token(success)
     row = (service, path, get_feature(), success, datetime.now(timezone.utc))
+    counter = _counter_var.get()
     with _buffer_lock:
         _buffer.append(row)
+        if counter is not None:
+            counter.count += 1
         full = len(_buffer) >= FLUSH_THRESHOLD
     if full:
         flush()

@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior — 2026-10-30 (ST-38, BLG-OPS-21, EPIC-06, v9.14 — created)
+**Version:** 1.1
+**Last Updated:** 2026-12-23 (ST-19, BLG-OPS-209, EPIC-02, v9.21 — §6: recommendation 3 done); prior — 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior — 2026-10-30 (ST-38, BLG-OPS-21, EPIC-06, v9.14 — created)
 **Cycle:** 2026-10-29__release-v9.14 (ST-38)
 
 ---
@@ -64,7 +64,7 @@ This review therefore uses the **v9.13 baseline**, `data_pipeline_cost_baseline.
 |--:|----------------|--------------|
 | 1 | Record the production Render invoice each month, so the dyno, driver 1, has a dollar trend and ST-39's cost-by-feature-area report can allocate a real figure | BLG-OPS-207 |
 | 2 | Re-run the production database storage snapshot quarterly: on Supabase's Free plan, storage is the database's limit, and there is one reading (16 MB, 2026-08-08) | BLG-OPS-208 |
-| 3 | Log the nightly screener run's server-side duration and ticker count, so driver 2's dyno headroom can be tracked as the universe grows | BLG-OPS-209 |
+| 3 | Log the nightly screener run's server-side duration and ticker count, so driver 2's dyno headroom can be tracked as the universe grows. **Done (ST-19, v9.21, 2026-12-23):** each `screener_runs` row holds the start, duration, ticker count and market-data call count (`data_model.md` DS-36, DS-49). When this review is re-run, take the median and maximum `duration_seconds` from it | BLG-OPS-209 |
 
 Also standing, already filed: the weekly market-data volume baseline (delegated, `data_pipeline_cost_baseline.md` §4) and its automated 2× advisory (`BLG-OPS-195`).
 

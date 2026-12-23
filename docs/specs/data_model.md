@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.80
-**Last Updated:** 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — DS-48 (v2.80): `nightly_job_runs`, the last run of each nightly job); prior — 2026-12-23 (hotfix, BLG-BE-251 — DS-39 addendum (v2.79): `momentum_signal_runs.evaluated_month_end`); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — DS-47 (v2.78): `Rebalance Exit` (§8.4) added to §3 Exit Reason Values and both exit_reason CHECKs, kept current by a startup ensure); prior history retained — see prior entries in version control
+**Version:** 2.81
+**Last Updated:** 2026-12-23 (ST-19, EPIC-02, v9.21, BLG-OPS-209 — DS-49 (v2.81): `screener_runs.market_data_calls`); prior — 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — DS-48 (v2.80): `nightly_job_runs`, the last run of each nightly job); prior — 2026-12-23 (hotfix, BLG-BE-251 — DS-39 addendum (v2.79): `momentum_signal_runs.evaluated_month_end`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -4332,6 +4332,35 @@ SELECT job_name, last_run_utc, last_status FROM nightly_job_runs ORDER BY job_na
 
 ---
 
-**Document Version:** 2.80
+## DS-49 — Add market_data_calls to screener_runs (v2.81, 2026-12-23)
+
+**Authority:** Data Model & Domain Schema Owner. ST-19 (BLG-OPS-209, EPIC-02, v9.21).
+
+Each screener run's row already holds its start (`run_timestamp`), duration (`duration_seconds`, DS-36) and ticker count (`tickers_requested`). This adds the number of provider requests the run made. The run's end is `run_timestamp` plus `duration_seconds`.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| `market_data_calls` | INTEGER | YES | HTTP requests the run sent to market-data providers, retries and index lookups included, up to when the row is written. `NULL` for runs before v9.21 |
+
+**Up Migration (applied by `ensure_screener_results_table()` at startup):**
+
+```sql
+ALTER TABLE screener_runs ADD COLUMN IF NOT EXISTS market_data_calls INTEGER;
+```
+
+**Down Migration:** `ALTER TABLE screener_runs DROP COLUMN IF EXISTS market_data_calls;`
+
+**Verification:**
+
+```sql
+SELECT run_timestamp, duration_seconds, tickers_requested, market_data_calls
+FROM screener_runs ORDER BY run_timestamp DESC LIMIT 5;
+```
+
+**Sign-off:** staging and production are confirmed after the merge deploys, with DS-48.
+
+---
+
+**Document Version:** 2.81
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-23 (ST-13, BLG-OPS-239 — DS-48 (v2.80): `nightly_job_runs`)
+**Last Review:** 2026-12-23 (ST-19, BLG-OPS-209 — DS-49 (v2.81): `screener_runs.market_data_calls`)

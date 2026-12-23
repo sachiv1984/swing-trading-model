@@ -253,6 +253,15 @@ class TestScreenerRun:
         assert isinstance(persisted["duration_seconds"], float) and persisted["duration_seconds"] >= 0
         assert result["duration_seconds"] == persisted["duration_seconds"]
 
+    def test_run_records_its_market_data_calls(self):
+        """ST-19 (BLG-OPS-209): one per provider request, worker threads
+        included, and only this run's."""
+        api_attribution.record_call(YAHOO, True)
+        for universe in (["AAPL", "MSFT", "NVDA", "BARC.L"], ["AAPL"]):
+            result, persisted, _ = self._run(universe)
+            assert persisted["market_data_calls"] == result["market_data_calls"] == len(universe)
+            assert persisted["tickers_requested"] == len(universe)
+
     def test_copied_context_reaches_executor_threads(self):
         from concurrent.futures import ThreadPoolExecutor
         with api_attribution.feature_scope("job"):
