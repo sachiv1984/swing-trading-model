@@ -1049,7 +1049,7 @@ def generate_daily_briefing() -> dict:
             market = p.get("market", "?")
             sym = _native_symbol(market)  # ST-15: native, not £ (v9.20)
             price = p.get("current_price", 0) or 0
-            stop = p.get("current_stop", 0) or 0
+            stop = p.get("current_stop") or p.get("initial_stop") or 0
             pnl_pct = p.get("pnl_pct", 0) or 0
             # ST-12 (BLG-BE-153, v9.11): live calendar days, not the stored column.
             holding_days = live_holding_days(p)
@@ -1371,7 +1371,7 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
             market = p.get("market", "?")
             sym = _native_symbol(market)
             price = p.get("current_price", 0) or 0
-            stop = p.get("current_stop", 0) or 0
+            stop = p.get("current_stop") or p.get("initial_stop") or 0
             pnl = p.get("pnl", 0) or 0
             context_lines.append(
                 f"  {ticker} ({market}): price {sym}{price:.2f}, stop {sym}{stop:.2f} "

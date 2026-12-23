@@ -83,8 +83,8 @@ test('SC-HW-02: the nine core terms are defined with the strategy constants', as
     'Month-end rebalance', 'Outside ranking', 'Portfolio heat',
   ]);
   await expect(term('open-r').locator('dd')).toContainText('profit or loss so far, measured in R');
-  await expect(term('profit-stop').locator('dd')).toContainText('(2× ATR instead of 5×) and is never set below your entry');
-  await expect(term('rebalance').locator('dd')).toContainText('On the last trading day of each month');
+  await expect(term('profit-stop').locator('dd')).toContainText('After the grace period, once a position is in profit, its stop follows more closely (2× ATR instead of 5×) and is never set below your entry');
+  await expect(term('rebalance').locator('dd')).toContainText('It appears on Signals as "Month-End Exit" that night or the next morning');
   await expect(term('outside-ranking').locator('dd')).toContainText('not in the latest momentum ranking');
   await expect(term('heat').locator('dt')).toHaveText('Portfolio heat');
   await expect(term('heat').locator('dd')).toContainText('if every open position hit its stop, as a percentage of the portfolio');

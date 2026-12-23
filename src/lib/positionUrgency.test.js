@@ -248,7 +248,7 @@ describe("formatStopDistance", () => {
     expect(formatStopDistance(pos(overrides))).toBe(text);
   });
 
-  // BLG-FE-292 AC: with a 0 trailing stop the server sends no R.
+  // BLG-FE-292 AC. The server sends a 0 stop only when there is no initial stop either.
   test("a 0 stop shows \"—\"", () => {
     expect(formatStopDistance(pos({ current_trailing_stop: 0, stop_distance_r: null }))).toBe("—");
   });

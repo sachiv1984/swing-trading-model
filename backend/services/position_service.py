@@ -162,10 +162,10 @@ def native_entry_price(pos: Dict, live_fx_rate: float) -> float:
 
 
 def _stored_stop(pos: Dict) -> float:
-    """The stored trailing stop, or the initial stop when none is stored. current_stop
-    is nullable, and a NULL used to fail the whole positions list."""
-    stop = pos.get('current_stop')
-    return stop if stop is not None else pos.get('initial_stop') or 0
+    """The stored trailing stop, or the initial stop when none is stored (NULL or 0).
+    Rows must come from get_positions(), which split-adjusts initial_stop. The stop
+    alerts read raw rows, so they skip a position with no stored stop instead."""
+    return pos.get('current_stop') or pos.get('initial_stop') or 0
 
 
 def get_positions_with_prices() -> List[Dict]:
@@ -403,6 +403,9 @@ def get_positions_with_prices() -> List[Dict]:
             "price_is_stale": price_is_stale,
             "open_r": open_r,
             "stop_distance_r": stop_distance_r,
+            # False when the stop fields use the initial stop because none is stored:
+            # scripts/check_post_grace_stop_health.py alerts on it.
+            "stop_is_stored": bool(pos.get('current_stop')),
             # ST-27 (BLG-BE-223, v9.18): split to confirm / splits applied.
             "split_pending": split_pending,
             "split_adjustments": split_adjustments,
@@ -843,7 +846,7 @@ def run_nightly_trailing_stop_update() -> Dict:
         if pos['market'] == 'UK' and atr_value > 100:
             atr_value = atr_value / 100
 
-        current_stop_native = pos.get('current_stop', pos.get('initial_stop', 0)) or 0
+        current_stop_native = _stored_stop(pos)
         holding_days = calculate_holding_days(str(pos['entry_date']))
         now_utc = datetime.now(timezone.utc)
 

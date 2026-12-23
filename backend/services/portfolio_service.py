@@ -167,7 +167,7 @@ def get_portfolio_summary() -> Dict:
             # with price, not FX. The GBP figures below mix the entry FX (stop) and
             # the live FX (price), which skewed the browser-derived percentage for
             # US positions. Null when there is no price or no stop.
-            stop_native = float(pos.get("current_stop") or 0)
+            stop_native = float(pos.get("current_stop") or pos.get("initial_stop") or 0)
             if current_price_native and stop_native > 0:
                 stop_distance_pct = round((current_price_native - stop_native) / current_price_native * 100, 2)
             else:

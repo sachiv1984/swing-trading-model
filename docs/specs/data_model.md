@@ -3739,7 +3739,7 @@ Expect 2 rows, both `is_nullable = NO`.
 
 **Story:** ST-30 and ST-32 (EPIC-05, v9.15) — `BLG-OPS-190`, `BLG-OPS-192`.
 
-**Rationale:** the month-end rebalance job (`POST /signals/rebalance-exit`, `strategy_rules.md` §8.4) ranks open positions against today's momentum signal run. Until v2.68 it read that ranking from the signal rows dated today, because `generate_momentum_signals` stored no record that a run had finished. Two cases could not be told apart. A run that found no qualifying tickers wrote no rows, so the job returned a false 503 and made none of the §8.4 recommendations the empty ranking implies (`BLG-OPS-192`). A run that failed part way could leave some rows, so the job ranked on an incomplete run without warning (`BLG-OPS-190`). Each completed run now writes one row here, after its signals are saved, listing the tickers it ranked (possibly none). The rebalance job reads the latest row for today: none means the run is missing (503, unchanged); an empty list is an empty ranking.
+**Rationale:** the month-end rebalance job (`POST /signals/rebalance-exit`, `strategy_rules.md` §8.4) ranks open positions against today's momentum signal run. Until v2.68 it read that ranking from the signal rows dated today, because `generate_momentum_signals` stored no record that a run had finished. Two cases could not be told apart. A run that found no qualifying tickers wrote no rows, so the job returned a false 503 and made none of the §8.4 recommendations the empty ranking implies (`BLG-OPS-192`). A run that failed part way could leave some rows, so the job ranked on an incomplete run without warning (`BLG-OPS-190`). Each completed run with the §8.4 settings now writes one row here, after its signals are saved, listing the tickers it ranked (possibly none). The rebalance job reads the latest row for today: none means the run is missing (503, unchanged); an empty list is an empty ranking.
 
 **Which runs write a marker (v2.85, BLG-BE-207):** only runs with the `strategy_rules.md` §8.4 settings (252-day lookback, top 5, 200-day average). A run with other settings saves its signals and leaves the stored ranking as it was.
 
@@ -3771,7 +3771,7 @@ ON momentum_signal_runs (portfolio_id, run_date DESC, completed_at DESC);
 | `tickers_ranked` | JSON array of the tickers the run ranked, the tickers of the signals it saved. `[]` when none qualified |
 | `ranked_count` | Length of `tickers_ranked` |
 
-One row per completed run; a day with two runs (for example a manual `POST /signals/generate` after the scheduled one) has two rows, and the latest `completed_at` wins. Rows are not pruned: one or two rows per weekday is well under 1,000 a year.
+One row per completed run with the §8.4 settings (above); a day with two runs (for example a manual `POST /signals/generate` after the scheduled one) has two rows, and the latest `completed_at` wins. Rows are not pruned: one or two rows per weekday is well under 1,000 a year.
 
 ### Down Migration (v2.68 → v2.67)
 

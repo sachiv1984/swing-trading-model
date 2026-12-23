@@ -144,8 +144,12 @@ class TestStopDistanceNative:
         assert row["stop_distance_pct"] == 10.0
 
     def test_null_when_no_stop(self):
-        row = _summary([_us_position(current_stop=None)], live_price=100.0)["positions"][0]
+        row = _summary([_us_position(current_stop=None, initial_stop=None)], live_price=100.0)["positions"][0]
         assert row["stop_distance_pct"] is None
+
+    def test_uses_the_initial_stop_when_none_is_stored(self):
+        row = _summary([_us_position(current_stop=None, initial_stop=92.0)], live_price=100.0)["positions"][0]
+        assert row["stop_distance_pct"] == 8.0
 
     def test_negative_when_price_below_stop(self):
         row = _summary([_us_position(current_stop=105.0)], live_price=100.0)["positions"][0]

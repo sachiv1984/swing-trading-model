@@ -667,8 +667,8 @@ def generate_rebalance_exit_signals() -> Dict:
         # §8.4 precedence: §8.1 governs a position at its trailing stop, but
         # only after grace (§8.1 is inactive during grace, §6.3).
         current_price = pos.get('current_price', 0) or 0
-        current_stop = pos.get('current_stop', 0) or 0
-        if current_stop > 0 and current_price <= current_stop and not _in_grace_period(pos, now):
+        current_stop = pos.get('current_stop') or pos.get('initial_stop') or 0
+        if current_stop > 0 and 0 < current_price <= current_stop and not _in_grace_period(pos, now):
             continue  # Stop already triggered (grace as of now, like the prices) — exit_rebalance is redundant
 
         is_uk = pos['market'] == 'UK'

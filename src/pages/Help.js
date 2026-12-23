@@ -72,7 +72,7 @@ export const HELP_TERMS = [
   {
     id: "profit-stop",
     term: "Profit-aware stop",
-    definition: `Once a position is in profit, its stop follows more closely (${PROFIT_ATR_MULTIPLIER}× ATR instead of ${INITIAL_ATR_MULTIPLIER}×) and is never set below your entry. A stop can rise but never falls.`,
+    definition: `After the grace period, once a position is in profit, its stop follows more closely (${PROFIT_ATR_MULTIPLIER}× ATR instead of ${INITIAL_ATR_MULTIPLIER}×) and is never set below your entry. A stop can rise but never falls.`,
   },
   {
     id: "regime",
@@ -84,13 +84,13 @@ export const HELP_TERMS = [
     id: "rebalance",
     term: "Month-end rebalance",
     definition:
-      "On the last trading day of each month, a holding that is not in that day's momentum ranking meets an exit rule, even in its grace period. You confirm the exit yourself.",
+      "On the last trading day of each month, a holding that is not in that day's momentum ranking meets an exit rule, even in its grace period. It appears on Signals as \"Month-End Exit\" that night or the next morning. You confirm the exit yourself.",
   },
   {
     id: "outside-ranking",
     term: "Outside ranking",
     definition:
-      "A marker on Positions for a holding that is not in the latest momentum ranking: the strongest tickers by 12-month momentum that are above their 200-day average in a risk-on market. It is an early view of the month-end test; the ranking can change before then.",
+      "A marker on Positions for a holding that is not in the latest momentum ranking: the top 5 tickers by 12-month momentum that are above their 200-day average in a risk-on market. It is an early view of the month-end test; the ranking can change before then.",
   },
   {
     id: "heat",

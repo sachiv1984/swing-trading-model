@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.53.0
-**Last Updated:** 2026-12-23 (ST-01/ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.30.0, signal_endpoints.md v1.15; openapi.yaml v3.71.0); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.29.0; openapi.yaml v3.70.0); prior — 2026-12-23 (ST-08, EPIC-01, v9.21 — v9.21.0 entry: ai_endpoints.md v1.45; openapi.yaml v3.69.0); prior history retained — see prior entries in version control
+**Version:** 1.54.0
+**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: portfolio_endpoints.md v2.16.0: missing trailing stop); prior — 2026-12-23 (ST-01/ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.30.0, signal_endpoints.md v1.15; openapi.yaml v3.71.0); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.29.0; openapi.yaml v3.70.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -40,6 +40,15 @@ Rules:
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
 
+### portfolio_endpoints.md — v2.16.0 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-02
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /portfolio | A position with no stored trailing stop is judged on its initial stop. |
+
 ### position_endpoints.md — v2.30.0 (UPDATED)
 
 **EPIC:** EPIC-01
@@ -47,7 +56,7 @@ Rules:
 
 | Change | Details |
 |--------|---------|
-| Updated endpoint: GET /positions | Gains `stop_distance_r`, the distance to the trailing stop in R from unrounded native prices, or `null`. A position with no stored trailing stop no longer fails the request; its stop fields use the initial stop. `openapi.yaml` v3.71.0. |
+| Updated endpoint: GET /positions | Gains `stop_distance_r`, the distance to the trailing stop in R from unrounded native prices, or `null`, and `stop_is_stored`. A position with no stored trailing stop no longer fails the request; its stop fields use the initial stop. `openapi.yaml` v3.71.0. |
 
 ### signal_endpoints.md — v1.15 (UPDATED)
 

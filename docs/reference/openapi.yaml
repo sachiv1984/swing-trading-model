@@ -3,7 +3,7 @@ openapi: 3.0.3
 info:
   title: Momentum Trading Assistant API
   version: 3.71.0
-  # v3.71.0 (2026-12-23, ST-01/ST-02, EPIC-01, v9.21, BLG-BE-207): GET /positions gains stop_distance_r; POST /signals/generate
+  # v3.71.0 (2026-12-23, ST-01/ST-02, EPIC-01, v9.21, BLG-BE-207): GET /positions gains stop_distance_r and stop_is_stored; POST /signals/generate
   # with non-default settings does not set the month-end ranking. No new path.
   # v3.70.0 (2026-12-23, ST-02, EPIC-01, v9.21, BLG-FEAT-106): GET /positions gains open_r. No new path.
   # v3.69.0 (2026-12-23, ST-08, EPIC-01, v9.21, BLG-UX-07): POST /ai/daily-briefing and POST /ai/chat gain *_notes
@@ -7469,12 +7469,16 @@ components:
               type: number
               nullable: true
               readOnly: true
-              description: v9.21 ST-02 — distance to the trailing stop in R, (price - trailing stop) / (entry - initial stop), from unrounded native prices. Null while a split is pending, or without a usable initial stop or trailing stop. A position with no stored trailing stop uses its initial stop.
+              description: v9.21 ST-02 — distance to the trailing stop in R, (price - trailing stop) / (entry - initial stop), from unrounded native prices. Null while a split is pending, or without a usable initial stop. A position with no stored trailing stop uses its initial stop.
+            stop_is_stored:
+              type: boolean
+              readOnly: true
+              description: v9.21 ST-02 — false when no trailing stop is stored and the stop fields use the initial stop.
             in_top_ranking:
               type: boolean
               nullable: true
               readOnly: true
-              description: v9.21 ST-01 (BLG-FEAT-105) — true when the ticker is in the latest completed momentum run's ranking (DS-39). Null when no run has completed or the ranking could not be read.
+              description: v9.21 ST-01 (BLG-FEAT-105) — true when the ticker is in the latest completed momentum run's ranking (DS-39). Null when no run with the default settings has completed or the ranking could not be read.
             momentum_rank:
               type: integer
               nullable: true

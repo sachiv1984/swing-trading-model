@@ -56,8 +56,8 @@ def _stop_distance_r(price=0.6049, **row):
     ({}, 1.60241),   # a sub-£1 share: from the row's 2 dp prices this would read 1.75
     ({"price": 0.5151}, -0.200803),   # below the stop
     ({"market": "US", "entry_price": 95.0, "fill_price": 120.0, "initial_stop": 110.0, "current_stop": 117.0, "price": 130.0}, 1.3),
-    ({"current_stop": 0}, None),
-    ({"current_stop": None}, 2.004016),   # measured to the initial stop
+    ({"current_stop": 0}, 2.004016),   # none stored: measured to the initial stop
+    ({"current_stop": None}, 2.004016),
     ({"initial_stop": None}, None),
     ({"initial_stop": 0.5549}, None),
 ])

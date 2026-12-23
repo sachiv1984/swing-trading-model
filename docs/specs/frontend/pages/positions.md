@@ -176,7 +176,7 @@ Within a tier: stop distance % ascending, then ticker A–Z; a null distance sor
 ### Stop Distance
 
 - **%:** `(current_price − current_trailing_stop) ÷ current_price × 100` on the GBP basis of the breach test, 1 decimal place.
-- **R:** `(price − trailing stop) ÷ (entry − initial stop)`, all native, 1 decimal place. *(v2.41)* It is `stop_distance_r` on the `GET /positions` row, from unrounded prices like §Open R; "—" when it is null (no usable initial stop, or a trailing stop of 0). A position with no stored trailing stop uses its initial stop in every stop field.
+- **R:** `(price − trailing stop) ÷ (entry − initial stop)`, all native, 1 decimal place. *(v2.41)* It is `stop_distance_r` on the `GET /positions` row, from unrounded prices like §Open R; "—" when it is null (no usable initial stop). A position with no stored trailing stop uses its initial stop in every stop field.
 - **Cell:** "{x.x}R · {y.y}%", `data-testid="stop-distance"`. ≤ 5% `text-app-negative`, ≤ 15% `text-app-warning`, otherwise `text-app-fg`.
 - **In grace:** "Not enforced (grace)", `text-xs text-app-muted`, no colour band (as `risk_dashboard.md` §6.2a).
 

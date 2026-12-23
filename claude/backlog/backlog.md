@@ -5413,8 +5413,8 @@ Three grace rules disagree after ST-04. First, `risk_dashboard.md` v0.1.16 §5.2
 Four small gaps in the v9.17 Positions code. First, `stopDistanceR` (`src/lib/positionUrgency.js`) has no `stop > 0` guard, unlike `stopDistancePct`. With `current_trailing_stop_native = 0` it reports a large made-up R (for example "10.4R · —"). Second, when there is no trailing stop, `StopValue` falls back to `stop_price`, but `StopDistance` and the urgency tier read only `current_trailing_stop`. That row shows a stop but gets no distance and sorts last in tier 4. Third, the `drawdown-status` query is written out twice in `src/pages/Positions.js`, in `PositionsWarningStrip` and `Positions()`, under one cache key. A nearby comment also still names the removed `DrawdownReviewPrompt`. Fourth, `?grace=open` stays in the URL, so following the same link again while on Positions does not re-open or re-scroll a collapsed grace entry.
 
 **Scope**
-- ~~Guard `stopDistanceR` on a positive stop~~ Done 2026-12-23 (v9.21, EPIC-01): the server sends no R without a trailing stop
-- Decide with the spec owner whether the distance and tier use the `stop_price` fallback, and apply the decision
+- ~~Guard `stopDistanceR` on a positive stop~~ Done 2026-12-23 (v9.21, EPIC-01): R comes from the server, and a missing or 0 stop uses the initial stop
+- ~~Decide with the spec owner whether the distance and tier use the `stop_price` fallback, and apply the decision~~ Settled 2026-12-23 (v9.21, EPIC-01): every stop field falls back to the initial stop, so they agree (`position_endpoints.md` v2.30.0)
 - Extract one `useDrawdownStatus()` hook and fix the stale comment
 - Drop `?grace=open` after it is handled, as `?position=` does, or re-open the entry on each arrival
 
@@ -8826,7 +8826,7 @@ ST-01's month-end row on the Dashboard and ST-08's "Added by the app:" line are 
 
 **Acceptance Criteria**
 - The month-end row's date and holding count match Positions on a day in the window, with the date checked recorded in the executing cycle's QA evidence log
-- One live "Added by the app:" line is recorded there with its date
+- One live "Added by the app:" line is recorded there with its date. If none has appeared by 31 January 2027, that is recorded instead
 
 ---
 
