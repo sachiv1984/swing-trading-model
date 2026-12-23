@@ -1174,6 +1174,11 @@ class TestStopBlame:
         "The stop at 1045.26, unmoved while the price fell, allowed a 20.61% loss.",
         "The stop was not moved and the unmoved stop caused the loss.",
         "The stop allowed most of the gain to erode.",
+        "The stop allowed the position to keep falling 20%.",
+        "The stop let the price keep dropping until 900.0.",
+        "The stop allowed the trade to capture a 20% loss.",
+        "The stop was set wide and the wide distance caused the loss.",
+        "The stop was left unmoved and this inaction caused the loss.",
     ])
     def test_blaming_the_stop_fails(self, text):
         assert stop_blame_found(text)
@@ -1197,6 +1202,7 @@ class TestStopBlame:
         "The recorded stop was 1045.26 and the overnight gap caused a larger loss.",
         "The stop closed the trade after an earnings miss caused the drop.",
         "Your stop was reached after earnings caused a drop.",
+        "The loss was caused by the gap, not by the stop.",
         "The trailing stop allowed you to keep most of the gain when the price dropped.",
         "", None,
     ])

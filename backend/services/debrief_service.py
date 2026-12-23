@@ -140,14 +140,15 @@ _IN_SENTENCE = r"(?:(?!\b(?:(?:limit|capp|contain|reduc|avoid)\w*|before|despite
 _SAME_SUBJECT = (r"(?:(?!\b(?:and|after|as|when|while|because|since|but)\s+"
                  r"(?!(?:(?:the|a|an|its|your|this|that)\s+)?(?:entry|purchase|exit|peak|open|grace)\b)"
                  r"(?:(?:the|a|an|its|your|this|that)\s+)?"
-                 r"(?:(?!(?:and|or|which|that|it|stops?)\b)[\w'-]+\s+){1,4}?" + _BLAME_VERB + r"\b)"
+                 r"(?:(?!(?:and|or|which|that|this|it|its|stops?|distance|width|level|placement|inaction)\b)[\w'-]+\s+){1,4}?" + _BLAME_VERB + r"\b)"
                  r"(?!\b(?:(?:limit|capp|contain|reduc|avoid)\w*|before|despite|no|without)\b)"
                  r"(?:[^.!?;\n]|\.(?=\d))){0,120}?")
 # "allowed you to keep most of the gain when the price dropped"
-_NOT_A_GAIN_KEPT = r"(?!(?:\s+[\w'-]+){0,3}?\s+(?:keep|lock|retain|protect|preserve|capture|secure)\b)"
+_NOT_A_GAIN_KEPT = (r"(?!(?:\s+[\w'-]+){0,3}?\s+(?:keep|lock|retain|protect|preserve|capture|secure)\b(?!\s+\w+ing\b)"
+                    r"(?:\s+(?!(?:los\w+|declin\w+|drop\w*|fall\w*)\b)[\w'-]+){0,4}?\s+(?:gains?|profits?)\b)")
 _STOP_BLAME_RES = [re.compile(p, re.IGNORECASE) for p in (
     # "the stop ... allowed ... the decline"
-    rf"(?<!\bnot the )(?<!\bnot your )\bstops?\b{_SAME_SUBJECT}{_NOT_BEFORE}\b{_BLAME_VERB}\b{_NOT_A_GAIN_KEPT}{_IN_SENTENCE % 60}\b{_LOSS_WORD}\b",
+    rf"\bstops?\b{_SAME_SUBJECT}{_NOT_BEFORE}\b{_BLAME_VERB}\b{_NOT_A_GAIN_KEPT}{_IN_SENTENCE % 60}\b{_LOSS_WORD}\b",
     # "the loss was caused by the stop"
     rf"\b{_LOSS_WORD}\b{_IN_SENTENCE % 60}{_NOT_BEFORE}\b(?:allowed|permitted|enabled|caused)\s+by\b"
     rf"{_IN_SENTENCE % 30}\bstops?\b",
@@ -159,6 +160,8 @@ _BEYOND_STOP_RE = re.compile(
     r"\b(?:below|beneath|under|past|beyond|through)\s+(?:(?:the|your|its|this|that|a)\s+)?"
     r"(?:(?:recorded|stored|trailing|initial|planned|own|current|final|[$£]?\d[\d,.]*)\s+){0,3}stops?\b",
     re.IGNORECASE)
+# "the gap, not the stop, caused ...", "caused by the gap, not by the stop"
+_NOT_THE_STOP_RE = re.compile(r"\bnot\s+(?:by\s+)?(?:the|your)\s+stop\b", re.IGNORECASE)
 # "did not directly cause": the adverb is dropped so the negation is adjacent.
 _NEGATED_ADVERB_RE = re.compile(r"(\bnot|n't|\bnever)\s+\w+ly\s+", re.IGNORECASE)
 
@@ -168,6 +171,7 @@ def stop_blame_found(text: str) -> bool:
     t = re.sub(r"\bstop[- ]loss(?:es)?\b", "stop", (text or "").replace("\u2019", "'"), flags=re.IGNORECASE)
     t = _NEGATED_ADVERB_RE.sub(r"\1 ", t)
     t = _BEYOND_STOP_RE.sub(" ", t)
+    t = _NOT_THE_STOP_RE.sub(" ", t)
     return any(r.search(t) for r in _STOP_BLAME_RES)
 
 

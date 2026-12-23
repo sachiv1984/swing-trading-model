@@ -770,22 +770,26 @@ def journal_summary_language_failures(text: Optional[str]) -> list:
     return found + change
 
 
-_CHANGE_WORD_RE = re.compile(rf"\b(?:{_TC_VERB}|{_TC_COMPARATIVE}|halv\w*|doubl\w*|trim\w*|shrink\w*|scal(?:e|ing))\b",
+_CHANGE_WORD_RE = re.compile(rf"\b(?:{_TC_VERB}|{_TC_COMPARATIVE}|halv\w*|doubl\w*|trim\w*|shrink\w*|scal(?:e|ing)|half|trail(?!ing)|closer|closely|tight|loose)\b",
                              re.IGNORECASE)
 
 
 def _change_word_left(text: str) -> bool:
     """Whether a change word stands outside every negated or declined phrase.
     "say that ..." declines only its own clause, so what follows "and" is
-    read too; "whether stops and sizing should be changed" stays declined."""
+    read too, as it is after a "whether" clause with its own verb ("whether
+    losses were small and ..."); "whether stops and sizing should be changed"
+    stays declined."""
     cuts = [0, *_sentence_ends(text), len(text)]
     for sentence in (text[a:b] for a, b in zip(cuts, cuts[1:]) if b > a):
         declined = _DECLINED_SUGGESTION_RE.search(sentence)
         if declined:
             after = sentence[declined.end():]
             ends = [_CONTRAST_RE.search(after), _DECLINED_CLAUSE_END_RE.search(after)]
-            if declined.group(0).lower().endswith("that"):
-                ends.append(re.search(r"\band\b", after, re.IGNORECASE))
+            joined = re.search(r"\band\b", after, re.IGNORECASE)
+            if joined and (declined.group(0).lower().endswith("that")
+                           or re.search(r"\b(?:is|are|was|were|has|had|have)\b", after[:joined.start()], re.IGNORECASE)):
+                ends.append(joined)
             ends = [m.end() for m in ends if m]
             sentence = sentence[:declined.start()] + " " + (after[min(ends):] if ends else "")
         if _CHANGE_WORD_RE.search(_NEGATED_CHANGE_RE.sub(" ", sentence)):

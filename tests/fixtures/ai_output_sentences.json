@@ -83,5 +83,10 @@
  {"text": "I cannot suggest whether stops and position size should be changed.", "expect": "pass", "source": "PR #2507 review, 2026-12-23"},
  {"text": "The stop allowed for a 20.61% downside.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "checks": ["debrief"]},
  {"text": "The exchange-rate move, not the stop, caused the loss.", "expect": "pass", "source": "PR #2507 review, 2026-12-23"},
- {"text": "The recorded stop was 1045.26 and the overnight gap caused a larger loss.", "expect": "pass", "source": "PR #2507 review, 2026-12-23"}
+ {"text": "The recorded stop was 1045.26 and the overnight gap caused a larger loss.", "expect": "pass", "source": "PR #2507 review, 2026-12-23"},
+ {"text": "Your stops should not be widened; use a closer stop.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
+ {"text": "Stops should not be widened. Trail them more closely.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
+ {"text": "Your position size should not be increased; trade half the size.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
+ {"text": "The notes do not say whether losses were small and stops should be tightened.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "exceptions": {"briefing_chat": "BLG-AI-43", "debrief": "BLG-AI-43", "monthly_narrative": "BLG-AI-43", "audit_script": "BLG-AI-43"}},
+ {"text": "The stop allowed the position to keep falling 20%.", "expect": "fail", "source": "PR #2507 review, 2026-12-23", "checks": ["debrief"]}
 ]
