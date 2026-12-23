@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T17:14:23Z",
+  "last_updated_utc": "2026-12-23T17:41:02Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -858,7 +858,7 @@
     },
     "EPIC-04": {
       "title": "AI Output Correctness",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
       "pr_number": null,
       "pr_status": "none",
@@ -869,17 +869,20 @@
         "ST-31": {
           "title": "Rule which open §13.2 output-check items the BLG-AI-43 rebuild subsumes",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2441,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261223-06",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "claude/strategy/strategy_rules.md#13.2",
+            "claude/backlog/backlog.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
@@ -889,9 +892,9 @@
         },
         "ST-32": {
           "title": "Stop the debrief focus sentence repeating note dates and rewording note numbers",
-          "classification": "delegated_backend",
-          "status": "not_started",
-          "assigned_to": "human",
+          "classification": "autonomous",
+          "status": "in_progress",
+          "assigned_to": "engine",
           "github_issue": 2443,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
           "commit_sha": null,
@@ -910,9 +913,9 @@
         },
         "ST-33": {
           "title": "Label what each number in the debrief prompt is, so the focus sentence states it correctly",
-          "classification": "delegated_backend",
-          "status": "not_started",
-          "assigned_to": "human",
+          "classification": "autonomous",
+          "status": "in_progress",
+          "assigned_to": "engine",
           "github_issue": 2442,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
           "commit_sha": null,
@@ -952,13 +955,13 @@
         },
         "ST-35": {
           "title": "Debrief focus sentence on a gap through the stop implies the unmoved stop caused the loss",
-          "classification": "delegated_decision",
+          "classification": "autonomous",
           "status": "not_started",
-          "assigned_to": "human",
+          "assigned_to": "engine",
           "github_issue": 2445,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261223-08",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -974,7 +977,7 @@
         "ST-36": {
           "title": "Journal summary check: advisory phrasings outside the ruled forms, and attribution after the clause",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "returned_to_backlog",
           "assigned_to": "human",
           "github_issue": 2446,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -990,12 +993,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Returned 2026-12-23T17:41:02Z: BLG-AI-32 is subsumed by BLG-AI-43 (ruling DEL-20261223-06, ST-31). Scope reduction (RISK-05), not a deviation."
         },
         "ST-37": {
           "title": "Make the reported-speech check linear and close its test gaps",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "returned_to_backlog",
           "assigned_to": "engine",
           "github_issue": 2447,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -1011,12 +1014,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Returned 2026-12-23T17:41:02Z: BLG-AI-33 is subsumed by BLG-AI-43 (ruling DEL-20261223-06, ST-31). Scope reduction (RISK-05), not a deviation."
         },
         "ST-38": {
           "title": "Daily briefing and chat check: catch \"too loose/tight\", halve/double/trail and \"don't hesitate to\"",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "returned_to_backlog",
           "assigned_to": "human",
           "github_issue": 2449,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -1032,7 +1035,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Returned 2026-12-23T17:41:02Z: BLG-AI-34 is subsumed by BLG-AI-43 (ruling DEL-20261223-06, ST-31). Scope reduction (RISK-05), not a deviation."
         },
         "ST-39": {
           "title": "One shared set of advice and non-advice sentences for every §13.2 output check",
@@ -1042,7 +1045,7 @@
           "github_issue": 2448,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261223-10",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -1057,13 +1060,13 @@
         },
         "ST-40": {
           "title": "Withheld briefing and chat copy hints at the advice it hides and invites rephrasing",
-          "classification": "delegated_decision",
+          "classification": "autonomous",
           "status": "not_started",
-          "assigned_to": "human",
+          "assigned_to": "engine",
           "github_issue": 2452,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261223-09",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -1078,13 +1081,13 @@
         },
         "ST-41": {
           "title": "Rule-cited trailing-stop and sizing wording is withheld by the briefing and chat check",
-          "classification": "delegated_decision",
+          "classification": "autonomous",
           "status": "not_started",
-          "assigned_to": "human",
+          "assigned_to": "engine",
           "github_issue": 2450,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261223-07",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -1100,7 +1103,7 @@
         "ST-42": {
           "title": "Briefing and chat check: two-verb negations withheld, and pronoun or \"just\" advice missed",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "returned_to_backlog",
           "assigned_to": "human",
           "github_issue": 2451,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -1116,7 +1119,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Returned 2026-12-23T17:41:02Z: BLG-AI-40 is subsumed by BLG-AI-43 (ruling DEL-20261223-06, ST-31). Scope reduction (RISK-05), not a deviation."
         },
         "ST-43": {
           "title": "Review the first live quarterly AI output sample from production",
