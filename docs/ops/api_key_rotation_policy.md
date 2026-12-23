@@ -48,7 +48,7 @@ This policy covers all external API credentials listed in `docs/security/api_key
 | Supabase DB Connection | Not scheduled — see emergency trigger table | Rotate only on suspected breach |
 | Application X-API-Key | Annual (12 months) | Calendar schedule; last rotated 2026-08-04 (ST-06, BLG-SEC-27, v8.2), next due 2026-08-04 + 12 months |
 | Telegram Bot Token | Annual (12 months) | Calendar schedule; last rotation unknown (pre-register baseline) — see register entry §7 |
-| Alpha Vantage API Key | Annual (12 months) | Calendar schedule; due 12 months after creation. Not in Render yet (BLG-OPS-238) — see register entry §8 |
+| Alpha Vantage API Key | Annual (12 months) | Calendar schedule; created 2026-12-23, next due 2027-12-23 — see register entry §8 |
 
 ### Emergency Rotation Triggers (All Credentials)
 

@@ -2,7 +2,7 @@
 **Class:** Operational Policy (Class 2)
 **Status:** Active
 **Version:** 1.5
-**Last Updated:** 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; not created yet); prior — 2026-11-11 (ST-11, EPIC-04, v9.16 — Anthropic key rotated 2026-11-11; next rotation due 2027-10-28, ahead of the new key's 2027-11-11 expiry, BLG-OPS-214); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; created 2026-12-23); prior — 2026-11-11 (ST-11, EPIC-04, v9.16 — Anthropic key rotated 2026-11-11; next rotation due 2027-10-28, ahead of the new key's 2027-11-11 expiry, BLG-OPS-214); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -75,8 +75,8 @@ This document is the authoritative inventory of all external API credentials use
 | Scope | Read-only public market data; no account or trading access |
 | Storage location | Render environment variables: `ALPHA_VANTAGE_API_KEY` |
 | Rotation policy | Rotate annually or on suspected compromise: request a new free key, replace the Render variable, open `https://www.alphavantage.co/query?function=EARNINGS_CALENDAR&horizon=6month&apikey=<new key>` and check it downloads a CSV of dates, not a message. `GET /earnings/WDC` does not prove the key: a stored calendar answers it for up to 3 days |
-| Last rotated | Not created yet (BLG-OPS-238) |
-| Rotation due | 12 months after creation |
+| Last rotated | 2026-12-23 (created; set on staging and production) |
+| Rotation due | 2027-12-23 |
 | Notes | Free tier: 25 calls a day. Without the key, earnings dates come from Yahoo Finance alone |
 
 ---

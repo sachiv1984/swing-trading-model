@@ -18,7 +18,7 @@ Last Updated: 2026-12-23
 - **Spec reference:** `docs/operations/data_provider_risk_assessment.md` (YFM-02)
 - **Unblock criteria:** the owner confirms the variable is set on staging; a staging earnings lookup then returns a date. Production is needed for the post-merge ACs (BLG-OPS-238).
 - **Commit format required:** `[EPIC-02][ST-12] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02-r2`
-- **Status:** Pending. Asked in session 2026-12-22; owner answered "Later this sprint"
+- **Status:** Cleared 2026-12-23T10:15:58Z. Owner confirmed in session 2026-12-23: the key was created that day, its 6-month calendar CSV downloaded, and it is saved on staging and production. The lookup that proves it needs the merged code, so it is checked after the merge under BLG-OPS-238
 
 ## DEL-20261223-02
 

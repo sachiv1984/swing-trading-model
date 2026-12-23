@@ -79,10 +79,10 @@ Yahoo is the larger risk. It has no contract, no SLA and no key, and can block R
 
 **What happened.** From 2026-12-02 04:51 UTC Yahoo refused production the session token that `yfinance` lookups need. Earnings dates, sectors and gap-risk warnings were missing on production for three weeks. Prices, bars, FX and the regime use the chart endpoint, which needs no token, and kept working. The refusal was not intermittent, as the row above assumed, and nobody was alerted.
 
-**Outcome.** Likelihood is raised from occasional to **high**: production was still refused when last read on 2026-12-22, and staging has been refused on most days. The remaining impact will be **low** once `ALPHA_VANTAGE_API_KEY` is set in Render and both sources are confirmed there (BLG-OPS-238). Until then US earnings dates and gap-risk warnings stay missing:
+**Outcome.** Likelihood is raised from occasional to **high**: production was still refused when last read on 2026-12-22, and staging has been refused on most days. The remaining impact will be **low** once ST-12 is deployed and both sources are confirmed from Render (BLG-OPS-238); `ALPHA_VANTAGE_API_KEY` was set there on 2026-12-23. Until then US earnings dates and gap-risk warnings stay missing:
 
 - Sectors no longer depend on the token: when `Ticker.info` is refused, Yahoo search answers.
-- Once the key is set, US earnings dates no longer need Yahoo (Alpha Vantage), except for companies its calendar lacks, which show "unknown".
+- Once that is deployed, US earnings dates no longer need Yahoo (Alpha Vantage), except for companies its calendar lacks, which show "unknown".
 - Still exposed: UK earnings dates show "unknown", and research market cap, company names and watchlist details are missing while the refusal lasts. No rule depends on these.
 - A refusal is now reported by Telegram on the next trading day (`provider-outage-check.yml`, ST-15).
 

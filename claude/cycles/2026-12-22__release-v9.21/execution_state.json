@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T10:04:22Z",
+  "last_updated_utc": "2026-12-23T10:15:58Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -295,7 +295,7 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — 1 done (dates checked against the live CSV; the calendar lacks NVDA, so a missing symbol reads unknown, not \"no report\"); 2 done (Help page data table, research and gap risk read the same source); 3,18 done (fixtures copied from the live CSV and search answers); 7 done (research contract named a data_source never returned: fixed); 8 done (today kept, past dropped, calendar dropped after 3 days); 17 done (industry dash matched to Ticker.info); 25 done (storage failure reads unknown and sends nothing); 26 done (one atomic claim protects the 25-a-day allowance); 4,5,6,11,19-24 N/A. Pass B done; 8 review findings fixed. AC 3 met. AC 1 and AC 2 are post-merge at seal (BLG-OPS-238) and need ALPHA_VANTAGE_API_KEY in Render (DEL-20261223-01, open). Not yet checked, because they need the key or Render: the 6-month horizon on a free key, and both endpoints answering from Render."
+          "notes": "First-time-right: 2026-12-23 pass A — 1 done (dates checked against the live CSV; the calendar lacks NVDA, so a missing symbol reads unknown, not \"no report\"); 2 done (Help page data table, research and gap risk read the same source); 3,18 done (fixtures copied from the live CSV and search answers); 7 done (research contract named a data_source never returned: fixed); 8 done (today kept, past dropped, calendar dropped after 3 days); 17 done (industry dash matched to Ticker.info); 25 done (storage failure reads unknown and sends nothing); 26 done (one atomic claim protects the 25-a-day allowance); 4,5,6,11,19-24 N/A. Pass B done; 8 review findings fixed. AC 3 met. AC 1 and AC 2 are post-merge at seal (BLG-OPS-238) and need the merged code. ALPHA_VANTAGE_API_KEY was set in Render on 2026-12-23 and the free key returned the 6-month calendar (owner). Not yet checked: both endpoints answering from Render."
         },
         "ST-13": {
           "title": "Keep the nightly-stop staleness check meaningful when the free instance restarts",

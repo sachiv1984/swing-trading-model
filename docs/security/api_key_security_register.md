@@ -2,7 +2,7 @@
 **Class:** Operational Policy (Class 2)
 **Status:** Active
 **Version:** 1.13
-**Last Updated:** 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; not created yet); prior — 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214 — Anthropic key entry: rotated 2026-11-11, next due 2027-10-28, key expiry 2027-11-11); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; created 2026-12-23); prior — 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214 — Anthropic key entry: rotated 2026-11-11, next due 2027-10-28, key expiry 2027-11-11); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01: entry #4 updated)
 
 ---
@@ -150,8 +150,8 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 | Storage location | Render environment variables |
 | Rotation cadence | Annual minimum (12 months) |
 | Rotation procedure | Request a new free key → replace the Render variable → open `https://www.alphavantage.co/query?function=EARNINGS_CALENDAR&horizon=6month&apikey=<new key>` and check it downloads a CSV of dates, not a message. `GET /earnings/WDC` does not prove the key: a stored calendar answers it for up to 3 days |
-| Last rotation date | Not created yet (BLG-OPS-238) |
-| Next rotation due | 12 months after creation |
+| Last rotation date | 2026-12-23 (created; set on staging and production) |
+| Next rotation due | 2027-12-23 |
 | Notes | The provider takes the key in the URL, so the code logs an exception's class only |
 
 ---
