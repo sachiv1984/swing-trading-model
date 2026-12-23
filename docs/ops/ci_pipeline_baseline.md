@@ -1,7 +1,7 @@
 **Owner:** QA Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.6
+**Version:** 1.7
 **Last Updated:** 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21 — governance-only PR check on `main` recorded); prior — 2026-11-24 (ST-36, v9.18 EPIC-06, BLG-OPS-206 — new §10 Build the E2E Bundle Once per Run before/after evidence; Document History renumbered §10→§11); prior — 2026-09-10 (ST-15, v9.3 EPIC-03, BLG-OPS-97 — new §9 Shard Count Increase 4→8 Before/After Evidence added; Document History renumbered §9→§10); prior history retained — see prior entries in version control
 **Cycle:** 2026-05-29__release-v4.3 (ST-11 — BLG-QA-38)
 
@@ -353,10 +353,28 @@ Signed: Sprint Execution Engine (agent-mediated, Infrastructure & Operations Own
 
 The build now runs once (≈50s) before the shards start, so the critical path is the build plus the slowest shard (≈298s after, against ≈385s before). The runner-time saving is the 10 builds no longer run, less the one build job. Only the build job's log contains "Creating an optimized production build" (checked on run 45361210363). Samples are small and the before runs vary by 270s, so treat the percentages as indicative; the sign of every change is the same in every before/after pair.
 
-## 11. Document History
+## 11. Governance-only PRs skip the code-test suites — confirmed on `main`
+
+**Recorded:** 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21). **PR:** #2144, merged 2026-11-06T14:04:55Z, six changed files, all under `claude/`. It opened after the skip rule (`scripts/ci_code_changes.py`) merged.
+
+| Suite (run) | Code-test job | Result |
+|---|---|---|
+| Critical-Path Smoke Tests (42224794077) | Playwright Smoke Tests | Skipped |
+| Service Layer Coverage Gate (42224794008) | Service Layer Coverage | Skipped |
+| Portfolio Integration Tests (42224793940) | Portfolio Integration Tests | Skipped |
+| Golden Output Regression Gate (42224794012) | Golden Output Regression | Skipped |
+| CI Pytest Suite (42224793965) | Phase B | Skipped |
+| CI Pytest Suite (42224793965) | Phase A | Job reported success: its clean-test and mock-harness steps were skipped, and only the docs-coupled test step ran, by design |
+
+All five required checks reported success: `verify_governance`, Pytest Phase A, Endpoint Coverage Report, OpenAPI Drift Detection and Non-Registry Dependency Check. No defect to file.
+
+**Limit:** the rule treats any path outside `claude/` and `docs/` as code. A governance PR that also changes `.claude_current_state.json`, as most sprint, planning and closure PRs do, still runs every suite (seen on #2409 and #2410). This is the rule as ruled in `ESC-EXEC-20261105-05`.
+
+## 12. Document History
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 1.7 | 2026-12-23 | Sprint Execution Engine | ST-21 (EPIC-02, v9.21, BLG-OPS-211) — new §11: PR #2144 confirms that governance-only PRs skip the code-test suites; Document History renumbered §11→§12 |
 | 1.6 | 2026-11-24 | Sprint Execution Engine (agent-mediated, Infrastructure & Operations Owner role — §5.3) | ST-36 (EPIC-06, v9.18, BLG-OPS-206) — new §10: the E2E bundle is built once per Playwright run and served by the 8 shards and both visual jobs. Mean wall time 399s → 306s, runner time 2322s → 1509s (4 before, 2 after runs). Former §10 Document History renumbered to §11. |
 | 1.5 | 2026-09-10 | Sprint Execution Engine (agent-mediated, Infrastructure & Operations Owner role — §5.3) | ST-15 (EPIC-03, v9.3, BLG-OPS-97) — new §9 Shard Count Increase 4→8 Before/After Evidence: `playwright-e2e` shard count doubled (4→8); critical path 198.5s (prior §8.5 baseline) → 163.0s (8-shard, 2-run sample), a ~17.9% reduction. Former §9 Document History renumbered to §10. |
 | 1.4 | 2026-09-08 | Sprint Execution Engine (agent-mediated, QA & Testing Owner role — §5.3) | ST-12 (EPIC-03, v9.2, BLG-QA-147) — new §8.5 first trend re-measurement (day 0 → day 1 against the §8.2 budget). Playwright critical path flat/improved (210.6s → 198.5s excl. one investigated non-suite outlier); backend pytest unchanged (86.75s). No breach. |
