@@ -29,9 +29,11 @@ from database import (
     is_month_end_evaluated,
     record_momentum_signal_run,
     get_momentum_signal_run,
+    get_latest_momentum_signal_run,
 )
 from services.ticker_universe_service import get_all_tickers
 
+from config import MA_PERIOD, MOMENTUM_LOOKBACK_DAYS, TOP_N_SIGNALS
 from utils.pricing import get_live_fx_rate
 from utils.formatting import decimal_to_float
 from .sizing_service import size_position, size_batch_inv_vol
@@ -77,6 +79,10 @@ def generate_momentum_signals(
     print("\n" + "="*70)
     print("🎯 GENERATING MOMENTUM SIGNALS")
     print("="*70)
+    # BLG-BE-207: only a run with the strategy_rules.md §8.4 settings may set the
+    # ranking that the month-end job tests and Positions shows.
+    is_strategy_ranking = (lookback_days, top_n, ma_period) == (
+        MOMENTUM_LOOKBACK_DAYS, TOP_N_SIGNALS, MA_PERIOD)
     
     portfolio = get_portfolio()
     if not portfolio:
@@ -340,7 +346,8 @@ def generate_momentum_signals(
     
     if not signals:
         print("⚠️  No qualifying signals found\n")
-        _record_run_completed(portfolio_id, signal_date_str, [])
+        if is_strategy_ranking:
+            _record_run_completed(portfolio_id, signal_date_str, [])
         return {
             "signals_generated": 0,
             "new_signals": 0,
@@ -384,7 +391,8 @@ def generate_momentum_signals(
         create_signal(portfolio_id, decimal_to_float(signal_data))
     
     print(f"✓ Saved {len(signals_sorted)} signals\n")
-    _record_run_completed(portfolio_id, signal_date_str, [s['ticker'] for s in signals_sorted])
+    if is_strategy_ranking:
+        _record_run_completed(portfolio_id, signal_date_str, [s['ticker'] for s in signals_sorted])
     print("="*70 + "\n")
     
     return {
@@ -429,9 +437,69 @@ def _month_end_to_evaluate(now: datetime) -> Optional[datetime]:
     hour, minute = MONTH_END_JOB_TIME_UTC
     for days_back in range(MONTH_END_CATCH_UP_DAYS + 1):
         due = (now - timedelta(days=days_back)).replace(hour=hour, minute=minute, second=0, microsecond=0)
-        if due <= now and due.weekday() < 5 and _is_last_trading_day_of_month(due):
+        if due <= now and _is_rebalance_day(due):
             return due
     return None
+
+
+def _is_rebalance_day(day: datetime) -> bool:
+    """True if the month-end job evaluates §8.4 for `day`: a weekday that is the
+    last trading day of its month. The weekday test matters because
+    _is_last_trading_day_of_month is also True for a weekend that ends a month."""
+    return day.weekday() < 5 and _is_last_trading_day_of_month(day)
+
+
+def next_rebalance(today: datetime, market: str) -> Dict:
+    """The next month-end rebalance evaluation day on or after `today`, and how
+    many trading days are left to it (0 on the day itself), for GET /positions
+    (ST-01, BLG-FEAT-105). Uses the month-end job's own test. `market` is not
+    used yet: ST-45 (BLG-BE-187) gives each market its exchange calendar here."""
+    day, trading_days = today, 0
+    while not _is_rebalance_day(day):
+        day += timedelta(days=1)
+        if day.weekday() < 5:
+            trading_days += 1
+    return {
+        "next_rebalance_date": day.strftime('%Y-%m-%d'),
+        "trading_days_to_rebalance": trading_days,
+    }
+
+
+def add_month_end_ranking_fields(positions: List[Dict]) -> None:
+    """Add the month-end ranking fields to GET /positions rows, in place (ST-01,
+    BLG-FEAT-105; position_endpoints.md §GET /positions). Display only: the
+    month-end job reads its own run (get_momentum_signal_run).
+
+    The job often starts after midnight UTC, so a month-end it can still evaluate
+    stays the next rebalance (0 trading days left) until it has done so.
+
+    A failed read leaves the ranking fields null, or the date at the next
+    month-end, and is logged, so it never fails the positions list."""
+    if not positions:
+        return
+    now = datetime.now(timezone.utc)
+    run, rebalance_from = None, now
+    try:
+        portfolio = get_portfolio()
+        if portfolio:
+            run = get_latest_momentum_signal_run(str(portfolio['id']))
+            due = _month_end_to_evaluate(now)
+            if due and due.date() < now.date() and not is_month_end_evaluated(
+                    str(portfolio['id']), due.strftime('%Y-%m-%d')):
+                rebalance_from = due
+    except Exception as exc:
+        print(f"⚠️  Could not read the latest momentum ranking or month-end evaluation: {exc}")
+    ranking = run["tickers_ranked"] if run else []
+    for pos in positions:
+        # The rows show UK tickers without ".L"; the ranking stores them with it.
+        ticker = pos["ticker"]
+        if pos["market"] == "UK" and not ticker.endswith(".L"):
+            ticker = f"{ticker}.L"
+        in_ranking = ticker in ranking
+        pos["in_top_ranking"] = in_ranking if run else None
+        pos["momentum_rank"] = ranking.index(ticker) + 1 if in_ranking else None
+        pos["ranking_run_date"] = run["run_date"] if run else None
+        pos.update(next_rebalance(rebalance_from, pos["market"]))
 
 
 def _ranking_window(month_end: datetime):
@@ -599,8 +667,8 @@ def generate_rebalance_exit_signals() -> Dict:
         # §8.4 precedence: §8.1 governs a position at its trailing stop, but
         # only after grace (§8.1 is inactive during grace, §6.3).
         current_price = pos.get('current_price', 0) or 0
-        current_stop = pos.get('current_stop', 0) or 0
-        if current_stop > 0 and current_price <= current_stop and not _in_grace_period(pos, now):
+        current_stop = pos.get('current_stop') or pos.get('initial_stop') or 0
+        if current_stop > 0 and 0 < current_price <= current_stop and not _in_grace_period(pos, now):
             continue  # Stop already triggered (grace as of now, like the prices) — exit_rebalance is redundant
 
         is_uk = pos['market'] == 'UK'

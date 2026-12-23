@@ -77,6 +77,9 @@ import { GRACE_PERIOD_DAYS, ATR_PERIOD_DAYS } from "../constants/strategy";
 import StaleMarker, { STALE_EXPLANATION_POSITIONS } from "../components/ui/StaleMarker";
 import SplitConfirmDialog, { SplitDetectedButton, splitPausedLine } from "../components/positions/SplitConfirmDialog";
 import { isSplitPending } from "../lib/exitCondition";
+import { nextRebalanceText, rankingDetailText } from "../lib/monthEndRanking";
+import OutsideRankingMarker from "../components/positions/OutsideRankingMarker";
+import OpenR from "../components/positions/OpenR";
 import { FOCUS_RING } from "../lib/focusRing";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
@@ -922,6 +925,7 @@ function PositionDetailGrid({ position, currency, drawdownActive }) {
       <DetailItem label="Earnings"><PositionEarningsValue ticker={position.ticker} market={position.market} /></DetailItem>
       <DetailItem label="Alerts"><AlertsCell position={position} /></DetailItem>
       <DetailItem label="Last reviewed"><LastReviewedValue position={position} drawdownActive={drawdownActive} /></DetailItem>
+      <DetailItem label="Momentum ranking">{rankingDetailText(position)}</DetailItem>
       <DetailItem label="Stop provenance">
         {isStopFrozen(position) ? <span className="text-app-muted text-xs">—</span> : <StopProvenanceLine position={position} currency={currency} />}
       </DetailItem>
@@ -1034,9 +1038,12 @@ function PositionDecisionCard({ position, expanded, highlighted, onToggle, drawd
     >
       <div className="p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-semibold text-slate-900 dark:text-white">{position.ticker}</span>
-            <MarketPill market={position.market} />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-slate-900 dark:text-white">{position.ticker}</span>
+              <MarketPill market={position.market} />
+            </div>
+            <OutsideRankingMarker position={position} />
           </div>
           <ActionNeeded position={position} onConfirmSplit={actionProps?.onConfirmSplit} />
         </div>
@@ -1058,9 +1065,15 @@ function PositionDecisionCard({ position, expanded, highlighted, onToggle, drawd
         </dl>
 
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-xs text-app-muted">P&amp;L</span>
-            <PnlPercent position={position} />
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xs text-app-muted">P&amp;L</span>
+              <PnlPercent position={position} />
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xs text-app-muted">Open R</span>
+              <OpenR position={position} />
+            </div>
           </div>
           <button
             type="button"
@@ -1314,23 +1327,17 @@ export default function Positions() {
   };
 
   // FIXED: handleExit passes exitData through to mutation
-  const handleExit = (exitData) => {
+  // ST-03 (BLG-FE-232, v9.21): a failed guard rejects, so ExitModal shows it in
+  // its inline error instead of a browser alert. Nothing was sent, so the error
+  // has the 4xx shape and reads "Nothing was changed for this position."
+  const handleExit = async (exitData) => {
     console.log("handleExit called with:", exitData);
 
-    if (!exitData.position_id) {
-      alert("Invalid position data");
-      return;
-    }
-
-    if (!exitData.shares || exitData.shares <= 0) {
-      alert("Invalid number of shares");
-      return;
-    }
-
-    if (!exitData.exit_price || exitData.exit_price <= 0) {
-      alert("Invalid exit price");
-      return;
-    }
+    let invalid = null;
+    if (!exitData.position_id) invalid = "Invalid position data";
+    else if (!(exitData.shares > 0)) invalid = "Invalid number of shares";
+    else if (!(exitData.exit_price > 0)) invalid = "Invalid exit price";
+    if (invalid) throw Object.assign(new Error(invalid), { status: 400, data: { detail: invalid } });
 
     // ST-21 (BLG-BE-228, v9.19): return the promise, so ExitModal disables its
     // button ("Exiting…") while the request runs. With mutate() the button
@@ -1345,6 +1352,7 @@ export default function Positions() {
   // part of the decision-first table.
   const openPositionsByEntry = useMemo(() => allPositions.filter((p) => p.status === "open"), [positions]); // eslint-disable-line react-hooks/exhaustive-deps
   const openPositions = useMemo(() => sortByUrgency(openPositionsByEntry), [positions]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nextRebalance = nextRebalanceText(openPositions);
   const openTradePlan = (position) =>
     navigate(`/TradePlan?position_id=${position.id}&ticker=${position.ticker}&market=${position.market}`);
 
@@ -1352,9 +1360,17 @@ export default function Positions() {
     <div className="space-y-6">
       <PageHeader
         title={PAGE_LABELS.Positions}
-        description={`${openPositions.length} active position${
-          openPositions.length !== 1 ? "s" : ""
-        }`}
+        description={
+          <>
+            {`${openPositions.length} active position${openPositions.length !== 1 ? "s" : ""}`}
+            {nextRebalance && (
+              <>
+                {" · "}
+                <span data-testid="next-rebalance-date">{nextRebalance}</span>
+              </>
+            )}
+          </>
+        }
         actions={
           // ST-12 follow-up (v9.15): wraps at phone width now that the header
           // also carries the Daily Monitor button.
@@ -1492,7 +1508,8 @@ export default function Positions() {
             })}
           </ul>
           ) : (
-          <DataTable>
+          // Narrower cells than the shared table's: nine columns fit a 1280px page.
+          <DataTable className="[&_th]:px-3 [&_td]:px-3">
             <TableHeader>
               <TableHead className="w-12 px-3"><span className="sr-only">Details</span></TableHead>
               <TableHead>Ticker</TableHead>
@@ -1505,6 +1522,7 @@ export default function Positions() {
               </TableHead>
               <TableHead title="Distance from the price to the trailing stop, in R and %">To stop</TableHead>
               <TableHead className="text-right">P&amp;L %</TableHead>
+              <TableHead className="text-right" title="Profit or loss since entry as a multiple of the initial risk (entry to initial stop)">Open R</TableHead>
               <TableHead>Action needed</TableHead>
               <TableHead>Actions</TableHead>
             </TableHeader>
@@ -1536,6 +1554,7 @@ export default function Positions() {
                           </span>
                           <MarketPill market={position.market} />
                         </div>
+                        <OutsideRankingMarker position={position} />
                       </TableCell>
 
                       <TableCell className="text-slate-700 dark:text-slate-300">
@@ -1552,6 +1571,10 @@ export default function Positions() {
 
                       <TableCell className="text-right">
                         <PnlPercent position={position} />
+                      </TableCell>
+
+                      <TableCell className="text-right">
+                        <OpenR position={position} />
                       </TableCell>
 
                       <TableCell>
@@ -1577,7 +1600,7 @@ export default function Positions() {
                         data-detail-for={position.ticker}
                         className="bg-slate-50/60 dark:bg-slate-800/20"
                       >
-                        <td colSpan={8} className="px-6 py-4">
+                        <td colSpan={9} className="px-6 py-4">
                           <PositionDetailGrid position={position} currency={currency} drawdownActive={drawdownActive} />
                         </td>
                       </tr>

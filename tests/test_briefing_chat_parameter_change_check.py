@@ -128,6 +128,15 @@ def _run(fn, *args, outputs):
     return result, create, sample
 
 
+def _withheld(text):
+    """The notes of a field whose model text was withheld (ST-08, v9.21)."""
+    return [{"kind": "withheld", "text": text}]
+
+
+def _no_notes(actions):
+    return [{**a, "description_notes": []} for a in actions]
+
+
 def _results(db):
     return [c.kwargs["compliance_check_result"] for c in db.create_claude_audit_entry.call_args_list]
 
@@ -152,8 +161,8 @@ class TestBriefing:
         actions = [{"type": "HOLD", "ticker": "VOD.L", "description": HOLD_TEXT}]
         result, create, _ = _run("generate_daily_briefing", outputs=[_body(ADVICE, actions)] * 2)
         assert create.call_count == 2
-        assert result["summary"] == BRIEFING_SUMMARY_WITHHELD
-        assert result["actions"] == actions
+        assert (result["summary"], result["summary_notes"]) == ("", _withheld(BRIEFING_SUMMARY_WITHHELD))
+        assert result["actions"] == _no_notes(actions)
         assert _results(db) == ["fail_regenerate:trading_change", "fail_fallback:trading_change"]
 
     def test_second_failure_in_exit_action_keeps_type_and_ticker(self, db):
@@ -163,14 +172,16 @@ class TestBriefing:
                    {"type": "HOLD", "ticker": "VOD.L", "description": HOLD_TEXT}]
         result, _, _ = _run("generate_daily_briefing", outputs=[_body(summary, actions)] * 2)
         assert result["summary"] == summary
-        assert result["actions"][0] == {"type": "EXIT", "ticker": "NVDA", "description": BRIEFING_ACTION_WITHHELD}
-        assert result["actions"][1] == actions[1]
+        assert result["actions"][0] == {"type": "EXIT", "ticker": "NVDA", "description": "",
+                                        "description_notes": _withheld(BRIEFING_ACTION_WITHHELD)}
+        assert result["actions"][1:] == _no_notes(actions[1:])
         assert _results(db)[-1] == "fail_fallback:trading_change"
 
     def test_fallback_result_keeps_stop_time_result(self, db):
         actions = [{"type": "MONITOR", "ticker": "NVDA", "description": "NVDA is close to its stop."}]
         result, _, _ = _run("generate_daily_briefing", outputs=[_body(ADVICE, actions)] * 2)
-        assert result["actions"][0]["description"].startswith("NVDA is close to its stop. (NVDA stop")
+        assert result["actions"][0]["description"] == "NVDA is close to its stop."
+        assert [n["kind"] for n in result["actions"][0]["description_notes"]] == ["stop_time"]
         assert _results(db)[-1] == "fail_fallback:trading_change+stop_time_missing_appended"
 
     def test_deterministic_exit_and_hold_actions_pass_first_time(self, db):
@@ -180,7 +191,7 @@ class TestBriefing:
         result, create, _ = _run("generate_daily_briefing", outputs=[_body(summary, actions)])
         assert create.call_count == 1
         assert result["summary"] == summary
-        assert result["actions"] == actions
+        assert result["actions"] == _no_notes(actions)
         assert _results(db) == ["pass"]
 
 
@@ -197,7 +208,7 @@ class TestChat:
     def test_second_failure_returns_withheld_message_without_answer_id(self, db):
         result, create, _ = _run("ai_chat", "Should I tighten my stop?", outputs=[ADVICE, ADVICE])
         assert create.call_count == 2
-        assert result["response"] == CHAT_WITHHELD_MESSAGE
+        assert (result["response"], result["response_notes"]) == ("", _withheld(CHAT_WITHHELD_MESSAGE))
         assert result["advisory"] is True
         assert "answer_id" not in result
         assert _results(db) == ["fail_regenerate:trading_change", "fail_fallback:trading_change"]
@@ -255,15 +266,15 @@ class TestRegenerationFailure:
              patch.dict("os.environ", {"ANTHROPIC_API_KEY": "k"}):
             result = ai_service.generate_daily_briefing()
         assert "error" not in result
-        assert result["summary"] == BRIEFING_SUMMARY_WITHHELD
-        assert result["actions"] == actions
+        assert (result["summary"], result["summary_notes"]) == ("", _withheld(BRIEFING_SUMMARY_WITHHELD))
+        assert result["actions"] == _no_notes(actions)
         assert _results(db) == ["fail_regenerate:trading_change", "fail_fallback:model_call_failed"]
 
     def test_briefing_keeps_first_output_with_fallback_when_regeneration_unparseable(self, db):
         actions = [{"type": "HOLD", "ticker": "VOD.L", "description": HOLD_TEXT}]
         result, _, _ = _run("generate_daily_briefing", outputs=[_body(ADVICE, actions), "not json"])
-        assert result["summary"] == BRIEFING_SUMMARY_WITHHELD
-        assert result["actions"] == actions
+        assert (result["summary"], result["summary_notes"]) == ("", _withheld(BRIEFING_SUMMARY_WITHHELD))
+        assert result["actions"] == _no_notes(actions)
         assert _results(db) == ["fail_regenerate:trading_change", "fail_fallback:trading_change"]
 
     def test_chat_returns_withheld_message_when_regeneration_raises(self, db):
@@ -272,14 +283,14 @@ class TestRegenerationFailure:
              patch.object(ai_service, "sample_ai_output"), \
              patch.dict("os.environ", {"ANTHROPIC_API_KEY": "k"}):
             result = ai_service.ai_chat("Should I tighten my stop?")
-        assert result["response"] == CHAT_WITHHELD_MESSAGE
+        assert (result["response"], result["response_notes"]) == ("", _withheld(CHAT_WITHHELD_MESSAGE))
         assert "answer_id" not in result
         assert _results(db) == ["fail_regenerate:trading_change", "fail_fallback:model_call_failed"]
 
     def test_briefing_null_actions_with_failing_summary_does_not_error(self, db):
         result, _, _ = _run("generate_daily_briefing",
                             outputs=[json.dumps({"summary": ADVICE, "actions": None})] * 2)
-        assert result["summary"] == BRIEFING_SUMMARY_WITHHELD
+        assert (result["summary"], result["summary_notes"]) == ("", _withheld(BRIEFING_SUMMARY_WITHHELD))
         assert result["actions"] == []
 
 
@@ -314,7 +325,7 @@ def test_briefing_exemption_logged_with_field(db, caplog):
     with caplog.at_level(logging.WARNING, logger="services.ai_service"):
         result, create, _ = _run("generate_daily_briefing", outputs=[_body(HOLD_TEXT, actions)])
     assert create.call_count == 1
-    assert result["actions"] == actions
+    assert result["actions"] == _no_notes(actions)
     assert any("endpoint=POST /ai/daily-briefing field=actions[0].description action=negation_exempt"
                in r.getMessage() for r in caplog.records)
 

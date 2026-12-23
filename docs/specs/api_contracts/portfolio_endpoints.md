@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.15.1
-**Last Updated:** 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — fetched-ATR no-stop 400: plain words, next step, period from ATR_PERIOD_DAYS); prior — 2026-11-04 (ST-01/ST-05, EPIC-01, v9.15, BLG-FE-244/BLG-FE-222 — POST /portfolio/position gains optional `pre_entry_override_acknowledged`; request ticker trimmed and upper-cased); prior — 2026-10-30 (ST-09, EPIC-02, v9.14, BLG-BE-190 — POST /portfolio/size examples recomputed with the corrected US formula `RiskAmount × FX / StopDistance`); prior history retained — see prior entries in version control
+**Version:** 2.16.0
+**Last Updated:** 2026-12-23 (ST-02 (EPIC-01, v9.21): a position with no stored trailing stop is judged on its initial stop); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — fetched-ATR no-stop 400: plain words, next step, period from ATR_PERIOD_DAYS); prior — 2026-11-04 (ST-01/ST-05, EPIC-01, v9.15, BLG-FE-244/BLG-FE-222 — POST /portfolio/position gains optional `pre_entry_override_acknowledged`; request ticker trimmed and upper-cased); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -147,7 +147,7 @@ The position objects returned here are a **summary shape**. Key omissions versus
 
 **`display_status`** *(v2.11.1 — ST-13, BLG-BE-149)*: `GRACE` before day 10; after that `PROFITABLE` when native P&L is above 0 and `LOSING` otherwise. Native P&L is `(current native price − native entry) × shares`, where the native entry is `fill_price` for US positions (else `entry_price × fx_rate`) and `entry_price` for UK. FX movement never changes the status, so the Risk page agrees with the lifecycle badge (`position_state`, `position_endpoints.md`) for every position.
 
-**`stop_distance_pct`** *(number or null, v9.11 — ST-13, BLG-BE-155)* is `(current price − current stop) / current price × 100` computed in the **native currency** (USD for US, GBP for UK), rounded to 2 d.p. It moves with price, not FX: deriving it from the GBP `current_price` (live FX) and `current_stop` (entry FX) would mix two rates. `null` when there is no current stop or no price. Negative when the price is below the stop. The Risk Dashboard's Stop Dist % column shows this value (`risk_dashboard.md` §6.2).
+**`stop_distance_pct`** *(number or null, v9.11 — ST-13, BLG-BE-155)* is `(current price − current stop) / current price × 100` computed in the **native currency** (USD for US, GBP for UK), rounded to 2 d.p. It moves with price, not FX: deriving it from the GBP `current_price` (live FX) and `current_stop` (entry FX) would mix two rates. `null` when there is no current stop or no price. Negative when the price is below the stop. The Risk Dashboard's Stop Dist % column shows this value (`risk_dashboard.md` §6.2). A position with no stored trailing stop uses its initial stop for this field and `current_stop` (v9.21).
 
 **`price_is_stale`** *(boolean, v9.11 — ST-10, BLG-BE-154)* is `true` when the live price fetch failed for this position and `current_price` (and the values derived from it: `current_value`, `pnl`, `pnl_pct`, and the portfolio-level totals) uses the last stored price. `false` when a live price was used. The Risk Dashboard and Dashboard show a stale marker for it (`risk_dashboard.md` §6.6, `dashboard.md` §4 Card 2). `entry_price` and `current_stop` are in GBP for every market: for US positions they are the native values divided by the entry `fx_rate` (`portfolio_service.py`, `risk_dashboard.md` §6.2). *(Corrected v9.11, ST-11: this note previously said `entry_price` was native currency, which the code has not returned.)* `fx_rate` is the stored rate at time of entry; `live_fx_rate` is the rate used for the current price conversion.
 
@@ -683,6 +683,7 @@ Errors use the standard error envelope from **conventions.md**.
 | 2.14.0 | 2026-10-29 | ST-04/ST-05 (EPIC-01, v9.14, BLG-BE-194/BLG-BE-169): `GET /portfolio` gains `fx_rate_source` (`live` / `last_known` / `constant`) and `fx_rate_as_of`. On an FX fetch failure `live_fx_rate` is the last good rate (`data_model.md` DS-37) before the 1.27 constant. |
 | 2.14.1 | 2026-10-30 | ST-09 (EPIC-02, v9.14, BLG-BE-190): `POST /portfolio/size` examples recomputed. `strategy_rules.md` v1.21 §4.1.3 states the US share formula `RiskAmount × FX / StopDistance` (FX is USD per £1); the old examples' 17.8571 shares matched no formula. The three examples now show 2.4360 shares (1.2180 after the 50% concentration reduction, and `max_affordable_shares` 1.6025 against £1,000 cash), with fees and heat impact computed by `size_position()`. No shape change. |
 | 2.15.0 | 2026-11-04 | ST-01/ST-05 (EPIC-01, v9.15, BLG-FE-244/BLG-FE-222): `POST /portfolio/position` gains the optional `pre_entry_override_acknowledged` boolean. When `true`, one `pre_entry_override` red-flag event is written with `context.source: "trade_entry"`. The request `ticker` is trimmed and upper-cased before use. Response unchanged. |
+| 2.16.0 | 2026-12-23 | ST-02 (EPIC-01, v9.21): a position with no stored trailing stop is judged on its initial stop. |
 | 2.15.1 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14; BLG-UX-06 copy part): `POST /portfolio/position` fetched-ATR no-stop `400` drops "strategy_rules.md §5 gives no stop", ends with a next step and names the ATR period from `ATR_PERIOD_DAYS`. Wording only; the reject rule is unchanged. |
 
 ---

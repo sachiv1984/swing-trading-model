@@ -66,7 +66,7 @@ test('SC-HW-01: /Help shows four sections in order under one h1', async ({ page 
   await expect(page.getByTestId('help-section-what')).toContainText('it never places a trade or decides for you');
 });
 
-test('SC-HW-02: the five core terms are defined with the strategy constants', async ({ page }) => {
+test('SC-HW-02: the nine core terms are defined with the strategy constants', async ({ page }) => {
   await page.goto('/#/Help');
   const term = (id) => page.getByTestId(`help-term-${id}`);
   await expect(term('r').locator('dt')).toHaveText('R', { timeout: 15000 });
@@ -78,6 +78,14 @@ test('SC-HW-02: the five core terms are defined with the strategy constants', as
   await expect(term('grace').locator('dd')).toContainText('The first 10 calendar days after entry');
   await expect(term('regime').locator('dt')).toHaveText('Market regime');
   await expect(term('regime').locator('dd')).toContainText('above its 200-day moving average (risk-on) or below it (risk-off)');
+  await expect(page.locator('[data-testid^="help-term-"] dt')).toHaveText([
+    'R', 'Open R', 'ATR (Average True Range)', 'Grace period', 'Profit-aware stop', 'Market regime',
+    'Month-end rebalance', 'Outside ranking', 'Portfolio heat',
+  ]);
+  await expect(term('open-r').locator('dd')).toContainText('profit or loss so far, measured in R');
+  await expect(term('profit-stop').locator('dd')).toContainText('After the grace period, once a position is in profit, its stop follows more closely (2× ATR instead of 5×) and is never set below your entry');
+  await expect(term('rebalance').locator('dd')).toContainText('It appears on Signals as "Month-End Exit" that night or the next morning');
+  await expect(term('outside-ranking').locator('dd')).toContainText('not in the latest momentum ranking');
   await expect(term('heat').locator('dt')).toHaveText('Portfolio heat');
   await expect(term('heat').locator('dd')).toContainText('if every open position hit its stop, as a percentage of the portfolio');
   // No strategy-rule § reference in the visible text (ST-04 rule).
@@ -159,10 +167,11 @@ test('SC-HW-06: the palette lists "How this works" and opens /Help', async ({ pa
 test('SC-HW-07: the daily routine links follow the Today list order', async ({ page }) => {
   await page.goto('/#/Help');
   const steps = page.getByTestId('help-routine-step');
-  await expect(steps).toHaveCount(4, { timeout: 15000 });
+  await expect(steps).toHaveCount(5, { timeout: 15000 });
   const hrefs = await steps.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toEqual(['#/', '#/Positions', '#/Positions', '#/Signals']);
-  await expect(steps.locator('a')).toHaveText(['Dashboard', 'Positions', 'Positions', 'Signals']);
+  expect(hrefs).toEqual(['#/', '#/Positions', '#/Positions', '#/Positions', '#/Signals']);
+  await expect(steps.locator('a')).toHaveText(['Dashboard', 'Positions', 'Positions', 'Positions', 'Signals']);
+  await expect(steps.nth(2)).toContainText('outside the momentum ranking, before the rebalance on the last trading day'); // after Exits due
 });
 
 test('SC-HW-08: the data table lists the nine services and links Telegram to its preferences', async ({ page }) => {

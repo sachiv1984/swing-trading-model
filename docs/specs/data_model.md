@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.84
-**Last Updated:** 2026-12-23 (ST-28, EPIC-03, v9.21, BLG-BE-247 — DS-46 live reads on production and staging; no schema change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50: the scheduled refresh is a second writer; no schema change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50 (v2.82): `us_earnings_calendar`); prior history retained — see prior entries in version control
+**Version:** 2.85
+**Last Updated:** 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: only a run with the §8.4 settings writes a marker; no schema change); prior — 2026-12-23 (ST-28, EPIC-03, v9.21, BLG-BE-247 — DS-46 live reads on production and staging; no schema change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50: the scheduled refresh is a second writer; no schema change); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -3739,7 +3739,9 @@ Expect 2 rows, both `is_nullable = NO`.
 
 **Story:** ST-30 and ST-32 (EPIC-05, v9.15) — `BLG-OPS-190`, `BLG-OPS-192`.
 
-**Rationale:** the month-end rebalance job (`POST /signals/rebalance-exit`, `strategy_rules.md` §8.4) ranks open positions against today's momentum signal run. Until v2.68 it read that ranking from the signal rows dated today, because `generate_momentum_signals` stored no record that a run had finished. Two cases could not be told apart. A run that found no qualifying tickers wrote no rows, so the job returned a false 503 and made none of the §8.4 recommendations the empty ranking implies (`BLG-OPS-192`). A run that failed part way could leave some rows, so the job ranked on an incomplete run without warning (`BLG-OPS-190`). Each completed run now writes one row here, after its signals are saved, listing the tickers it ranked (possibly none). The rebalance job reads the latest row for today: none means the run is missing (503, unchanged); an empty list is an empty ranking.
+**Rationale:** the month-end rebalance job (`POST /signals/rebalance-exit`, `strategy_rules.md` §8.4) ranks open positions against today's momentum signal run. Until v2.68 it read that ranking from the signal rows dated today, because `generate_momentum_signals` stored no record that a run had finished. Two cases could not be told apart. A run that found no qualifying tickers wrote no rows, so the job returned a false 503 and made none of the §8.4 recommendations the empty ranking implies (`BLG-OPS-192`). A run that failed part way could leave some rows, so the job ranked on an incomplete run without warning (`BLG-OPS-190`). Each completed run with the §8.4 settings now writes one row here, after its signals are saved, listing the tickers it ranked (possibly none). The rebalance job reads the latest row for today: none means the run is missing (503, unchanged); an empty list is an empty ranking.
+
+**Which runs write a marker (v2.85, BLG-BE-207):** only runs with the `strategy_rules.md` §8.4 settings (252-day lookback, top 5, 200-day average). A run with other settings saves its signals and leaves the stored ranking as it was.
 
 **Deploy order:** not a risk. `database.ensure_momentum_signal_runs_table()` runs the Up Migration's `CREATE TABLE IF NOT EXISTS` on first use, the same pattern as `fx_rate_last_good` (DS-37). The first momentum run after deploy writes the first row. A month-end that falls between deploy and that run returns 503 (no marker yet), the same as a missing run before v2.68. The marker write is fail-safe: if it fails, the error is logged and the run still returns; the rebalance job then reports the run as missing (a false alert, never a ranking built from an incomplete run).
 
@@ -3769,7 +3771,7 @@ ON momentum_signal_runs (portfolio_id, run_date DESC, completed_at DESC);
 | `tickers_ranked` | JSON array of the tickers the run ranked, the tickers of the signals it saved. `[]` when none qualified |
 | `ranked_count` | Length of `tickers_ranked` |
 
-One row per completed run; a day with two runs (for example a manual `POST /signals/generate` after the scheduled one) has two rows, and the latest `completed_at` wins. Rows are not pruned: one or two rows per weekday is well under 1,000 a year.
+One row per completed run with the §8.4 settings (above); a day with two runs (for example a manual `POST /signals/generate` after the scheduled one) has two rows, and the latest `completed_at` wins. Rows are not pruned: one or two rows per weekday is well under 1,000 a year.
 
 ### Down Migration (v2.68 → v2.67)
 
@@ -4404,6 +4406,6 @@ FROM us_earnings_calendar;
 
 ---
 
-**Document Version:** 2.83
+**Document Version:** 2.85
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50: the scheduled refresh is a second writer (v2.83))
+**Last Review:** 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: which runs write a marker (v2.85))

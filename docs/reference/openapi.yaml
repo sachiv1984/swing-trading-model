@@ -2,7 +2,14 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.67.0
+  version: 3.71.0
+  # v3.71.0 (2026-12-23, ST-01/ST-02, EPIC-01, v9.21, BLG-BE-207): GET /positions gains stop_distance_r and stop_is_stored; POST /signals/generate
+  # with non-default settings does not set the month-end ranking. No new path.
+  # v3.70.0 (2026-12-23, ST-02, EPIC-01, v9.21, BLG-FEAT-106): GET /positions gains open_r. No new path.
+  # v3.69.0 (2026-12-23, ST-08, EPIC-01, v9.21, BLG-UX-07): POST /ai/daily-briefing and POST /ai/chat gain *_notes
+  # lists for code-written text (new AiAppNotes schema). No new path.
+  # v3.68.0 (2026-12-23, ST-01, EPIC-01, v9.21, BLG-FEAT-105): GET /positions gains in_top_ranking, momentum_rank,
+  # ranking_run_date, next_rebalance_date and trading_days_to_rebalance. No new path.
   # v3.67.0 (2026-12-23, ST-30, EPIC-03, v9.21, BLG-SEC-47): every response except GET /health sends
   # Cache-Control: no-store and Pragma: no-cache (shared headers in components/headers; conventions.md §2.3). No new path.
   # v3.65.0 (2026-12-23, ST-13, EPIC-02, v9.21, BLG-OPS-239): GET /health/scheduler reports stored runs, which survive a
@@ -3021,6 +3028,7 @@ paths:
     post:
       tags: [Signals]
       summary: Generate momentum signals
+      description: Only a run with the default parameters sets the ranking used by the month-end rebalance and GET /positions (v9.21 ST-01, BLG-BE-207).
       parameters:
         - in: query
           name: lookback_days
@@ -4339,7 +4347,9 @@ paths:
                   summary:
                     type: string
                     nullable: true
-                    description: Plain-English portfolio summary (2-4 sentences).
+                    description: Plain-English portfolio summary (2-4 sentences). Model text only; empty when withheld.
+                  summary_notes:
+                    $ref: "#/components/schemas/AiAppNotes"
                   actions:
                     type: array
                     items:
@@ -4352,6 +4362,9 @@ paths:
                           type: string
                         description:
                           type: string
+                          description: Model text only; empty when withheld.
+                        description_notes:
+                          $ref: "#/components/schemas/AiAppNotes"
                   generated_at:
                     type: string
                     format: date-time
@@ -4424,7 +4437,9 @@ paths:
                 properties:
                   response:
                     type: string
-                    description: AI-generated answer grounded in live portfolio state.
+                    description: AI-generated answer grounded in live portfolio state. Model text or a fixed fallback message; empty when withheld.
+                  response_notes:
+                    $ref: "#/components/schemas/AiAppNotes"
                   advisory:
                     type: boolean
                     description: Always true.
@@ -7445,6 +7460,60 @@ components:
               enum: [missing_data]
               nullable: true
               description: v9.10 ST-12 (BLG-FE-196) — why the position is UNKNOWN. missing_data = no entry price, current price or entry date. Null for every other state. v9.10 ST-11 (BLG-SPEC-185) removed flat_after_grace — post-grace states follow strategy_rules.md §9's P&L sign.
+            open_r:
+              type: number
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-02 (BLG-FEAT-106) — open R multiple, (price - entry) / (entry - initial stop), from unrounded native prices. Null while a split is pending or without a usable initial stop.
+            stop_distance_r:
+              type: number
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-02 — distance to the trailing stop in R, (price - trailing stop) / (entry - initial stop), from unrounded native prices. Null while a split is pending, or without a usable initial stop. A position with no stored trailing stop uses its initial stop.
+            stop_is_stored:
+              type: boolean
+              readOnly: true
+              description: v9.21 ST-02 — false when no trailing stop is stored and the stop fields use the initial stop.
+            in_top_ranking:
+              type: boolean
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-01 (BLG-FEAT-105) — true when the ticker is in the latest completed momentum run's ranking (DS-39). Null when no run with the default settings has completed or the ranking could not be read.
+            momentum_rank:
+              type: integer
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-01 — 1-based place in that ranking; null when not in it.
+            ranking_run_date:
+              type: string
+              format: date
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-01 — that run's date.
+            next_rebalance_date:
+              type: string
+              format: date
+              readOnly: true
+              description: v9.21 ST-01 — the next month-end rebalance evaluation day on or after today (UTC), by the month-end job's own test. A past month-end the job has not evaluated yet, and still can (up to 7 days), stays here until it has.
+            trading_days_to_rebalance:
+              type: integer
+              readOnly: true
+              description: v9.21 ST-01 — trading days after today up to and including next_rebalance_date; 0 on the day itself.
+
+    AiAppNotes:
+      type: array
+      description: |
+        v9.21 ST-08 (BLG-UX-07). Text written by the app's code about one AI text field, in display order.
+        Empty when there is none. The model's own text is never in here.
+      items:
+        type: object
+        required: [kind, text]
+        properties:
+          kind:
+            type: string
+            enum: [stop_time, ticker_outside_context, withheld]
+          text:
+            type: string
 
     PortfolioSnapshot:
       type: object

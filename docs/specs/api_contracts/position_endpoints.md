@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.27.0
-**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — POST /positions/{position_id}/exit: exit_reason accepts Rebalance Exit); prior — 2026-12-15 (ST-21, EPIC-03, v9.19, BLG-BE-228 — POST /positions/{position_id}/exit: optional idempotency_key makes a repeated submit record once (already_recorded on the replay); the exit is one locked transaction; new 409 for a position changed mid-exit. Numbered 2.26.0 because EPIC-05's branch holds 2.25.0); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — POST /positions/nightly-stop-update `splits` gains `notices_caught_up`; a newly recorded split writes one split_to_confirm notification); prior history retained — see prior entries in version control
+**Version:** 2.30.0
+**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — GET /positions gains stop_distance_r; a null trailing stop no longer fails the request); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — GET /positions gains open_r); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — GET /positions gains five month-end ranking fields); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,9 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.30.0 | 2026-12-23 | ST-02 (EPIC-01, v9.21): `GET /positions` gains `stop_distance_r`, the distance to the trailing stop in R from unrounded native prices, and `stop_is_stored`. Additive. A position with no stored trailing stop no longer fails the request; every stop field falls back to its initial stop. |
+| 2.29.0 | 2026-12-23 | ST-02 (BLG-FEAT-106, EPIC-01, v9.21): `GET /positions` gains `open_r`, the open position's R multiple from unrounded native prices (`metrics_definitions.md` §Open R). Additive. |
+| 2.28.0 | 2026-12-23 | ST-01 (BLG-FEAT-105, EPIC-01, v9.21): `GET /positions` gains `in_top_ranking`, `momentum_rank`, `ranking_run_date`, `next_rebalance_date` and `trading_days_to_rebalance`: the holding's place in the latest momentum ranking and the next month-end rebalance day (`strategy_rules.md` §8.4). Additive, display only. |
 | 2.27.0 | 2026-12-22 | ST-28 (BLG-SPEC-206, EPIC-05, v9.20): `POST /positions/{position_id}/exit` accepts `exit_reason` `Rebalance Exit` (§8.4 Month-end rebalance exit; `data_model.md` DS-47). Additive. |
 | 2.26.0 | 2026-12-15 | ST-21 (BLG-BE-228, EPIC-03, v9.19): `POST /positions/{position_id}/exit` gains optional `idempotency_key` (UUID, DS-44): a repeat of a recorded request writes nothing and returns the first result with `already_recorded: true`; a reused key with different details returns 409. The exit's trade row, position and cash are one transaction that locks the position; new 409 for a position changed mid-exit. Numbered 2.26.0 because EPIC-05 held 2.25.0. Changelog row added at the EPIC-05 merge (it was missing from EPIC-03). |
 | 2.25.0 | 2026-12-14 | ST-32 (BLG-BE-231, EPIC-05, v9.19): `POST /positions/nightly-stop-update` `splits` gains `notices_caught_up`; split detection writes one `split_to_confirm` notification per newly recorded split, and the nightly run catches up a missing notice for an already-pending split. `data_model.md` DS-45. |
@@ -122,6 +125,9 @@ This endpoint does **not** use the standard `{ status, data }` response envelope
     "shares": 10.5,
     "current_price": 623.00,
     "current_price_native": 850.00,
+    "open_r": 2.961039,
+    "stop_distance_r": 0.272727,
+    "stop_is_stored": true,
     "stop_price": 607.50,
     "stop_price_native": 829.00,
     "initial_stop": 545.00,
@@ -161,7 +167,12 @@ This endpoint does **not** use the standard `{ status, data }` response envelope
     "position_state": "PROFITABLE",
     "state_entered_at": "2026-07-01T09:00:00+00:00",
     "days_in_state": 14,
-    "lifecycle_reason": null
+    "lifecycle_reason": null,
+    "in_top_ranking": true,
+    "momentum_rank": 2,
+    "ranking_run_date": "2026-12-22",
+    "next_rebalance_date": "2026-12-31",
+    "trading_days_to_rebalance": 7
   }
 ]
 ```
@@ -173,6 +184,9 @@ This endpoint does **not** use the standard `{ status, data }` response envelope
 | `current_price` | GBP — used for portfolio calculations |
 | `current_price_native` | USD or GBP — used for display (what the trader sees in their broker) |
 | `price_is_stale` | *(v2.19.0, ST-07, BLG-BE-168)* `true` when the live price fetch failed and `current_price_native` is the last stored price (`positions.current_price`, or the entry price when none is stored); `current_price`, `pnl` and `pnl_percent` are derived from it. `false` when a live price was used. Same meaning as `GET /portfolio`'s field. The Positions page table and grid show the stale marker for it (`positions.md` §Stale Price Marker) |
+| `open_r` | `number` \| `null`. `(current price − entry price) ÷ (entry price − initial stop)` in native currency, from the prices before this row rounds them, to 6 dp (`metrics_definitions.md` §Open R). `null` while a split is pending, or when `initial_stop` is null, ≤ 0, or at or above the entry price. (v9.21 ST-02) |
+| `stop_distance_r` | `number` \| `null`. `(current price − trailing stop) ÷ (entry price − initial stop)` in native currency, on the same unrounded basis and to 6 dp (`positions.md` §Stop Distance). Negative below the stop. `null` when `open_r` has no usable initial stop or a split is pending. A position with no stored trailing stop uses its initial stop in every stop field. (v9.21 ST-02) |
+| `stop_is_stored` | `boolean`. `false` when no trailing stop is stored and the stop fields use the initial stop. Not displayed; the post-deploy stop health check alerts on it for a post-grace position. (v9.21 ST-02) |
 | `split_pending` | *(v2.23.0, ST-27, BLG-BE-223)* `null`, or the detected, unconfirmed stock split (`strategy_rules.md` §9.1) with the confirmation dialog's figures: `id`, `ratio` (new shares per old share), `ratio_label` (e.g. `"2:1"`), `effective_date`, `source` (`yahoo`), `detected_at`, `shares_before`, `shares_after` (`null` when quantity × ratio is not whole: the user enters the count), `shares_after_exact`, `shares_after_is_whole`, `entry_before`/`entry_after` and `stop_before`/`stop_after` (native), `cost_before`/`cost_after` (native; `cost_after` `null` until the count is known). While it is set: no exit is recommended (`risk_off_exit` is `false`), stop alerts are not sent, and the stop and ATR are not recalculated. `current_price_native` is the live post-split price, while `entry_price`, `shares` and the stops are still pre-split; `pnl` and `pnl_percent` are on the pre-split basis (live price × ratio), so they are economically correct. The lifecycle state is not recomputed while pending. Detection also runs (cached per ticker per day) before `GET /positions/analyze`, the stop alert run and the risk-off run act, so an ex-date load before the nightly run is not read as a breach |
 | `split_adjustments` | *(v2.23.0, ST-27)* Confirmed splits, oldest first: `ratio`, `effective_date`, `source`, `confirmed_at`, `shares_before`, `shares_after`. When present, `shares`, `entry_price`, `initial_stop` and the P&L are already split-adjusted (the stored entry fields are unchanged; `data_model.md` DS-42). `[]` when none |
 | `stop_price` | Current trailing stop in GBP. `0.0` during grace period |
@@ -208,6 +222,11 @@ This endpoint does **not** use the standard `{ status, data }` response envelope
 | `stop_frozen_reason` | `string` \| `null`. `"atr_unavailable"` when the last post-grace recompute (`GET /positions/analyze` or `POST /positions/nightly-stop-update`) kept the stored stop because no ATR was available; `null` otherwise. Cleared by the next post-grace recompute that has an ATR. Never set during grace, where the stop is frozen by rule (§6.3). An enum so later reasons need no new field. The Positions page shows "Stop frozen · ATR unavailable" when it is set and `grace_period` is false (`positions.md` §Frozen Stop Indicator). Stored in `positions.stop_frozen_reason` (DS-32). (v9.12 ST-15 BLG-FE-202) |
 | `stop_last_moved_date` | `string` (`YYYY-MM-DD`) \| `null`. The UTC date of the recompute that last raised this position's stored stop under the §7.3 ratchet: `GET /positions/analyze` (including the 16:00 UTC snapshot) or `POST /positions/nightly-stop-update` (its `run_date`). Unchanged by a recompute that keeps the stop and by an in-grace or skipped position. `null` until the first move after DS-40. Read-only. The Dashboard Today list's Stops moved group reads it (`dashboard.md` §1B). Stored in `positions.stop_last_moved_date`. (v9.17 ST-09 BLG-BE-205) |
 | `previous_stop` | `number` \| `null`. The stored stop, in the position's native currency, before the day's move recorded in `stop_last_moved_date`: the stop before the first raise on that UTC day, so a second raise the same day leaves it unchanged (80 → 85 at 16:00 then 85 → 90 at 22:30 returns `previous_stop` 80). Rounded to 2 dp. Pair it with `current_trailing_stop_native`, not the GBP `current_trailing_stop`. `null` until the first move. Read-only. Stored in `positions.previous_stop`. (v9.17 ST-09 BLG-BE-205) |
+| `in_top_ranking` | `boolean` \| `null`. `true` when the ticker is in the latest completed momentum run's stored ranking (`momentum_signal_runs.tickers_ranked`, `data_model.md` DS-39), otherwise `false`. `null` when no run with the §8.4 settings has completed (`POST /signals/generate` with its defaults), or when the ranking could not be read (logged; the request still succeeds). UK tickers are matched with their `.L` suffix, as the ranking stores them. (v9.21 ST-01 BLG-FEAT-105) |
+| `momentum_rank` | `integer` \| `null`. The holding's 1-based place in that ranking. `null` when it is not in it, or when `in_top_ranking` is `null`. Not displayed. (v9.21 ST-01) |
+| `ranking_run_date` | `string` (`YYYY-MM-DD`) \| `null`. That run's date. `null` when `in_top_ranking` is `null`. (v9.21 ST-01) |
+| `next_rebalance_date` | `string` (`YYYY-MM-DD`). The first day on or after today (UTC) that the month-end job (`POST /signals/rebalance-exit`) evaluates as the last trading day of the month, for the row's market. It uses the job's own test: weekdays only until ST-45 (BLG-BE-187) adds exchange holidays. The job often starts after midnight UTC, so a past month-end it has not evaluated yet, and still can (up to 7 days), stays here until it has. (v9.21 ST-01) |
+| `trading_days_to_rebalance` | `integer`. Trading days after today up to and including `next_rebalance_date`, on the same calendar. `0` on the day itself, and while a past month-end is still to be evaluated. (v9.21 ST-01) |
 
 > **Note:** For a summary view of open positions alongside portfolio totals, use `GET /portfolio`. This endpoint returns the full enriched position object including native prices, stop context, and journal fields; `GET /portfolio` returns a lighter position shape.
 

@@ -88,18 +88,12 @@ export function stopDistancePct(position) {
   return ((price - stop) / price) * 100;
 }
 
-// (current_price_native − current_trailing_stop_native) ÷ (entry_price − initial_stop).
-// null when the denominator is ≤ 0 or an input is missing.
+// GET /positions `stop_distance_r`: (price − trailing stop) ÷ (entry − initial stop),
+// computed on the server from unrounded native prices, like `open_r`. null when it
+// cannot be computed.
 export function stopDistanceR(position) {
   if (isSplitPending(position)) return null;
-  const price = toNumber(position?.current_price_native);
-  const stop = toNumber(position?.current_trailing_stop_native);
-  const entry = toNumber(position?.entry_price);
-  const initial = toNumber(position?.initial_stop);
-  if ([price, stop, entry, initial].some((v) => v == null || Number.isNaN(v))) return null;
-  const risk = entry - initial;
-  if (!(risk > 0)) return null;
-  return (price - stop) / risk;
+  return position?.stop_distance_r ?? null;
 }
 
 export function getUrgencyTier(position) {

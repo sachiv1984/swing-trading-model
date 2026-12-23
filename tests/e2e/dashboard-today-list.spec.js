@@ -3,6 +3,7 @@
  *
  * Spec: docs/specs/frontend/pages/dashboard.md v4.0 §1B (TL-01..TL-29); TL-30 (v4.4); TL-31 (v4.8, ST-17);
  *       TL-32..TL-34 and the Split to confirm group in TL-02/15/24/26 (v4.14, ST-32, EPIC-05, v9.19, BLG-BE-231)
+ *       SC-TL-35..38: the Month-end rebalance group (v4.16, ST-01, EPIC-01, v9.21, BLG-FEAT-105)
  * Design brief: docs/design/2026-11-03__release-v9.15/site-structure-phase1/decision_record.md §2.2
  *
  * Every scenario runs in the dark and the light theme. TL-09 and TL-10 (Stops moved) were added by
@@ -76,6 +77,11 @@ const splitPending = (ticker, ratioLabel = '2:1', effective = '2026-11-06', over
   split_adjustments: [],
   ...overrides,
 });
+// GET /positions month-end ranking fields (ST-01, v9.21); the ranking is Friday's.
+const outside = (ticker, overrides = {}) => pos({
+  ticker, in_top_ranking: false, momentum_rank: null, ranking_run_date: PREV_WEEKDAY,
+  next_rebalance_date: '2026-11-11', trading_days_to_rebalance: 2, ...overrides,
+});
 const graceLeft = (ticker, n) => pos({ ticker, grace_period: n != null, grace_days_remaining: n });
 const signal = (ticker, overrides = {}) => ({
   id: `sig-${ticker}`, ticker, market: 'US', status: 'new', signal_date: TODAY, rank: 1, ...overrides,
@@ -136,9 +142,9 @@ for (const theme of ['dark', 'light']) {
       expect(firstAfterTitle).toEqual({ followsTitle: true, beforeBriefing: true });
     });
 
-    test(`SC-TL-02 (${theme}): the groups render in the order regime, splits, exits, grace, stops, signals`, async ({ page }) => {
+    test(`SC-TL-02 (${theme}): the groups render in the order regime, splits, exits, rebalance, grace, stops, signals`, async ({ page }) => {
       await mockSources(page, {
-        positions: { body: [riskOff('RSK'), graceLeft('GRC', 1), moved('MOV', TODAY, 80, 85), splitPending('SPL')] },
+        positions: { body: [riskOff('RSK'), graceLeft('GRC', 1), moved('MOV', TODAY, 80, 85), splitPending('SPL'), outside('OUT')] },
         signals: { body: [signal('SIG')] },
       });
       await gotoDashboard(page);
@@ -146,7 +152,7 @@ for (const theme of ['dark', 'light']) {
       const order = await list(page).locator('[data-testid^="today-group-"]').evaluateAll(
         (els) => els.map((e) => e.getAttribute('data-testid'))
       );
-      expect(order).toEqual(['today-group-regime', 'today-group-splits', 'today-group-exits', 'today-group-grace', 'today-group-stops', 'today-group-signals']);
+      expect(order).toEqual(['today-group-regime', 'today-group-splits', 'today-group-exits', 'today-group-rebalance', 'today-group-grace', 'today-group-stops', 'today-group-signals']);
     });
 
     test(`SC-TL-03/04 (${theme}): regime shows US then UK with badges; UNKNOWN keeps its description; rows link to Signals`, async ({ page }) => {
@@ -265,7 +271,7 @@ for (const theme of ['dark', 'light']) {
       });
       await page.goto('/#/DashboardHome');
       await expect(list(page)).toBeVisible({ timeout: 10000 });
-      for (const g of ['regime', 'splits', 'exits', 'grace', 'stops', 'signals']) {
+      for (const g of ['regime', 'splits', 'exits', 'rebalance', 'grace', 'stops', 'signals']) {
         await expect(page.getByTestId(`today-skeleton-${g}`)).toHaveCount(1);
       }
       await expect(page.getByTestId('today-quiet')).toHaveCount(0);
@@ -388,6 +394,7 @@ for (const theme of ['dark', 'light']) {
       await gotoDashboard(page);
       await expect(page.getByTestId('today-error-splits')).toContainText("Couldn't load Split to confirm.", { timeout: 15000 });
       await expect(page.getByTestId('today-error-exits')).toContainText("Couldn't load Exits due.");
+      await expect(page.getByTestId('today-error-rebalance')).toContainText("Couldn't load Month-end rebalance.");
       await expect(page.getByTestId('today-error-grace')).toContainText("Couldn't load Grace ends today.");
       await expect(page.getByTestId('today-error-stops')).toContainText("Couldn't load Stops moved.");
       await expect(page.getByTestId('today-error-regime')).toContainText("Couldn't load Market regime.");
@@ -448,13 +455,13 @@ for (const theme of ['dark', 'light']) {
     });
 
     // ST-11 (EPIC-02, v9.18, BLG-UX-13): dashboard.md v4.4 §1B, TL-30.
-    // SC-TL-31 (dashboard.md v4.8 TL-31; ST-17, EPIC-03, v9.18): each of the four item links
+    // SC-TL-31 (dashboard.md v4.8 TL-31; ST-17, EPIC-03, v9.18): each of the item links
     // writes one due_today_action event and still navigates; regime rows and overflow links write none.
     test(`SC-TL-31 (${theme}): Today list item links record one Due today action each`, async ({ page }) => {
       await mockSources(page, {
         positions: {
           body: [
-            breached('BRC'), graceLeft('GRC', 1), moved('MOV', TODAY, 80, 85),
+            breached('BRC'), outside('OUT'), graceLeft('GRC', 1), moved('MOV', TODAY, 80, 85),
             ...['A', 'B', 'C', 'D', 'E'].map((t) => breached(`X${t}`)),
           ],
         },
@@ -469,6 +476,7 @@ for (const theme of ['dark', 'light']) {
       // once it acts on them, so the landing check is the path (and the exit dialog).
       const clicks = [
         [(p) => group(p, 'exits').getByRole('link', { name: 'Review exit for BRC' }), '#/Positions?exit=pos-BRC', /#\/Positions/, (p) => p.getByRole('dialog')],
+        [(p) => group(p, 'rebalance').getByRole('link', { name: 'Month-end rebalance on 11 Nov: 1 holding outside the ranking' }), '#/Positions', /#\/Positions$/],
         [(p) => group(p, 'grace').getByTestId('today-item-grace-GRC'), '#/Positions?position=pos-GRC', /#\/Positions/],
         [(p) => group(p, 'stops').getByTestId('today-item-stops-MOV'), '#/Positions?position=pos-MOV', /#\/Positions/],
         [(p) => group(p, 'signals').getByRole('link', { name: 'Research NEWA' }), '#/research/NEWA', /#\/research\/NEWA/],
@@ -591,6 +599,55 @@ for (const theme of ['dark', 'light']) {
       await expect(group(page, 'stops')).toHaveCount(0);
       await expect(page.getByTestId('today-skeleton-stops')).toHaveCount(0);
       await expect(list(page)).not.toContainText(/stops? moved/i);
+    });
+
+    test(`SC-TL-35 (${theme}): the month-end row counts the outside holdings, under a header with no count`, async ({ page }) => {
+      await mockSources(page, {
+        positions: { body: [outside('OUA'), outside('OUB'), outside('INR', { in_top_ranking: true, momentum_rank: 2 })] },
+      });
+      await gotoDashboard(page);
+      const rebalance = group(page, 'rebalance');
+      await expect(rebalance.getByTestId('today-header')).toHaveText('Month-end rebalance');
+      const row = rebalance.getByTestId('today-item-rebalance');
+      await expect(row).toHaveText('Month-end rebalance on 11 Nov: 2 holdings outside the ranking');
+      await expect(row).toHaveAttribute('href', '#/Positions');
+      await expect(rebalance.getByRole('link')).toHaveCount(1);
+      await expect(rebalance.getByRole('button')).toHaveCount(0);
+    });
+
+    test(`SC-TL-36 (${theme}): a ranking older than the previous weekday says so`, async ({ page }) => {
+      await mockSources(page, { positions: { body: [outside('OUT', { ranking_run_date: '2026-11-05', trading_days_to_rebalance: 0, next_rebalance_date: TODAY })] } });
+      await gotoDashboard(page);
+      await expect(page.getByTestId('today-item-rebalance'))
+        .toHaveText('Month-end rebalance on 9 Nov: 1 holding outside the ranking (ranking from 5 Nov)');
+    });
+
+    test(`SC-TL-37 (${theme}): no month-end row outside the window, with no ranking, or when exits due covers the holding`, async ({ page }) => {
+      await mockSources(page, {
+        positions: {
+          body: [
+            outside('FAR', { trading_days_to_rebalance: 3 }),
+            outside('NUL', { in_top_ranking: null, ranking_run_date: null }),
+            outside('RSK', { risk_off_exit: true }),
+          ],
+        },
+      });
+      await gotoDashboard(page);
+      await expect(group(page, 'exits')).toContainText('RSK');
+      await expect(group(page, 'rebalance')).toHaveCount(0);
+      await expect(page.getByTestId('today-skeleton-rebalance')).toHaveCount(0);
+    });
+
+    test(`SC-TL-38 (${theme}): a due month-end row alone is not a quiet day; outside the window it is`, async ({ page }) => {
+      const body = [outside('OUT')];
+      await mockSources(page, { positions: { body } });
+      await gotoDashboard(page);
+      await expect(group(page, 'rebalance')).toBeVisible();
+      await expect(page.getByTestId('today-quiet')).toHaveCount(0);
+      body[0] = outside('OUT', { trading_days_to_rebalance: 3 });
+      await page.reload();
+      await expect(page.getByTestId('today-quiet')).toBeVisible();
+      await expect(group(page, 'rebalance')).toHaveCount(0);
     });
   });
 }

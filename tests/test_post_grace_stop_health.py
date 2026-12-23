@@ -151,14 +151,17 @@ def test_a_real_get_positions_row_with_a_stop_passes():
     assert stop_health.find_violations(out) == []
 
 
-def test_a_real_post_grace_row_without_a_stop_fails():
-    out = _real_positions_output([_db_row(current_stop=0)])
-    assert stop_health.find_violations(out) == ["WDC: post-grace position has no stop (stop_price_native=0)"]
+@pytest.mark.parametrize("stored", [0, None])
+def test_a_real_post_grace_row_without_a_stop_fails(stored):
+    """The row shows its initial stop, so the check reads stop_is_stored."""
+    out = _real_positions_output([_db_row(current_stop=stored)])
+    assert out[0]["stop_price_native"] == 371.42
+    assert stop_health.find_violations(out) == ["WDC: post-grace position has no stored trailing stop (its initial stop is used)"]
 
 
 def test_the_check_reads_only_fields_get_positions_returns():
     out = _real_positions_output([_db_row()])
-    read = {"grace_period", "ticker", "stop_price_native", "active_atr_multiplier",
+    read = {"grace_period", "ticker", "stop_price_native", "stop_is_stored", "active_atr_multiplier",
             "stop_calculated_at", "holding_days", "status"}
     assert read <= set(out[0]), read - set(out[0])
     assert "current_stop" not in out[0]

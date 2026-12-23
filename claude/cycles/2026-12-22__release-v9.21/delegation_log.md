@@ -64,3 +64,18 @@ Last Updated: 2026-12-23
 - **Unblock criteria:** the workspace and owner type are given in session.
 - **Commit format required:** `[EPIC-02][ST-24] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02-r2`
 - **Status:** Cleared 2026-12-23T10:04:22Z. Owner's console read, given in session 2026-12-23: the linked account is the owner; the Workspaces page lists none and offers to create one, so the key is in the default workspace
+
+## DEL-20261223-05
+
+- **ST Item:** ST-07 — Plain-language guidance when Trade Entry has no valid stop, and no internal references in stop-rule errors
+- **EPIC:** EPIC-01
+- **Classification:** delegated_decision
+- **Assigned to:** Strategy Rules & System Intent Owner (agent-mediated, execution_prompt.md §5.3)
+- **GitHub Issue:** #2418
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-01
+- **Delegated at:** 2026-12-23T14:37:24Z
+- **What is needed:** Confirmation that the plain-language copy left the reject behaviour unchanged.
+- **Spec reference:** `docs/specs/frontend/components/position_form.md`; `docs/specs/api_contracts/portfolio_endpoints.md`
+- **Unblock criteria:** a dated confirmation.
+- **Commit format required:** `[EPIC-01][ST-07] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-01`
+- **Status:** Unblocked 2026-12-23. Approved, agent-mediated: the typed and fetched guards have the same conditions at `6c079c9aa^`, `6c079c9aa` and HEAD; that commit changed only the message; no floor exists; `tests/test_add_position_stop_handling.py` 19 passed. Since v9.20 Create Position stays enabled, and `handleSubmit` refuses the entry with a message

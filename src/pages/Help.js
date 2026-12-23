@@ -33,6 +33,11 @@ const BODY_CLASS = "text-sm text-app-fg leading-relaxed";
 const ROUTINE_STEPS = [
   { text: "Check the market regime for the US and UK.", to: "/", label: PAGE_LABELS.DashboardHome },
   { text: "Review any exits due.", to: "/Positions", label: PAGE_LABELS.Positions },
+  {
+    text: "Near month end, check which holdings are outside the momentum ranking, before the rebalance on the last trading day.",
+    to: "/Positions",
+    label: PAGE_LABELS.Positions,
+  },
   { text: "Note stops that moved and grace periods that end.", to: "/Positions", label: PAGE_LABELS.Positions },
   {
     text: "Look at today's new signals, and plan any trade before you enter it.",
@@ -49,6 +54,12 @@ export const HELP_TERMS = [
       "The amount you risk on a trade: the distance from your entry to your initial stop, times the shares. A result of 2R means you made twice what you risked.",
   },
   {
+    id: "open-r",
+    term: "Open R",
+    definition:
+      "An open position's profit or loss so far, measured in R. +0.50R means the price has risen by half the distance from your entry to your initial stop.",
+  },
+  {
     id: "atr",
     term: "ATR (Average True Range)",
     definition: `How much a share price typically moves in a day, averaged over ${ATR_PERIOD_DAYS} days. Stops are set a number of ATRs below the price: ${INITIAL_ATR_MULTIPLIER}× for new and losing positions, ${PROFIT_ATR_MULTIPLIER}× for profitable ones.`,
@@ -59,10 +70,27 @@ export const HELP_TERMS = [
     definition: `The first ${GRACE_PERIOD_DAYS} calendar days after entry. The stop is calculated but not enforced, so normal early swings do not stop you out.`,
   },
   {
+    id: "profit-stop",
+    term: "Profit-aware stop",
+    definition: `After the grace period, once a position is in profit, its stop follows more closely (${PROFIT_ATR_MULTIPLIER}× ATR instead of ${INITIAL_ATR_MULTIPLIER}×) and is never set below your entry. A stop can rise but never falls.`,
+  },
+  {
     id: "regime",
     term: "Market regime",
     definition:
       "Whether the market's index is above its 200-day moving average (risk-on) or below it (risk-off): the S&P 500 (SPY) for the US and the FTSE 100 for the UK. New entries are not made in a risk-off market, and open positions in it meet an exit rule.",
+  },
+  {
+    id: "rebalance",
+    term: "Month-end rebalance",
+    definition:
+      "On the last trading day of each month, a holding that is not in that day's momentum ranking meets an exit rule, even in its grace period. It appears on Signals as \"Month-End Exit\" that night or the next morning. You confirm the exit yourself.",
+  },
+  {
+    id: "outside-ranking",
+    term: "Outside ranking",
+    definition:
+      "A marker on Positions for a holding that is not in the latest momentum ranking: the top 5 tickers by 12-month momentum that are above their 200-day average in a risk-on market. It is an early view of the month-end test; the ranking can change before then.",
   },
   {
     id: "heat",

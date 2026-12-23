@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-11-02 (created — ST-46, EPIC-07, v9.14, BLG-SPEC-77)
+**Version:** 1.1
+**Last Updated:** 2026-12-23 (ST-11, EPIC-01, v9.21, BLG-FE-238 — §Accessibility item 2: the reference toggle now sets `aria-expanded` and `aria-controls`); prior — 2026-11-02 (created — ST-46, EPIC-07, v9.14, BLG-SPEC-77)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Reference implementation:** `SI02GateStatusSection` in `src/pages/Reports.js` (`reports.md` §SI-02 Gate Status, BLG-FEAT-71)
 **Design Source:** docs/design/2026-07-08__release-v6.8/si02-gate-visibility-indicator/ux_spec.md
@@ -88,7 +88,7 @@ The component computes nothing. Thresholds and met/not-met results are worked ou
 ## Accessibility
 
 1. The header toggle is a `<button type="button">` that contains the section heading, so it is reachable by keyboard and announced with its title.
-2. The toggle must carry `aria-expanded` reflecting the collapse state, and `aria-controls` pointing at the body's `id`. **The reference implementation does not set either yet** — tracked by `BLG-FE-238`. New implementations must include them.
+2. The toggle must carry `aria-expanded` reflecting the collapse state, and `aria-controls` pointing at the body's `id`. The body is only in the page while expanded.
 3. Met/not-met is carried by the badge text, not by colour alone, so it is readable without colour vision and in both themes.
 4. Each badge sits in the same row as its condition label, so a screen reader reads label then result in order. Do not separate them into different grid columns that read out of order.
 5. Badge and label colours must meet WCAG 2.1 AA contrast in light and dark themes. The reference's theme classes are checked in both themes by `tests/e2e/reports-theme-fix-si02-unrealised-pnl.spec.js`, but no axe scan covers the expanded section yet; a new implementation should add one.
@@ -110,4 +110,5 @@ A new gate status indicator needs Playwright coverage of every state in the Stat
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.1 | 2026-12-23 | ST-11 (EPIC-01, v9.21, BLG-FE-238): §Accessibility item 2 drops the note that the reference sets neither attribute; it now sets both. |
 | 1.0 | 2026-11-02 | Created (ST-46, EPIC-07, v9.14, BLG-SPEC-77): SI-02 Gate Status documented as a reusable pattern — anatomy, states, badge, props, copy, data and accessibility rules, testing. |

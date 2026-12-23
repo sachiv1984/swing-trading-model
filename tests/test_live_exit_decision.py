@@ -250,6 +250,17 @@ class TestInGraceStopParity(_AnalyzeRun):
             written.update(call.args[1])
         return written
 
+    @pytest.mark.parametrize("stored", [None, 0])
+    def test_no_stored_stop_uses_the_initial_stop_on_load_and_nightly(self, stored):
+        """Out of grace at 80, below the initial stop of 85. The wide 5 x ATR stop
+        would be 55: the initial stop is the floor (§7.3), so the exit is not lost."""
+        result, mock_update, _ = self._run_analyze(_open_position(current_stop=stored), price=80.0)
+        assert result["actions"][0]["action"] == "EXIT"
+        assert self._written(mock_update)["current_stop"] == pytest.approx(85.0)
+
+        _, mock_update, _ = self._run_nightly(_open_position(current_stop=stored), price=80.0)
+        assert self._written(mock_update)["current_stop"] == pytest.approx(85.0)
+
     @pytest.mark.parametrize("days_held", [0, 5, 9])
     def test_on_load_leaves_the_stored_stop_untouched_in_grace(self, days_held):
         position = _open_position(entry_date=date.today() - timedelta(days=days_held),

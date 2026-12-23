@@ -23,3 +23,15 @@ export function formatFromNow(value, { fallback = "Never", now = new Date() } = 
   const date = toDate(value);
   return date ? formatDistance(date, now, { addSuffix: true }) : fallback;
 }
+
+// Hours with one decimal below 48 h, else days and hours. It rounds before it
+// chooses, so 47.96 h reads "2 d 0 h" (system_status.md §Stop Freshness Panel;
+// ST-04, BLG-FE-233, v9.21).
+export function formatStopAge(hours) {
+  if (typeof hours !== "number" || Number.isNaN(hours)) return "—";
+  const age = Math.max(0, hours);
+  const rounded = Math.round(age * 10) / 10;
+  if (rounded < 48) return `${rounded.toFixed(1)} h`;
+  const totalHours = Math.round(age);
+  return `${Math.floor(totalHours / 24)} d ${totalHours % 24} h`;
+}

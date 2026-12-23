@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.49.0
-**Last Updated:** 2026-12-23 (ST-30, EPIC-03, v9.21 — v9.21.0 entry: conventions.md v1.6; openapi.yaml v3.67.0); prior — 2026-12-23 (ST-13, EPIC-02, v9.21 — v9.21.0 entry: health_endpoints.md v1.12; openapi.yaml v3.65.0); prior — 2026-12-23 (hotfix, BLG-BE-251 — v9.21.0 entry: signal_endpoints.md v1.14; openapi.yaml v3.64.0); prior history retained — see prior entries in version control
+**Version:** 1.54.0
+**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: portfolio_endpoints.md v2.16.0: missing trailing stop); prior — 2026-12-23 (ST-01/ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.30.0, signal_endpoints.md v1.15; openapi.yaml v3.71.0); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.29.0; openapi.yaml v3.70.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,61 @@ Rules:
 ---
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
+
+### portfolio_endpoints.md — v2.16.0 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-02
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /portfolio | A position with no stored trailing stop is judged on its initial stop. |
+
+### position_endpoints.md — v2.30.0 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-02
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Gains `stop_distance_r`, the distance to the trailing stop in R from unrounded native prices, or `null`, and `stop_is_stored`. A position with no stored trailing stop no longer fails the request; its stop fields use the initial stop. `openapi.yaml` v3.71.0. |
+
+### signal_endpoints.md — v1.15 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-01
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /signals/generate | Only a run with the default `lookback_days` and `top_n` sets the ranking used by the month-end rebalance and `GET /positions` (BLG-BE-207). |
+
+### ai_endpoints.md — v1.45 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-08
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /ai/daily-briefing | Gains `summary_notes` and `actions[].description_notes`. The stop-time note, the ticker caveat and the withheld text move there from `summary` and `description`; a withheld field is `""` (BLG-UX-07). |
+| Updated endpoint: POST /ai/chat | Gains `response_notes` for the stop-time note and the withheld text; a withheld `response` is `""`. `openapi.yaml` v3.69.0. |
+
+### position_endpoints.md — v2.29.0 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-02
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Gains `open_r`, the open position's R multiple from unrounded native prices, or `null` (BLG-FEAT-106). `openapi.yaml` v3.70.0. |
+
+### position_endpoints.md — v2.28.0 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-01
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Gains `in_top_ranking`, `momentum_rank`, `ranking_run_date`, `next_rebalance_date` and `trading_days_to_rebalance`, so Positions and the Dashboard can show before month end which holdings are outside the momentum ranking (BLG-FEAT-105). `openapi.yaml` v3.68.0. |
 
 ### signal_endpoints.md — v1.14 (UPDATED)
 

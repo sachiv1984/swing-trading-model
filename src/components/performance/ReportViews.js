@@ -513,6 +513,8 @@ function SI02GateStatusSection() {
         type="button"
         data-testid="si02-gate-status-toggle"
         onClick={() => setCollapsed(!collapsed)}
+        aria-expanded={!collapsed}
+        aria-controls="si02-gate-status-body"
         className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-slate-200/60 dark:hover:bg-slate-700/20 transition-colors"
       >
         <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Trades needed to judge results</h3>
@@ -520,7 +522,7 @@ function SI02GateStatusSection() {
       </button>
 
       {!collapsed && (
-        <div className="px-6 py-5 border-t border-slate-300 dark:border-slate-700/50">
+        <div id="si02-gate-status-body" className="px-6 py-5 border-t border-slate-300 dark:border-slate-700/50">
           {isLoading ? (
             <div className="h-16 rounded-lg bg-slate-200/60 dark:bg-slate-800/50 animate-pulse" />
           ) : isError ? (

@@ -207,6 +207,7 @@ from services import (
     update_signal_status,
     delete_signal,
     generate_rebalance_exit_signals,
+    add_month_end_ranking_fields,
     # Nightly jobs (ST-01, ST-05)
     run_nightly_trailing_stop_update,
     run_nightly_risk_off_alerts,
@@ -749,6 +750,8 @@ def get_positions_endpoint():
             pos.pop("state_history", None)
             # ST-17 (BLG-BE-176, v9.16): lifecycle input only, like state_history.
             pos.pop("native_entry_price", None)
+        # ST-01 (BLG-FEAT-105, v9.21): month-end ranking fields.
+        add_month_end_ranking_fields(positions)
         return positions
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

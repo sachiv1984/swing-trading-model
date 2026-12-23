@@ -1,4 +1,4 @@
-import { formatAsOf, formatFromNow } from "./statusTime";
+import { formatAsOf, formatFromNow, formatStopAge } from "./statusTime";
 
 // ST-13 (BLG-FE-315, v9.19): moment's format('HH:mm, D MMM YYYY') replaced by
 // date-fns. Expected strings written by hand. An offset-less timestamp is local
@@ -56,5 +56,16 @@ describe("formatFromNow", () => {
 
   test("the fallback can be changed", () => {
     expect(formatFromNow(null, { now, fallback: "—" })).toBe("—");
+  });
+});
+
+// ST-04 (BLG-FE-233, v9.21): the table in stop-freshness/decision_record.md §6.
+describe("formatStopAge", () => {
+  test.each([
+    [null, "—"], [undefined, "—"], [NaN, "—"],
+    [-0.4, "0.0 h"], [0, "0.0 h"], [18.44, "18.4 h"], [47.94, "47.9 h"],
+    [47.96, "2 d 0 h"], [48, "2 d 0 h"], [71.6, "3 d 0 h"], [77.4, "3 d 5 h"], [150.2, "6 d 6 h"],
+  ])("%s → %s", (hours, expected) => {
+    expect(formatStopAge(hours)).toBe(expected);
   });
 });

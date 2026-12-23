@@ -11,7 +11,8 @@ backend/strategy_parameters.py, the single source fixed by the v9.10
 ruling (a) on BLG-BE-138, so this check cannot drift from the live stop path.
 
 Checks every open position whose grace period is over (grace_period false):
-  1. stop_price_native is present and > 0
+  1. stop_price_native is present and > 0, and stop_is_stored is not false
+     (v9.21: with no stored stop the row shows its initial stop instead)
   2. active_atr_multiplier is one of the §11 values (INITIAL 5.0, PROFIT 2.0)
 Grace positions are skipped: their stop is not enforced and
 active_atr_multiplier is null by design (position_endpoints.md).
@@ -103,6 +104,8 @@ def find_violations(positions):
             stop_ok = False
         if not stop_ok:
             violations.append(f"{ticker}: post-grace position has no stop (stop_price_native={stop!r})")
+        elif p.get("stop_is_stored") is False:
+            violations.append(f"{ticker}: post-grace position has no stored trailing stop (its initial stop is used)")
         if awaiting_first_recompute(p):
             continue
         mult = p.get("active_atr_multiplier")

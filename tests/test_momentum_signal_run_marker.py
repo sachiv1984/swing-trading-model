@@ -38,7 +38,7 @@ def _frame(start, step, n=600):
     return pd.DataFrame({"close": close, "high": close * 1.01, "low": close * 0.99, "volume": 1_000_000})
 
 
-def _run(prices_by_ticker, index_frame):
+def _run(prices_by_ticker, index_frame, **settings):
     """Run generate_momentum_signals with every external read patched. Returns
     (result, record mock, create_signal mock)."""
     def download(ticker, start, end):
@@ -61,7 +61,7 @@ def _run(prices_by_ticker, index_frame):
          patch.object(signal_service, "record_momentum_signal_run", record), \
          patch("services.signal_service.datetime") as mock_dt:
         mock_dt.now.return_value = RUN_DAY
-        result = signal_service.generate_momentum_signals()
+        result = signal_service.generate_momentum_signals(**settings)
     return result, record, create
 
 
@@ -108,6 +108,20 @@ def test_qualifying_run_records_the_ranked_tickers_after_saving_them():
     record.assert_called_once()
     portfolio_id, run_date, tickers = record.call_args.args
     assert (portfolio_id, run_date, sorted(tickers)) == ("portfolio-001", "2026-06-30", ["AAA", "BBB"])
+
+
+@pytest.mark.parametrize("step", [0.5, -0.5])   # with qualifying tickers, and with none
+@pytest.mark.parametrize("settings, recorded", [
+    ({"top_n": 5, "lookback_days": 252}, True),
+    ({"top_n": 10}, False),
+    ({"lookback_days": 126}, False),
+    ({"ma_period": 100}, False),
+])
+def test_only_a_run_with_the_strategy_settings_sets_the_ranking(step, settings, recorded):
+    """BLG-BE-207: a run with other settings leaves the stored ranking as it was.
+    With no other run that day, the month-end job finds none and returns 503."""
+    _, record, _ = _run({"AAA": _frame(500, step)}, index_frame=_frame(100, 0.1), **settings)
+    assert record.called is recorded
 
 
 def test_failed_run_records_no_marker():

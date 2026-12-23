@@ -307,7 +307,11 @@ def test_RX03_position_in_top5_no_signal(database_stub):
     database_stub.create_rebalance_exit_signal.assert_not_called()
 
 
-def test_RX04_position_at_stop_no_signal(database_stub):
+@pytest.mark.parametrize("stops", [
+    {"current_stop": 200.0},
+    {"current_stop": None, "initial_stop": 200.0},   # none stored: the initial stop governs
+])
+def test_RX04_position_at_stop_no_signal(database_stub, stops):
     """RX-04: Rebalance day; position at trailing stop → skipped (deduplication)."""
     rebalance_day = datetime(2026, 6, 30, 22, 45)
 
@@ -318,7 +322,7 @@ def test_RX04_position_at_stop_no_signal(database_stub):
             "ticker": "TSLA",
             "market": "US",
             "current_price": 195.0,  # price <= stop → at stop breach
-            "current_stop": 200.0,
+            **stops,
         }
     ]
     database_stub.create_rebalance_exit_signal.reset_mock()
@@ -331,6 +335,21 @@ def test_RX04_position_at_stop_no_signal(database_stub):
 
     assert result["signals_created"] == 0, "Position at stop should be skipped"
     database_stub.create_rebalance_exit_signal.assert_not_called()
+
+
+def test_RX04b_a_missing_price_is_not_at_its_stop(database_stub):
+    """No stored price says nothing about the stop, so the exit is still created: the
+    month-end is evaluated once, and a skipped signal would be lost."""
+    database_stub.get_portfolio.return_value = {"id": "portfolio-001"}
+    database_stub.get_momentum_signal_run.return_value = _marker(["GOOGL"])
+    database_stub.get_positions.return_value = [
+        {"ticker": "TSLA", "market": "US", "current_price": None, "current_stop": None, "initial_stop": 200.0}]
+    database_stub.create_rebalance_exit_signal.reset_mock()
+    with patch("services.signal_service.datetime") as mock_dt, \
+         patch("services.signal_service.get_live_fx_rate", return_value=1.27), \
+         patch("services.signal_service.decimal_to_float", side_effect=lambda x: x):
+        mock_dt.now.return_value = datetime(2026, 6, 30, 22, 45)
+        assert generate_rebalance_exit_signals()["signals_created"] == 1
 
 
 def test_RX05_mixed_portfolio_one_exit_one_retain(database_stub):

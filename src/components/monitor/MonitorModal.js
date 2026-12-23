@@ -5,7 +5,17 @@ import { CheckCircle2, XCircle, Loader2, AlertTriangle } from "lucide-react";
 import StatusBadge from "../ui/StatusBadge";
 import { cn } from "../../lib/utils";
 import { formatCurrency, currencyForMarket } from "../../lib/format";
-import { getExitCondition } from "../../lib/exitCondition";
+import { getExitCondition, isSplitPending } from "../../lib/exitCondition";
+
+const IN_GRACE_BREACH = "In grace: stop not enforced";
+
+// The footer line when nothing is selected (positions.md §Monitor Suggestions,
+// Footer; ST-10, BLG-FE-236, v9.21).
+function footerStatus(exitCount, graceCount) {
+  const exits = exitCount > 0 ? `${exitCount} exit suggestion${exitCount > 1 ? "s" : ""}` : null;
+  if (graceCount === 0) return exits || "All positions healthy";
+  return `${exits || "No exits suggested"} · ${graceCount} in grace below ${graceCount > 1 ? "their stops" : "its stop"}`;
+}
 
 export default function MonitorModal({ 
   open, 
@@ -32,8 +42,8 @@ export default function MonitorModal({
     if (stopBreach) return { status: "exit", reason: "Stop price hit" };
     const stop = Number(position.current_trailing_stop);
     const price = Number(position.current_price);
-    if (position.grace_period === true && stop > 0 && price > 0 && price <= stop) {
-      return { status: "hold", reason: "In grace: stop not enforced" };
+    if (position.grace_period === true && !isSplitPending(position) && stop > 0 && price > 0 && price <= stop) {
+      return { status: "hold", reason: IN_GRACE_BREACH };
     }
     return { status: "hold", reason: "Position OK" };
   };
@@ -56,6 +66,7 @@ export default function MonitorModal({
     onConfirmExits(exits);
   };
 
+  const graceBreaches = positions?.filter(p => getPositionStatus(p).reason === IN_GRACE_BREACH) || [];
   const exitSuggestions = positions?.filter(p => getPositionStatus(p).status === "exit") || [];
   // A restored selection can name a position whose exit was recorded after
   // Cancel; count only positions still listed.
@@ -195,12 +206,10 @@ export default function MonitorModal({
 
         <DialogFooter className="border-t border-slate-200 dark:border-slate-700 pt-4">
           <div className="flex items-center justify-between w-full">
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p data-testid="monitor-footer-status" className="text-sm text-slate-600 dark:text-slate-400">
               {selectedCount > 0 
                 ? `${selectedCount} position${selectedCount > 1 ? "s" : ""} selected for exit`
-                : exitSuggestions.length > 0 
-                  ? `${exitSuggestions.length} exit suggestion${exitSuggestions.length > 1 ? "s" : ""}`
-                  : "All positions healthy"
+                : footerStatus(exitSuggestions.length, graceBreaches.length)
               }
             </p>
             <div className="flex gap-2">

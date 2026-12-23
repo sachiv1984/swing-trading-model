@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.37
-**Last Updated:** 2026-12-22 (v9.21 design gate — new §Month-End Ranking and §Open R; §Default Columns and §Expanded Row gain them; §Monitor Suggestions footer wording; §Ask the AI Widget app-written notes); prior — 2026-12-22 (ST-32, EPIC-05, v9.20, BLG-QA-231 — §Position Deep Link: the highlighted row or card is scrolled back into view if a layout change moves it out during the highlight); prior — 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — DEV-EPIC01-ST04-01 resolved: grace view plan line for every in-grace row); prior history retained — see prior entries in version control
+**Version:** 2.41
+**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — §Stop Distance: R is `stop_distance_r` from GET /positions); prior — 2026-12-23 (ST-10, EPIC-01, v9.21, BLG-FE-236 — §Monitor Suggestions footer: a split-pending row is not counted as in grace below its stop); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — §Open R: the value is `open_r` from GET /positions; table cells `px-3`); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
@@ -30,6 +30,10 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.41 | 2026-12-23 | ST-02 (EPIC-01, v9.21): §Stop Distance R comes from `GET /positions` `stop_distance_r` (unrounded prices), the same basis as §Open R; from the PR #2506 review. |
+| 2.40 | 2026-12-23 | ST-10 (EPIC-01, v9.21, BLG-FE-236): §Monitor Suggestions footer excludes split-pending rows from the in-grace count, a high-review finding. |
+| 2.39 | 2026-12-23 | ST-02 (EPIC-01, v9.21, BLG-FEAT-106): §Open R value comes from `GET /positions` `open_r` (unrounded prices) instead of the row's 2 dp prices, a high-review finding; table cell padding `px-3`. |
+| 2.38 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-FEAT-105) implementation: §Month-End Ranking — `next_rebalance_date` stays on a month-end the job has not evaluated yet; the marker also shows on the decision card used at phone width. |
 | 2.37 | 2026-12-22 | v9.21 design gate (BLG-FEAT-105, BLG-FEAT-106, BLG-FE-236, BLG-UX-07): new §Month-End Ranking ("Outside ranking" marker, expanded-row line, header date; five new `GET /positions` fields) and §Open R (native price basis, same formula as Trade History's R; Product Owner decisions 2026-12-22). §Default Columns adds both. §Monitor Suggestions adds the footer rule for in-grace breaches. §Ask the AI Widget adds app-written notes (`response_notes`). Design sources: `docs/design/2026-12-22__release-v9.21/` `month-end-ranking`, `open-r`, `monitor-footer`, `ai-system-text`. To be built in v9.21 EPIC-01; until then the shipped page is planned work, not a deviation. |
 | 2.36 | 2026-12-22 | ST-32, EPIC-05, v9.20, BLG-QA-231: §Position Deep Link step 2 — while the 2000 ms highlight lasts, a layout change that moves the row or card out of the viewport scrolls it back to the centre (the cause of SC-GPL-01's intermittent viewport failure). No rule change. |
 | 2.35 | 2026-12-22 | ST-30, EPIC-05, v9.20, BLG-BE-215: Known Deviation DEV-EPIC01-ST04-01 resolved — §Grace Period View reads `GET /positions/grace-period-alerts?all=true`, so every in-grace row has its trade plan line. No rule change. |
@@ -172,7 +176,7 @@ Within a tier: stop distance % ascending, then ticker A–Z; a null distance sor
 ### Stop Distance
 
 - **%:** `(current_price − current_trailing_stop) ÷ current_price × 100` on the GBP basis of the breach test, 1 decimal place.
-- **R:** `(current_price_native − current_trailing_stop_native) ÷ (entry_price − initial_stop)`, 1 decimal place; "—" when the denominator is ≤ 0 or an input is null.
+- **R:** `(price − trailing stop) ÷ (entry − initial stop)`, all native, 1 decimal place. *(v2.41)* It is `stop_distance_r` on the `GET /positions` row, from unrounded prices like §Open R; "—" when it is null (no usable initial stop). A position with no stored trailing stop uses its initial stop in every stop field.
 - **Cell:** "{x.x}R · {y.y}%", `data-testid="stop-distance"`. ≤ 5% `text-app-negative`, ≤ 15% `text-app-warning`, otherwise `text-app-fg`.
 - **In grace:** "Not enforced (grace)", `text-xs text-app-muted`, no colour band (as `risk_dashboard.md` §6.2a).
 
@@ -196,11 +200,11 @@ Shows, before month end, which holdings are outside the momentum ranking that th
   - `in_top_ranking`: bool, or null when no run has ever completed.
   - `momentum_rank`: the holding's 1–5 place in the latest run's stored ranking, or null. It is not displayed.
   - `ranking_run_date`.
-  - `next_rebalance_date` and `trading_days_to_rebalance`, both from the month-end job's own last-trading-day helper for the row's market.
+  - `next_rebalance_date` and `trading_days_to_rebalance`, both from the month-end job's own last-trading-day helper for the row's market. *(v2.38)* The job often starts after midnight UTC: until it has evaluated a month-end, for up to 7 days, that date stays and the count is 0.
 
   The browser never computes a month-end date.
 - **Outside:** `in_top_ranking === false`, and none of these: `getExitCondition` returns `riskOff` or `stopBreach` (that condition governs), or a split is pending. The shared predicate is `isOutsideRanking` (`src/lib/exitCondition.js`). It applies in grace.
-- **Marker:** under the ticker (Table view and Grid card), an "Outside ranking" text button, `text-xs font-medium text-app-warning`, `data-testid="outside-ranking-{ticker}"`. It is focusable and has the `StaleMarker` hover/focus/tap tooltip: "Not in the latest momentum ranking ({d MMM yyyy} run): the top 5 tickers by 12-month momentum that are above their 200-day average in a risk-on market. If it is still outside on {d MMM yyyy}, it meets the month-end rebalance exit condition."
+- **Marker:** under the ticker (Table view, Grid card and, *v2.38*, the narrow decision card), an "Outside ranking" text button, `text-xs font-medium text-app-warning`, `data-testid="outside-ranking-{ticker}"`. It is focusable and has the `StaleMarker` hover/focus/tap tooltip: "Not in the latest momentum ranking ({d MMM yyyy} run): the top 5 tickers by 12-month momentum that are above their 200-day average in a risk-on market. If it is still outside on {d MMM yyyy}, it meets the month-end rebalance exit condition."
 - **Expanded row:** "Momentum ranking" reads one of:
   - "In ranking ({d MMM} run)"
   - "Outside ranking ({d MMM} run)"
@@ -215,10 +219,11 @@ Shows, before month end, which holdings are outside the momentum ranking that th
 
 *Added v2.37 (v9.21 design gate). Design source: `docs/design/2026-12-22__release-v9.21/open-r/decision_record.md`. Product Owner decision 2026-12-22: native price basis.*
 
-- **Formula:** `(current_price_native − entry_price) ÷ (entry_price − initial_stop)`, all native, from the `GET /positions` row. It is the same formula as Trade History's R-Multiple column (`trade_history.md` §R-Multiple Column), so a closed trade's R equals its last Open R at the exit price. No FX enters it. Computed by `src/lib/openR.js` (`computeOpenR`).
+- **Formula:** `(current_price_native − entry_price) ÷ (entry_price − initial_stop)`, all native. *(v2.39)* It is `open_r` on the `GET /positions` row, computed from unrounded prices: the row's own prices have 2 dp, which misstates R for a share priced under £1. It is the same formula as Trade History's R-Multiple column (`trade_history.md` §R-Multiple Column), so a closed trade's R equals its last Open R at the exit price. No FX enters it. `src/lib/openR.js` (`computeOpenR`) adds the reason when it is null.
 - **Format:** `formatR`, signed 2 dp ("+0.85R"). Positive `text-emerald-700 dark:text-emerald-400`, negative `text-rose-700 dark:text-rose-400`, zero neutral. Cell `data-testid="open-r"`, right-aligned, after P&L %. Grid card: an "Open R" tile after P&L %.
 - **Cannot be computed:** "—" (`text-app-muted`) with a `text-xs text-app-muted` reason below it. First match wins: "Split to confirm" (split pending), "No initial stop" (null or ≤ 0), "Stop at or above entry", "No price".
 - A stale price still shows the figure; the Price cell's marker explains it. The figure is shown in grace.
+- **Width** *(v2.39)*: the table's cells use `px-3` instead of the shared `px-6`, so nine columns fit a 1280px page and the row's actions stay on screen.
 
 ---
 
@@ -831,7 +836,7 @@ The Monitor derives each row from the shared predicate `getExitCondition()` (`sr
 
 Risk-off takes precedence when both apply. An in-grace position is never suggested for a stop exit (`strategy_rules.md` §8.1).
 
-**Footer** *(v2.37; design source `docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md`)*. `s` = selected, `e` = exit suggestions, `g` = rows reading "In grace: stop not enforced". First match wins; `data-testid="monitor-footer-status"`:
+**Footer** *(v2.37; design source `docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md`)*. `s` = selected, `e` = exit suggestions, `g` = rows reading "In grace: stop not enforced"; *(v2.40)* a row with a split waiting to be confirmed is not one, because its stored stop is on the pre-split basis. First match wins; `data-testid="monitor-footer-status"`:
 
 | Condition | Footer |
 |-----------|--------|

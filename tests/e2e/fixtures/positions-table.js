@@ -60,8 +60,13 @@ function positionDetail(page, ticker) {
 
 const TODAY = new Date().toISOString();
 
+// GET /positions computes stop_distance_r from the row's native prices.
+function stopDistanceR({ current_price_native: price, current_trailing_stop_native: stop, entry_price: entry, initial_stop: initial, split_pending: split }) {
+  return split || !(stop > 0) || !(initial > 0 && initial < entry) ? null : (price - stop) / (entry - initial);
+}
+
 function makePosition(overrides = {}) {
-  return {
+  const row = {
     id: 'pos-x',
     ticker: 'XXX',
     market: 'US',
@@ -89,6 +94,7 @@ function makePosition(overrides = {}) {
     last_reviewed_at: TODAY,
     ...overrides,
   };
+  return { stop_distance_r: stopDistanceR(row), ...row };
 }
 
 // Tier 4 (other): 16.7% from the stop.
@@ -103,7 +109,7 @@ const BREACH = makePosition({
 // Tier 3 (near stop): 3.8% from the stop on the price basis ((104 − 100) ÷ 104).
 // R = (104 − 100) ÷ (100 − 90) = 0.4R.
 const NEAR = makePosition({
-  id: 'pos-nea', ticker: 'NEAR', current_price: 104, current_price_native: 104, pnl: 40, pnl_percent: 4,
+  id: 'pos-nea', ticker: 'NEAR', open_r: 0.4, current_price: 104, current_price_native: 104, pnl: 40, pnl_percent: 4,
 });
 // In grace with the price below the stop: never tiers 2–3, so tier 4.
 const GRACE_BREACH = makePosition({
