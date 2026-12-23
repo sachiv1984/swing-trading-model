@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.45.0
-**Last Updated:** 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Core Loop Metrics: the Month-end rebalance row also records `due_today_action`); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — §Exit Condition Category: `Rebalance Exit` maps to §8.4); prior — 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — the Plan vs Reality panel uses §Debrief R Achieved Against the Plan Target); prior history retained — see prior entries in version control
+**Version:** 1.46.0
+**Last Updated:** 2026-12-23 (ST-02 and ST-05, EPIC-01, v9.21, BLG-FEAT-106 and BLG-FEAT-100 — new §Open R; §Stop Freshness records why it has no threshold); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Core Loop Metrics: the Month-end rebalance row also records `due_today_action`); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — §Exit Condition Category: `Rebalance Exit` maps to §8.4); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -49,6 +49,7 @@ If `total_trades < min_required`, the API returns HTTP 200 with `summary.has_eno
 - Max Drawdown
 - Days Underwater
 - R-Multiple (visualisation-only)
+- Open R (visualisation-only)
 
 ### Tier 2: Important Metrics (Inform Strategy Refinement)
 - Win Rate
@@ -296,7 +297,35 @@ R = (exit_price - entry_price) / (entry_price - stop_price)
 ```
 
 ### Implementation
-Client-side only for visualisation (not part of `GET /analytics/metrics`).
+Client-side only for visualisation (not part of `GET /analytics/metrics`). Trade History: `calcTradeR` in `src/lib/tradeR.js`.
+
+---
+
+## Open R (Visualisation-Only)
+### Definition
+An open position's gain or loss so far as a multiple of its initial risk. It is §R-Multiple (Visualisation-Only) with the current price as the exit price, so a closed trade's R in Trade History equals its last Open R at the exit price. (ST-02, v9.21, BLG-FEAT-106.)
+
+### Formula
+```text
+open_r = (current_price_native - entry_price) / (entry_price - initial_stop)
+```
+
+- **Basis:** native. All three inputs are in the position's market currency, before `GET /positions` rounds them to 2 dp: a share priced under £1 loses too much precision when rounded. No FX rate enters the formula, so a US position with a NULL `entry_fx_rate` is computed normally (Product Owner decision, 2026-12-22).
+- **Rounding:** returned to 4 dp (`GET /positions` `open_r`); shown signed to 2 dp ("+0.85R", "−1.10R", "0.00R").
+- **Not computed** (first match): a split is waiting to be confirmed; `initial_stop` is NULL or ≤ 0; `initial_stop` is at or above `entry_price`; there is no current price. The page shows "—" and the reason.
+- A stale price and a position in grace are computed normally.
+
+### Worked examples
+
+| Input | Open R |
+|-------|--------|
+| UK: entry 1,000, initial stop 900, price 1,085 | +0.85R |
+| US: entry 200.00, initial stop 180.00, price 178.00, `entry_fx_rate` NULL | −1.10R |
+| Entry 123.45, initial stop 111.11, price 130.00 | +0.53R |
+| UK: entry 0.5549, initial stop 0.5051, price 0.6049 | +1.00R (+1.25R from 2 dp prices) |
+
+### Implementation
+Server: `open_r` in `get_positions_with_prices()` (`backend/services/position_service.py`). `computeOpenR` in `src/lib/openR.js` adds the reason when it is null. Shown on Positions (`positions.md` §Open R).
 
 ---
 
@@ -1447,9 +1476,9 @@ never_recalculated = COUNT(open positions with stop_calculated_at IS NULL)
 - **`as_of`:** the server's UTC time when the figures are computed.
 - **NULL handling:** positions with a NULL `stop_calculated_at` are **excluded** from the median and the maximum and counted in `never_recalculated`. They are never treated as age 0 or as infinitely old.
 - **Median:** the middle age; with an even count, the mean of the two middle ages.
-- **Rounding:** ages in hours to 2 dp (API); System Status formats them (one decimal below 48 h, else days and hours).
+- **Rounding:** ages in hours to 2 dp (API); System Status formats them (one decimal while that rounds below 48 h, else days and hours; `system_status.md` §Stop Freshness Panel).
 - **Returns:** the age fields are `null` when no open position has a stamp; the counts are still returned.
-- **Threshold:** none. This is a neutral reading; a weekend or holiday gap is expected and is not an alert condition.
+- **Threshold:** none. This is a neutral reading. Weekend and holiday gaps are expected, so age alone does not show a fault; a missed nightly stop run is alerted by the nightly-stop staleness check (ST-13, BLG-OPS-239), not by this panel. Decided 2026-12-22 (Product Owner).
 
 ### Manual check
 
@@ -1836,6 +1865,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-23 | 1.46.0 | ST-02 (EPIC-01, v9.21, `BLG-FEAT-106`): new §Open R (Visualisation-Only), native price basis, the same formula as Trade History's R (Product Owner decision 2026-12-22). ST-05 (EPIC-01, v9.21, `BLG-FEAT-100`): §Stop Freshness "Threshold: none" gives the decision and its reason. | Sprint Execution Engine (ST-02, ST-05) |
 | 2026-12-23 | 1.45.0 | ST-01 (EPIC-01, v9.21, `BLG-FEAT-105`): §Core Loop Metrics — the Today list's Month-end rebalance row joins the links that record `due_today_action` (`dashboard.md` TL-39). No formula change. | Sprint Execution Engine (ST-01) |
 | 2026-12-22 | 1.44.0 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: §Exit Condition Category adds `Rebalance Exit` → §8.4 Month-end rebalance exit; `GET /reports/monthly-pnl` `by_exit_condition` gains `rebalance`. Earlier rebalance exits stay `Manual Exit` (§8.3). | Metrics Definitions & Analytics Owner |
 | 2026-12-21 | 1.43.0 | §Debrief R Achieved Against the Plan Target, Not changed: the Trade History Plan vs Reality panel now uses this definition and the debrief's plan choice (shared helper), resolving `BLG-BE-245`; its figures are computed on read and were never stored. ST-16 (EPIC-03, v9.20). | Sprint Execution Engine (ST-16; definition unchanged) |

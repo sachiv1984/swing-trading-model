@@ -103,7 +103,7 @@ const BREACH = makePosition({
 // Tier 3 (near stop): 3.8% from the stop on the price basis ((104 − 100) ÷ 104).
 // R = (104 − 100) ÷ (100 − 90) = 0.4R.
 const NEAR = makePosition({
-  id: 'pos-nea', ticker: 'NEAR', current_price: 104, current_price_native: 104, pnl: 40, pnl_percent: 4,
+  id: 'pos-nea', ticker: 'NEAR', open_r: 0.4, current_price: 104, current_price_native: 104, pnl: 40, pnl_percent: 4,
 });
 // In grace with the price below the stop: never tiers 2–3, so tier 4.
 const GRACE_BREACH = makePosition({

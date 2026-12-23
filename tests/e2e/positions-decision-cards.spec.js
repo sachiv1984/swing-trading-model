@@ -98,6 +98,7 @@ test.describe('Positions decision cards on narrow screens (ST-02, BLG-FE-261)', 
     await expect(near.getByTestId('stop-distance')).toHaveClass(/text-app-negative/);
     await expect(near.getByTestId('stop-value')).toBeVisible();
     await expect(near).toContainText('+4.0%');
+    await expect(near.getByTestId('open-r')).toHaveText('+0.40R'); // ST-02 (v9.21)
 
     await expect(card(page, 'RISK').getByTestId('action-needed')).toHaveText('RISK OFF');
     await expect(card(page, 'BRCH').getByTestId('action-needed')).toHaveText('STOP REACHED');

@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.51.0
-**Last Updated:** 2026-12-23 (ST-08, EPIC-01, v9.21 — v9.21.0 entry: ai_endpoints.md v1.45; openapi.yaml v3.69.0); prior — 2026-12-23 (ST-01, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.28.0; openapi.yaml v3.68.0); prior — 2026-12-23 (ST-30, EPIC-03, v9.21 — v9.21.0 entry: conventions.md v1.6; openapi.yaml v3.67.0); prior history retained — see prior entries in version control
+**Version:** 1.52.0
+**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.29.0; openapi.yaml v3.70.0); prior — 2026-12-23 (ST-08, EPIC-01, v9.21 — v9.21.0 entry: ai_endpoints.md v1.45; openapi.yaml v3.69.0); prior — 2026-12-23 (ST-01, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.28.0; openapi.yaml v3.68.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -49,6 +49,15 @@ Rules:
 |--------|---------|
 | Updated endpoint: POST /ai/daily-briefing | Gains `summary_notes` and `actions[].description_notes`. The stop-time note, the ticker caveat and the withheld text move there from `summary` and `description`; a withheld field is `""` (BLG-UX-07). |
 | Updated endpoint: POST /ai/chat | Gains `response_notes` for the stop-time note and the withheld text; a withheld `response` is `""`. `openapi.yaml` v3.69.0. |
+
+### position_endpoints.md — v2.29.0 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-02
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Gains `open_r`, the open position's R multiple from unrounded native prices, or `null` (BLG-FEAT-106). `openapi.yaml` v3.70.0. |
 
 ### position_endpoints.md — v2.28.0 (UPDATED)
 

@@ -346,6 +346,14 @@ def get_positions_with_prices() -> List[Dict]:
         previous_stop = pos.get('previous_stop')
         previous_stop = round(float(previous_stop), 2) if previous_stop is not None else None
 
+        # ST-02 (BLG-FEAT-106, v9.21): Open R from the unrounded native prices
+        # (metrics_definitions.md §Open R). The row's own prices are rounded to
+        # 2 dp, too coarse for a share priced under £1.
+        open_r = None
+        if not split_pending and initial_stop and 0 < initial_stop < entry_price_display:
+            open_r = round(float((current_price_native - entry_price_display)
+                                 / (entry_price_display - initial_stop)), 4)
+
         # Build position dict
         positions_list.append({
             "id": str(pos['id']),
@@ -383,6 +391,7 @@ def get_positions_with_prices() -> List[Dict]:
             "current_price": round(current_price_gbp, 2),
             "current_price_native": round(current_price_native, 2),
             "price_is_stale": price_is_stale,
+            "open_r": open_r,
             # ST-27 (BLG-BE-223, v9.18): split to confirm / splits applied.
             "split_pending": split_pending,
             "split_adjustments": split_adjustments,

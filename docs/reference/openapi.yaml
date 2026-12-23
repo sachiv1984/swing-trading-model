@@ -2,7 +2,8 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.69.0
+  version: 3.70.0
+  # v3.70.0 (2026-12-23, ST-02, EPIC-01, v9.21, BLG-FEAT-106): GET /positions gains open_r. No new path.
   # v3.69.0 (2026-12-23, ST-08, EPIC-01, v9.21, BLG-UX-07): POST /ai/daily-briefing and POST /ai/chat gain *_notes
   # lists for code-written text (new AiAppNotes schema). No new path.
   # v3.68.0 (2026-12-23, ST-01, EPIC-01, v9.21, BLG-FEAT-105): GET /positions gains in_top_ranking, momentum_rank,
@@ -7456,6 +7457,11 @@ components:
               enum: [missing_data]
               nullable: true
               description: v9.10 ST-12 (BLG-FE-196) — why the position is UNKNOWN. missing_data = no entry price, current price or entry date. Null for every other state. v9.10 ST-11 (BLG-SPEC-185) removed flat_after_grace — post-grace states follow strategy_rules.md §9's P&L sign.
+            open_r:
+              type: number
+              nullable: true
+              readOnly: true
+              description: v9.21 ST-02 (BLG-FEAT-106) — open R multiple, (price - entry) / (entry - initial stop), from unrounded native prices. Null while a split is pending or without a usable initial stop.
             in_top_ranking:
               type: boolean
               nullable: true

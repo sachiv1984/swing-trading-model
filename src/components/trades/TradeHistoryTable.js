@@ -11,28 +11,8 @@ import TradeDebrief from "./TradeDebrief";
 import TradeFxSplit from "./TradeFxSplit";
 import { formatCurrency, formatPercent, formatR as formatRShared } from "../../lib/format";
 import { exitReasonBadgeClass, exitReasonShortLabel } from "../../constants/exitReasons";
+import { calcTradeR, rColour } from "../../lib/tradeR";
 import { rulesLine, rulesState } from "../../lib/rulesFilter";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// R-multiple helpers
-// Spec: trade_history.md v1.1; metrics_definitions.md v1.5.7 (Tier 1, Visualisation-Only)
-// Formula: R = (exit_price - entry_price) / (entry_price - stop_price)
-// Returns null when stop_price is absent or zero (denominator would be zero).
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Calculate R-multiple for a single trade chart entry.
- * @param {object} t — entry from trades_for_charts
- * @returns {number|null}
- */
-function calcR(t) {
-  if (!t) return null;
-  const { entry_price, exit_price, stop_price } = t;
-  if (!stop_price || stop_price === 0) return null;
-  const denom = entry_price - stop_price;
-  if (denom === 0) return null;
-  return (exit_price - entry_price) / denom;
-}
 
 /**
  * Format R-multiple for display.
@@ -42,17 +22,6 @@ function calcR(t) {
 function formatR(r) {
   // ST-06 (BLG-FE-182): delegates to the shared helper (typographic minus, signed, 2 dp).
   return formatRShared(r);
-}
-
-/**
- * Colour class for an R-multiple value.
- * Binary profit/loss — drawdown thresholds do NOT apply here.
- */
-function rColour(r) {
-  if (r === null) return "text-slate-600 dark:text-slate-400";
-  if (r > 0)  return "text-emerald-700 dark:text-emerald-400";
-  if (r < 0)  return "text-rose-700 dark:text-rose-400";
-  return "text-slate-700 dark:text-slate-300";
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -127,7 +96,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
   const rMap = useMemo(() => {
     const map = new Map();
     (tradesForCharts || []).forEach(t => {
-      if (t.id != null) map.set(String(t.id), calcR(t));
+      if (t.id != null) map.set(String(t.id), calcTradeR(t));
     });
     return map;
   }, [tradesForCharts]);

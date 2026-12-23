@@ -64,12 +64,12 @@ test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
     expect(await tickerOrder(page)).toEqual(['RISK', 'BRCH', 'NEAR', 'WARN', 'OTHR', 'GRCB']);
   });
 
-  test('SC-POSDF-02 — header has expand, six data columns and Actions; caption shown', async ({ page }) => {
+  test('SC-POSDF-02 — header has expand, seven data columns and Actions; caption shown', async ({ page }) => {
     await gotoTable(page);
     const headers = page.locator('thead th');
-    await expect(headers).toHaveCount(8);
+    await expect(headers).toHaveCount(9);
     const texts = (await headers.allInnerTexts()).map((t) => t.trim().toUpperCase());
-    expect(texts.slice(1)).toEqual(['TICKER', 'PRICE', 'STOP', 'TO STOP', 'P&L %', 'ACTION NEEDED', 'ACTIONS']);
+    expect(texts.slice(1)).toEqual(['TICKER', 'PRICE', 'STOP', 'TO STOP', 'P&L %', 'OPEN R', 'ACTION NEEDED', 'ACTIONS']);
     await expect(page.getByTestId('urgency-caption')).toHaveText('Sorted by what needs attention first');
     // Fields moved to the expanded row are not table columns any more.
     await expect(page.getByRole('columnheader', { name: 'Entry Price' })).toHaveCount(0);
@@ -96,6 +96,35 @@ test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
     await expect(row(page, 'BRCH').getByTestId('breach-badge')).toBeVisible();
   });
 
+  // ST-02 (BLG-FEAT-106, v9.21): positions.md §Open R; the cases are in src/lib/openR.test.js.
+  test('SC-POSDF-12 — Open R shows the native R with its colour, or "—" and the reason', async ({ page }) => {
+    const base = { entry_price: 200, initial_stop: 180, current_price_native: 178, open_r: null };
+    await stubPositionsPage(page, [
+      makePosition({ id: 'r1', ticker: 'UKUP', market: 'UK', entry_price: 1000, initial_stop: 900, current_price_native: 1085, open_r: 0.85 }),
+      makePosition({ id: 'r2', ticker: 'USDN', ...base, open_r: -1.1, entry_fx_rate: null }),
+      makePosition({ id: 'r3', ticker: 'NOST', ...base, initial_stop: null }),
+      makePosition({ id: 'r4', ticker: 'HIST', ...base, initial_stop: 200 }),
+      makePosition({ id: 'r5', ticker: 'NOPR', ...base, current_price_native: null }),
+    ]);
+    await page.goto('/#/Positions');
+    for (const view of ['Table', 'Grid']) {
+      await page.locator(`[aria-label="${view} view"]`).click();
+      const openR = (ticker) => (view === 'Table' ? row(page, ticker)
+        : page.locator('[data-position-id]').filter({ hasText: ticker })).getByTestId('open-r');
+      await expect(openR('UKUP')).toHaveText('+0.85R', { timeout: 8000 });
+      await expect(openR('UKUP')).toHaveClass(/text-emerald-700/);
+      await expect(openR('USDN')).toHaveText('−1.10R');
+      await expect(openR('USDN')).toHaveClass(/text-rose-700/);
+      await expect(openR('NOST')).toHaveText('—No initial stop');
+      await expect(openR('HIST')).toHaveText('—Stop at or above entry');
+      await expect(openR('NOPR')).toHaveText('—No price');
+      if (view === 'Table') { // the row's actions stay on screen at 1280px
+        const hidden = await page.locator('table').evaluate((t) => t.scrollWidth - t.parentElement.clientWidth);
+        expect(hidden).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+
   test('SC-POSDF-04 — Action needed reuses the existing copy by tier', async ({ page }) => {
     await gotoTable(page);
     await expect(row(page, 'RISK').getByTestId('action-needed')).toHaveText('RISK OFF');
@@ -115,7 +144,7 @@ test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
     await expect(chevron).toHaveAttribute('aria-expanded', 'true');
     const detail = page.locator('#position-detail-pos-brc');
     await expect(detail).toBeVisible();
-    for (const label of ['Entry price', 'Initial stop', 'Shares', 'P&L (GBP)', 'Days held', 'State', 'Grace', 'Earnings', 'Alerts', 'Last reviewed', 'Stop provenance']) {
+    for (const label of ['Entry price', 'Initial stop', 'Shares', 'P&L (GBP)', 'Days held', 'State', 'Grace', 'Earnings', 'Alerts', 'Last reviewed', 'Momentum ranking', 'Stop provenance']) {
       await expect(detail.locator('dt', { hasText: new RegExp(`^${label.replace(/[()&]/g, '\\$&')}$`) })).toHaveCount(1);
     }
     await expect(detail.getByTestId('lifecycle-badge')).toHaveText('LOSING');

@@ -18,6 +18,7 @@ import { formatCurrency, formatPercent, currencyForMarket } from "../../lib/form
 import StaleMarker, { STALE_EXPLANATION_POSITIONS } from "../ui/StaleMarker";
 import { SplitDetectedButton, splitPausedLine } from "./SplitConfirmDialog";
 import { isSplitPending } from "../../lib/exitCondition";
+import OpenR from "./OpenR";
 import OutsideRankingMarker from "./OutsideRankingMarker";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
@@ -219,7 +220,11 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="p-3 rounded-xl bg-app-raised">
+          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Open R</p>
+          <OpenR position={position} className="font-semibold" />
+        </div>
         <div className="p-3 rounded-xl bg-app-raised">
           <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Entry</p>
           <p className="text-sm font-semibold text-app-fg">

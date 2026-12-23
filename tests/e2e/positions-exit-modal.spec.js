@@ -154,6 +154,8 @@ test('SC-PEM-02: a failed exit keeps the modal open and shows the error', async 
   });
 
   const modal = await openExitModal(page);
+  await modal.getByLabel('Shares to Exit').fill('4');
+  await modal.getByLabel(/^Exit Price/).fill('155.5');
   await modal.getByRole('button', { name: 'Confirm Exit' }).click();
 
   const error = modal.getByTestId('exit-error');
@@ -166,6 +168,10 @@ test('SC-PEM-02: a failed exit keeps the modal open and shows the error', async 
   await expect(modal).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Confirm Exit' })).toBeEnabled();
   await expect(page.getByText('1 active position', { exact: true })).toBeVisible();
+
+  // ST-03 (BLG-FE-232, v9.21): the entered values are kept.
+  await expect(modal.getByLabel('Shares to Exit')).toHaveValue('4');
+  await expect(modal.getByLabel(/^Exit Price/)).toHaveValue('155.5');
 
   // ST-21: a retry from the same open sends the same key.
   await modal.getByRole('button', { name: 'Confirm Exit' }).click();
