@@ -1,0 +1,66 @@
+Owner: PMO Lead
+Class: Planning Document (Class 4)
+Status: Active
+Last Updated: 2026-12-23
+
+# Delegation Log — 2026-12-22__release-v9.21
+
+## DEL-20261223-01
+
+- **ST Item:** ST-12 — Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token
+- **EPIC:** EPIC-02
+- **Classification:** delegated_backend (owner account set-up)
+- **Assigned to:** Infrastructure & Operations Owner (the user)
+- **GitHub Issue:** #2421
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02
+- **Delegated at:** 2026-12-23T09:09:47Z
+- **What is needed:** Create a free Alpha Vantage API key and set it as the environment variable `ALPHA_VANTAGE_API_KEY` on the Render staging service, then on production. The key must not be pasted into chat, a commit or an issue. The engine builds and tests the provider change (service layer) without it.
+- **Spec reference:** `docs/operations/data_provider_risk_assessment.md` (YFM-02)
+- **Unblock criteria:** the owner confirms the variable is set on staging; a staging earnings lookup then returns a date. Production is needed for the post-merge ACs (BLG-OPS-238).
+- **Commit format required:** `[EPIC-02][ST-12] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
+- **Status:** Pending. Asked in session 2026-12-22; owner answered "Later this sprint"
+
+## DEL-20261223-02
+
+- **ST Item:** ST-14 — Review api_call_log retention: 24 MB, 57% of the production database
+- **EPIC:** EPIC-02
+- **Classification:** delegated_decision
+- **Assigned to:** Infrastructure & Operations Owner; FinOps & Resource Architect (the user)
+- **GitHub Issue:** #2425
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02
+- **Delegated at:** 2026-12-23T09:09:47Z
+- **What is needed:** A ruling on the `api_call_log` window: shorter, a daily aggregate, or no change, on the production figures.
+- **Spec reference:** `docs/ops/ai_audit_log_retention_policy.md`
+- **Unblock criteria:** a dated ruling.
+- **Commit format required:** `[EPIC-02][ST-14] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
+- **Status:** Unblocked. Ruled in session 2026-12-23: keep 90 days, no change
+
+## DEL-20261223-03
+
+- **ST Item:** ST-20 — Choose an automated path for the monthly CI usage report's pull request
+- **EPIC:** EPIC-02
+- **Classification:** delegated_decision
+- **Assigned to:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead (the user)
+- **GitHub Issue:** #2429
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02
+- **Delegated at:** 2026-12-23T09:09:47Z
+- **What is needed:** A ruling on how the monthly report reaches `main`: Actions-created PRs, a GitHub App token, or a manual PR with a reminder.
+- **Spec reference:** `docs/ops/scheduled_workflows_inventory.md`
+- **Unblock criteria:** a dated ruling.
+- **Commit format required:** `[EPIC-02][ST-20] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
+- **Status:** Unblocked. Ruled in session 2026-12-22: manual PR with a reminder when a report branch has no PR
+
+## DEL-20261223-04
+
+- **ST Item:** ST-24 — Update the Anthropic key's Scope and key type in the credential inventory and security register
+- **EPIC:** EPIC-02
+- **Classification:** delegated_backend (owner account read)
+- **Assigned to:** Infrastructure & Operations Owner (the user)
+- **GitHub Issue:** #2432
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02
+- **Delegated at:** 2026-12-23T09:09:47Z
+- **What is needed:** In the Anthropic console (Settings, API keys), read the workspace and the owner type (personal or service account) of the key created 2026-11-11. The key value is not needed.
+- **Spec reference:** `docs/security/api_key_security_register.md`
+- **Unblock criteria:** the workspace and owner type are given in session.
+- **Commit format required:** `[EPIC-02][ST-24] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
+- **Status:** Pending. Asked in session 2026-12-22; owner answered "I'll check later"

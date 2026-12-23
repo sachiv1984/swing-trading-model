@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T09:04:26Z",
+  "last_updated_utc": "2026-12-23T09:09:47Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -269,9 +269,9 @@
           "github_issue": 2421,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261223-01",
           "blocked_since_utc": null,
-          "unblock_criteria": null,
+          "unblock_criteria": "ALPHA_VANTAGE_API_KEY set on Render staging",
           "completed_utc": null,
           "acceptance_verified": false,
           "spec_references": [],
@@ -311,7 +311,7 @@
           "github_issue": 2425,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261223-02",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -322,7 +322,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 not applicable, decision record only. Owner ruling 2026-12-23: keep 90 days, no change (DEL-20261223-02). AC 2 is post-merge, BLG-OPS-240."
         },
         "ST-15": {
           "title": "Alert within one trading day when a data provider feature has no successful call",
@@ -437,7 +437,7 @@
           "github_issue": 2429,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261223-03",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -448,7 +448,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Owner ruling 2026-12-22: manual PR with a reminder (DEL-20261223-03)."
         },
         "ST-21": {
           "title": "Confirm on main that governance-only PRs skip the five code-test suites",
@@ -520,14 +520,14 @@
         "ST-24": {
           "title": "Update the Anthropic key's Scope and key type in the credential inventory and security register",
           "classification": "delegated_backend",
-          "status": "not_started",
+          "status": "blocked_backend",
           "assigned_to": "human",
           "github_issue": 2432,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
           "commit_sha": null,
-          "delegation_record_id": null,
-          "blocked_since_utc": null,
-          "unblock_criteria": null,
+          "delegation_record_id": "DEL-20261223-04",
+          "blocked_since_utc": "2026-12-23T09:09:47Z",
+          "unblock_criteria": "Workspace and owner type of the 2026-11-11 Anthropic key given in session",
           "completed_utc": null,
           "acceptance_verified": false,
           "spec_references": [],
@@ -1999,8 +1999,12 @@
       }
     }
   },
-  "blocked_items": [],
-  "delegated_items": [],
+  "blocked_items": [
+    "ST-24"
+  ],
+  "delegated_items": [
+    "ST-24"
+  ],
   "completed_items": [
     "ST-21",
     "ST-23"
