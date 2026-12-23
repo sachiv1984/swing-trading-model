@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T09:49:54Z",
+  "last_updated_utc": "2026-12-23T09:55:00Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -268,29 +268,34 @@
         "tests/test_screener_run_duration.py",
         "tests/test_ci_usage_report_workflow.py",
         "tests/test_us_earnings_calendar.py",
-        "tests/e2e/help-page.spec.js"
+        "tests/e2e/help-page.spec.js",
+        "tests/test_health_check_front_end.py"
       ],
       "stories": {
         "ST-12": {
           "title": "Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token",
           "classification": "delegated_backend",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2421,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "2acec014320ddd81b16b84b6284bcd5e44a3f4a8",
           "delegation_record_id": "DEL-20261223-01",
           "blocked_since_utc": null,
           "unblock_criteria": "ALPHA_VANTAGE_API_KEY set on Render staging",
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:50:10Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/api_contracts/earnings_endpoints.md",
+            "docs/specs/data_model.md#DS-50",
+            "docs/operations/data_provider_risk_assessment.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — 1 done (dates checked against the live CSV; the calendar lacks NVDA, so a missing symbol reads unknown, not \"no report\"); 2 done (Help page data table, research and gap risk read the same source); 3,18 done (fixtures copied from the live CSV and search answers); 7 done (research contract named a data_source never returned: fixed); 8 done (today kept, past dropped, calendar dropped after 3 days); 17 done (industry dash matched to Ticker.info); 25 done (storage failure reads unknown and sends nothing); 26 done (one atomic claim protects the 25-a-day allowance); 4,5,6,11,19-24 N/A."
+          "notes": "First-time-right: 2026-12-23 pass A — 1 done (dates checked against the live CSV; the calendar lacks NVDA, so a missing symbol reads unknown, not \"no report\"); 2 done (Help page data table, research and gap risk read the same source); 3,18 done (fixtures copied from the live CSV and search answers); 7 done (research contract named a data_source never returned: fixed); 8 done (today kept, past dropped, calendar dropped after 3 days); 17 done (industry dash matched to Ticker.info); 25 done (storage failure reads unknown and sends nothing); 26 done (one atomic claim protects the 25-a-day allowance); 4,5,6,11,19-24 N/A. Pass B done; 8 review findings fixed. AC 3 met. AC 1 and AC 2 are post-merge at seal (BLG-OPS-238) and need ALPHA_VANTAGE_API_KEY in Render (DEL-20261223-01, open). Not yet checked, because they need the key or Render: the 6-month horizon on a free key, and both endpoints answering from Render."
         },
         "ST-13": {
           "title": "Keep the nightly-stop staleness check meaningful when the free instance restarts",
@@ -361,7 +366,7 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A — 1/18 done (fixtures from production counts read 2026-12-22); 3 done (normal days 11-24, 11-26 and 12-02 stay quiet; 12-03 alerts); 7 done (the screener's refused tokens are harmless: its price request works without one, screener_data_service.py:151); 8 done (weekend, start up to 23 h late: 01:10 UTC slot); 24 done (psycopg2 pinned); 2,4-6,11,17,19-23,25,26 N/A. Pass B done; 6 review findings fixed. The workflow has not run against production yet: it needs the owner to allow its query, or its first run after merge (BLG-OPS-244)."
+          "notes": "First-time-right: 2026-12-23 pass A — 1/18 done (fixtures from production counts read 2026-12-22); 3 done (normal days 11-24, 11-26 and 12-02 stay quiet; 12-03 alerts); 7 done (the screener's refused tokens are harmless: its price request works without one, screener_data_service.py:151); 8 done (weekend, start up to 23 h late: 01:10 UTC slot); 24 done (psycopg2 pinned); 2,4-6,11,17,19-23,25,26 N/A. Pass B done; 6 review findings fixed. Run once against production with the owner's approval, 2026-12-23: run 51300940954, success, one alert for 2026-12-22."
         },
         "ST-16": {
           "title": "Run the nightly position jobs against staging, or say on staging that they do not run",
@@ -389,44 +394,48 @@
         "ST-17": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",
           "classification": "delegated_qa",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "qa",
           "github_issue": 2427,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "6f1182bb98a88c2eab979b7209f15b2956d695e0",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:43:15Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/metrics_definitions.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Staging check 2026-12-23; the panel matches the query. Evidence only, no code."
         },
         "ST-18": {
           "title": "Check the tax-year report against current data before the 5 April 2027 year end",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2428,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "6f1182bb98a88c2eab979b7209f15b2956d695e0",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:43:15Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/api_contracts/reports_endpoints.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Reconciled 2026-12-23. Evidence only, no code. BLG-FE-366 filed by Product Owner ruling."
         },
         "ST-19": {
           "title": "Log the nightly screener run's server-side duration",
@@ -500,23 +509,25 @@
         "ST-22": {
           "title": "Record DS-39 momentum_signal_runs Live Confirmation on staging and production",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2433,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "2acec014320ddd81b16b84b6284bcd5e44a3f4a8",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:50:10Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/data_model.md#DS-39"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 not applicable — a live confirmation recorded in data_model.md DS-39; the story has no code change."
+          "notes": "First-time-right: 2026-12-23 not applicable — a live confirmation recorded in data_model.md DS-39; the story has no code change. Production confirmed; the staging half stays open under BLG-OPS-212 (named at seal), because staging has had no momentum run."
         },
         "ST-23": {
           "title": "Give the visual snapshot workflow permission to push regenerated baselines",
@@ -565,23 +576,25 @@
         "ST-25": {
           "title": "Poll the GitHub Pages front end as well as the API's /health",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2437,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "39b98287ea3f45c321fe7f6d877ef8023fa9986b",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:49:15Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/ops/scheduled_workflows_inventory.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before the commit) — 7 raised (the site is behind Cloudflare Access, so an outside poll gets a 302 and never the app: Product Owner ruling 2026-12-23, check the login redirect, bundle marker dropped); 9 done (dispatch runs needed before done); 3 done (wrong host, 200, 5xx and no answer tested); 24 done (repo variables, no new secret); the rest N/A."
+          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before the commit) — 7 raised (the site is behind Cloudflare Access, so an outside poll gets a 302 and never the app: Product Owner ruling 2026-12-23, check the login redirect, bundle marker dropped); 9 done (dispatch runs needed before done); 3 done (wrong host, 200, 5xx and no answer tested); 24 done (repo variables, no new secret); the rest N/A. Runs on the branch 2026-12-23: 51302436917 (wrong address, one alert) and 51302833707 (real address, none)."
         }
       }
     },
@@ -2037,7 +2050,12 @@
     "ST-15",
     "ST-16",
     "ST-19",
-    "ST-20"
+    "ST-20",
+    "ST-12",
+    "ST-17",
+    "ST-18",
+    "ST-22",
+    "ST-25"
   ],
   "open_escalations": {},
   "merge_gate": {
