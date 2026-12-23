@@ -70,4 +70,6 @@ The branch was rebuilt as `exec/2026-12-22__release-v9.21/EPIC-02-r2` at the own
 
 ## Merge Gate Confirmations
 
-Filled in once the PR has merged.
+- **QA sign-off and Product Owner acceptance:** confirmed by merge — sachiv1984 (the user, holding both roles), 2026-12-23T10:41:49Z, merge commit `4b56029a`. No separate written confirmation was given. An agent-mediated review for both roles is on the PR (Approved with Comments; its two findings were fixed in `363d9741` before the merge).
+- **Merge:** PR #2502, sachiv1984, 2026-12-23T10:41:49Z, merge commit `4b56029a`; all 60 checks passed on the head, `363d9741`.
+- **P1/P2 found defects filed during this EPIC:** BLG-FE-366 (P2, v9.22), filed by Product Owner ruling 2026-12-23.

@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T10:31:10Z",
+  "last_updated_utc": "2026-12-23T10:42:25Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -253,10 +253,10 @@
     },
     "EPIC-02": {
       "title": "Production Data and Operations",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
       "pr_number": 2502,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-02.md",
       "test_scenarios": [
@@ -275,7 +275,7 @@
         "ST-12": {
           "title": "Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2421,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -300,7 +300,7 @@
         "ST-13": {
           "title": "Keep the nightly-stop staleness check meaningful when the free instance restarts",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2424,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -324,7 +324,7 @@
         "ST-14": {
           "title": "Review api_call_log retention: 24 MB, 57% of the production database",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2425,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -348,7 +348,7 @@
         "ST-15": {
           "title": "Alert within one trading day when a data provider feature has no successful call",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2423,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -371,7 +371,7 @@
         "ST-16": {
           "title": "Run the nightly position jobs against staging, or say on staging that they do not run",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2426,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -394,7 +394,7 @@
         "ST-17": {
           "title": "Repeat the Stop Freshness manual check with stamped positions",
           "classification": "delegated_qa",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "qa",
           "github_issue": 2427,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -423,7 +423,7 @@
         "ST-18": {
           "title": "Check the tax-year report against current data before the 5 April 2027 year end",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2428,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -446,7 +446,7 @@
         "ST-19": {
           "title": "Log the nightly screener run's server-side duration",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2431,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -469,7 +469,7 @@
         "ST-20": {
           "title": "Choose an automated path for the monthly CI usage report's pull request",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2429,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -492,7 +492,7 @@
         "ST-21": {
           "title": "Confirm on main that governance-only PRs skip the five code-test suites",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2430,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -515,7 +515,7 @@
         "ST-22": {
           "title": "Record DS-39 momentum_signal_runs Live Confirmation on staging and production",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2433,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -538,7 +538,7 @@
         "ST-23": {
           "title": "Give the visual snapshot workflow permission to push regenerated baselines",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2434,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -561,7 +561,7 @@
         "ST-24": {
           "title": "Update the Anthropic key's Scope and key type in the credential inventory and security register",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2432,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -586,7 +586,7 @@
         "ST-25": {
           "title": "Poll the GitHub Pages front end as well as the API's /health",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2437,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
@@ -2066,10 +2066,11 @@
   ],
   "open_escalations": {},
   "merge_gate": {
-    "epics_merged": [],
+    "epics_merged": [
+      "EPIC-02"
+    ],
     "epics_pending": [
       "EPIC-01",
-      "EPIC-02",
       "EPIC-03",
       "EPIC-04",
       "EPIC-05",
