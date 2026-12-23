@@ -91,6 +91,7 @@ def _ensure_calls():
         database.ensure_monthly_pnl_narratives_table,
         database.ensure_fx_rate_last_good_table,
         database.ensure_momentum_signal_runs_table,
+        database.ensure_nightly_job_runs_table,
         database.ensure_chat_answer_ratings_table,
         database.ensure_position_audit_log_table,
         database.ensure_position_state_history_table,

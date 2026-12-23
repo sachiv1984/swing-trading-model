@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.79
-**Last Updated:** 2026-12-23 (hotfix, BLG-BE-251 — DS-39 addendum (v2.79): `momentum_signal_runs.evaluated_month_end`); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — DS-47 (v2.78): `Rebalance Exit` (§8.4) added to §3 Exit Reason Values and both exit_reason CHECKs, kept current by a startup ensure); prior — 2026-12-22 (ST-24, EPIC-04, v9.20, BLG-SPEC-208 — v2.77: first live default comparison; `settings` live defaults for the three fixed strategy columns recorded, Drift Detector Triage addendum); prior history retained — see prior entries in version control
+**Version:** 2.80
+**Last Updated:** 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — DS-48 (v2.80): `nightly_job_runs`, the last run of each nightly job); prior — 2026-12-23 (hotfix, BLG-BE-251 — DS-39 addendum (v2.79): `momentum_signal_runs.evaluated_month_end`); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — DS-47 (v2.78): `Rebalance Exit` (§8.4) added to §3 Exit Reason Values and both exit_reason CHECKs, kept current by a startup ensure); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -4291,6 +4291,47 @@ No other default mismatch is reported on either environment (124 documented defa
 
 ---
 
-**Document Version:** 2.79
+## DS-48 — Add nightly_job_runs (v2.80, 2026-12-23)
+
+**Authority:** Data Model & Domain Schema Owner. ST-13 (BLG-OPS-239, EPIC-02, v9.21).
+
+One row per nightly job, holding its last run. `GET /health/scheduler` reads it, so the status survives a restart of the free-plan instance. The job names are those of `health_service._NIGHTLY_JOB_NAMES`.
+
+| Column | Type | Nullable | Description |
+|---|---|---|---|
+| `job_name` | TEXT, primary key | NO | `trailing_stop`, `rebalance_exit`, `inv_vol_sizing`, `custom_price_alerts`, `screener_refresh` or `risk_off_alerts` |
+| `last_run_utc` | TIMESTAMPTZ | NO | When the last run finished |
+| `last_status` | TEXT | NO | `ok` or `error`; `custom_price_alerts` also records `degraded` (some alerts failed) |
+| `last_error` | TEXT | YES | The error of a failed run |
+| `detail` | JSONB | YES | The job's result summary. `NULL` when there is none, or when it cannot be written as JSON |
+
+**Writes:** `save_nightly_job_run()`, an upsert when a job finishes. A run older than the stored one is not written. A failed write is logged at ERROR and does not fail the job.
+
+**Up Migration (applied by `database.ensure_nightly_job_runs_table()` on first use):**
+
+```sql
+CREATE TABLE IF NOT EXISTS nightly_job_runs (
+    job_name     TEXT PRIMARY KEY,
+    last_run_utc TIMESTAMPTZ NOT NULL,
+    last_status  TEXT NOT NULL,
+    last_error   TEXT,
+    detail       JSONB
+);
+ALTER TABLE nightly_job_runs ENABLE ROW LEVEL SECURITY;  -- DS-46
+```
+
+**Down Migration:** `DROP TABLE IF EXISTS nightly_job_runs;` The table holds no history, so only the last status of each job is lost.
+
+**Verification:**
+
+```sql
+SELECT job_name, last_run_utc, last_status FROM nightly_job_runs ORDER BY job_name;
+```
+
+**Sign-off:** staging and production are confirmed after the merge deploys (BLG-OPS-239).
+
+---
+
+**Document Version:** 2.80
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-23 (hotfix, BLG-BE-251 — DS-39 addendum (v2.79): `evaluated_month_end`)
+**Last Review:** 2026-12-23 (ST-13, BLG-OPS-239 — DS-48 (v2.80): `nightly_job_runs`)

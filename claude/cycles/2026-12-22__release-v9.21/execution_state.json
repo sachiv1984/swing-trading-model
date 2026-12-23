@@ -301,7 +301,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — 7 done (premise \"daily job\" false: the cron is weekdays only, and 17 of the last 67 gaps exceed 26 h, so restoring the alert on a flat 26 h would fire every weekend; now judged against the last weekday 22:30 UTC slot); 8 done (weekend, late start up to 23.1 h, Friday run finishing Saturday); 17 done (readers: GET /health/scheduler, staleness script); 25 done (table write or read fails: job still succeeds, endpoint falls back to memory and says so); 26 done (upsert keeps the newer run); 18 done (detail with NaN, date); 1-6,11,19-21,23,24 N/A. First-time-right: 2026-12-23 pass B — 9 done (review found a displaced @ensure_once on ensure_momentum_signal_runs_table; restored, with a test); 10 done (health_endpoints 1.12, openapi 3.65.0, DS-48); 13, 18 done."
         },
         "ST-14": {
           "title": "Review api_call_log retention: 24 MB, 57% of the production database",
@@ -346,7 +346,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — 1/18 done (fixtures from production counts read 2026-12-22); 3 done (normal days 11-24, 11-26 and 12-02 stay quiet; 12-03 alerts); 7 done (the screener's refused tokens are harmless: its price request works without one, screener_data_service.py:151); 8 done (weekend, start up to 23 h late: 01:10 UTC slot); 24 done (psycopg2 pinned); 2,4-6,11,17,19-23,25,26 N/A."
         },
         "ST-16": {
           "title": "Run the nightly position jobs against staging, or say on staging that they do not run",

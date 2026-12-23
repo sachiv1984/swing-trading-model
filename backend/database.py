@@ -4388,6 +4388,55 @@ def get_last_good_fx_rate(pair: str) -> Optional[Dict]:
     return {"rate": float(row["rate"]), "fetched_at": row["fetched_at"]}
 
 
+@ensure_once
+def ensure_nightly_job_runs_table() -> None:
+    """DS-48 Up Migration, idempotent. One row per nightly job: its last run
+    (ST-13, BLG-OPS-239), so GET /health/scheduler survives a restart."""
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS nightly_job_runs (
+                    job_name     TEXT PRIMARY KEY,
+                    last_run_utc TIMESTAMPTZ NOT NULL,
+                    last_status  TEXT NOT NULL,
+                    last_error   TEXT,
+                    detail       JSONB
+                )
+            """)
+            enable_rls(cur, "nightly_job_runs")
+        conn.commit()
+
+
+def save_nightly_job_run(job_name: str, last_run_utc: datetime, last_status: str,
+                         last_error: Optional[str], detail_json: Optional[str]) -> None:
+    """Store a nightly job's last run. An older run never replaces a newer one.
+    Raises on failure; health_service.record_nightly_job handles it."""
+    ensure_nightly_job_runs_table()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO nightly_job_runs AS stored
+                    (job_name, last_run_utc, last_status, last_error, detail)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (job_name) DO UPDATE SET
+                    last_run_utc = EXCLUDED.last_run_utc,
+                    last_status  = EXCLUDED.last_status,
+                    last_error   = EXCLUDED.last_error,
+                    detail       = EXCLUDED.detail
+                WHERE stored.last_run_utc <= EXCLUDED.last_run_utc
+            """, (job_name, last_run_utc, last_status, last_error, detail_json))
+        conn.commit()
+
+
+def get_nightly_job_runs() -> List[Dict]:
+    """Every nightly job's stored last run. Raises on failure."""
+    ensure_nightly_job_runs_table()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT job_name, last_run_utc, last_status, last_error, detail FROM nightly_job_runs")
+            return [dict(r) for r in cur.fetchall()]
+
+
 # ---------------------------------------------------------------------------
 # momentum_signal_runs — completion marker for each momentum signal run
 # (ST-30/ST-32, EPIC-05, v9.15, BLG-OPS-190/BLG-OPS-192; data_model.md DS-39)

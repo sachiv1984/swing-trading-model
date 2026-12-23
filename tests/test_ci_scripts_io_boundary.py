@@ -214,7 +214,7 @@ def test_main_parses_recent_ok_run_as_not_overdue(monkeypatch, capsys):
 
 
 def test_main_parses_stale_run_as_overdue(monkeypatch, capsys):
-    stale = (datetime.now(timezone.utc) - timedelta(hours=30)).isoformat()
+    stale = (datetime.now(timezone.utc) - timedelta(days=5)).isoformat()
     code, out = _run_main({"jobs": {"trailing_stop": {"last_run_utc": stale, "last_status": "ok"}}}, monkeypatch, capsys)
     assert code == 1
     assert out.startswith("[OVERDUE]")
@@ -222,14 +222,19 @@ def test_main_parses_stale_run_as_overdue(monkeypatch, capsys):
 
 @pytest.mark.parametrize("health", [{}, {"jobs": {}}, {"jobs": {"trailing_stop": {}}}])
 def test_main_treats_missing_job_fields_as_never_run(health, monkeypatch, capsys):
-    # PR #2407 review: no run recorded (a free-plan restart) warns and exits
-    # 0, so the workflow sends no Telegram alert.
+    # ST-13 (BLG-OPS-239, v9.21): the last run survives a restart, so no run
+    # recorded alerts.
     code, out = _run_main(health, monkeypatch, capsys)
-    assert code == 0
-    assert out.startswith("[UNKNOWN]")
-    assert "no trailing_stop run has been recorded" in out
-    assert "::warning::" in out
-    assert "[OVERDUE]" not in out
+    assert code == 1
+    assert out.startswith("[OVERDUE]")
+    assert "no trailing_stop run is recorded" in out
+    assert "could not read its stored runs" not in out
+
+
+def test_main_says_when_the_api_could_not_read_its_stored_runs(monkeypatch, capsys):
+    code, out = _run_main({"status_source": "memory", "jobs": {}}, monkeypatch, capsys)
+    assert code == 1
+    assert "could not read its stored runs" in out
 
 
 def test_main_failed_last_run_still_alerts(monkeypatch, capsys):

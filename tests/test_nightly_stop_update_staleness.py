@@ -20,95 +20,64 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from check_nightly_stop_update_staleness import (  # noqa: E402
     is_nightly_stop_update_overdue,
-    DEFAULT_THRESHOLD_HOURS,
+    latest_due_slot,
 )
 
 
-def test_recent_successful_run_is_not_overdue():
-    """AC-02: a successful run within the window clears the switch."""
-    now = datetime.now(timezone.utc)
-    overdue, reason = is_nightly_stop_update_overdue(
-        last_run_utc=now - timedelta(hours=2),
-        last_status="ok",
-        now=now,
-    )
-    assert overdue is False
-    assert "within the" in reason
+def utc(text):
+    return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
 
 
-def test_never_run_is_unknown_not_overdue():
-    """No trailing_stop run recorded since the process started: on the free
-    plan this is the normal state after a restart, indistinguishable from a
-    missed run, so it is unknown (None), not overdue (PR #2407 review)."""
-    now = datetime.now(timezone.utc)
-    overdue, reason = is_nightly_stop_update_overdue(
-        last_run_utc=None, last_status="never_run", now=now
-    )
-    assert overdue is None
-    assert "no trailing_stop run has been recorded" in reason
-    assert "BLG-OPS-239" in reason
+# 2026-12-14 is a Monday. Slots: weekdays 22:30 UTC, due 26 hours later.
+@pytest.mark.parametrize("now, slot", [
+    ("2026-12-16T00:29", "2026-12-11T22:30"),  # Monday's slot is 25h59m old: Friday's is the last one due
+    ("2026-12-16T00:30", "2026-12-14T22:30"),  # exactly 26 h: Monday's is due
+    ("2026-12-19T12:00", "2026-12-17T22:30"),  # Saturday midday: Friday's is not due yet
+    ("2026-12-20T00:30", "2026-12-18T22:30"),
+    ("2026-12-21T23:00", "2026-12-18T22:30"),  # Monday night: still Friday's
+    ("2027-01-01T12:00", "2026-12-30T22:30"),  # across a year end
+])
+def test_latest_due_slot(now, slot):
+    assert latest_due_slot(utc(now)) == utc(slot)
+
+
+@pytest.mark.parametrize("last_run, now, overdue", [
+    # Production completion times (GitHub runs, December 2026).
+    ("2026-12-17T02:35", "2026-12-17T06:00", False),
+    ("2026-12-19T01:26", "2026-12-21T18:00", False),  # a weekend: 64 h, but no run was due
+    ("2026-12-12T11:53", "2026-12-14T20:00", False),  # Friday's run finished on Saturday
+    ("2026-12-03T21:37", "2026-12-04T00:35", False),  # the slowest: 23.1 h after Wednesday's slot
+    # Missed runs.
+    ("2026-12-15T23:00", "2026-12-18T00:29", False),  # Wednesday's is not due yet
+    ("2026-12-15T23:00", "2026-12-18T00:30", True),   # AC-01: Wednesday's was missed
+    ("2026-12-17T23:00", "2026-12-20T00:30", True),   # Friday's was missed: seen on Sunday
+    ("2026-12-14T12:00", "2026-12-16T00:30", True),   # a manual run at noon does not cover that night
+])
+def test_overdue_against_the_weekday_schedule(last_run, now, overdue):
+    result, reason = is_nightly_stop_update_overdue(utc(last_run), "ok", utc(now))
+    assert result is overdue
+    assert utc(last_run).isoformat() in reason
 
 
 @pytest.mark.parametrize("last_status", ["never_run", "error", None])
-def test_no_run_time_is_unknown_whatever_the_status(last_status):
-    overdue, _ = is_nightly_stop_update_overdue(
-        last_run_utc=None, last_status=last_status, now=datetime.now(timezone.utc)
-    )
-    assert overdue is None
-
-
-def test_deliberately_stale_missed_run_is_detected():
-    """AC-01: genuinely exercises the failure path this story exists to
-    catch -- a run frozen well beyond the 26h window."""
-    now = datetime.now(timezone.utc)
-    last_run_utc = now - timedelta(hours=50)
-    overdue, reason = is_nightly_stop_update_overdue(
-        last_run_utc=last_run_utc, last_status="ok", now=now
-    )
+def test_no_recorded_run_is_overdue(last_status):
+    """The last run survives a restart (BLG-OPS-239), so none recorded is an alert again."""
+    overdue, reason = is_nightly_stop_update_overdue(None, last_status, datetime.now(timezone.utc))
     assert overdue is True
-    assert last_run_utc.isoformat() in reason
+    assert "no trailing_stop run is recorded" in reason
 
 
-def test_most_recent_run_errored_is_overdue_even_within_window():
-    """A run that happened recently but failed is "not succeeded" --
-    alert immediately, don't wait out the rest of the 26h window."""
+def test_most_recent_run_errored_is_overdue_at_once():
     now = datetime.now(timezone.utc)
-    overdue, reason = is_nightly_stop_update_overdue(
-        last_run_utc=now - timedelta(hours=1), last_status="error", now=now
-    )
+    overdue, reason = is_nightly_stop_update_overdue(now - timedelta(hours=1), "error", now)
     assert overdue is True
-    assert "did not succeed" in reason
-    assert "error" in reason
-
-
-def test_threshold_boundary_is_inclusive_of_overdue():
-    """Exactly at the deadline: overdue (>= comparison, not >)."""
-    now = datetime.now(timezone.utc)
-    last_run_utc = now - timedelta(hours=DEFAULT_THRESHOLD_HOURS)
-    overdue, _ = is_nightly_stop_update_overdue(
-        last_run_utc=last_run_utc, last_status="ok", now=now
-    )
-    assert overdue is True
-
-
-def test_one_second_before_boundary_is_not_overdue():
-    now = datetime.now(timezone.utc)
-    last_run_utc = now - timedelta(hours=DEFAULT_THRESHOLD_HOURS) + timedelta(seconds=1)
-    overdue, _ = is_nightly_stop_update_overdue(
-        last_run_utc=last_run_utc, last_status="ok", now=now
-    )
-    assert overdue is False
+    assert "did not succeed" in reason and "error" in reason
 
 
 def test_custom_threshold_is_respected():
-    now = datetime.now(timezone.utc)
-    overdue, _ = is_nightly_stop_update_overdue(
-        last_run_utc=now - timedelta(hours=30),
-        last_status="ok",
-        now=now,
-        threshold_hours=24,
-    )
-    assert overdue is True
+    args = (utc("2026-12-14T23:00"), "ok", utc("2026-12-16T23:00"))
+    assert is_nightly_stop_update_overdue(*args)[0] is False  # Tuesday's slot: 24.5 h old
+    assert is_nightly_stop_update_overdue(*args, threshold_hours=24)[0] is True
 
 
 # ST-21 (BLG-OPS-227, v9.20): the free-plan instance sleeps, and the 30 s read

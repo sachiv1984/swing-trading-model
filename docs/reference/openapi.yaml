@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.64.0
+  version: 3.65.0
+  # v3.65.0 (2026-12-23, ST-13, EPIC-02, v9.21, BLG-OPS-239): GET /health/scheduler reports stored runs, which survive a
+  # restart; gains status_source; last_status enum gains degraded (already returned). No new path.
   # v3.64.0 (2026-12-23, hotfix, BLG-BE-251): POST /signals/rebalance-exit evaluates the month-end when its job starts late,
   # catches up a missed one for 7 days and evaluates each once (new already_evaluated). No new path.
   # v3.63.0 (2026-12-22, ST-30, EPIC-05, v9.20, BLG-BE-215): GET /positions/grace-period-alerts gains optional
@@ -4986,9 +4988,10 @@ paths:
       summary: Nightly computation job health (ST-13, BLG-OPS-79)
       description: |
         Returns last-run status, timestamps, and any error details for each nightly
-        computation job: trailing_stop, rebalance_exit, inv_vol_sizing.
+        computation job: trailing_stop, rebalance_exit, inv_vol_sizing, custom_price_alerts,
+        screener_refresh, risk_off_alerts.
         Trigger mechanism: GitHub Actions external cron (not an in-process scheduler).
-        Status is in-memory and resets on process restart.
+        Each run is stored (nightly_job_runs), so the status survives a restart.
         Contract: docs/specs/api_contracts/health_endpoints.md
       security:
         - ApiKey: []
@@ -4999,11 +5002,15 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [scheduler_type, overall_status, jobs]
+                required: [scheduler_type, overall_status, status_source, jobs]
                 properties:
                   scheduler_type:
                     type: string
                     example: github_actions_external_cron
+                  status_source:
+                    type: string
+                    enum: [database, memory]
+                    description: memory when the stored runs could not be read; only this process's runs are shown.
                   overall_status:
                     type: string
                     enum: [ok, degraded]
@@ -5018,7 +5025,7 @@ paths:
                           nullable: true
                         last_status:
                           type: string
-                          enum: [ok, error, never_run]
+                          enum: [ok, error, degraded, never_run]
                         last_error:
                           type: string
                           nullable: true
