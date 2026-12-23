@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T10:19:46Z",
+  "last_updated_utc": "2026-12-23T10:20:13Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -255,8 +255,8 @@
       "title": "Production Data and Operations",
       "status": "done",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-02-r2",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2502,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-02.md",
       "test_scenarios": [
