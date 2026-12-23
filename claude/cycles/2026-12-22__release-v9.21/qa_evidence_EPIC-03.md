@@ -1,0 +1,49 @@
+Owner: Director of Quality
+Class: Planning Document (Class 4)
+Status: Active
+Last Updated: 2026-12-23
+
+# QA Evidence — EPIC-03: Access Control and Security
+
+**EPIC:** EPIC-03 — Access Control and Security · **Cycle:** 2026-12-22__release-v9.21 · **Sprint goal:** `sprint_goal.md`
+**Test scenarios used:** `tests/test_no_store_header.py`, `tests/test_cors_allow_list.py`, `tests/test_edge_secret_middleware.py`; also `edge/deploy.test.mjs` and `edge/worker.test.mjs` (Node, `edge-worker-tests.yml`)
+**Rules:** `claude/system/templates/qa_evidence_template.md` Part 2 (result values, AC coverage, gates, sign-off formats).
+
+| ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
+|---------|----------------|----------------|---------------------|--------|------------|
+| ST-27 | `docs/ops/access_control_runbook.md` v1.2 §3 Part A step 6; `edge/deploy.sh` | `deploy.yml` deploys the Worker through `edge/deploy.sh`, which stops unless `EDGE_SHARED_SECRET` is stored as a Secret and prints only wrangler lines that cannot hold a value; `preview_urls = false`. `69662df99` | AC 1: `edge/deploy.test.mjs` runs the script with a stub wrangler: no secret, a plain-text value, a similar name, unreadable output and a failed listing each stop before `wrangler deploy`, naming the runbook step. AC 2: `post-merge` at seal, tracked by BLG-OPS-234. AC 3: runbook §3 Part A step 6 says so in bold, with the reason | Pass | None |
+| ST-26 | `docs/ops/access_control_runbook.md` v1.3 §5.1; `docs/operations/credential_policy.md` v1.10 §1.1; `docs/security/threat_model.md` v1.3 | Live-check record; policy and threat model updated. No code. `48ec8756b`, `743719539` | AC 1: site and `/api/positions` answer 302 to the Access sign-in, the direct API 403, checked 2026-12-23. AC 2: owner's browser confirmed in session 2026-12-23; run IDs for 14 production workflows and `deploy.yml` in §5.1; PR CI unaffected. `si05-weekly-digest.yml` has not run since the lock (next 2026-12-27): `post-merge` at seal, tracked by BLG-SEC-48. AC 3: §1.1 records the remedy in place and the 2026-10-15 acceptance ended | Pass | None |
+| ST-29 | `docs/infrastructure/cors_allow_list.md` §No credentials | `allow_credentials` removed from `backend/main.py`. `4fd9f7394` | AC 1 and AC 2: `post-merge` at seal, tracked by BLG-SEC-45. In-sprint: `tests/test_cors_allow_list.py` shows an accepted preflight and GET without the credentials header | Pass | None |
+| ST-30 | `docs/specs/api_contracts/conventions.md` v1.6 §2.3; `docs/reference/openapi.yaml` v3.67.0 | `no_store_middleware` with `/health` as the only exempt path. `4ad2eb63c`, `743719539` | AC 1: `tests/test_no_store_header.py` asserts both headers on a 200 from 10 route groups and on 401, 403 and 404, and their absence on `/health`. AC 2: declared in `components/headers` and on 34 of 35 shared responses (`/health`'s excepted); drift gate passes | Pass | None |
+| ST-28 | `docs/specs/data_model.md` v2.84 DS-46 Live reads | Dated live reads. No code. `d0f54f1fb` | AC 1: no table without row-level security on production (45 tables, 2026-12-23T12:21:34Z, after the first v9.21 backend deploy) and staging (41 tables, 12:22:20Z) | Pass | None |
+
+## Notes for the reviewer
+
+- **ST-27 AC 2 wording.** "No Worker variable value" in the next deploy log is read as the secret and any plain-text variable set in the dashboard. `API_ORIGIN`, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` still appear in the step's settings, because GitHub prints them. They are not confidential: the public sign-in redirect shows the last two, and the first is in this repository.
+- **ST-28.** `nightly_job_runs` (new in v9.21) did not exist on production at the read; its first nightly job creates it. `us_earnings_calendar`, also new, was created by the deployed backend with row-level security on. `tests/test_backend_rls_postgres.py` covers both on real Postgres.
+- **ST-26 check 3** was sent without an API key. That a valid key does not help is covered by `tests/test_edge_secret_middleware.py`.
+- **First-time-right pass A** was recorded at commit time, after the build, for ST-27, ST-29 and ST-30.
+- **Local test run:** 4,889 passed, 2 failed. Both failures (`tests/test_backend_import_path_isolation.py`) come from a leftover, git-ignored `backend/mutants/` folder on this machine, which CI does not have.
+
+## Checks and coverage
+
+**Checks:** AC coverage: all 5 stories, every AC named in its row · Frontend testing gate: N/A (no file under `src/` changed) · Testing-gap consistency: none filed · Governance self-consistency: N/A (no `claude/system/` file changed) · AI evidence: N/A
+
+**QA test coverage:** Scenarios run: every path under "Test scenarios used", plus the full backend suite locally (see Notes) and CI (see Comments) · Regression areas: Worker deploy and access checks, API key and edge-secret refusals, CORS, response headers on every route · Known deviations: none found
+
+## DoQ Sign-Off
+
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
+- [x] Direct URL construction (not via api.*) exposes its URL-base variable: N/A — no `src/` change
+- [x] Strategy values checked: N/A — no stop, grace, ATR, exit or sizing logic touched
+- Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
+- Date: 2026-12-23
+- Comments: Approved by an agent-mediated Director of Quality review on 2026-12-23, on its second pass. The first pass was Blocked on three wrong record lines (a workflow count, a failed-run count and a version header); no acceptance criterion failed. They and its stale-text findings are fixed in `743719539`; the Help page's outdated GitHub Pages row is filed as BLG-FE-373 (P3). Code review (high): one important finding, fixed in `69662df99` before commit. Post-merge at seal: ST-26's weekly digest run (BLG-SEC-48), ST-27 AC 2 (BLG-OPS-234), ST-29 AC 1 and AC 2 (BLG-SEC-45). ST-27 AC 1's CI run ID: recorded once the pull request has run.
+
+## Merge Gate Confirmations
+
+- **QA sign-off and Product Owner acceptance:** not yet given.
+- **Merge:** not yet merged.
+- **P1/P2 found defects filed during this EPIC:** none.

@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T12:12:09Z",
+  "last_updated_utc": "2026-12-23T12:38:23Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -610,118 +610,136 @@
     },
     "EPIC-03": {
       "title": "Access Control and Security",
-      "status": "not_started",
+      "status": "done",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
       "pr_number": null,
       "pr_status": "none",
-      "qa_signed_off": false,
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-03.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/test_no_store_header.py",
+        "tests/test_cors_allow_list.py",
+        "tests/test_edge_secret_middleware.py"
+      ],
       "stories": {
         "ST-26": {
           "title": "Put access control in front of the front end and the API",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2436,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "48ec8756b571d5a25ed2308d4515b4b70638ade2",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T12:32:50Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/ops/access_control_runbook.md",
+            "docs/operations/credential_policy.md",
+            "docs/security/threat_model.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 not applicable — evidence and policy records, no code. Owner confirmed the browser check, key rotation, FRONTEND_URL and no other public copy in session. si05-weekly-digest.yml has not run since the lock: post-merge, BLG-SEC-48."
         },
         "ST-27": {
           "title": "Check the Worker's edge secret before deploying it, and turn off Worker preview URLs",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2435,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "69662df9950a45d90400dc7a6bf6bcca62c62166",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
+          "completed_utc": "2026-12-23T12:32:40Z",
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/ops/access_control_runbook.md",
+            "edge/deploy.sh"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — 3 done (stub wrangler: missing, plain-text, similar-name, non-JSON and failed listing all stop before deploy; sample uses wrangler's real coloured wording); 7 done (secret list prints JSON with name and type only, read in wrangler 4.176.0); 25 done (failed listing stops the deploy); others N/A. Recorded at commit time, after the build. AC 2 post-merge, BLG-OPS-234. ci_pending: edge-worker-tests.yml run ID (AC 1), runs when the PR opens."
         },
         "ST-28": {
           "title": "Turn on row-level security for every table the backend creates, and check it in CI",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2438,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "d0f54f1fb9356109d4204f75f981e90485b40577",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T12:32:54Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/data_model.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 not applicable — two read-only catalog reads and their record. nightly_job_runs did not exist on production at the read."
         },
         "ST-29": {
           "title": "Drop the unused allow_credentials flag from the API's CORS middleware",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2440,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "4fd9f7394c55ecabfb9819dcb5491459e4cf783b",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T12:32:43Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/infrastructure/cors_allow_list.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — 7 done (no credentials: 'include' or withCredentials in src); 6 done (only tests/test_cors_allow_list.py asserted the header); others N/A. Recorded at commit time, after the build. AC 1 and AC 2 post-merge, BLG-SEC-45."
         },
         "ST-30": {
           "title": "Send `Cache-Control: no-store` on every API response that carries portfolio data",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2439,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "4ad2eb63c61d653b62e55cba0a5a65b8d5d1ee1a",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T12:32:47Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/api_contracts/conventions.md",
+            "docs/reference/openapi.yaml"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-23 pass A — 7 done (no route set Cache-Control before); 17 done (no client reads either header; the Worker forwards them unchanged); 24 done (allow-list is /health only, 401/403/404 covered); others N/A. Recorded at commit time, after the build."
         }
       }
     },
@@ -2062,7 +2080,12 @@
     "ST-18",
     "ST-22",
     "ST-25",
-    "ST-24"
+    "ST-24",
+    "ST-26",
+    "ST-27",
+    "ST-28",
+    "ST-29",
+    "ST-30"
   ],
   "open_escalations": {},
   "merge_gate": {
@@ -2081,7 +2104,8 @@
     "all_merged": false
   },
   "process_notes": [
-    "2026-12-22T22:22:57Z: STEP 0 initialised for all 8 EPICs from the slice and its addendum; this invocation is scoped to EPIC-02 (--epic). spec_references for other EPICs are populated when each EPIC starts."
+    "2026-12-22T22:22:57Z: STEP 0 initialised for all 8 EPICs from the slice and its addendum; this invocation is scoped to EPIC-02 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
+    "2026-12-23T12:38:23Z: EPIC-03 stories built together and committed one by one; one high code review covered the whole code diff. DoQ review Blocked once on record lines, Approved on retry 1."
   ],
   "sealed": false,
   "sealed_utc": null
