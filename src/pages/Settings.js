@@ -111,6 +111,11 @@ export default function Settings() {
     }
   }, [settings]);
 
+  const showFieldErrors = (errors) => {
+    setFieldErrors(errors);
+    toast.error("Please fix the errors below before saving", { duration: 8000 });
+  };
+
   const saveMutation = useMutation({
     mutationFn: async (data) => {
       if (data.id) {
@@ -142,8 +147,7 @@ export default function Settings() {
             errors[field] = err.msg?.replace("Value error, ", "") ?? "Invalid value";
           }
         });
-        setFieldErrors(errors);
-        toast.error("Please fix the errors below before saving", { duration: 8000 });
+        showFieldErrors(errors);
       } else {
         // Fallback for non-Pydantic errors
         setFieldErrors({});
@@ -177,8 +181,7 @@ export default function Settings() {
       payload[f] = f === "min_trades_for_analytics" ? Math.trunc(number) : number;
     });
     if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      toast.error("Please fix the errors below before saving", { duration: 8000 });
+      showFieldErrors(errors);
       return;
     }
     saveMutation.mutate(payload);
