@@ -99,7 +99,6 @@ export const base44 = {
         return [{ cash: data.cash, ...data }];
       },
       getHistory: async (days) => api.portfolio.getHistory(days),
-      createSnapshot: async () => api.portfolio.createSnapshot(),
     },
     Position: {
       list: async () => api.positions.list(),
@@ -257,16 +256,6 @@ export const base44 = {
           method: 'PATCH',
           body: JSON.stringify(data),
         }),
-
-      delete: async (id) =>
-        doFetch(`/signals/${id}`, {
-          method: 'DELETE',
-        }),
-
-      generate: async () =>
-        doFetch('/signals/generate', {
-          method: 'POST',
-        }),
     },
 
     // TradeReflection: lists closed trades (for browsing page); filter loads per-trade reflection
@@ -292,7 +281,6 @@ export const api = {
   portfolio: {
     get: async () => doFetch('/portfolio'),
     getHistory: async (days = 30) => doFetch(`/portfolio/history?days=${days}`),
-    createSnapshot: async () => doFetch('/portfolio/snapshot', { method: 'POST' }),
     addPosition: async (positionData) =>
       doFetch('/portfolio/position', {
         method: 'POST',
@@ -338,10 +326,6 @@ export const api = {
     saveReflection: async (tradeId, data) => doFetch(`/trades/${tradeId}/reflection`, {
       method: 'POST',
       body: JSON.stringify(data),
-    }),
-    updateCosts: async (tradeId, costs) => doFetch(`/trades/${tradeId}/costs`, {
-      method: 'PATCH',
-      body: JSON.stringify(costs),
     }),
   },
 
@@ -463,11 +447,6 @@ export const api = {
       const qs = params.toString();
       return doFetch(`/strategy/benchmark/open-positions${qs ? '?' + qs : ''}`);
     },
-    importData: async (payload) =>
-      doFetch('/strategy/benchmark/import', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      }),
   },
 
   // ST-01 (v7.7 EPIC-01, BLG-FEAT-75): SI-04 strategy version performance comparison

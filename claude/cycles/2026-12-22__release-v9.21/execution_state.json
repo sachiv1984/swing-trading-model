@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T14:51:35Z",
+  "last_updated_utc": "2026-12-23T14:51:38Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -19,6 +19,7 @@
       "test_scenarios": [
         "src/lib/monthEndRanking.test.js",
         "src/lib/openR.test.js",
+        "src/lib/statusTime.test.js",
         "tests/e2e/ai-app-notes.spec.js",
         "tests/e2e/dashboard-today-list.spec.js",
         "tests/e2e/positions-decision-cards.spec.js",
@@ -130,23 +131,29 @@
         "ST-04": {
           "title": "Stop Freshness panel: fix the 48 h and negative-age formats, follow page refresh, and explain its states",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2415,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "9d7d9abc1561c243ab0ef39f06879f12ef7987e2",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T14:51:35Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/specs/frontend/pages/system_status.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — boundaries null, negative, 0, 47.94, 47.96, 48, 71.6 h per stop-freshness decision record §6; both writers of stop_calculated_at re-grepped, so the hint holds. First-time-right: 2026-12-23 pass B — formatStopAge moved to src/lib/statusTime.js with unit tests."
+          "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before this commit) — boundaries null, negative, 0, 47.94, 47.96, 48, 71.6 h per stop-freshness decision record §6; both writers of stop_calculated_at re-grepped, so the hint holds. First-time-right: 2026-12-23 pass B — formatStopAge moved to src/lib/statusTime.js with unit tests.",
+          "test_scenarios": [
+            "src/lib/statusTime.test.js",
+            "tests/e2e/system-status.spec.js"
+          ]
         },
         "ST-05": {
           "title": "Decide whether Stop Freshness needs a staleness threshold",
