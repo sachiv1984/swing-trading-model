@@ -2,7 +2,7 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.6
-**Last Updated:** 2026-11-24 (ST-36, v9.18 EPIC-06, BLG-OPS-206 — new §10 Build the E2E Bundle Once per Run before/after evidence; Document History renumbered §10→§11); prior — 2026-09-10 (ST-15, v9.3 EPIC-03, BLG-OPS-97 — new §9 Shard Count Increase 4→8 Before/After Evidence added; Document History renumbered §9→§10); prior — 2026-09-08 (ST-12, v9.2 EPIC-03, BLG-QA-147 — §8.5 first trend re-measurement added); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21 — governance-only PR check on `main` recorded); prior — 2026-11-24 (ST-36, v9.18 EPIC-06, BLG-OPS-206 — new §10 Build the E2E Bundle Once per Run before/after evidence; Document History renumbered §10→§11); prior — 2026-09-10 (ST-15, v9.3 EPIC-03, BLG-OPS-97 — new §9 Shard Count Increase 4→8 Before/After Evidence added; Document History renumbered §9→§10); prior history retained — see prior entries in version control
 **Cycle:** 2026-05-29__release-v4.3 (ST-11 — BLG-QA-38)
 
 ---
@@ -364,3 +364,20 @@ The build now runs once (≈50s) before the shards start, so the critical path i
 | 1.3 | 2026-09-07 | Sprint Execution Engine (agent-mediated, QA & Testing Owner role — §5.3) | ST-18 (EPIC-03, v9.1, BLG-QA-134) — new §8 Regression Suite Runtime Budget & Reporting: budget thresholds defined (Playwright critical path, per-shard imbalance, backend pytest suite), repeatable manual reporting procedure established, current measurement recorded (no breach). |
 | 1.2 | 2026-08-03 | Sprint Execution Engine (agent-mediated, QA Lead role — §5.3) | ST-13 (EPIC-04, v8.1, BLG-QA-131) — REC-CI-01 follow-up: new §7 Post-Parallelization Shard Balance Audit. Measured per-shard wall-clock duration across the 5 most recent `playwright.yml` CI runs; shards balanced within ~13% peak-to-peak spread, no consistent per-shard bottleneck across samples. No rebalancing required. |
 | 1.1 | 2026-07-28 | Sprint Execution Engine (acting as QA & Testing Owner / QA Lead / Director of Quality, user-directed review) | REC-CI-01 actioned following a user-requested review of E2E runtime. Since the v1.0 baseline the suite grew from 39 spec files (~150 tests) to 81 spec files (677 tests) while `workers` remained forced to 1 in CI — full serialisation, confirmed against `execution_state.json` history showing individual runs up to 24m54s (v6.9). Changed `playwright.config.js` `workers` to 4 (CI only) and added a 4-way `--shard` matrix to the `playwright-e2e` job in `playwright.yml`; `timeout-minutes` reduced 45→20 per-shard accordingly. `playwright-visual` (single 14-test file) left unsharded. Production-build webServer swap (would have required adding a `serve`/`http-server` dependency and restructuring `REACT_APP_*` build-time env injection) was scoped but deferred pending explicit confirmation — flagged as higher-risk than originally assumed. No spec content changed; re-baseline (§3) recommended after the next CI run using this config to confirm actual speedup. |
+
+## Governance-only PRs skip the code-test suites — confirmed on `main`
+
+**Recorded:** 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21). **PR:** #2144, merged 2026-11-06T14:04:55Z, six changed files, all under `claude/`. It opened after the skip rule (`scripts/ci_code_changes.py`) merged.
+
+| Suite (run) | Code-test job | Result |
+|---|---|---|
+| Critical-Path Smoke Tests (42224794077) | Playwright Smoke Tests | Skipped |
+| Service Layer Coverage Gate (42224794008) | Service Layer Coverage | Skipped |
+| Portfolio Integration Tests (42224793940) | Portfolio Integration Tests | Skipped |
+| Golden Output Regression Gate (42224794012) | Golden Output Regression | Skipped |
+| CI Pytest Suite (42224793965) | Phase B | Skipped |
+| CI Pytest Suite (42224793965) | Phase A | Job reported success: its clean-test and mock-harness steps were skipped, and only the docs-coupled test step ran, by design |
+
+All five required checks reported success: `verify_governance`, Pytest Phase A, Endpoint Coverage Report, OpenAPI Drift Detection and Non-Registry Dependency Check. No defect to file.
+
+**Limit:** the rule treats any path outside `claude/` and `docs/` as code. A governance PR that also changes `.claude_current_state.json`, as most sprint, planning and closure PRs do, still runs every suite (seen on #2409 and #2410). This is the rule as ruled in `ESC-EXEC-20261105-05`.
