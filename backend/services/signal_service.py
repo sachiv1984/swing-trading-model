@@ -11,7 +11,7 @@ All functions are independent of FastAPI for maximum testability.
 """
 
 from typing import Dict, List, Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 from database import (
@@ -25,7 +25,8 @@ from database import (
     delete_signal as db_delete_signal,
     download_ticker_data,
     compute_atr_simple,
-    create_rebalance_exit_signal,
+    save_month_end_evaluation,
+    is_month_end_evaluated,
     record_momentum_signal_run,
     get_momentum_signal_run,
 )
@@ -415,6 +416,41 @@ def _record_run_completed(portfolio_id: str, signal_date_str: str, tickers: List
         print(f"⚠️  Could not record momentum run completion for {signal_date_str}: {exc}")
 
 
+# Month-end job timing (BLG-BE-251). GitHub starts scheduled runs late, often
+# after midnight UTC, and never early.
+MONTH_END_JOB_TIME_UTC = (22, 45)   # rebalance-exit.yml: evaluated from then on
+MOMENTUM_RUN_HOUR_UTC = 16          # daily-snapshot.yml: runs from then on count
+MONTH_END_CATCH_UP_DAYS = 7         # how long a missed month-end can still be evaluated
+
+
+def _month_end_to_evaluate(now: datetime) -> Optional[datetime]:
+    """The latest month-end whose evaluation time (22:45 UTC that day) has
+    passed, if that was at most MONTH_END_CATCH_UP_DAYS ago. Otherwise None."""
+    hour, minute = MONTH_END_JOB_TIME_UTC
+    for days_back in range(MONTH_END_CATCH_UP_DAYS + 1):
+        due = (now - timedelta(days=days_back)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if due <= now and due.weekday() < 5 and _is_last_trading_day_of_month(due):
+            return due
+    return None
+
+
+def _ranking_window(month_end: datetime):
+    """When a momentum run must have completed (UTC) to supply this month-end's
+    ranking: from 16:00 that day to the end of the next NYSE session. Price
+    history stops at the day before a run, so a run up to and including that
+    session ranks on the month-end's own closes; a later one would not."""
+    from services.us_market_calendar import next_nyse_session
+    start = month_end.replace(hour=MOMENTUM_RUN_HOUR_UTC, minute=0, tzinfo=timezone.utc)
+    days = (next_nyse_session(month_end.date()) - month_end.date()).days
+    return start, start.replace(hour=0) + timedelta(days=days + 1)
+
+
+def _opened_after(pos: Dict, day: datetime) -> bool:
+    """True if the position's entry date is after `day`. Unknown: False."""
+    entry = pos.get('entry_date')
+    return bool(entry) and str(entry)[:10] > day.strftime('%Y-%m-%d')
+
+
 def _is_last_trading_day_of_month(check_date: datetime) -> bool:
     """Return True if check_date is the last trading day of its calendar month.
 
@@ -464,7 +500,10 @@ def generate_rebalance_exit_signals() -> Dict:
     ESC-EXEC-20261016-01).
 
     Logic:
-      1. If today is not the last trading day of the month, return early.
+      1. Find the month-end to evaluate: the latest one whose 22:45 UTC job time
+         has passed, up to 7 days ago, so a run GitHub starts after midnight
+         still evaluates it and a missed one is caught up (BLG-BE-251). None, or
+         already evaluated: return early. "Today" below is that month-end.
       2. Read today's momentum ranking from the completion marker the
          momentum signal run (generate_momentum_signals) writes once it has
          saved its signals (DS-39): the tickers it ranked, so dismissing or
@@ -472,21 +511,26 @@ def generate_rebalance_exit_signals() -> Dict:
          create no signals and return screener_run_missing=True; the endpoint
          reports it as a failure (BLG-OPS-190). A completed run that ranked no
          tickers is an empty ranking, not a missing run (BLG-OPS-192).
-      3. For each open position NOT in the ranking:
+      3. For each open position NOT in the ranking (and opened by month-end):
          - Skip if §8.2 applies (risk_off_exit set): the risk-off exit governs.
          - Skip if §8.1 applies: price at or below the trailing stop, after
            the grace period. In grace §8.1 is inactive (§6.3), so §8.4 still
            applies, as in the backtest.
          - Otherwise generate an exit_rebalance signal record.
-      4. Returns summary + list of exit_rebalance signals created.
+      4. Save the signals and record the month-end as evaluated, together. The
+         signals take the date of the newest momentum run, so readers that
+         show only the latest date show them with that run's entry signals;
+         the reason names the month-end.
+      5. Returns summary + list of exit_rebalance signals created.
     """
-    today = datetime.now()
-    if not _is_last_trading_day_of_month(today):
+    now = datetime.now()
+    today = _month_end_to_evaluate(now)
+    if today is None:
         return {
-            "run_date": today.strftime('%Y-%m-%d'),
+            "run_date": now.strftime('%Y-%m-%d'),
             "is_last_trading_day": False,
             "signals_created": 0,
-            "message": "Not the last trading day of the month — no action taken",
+            "message": "No month-end to evaluate — no action taken",
         }
 
     portfolio = get_portfolio()
@@ -494,8 +538,15 @@ def generate_rebalance_exit_signals() -> Dict:
         raise ValueError("Portfolio not found")
 
     portfolio_id = str(portfolio['id'])
-    live_fx_rate = get_live_fx_rate()
-    signal_date_str = today.strftime('%Y-%m-%d')
+    month_end_str = today.strftime('%Y-%m-%d')
+    if is_month_end_evaluated(portfolio_id, month_end_str):
+        return {
+            "run_date": month_end_str,
+            "is_last_trading_day": True,
+            "already_evaluated": True,
+            "signals_created": 0,
+            "message": f"Month-end {month_end_str} was already evaluated — no action taken",
+        }
 
     # Today's momentum ranking (§8.4), from the completion marker the momentum
     # signal run writes once it has saved its signals (DS-39, ST-30/ST-32,
@@ -503,29 +554,34 @@ def generate_rebalance_exit_signals() -> Dict:
     # not finish: create nothing and report it (the endpoint returns 503). A
     # marker with no tickers is a completed run in which nothing qualified:
     # the ranking is empty and every eligible position gets a §8.4 signal.
-    run = get_momentum_signal_run(portfolio_id, signal_date_str)
+    run = get_momentum_signal_run(portfolio_id, *_ranking_window(today))
     if run is None:
         return {
-            "run_date": signal_date_str,
+            "run_date": month_end_str,
             "is_last_trading_day": True,
             "screener_run_missing": True,
             "signals_created": 0,
             "message": (
-                f"No completed momentum signal run recorded for {signal_date_str}: no month-end "
+                f"No completed momentum signal run recorded for {month_end_str}: no month-end "
                 "rebalance exit signals created"
             ),
         }
     top5_tickers = set(run["tickers_ranked"])
+    live_fx_rate = get_live_fx_rate()
 
     # Get current open positions
     positions = get_positions(portfolio_id, status='open')
     from utils.formatting import decimal_to_float
     from utils.pricing import get_current_price
 
-    created = []
+    signals = []
     for pos in positions:
         pos = decimal_to_float(pos)
         ticker = pos['ticker']
+
+        # Not held on the month-end (late or catch-up run).
+        if _opened_after(pos, today):
+            continue
 
         # Only rebalance positions NOT in the top-5 momentum list
         if ticker in top5_tickers:
@@ -544,8 +600,8 @@ def generate_rebalance_exit_signals() -> Dict:
         # only after grace (§8.1 is inactive during grace, §6.3).
         current_price = pos.get('current_price', 0) or 0
         current_stop = pos.get('current_stop', 0) or 0
-        if current_stop > 0 and current_price <= current_stop and not _in_grace_period(pos, today):
-            continue  # Stop already triggered — exit_rebalance is redundant
+        if current_stop > 0 and current_price <= current_stop and not _in_grace_period(pos, now):
+            continue  # Stop already triggered (grace as of now, like the prices) — exit_rebalance is redundant
 
         is_uk = pos['market'] == 'UK'
         if is_uk:
@@ -553,21 +609,23 @@ def generate_rebalance_exit_signals() -> Dict:
         else:
             price_gbp = current_price / live_fx_rate if current_price else 0
 
-        reason = f"Month-end rebalance: {ticker} not in top-5 momentum list as of {signal_date_str}"
-        signal = create_rebalance_exit_signal(
-            portfolio_id=portfolio_id,
+        reason = f"Month-end rebalance: {ticker} not in top-5 momentum list as of {month_end_str}"
+        signals.append(dict(
             ticker=ticker,
             market=pos['market'],
             current_price=round(current_price, 2),
             price_gbp=round(price_gbp, 2),
-            signal_date=signal_date_str,
+            signal_date=run["latest_run_date"],
             reason=reason,
-        )
-        if signal:
-            created.append(decimal_to_float(signal))
+        ))
+
+    created = [
+        decimal_to_float(row)
+        for row in save_month_end_evaluation(portfolio_id, run["id"], month_end_str, signals)
+    ]
 
     return {
-        "run_date": signal_date_str,
+        "run_date": month_end_str,
         "is_last_trading_day": True,
         "signals_created": len(created),
         "top5_tickers": list(top5_tickers),

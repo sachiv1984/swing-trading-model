@@ -1338,7 +1338,8 @@ def _signal_upsert(
     portfolio_id: str, ticker: str, market: str, signal_date: str, rank,
     momentum_percent, current_price, price_gbp, atr_value, volatility,
     initial_stop, suggested_shares, allocation_gbp, total_cost, status: str,
-    reason: Optional[str], conflict_update_columns: List[str],
+    reason: Optional[str], conflict_update_columns: List[str], cur=None,
+    yield_to_exit: bool = False,
 ) -> Dict:
     """Single validated INSERT ... ON CONFLICT ... DO UPDATE path for the `signals`
     table (ST-02, EPIC-01, v9.3, BLG-BE-44 — consolidates the previously-separate
@@ -1357,13 +1358,21 @@ def _signal_upsert(
     design — a partial-column UPDATE against caller-supplied fields, not an
     upsert against a fixed column set — and is not folded into this function;
     it already shares _sanitize_signal_string() for ticker/market.
+
+    With `cur`, the write joins the caller's transaction. With `yield_to_exit`, a
+    conflicting month-end exit row (BLG-BE-251) is left unchanged, and None is
+    returned, while the ticker is still held; once it is not, the new signal
+    replaces it, status included.
     """
     ticker = _sanitize_signal_string(ticker)
     market = _sanitize_signal_string(market)
     set_clause = ", ".join(f"{col} = EXCLUDED.{col}" for col in conflict_update_columns)
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(f"""
+    where = ""
+    if yield_to_exit:
+        set_clause += (", status = CASE WHEN signals.status = 'exit_rebalance'"
+                       " THEN EXCLUDED.status ELSE signals.status END")
+        where = "WHERE NOT (signals.status = 'exit_rebalance' AND EXCLUDED.status = 'already_held')"
+    query = f"""
                 INSERT INTO signals (
                     portfolio_id, ticker, market, signal_date, rank,
                     momentum_percent, current_price, price_gbp, atr_value,
@@ -1374,14 +1383,22 @@ def _signal_upsert(
                 )
                 ON CONFLICT (portfolio_id, ticker, signal_date)
                 DO UPDATE SET {set_clause}, updated_at = NOW()
+                {where}
                 RETURNING *
-            """, (
-                portfolio_id, ticker, market, signal_date, rank,
-                momentum_percent, current_price, price_gbp, atr_value,
-                volatility, initial_stop, suggested_shares, allocation_gbp,
-                total_cost, status, reason,
-            ))
-            return cur.fetchone()
+            """
+    params = (
+        portfolio_id, ticker, market, signal_date, rank,
+        momentum_percent, current_price, price_gbp, atr_value,
+        volatility, initial_stop, suggested_shares, allocation_gbp,
+        total_cost, status, reason,
+    )
+    if cur is not None:
+        cur.execute(query, params)
+        return cur.fetchone()
+    with get_db() as conn:
+        with conn.cursor() as own_cur:
+            own_cur.execute(query, params)
+            return own_cur.fetchone()
 
 
 def create_signal(portfolio_id: str, signal_data: Dict) -> Dict:
@@ -1408,6 +1425,7 @@ def create_signal(portfolio_id: str, signal_data: Dict) -> Dict:
             "atr_value", "volatility", "initial_stop", "suggested_shares",
             "allocation_gbp", "total_cost", "reason",
         ],
+        yield_to_exit=True,
     )
 
 
@@ -4392,6 +4410,16 @@ def ensure_momentum_signal_runs_table() -> None:
                     CONSTRAINT ck_momentum_signal_runs_count CHECK (ranked_count >= 0)
                 )
             """)
+            # BLG-BE-251: the month-end this run's ranking was used to evaluate.
+            # The unique index allows one evaluation per month-end.
+            cur.execute("""
+                ALTER TABLE momentum_signal_runs
+                ADD COLUMN IF NOT EXISTS evaluated_month_end DATE
+            """)
+            cur.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS uq_momentum_signal_runs_month_end
+                ON momentum_signal_runs (portfolio_id, evaluated_month_end)
+            """)
             enable_rls(cur, "momentum_signal_runs")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_momentum_signal_runs_portfolio_date
@@ -4415,19 +4443,55 @@ def record_momentum_signal_run(portfolio_id: str, run_date: str, tickers_ranked:
         conn.commit()
 
 
-def get_momentum_signal_run(portfolio_id: str, run_date: str) -> Optional[Dict]:
-    """The latest completed momentum signal run for `run_date`, as
-    {"run_date", "completed_at", "tickers_ranked", "ranked_count"}, or None."""
+def is_month_end_evaluated(portfolio_id: str, month_end: str) -> bool:
+    """True once the month-end job has evaluated `month_end` (BLG-BE-251)."""
     ensure_momentum_signal_runs_table()
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT run_date, completed_at, tickers_ranked, ranked_count
-                FROM momentum_signal_runs
-                WHERE portfolio_id = %s AND run_date = %s
+                SELECT 1 FROM momentum_signal_runs
+                WHERE portfolio_id = %s AND evaluated_month_end = %s
+            """, (portfolio_id, month_end))
+            return cur.fetchone() is not None
+
+
+def save_month_end_evaluation(portfolio_id: str, run_id: int, month_end: str,
+                              signals: List[Dict]) -> List[Dict]:
+    """Write the month-end's exit_rebalance signals and record it as evaluated,
+    in one transaction (BLG-BE-251): a failure leaves neither, so the next run
+    starts clean and cannot restore a signal the user has dismissed."""
+    ensure_momentum_signal_runs_table()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE momentum_signal_runs SET evaluated_month_end = %s
+                WHERE id = %s AND portfolio_id = %s
+            """, (month_end, run_id, portfolio_id))
+            created = [
+                create_rebalance_exit_signal(portfolio_id=portfolio_id, cur=cur, **signal)
+                for signal in signals
+            ]
+        conn.commit()
+    return [row for row in created if row]
+
+
+def get_momentum_signal_run(portfolio_id: str, completed_from, completed_before) -> Optional[Dict]:
+    """The latest momentum signal run completed in [completed_from,
+    completed_before), as {"id", "run_date", "completed_at", "tickers_ranked",
+    "ranked_count", "latest_run_date"}, or None. latest_run_date is the newest
+    run_date of any run, inside the window or not."""
+    ensure_momentum_signal_runs_table()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT id, run_date, completed_at, tickers_ranked, ranked_count,
+                       (SELECT MAX(l.run_date) FROM momentum_signal_runs l
+                        WHERE l.portfolio_id = r.portfolio_id) AS latest_run_date
+                FROM momentum_signal_runs r
+                WHERE portfolio_id = %s AND completed_at >= %s AND completed_at < %s
                 ORDER BY completed_at DESC
                 LIMIT 1
-            """, (portfolio_id, run_date))
+            """, (portfolio_id, completed_from, completed_before))
             row = cur.fetchone()
     if not row:
         return None
@@ -4436,10 +4500,12 @@ def get_momentum_signal_run(portfolio_id: str, run_date: str) -> Optional[Dict]:
         import json as _json
         tickers = _json.loads(tickers)
     return {
+        "id": row["id"],
         "run_date": str(row["run_date"])[:10],
         "completed_at": row["completed_at"],
         "tickers_ranked": list(tickers or []),
         "ranked_count": int(row["ranked_count"]),
+        "latest_run_date": str(row["latest_run_date"])[:10],
     }
 
 
@@ -5544,7 +5610,7 @@ def ensure_signals_exit_rebalance_status():
 
 def create_rebalance_exit_signal(portfolio_id: str, ticker: str, market: str,
                                   current_price: float, price_gbp: float,
-                                  signal_date: str, reason: str) -> Dict:
+                                  signal_date: str, reason: str, cur=None) -> Dict:
     """Insert an exit_rebalance signal for a position not in top-5 momentum list.
 
     Uses the existing signals table with non-applicable sizing fields set to 0/null.
@@ -5557,7 +5623,7 @@ def create_rebalance_exit_signal(portfolio_id: str, ticker: str, market: str,
         current_price=current_price, price_gbp=price_gbp, atr_value=0,
         volatility=0, initial_stop=0, suggested_shares=0, allocation_gbp=0,
         total_cost=0, status='exit_rebalance', reason=reason,
-        conflict_update_columns=["status", "reason"],
+        conflict_update_columns=["status", "reason"], cur=cur,
     )
 
 

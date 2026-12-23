@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.63.0
+  version: 3.64.0
+  # v3.64.0 (2026-12-23, hotfix, BLG-BE-251): POST /signals/rebalance-exit evaluates the month-end when its job starts late,
+  # catches up a missed one for 7 days and evaluates each once (new already_evaluated). No new path.
   # v3.63.0 (2026-12-22, ST-30, EPIC-05, v9.20, BLG-BE-215): GET /positions/grace-period-alerts gains optional
   # all=true (every open position in grace). No new path.
   # v3.62.1 (2026-12-22, ST-29, EPIC-05, v9.20, BLG-FE-277): PUT /trade-plans/{plan_id} pre_entry_validation_snapshot —
@@ -2068,7 +2070,10 @@ paths:
         exit_rebalance signals for open positions not in today's momentum ranking (the tickers
         today's completed momentum signal run ranked, read from its DS-39 completion marker;
         signal statuses since do not change it).
-        No-op if today is not the last trading day.
+        "Today" is the latest month-end whose job time (22:45 UTC) has passed, up to 7 days ago, because
+        scheduled runs start late (v3.64.0). No-op if there is none, or if it was already evaluated
+        (already_evaluated=true).
+        Skips positions opened after it.
         Skips positions with risk_off_exit (§8.2 governs) and positions at their trailing stop (§8.1).
         Returns 503 with screener_run_missing=true, creating nothing, when no momentum signal
         run completed today. A completed run that ranked no tickers is an empty ranking (200),
@@ -2087,6 +2092,7 @@ paths:
                     properties:
                       run_date: { type: string }
                       is_last_trading_day: { type: boolean }
+                      already_evaluated: { type: boolean, description: Present and true when this month-end was already evaluated }
                       signals_created: { type: integer }
         "503":
           description: Last trading day, but no momentum signal run completed today; no signals created (v3.32.0, ST-05; v3.47.4, ST-30/ST-32)

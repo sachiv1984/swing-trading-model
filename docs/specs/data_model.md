@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.78
-**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — DS-47 (v2.78): `Rebalance Exit` (§8.4) added to §3 Exit Reason Values and both exit_reason CHECKs, kept current by a startup ensure); prior — 2026-12-22 (ST-24, EPIC-04, v9.20, BLG-SPEC-208 — v2.77: first live default comparison; `settings` live defaults for the three fixed strategy columns recorded, Drift Detector Triage addendum); prior — 2026-12-18 (ST-11, EPIC-02, v9.20, BLG-BE-247 — DS-46 (v2.76): row-level security on every public table, no policies; runtime `enable_rls` helper and CI check); prior history retained — see prior entries in version control
+**Version:** 2.79
+**Last Updated:** 2026-12-23 (hotfix, BLG-BE-251 — DS-39 addendum (v2.79): `momentum_signal_runs.evaluated_month_end`); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — DS-47 (v2.78): `Rebalance Exit` (§8.4) added to §3 Exit Reason Values and both exit_reason CHECKs, kept current by a startup ensure); prior — 2026-12-22 (ST-24, EPIC-04, v9.20, BLG-SPEC-208 — v2.77: first live default comparison; `settings` live defaults for the three fixed strategy columns recorded, Drift Detector Triage addendum); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -3798,6 +3798,21 @@ Expect 6 columns, none nullable; `idx_momentum_signal_runs_portfolio_date` and t
 **Sign-off:**
 - Data Model & Domain Schema Owner: new, self-contained append-only table, reversible, created at runtime by an idempotent ensure-function; no existing table touched, no backfill (no earlier run completion is recorded anywhere to backfill from). Live Confirmation on staging and production is post-merge (the table is created on first use after deploy), tracked by `BLG-OPS-212`.
 
+### Addendum — `evaluated_month_end` (v2.79, 2026-12-23, BLG-BE-251)
+
+The month-end job sets this, on the run whose ranking it used, to the month-end it evaluated. NULL means the run was not used for one. The unique index allows one evaluation per portfolio and month-end, so a late job can catch up a missed month-end and a later run cannot evaluate it twice.
+
+```sql
+-- Up (v2.78 → v2.79); run by ensure_momentum_signal_runs_table() on first use
+ALTER TABLE momentum_signal_runs ADD COLUMN IF NOT EXISTS evaluated_month_end DATE;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_momentum_signal_runs_month_end
+ON momentum_signal_runs (portfolio_id, evaluated_month_end);
+-- Down (v2.79 → v2.78); roll back the code first
+ALTER TABLE momentum_signal_runs DROP COLUMN IF EXISTS evaluated_month_end;
+```
+
+**Verification:** the DS-39 column query then returns 7 columns, of which only `evaluated_month_end` is nullable, and the index query also returns `uq_momentum_signal_runs_month_end`. Existing rows are not backfilled: no past month-end is within the 7-day catch-up window at deploy.
+
 ---
 
 ## DS-40 — Add stop_last_moved_date and previous_stop to positions (v2.69, 2026-11-12)
@@ -4276,6 +4291,6 @@ No other default mismatch is reported on either environment (124 documented defa
 
 ---
 
-**Document Version:** 2.78
+**Document Version:** 2.79
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — DS-47 (v2.78): `Rebalance Exit` (§8.4) added to §3 Exit Reason Values and both exit_reason CHECKs, kept current by a startup ensure)
+**Last Review:** 2026-12-23 (hotfix, BLG-BE-251 — DS-39 addendum (v2.79): `evaluated_month_end`)
