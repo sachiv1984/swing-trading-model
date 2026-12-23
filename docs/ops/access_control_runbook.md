@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-12-18 (ST-09 — §3 split into Part A (before merge, done 2026-12-18) and Part B (after merge), with the dashboard steps the owner used); prior — 2026-12-18 (ST-09, EPIC-02, v9.20, BLG-SEC-48 — created: access layer design, owner set-up steps, workflow authentication inventory, checks and rollback)
+**Version:** 1.2
+**Last Updated:** 2026-12-23 (ST-27, EPIC-03, v9.21, BLG-OPS-234 — the Worker's edge secret must be type Secret; `deploy.yml` checks it before deploying); prior — 2026-12-18 (ST-09 — §3 split into Part A (before merge, done 2026-12-18) and Part B (after merge), with the dashboard steps the owner used); prior — 2026-12-18 (ST-09, EPIC-02, v9.20, BLG-SEC-48 — created: access layer design, owner set-up steps, workflow authentication inventory, checks and rollback); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-48 (ST-09, EPIC-02, v9.20); decision RISK-02, 2026-12-17 (`sprint_backlog.md` §Product Owner Sign-Off)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -48,7 +48,7 @@ Done in the owner's own Cloudflare, Render and GitHub accounts. No governed rout
 3. **Protect it with Access:** Worker → Settings → Domains & Routes → the **Worker URL** row ("This Worker is not protected by Access") → protect it → scope **All traffic** (not *Preview*, which leaves the main address open) → allow **Cloudflare account** members (not an *email domain*, which on a public mail provider admits anyone there). Zero Trust is set up on its Free plan if asked. If the option is not offered on the free plan, stop and escalate (do not buy a domain): `ESC-EXEC` to the Cybersecurity & Trust Lead and Infrastructure & Operations Owner.
 4. **Policy session duration: 1 month** (Zero Trust → Access → the policy). The sign-in is the owner's Cloudflare login, so that login's two-factor authentication protects the app, and inviting anyone to the Cloudflare account admits them too. Optional: change the policy's Include rule to **Emails** = the owner's address.
 5. **Copy the AUD tag and the team domain** from the pop-up. Cloudflare shows the JWKS address `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`; the team domain is `<team>.cloudflareaccess.com`.
-6. **Shared secret** (48+ random characters, e.g. `openssl rand -base64 48`), kept in the owner's password manager. It goes in three places only: the Worker secret now (Worker → Settings → Variables and Secrets → type *Secret*, `EDGE_SHARED_SECRET`), the GitHub secret now, and Render at Part B.
+6. **Shared secret** (48+ random characters, e.g. `openssl rand -base64 48`), kept in the owner's password manager. It goes in three places only: the Worker now (Worker → Settings → Variables and Secrets, name `EDGE_SHARED_SECRET`), the GitHub secret now, and Render at Part B. **The Worker value must be type *Secret*, never *Text*.** Each deploy replaces the Worker's plain-text variables with the ones in the repository's config, so a *Text* value is deleted and the Worker then refuses every request. Cloudflare also shows a *Text* value to anyone with dashboard access, and wrangler can print it in a deploy log, which is public here. That is what happened at the first deploy (2026-12-21, BLG-OPS-234). `edge/deploy.sh` now stops before deploying unless the value is stored as a Secret. If it stops you: delete the *Text* variable, generate a new value (treat the old one as exposed), add it as a Secret here, update the GitHub secret and Render, then re-run *Deploy front end*.
 7. **Cloudflare API token for CI:** My Profile → API Tokens → Create Token, named `github-actions-deploy-swing-trading-model`, permission **Account → Workers Scripts → Edit**, account resources = the owner's account, no IP filter, **expiry 12 months** (renew before it lapses: §2 of `credential_policy.md`). If the first deploy fails on permissions, add **Account → Account Settings → Read**.
 8. **GitHub → Settings → Secrets and variables → Actions:** secrets `EDGE_SHARED_SECRET`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variables `EDGE_ACCESS_AUD`, `EDGE_ACCESS_TEAM_DOMAIN`, `EDGE_API_ORIGIN` (the Render production URL, no trailing slash), `EDGE_APP_URL` (`https://swing-trading-model.<subdomain>.workers.dev`). **Not** `EDGE_DEPLOY` yet.
 
@@ -83,7 +83,7 @@ Every workflow in `.github/workflows/` that calls the production site or API, an
 | `screener-refresh.yml` | schedule | `POST /screener/run` | API key + edge header (curl) |
 | `si05-weekly-digest.yml` | schedule | `POST /digest/si05/send` | API key + edge header (curl) |
 | `st08-proxy-ip-verification.yml` | dispatch | `GET /health` | None needed: `/health` stays open |
-| `deploy.yml` | push to main | Publishes the front end | Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for `wrangler deploy`; `GITHUB_TOKEN` for the Pages redirect |
+| `deploy.yml` | push to main | Publishes the front end | Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for `edge/deploy.sh` (lists the Worker's secret names, then `wrangler deploy`); `GITHUB_TOKEN` for the Pages redirect |
 | `api-performance-baseline-measurement.yml` | dispatch | Staging API | Staging, unchanged (`STAGING_API_KEY`) |
 | `staging-deploy.yml`, `staging-smoke-test.yml`, `staging-deploy-drift-check.yml` | push, schedule | Staging API, Render platform API | Staging, unchanged |
 | `render-si05-log-query.yml` | dispatch | Render platform API (logs) | `RENDER_PLATFORM_API_KEY`; not the app API |
@@ -113,5 +113,6 @@ Record each with the date in `qa_evidence_EPIC-02.md`.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.2 | 2026-12-23 | ST-27 (BLG-OPS-234, EPIC-03, v9.21): §3 Part A step 6 says the Worker value must be type Secret, why, and what to do when the deploy check stops. The deploy log shows only wrangler lines that cannot hold a variable value, and preview URLs are off (`edge/wrangler.toml`). `API_ORIGIN`, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` still appear in the step's settings: they are not confidential (the sign-in redirect and this repository show them to anyone). |
 | 1.1 | 2026-12-18 | §3 rewritten as Part A (before merge; done by the owner 2026-12-18: dashboard-created Worker, Access on the Worker URL for all traffic, Cloudflare account login, 1-month session, token name/permission/12-month expiry) and Part B (after merge: switch, lock, rotate). |
 | 1.0 | 2026-12-18 | Created. ST-09 (BLG-SEC-48, EPIC-02, v9.20). |
