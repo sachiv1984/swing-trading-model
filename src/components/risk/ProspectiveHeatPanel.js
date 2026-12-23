@@ -89,7 +89,7 @@ export default function ProspectiveHeatPanel({ currentHeat }) {
   );
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-800/50 dark:to-slate-900/50 border border-app-line backdrop-blur-sm overflow-hidden">
+    <div className="rounded-2xl bg-app-card border border-app-line overflow-hidden">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center gap-3 p-5 hover:bg-slate-100 dark:hover:bg-slate-800/30 transition-colors text-left"

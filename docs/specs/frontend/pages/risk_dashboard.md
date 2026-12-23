@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Active
-**Version:** 0.1.17
-**Last Updated:** 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior — 2026-11-11 (v9.17 design gate — ST-04/BLG-FE-257: §5 Grace Period panel becomes a count and a link to the single grace view on Positions); prior — 2026-11-02 (ST-47, EPIC-07, v9.14, BLG-SPEC-189 — §5.1 and §6.1 name only fields `GET /portfolio` returns: `grace_period`, `display_status`); prior history retained — see prior entries in version control
+**Version:** 0.1.18
+**Last Updated:** 2026-12-23 (§3.2 gauge labels and neutral colours; cards use `bg-app-card`); prior — 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior — 2026-11-11 (v9.17 design gate — ST-04/BLG-FE-257: §5 Grace Period panel becomes a count and a link to the single grace view on Positions); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v0.1.14):** docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md, docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md
 **Design Source (v0.1.12):** docs/design/2026-10-08__release-v9.11/risk-price-integrity/decision_record.md
@@ -73,6 +73,8 @@ When `GET /portfolio`'s `fx_rate_source` is not `live`, one line appears directl
 - Centre/primary value: current percentage formatted to 1 decimal place (e.g., `14.2%`)
 - Secondary: threshold label badge (see §3.3)
 - Tertiary: GBP value at risk in smaller text (e.g., `£4,260 at risk`) — derived from portfolio response
+- The gauge's labels are never cut off by the drawing. Its unfilled track is `slate-200` in light and `slate-700` in dark, and its labels use `app-muted`, so both follow the theme.
+- **Every card on this page** uses `bg-app-card` (`design_system.md` §Semantic Colour Tokens, rule 7).
 
 ### 3.3 Colour Thresholds
 
@@ -473,6 +475,7 @@ Charts on this page: Sector & regime exposure trend.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.1.18 | 2026-12-23 | Owner-reported fault: in dark mode five cards kept a white background under a see-through gradient, so their text was hard to read (since v9.17). The cards now use `bg-app-card`, the gauge track and labels follow the theme, and the gauge's "Portfolio Heat" and "at risk" lines are no longer cut off. Tests SC-RD-29 and SC-RD-30. |
 | 0.1.17 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.1.16 | 2026-11-11 | v9.17 design gate. (ST-04, BLG-FE-257) §5 Grace Period Status Panel: the per-position rows are removed; the panel shows its heading, the count badge, "Next ends in {n} day(s)" and a "View grace periods on Positions" link to `/Positions?grace=open` (`positions.md` v2.25 §Grace Period View, the only per-position grace detail). §5.3–§5.4 retire with the rows. §6 "Not enforced (grace)" cells unchanged. Design source: `docs/design/2026-11-11__release-v9.17/positions-decision-first/decision_record.md` §5.3. Approved: Head of UX & Design and Product Owner, 2026-11-11. |
 | 0.1.15 | 2026-11-02 | ST-47 (EPIC-07, v9.14, BLG-SPEC-189): §5.1 grace panel source is `grace_period = true`, not `status = "GRACE"` (a value `GET /portfolio` never returns); §6.1 states that `display_status` drives the State badge, with §6.2 State column and §6.3 header renamed to match. Wording only: matches the shipped `GracePeriodPanel.js` and `PositionRiskTable.js`, no behaviour change. Head of Specs Team confirmed. |
