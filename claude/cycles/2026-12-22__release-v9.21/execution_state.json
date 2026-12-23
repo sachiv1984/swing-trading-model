@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T09:09:47Z",
+  "last_updated_utc": "2026-12-23T09:10:02Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -306,20 +306,23 @@
         "ST-14": {
           "title": "Review api_call_log retention: 24 MB, 57% of the production database",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2425,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "5e5b565305e3d8a438a74e1b3da5e92cf4d34fc4",
           "delegation_record_id": "DEL-20261223-02",
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T09:09:58Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/ops/ai_audit_log_retention_policy.md",
+            "docs/operations/application_log_retention_policy.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-23 not applicable, decision record only. Owner ruling 2026-12-23: keep 90 days, no change (DEL-20261223-02). AC 2 is post-merge, BLG-OPS-240."
@@ -2007,7 +2010,8 @@
   ],
   "completed_items": [
     "ST-21",
-    "ST-23"
+    "ST-23",
+    "ST-14"
   ],
   "open_escalations": {},
   "merge_gate": {
