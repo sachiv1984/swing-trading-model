@@ -12,12 +12,12 @@ Last Updated: 2026-12-23
 - **Classification:** delegated_backend (owner account set-up)
 - **Assigned to:** Infrastructure & Operations Owner (the user)
 - **GitHub Issue:** #2421
-- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02-r2
 - **Delegated at:** 2026-12-23T09:09:47Z
 - **What is needed:** Create a free Alpha Vantage API key and set it as the environment variable `ALPHA_VANTAGE_API_KEY` on the Render staging service, then on production. The key must not be pasted into chat, a commit or an issue. The engine builds and tests the provider change (service layer) without it.
 - **Spec reference:** `docs/operations/data_provider_risk_assessment.md` (YFM-02)
 - **Unblock criteria:** the owner confirms the variable is set on staging; a staging earnings lookup then returns a date. Production is needed for the post-merge ACs (BLG-OPS-238).
-- **Commit format required:** `[EPIC-02][ST-12] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
+- **Commit format required:** `[EPIC-02][ST-12] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02-r2`
 - **Status:** Pending. Asked in session 2026-12-22; owner answered "Later this sprint"
 
 ## DEL-20261223-02
@@ -27,12 +27,12 @@ Last Updated: 2026-12-23
 - **Classification:** delegated_decision
 - **Assigned to:** Infrastructure & Operations Owner; FinOps & Resource Architect (the user)
 - **GitHub Issue:** #2425
-- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02-r2
 - **Delegated at:** 2026-12-23T09:09:47Z
 - **What is needed:** A ruling on the `api_call_log` window: shorter, a daily aggregate, or no change, on the production figures.
 - **Spec reference:** `docs/ops/ai_audit_log_retention_policy.md`
 - **Unblock criteria:** a dated ruling.
-- **Commit format required:** `[EPIC-02][ST-14] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
+- **Commit format required:** `[EPIC-02][ST-14] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02-r2`
 - **Status:** Unblocked. Ruled in session 2026-12-23: keep 90 days, no change
 
 ## DEL-20261223-03
@@ -42,12 +42,12 @@ Last Updated: 2026-12-23
 - **Classification:** delegated_decision
 - **Assigned to:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead (the user)
 - **GitHub Issue:** #2429
-- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02-r2
 - **Delegated at:** 2026-12-23T09:09:47Z
 - **What is needed:** A ruling on how the monthly report reaches `main`: Actions-created PRs, a GitHub App token, or a manual PR with a reminder.
 - **Spec reference:** `docs/ops/scheduled_workflows_inventory.md`
 - **Unblock criteria:** a dated ruling.
-- **Commit format required:** `[EPIC-02][ST-20] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
+- **Commit format required:** `[EPIC-02][ST-20] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02-r2`
 - **Status:** Unblocked. Ruled in session 2026-12-22: manual PR with a reminder when a report branch has no PR
 
 ## DEL-20261223-04
@@ -57,10 +57,10 @@ Last Updated: 2026-12-23
 - **Classification:** delegated_backend (owner account read)
 - **Assigned to:** Infrastructure & Operations Owner (the user)
 - **GitHub Issue:** #2432
-- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-02-r2
 - **Delegated at:** 2026-12-23T09:09:47Z
 - **What is needed:** In the Anthropic console (Settings, API keys), read the workspace and the owner type (personal or service account) of the key created 2026-11-11. The key value is not needed.
 - **Spec reference:** `docs/security/api_key_security_register.md`
 - **Unblock criteria:** the workspace and owner type are given in session.
-- **Commit format required:** `[EPIC-02][ST-24] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
+- **Commit format required:** `[EPIC-02][ST-24] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02-r2`
 - **Status:** Cleared 2026-12-23T10:04:22Z. Owner's console read, given in session 2026-12-23: the linked account is the owner; the Workspaces page lists none and offers to create one, so the key is in the default workspace
