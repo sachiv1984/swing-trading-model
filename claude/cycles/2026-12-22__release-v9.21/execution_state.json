@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T12:54:51Z",
+  "last_updated_utc": "2026-12-23T13:57:27Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -610,10 +610,10 @@
     },
     "EPIC-03": {
       "title": "Access Control and Security",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
       "pr_number": 2505,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-03.md",
       "test_scenarios": [
@@ -625,7 +625,7 @@
         "ST-26": {
           "title": "Put access control in front of the front end and the API",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2436,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
@@ -653,7 +653,7 @@
         "ST-27": {
           "title": "Check the Worker's edge secret before deploying it, and turn off Worker preview URLs",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2435,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
@@ -677,7 +677,7 @@
         "ST-28": {
           "title": "Turn on row-level security for every table the backend creates, and check it in CI",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2438,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
@@ -700,7 +700,7 @@
         "ST-29": {
           "title": "Drop the unused allow_credentials flag from the API's CORS middleware",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2440,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
@@ -723,7 +723,7 @@
         "ST-30": {
           "title": "Send `Cache-Control: no-store` on every API response that carries portfolio data",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2439,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-03",
@@ -2093,11 +2093,11 @@
   "open_escalations": {},
   "merge_gate": {
     "epics_merged": [
-      "EPIC-02"
+      "EPIC-02",
+      "EPIC-03"
     ],
     "epics_pending": [
       "EPIC-01",
-      "EPIC-03",
       "EPIC-04",
       "EPIC-05",
       "EPIC-06",
@@ -2109,7 +2109,8 @@
   "process_notes": [
     "2026-12-22T22:22:57Z: STEP 0 initialised for all 8 EPICs from the slice and its addendum; this invocation is scoped to EPIC-02 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
     "2026-12-23T12:38:23Z: EPIC-03 stories built together and committed one by one; one high code review covered the whole code diff. DoQ review Blocked once on record lines, Approved on retry 1.",
-    "2026-12-23T12:54:51Z: The owner made the repository private during PR #2505's review, because database backup artifacts and a workflow log held portfolio data. Filed BLG-SEC-52 and BLG-OPS-245 (both P1)."
+    "2026-12-23T12:54:51Z: The owner made the repository private during PR #2505's review, because database backup artifacts and a workflow log held portfolio data. Filed BLG-SEC-52 and BLG-OPS-245 (both P1).",
+    "2026-12-23T13:57:27Z: EPIC-03 orphaned post-merge commit check: none on the branch."
   ],
   "sealed": false,
   "sealed_utc": null

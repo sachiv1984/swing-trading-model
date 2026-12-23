@@ -3641,6 +3641,7 @@ ST-40's AC names pytest `--durations` as the per-test timing source, but no CI w
 ---
 
 ### BLG-SEC-45 — Drop the unused allow_credentials flag from the API's CORS middleware
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-29, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met, including the production checks (`qa_evidence_EPIC-03.md` §Post-merge production check).**
 **Priority:** P3 (Low)
 **Type:** Security / Configuration
 **Owner:** Cybersecurity & Trust Lead; Backend Engineering Patterns Owner
@@ -7937,6 +7938,7 @@ ST-37 added `.github/workflows/requirements-resolve-pinned-python.yml`, which fa
 ---
 
 ### BLG-OPS-234 — Check the Worker's edge secret before deploying it, and turn off Worker preview URLs
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-27, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met, including the production checks (`qa_evidence_EPIC-03.md` §Post-merge production check).**
 **Priority:** P2 (Medium)
 **Type:** Operations / Infrastructure (Security)
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead

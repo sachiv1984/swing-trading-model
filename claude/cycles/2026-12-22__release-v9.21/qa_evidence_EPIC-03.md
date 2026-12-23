@@ -43,10 +43,19 @@ Last Updated: 2026-12-23
 - Date: 2026-12-23
 - Comments: Approved by an agent-mediated Director of Quality review on 2026-12-23, on its second pass. The first pass was Blocked on three wrong record lines (a workflow count, a failed-run count and a version header); no acceptance criterion failed. They and its stale-text findings are fixed in `743719539`; the Help page's outdated GitHub Pages row was filed as BLG-FE-373 and then fixed here in `941cce993`. A second agent-mediated Director of Quality review on 2026-12-23 covered the branch at `941cce993` (Approved with Comments, no code defect); its record findings are fixed in the commit that follows. Code review (high): one important finding, fixed in `69662df99` before commit. Post-merge at seal: ST-26's weekly digest run (BLG-SEC-48), ST-27 AC 2 (BLG-OPS-234), ST-29 AC 1 and AC 2 (BLG-SEC-45). ST-27 AC 1's scripted test passed in CI: `edge-worker-tests.yml` run 51334260275 on `9a5233107`.
 
+## Post-merge production check (2026-12-23)
+
+- **ST-27 AC 2: met.** Deploy run 51348819003 confirmed the edge secret is stored as a Secret and deployed. Its log has no preview-URL warning and no secret or dashboard variable value; 17 other wrangler lines were counted, not shown.
+- **ST-29 AC 1: met.** At 13:54 UTC a preflight from the Pages origin to production returned 200 with `access-control-allow-origin` and no `access-control-allow-credentials`.
+- **ST-29 AC 2: met.** Dashboard and Positions load data in the owner's signed-in browser after the deploy (owner's confirmation). The front end is now the Worker, because GitHub Pages is off.
+- **ST-30, live:** `/positions` sends `Cache-Control: no-store` and `Pragma: no-cache` on a 403; `/health` sends no `Cache-Control`.
+- **BLG-FE-373, live:** the Help page lists Cloudflare and GitHub (owner's confirmation).
+- **ST-26 AC 2: still open** for `si05-weekly-digest.yml`, next run Sunday 2026-12-27 (BLG-SEC-48).
+
 ## Merge Gate Confirmations
 
-- **QA sign-off and Product Owner acceptance:** not yet given.
-- **Merge:** not yet merged.
+- **QA sign-off and Product Owner acceptance:** confirmed by merge — sachiv1984 (the user, holding both roles), 2026-12-23T13:52:48Z, merge commit `fde06776`. No separate written confirmation was given. An agent-mediated review for both roles is on the PR (Approved with Comments); the later fixes `1031db538`, `839abbf95` and `c410f640c` were not re-reviewed.
+- **Merge:** PR #2505, sachiv1984, 2026-12-23T13:52:48Z, merge commit `fde06776`; all 72 checks passed on the head, `c410f640c`.
 - **P1/P2 found defects filed during this EPIC:** BLG-SEC-52 (P1, v9.22), BLG-OPS-245 (P1, v9.22) and BLG-SEC-53 (P2, v9.22), all older than or outside this EPIC's code.
 - **CI after the switch to private:** nine workflows lacked a read permission that a private repository needs, and eight of them failed or would have failed. Fixed on this branch, with `tests/test_workflow_permissions.py`. The smaller runners also made timing-based browser tests fail (SC-RAH-01, SC-SS-08b and visual baselines), none on a page this EPIC changes: Playwright now runs 2 workers instead of 4 and the tests wait for the event itself. SC-RAH-01 now also checks Positions and Settings, which sent no requests before. Filed: BLG-QA-296 (P3).
 - **Branch protection:** off since the repository became private on 2026-12-23, so GitHub no longer blocks a merge with failing checks. Whoever merges must confirm the checks are green.
