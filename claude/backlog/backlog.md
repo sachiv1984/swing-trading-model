@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (session — 5 new item(s) added: BLG-FE-367, BLG-FE-368, BLG-FE-369, BLG-FE-370, BLG-FE-371); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-366); prior — 2026-12-23 (session — 1 new item(s) added: BLG-BE-251); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior — 2026-12-23 (session — 5 new item(s) added: BLG-FE-367, BLG-FE-368, BLG-FE-369, BLG-FE-370, BLG-FE-371); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-366); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8481,6 +8481,30 @@ Ticker Universe moved under Settings in v9.18 (`navigation.md` v2.5, BLG-FE-323)
 **Acceptance Criteria**
 - Typing several characters into a Settings field keeps the cursor in it, and the field is not rebuilt, with a browser test
 - The cards look the same as before
+
+---
+
+### BLG-FE-372 — Show the next earnings date on the position card
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report and Product Owner ruling, in session — 2026-12-23
+**Effort:** XS (<1h, plus a browser test)
+**Provisional-Target:** v9.22
+
+**Problem**
+The position card mentions earnings only when the date could not be fetched ("Earnings: unknown") or a US report is due by the next trading session (GAP RISK). For any other known date it shows nothing, so the user cannot tell "no report soon" from missing data. The table view already shows the days to the next report in the expanded row.
+
+**Scope**
+- Design decision on wording and placement, for example "Earnings: 4 Feb (43d)", taken together with BLG-FE-368 (sector on the same card)
+- Show the next earnings date and days remaining, for US and UK holdings
+- Decide what the card shows when the lookup worked but no date is known
+- Update `positions.md`
+
+**Acceptance Criteria**
+- A holding with a known earnings date shows the date and days remaining on its card, with a browser test
+- "Earnings: unknown" and the GAP RISK badge keep their current meaning, with tests for each state
+- `positions.md` describes every earnings state on the card
 
 ---
 
