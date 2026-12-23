@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.39
-**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — §Open R: the value is `open_r` from GET /positions; table cells `px-4`); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Month-End Ranking: a month-end the late job has not evaluated yet stays the next rebalance date; the marker also shows on the narrow decision card); prior — 2026-12-22 (v9.21 design gate — new §Month-End Ranking and §Open R; §Default Columns and §Expanded Row gain them; §Monitor Suggestions footer wording; §Ask the AI Widget app-written notes); prior history retained — see prior entries in version control
+**Version:** 2.40
+**Last Updated:** 2026-12-23 (ST-10, EPIC-01, v9.21, BLG-FE-236 — §Monitor Suggestions footer: a split-pending row is not counted as in grace below its stop); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — §Open R: the value is `open_r` from GET /positions; table cells `px-4`); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Month-End Ranking: a month-end the late job has not evaluated yet stays the next rebalance date; the marker also shows on the narrow decision card); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
@@ -30,6 +30,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.40 | 2026-12-23 | ST-10 (EPIC-01, v9.21, BLG-FE-236): §Monitor Suggestions footer excludes split-pending rows from the in-grace count, a high-review finding. |
 | 2.39 | 2026-12-23 | ST-02 (EPIC-01, v9.21, BLG-FEAT-106): §Open R value comes from `GET /positions` `open_r` (unrounded prices) instead of the row's 2 dp prices, a high-review finding; table cell padding `px-4`. |
 | 2.38 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-FEAT-105) implementation: §Month-End Ranking — `next_rebalance_date` stays on a month-end the job has not evaluated yet; the marker also shows on the decision card used at phone width. |
 | 2.37 | 2026-12-22 | v9.21 design gate (BLG-FEAT-105, BLG-FEAT-106, BLG-FE-236, BLG-UX-07): new §Month-End Ranking ("Outside ranking" marker, expanded-row line, header date; five new `GET /positions` fields) and §Open R (native price basis, same formula as Trade History's R; Product Owner decisions 2026-12-22). §Default Columns adds both. §Monitor Suggestions adds the footer rule for in-grace breaches. §Ask the AI Widget adds app-written notes (`response_notes`). Design sources: `docs/design/2026-12-22__release-v9.21/` `month-end-ranking`, `open-r`, `monitor-footer`, `ai-system-text`. To be built in v9.21 EPIC-01; until then the shipped page is planned work, not a deviation. |
@@ -834,7 +835,7 @@ The Monitor derives each row from the shared predicate `getExitCondition()` (`sr
 
 Risk-off takes precedence when both apply. An in-grace position is never suggested for a stop exit (`strategy_rules.md` §8.1).
 
-**Footer** *(v2.37; design source `docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md`)*. `s` = selected, `e` = exit suggestions, `g` = rows reading "In grace: stop not enforced". First match wins; `data-testid="monitor-footer-status"`:
+**Footer** *(v2.37; design source `docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md`)*. `s` = selected, `e` = exit suggestions, `g` = rows reading "In grace: stop not enforced"; *(v2.40)* a row with a split waiting to be confirmed is not one, because its stored stop is on the pre-split basis. First match wins; `data-testid="monitor-footer-status"`:
 
 | Condition | Footer |
 |-----------|--------|

@@ -5,11 +5,13 @@
  * Spec: positions.md §Daily Position Monitor Exit Queue → §Monitor Suggestions
  *
  *   SC-MGS-01  An in-grace position priced below its trailing stop is not suggested; its row reads
- *              "In grace: stop not enforced" and the footer counts no suggestion (AC 2)
+ *              "In grace: stop not enforced" and the footer says no exit is suggested and counts it (AC 2; ST-10, v9.21)
  *   SC-MGS-02  A post-grace breach is suggested with "Stop price hit", a risk_off_exit position with
  *              "Market risk off", and a position with both reads "Market risk off" (AC 3)
  *   SC-MGS-03  Risk-off comes from the position's risk_off_exit flag, not the regime list: a
  *              risk_off regime with risk_off_exit false suggests nothing (decision record §2.1)
+ *   SC-MGS-04  Footer wording for each mix of suggestions, in-grace breaches and selections
+ *              (ST-10, EPIC-01, v9.21, BLG-FE-236; monitor-footer/decision_record.md §3)
  *
  * Infrastructure: page.route() network interception — no live backend required.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/PageKey').
@@ -74,7 +76,7 @@ test.describe('Daily Position Monitor grace-aware suggestions (ST-11)', () => {
     await expect(grace).toHaveAttribute('data-suggestion', 'hold');
     await expect(grace).toContainText('In grace: stop not enforced');
     await expect(grace).not.toContainText('Stop price hit');
-    await expect(page.getByRole('dialog')).toContainText('All positions healthy');
+    await expect(page.getByTestId('monitor-footer-status')).toHaveText('No exits suggested · 1 in grace below its stop');
 
     // Clicking a hold row selects nothing, so no exit can be queued for it.
     await grace.click();
@@ -102,6 +104,29 @@ test.describe('Daily Position Monitor grace-aware suggestions (ST-11)', () => {
     await page.getByRole('button', { name: 'Exit Selected' }).click();
     await expect(page.getByTestId('exit-reason-select')).toContainText('Risk-Off Signal');
   });
+
+  const GRACE_2 = { ...IN_GRACE_BREACH, id: 'pos-grace2', ticker: 'GRACE2' };
+  for (const [name, positions, footer] of [
+    ['no breach', [HEALTHY], 'All positions healthy'],
+    // The stored stop is on the pre-split basis, so it is not compared.
+    ['a split waiting to be confirmed', [{ ...IN_GRACE_BREACH, split_pending: { ratio_label: '2:1' } }], 'All positions healthy'],
+    ['two in grace', [IN_GRACE_BREACH, GRACE_2], 'No exits suggested · 2 in grace below their stops'],
+    ['a suggestion and one in grace', [POST_GRACE_BREACH, IN_GRACE_BREACH], '1 exit suggestion · 1 in grace below its stop'],
+    ['two suggestions', [POST_GRACE_BREACH, RISK_OFF], '2 exit suggestions'],
+    ['in grace and risk-off', [{ ...IN_GRACE_BREACH, risk_off_exit: true }], '1 exit suggestion'],
+  ]) {
+    test(`SC-MGS-04: footer with ${name}`, async ({ page }) => {
+      await stubDashboard(page, positions);
+      await page.goto('/#/Positions');
+      await openMonitor(page);
+      const status = page.getByTestId('monitor-footer-status');
+      await expect(status).toHaveText(footer);
+      if (footer.startsWith('1 exit suggestion ·')) {
+        await row(page, 'STOP').click();
+        await expect(status).toHaveText('1 position selected for exit');
+      }
+    });
+  }
 
   test('SC-MGS-03: a risk-off regime alone, without risk_off_exit, suggests nothing', async ({ page }) => {
     await stubDashboard(page, [HEALTHY], [{ market: 'US', status: 'risk_off' }]);
