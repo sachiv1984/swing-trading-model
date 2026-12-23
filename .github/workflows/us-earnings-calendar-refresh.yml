@@ -1,0 +1,44 @@
+# .github/workflows/us-earnings-calendar-refresh.yml
+name: US Earnings Calendar Refresh
+
+# ST-12 (BLG-OPS-238, EPIC-02, v9.21): test whether Alpha Vantage answers from
+# GitHub's runners, because it refused Render's address on 2026-12-23. It only
+# fetches: no database secret is passed to it. Each job gets its own runner,
+# so four jobs sample up to four addresses (4 of the 25 daily calls, 8 if refused).
+
+on:
+  push:
+    branches: ['exec/2026-12-22__release-v9.21/EPIC-02-earnings-job']
+    paths: ['.github/workflows/us-earnings-calendar-refresh.yml', 'scripts/refresh_us_earnings_calendar.py']
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    name: Fetch the calendar (runner ${{ matrix.runner }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: pip install -q -r backend/requirements.txt
+
+      - name: Fetch
+        env:
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+        run: python3 scripts/refresh_us_earnings_calendar.py
