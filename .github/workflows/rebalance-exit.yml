@@ -10,16 +10,18 @@
 # is a job scheduler), so this was never a dashboard-only job hiding from repo search
 # either — it simply never had any trigger.
 #
-# Safe to run daily despite the "last trading day of month" scope:
-# generate_rebalance_exit_signals() (backend/services/signal_service.py) self-gates —
-# it checks internally whether today is the last trading day of the month and returns
-# a no-op summary otherwise, so a daily weekday schedule (matching every other nightly
-# job in this file set) is correct, not redundant or unsafe; no month-end-only cron
-# expression is needed.
+# Safe to run daily: generate_rebalance_exit_signals() (backend/services/
+# signal_service.py) decides for itself whether there is a month-end to
+# evaluate, and returns a no-op summary otherwise.
 #
-# Sequenced after screener-refresh.yml (22:00 UTC, refreshes the top-5 momentum
-# signal tickers this job reads) and nightly-stop-update.yml (22:30 UTC), since
-# stops should be current before exit signals are generated against them.
+# Late starts (BLG-BE-251): GitHub usually starts this run after midnight UTC.
+# It evaluates the latest month-end whose 22:45 UTC has passed, up to 7 days
+# ago, so a late or missed month-end is still evaluated, once. If you change the
+# cron time, change MONTH_END_JOB_TIME_UTC in signal_service.py too.
+#
+# The ranking it reads comes from POST /signals/generate in daily-snapshot.yml
+# (16:00 UTC). If that run has not completed for the month-end, this one gets a
+# 503 and fails, which is the alert; the next weekday's run tries again.
 # Uses GitHub Actions schedule (free tier) instead of Render cron (paid —
 # unavailable on this plan), consistent with alert-evaluation.yml/
 # screener-refresh.yml/risk-off-alerts.yml/nightly-stop-update.yml.

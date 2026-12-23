@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.46.0
-**Last Updated:** 2026-12-22 (ST-30, EPIC-05, v9.20 — v9.20.0 entry: grace_period_alert_endpoint.md v1.3.0 ?all=true; openapi.yaml v3.63.0); prior — 2026-12-22 (ST-29, EPIC-05, v9.20 — v9.20.0 entry: trade_plan_endpoints.md v0.24 PUT null clears the pre-entry snapshot; openapi.yaml v3.62.1); prior — 2026-12-22 (ST-28, EPIC-05, v9.20 — v9.20.0 entry: reports_endpoints.md v0.22 `by_exit_condition.rebalance`, exit_reason `Rebalance Exit`; openapi.yaml v3.62.0); prior history retained — see prior entries in version control
+**Version:** 1.47.0
+**Last Updated:** 2026-12-23 (hotfix, BLG-BE-251 — v9.21.0 entry: signal_endpoints.md v1.14; openapi.yaml v3.64.0); prior — 2026-12-22 (ST-30, EPIC-05, v9.20 — v9.20.0 entry: grace_period_alert_endpoint.md v1.3.0 ?all=true; openapi.yaml v3.63.0); prior — 2026-12-22 (ST-29, EPIC-05, v9.20 — v9.20.0 entry: trade_plan_endpoints.md v0.24 PUT null clears the pre-entry snapshot; openapi.yaml v3.62.1); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -35,6 +35,20 @@ Rules:
 **Conformance check (this story):** reviewed all existing entries in this file (`v8.9.0` down through the backfilled `v7.9.0`/`v8.2.0` entries) against the template above. **All existing entries already conform** — no migration note required. This is expected: the template above is a formalisation of the structure every entry already used ad hoc, not a new structure being retrofitted.
 
 **Sign-off:** Head of Specs Team — Approved. Formalising an already-consistently-used structure (rather than introducing a new one requiring migration) is the right scope for this story — the conformance check confirms there was nothing to migrate. Sprint Execution Engine (agent-mediated, Head of Specs Team role — §5.3), 2026-09-08.
+
+---
+
+## v9.21.0 (2026-12-22 — Release v9.21)
+
+### signal_endpoints.md — v1.14 (UPDATED)
+
+**EPIC:** None (hotfix)
+**ST:** None (BLG-BE-251)
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /signals/rebalance-exit | Evaluates the month-end even when the job starts after midnight; catches up a missed month-end for 7 days; evaluates each month-end once (new `already_evaluated`). `openapi.yaml` v3.64.0. |
+| Updated endpoint: POST /signals/generate | Leaves an `exit_rebalance` row of the same date unchanged while the ticker is held, and replaces it once it is not. No shape change. |
 
 ---
 

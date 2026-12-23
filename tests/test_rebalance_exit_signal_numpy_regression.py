@@ -113,7 +113,7 @@ def test_generate_rebalance_exit_signals_end_to_end_with_numpy_position_data():
     leaking into the position dict, the exact PR #971 defect shape) — by the
     time create_rebalance_exit_signal's INSERT executes, every bound
     parameter must be a native Python type."""
-    rebalance_day = datetime(2026, 6, 30)
+    rebalance_day = datetime(2026, 6, 30, 22, 45)
 
     mock_conn, mock_cursor = _mock_conn()
 
@@ -132,7 +132,7 @@ def test_generate_rebalance_exit_signals_end_to_end_with_numpy_position_data():
     # session's cached services.signal_service module happens to have bound it to.
     with patch.object(signal_service, "get_portfolio", return_value={"id": "portfolio-001"}), \
          patch.object(signal_service, "get_momentum_signal_run", return_value={
-             "run_date": "2026-06-30", "completed_at": None,
+             "id": 1, "latest_run_date": "2026-06-30", "run_date": "2026-06-30", "completed_at": None,
              "tickers_ranked": ["AAPL"], "ranked_count": 1,
          }), \
          patch.object(signal_service, "get_positions", return_value=[
@@ -144,7 +144,9 @@ def test_generate_rebalance_exit_signals_end_to_end_with_numpy_position_data():
              }
          ]), \
          patch.object(signal_service, "get_live_fx_rate", return_value=1.27), \
-         patch.object(signal_service, "create_rebalance_exit_signal", database.create_rebalance_exit_signal), \
+         patch.object(signal_service, "is_month_end_evaluated", return_value=False), \
+         patch.object(database, "ensure_momentum_signal_runs_table"), \
+         patch.object(signal_service, "save_month_end_evaluation", database.save_month_end_evaluation), \
          patch.object(database, "get_db", return_value=mock_conn), \
          patch("services.signal_service.datetime") as mock_dt:
         mock_dt.now.return_value = rebalance_day
@@ -152,9 +154,10 @@ def test_generate_rebalance_exit_signals_end_to_end_with_numpy_position_data():
 
     assert result["is_last_trading_day"] is True
     assert result["signals_created"] == 1
-    mock_cursor.execute.assert_called_once()
+    inserts = [c for c in mock_cursor.execute.call_args_list if "INSERT INTO signals" in c[0][0]]
+    assert len(inserts) == 1
 
-    params = mock_cursor.execute.call_args[0][1]
+    params = inserts[0][0][1]
     for value in params:
         assert not isinstance(value, (np.floating, np.integer)), (
             f"numpy scalar reached psycopg2 params: {value!r} ({type(value)}) — "
