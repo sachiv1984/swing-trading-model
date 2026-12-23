@@ -5,7 +5,8 @@
  * Spec: docs/specs/frontend/pages/reports.md §SI-02 Gate Status
  *
  * Covers observable AC (ST-06 AC-05):
- *   SC-SI02-01  Section renders collapsed by default; expands on toggle click
+ *   SC-SI02-01  Section renders collapsed by default; expands on toggle click; the toggle reports
+ *               aria-expanded and names the body in aria-controls (ST-11, v9.21, BLG-FE-238)
  *   SC-SI02-02  Total closed trades and linked-to-a-trade-plan counts displayed
  *   SC-SI02-03  3 gate condition badges render MET/NOT MET per live data
  *   SC-SI02-04  Values sourced live — not hardcoded (reflects ST-01/BLG-BE-46 finding as-is)
@@ -112,9 +113,15 @@ test('SC-SI02-01: Section renders collapsed by default; expands on toggle click'
 
   await expect(page.getByText('Total Closed Trades', { exact: true })).not.toBeVisible();
 
-  await page.getByTestId('si02-gate-status-toggle').click();
-
-  await expect(page.getByText('Total Closed Trades', { exact: true })).toBeVisible({ timeout: 5000 });
+  const toggle = page.getByTestId('si02-gate-status-toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const body = page.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`);
+  await expect(body.getByText('Total Closed Trades', { exact: true })).toBeVisible({ timeout: 5000 });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(body).toHaveCount(0);
 });
 
 test('SC-SI02-02: Total and linked closed-trade counts displayed live (BLG-BE-46 pre-fix: 20 total, 0 linked)', async ({ page }) => {
