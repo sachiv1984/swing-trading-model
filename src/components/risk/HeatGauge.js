@@ -53,17 +53,17 @@ export default function HeatGauge({ heatPercent, positionRisks = [], error, onRe
   const largeArc = sweepAngle > 180 ? 1 : 0;
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-800/50 dark:to-slate-900/50 border border-app-line backdrop-blur-sm p-6 flex flex-col items-center justify-center">
+    <div className="rounded-2xl bg-app-card border border-app-line p-6 flex flex-col items-center justify-center">
       {error ? (
         <ErrorCard onRetry={onRetry} />
       ) : (
         <div className="flex flex-col items-center">
-          <svg viewBox="20 25 160 90" className="w-56 h-28">
+          <svg viewBox="20 20 160 115" className="w-56 h-40">
             {/* Background track */}
             <path
               d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
               fill="none"
-              stroke="#1e293b"
+              className="stroke-slate-200 dark:stroke-slate-700"
               strokeWidth="14"
               strokeLinecap="round"
             />
@@ -90,10 +90,10 @@ export default function HeatGauge({ heatPercent, positionRisks = [], error, onRe
             >
               {formatPercent(value)}
             </text>
-            <text x={cx} y={cy + 18} textAnchor="middle" fontSize="9" fill="#64748b">
+            <text x={cx} y={cy + 18} textAnchor="middle" fontSize="9" className="fill-app-muted">
               Portfolio Heat
             </text>
-            <text x={cx} y={cy + 30} textAnchor="middle" fontSize="8" fill="#475569">
+            <text x={cx} y={cy + 30} textAnchor="middle" fontSize="8" className="fill-app-muted">
               {`${formatCurrency(totalAtRisk)} at risk`}
             </text>
           </svg>

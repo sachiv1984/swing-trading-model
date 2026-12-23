@@ -448,7 +448,7 @@ export default function SystemStatus() {
           "p-8 rounded-2xl border-2 backdrop-blur-sm",
           isHealthy && "bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 border-emerald-500/40",
           isDegraded && "bg-gradient-to-br from-yellow-500/20 to-yellow-600/10 border-yellow-500/40",
-          !isHealthy && !isDegraded && "bg-white dark:bg-gradient-to-br dark:from-slate-500/20 dark:to-slate-600/10 border-slate-300 dark:border-slate-500/40"
+          !isHealthy && !isDegraded && "bg-app-card border-slate-300 dark:border-slate-500/40"
         )}
       >
         {healthLoading ? (

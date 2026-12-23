@@ -47,7 +47,7 @@ export default function PositionRiskTable({ positions = [], error }) {
 
   if (error) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-800/50 dark:to-slate-900/50 border border-app-line backdrop-blur-sm overflow-hidden">
+      <div className="rounded-2xl bg-app-card border border-app-line overflow-hidden">
         <div className="p-4 border-b border-app-line flex items-center gap-3">
           <div className="p-2 rounded-lg bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30">
             <ArrowDown className="w-5 h-5 text-violet-700 dark:text-violet-400" />
@@ -64,14 +64,14 @@ export default function PositionRiskTable({ positions = [], error }) {
 
   if (sorted.length === 0) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-800/50 dark:to-slate-900/50 border border-app-line p-8 text-center">
+      <div className="rounded-2xl bg-app-card border border-app-line p-8 text-center">
         <p className="text-slate-600 dark:text-slate-400 text-sm">No open positions to display.</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-800/50 dark:to-slate-900/50 border border-app-line backdrop-blur-sm overflow-hidden">
+    <div className="rounded-2xl bg-app-card border border-app-line overflow-hidden">
       <div className="p-4 border-b border-app-line flex items-center gap-3">
         <div className="p-2 rounded-lg bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30">
           <ArrowDown className="w-5 h-5 text-violet-700 dark:text-violet-400" />

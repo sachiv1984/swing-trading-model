@@ -108,7 +108,7 @@ async function navigateToRiskDashboard(page) {
  *  other SVG text elements that may exist in the page layout.
  */
 const gaugeValueText = (page) =>
-  page.locator('svg[viewBox="20 25 160 90"] text').first();
+  page.locator('svg[viewBox="20 20 160 115"] text').first();
 
 /** Expand the Prospective Heat panel. */
 async function expandProspectiveHeat(page) {
@@ -425,4 +425,39 @@ test.describe('Group F — Full Empty State', () => {
     await expect(page.locator('h1').filter({ hasText: 'Risk Dashboard' })).toBeVisible();
   });
 
+});
+
+// ---------------------------------------------------------------------------
+// Group G — Card surfaces and gauge labels
+// Spec: design_system.md §Semantic Colour Tokens 7; risk_dashboard.md §3.2
+// ---------------------------------------------------------------------------
+
+test.describe('Group G — Themed cards', () => {
+  const CARD = { light: 'rgb(255, 255, 255)', dark: 'rgb(15, 23, 42)' };
+
+  for (const theme of ['light', 'dark']) {
+    test(`SC-RD-29 (${theme}): every card is the solid themed surface`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+      await mockPortfolio(page, TD_04);
+      await navigateToRiskDashboard(page);
+      const cards = page.locator('main div.rounded-2xl.border');
+      await expect(cards).toHaveCount(5);
+      for (const card of await cards.all()) {
+        await expect(card).toHaveCSS('background-color', CARD[theme]);
+        await expect(card).toHaveCSS('background-image', 'none');
+      }
+    });
+  }
+
+  test('SC-RD-30: every gauge label is inside the drawing, not cut off', async ({ page }) => {
+    await mockPortfolio(page, TD_04);
+    await navigateToRiskDashboard(page);
+    const gauge = page.locator('svg[viewBox="20 20 160 115"]');
+    await expect(gauge.getByText('£2,000.00 at risk')).toBeVisible();
+    const cut = await gauge.evaluate((svg) => {
+      const { bottom } = svg.getBoundingClientRect();
+      return [...svg.querySelectorAll('text')].filter((t) => t.getBoundingClientRect().bottom > bottom).map((t) => t.textContent);
+    });
+    expect(cut).toEqual([]);
+  });
 });
