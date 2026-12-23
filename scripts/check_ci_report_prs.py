@@ -22,7 +22,10 @@ import re
 import subprocess
 import sys
 import urllib.parse
-import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from telegram_notify import send_telegram  # noqa: E402
 
 PREFIX = "ci-usage-report/"
 SERVER = "https://github.com"
@@ -63,23 +66,6 @@ def build_message(repo, branches):
     lines = [f"CI usage report: {len(branches)} waiting for a pull request. Open each link and create the PR:"]
     lines += [f"{b.removeprefix(PREFIX)}: {open_pr_link(repo, b)}" for b in branches]
     return "\n".join(lines)
-
-
-def send_telegram(message):
-    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
-    if not token or not chat:
-        raise RuntimeError("TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID not configured")
-    data = urllib.parse.urlencode(
-        {"chat_id": chat, "text": message, "disable_web_page_preview": "true"}
-    ).encode()
-    try:
-        with urllib.request.urlopen(
-            f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=30
-        ) as response:
-            response.read()
-    except Exception as exc:
-        # The class only: the URL holds the bot token.
-        raise RuntimeError(f"Telegram send failed ({type(exc).__name__})") from None
 
 
 def main():

@@ -1,0 +1,56 @@
+# .github/workflows/provider-outage-check.yml
+name: Data Provider Outage Check
+
+# ST-15 (BLG-OPS-244, EPIC-02, v9.21): alerts by Telegram when a data-provider
+# feature had failures and no success for a whole trading day. The rule is in
+# scripts/check_provider_zero_success.py. It reads production's api_call_log
+# directly (read-only session), not the API, so the free-plan wake-up rule
+# (scheduled_workflows_inventory.md) does not apply.
+#
+# It runs at 00:05 UTC, Tuesday to Saturday, for the weekday that just ended.
+# GitHub starts scheduled runs up to about 23 hours late; a slot just after
+# midnight keeps a late start on the same UTC day, so no weekday is skipped. A
+# run GitHub drops loses its day; an outage that continues alerts the next one.
+
+on:
+  schedule:
+    - cron: '5 0 * * 2-6'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'UTC day to check, YYYY-MM-DD (default: the last weekday that ended)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provider-outage-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check for a provider feature that failed all day
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install psycopg2
+        run: pip install psycopg2-binary==2.9.13
+
+      - name: Check the last trading day
+        env:
+          PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CHECK_DATE: ${{ inputs.date }}
+        run: python3 scripts/check_provider_zero_success.py ${CHECK_DATE:+--date "$CHECK_DATE"}

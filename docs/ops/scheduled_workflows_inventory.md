@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-23 (ST-20, BLG-OPS-210, EPIC-02, v9.21 — manual pull request with a reminder chosen for the monthly CI usage report); prior — 2026-12-22 (ST-23, BLG-OPS-208, EPIC-04, v9.20 — `db-storage-size-snapshot.yml` row added, now quarterly); prior — 2026-12-22 (ST-21, BLG-OPS-227, EPIC-04, v9.20 — wake-up rule for jobs that call the API added); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-23 (ST-15/ST-16, BLG-OPS-244/BLG-OPS-232, EPIC-02, v9.21 — `provider-outage-check.yml` and `staging-nightly-jobs.yml` rows added); prior — 2026-12-23 (ST-20, BLG-OPS-210, EPIC-02, v9.21 — manual pull request with a reminder chosen for the monthly CI usage report); prior — 2026-12-22 (ST-23, BLG-OPS-208, EPIC-04, v9.20 — `db-storage-size-snapshot.yml` row added, now quarterly); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -39,12 +39,14 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | `nightly-stop-update.yml` | Infrastructure & Operations Owner | `30 22 * * 1-5` | `positions` (trailing stops), `api_call_log` | 18 § | 0.23 | 4.1 |
 | `post-deploy-stop-health.yml` | Infrastructure & Operations Owner | `30 7 * * 1-5` (also after each production deploy) | None (read-only); Telegram | 2 † | 0.73 | 15.8 † |
 | `production-db-backup.yml` | Infrastructure & Operations Owner | `0 3 * * *` | GitHub Actions artifact (`pg_dump` of production); no database writes | 30 | 1.58 | 47.4 |
+| `provider-outage-check.yml` | Infrastructure & Operations Owner | `5 0 * * 2-6` | None (reads `api_call_log` on production via `PROD_DATABASE_URL`, read-only session); Telegram | 0 # | 0.5 # | 10.9 # |
 | `rebalance-exit.yml` | Infrastructure & Operations Owner | `45 22 * * 1-5` | `signals` (`exit_rebalance`) | 18 § | 0.39 | 7.0 |
 | `risk-off-alerts.yml` | Infrastructure & Operations Owner | `15 22 * * 1-5` | `positions` (`risk_off_exit` alert) | 22 | 0.91 | 20.0 |
 | `screener-refresh.yml` | Infrastructure & Operations Owner | `0 22 * * 1-5` | `screener_runs`, `screener_results`, `api_call_log` | 22 | 0.47 | 10.3 |
 | `si05-digest-staleness-check.yml` | Infrastructure & Operations Owner | `0 8 * * *` | None (reads `si05_digest_log`); Telegram | 30 | 0.25 | 7.5 |
 | `si05-weekly-digest.yml` | Infrastructure & Operations Owner | `0 19 * * 0` (weekly) | `si05_digest_log`; Telegram (the digest itself) | 4 | 0.94 | 3.8 |
 | `staging-deploy-drift-check.yml` | Infrastructure & Operations Owner | `0 * * * *` (hourly) | None (read-only); Telegram | 143 ‡ | 0.32 | 45.8 |
+| `staging-nightly-jobs.yml` | Infrastructure & Operations Owner | `20 23 * * 1-5` | **Staging** `positions` (`risk_off_exit`, trailing stops), `api_call_log`, `nightly_job_runs` | 0 # | 1.5 # | 32.6 # |
 | `staging-smoke-test.yml` | Infrastructure & Operations Owner | `0 */6 * * *` | None (GET-only against staging); Telegram | 106 ‡ | 1.96 | 207.8 |
 | **Total** | | | | | | **≈1,034** |
 
@@ -57,6 +59,8 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 ∥ Schedule added 2026-12-22 (ST-23, BLG-OPS-208, v9.20); before that it was dispatch-only. Avg min/run is an estimate (it installs the PostgreSQL 17 client first); minutes/month is 1.5 min × 4 runs a year ÷ 12. It queries the database directly, not the API, so the wake-up rule below does not apply.
 
 ¶ Added 2026-11-13 (ST-16, BLG-OPS-195, v9.17), after this inventory's 30-day window, so it has no runs yet. Avg min/run is an estimate (checkout, Python setup and one GET, like `nightly-stop-update-staleness-check.yml`); minutes/month is 0.5 × 4.35 weekly runs.
+
+\# Added 2026-12-23 (ST-15 and ST-16, v9.21), after this inventory's 30-day window, so they have no scheduled runs yet and are not in the total. Avg min/run is an estimate; minutes/month is that × 21.7 runs. `provider-outage-check.yml` queries the database directly, not the API, so the wake-up rule below does not apply to it; `staging-nightly-jobs.yml` wakes staging first.
 
 ## Wake-up rule for jobs that call the API
 

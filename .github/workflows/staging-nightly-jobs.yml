@@ -1,0 +1,65 @@
+# .github/workflows/staging-nightly-jobs.yml
+name: Staging Nightly Position Jobs
+
+# ST-16 (BLG-OPS-232, EPIC-02, v9.21): runs the nightly position jobs on
+# STAGING, so staging's risk-off flags and stops are current when a check
+# needs them. The production jobs are risk-off-alerts.yml and
+# nightly-stop-update.yml. This workflow reads the STAGING_* secrets only.
+#
+# Alert evaluation is off by default: staging has the owner's Telegram chat
+# set, so running it nightly would send messages about test positions. Tick
+# evaluate_alerts on a manual run when a staging check needs it. One message is
+# still possible: both position jobs look for stock splits, and a new split on a
+# staging position sends its "confirm the split" notice once, unless that
+# preference is off on staging.
+# How to use it: docs/infrastructure/staging_setup.md, Section 6.
+
+on:
+  schedule:
+    - cron: '20 23 * * 1-5'  # weekdays, after the production jobs (22:15 and 22:30 UTC)
+  workflow_dispatch:
+    inputs:
+      evaluate_alerts:
+        description: 'Also run alert evaluation (can send Telegram messages about staging positions)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-nightly-jobs
+  cancel-in-progress: false
+
+jobs:
+  staging-position-jobs:
+    name: Refresh staging risk-off flags and stops
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      STAGING_API_URL: ${{ secrets.STAGING_API_URL }}
+      STAGING_API_KEY: ${{ secrets.STAGING_API_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Wake the staging API
+        run: python3 -c "import os, sys; sys.path.insert(0, 'scripts'); from api_warm_up import warm_up; sys.exit(0 if warm_up(os.environ['STAGING_API_URL'], label='staging') else 1)"
+
+      - name: Refresh risk-off flags
+        run: |
+          curl -sS --fail-with-body --max-time 120 -X POST "${STAGING_API_URL}/positions/risk-off-alerts" \
+            -H "X-API-Key: ${STAGING_API_KEY}"
+
+      - name: Recalculate trailing stops
+        if: ${{ !cancelled() }}
+        run: |
+          curl -sS --fail-with-body --max-time 120 -X POST "${STAGING_API_URL}/positions/nightly-stop-update" \
+            -H "X-API-Key: ${STAGING_API_KEY}"
+
+      - name: Evaluate alerts (manual runs only)
+        if: ${{ !cancelled() && inputs.evaluate_alerts }}
+        run: |
+          curl -sS --fail-with-body --max-time 120 -X POST "${STAGING_API_URL}/alerts/evaluate" \
+            -H "X-API-Key: ${STAGING_API_KEY}"

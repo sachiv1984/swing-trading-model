@@ -143,7 +143,7 @@ def test_an_unsent_reminder_fails_the_run_without_showing_the_token(monkeypatch,
     def refuse(url, **_):
         raise OSError(f"cannot reach {url}")
 
-    monkeypatch.setattr(reminder.urllib.request, "urlopen", refuse)
+    monkeypatch.setattr("urllib.request.urlopen", refuse)
     code, _ = _run(monkeypatch, {"ci-usage-report/2026-10": []}, send=reminder.send_telegram)
     out = capsys.readouterr().out
     assert code == 1

@@ -1,7 +1,7 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 3)
 **Status:** Active
-**Last Updated:** 2026-12-18 (ST-11, BLG-BE-247, EPIC-02, v9.20 — `readonly_staging` needs `BYPASSRLS` once RLS is on, or it reads no rows); prior — 2026-10-30 (ST-43, BLG-SEC-43, EPIC-06, v9.14 — §5 and the service-name notes point at the per-environment CORS allow-list); prior — 2026-09-29 (ST-18, BLG-OPS-170, EPIC-04, v9.8 — §8 gains a pre-approved query-pattern allow-list for governed-session gate re-checks); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-16, BLG-OPS-232, EPIC-02, v9.21 — §6: nightly position jobs on staging); prior — 2026-12-18 (ST-11, BLG-BE-247, EPIC-02, v9.20 — `readonly_staging` needs `BYPASSRLS` once RLS is on, or it reads no rows); prior — 2026-10-30 (ST-43, BLG-SEC-43, EPIC-06, v9.14 — §5 and the service-name notes point at the per-environment CORS allow-list); prior history retained — see prior entries in version control
 **Cycle:** 2026-03-15__release-v1.10 (ST-01); 2026-09-15__release-v9.5 (ST-14)
 
 ---
@@ -187,6 +187,7 @@ A staging API whose name does not end in `-staging` and has no `DEPLOY_ENV` reso
 - **API (Web Service):** Free tier spins down after 15 minutes of inactivity. First request after spin-down takes ~30 seconds. Acceptable for QA use; not suitable for production load testing.
 - **Static Site:** Always on, no spin-down.
 - **Auto-deploy on push to main:** Both services will redeploy. API redeploy takes ~2–3 minutes.
+- **Nightly position jobs (ST-16, BLG-OPS-232, v9.21):** `.github/workflows/staging-nightly-jobs.yml` refreshes staging's risk-off flags and trailing stops at 23:20 UTC on weekdays. Before a staging check that depends on them, run it by hand: GitHub → Actions → "Staging Nightly Position Jobs" → Run workflow. It does not evaluate alerts unless you tick **evaluate_alerts**, because staging sends its alerts to the owner's Telegram chat. A new stock split on a staging position can still send one "confirm the split" notice from it. The screener, daily snapshot and rebalance jobs run on production only.
 
 ---
 

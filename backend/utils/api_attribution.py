@@ -161,9 +161,14 @@ EXPECTED_STATUSES = frozenset({("fc.yahoo.com", 404)})
 def is_expected_status(url: str, status: int) -> bool:
     """True when `status` from this URL's host is a normal answer."""
     try:
-        host = (urlsplit(url).hostname or "").lower()
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower()
     except ValueError:
         return False
+    # "No such paper position": the paper sync asks to close a position that
+    # was never mirrored (ST-15, BLG-OPS-244, v9.21).
+    if host == "paper-api.alpaca.markets" and status == 404 and parts.path.startswith("/v2/positions/"):
+        return True
     return (host, status) in EXPECTED_STATUSES
 
 

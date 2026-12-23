@@ -142,6 +142,11 @@ class TestTransport:
         assert api_attribution.is_expected_status("https://FC.yahoo.com", 404) is True
         assert api_attribution.is_expected_status("https://fc.yahoo.com", 429) is False
         assert api_attribution.is_expected_status(YAHOO, 404) is False
+        # Closing a position with no paper copy (ST-15, BLG-OPS-244, v9.21).
+        paper = "https://paper-api.alpaca.markets/v2"
+        assert api_attribution.is_expected_status(f"{paper}/positions/WDC", 404) is True
+        assert api_attribution.is_expected_status(f"{paper}/positions/WDC", 403) is False
+        assert api_attribution.is_expected_status(f"{paper}/orders", 404) is False
 
     def test_exception_is_recorded_as_failure_and_reraised(self):
         with patch("requests.adapters.HTTPAdapter.send", side_effect=requests.ConnectionError("down")):
