@@ -341,6 +341,24 @@ async def correlation_id_middleware(request: Request, call_next):
     return response
 
 
+# ST-30 (EPIC-03, v9.21, BLG-SEC-47): API answers carry the owner's positions,
+# trades, cash, journal and AI text, so no browser or proxy may keep a copy.
+# Every response is no-store unless its path is listed here; add a path only if
+# it returns no portfolio data (docs/specs/api_contracts/conventions.md §2.3).
+CACHEABLE_PATHS = frozenset({"/health"})
+
+
+@app.middleware("http")
+async def no_store_middleware(request: Request, call_next):
+    """Registered last, so it is outermost and also covers the 401 and 403
+    answers of the middlewares above."""
+    response = await call_next(request)
+    if request.url.path not in CACHEABLE_PATHS:
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
 app.include_router(validation.router)
 app.include_router(analytics.router)
 app.include_router(test.router)

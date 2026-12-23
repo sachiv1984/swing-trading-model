@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.48.0
-**Last Updated:** 2026-12-23 (ST-13, EPIC-02, v9.21 — v9.21.0 entry: health_endpoints.md v1.12; openapi.yaml v3.65.0); prior — 2026-12-23 (hotfix, BLG-BE-251 — v9.21.0 entry: signal_endpoints.md v1.14; openapi.yaml v3.64.0); prior — 2026-12-22 (ST-30, EPIC-05, v9.20 — v9.20.0 entry: grace_period_alert_endpoint.md v1.3.0 ?all=true; openapi.yaml v3.63.0); prior history retained — see prior entries in version control
+**Version:** 1.49.0
+**Last Updated:** 2026-12-23 (ST-30, EPIC-03, v9.21 — v9.21.0 entry: conventions.md v1.6; openapi.yaml v3.67.0); prior — 2026-12-23 (ST-13, EPIC-02, v9.21 — v9.21.0 entry: health_endpoints.md v1.12; openapi.yaml v3.65.0); prior — 2026-12-23 (hotfix, BLG-BE-251 — v9.21.0 entry: signal_endpoints.md v1.14; openapi.yaml v3.64.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -67,6 +67,15 @@ Rules:
 | Change | Details |
 |--------|---------|
 | Updated endpoint: GET /earnings/{ticker} | US dates come from Alpha Vantage's daily calendar first, then Yahoo (BLG-OPS-238). `data_source` can be `alpha_vantage`. No shape change. `openapi.yaml` v3.66.0. |
+
+### conventions.md — v1.6 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-30
+
+| Change | Details |
+|--------|---------|
+| Updated: every endpoint except GET /health | Responses carry `Cache-Control: no-store` and `Pragma: no-cache` (§2.3, BLG-SEC-47). No body change. `openapi.yaml` v3.67.0. |
 
 ---
 
