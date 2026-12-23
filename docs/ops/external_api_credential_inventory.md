@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.5
-**Last Updated:** 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; created 2026-12-23); prior — 2026-11-11 (ST-11, EPIC-04, v9.16 — Anthropic key rotated 2026-11-11; next rotation due 2027-10-28, ahead of the new key's 2027-11-11 expiry, BLG-OPS-214); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; created 2026-12-23); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -70,12 +70,12 @@ This document is the authoritative inventory of all external API credentials use
 | Field | Value |
 |-------|-------|
 | Service | Alpha Vantage |
-| Purpose | US earnings dates: one `EARNINGS_CALENDAR` call a day (`backend/services/us_earnings_calendar.py`) |
+| Purpose | US earnings dates: two `EARNINGS_CALENDAR` calls a day from `us-earnings-calendar-refresh.yml`; the app calls only when the stored calendar is a day old |
 | Credential type | API Key, sent as the `apikey` query parameter, so the code never logs a request URL or an exception's text |
 | Scope | Read-only public market data; no account or trading access |
-| Storage location | Render environment variables: `ALPHA_VANTAGE_API_KEY` |
-| Rotation policy | Rotate annually or on suspected compromise: request a new free key, replace the Render variable, open `https://www.alphavantage.co/query?function=EARNINGS_CALENDAR&horizon=6month&apikey=<new key>` and check it downloads a CSV of dates, not a message. `GET /earnings/WDC` does not prove the key: a stored calendar answers it for up to 3 days |
-| Last rotated | 2026-12-23 (created; set on staging and production) |
+| Storage location | Render environment variables and a GitHub Actions secret: `ALPHA_VANTAGE_API_KEY` |
+| Rotation policy | Rotate annually or on suspected compromise: request a new free key, replace the Render variable and the GitHub Actions secret, run `us-earnings-calendar-refresh.yml` by hand (fetch only) and check it receives a calendar. That shows the job works, not that the key is valid: this call also answered a made-up key on 2026-12-23. Compare the saved value with the one shown when the key was created |
+| Last rotated | 2026-12-23 (created; set on staging, production and GitHub Actions) |
 | Rotation due | 2027-12-23 |
 | Notes | Free tier: 25 calls a day. Without the key, earnings dates come from Yahoo Finance alone |
 

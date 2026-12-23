@@ -180,7 +180,7 @@ def build_message(day, outages, refused_since=None, calendar_stored=None):
     if calendar_stored:
         stored = "has never been stored" if calendar_stored == "never" else f"was last stored {calendar_stored:%a %Y-%m-%d}"
         lines.append(f"Alpha Vantage's earnings calendar {stored}, although it was asked for. "
-                     "Check ALPHA_VANTAGE_API_KEY in Render: US earnings dates may be missing.")
+                     "Check the US Earnings Calendar Refresh runs on GitHub: US earnings dates may be missing.")
     return "\n".join(lines)
 
 

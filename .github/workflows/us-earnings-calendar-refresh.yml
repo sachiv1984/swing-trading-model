@@ -1,0 +1,67 @@
+# .github/workflows/us-earnings-calendar-refresh.yml
+name: US Earnings Calendar Refresh
+
+# ST-12 (BLG-OPS-238, EPIC-02, v9.21): fetches Alpha Vantage's US earnings
+# calendar and stores it on production, because Alpha Vantage refused the
+# app's own request from Render on 2026-12-23. scripts/refresh_us_earnings_calendar.py
+# holds the details. It writes one row (us_earnings_calendar) straight to the
+# database, not through the API, so the free-plan wake-up rule
+# (scheduled_workflows_inventory.md) does not apply.
+#
+# Twice a day, because GitHub delays and drops scheduled runs. The app uses a
+# stored calendar for up to 3 days, so several missed runs do no harm. A failed
+# run emails the repository owner; if no calendar is stored for 36 hours and the
+# app asks for one, provider-outage-check.yml sends a Telegram message.
+#
+# A manual run only fetches, unless "save" is ticked.
+
+on:
+  schedule:
+    - cron: '20 4,16 * * *'
+  workflow_dispatch:
+    inputs:
+      save:
+        description: 'Store the calendar on production (otherwise fetch only)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: us-earnings-calendar-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh the US earnings calendar
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: pip install -q -r backend/requirements.txt
+
+      - name: Fetch only
+        if: github.event_name != 'schedule' && !inputs.save
+        env:
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+        run: python3 scripts/refresh_us_earnings_calendar.py
+
+      - name: Fetch and store on production
+        if: github.event_name == 'schedule' || inputs.save
+        env:
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: python3 scripts/refresh_us_earnings_calendar.py --save

@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.82
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50 (v2.82): `us_earnings_calendar`); prior — 2026-12-23 (ST-19, EPIC-02, v9.21, BLG-OPS-209 — DS-49 (v2.81): `screener_runs.market_data_calls`); prior — 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — DS-48 (v2.80): `nightly_job_runs`, the last run of each nightly job); prior history retained — see prior entries in version control
+**Version:** 2.83
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50: the scheduled refresh is a second writer; no schema change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50 (v2.82): `us_earnings_calendar`); prior — 2026-12-23 (ST-19, EPIC-02, v9.21, BLG-OPS-209 — DS-49 (v2.81): `screener_runs.market_data_calls`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -4396,10 +4396,12 @@ SELECT last_attempt_at, fetched_at, (SELECT COUNT(*) FROM jsonb_object_keys(date
 FROM us_earnings_calendar;
 ```
 
-**Sign-off:** the table is created only once `ALPHA_VANTAGE_API_KEY` is set, so live confirmation follows the key (BLG-OPS-238).
+**Writers:** the app, when the stored calendar is a day old, and `us-earnings-calendar-refresh.yml` twice a day (`scripts/refresh_us_earnings_calendar.py`, one upsert that sets all three columns).
+
+**Sign-off:** table present on production, read 2026-12-23 10:49 UTC; no calendar stored yet, because Alpha Vantage refused the app's first request (BLG-OPS-238).
 
 ---
 
-**Document Version:** 2.82
+**Document Version:** 2.83
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50 (v2.82): `us_earnings_calendar`)
+**Last Review:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50: the scheduled refresh is a second writer (v2.83))

@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.7
-**Last Updated:** 2026-12-23 (ST-25, BLG-OPS-222, EPIC-02, v9.21 — `health-check-alert.yml` also polls the front end); prior — 2026-12-23 (ST-15/ST-16, BLG-OPS-244/BLG-OPS-232, EPIC-02, v9.21 — `provider-outage-check.yml` and `staging-nightly-jobs.yml` rows added); prior — 2026-12-23 (ST-20, BLG-OPS-210, EPIC-02, v9.21 — manual pull request with a reminder chosen for the monthly CI usage report); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `us-earnings-calendar-refresh.yml` added); prior — 2026-12-23 (ST-25, BLG-OPS-222, EPIC-02, v9.21 — `health-check-alert.yml` also polls the front end); prior — 2026-12-23 (ST-15/ST-16, BLG-OPS-244/BLG-OPS-232, EPIC-02, v9.21 — `provider-outage-check.yml` and `staging-nightly-jobs.yml` rows added); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -48,6 +48,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | `staging-deploy-drift-check.yml` | Infrastructure & Operations Owner | `0 * * * *` (hourly) | None (read-only); Telegram | 143 ‡ | 0.32 | 45.8 |
 | `staging-nightly-jobs.yml` | Infrastructure & Operations Owner | `20 23 * * 1-5` | **Staging** `positions` (`risk_off_exit`, trailing stops), `api_call_log`, `nightly_job_runs` | 0 # | 1.5 # | 32.6 # |
 | `staging-smoke-test.yml` | Infrastructure & Operations Owner | `0 */6 * * *` | None (GET-only against staging); Telegram | 106 ‡ | 1.96 | 207.8 |
+| `us-earnings-calendar-refresh.yml` | Infrastructure & Operations Owner | `20 4,16 * * *` | `us_earnings_calendar` on production (one row, via `PROD_DATABASE_URL`) | 0 # | 1 # | 60.8 # |
 | **Total** | | | | | | **≈1,034** |
 
 † Added within the 30-day window (`ai-daily-cost-check.yml` 2026-10-13, `escalation-sla-reminder.yml` and `post-deploy-stop-health.yml` 2026-10-08). Minutes/month is projected at the full cron cadence (121.7, 30.4 and 21.7 runs/month), not taken from the partial count.
@@ -60,7 +61,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 
 ¶ Added 2026-11-13 (ST-16, BLG-OPS-195, v9.17), after this inventory's 30-day window, so it has no runs yet. Avg min/run is an estimate (checkout, Python setup and one GET, like `nightly-stop-update-staleness-check.yml`); minutes/month is 0.5 × 4.35 weekly runs.
 
-\# Added 2026-12-23 (ST-15 and ST-16, v9.21), after this inventory's 30-day window, so they have no scheduled runs yet and are not in the total. Avg min/run is an estimate; minutes/month is that × 21.7 runs. `provider-outage-check.yml` queries the database directly, not the API, so the wake-up rule below does not apply to it; `staging-nightly-jobs.yml` wakes staging first.
+\# Added 2026-12-23 (ST-12, ST-15 and ST-16, v9.21), after this inventory's 30-day window, so they have no scheduled runs yet and are not in the total. Avg min/run is an estimate; minutes/month is that × 21.7 runs, or × 60.8 for `us-earnings-calendar-refresh.yml`, which runs twice every day. It and `provider-outage-check.yml` use the database directly, not the API, so the wake-up rule below does not apply to them. `staging-nightly-jobs.yml` wakes staging first.
 
 ## Wake-up rule for jobs that call the API
 
