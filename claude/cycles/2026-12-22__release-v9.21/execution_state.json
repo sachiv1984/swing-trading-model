@@ -10,11 +10,11 @@
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
       "pr_number": null,
       "pr_status": "none",
-      "qa_signed_off": false,
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-01.md",
       "test_scenarios": [
         "src/lib/monthEndRanking.test.js",
