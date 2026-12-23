@@ -63,4 +63,4 @@ Last Updated: 2026-12-23
 - **Spec reference:** `docs/security/api_key_security_register.md`
 - **Unblock criteria:** the workspace and owner type are given in session.
 - **Commit format required:** `[EPIC-02][ST-24] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02`
-- **Status:** Pending. Asked in session 2026-12-22; owner answered "I'll check later"
+- **Status:** Cleared 2026-12-23T10:04:22Z. Owner's console read, given in session 2026-12-23: the linked account is the owner; the Workspaces page lists none and offers to create one, so the key is in the default workspace

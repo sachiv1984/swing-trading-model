@@ -164,7 +164,7 @@ test('SC-HW-07: the daily routine links follow the Today list order', async ({ p
   await expect(steps.locator('a')).toHaveText(['Dashboard', 'Positions', 'Positions', 'Signals']);
 });
 
-test('SC-HW-08: the data table lists the seven services and links Telegram to its preferences', async ({ page }) => {
+test('SC-HW-08: the data table lists the eight services and links Telegram to its preferences', async ({ page }) => {
   await page.goto('/#/Help#data');
   const section = page.getByTestId('help-section-data');
   await expect(section).toBeInViewport({ timeout: 15000 });

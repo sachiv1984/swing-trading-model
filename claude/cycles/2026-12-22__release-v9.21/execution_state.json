@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T10:04:04Z",
+  "last_updated_utc": "2026-12-23T10:04:22Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -555,20 +555,24 @@
         "ST-24": {
           "title": "Update the Anthropic key's Scope and key type in the credential inventory and security register",
           "classification": "delegated_backend",
-          "status": "blocked_backend",
+          "status": "done",
           "assigned_to": "human",
           "github_issue": 2432,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-02",
-          "commit_sha": null,
+          "commit_sha": "28e5a91fd55395777e60fb326e0d63c33f87d40e",
           "delegation_record_id": "DEL-20261223-04",
-          "blocked_since_utc": "2026-12-23T09:09:47Z",
+          "blocked_since_utc": null,
           "unblock_criteria": "Workspace and owner type of the 2026-11-11 Anthropic key given in session",
-          "completed_utc": null,
-          "acceptance_verified": false,
-          "spec_references": [],
+          "completed_utc": "2026-12-23T10:04:17Z",
+          "acceptance_verified": true,
+          "spec_references": [
+            "docs/security/api_key_security_register.md",
+            "docs/ops/external_api_credential_inventory.md",
+            "docs/security/anthropic_api_key_scope_review.md#3.4"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-23 not applicable — documentation only. Owner's console read, 2026-12-23: personal key linked to the account owner; the Workspaces page lists none, so the default workspace."
@@ -2036,12 +2040,8 @@
       }
     }
   },
-  "blocked_items": [
-    "ST-24"
-  ],
-  "delegated_items": [
-    "ST-24"
-  ],
+  "blocked_items": [],
+  "delegated_items": [],
   "completed_items": [
     "ST-21",
     "ST-23",
@@ -2055,7 +2055,8 @@
     "ST-17",
     "ST-18",
     "ST-22",
-    "ST-25"
+    "ST-25",
+    "ST-24"
   ],
   "open_escalations": {},
   "merge_gate": {

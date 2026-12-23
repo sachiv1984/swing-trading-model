@@ -6,7 +6,7 @@ Last Updated: 2026-12-23
 # QA Evidence — EPIC-02: Production Data and Operations
 
 **EPIC:** EPIC-02 — Production Data and Operations · **Cycle:** 2026-12-22__release-v9.21 · **Sprint goal:** `sprint_goal.md`
-**Test scenarios used:** Derived from spec + AC (in progress)
+**Test scenarios used:** `tests/test_nightly_job_runs.py`, `tests/test_nightly_stop_update_staleness.py`, `tests/test_provider_zero_success.py`, `tests/test_staging_nightly_jobs_workflow.py`, `tests/test_api_call_attribution.py`, `tests/test_screener_run_duration.py`, `tests/test_ci_usage_report_workflow.py`, `tests/test_us_earnings_calendar.py`, `tests/e2e/help-page.spec.js`, `tests/test_health_check_front_end.py`
 **Rules:** `claude/system/templates/qa_evidence_template.md` Part 2 (result values, AC coverage, gates, sign-off formats).
 
 | ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
@@ -24,6 +24,7 @@ Last Updated: 2026-12-23
 | ST-22 | `data_model.md` DS-39 Sign-off | Live confirmation recorded; no code change | Production confirmed 2026-12-22 and 2026-12-23. Staging is open: no momentum run has created the table there, tracked by BLG-OPS-212 | Pending DoQ | AC part met: staging half open, BLG-OPS-212 |
 | ST-12 | `earnings_endpoints.md` v0.5; `data_model.md` DS-50; `strategy_rules.md` v1.29 | US earnings dates from Alpha Vantage's calendar, then Yahoo; sectors from `Ticker.info`, then Yahoo's token-free search. `2acec014` | AC 1 and AC 2: `post-merge` at seal, tracked by BLG-OPS-238; they need `ALPHA_VANTAGE_API_KEY` in Render (DEL-20261223-01, open). AC 3: YFM-02 reassessed in `data_provider_risk_assessment.md` v1.3. Tests: `tests/test_us_earnings_calendar.py`, also on real Postgres; SC-HW-08 for the Help row. Not yet checked: the 6-month horizon on a free key, and both endpoints from Render | Pending DoQ | None |
 | ST-25 | `docs/ops/scheduled_workflows_inventory.md` v1.7 | `health-check-alert.yml` also polls the front end and expects the login redirect. `39b98287` | Dispatched from the branch 2026-12-23: run 51302436917 with a wrong address sent one alert; run 51302833707 with the real address sent none. `tests/test_health_check_front_end.py` | Pending DoQ | Bundle marker dropped: the site is behind a login (Product Owner ruling 2026-12-23) |
+| ST-24 | `external_api_credential_inventory.md` v1.5; `api_key_security_register.md` v1.13; `api_key_rotation_policy.md` v1.6; `anthropic_api_key_scope_review.md` v1.1 §3.4 | Both Scope rows and the 2027-10-28 rotation entries updated. `28e5a91f` | AC 1: both rows state personal key, default workspace, checked 2026-12-23 (owner's console read; the workspace is worked out, because the console names none). AC 2: both rotation entries say the next key should be a service account key limited to one workspace | Pending DoQ | None |
 
 ## Tax-year report reconciliation (ST-18, 2026-12-23)
 
@@ -43,3 +44,24 @@ Last Updated: 2026-12-23
 **Not exercised by this data:** a stock split on a closed trade, the Rebalance Exit reason, and a UK trade. None exists in the tax year yet.
 
 **Limit found.** The report totals each trade's own profit. It does not apply the UK share-matching rules (same day, then the next 30 days, then the pooled cost), and the report does not say so; it only tells the user to verify the figures and take tax advice. They matter here: DELL, MU, STX and INTC were sold and bought back within 30 days. Product Owner ruling 2026-12-23: file a note on the report (BLG-FE-366, P2, v9.22).
+
+## Checks and coverage
+
+**Checks:** AC coverage: all 14 stories, every AC named in its row · Frontend testing gate: ST-12's Help row is covered by SC-HW-08 (`tests/e2e/help-page.spec.js`), CI run 51302194340 (read in its shard 3 report: passed); ST-12 AC 2 (sector shown on production's Positions page) is `post-merge` at seal, BLG-OPS-238; ST-17 is a staging check dated 2026-12-23 · Testing-gap consistency: none filed · Governance self-consistency: N/A (no `claude/system/` file changed) · AI evidence: N/A
+
+**QA test coverage:** Scenarios run: every path under "Test scenarios used", plus the full backend suite locally on 2026-12-23 (4,861 passed, 0 failed, run just before ST-12's last two small fixes) and CI on the commit with those fixes (`2acec014`: CI Pytest 51302194366, Smoke 51302194269, Playwright E2E 51302194340) · Regression areas: earnings, research and gap risk, sectors, scheduler health, screener runs, scheduled workflows, provider failure counts · Known deviations: ST-22's staging half (BLG-OPS-212)
+
+## DoQ Sign-Off
+
+- [ ] All acceptance criteria verified against canonical spec
+- [ ] No unresolved P0 or P1 deviations
+- [ ] Regression areas checked
+- [ ] Direct URL construction (not via api.*) exposes its URL-base variable: N/A — no new direct URL construction in `src/`
+- [ ] Strategy values checked: N/A — ST-12 changes only the named earnings source in `strategy_rules.md` §4.2.3; no stop, grace, ATR, exit or sizing logic touched
+- Signed off by:
+- Date:
+- Comments:
+
+## Merge Gate Confirmations
+
+Filled in once the PR has merged.
