@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (session — 1 new item(s) added: BLG-OPS-246; BLG-BE-207 and BLG-FE-365 completed; BLG-FE-292 part done); prior — 2026-12-23 (session — 4 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245, BLG-QA-296); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior — 2026-12-23 (session — 1 new item(s) added: BLG-OPS-246; BLG-BE-207 and BLG-FE-365 completed; BLG-FE-292 part done); prior — 2026-12-23 (session — 4 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245, BLG-QA-296); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2938,6 +2938,7 @@ Pre-entry override events are written at plan creation with a null `position_id`
 ---
 
 ### BLG-FE-232 — Positions page exit failures still use a browser alert; adopt ExitModal's inline error
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-03, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
 **Priority:** P3 (Low)
 **Type:** Frontend / UX Consistency
 **Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
@@ -3067,6 +3068,7 @@ Since v9.13 ST-09, `get_monthly_pnl_report` leaves out all four restatement fiel
 ---
 
 ### BLG-FE-233 — Stop Freshness panel: fix the 48 h and negative-age formats, follow page refresh, and explain its states
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-04, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
 **Priority:** P3 (Low)
 **Type:** Frontend / UX
 **Owner:** Frontend Engineering Lead; Frontend Specifications & UX Documentation Owner
@@ -3091,6 +3093,7 @@ Since v9.13 ST-09, `get_monthly_pnl_report` leaves out all four restatement fiel
 ---
 
 ### BLG-UX-06 — Plain-language guidance when Trade Entry has no valid stop, and no internal references in stop-rule errors
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-07, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Copy verified as already shipped at v9.19 and v9.20; spec lines corrected.**
 **Priority:** P3 (Low)
 **Type:** UX / Copy
 **Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner; API Contracts & Documentation Owner (400 wording)
@@ -3116,6 +3119,7 @@ ST-06's "No valid stop" caption on Trade Entry explains why there is no stop but
 ---
 
 ### BLG-UX-07 — Mark code-written notes in AI briefing and chat answers as system-added
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-08, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
 **Priority:** P3 (Low) — provisional; set from the `[STOP-TIME-MISSING]` miss rate before planning
 **Type:** UX / AI Advisory Presentation
 **Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner; API Contracts & Documentation Owner (response shape)
@@ -3139,6 +3143,7 @@ Code appends deterministic notes to AI text: the stop-time note "(<TICKER> stop 
 ---
 
 ### BLG-FEAT-100 — Decide whether Stop Freshness needs a staleness threshold
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-05, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Decision recorded: no staleness threshold.**
 **Priority:** P4 (Backlog)
 **Type:** Product Feature / Decision
 **Owner:** Product Owner; Metrics Definitions & Analytics Owner; Strategy Rules & System Intent Owner
@@ -3181,6 +3186,7 @@ Code appends deterministic notes to AI text: the stop-time note "(<TICKER> stop 
 ---
 
 ### BLG-FE-234 — Mark a position's price as stale when the live price fetch fails
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-06, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Verified as already shipped at v9.14.**
 **Priority:** P3 (Low)
 **Type:** Frontend / Data Provider Resilience
 **Owner:** Infrastructure & Operations Owner; Head of UX & Design
@@ -3225,6 +3231,7 @@ When `get_current_price()` returns nothing, the positions view falls back to the
 ---
 
 ### BLG-FE-235 — Remove five uncalled state-changing client methods
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-09, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
 **Priority:** P3 (Low)
 **Type:** Frontend / Code Hygiene
 **Owner:** Base44 Frontend Prompt Owner
@@ -3495,6 +3502,7 @@ ST-21 added `database.ensure_once` and made 28 of 34 `ensure_*`-before-write cal
 ---
 
 ### BLG-FE-236 — Daily Position Monitor footer says "All positions healthy" while an in-grace position is below its stop
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-10, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
 **Priority:** P3 (Low)
 **Type:** Frontend / UX
 **Owner:** Frontend Specifications & UX Documentation Owner; Head of UX & Design
@@ -3708,6 +3716,7 @@ ST-24's `get_monthly_pnl_by_exit_reason()` (`backend/database.py`) opens its own
 ---
 
 ### BLG-FE-238 — Add `aria-expanded` and `aria-controls` to the SI-02 Gate Status toggle
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-11, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
 **Priority:** P3 (Low)
 **Type:** Frontend / UX (Accessibility)
 **Owner:** Frontend Specifications & UX Documentation Owner; Head of UX & Design
@@ -8247,6 +8256,7 @@ The test suite has grown over many cycles to about 5,400 tests (3,719 pytest tes
 ---
 
 ### BLG-FEAT-105 — Show which holdings are outside the momentum ranking on Positions and the Dashboard, before month end
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-01, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
 **Priority:** P2 (Medium)
 **Type:** Feature (Backend + Frontend) — user-facing
 **Owner:** Product Owner; Head of Engineering; Backend Engineering Patterns Owner
@@ -8271,6 +8281,7 @@ The test suite has grown over many cycles to about 5,400 tests (3,719 pytest tes
 ---
 
 ### BLG-FEAT-106 — Show each open position's open R on Positions
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-02, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
 **Priority:** P2 (Medium)
 **Type:** Feature (Frontend + Metric definition) — user-facing
 **Owner:** Head of UX & Design; Metrics Definitions & Analytics Owner

@@ -6,14 +6,14 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T16:41:34Z",
+  "last_updated_utc": "2026-12-23T17:14:23Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
       "pr_number": 2506,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-01.md",
       "test_scenarios": [
@@ -47,7 +47,7 @@
         "ST-01": {
           "title": "Show which holdings are outside the momentum ranking on Positions and the Dashboard, before month end",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2412,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -81,7 +81,7 @@
         "ST-02": {
           "title": "Show each open position's open R on Positions",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2413,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -113,7 +113,7 @@
         "ST-03": {
           "title": "Positions page exit failures still use a browser alert; adopt ExitModal's inline error",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2411,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -139,7 +139,7 @@
         "ST-04": {
           "title": "Stop Freshness panel: fix the 48 h and negative-age formats, follow page refresh, and explain its states",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2415,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -166,7 +166,7 @@
         "ST-05": {
           "title": "Decide whether Stop Freshness needs a staleness threshold",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2414,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -192,7 +192,7 @@
         "ST-06": {
           "title": "Mark a position's price as stale when the live price fetch fails",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2416,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -221,7 +221,7 @@
         "ST-07": {
           "title": "Plain-language guidance when Trade Entry has no valid stop, and no internal references in stop-rule errors",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2418,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -255,7 +255,7 @@
         "ST-08": {
           "title": "Mark code-written notes in AI briefing and chat answers as system-added",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2419,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -288,7 +288,7 @@
         "ST-09": {
           "title": "Remove five uncalled state-changing client methods",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2417,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -310,7 +310,7 @@
         "ST-10": {
           "title": "Daily Position Monitor footer says \"All positions healthy\" while an in-grace position is below its stop",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2422,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -336,7 +336,7 @@
         "ST-11": {
           "title": "Add `aria-expanded` and `aria-controls` to the SI-02 Gate Status toggle",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2420,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-01",
@@ -2215,10 +2215,10 @@
   "merge_gate": {
     "epics_merged": [
       "EPIC-02",
-      "EPIC-03"
+      "EPIC-03",
+      "EPIC-01"
     ],
     "epics_pending": [
-      "EPIC-01",
       "EPIC-04",
       "EPIC-05",
       "EPIC-06",
@@ -2231,7 +2231,8 @@
     "2026-12-22T22:22:57Z: STEP 0 initialised for all 8 EPICs from the slice and its addendum; this invocation is scoped to EPIC-02 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
     "2026-12-23T12:38:23Z: EPIC-03 stories built together and committed one by one; one high code review covered the whole code diff. DoQ review Blocked once on record lines, Approved on retry 1.",
     "2026-12-23T12:54:51Z: The owner made the repository private during PR #2505's review, because database backup artifacts and a workflow log held portfolio data. Filed BLG-SEC-52 and BLG-OPS-245 (both P1).",
-    "2026-12-23T13:57:27Z: EPIC-03 orphaned post-merge commit check: none on the branch."
+    "2026-12-23T13:57:27Z: EPIC-03 orphaned post-merge commit check: none on the branch.",
+    "2026-12-23T17:14:23Z: EPIC-01 orphaned post-merge commit check: none on the branch. No other EPIC branch exists yet, so no sibling sync was needed."
   ],
   "sealed": false,
   "sealed_utc": null

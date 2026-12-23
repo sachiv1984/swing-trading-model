@@ -57,5 +57,5 @@ Last Updated: 2026-12-23
 
 - **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-23T17:02:48Z ("give PO and DOQ acceptance") for PR #2506 at head `4fa22616a`, after the agent-mediated reviews (PR comments 7998708824 and 8000924343, both Approved with Comments). It includes `934efed2e`, which the user was told no review agent had seen; it had a separate code review. CI on that head: 73 checks passed; the one red check is a cancelled duplicate Lighthouse run.
 - **Product Owner acceptance:** Product Owner (the user, human), given in session 2026-12-23T17:02:48Z for PR #2506: ST-01 to ST-11, with BLG-BE-207 and BLG-FE-365. The live check is post-merge under BLG-OPS-246.
-- **Merge:** pending; the user's decision.
+- **Merge:** PR #2506, sachiv1984 (the user, holding both roles), 2026-12-23T17:13:49Z, merge commit `61fd80b15`, after the QA sign-off and Product Owner acceptance above; 55 checks passed and 5 were skipped on the head, `dce4fd0ce`.
 - **P1/P2 found defects filed during this EPIC:** none
