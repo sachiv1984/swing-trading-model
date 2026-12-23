@@ -424,7 +424,7 @@ class TestMonthEndSkipsPending(_Patcher):
         start = src.index("def generate_rebalance_exit_signals")
         body = src[start:start + 6000]
         assert "if pos.get('split_pending'):" in body
-        assert body.index("if pos.get('split_pending'):") < body.index("create_rebalance_exit_signal(")
+        assert body.index("if pos.get('split_pending'):") < body.index("signals.append(")
 
 
 class TestStopAlertSkipsPending:

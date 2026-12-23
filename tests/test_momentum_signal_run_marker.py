@@ -184,17 +184,17 @@ def test_get_returns_none_when_no_run_completed_that_day():
     conn, cur = _mock_conn(fetchone=None)
     with patch.object(database, "get_db", return_value=conn), \
          patch.object(database, "ensure_momentum_signal_runs_table"):
-        assert database.get_momentum_signal_run("p-1", "2026-06-30") is None
+        assert database.get_momentum_signal_run("p-1", "FROM", "BEFORE") is None
     sql, params = cur.execute.call_args.args
-    assert "ORDER BY completed_at DESC" in sql and params == ("p-1", "2026-06-30")
+    assert "ORDER BY completed_at DESC" in sql and params == ("p-1", "FROM", "BEFORE")
 
 
 def test_get_returns_the_latest_marker_with_an_empty_ranking_intact():
-    row = {"run_date": "2026-06-30", "completed_at": "2026-06-30T16:05:00Z",
-           "tickers_ranked": [], "ranked_count": 0}
+    row = {"id": 7, "run_date": "2026-06-30", "completed_at": "2026-06-30T16:05:00Z",
+           "tickers_ranked": [], "ranked_count": 0, "latest_run_date": "2026-06-30"}
     conn, _ = _mock_conn(fetchone=row)
     with patch.object(database, "get_db", return_value=conn), \
          patch.object(database, "ensure_momentum_signal_runs_table"):
-        run = database.get_momentum_signal_run("p-1", "2026-06-30")
-    assert run == {"run_date": "2026-06-30", "completed_at": "2026-06-30T16:05:00Z",
-                   "tickers_ranked": [], "ranked_count": 0}
+        run = database.get_momentum_signal_run("p-1", "FROM", "BEFORE")
+    assert run == {"id": 7, "run_date": "2026-06-30", "completed_at": "2026-06-30T16:05:00Z",
+                   "tickers_ranked": [], "ranked_count": 0, "latest_run_date": "2026-06-30"}

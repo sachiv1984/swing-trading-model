@@ -16,7 +16,7 @@ import json
 import math
 import sys
 import pytest
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -188,25 +188,30 @@ def _rebind_service_db(database_stub):
     import services.sizing_service as _sz
     orig = (
         _ss.get_portfolio, _ss.get_positions, _ss.db_get_signals,
-        _ss.create_rebalance_exit_signal, _sz.get_settings,
+        _ss.save_month_end_evaluation, _ss.is_month_end_evaluated, _sz.get_settings,
         _ss.get_momentum_signal_run, _ss.record_momentum_signal_run,
     )
     _ss.get_portfolio = database_stub.get_portfolio
     _ss.get_positions = database_stub.get_positions
     _ss.db_get_signals = database_stub.get_signals
-    _ss.create_rebalance_exit_signal = database_stub.create_rebalance_exit_signal
+    # Fan the one-transaction save out to the per-signal stub the RX tests assert on.
+    # No backend module imports this name, so the conftest stub does not have it.
+    database_stub.create_rebalance_exit_signal = MagicMock()
+    _ss.save_month_end_evaluation = lambda portfolio_id, run_id, month_end, signals: [
+        database_stub.create_rebalance_exit_signal(portfolio_id=portfolio_id, **s) for s in signals]
+    _ss.is_month_end_evaluated = lambda portfolio_id, month_end: False
     _sz.get_settings = database_stub.get_settings
     _ss.get_momentum_signal_run = database_stub.get_momentum_signal_run
     _ss.record_momentum_signal_run = database_stub.record_momentum_signal_run
     yield
     _ss.get_portfolio, _ss.get_positions, _ss.db_get_signals, \
-        _ss.create_rebalance_exit_signal, _sz.get_settings, \
+        _ss.save_month_end_evaluation, _ss.is_month_end_evaluated, _sz.get_settings, \
         _ss.get_momentum_signal_run, _ss.record_momentum_signal_run = orig
 
 
 def _marker(tickers, run_date="2026-06-30"):
     """A completed momentum run's DS-39 marker, as get_momentum_signal_run returns it."""
-    return {"run_date": run_date, "completed_at": None,
+    return {"id": 1, "latest_run_date": run_date, "run_date": run_date, "completed_at": None,
             "tickers_ranked": list(tickers), "ranked_count": len(tickers)}
 
 
@@ -249,7 +254,7 @@ def test_RX01_generate_returns_early_on_non_rebalance_day(database_stub):
 
 def test_RX02_position_not_in_top5_gets_signal(database_stub):
     """RX-02: Rebalance day; position not in top-5 → 1 exit_rebalance signal created."""
-    rebalance_day = datetime(2026, 6, 30)
+    rebalance_day = datetime(2026, 6, 30, 22, 45)
 
     database_stub.get_portfolio.return_value = {"id": "portfolio-001"}
     database_stub.get_momentum_signal_run.return_value = _marker(["AAPL", "MSFT"])
@@ -277,7 +282,7 @@ def test_RX02_position_not_in_top5_gets_signal(database_stub):
 
 def test_RX03_position_in_top5_no_signal(database_stub):
     """RX-03: Rebalance day; position IS in top-5 → no signal generated."""
-    rebalance_day = datetime(2026, 6, 30)
+    rebalance_day = datetime(2026, 6, 30, 22, 45)
 
     database_stub.get_portfolio.return_value = {"id": "portfolio-001"}
     database_stub.get_momentum_signal_run.return_value = _marker(["AAPL"])
@@ -304,7 +309,7 @@ def test_RX03_position_in_top5_no_signal(database_stub):
 
 def test_RX04_position_at_stop_no_signal(database_stub):
     """RX-04: Rebalance day; position at trailing stop → skipped (deduplication)."""
-    rebalance_day = datetime(2026, 6, 30)
+    rebalance_day = datetime(2026, 6, 30, 22, 45)
 
     database_stub.get_portfolio.return_value = {"id": "portfolio-001"}
     database_stub.get_momentum_signal_run.return_value = _marker(["GOOGL"])
@@ -330,7 +335,7 @@ def test_RX04_position_at_stop_no_signal(database_stub):
 
 def test_RX05_mixed_portfolio_one_exit_one_retain(database_stub):
     """RX-05: Mixed portfolio — 1 exit signal for non-top-5; top-5 position retained."""
-    rebalance_day = datetime(2026, 6, 30)
+    rebalance_day = datetime(2026, 6, 30, 22, 45)
 
     database_stub.get_portfolio.return_value = {"id": "portfolio-001"}
     database_stub.get_momentum_signal_run.return_value = _marker(["AAPL"])
@@ -354,7 +359,7 @@ def test_RX05_mixed_portfolio_one_exit_one_retain(database_stub):
     assert call_args.kwargs.get("ticker") == "TSLA"
 
 
-def _run_rebalance(database_stub, ranked, positions, day=datetime(2026, 6, 30)):
+def _run_rebalance(database_stub, ranked, positions, day=datetime(2026, 6, 30, 22, 45)):
     """Run the month-end job with `ranked` as today's completed run's tickers,
     or None for no completed run today."""
     database_stub.get_portfolio.return_value = {"id": "portfolio-001"}
@@ -386,7 +391,9 @@ def test_RX06_ranking_ignores_signal_status(database_stub):
     assert result["signals_created"] == 0
     assert set(result["top5_tickers"]) == set(tickers)
     database_stub.create_rebalance_exit_signal.assert_not_called()
-    database_stub.get_momentum_signal_run.assert_called_once_with("portfolio-001", "2026-06-30")
+    utc = timezone.utc
+    database_stub.get_momentum_signal_run.assert_called_once_with(
+        "portfolio-001", datetime(2026, 6, 30, 16, tzinfo=utc), datetime(2026, 7, 2, tzinfo=utc))
 
 
 def test_RX07_risk_off_position_is_left_to_section_8_2(database_stub):

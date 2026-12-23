@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` STEP 9 — 20 items filed: BLG-FEAT-105/106, BLG-SPEC-249/250, BLG-FE-364/365, BLG-AI-47, BLG-GOV-439–446, BLG-OPS-243/244, BLG-QA-293–295; BLG-GOV-200 AC 4 met and BLG-GOV-438 delivered, both bannered); prior — 2026-12-22 (PMO Lead ruling, AUD-2026-12-22-003 — BLG-GOV-424 raised to P2, Provisional-Target v9.21); prior — 2026-12-22 (session — 1 new item(s) added: BLG-QA-292; lifecycle audit AUD-2026-12-22-004); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (session — 1 new item(s) added: BLG-BE-251); prior — 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` STEP 9 — 20 items filed: BLG-FEAT-105/106, BLG-SPEC-249/250, BLG-FE-364/365, BLG-AI-47, BLG-GOV-439–446, BLG-OPS-243/244, BLG-QA-293–295; BLG-GOV-200 AC 4 met and BLG-GOV-438 delivered, both bannered); prior — 2026-12-22 (PMO Lead ruling, AUD-2026-12-22-003 — BLG-GOV-424 raised to P2, Provisional-Target v9.21); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8640,5 +8640,29 @@ E2E specs build one-off fixtures, and staging's positions do not cover every sta
 
 **Acceptance Criteria**
 - STEP 2.3 states the path and the show-before-run rule; the next rebalance's `run_manifest.md` records which path it used
+
+---
+
+### BLG-BE-251 — Run the month-end exit check for the right day when the job starts late
+**Priority:** P1 (High)
+**Type:** Backend / Strategy Correctness
+**Owner:** Strategy Rules & System Intent Owner; Backend Engineering Patterns Owner
+**Source:** ST-22 / EPIC-02, sprint execution `2026-12-22__release-v9.21`; priority and hotfix route set by the Product Owner (the user, in session) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.yml` is scheduled for 22:45 UTC, but GitHub usually starts it after midnight. The 2026-11-30 run (46634516731) started at 11:14 UTC on 2026-12-01, did nothing and reported success; the momentum run it reads was also stamped 2026-12-01. The 2026-10-30 run (41157312272) started on 2026-10-31 and failed with a 503. The next month-end is 2026-12-31.
+
+**Scope**
+- Evaluate the month-end the job was scheduled for, not the clock date, and accept a momentum run that also started late
+- Catch up a missed month-end, and evaluate each month-end once
+- Keep alerting while a month-end has no completed check
+
+**Acceptance Criteria**
+- pytest: a 30 November check started at 11:14 UTC on 1 December evaluates 30 November
+- pytest: a second run creates no duplicate and does not restore a dismissed signal
+- pytest: a month-end with no completed momentum run returns 503 on each run inside the catch-up window
+- Production: the 2026-12-31 month-end is evaluated, by a run on or after that date (post-merge)
 
 ---

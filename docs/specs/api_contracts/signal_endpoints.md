@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.13
-**Last Updated:** 2026-11-16 (ST-14 follow-up, EPIC-05, v9.17, BLG-FE-296 — `atr_value`'s currency documented: GBP for both markets; no behaviour change); prior — 2026-11-13 (ST-17, EPIC-06, v9.17, BLG-BE-178 — batch sizing removes whole shares until a signal's fee-inclusive `total_cost` fits its `allocation_gbp`, so a batch's summed `total_cost` never exceeds available cash); prior — 2026-11-05 (ST-30/ST-32, EPIC-05, v9.15, BLG-OPS-190/BLG-OPS-192 — `POST /signals/rebalance-exit` ranks from the momentum run's completion marker (`data_model.md` DS-39): no completed run today → 503 as before; a completed run that ranked nothing → an empty ranking and 200); prior history retained — see prior entries in version control
+**Version:** 1.14
+**Last Updated:** 2026-12-23 (hotfix, BLG-BE-251 — `POST /signals/rebalance-exit` evaluates the month-end when its job starts late, catches up a missed one for 7 days and evaluates each once); prior — 2026-11-16 (ST-14 follow-up, EPIC-05, v9.17, BLG-FE-296 — `atr_value`'s currency documented: GBP for both markets; no behaviour change); prior — 2026-11-13 (ST-17, EPIC-06, v9.17, BLG-BE-178 — batch sizing removes whole shares until a signal's fee-inclusive `total_cost` fits its `allocation_gbp`, so a batch's summed `total_cost` never exceeds available cash); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -142,13 +142,15 @@ Generates `exit_rebalance` signals on the last trading day of each calendar mont
 - `POST /signals/rebalance-exit`
 
 **Logic** (implements `strategy_rules.md` §8.4, v1.17; updated v1.9, ST-05, BLG-GOV-391; v1.11, ST-30/ST-32):
-1. If today is not the last trading day of the month (weekend-aware; exchange holidays are not modelled), returns immediately with `is_last_trading_day: false` and no records created.
-2. Reads today's momentum ranking from the completion marker that today's momentum signal run (`POST /signals/generate`) writes once it has saved its signals (`data_model.md` DS-39): the tickers that run ranked. The signal rows' statuses since (`entered`, `dismissed`, `expired` and so on) do not change the ranking. If several runs completed today, the latest is used.
-3. If no momentum signal run completed today (no marker; this includes a run that failed part way), creates no signals and returns **503** with `screener_run_missing: true` (see Errors). The job is recorded as an error in `GET /health/scheduler`, and `rebalance-exit.yml`'s `curl -f` step fails, which is the alert (BLG-OPS-190). A completed run that ranked no tickers (none passed the trend and regime filters) is an empty ranking, not a missing run: every open position is then outside the ranking, and the job returns 200 (BLG-OPS-192).
+1. Finds the month-end to evaluate (v1.14, BLG-BE-251): the latest last trading day of a month (weekend-aware; exchange holidays are not modelled) whose job time, 22:45 UTC, has passed, up to 7 days ago. GitHub Actions starts scheduled runs late, often after midnight, so the job does not rely on today being that day. With none, it returns `is_last_trading_day: false` and creates nothing. If that month-end was already evaluated, it returns `already_evaluated: true` and creates nothing, so a later run cannot restore a dismissed signal. `run_date` is the month-end; `signal_date` is the date of the newest momentum run, so the exits show with that run's entry signals. Positions opened after the month-end are skipped.
+2. Reads the momentum ranking from the completion marker that the momentum signal run (`POST /signals/generate`) writes once it has saved its signals (`data_model.md` DS-39): the tickers that run ranked. It uses the latest run completed between 16:00 UTC on the month-end and the end of the next NYSE session. Price history stops the day before a run, so any run in that window ranks on the month-end's closes or, on the month-end itself, the day before's. The signal rows' statuses since (`entered`, `dismissed`, `expired` and so on) do not change the ranking.
+3. If no momentum signal run completed in that window (no marker; this includes a run that failed part way), creates no signals and returns **503** with `screener_run_missing: true` (see Errors). The job is recorded as an error in `GET /health/scheduler`, and `rebalance-exit.yml`'s `curl -f` step fails, which is the alert (BLG-OPS-190). A completed run that ranked no tickers (none passed the trend and regime filters) is an empty ranking, not a missing run: every open position is then outside the ranking, and the job returns 200 (BLG-OPS-192).
 4. For each open position NOT in the ranking, creates an `exit_rebalance` signal, except:
    - a position with `risk_off_exit = true`: §8.2 governs it;
    - a position whose `current_price ≤ current_stop`: §8.1 governs it.
-5. Uses `UNIQUE(portfolio_id, ticker, signal_date)` — re-running on the same day updates rather than duplicating.
+5. Saves the signals and records the month-end as evaluated (`momentum_signal_runs.evaluated_month_end`, DS-39) in one transaction. If either fails, neither is kept and the next run evaluates the month-end again.
+
+While a month-end has no completed momentum run, every run in the 7 days returns 503, so a missed month-end keeps alerting.
 
 **Inv-vol sizing note:** `exit_rebalance` signals do not include share sizing fields (`suggested_shares = 0`). These are exit signals, not entries.
 
@@ -374,6 +376,7 @@ Errors use the standard error envelope from **conventions.md**.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.14 | 2026-12-23 | Hotfix (BLG-BE-251): `POST /signals/rebalance-exit` evaluates the latest month-end whose 22:45 UTC job time has passed, up to 7 days ago, once (`already_evaluated: true` afterwards), and skips positions opened after it. `POST /signals/generate` leaves an `exit_rebalance` row of the same date unchanged while the ticker is held, and replaces it once it is not. API Contracts & Documentation Owner. |
 | 1.13 | 2026-11-16 | ST-14 follow-up (EPIC-05, v9.17, BLG-FE-296; PR #2260 review P2): the `atr_value` field note now states its currency, GBP for both markets (US: native ATR ÷ live FX), and how to get the native US ATR. Documentation of existing behaviour; no shape or value change. API Contracts & Documentation Owner. |
 | 1.12 | 2026-11-13 | ST-17 (EPIC-06, v9.17, BLG-BE-178): `suggested_shares` for a new signal is reduced one whole share at a time until its fee-inclusive `total_cost` fits its `allocation_gbp`. Before v1.12 shares were floored from the allocation and fees added on top, so a batch's summed `total_cost` could exceed available cash by up to its fees. No shape change. API Contracts & Documentation Owner. |
 | 1.11 | 2026-11-05 | ST-30/ST-32 (EPIC-05, v9.15, BLG-OPS-190/BLG-OPS-192): `POST /signals/rebalance-exit` reads today's ranking from the momentum run's completion marker (`data_model.md` DS-39) instead of today's signal rows. No marker today (missing or unfinished run) → 503, as before; the message now reads "No completed momentum signal run recorded for <date>". A completed run that ranked nothing → an empty ranking, §8.4 signals for eligible positions, and 200 (previously a false 503). No shape change. API Contracts & Documentation Owner. |
