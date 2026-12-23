@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior — 2026-12-23 (session — 5 new item(s) added: BLG-FE-367, BLG-FE-368, BLG-FE-369, BLG-FE-370, BLG-FE-371); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-366); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (session — 4 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245, BLG-QA-296); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-373); prior — 2026-12-23 (session — 1 new item(s) added: BLG-FE-372); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8508,6 +8508,28 @@ The position card mentions earnings only when the date could not be fetched ("Ea
 
 ---
 
+### BLG-FE-373 — Name Cloudflare, not GitHub Pages, in the Help page's list of outside services
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, found by ST-26's review): resolved in-sprint on EPIC-03, commit `941cce993`. SC-HW-08 covers the page; `help.md` v0.4 matches it.**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Cybersecurity & Trust Lead
+**Source:** ST-26 Director of Quality review (agent-mediated), EPIC-03, `2026-12-22__release-v9.21` — 2026-12-23
+**Effort:** XS (<1h, plus a browser test)
+**Provisional-Target:** v9.22
+
+**Problem**
+Since 2026-12-21 the app is served by a Cloudflare Worker behind Cloudflare Access, and every API request passes through it. The Help page (`src/pages/Help.js`, `help.md`) still says GitHub Pages serves the app and receives "Nothing of yours". The list leaves out Cloudflare, which handles the owner's sign-in and carries all of the app's data in transit.
+
+**Scope**
+- Replace the GitHub Pages row with a Cloudflare row that says what it receives (the sign-in and every request the app makes) and when
+- Update `help.md` in the same change
+
+**Acceptance Criteria**
+- The Help page lists Cloudflare with what it receives, and no longer says GitHub Pages serves the app, with a browser test
+- `help.md` matches the page
+
+---
+
 ### BLG-AI-47 — Rule which open §13.2 output-check items the BLG-AI-43 rebuild subsumes
 **Priority:** P3 (Low)
 **Type:** AI / Governance
@@ -8704,6 +8726,84 @@ Yahoo's token refusal started 2026-12-02 and was found 2026-12-22. The weekly fa
 
 ---
 
+### BLG-SEC-52 — Encrypt the database backups and keep portfolio data out of workflow logs
+**Priority:** P1 (High)
+**Type:** Security / Data Protection
+**Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
+**Source:** Code review during EPIC-03 (`2026-12-22__release-v9.21`), PR #2505 — 2026-12-23
+**Effort:** S (half a day)
+**Provisional-Target:** v9.22
+
+**Problem**
+`production-db-backup.yml` uploads an unencrypted dump of the whole production database as a GitHub Actions artifact, kept 90 days. `daily-snapshot.yml` prints the full responses of `/positions/analyze` and `/portfolio/snapshot` (tickers, shares, prices, cash, total value) into its run log. While the repository was public, anyone signed in to GitHub could read both. The owner made it private on 2026-12-23, which closed that access. The repository's visibility is now the only thing protecting this data.
+
+**Scope**
+- Encrypt the dump before upload (public key in the repository, private key held by the owner); the restore dry-run keeps working
+- Discard or summarise response bodies in `daily-snapshot.yml`, and check every other workflow that calls the API or a database; `nightly-stop-update.yml` and `staging-nightly-jobs.yml` print tickers
+- With the owner's approval, delete the unencrypted artifacts once an encrypted backup has restored, and the old run logs
+- Decide whether secrets held in the database, including Supabase's own schemas, need rotating because of past exposure
+- Correct the workflow's header comment, which says artifacts need repository access even on a public repository
+
+**Acceptance Criteria**
+- The newest backup artifact is unreadable without the owner's private key, and a restore from it has succeeded
+- A test fails if a workflow prints the body of a portfolio, position or signal response
+- No unencrypted production dump and no log holding portfolio values remains on GitHub
+- `access_control_runbook.md` states that the repository must not be made public before this ships
+
+---
+
+### BLG-SEC-53 — Scan every commit of a pull request for secrets, not only the first 30
+**Priority:** P2 (Medium)
+**Type:** Security / CI
+**Owner:** Cybersecurity & Trust Lead
+**Source:** Code review during EPIC-03 (`2026-12-22__release-v9.21`), PR #2505 — 2026-12-23
+**Effort:** S (half a day)
+**Provisional-Target:** v9.22
+
+**Problem**
+`secret-scanning.yml` uses gitleaks-action v2, which asks GitHub for the pull request's commits once and gets at most 30, oldest first. It scans up to the last one returned, so commits 31 onwards are not scanned and the check still passes. The scan on `main` after the merge uses `--no-merges --first-parent`, so it skips them too. PR #2360 had 34 commits. The local pre-commit hook and `scripts/pre_pr_secret_scan.sh` still scan commits made on a machine that has them.
+
+**Scope**
+- Run the pinned gitleaks over `origin/<base>..HEAD` in CI, as `scripts/pre_pr_secret_scan.sh` does
+- Scan the history once for commits that were missed
+
+**Acceptance Criteria**
+- A test secret in commit 31 or later of a pull request fails the check
+- The one-off scan's result is recorded, and any finding is dealt with
+
+---
+
+### BLG-OPS-245 — Keep the scheduled trading jobs running within the private repository's CI allowance
+**Priority:** P1 (High)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
+**Source:** The repository became private on 2026-12-23 (owner's decision, EPIC-03, `2026-12-22__release-v9.21`)
+**Effort:** M (1–2 days)
+**Provisional-Target:** v9.22
+
+**Problem**
+GitHub Actions minutes were free while the repository was public. A private repository on the free plan has a monthly allowance (2,000 minutes, per `staging_deploy_notes.md`). August 2026 used about 9,756 run-minutes (`ci_usage_reports/2026-08.md`). When the allowance runs out, GitHub stops every workflow, including the nightly stop update, the daily snapshot, the alerts and the only database backup. The free plan also has no branch protection on a private repository, so nothing now blocks a merge with failing or missing checks.
+
+Artifact storage is limited too. On 2026-12-23 the repository held 2,475 unexpired artifacts, about 1,382 MB, of which the 89 database backups are 143 MB. If that is over the plan's storage allowance (about 500 MB on the free plan, to be confirmed on the billing page), uploads fail, and the database backup is an upload.
+
+Two effects showed in PR #2505's first CI runs after the switch. Workflows that did not state `contents: read` could not check out the repository; that is fixed in the same PR (`tests/test_workflow_permissions.py`). Four visual-baseline tests also failed or needed a retry in one Playwright run (shard 8, run 51337380443), with the page captured before it had settled, and passed on the same commit in run 51337663194. In the next run SC-RAH-01 and SC-SS-08b failed on timing. GitHub gives private repositories runners with 2 CPUs instead of 4, and most E2E shards took about 4 to 6 minutes instead of 3. PR #2505 cuts `playwright.config.js` from 4 workers to 2 and makes both tests wait for the event itself. It also gives the visual baselines more time and hides the one-time "Press ⌘K" tip from them; their remaining problems are BLG-QA-296.
+
+**Scope**
+- Owner decision: a paid plan, a spending limit, a self-hosted runner, or less CI
+- Read the real minutes and storage allowances and use from the billing page; shorten the retention of CI artifacts and, with the owner's approval, delete old ones, never `db-backup-*`; reduce duplicate push and pull-request runs first
+- Protect the scheduled trading jobs from being starved by CI
+- Review the 8-shard split, since each shard repeats about 70 seconds of set-up
+- Restore branch protection on `main` (5 required checks and one approving review), or record the accepted alternative
+- Correct the documents that say the repository is public and minutes are not billed
+
+**Acceptance Criteria**
+- Forecast monthly minutes and artifact storage fit the chosen allowance, with the calculation recorded
+- An alert fires before either allowance runs out
+- `main` again refuses a merge with a failing required check, or the accepted risk is recorded
+- `scheduled_workflows_inventory.md`, `arc2_compute_cost_review.md` and the CI usage report script describe a private repository
+
+---
+
 ### BLG-GOV-443 — Make Release Planning check how long ago the last scheduled rebalance ran
 **Priority:** P3 (Low)
 **Type:** Governance / Prompt change
@@ -8739,6 +8839,28 @@ E2E specs build one-off fixtures, and staging's positions do not cover every sta
 
 **Acceptance Criteria**
 - The module exists and at least the Positions and Dashboard specs use it; CI passes
+
+---
+
+### BLG-QA-296 — Regenerate the out-of-date visual baselines and decide whether they block a merge
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Director of Quality
+**Source:** CI failures on PR #2505, EPIC-03 (`2026-12-22__release-v9.21`) — 2026-12-23
+**Effort:** S (half a day)
+**Provisional-Target:** v9.22
+
+**Problem**
+`dashboard-home-dark` still shows the old product name "Position Manager" and the old "Docs" link, both replaced in v9.19. It passes because the difference is under the 2% tolerance, so a visible change of that size goes unnoticed, and the stale image leaves little room before an unrelated change fails. `playwright.config.js` also says these baselines are advisory only, but they run in the blocking shards: the project's own `testIgnore` replaces the top-level one.
+
+**Scope**
+- Regenerate every baseline on the CI runner, including those that currently pass within tolerance
+- Decide whether the baselines block a merge or are advisory, and make the config and its comments match
+- Decide whether 2% is the right tolerance
+
+**Acceptance Criteria**
+- Every baseline shows the current product name and navigation
+- The baselines run either in the blocking shards or in the advisory job, as decided, and not in both
 
 ---
 

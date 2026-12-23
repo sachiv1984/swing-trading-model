@@ -74,8 +74,8 @@ export const HELP_TERMS = [
 
 // help.md §3.4. Checked against the senders: backend/routers/ai.py and the
 // debrief and monthly narrative services (Anthropic), alerts_service.py and
-// si05_digest_service.py (Telegram), database.py (Supabase), deploy.yml
-// (GitHub Pages).
+// si05_digest_service.py (Telegram), database.py (Supabase), edge/worker.js
+// (Cloudflare), production-db-backup.yml (GitHub).
 export const DATA_SERVICES = [
   {
     service: "Anthropic (AI provider)",
@@ -99,9 +99,14 @@ export const DATA_SERVICES = [
     when: "Always: it runs the app's server",
   },
   {
-    service: "GitHub Pages",
-    receives: "Nothing of yours; it serves the app's files to your browser",
-    when: "When the app loads",
+    service: "Cloudflare (sign-in and app delivery)",
+    receives: "Your sign-in, and everything that passes between your browser and the app, including your data",
+    when: "Always: it checks who you are, and every page and request from your browser goes through it",
+  },
+  {
+    service: "GitHub (backups and scheduled jobs)",
+    receives: "A daily backup copy of all your data, and the results of the app's scheduled jobs",
+    when: "Every day, when the backup and scheduled jobs run",
   },
   {
     service: "Yahoo Finance",

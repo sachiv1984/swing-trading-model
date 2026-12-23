@@ -19,6 +19,7 @@ jobs:
     name: Analytics Calculation Validation
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
 
     env:

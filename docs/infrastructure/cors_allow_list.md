@@ -1,7 +1,7 @@
 **Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
 **Class:** Reference Document (Class 3)
 **Status:** Active
-**Last Updated:** 2026-10-30 (BLG-SEC-44 — deployed staging and production preflight checks recorded; staging defaults confirmed); prior — 2026-10-30 (ST-43, BLG-SEC-43, EPIC-06, v9.14 — created: per-environment CORS allow-list, defaults and precedence); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-29, BLG-SEC-45, EPIC-03, v9.21 — `allow_credentials` dropped); prior — 2026-10-30 (BLG-SEC-44 — deployed staging and production preflight checks recorded; staging defaults confirmed); prior — 2026-10-30 (ST-43, BLG-SEC-43, EPIC-06, v9.14 — created: per-environment CORS allow-list, defaults and precedence); prior history retained — see prior entries in version control
 **Cycle:** 2026-10-29__release-v9.14 (ST-43)
 
 ---
@@ -9,6 +9,8 @@
 # Per-Environment CORS Allow-List
 
 The API's CORS allow-list is chosen per deployment. Until v9.14, `backend/config.py` held one `ALLOWED_ORIGINS` list for every environment. Production therefore accepted credentialed cross-origin requests (`allow_credentials=True`, `allow_methods=["*"]`) from `http://localhost:3000` and the staging frontend (BLG-SEC-43).
+
+**No credentials (v9.21, ST-29, BLG-SEC-45):** `CORSMiddleware` no longer sets `allow_credentials`, so no response carries `access-control-allow-credentials`. The front end authenticates with the `X-API-Key` header and never sends cookies or HTTP authentication cross-origin. A cookie-based sign-in would need a security review before the flag returns.
 
 ## How the list is chosen
 
@@ -23,7 +25,7 @@ The API's CORS allow-list is chosen per deployment. Until v9.14, `backend/config
 
 | Environment | Origins |
 |-------------|---------|
-| `production` | `https://sachiv1984.github.io` (GitHub Pages frontend); `https://trading-assistant-api-c0f9.onrender.com` (the API's own origin) |
+| `production` | `https://sachiv1984.github.io` (GitHub Pages; off since 2026-12-23, and the app itself is now same-origin through the Worker); `https://trading-assistant-api-c0f9.onrender.com` (the API's own origin) |
 | `staging` | `https://trading-assistant-staging.onrender.com` (staging frontend, `render.yaml`); `http://localhost:3000` (a local frontend pointed at staging) |
 | `development` | `http://localhost:3000`; `http://127.0.0.1:3000` |
 
@@ -74,4 +76,4 @@ done
 
 Every result matches the default lists above, both before and after `DEPLOY_ENV=production` was set. The production API answering after the change shows it started with the new value. The same session sent `GET /zz-auth-probe-nonexistent` with no `X-API-Key` to both APIs: both returned `401`, so the API key, not CORS, is the access control on both.
 
-**Staging defaults confirmed (2026-10-30):** agent-mediated review on behalf of the Cybersecurity & Trust Lead (`execution_prompt.md` §5.3), accepted by the user. Staging keeps credentialed `http://localhost:3000` and the staging frontend, and rejects the Pages origin. CORS only limits which browser pages can read responses. Both APIs enforce `X-API-Key`, and staging holds only staging data. Rejecting the Pages origin stops the production frontend from being pointed at staging. Follow-up: `allow_credentials=True` in `backend/main.py` is not needed, because the frontend authenticates with a header and sends no cookies (BLG-SEC-45).
+**Staging defaults confirmed (2026-10-30):** agent-mediated review on behalf of the Cybersecurity & Trust Lead (`execution_prompt.md` §5.3), accepted by the user. Staging keeps credentialed `http://localhost:3000` and the staging frontend, and rejects the Pages origin. CORS only limits which browser pages can read responses. Both APIs enforce `X-API-Key`, and staging holds only staging data. Rejecting the Pages origin stops the production frontend from being pointed at staging. Follow-up: `allow_credentials=True` in `backend/main.py` is not needed, because the frontend authenticates with a header and sends no cookies (BLG-SEC-45; removed in v9.21, see above).

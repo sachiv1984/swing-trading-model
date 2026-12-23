@@ -18,7 +18,8 @@
  *             the brand wraps without truncating and stays inside its bar at 1440 and 320 px
  *   SC-HW-06  The palette lists "How this works" and opens /Help
  *   SC-HW-07  The daily-routine links go to Dashboard, Positions, Positions, Signals in that order
- *   SC-HW-08  The data table lists the eight services in order (Alpha Vantage added in v9.21 ST-12; Alpaca after the
+ *   SC-HW-08  The data table lists the nine services in order (Alpha Vantage added in v9.21 ST-12; Cloudflare replaced
+ *             GitHub Pages and GitHub was added for backups, BLG-FE-373; Alpaca after the
  *             EPIC-01 DoQ review, 2026-12-11); Telegram links to Notification
  *             Preferences (HW-04, v9.19 ST-03). HW-05 (the data note's link) is SC-AC-07 in
  *             epic02-v62-ai-briefing-chat.spec.js
@@ -164,7 +165,7 @@ test('SC-HW-07: the daily routine links follow the Today list order', async ({ p
   await expect(steps.locator('a')).toHaveText(['Dashboard', 'Positions', 'Positions', 'Signals']);
 });
 
-test('SC-HW-08: the data table lists the eight services and links Telegram to its preferences', async ({ page }) => {
+test('SC-HW-08: the data table lists the nine services and links Telegram to its preferences', async ({ page }) => {
   await page.goto('/#/Help#data');
   const section = page.getByTestId('help-section-data');
   await expect(section).toBeInViewport({ timeout: 15000 });
@@ -175,13 +176,23 @@ test('SC-HW-08: the data table lists the eight services and links Telegram to it
     'Telegram',
     'Supabase (database)',
     'Render (app server)',
-    'GitHub Pages',
+    'Cloudflare (sign-in and app delivery)',
+    'GitHub (backups and scheduled jobs)',
     'Yahoo Finance',
     'Alpha Vantage',
     'Alpaca (US market data and paper trading)',
   ]);
   // Alpaca receives the user's US positions, not only prices: the row must say so.
   await expect(page.getByTestId('help-data-table')).toContainText('The ticker and share count of each US position you open, and the ticker when you close it');
+  // Cloudflare carries the sign-in and all browser traffic; GitHub Pages no longer serves the app (BLG-FE-373).
+  const cloudflare = page.getByTestId('help-data-table').getByRole('row', { name: /Cloudflare/ });
+  await expect(cloudflare).toContainText('Your sign-in, and everything that passes between your browser and the app, including your data');
+  await expect(cloudflare).toContainText('Always: it checks who you are, and every page and request from your browser goes through it');
+  // GitHub keeps the daily database backup (production-db-backup.yml).
+  const github = page.getByTestId('help-data-table').getByRole('row', { name: /^GitHub/ });
+  await expect(github).toContainText("A daily backup copy of all your data, and the results of the app's scheduled jobs");
+  await expect(github).toContainText('Every day, when the backup and scheduled jobs run');
+  await expect(page.getByTestId('help-page')).not.toContainText('GitHub Pages');
   const prefs = page.getByTestId('help-data-table').getByRole('link', { name: 'Notification Preferences' });
   await expect(prefs).toHaveAttribute('href', '#/notifications/preferences');
   // Body links carry the shared focus ring (design_system.md §Hover & Focus States; DoQ review 2026-12-11).

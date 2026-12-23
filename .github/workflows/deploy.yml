@@ -160,14 +160,10 @@ jobs:
         API_ORIGIN: ${{ vars.EDGE_API_ORIGIN }}
         ACCESS_TEAM_DOMAIN: ${{ vars.EDGE_ACCESS_TEAM_DOMAIN }}
         ACCESS_AUD: ${{ vars.EDGE_ACCESS_AUD }}
-      run: |
-        for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID API_ORIGIN ACCESS_TEAM_DOMAIN ACCESS_AUD; do
-          if [ -z "${!v}" ]; then echo "::error::$v is not set (docs/ops/access_control_runbook.md)"; exit 1; fi
-        done
-        npx wrangler deploy \
-          --var "API_ORIGIN:${API_ORIGIN}" \
-          --var "ACCESS_TEAM_DOMAIN:${ACCESS_TEAM_DOMAIN}" \
-          --var "ACCESS_AUD:${ACCESS_AUD}"
+      # ST-27 (BLG-OPS-234): refuses to deploy unless EDGE_SHARED_SECRET is
+      # stored on the Worker as a Secret, and keeps variable values out of
+      # a log that may be public.
+      run: bash deploy.sh
 
     # GitHub Pages keeps serving whatever was last published until replaced.
     # Replace it with a redirect page: no app bundle and no API key.

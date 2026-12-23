@@ -4,7 +4,7 @@
   "description": "Access-layer Worker (ST-09, BLG-SEC-48). Tooling pinned by package-lock.json.",
   "type": "module",
   "scripts": {
-    "test": "node --test worker.test.mjs"
+    "test": "node --test worker.test.mjs deploy.test.mjs"
   },
   "devDependencies": {
     "wrangler": "4.176.0"

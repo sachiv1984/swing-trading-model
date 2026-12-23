@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-12-18 (ST-09 — §3 split into Part A (before merge, done 2026-12-18) and Part B (after merge), with the dashboard steps the owner used); prior — 2026-12-18 (ST-09, EPIC-02, v9.20, BLG-SEC-48 — created: access layer design, owner set-up steps, workflow authentication inventory, checks and rollback)
+**Version:** 1.4
+**Last Updated:** 2026-12-23 (EPIC-03, v9.21 — the repository is private, so GitHub Pages is off); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §5.1 records the live checks; the access layer is in place); prior — 2026-12-23 (ST-27, EPIC-03, v9.21, BLG-OPS-234 — the Worker's edge secret must be type Secret; `deploy.yml` checks it before deploying); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-48 (ST-09, EPIC-02, v9.20); decision RISK-02, 2026-12-17 (`sprint_backlog.md` §Product Owner Sign-Off)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -25,7 +25,7 @@ owner's browser ──► Cloudflare Access (workers.dev hostname, owner's ident
 GitHub Actions ──► Render API directly (X-API-Key + X-Edge-Secret from GitHub secrets)
 Render health check, uptime alert ──► GET /health (left open)
 direct call to the public onrender.com URL without X-Edge-Secret ──► 403
-GitHub Pages ──► redirect page only (no app bundle, no key)
+GitHub Pages ──► off since 2026-12-23, when the repository became private
 ```
 
 - **Cloudflare Access** (free plan, up to 50 users) is the sign-in. Its screen belongs to Cloudflare; no app screen changes (design gate: Design Not Applicable, Product Owner, 2026-12-17).
@@ -48,7 +48,7 @@ Done in the owner's own Cloudflare, Render and GitHub accounts. No governed rout
 3. **Protect it with Access:** Worker → Settings → Domains & Routes → the **Worker URL** row ("This Worker is not protected by Access") → protect it → scope **All traffic** (not *Preview*, which leaves the main address open) → allow **Cloudflare account** members (not an *email domain*, which on a public mail provider admits anyone there). Zero Trust is set up on its Free plan if asked. If the option is not offered on the free plan, stop and escalate (do not buy a domain): `ESC-EXEC` to the Cybersecurity & Trust Lead and Infrastructure & Operations Owner.
 4. **Policy session duration: 1 month** (Zero Trust → Access → the policy). The sign-in is the owner's Cloudflare login, so that login's two-factor authentication protects the app, and inviting anyone to the Cloudflare account admits them too. Optional: change the policy's Include rule to **Emails** = the owner's address.
 5. **Copy the AUD tag and the team domain** from the pop-up. Cloudflare shows the JWKS address `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`; the team domain is `<team>.cloudflareaccess.com`.
-6. **Shared secret** (48+ random characters, e.g. `openssl rand -base64 48`), kept in the owner's password manager. It goes in three places only: the Worker secret now (Worker → Settings → Variables and Secrets → type *Secret*, `EDGE_SHARED_SECRET`), the GitHub secret now, and Render at Part B.
+6. **Shared secret** (48+ random characters, e.g. `openssl rand -base64 48`), kept in the owner's password manager. It goes in three places only: the Worker now (Worker → Settings → Variables and Secrets, name `EDGE_SHARED_SECRET`), the GitHub secret now, and Render at Part B. **The Worker value must be type *Secret*, never *Text*.** Each deploy replaces the Worker's plain-text variables with the ones in the repository's config, so a *Text* value is deleted and the Worker then refuses every request. Cloudflare also shows a *Text* value to anyone with dashboard access, and wrangler can print it in a deploy log, which may be public. That is what happened at the first deploy (2026-12-21, BLG-OPS-234). `edge/deploy.sh` now stops before deploying unless the value is stored as a Secret. If it stops you: delete the *Text* variable, generate a new value (treat the old one as exposed), add it as a Secret here, update the GitHub secret and Render, then re-run *Deploy front end*.
 7. **Cloudflare API token for CI:** My Profile → API Tokens → Create Token, named `github-actions-deploy-swing-trading-model`, permission **Account → Workers Scripts → Edit**, account resources = the owner's account, no IP filter, **expiry 12 months** (renew before it lapses: §2 of `credential_policy.md`). If the first deploy fails on permissions, add **Account → Account Settings → Read**.
 8. **GitHub → Settings → Secrets and variables → Actions:** secrets `EDGE_SHARED_SECRET`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; variables `EDGE_ACCESS_AUD`, `EDGE_ACCESS_TEAM_DOMAIN`, `EDGE_API_ORIGIN` (the Render production URL, no trailing slash), `EDGE_APP_URL` (`https://swing-trading-model.<subdomain>.workers.dev`). **Not** `EDGE_DEPLOY` yet.
 
@@ -73,7 +73,7 @@ Every workflow in `.github/workflows/` that calls the production site or API, an
 | `api-key-cross-environment-check.yml` | schedule | `GET /health/detailed` on production and staging | Edge header on the two production probes only (`check_api_key_cross_environment.py`); staging probes unchanged |
 | `backtest.yml` | schedule | `GET /health` warm-up; `POST /backtest/import` | Health: open. Import: API key + edge header (`import_backtest.py`) |
 | `daily-snapshot.yml` | schedule | `GET /positions/analyze`, `POST /portfolio/snapshot`, `POST /signals/generate`, `POST /ops/purge-audit-logs` | API key + edge header (curl, 4 steps) |
-| `health-check-alert.yml` | schedule | `GET /health` | None needed: `/health` stays open |
+| `health-check-alert.yml` | schedule | `GET /health`; the site address | None needed: `/health` stays open, and the site check expects the redirect to the Access sign-in |
 | `market-data-volume-check.yml` | schedule | `GET /ops/api-call-attribution` | API key + edge header (`check_market_data_volume.py`) |
 | `nightly-stop-update-staleness-check.yml` | schedule | `GET /health/scheduler` | API key + edge header (`check_nightly_stop_update_staleness.py`) |
 | `nightly-stop-update.yml` | schedule | `POST /positions/nightly-stop-update` | API key + edge header (curl) |
@@ -83,18 +83,18 @@ Every workflow in `.github/workflows/` that calls the production site or API, an
 | `screener-refresh.yml` | schedule | `POST /screener/run` | API key + edge header (curl) |
 | `si05-weekly-digest.yml` | schedule | `POST /digest/si05/send` | API key + edge header (curl) |
 | `st08-proxy-ip-verification.yml` | dispatch | `GET /health` | None needed: `/health` stays open |
-| `deploy.yml` | push to main | Publishes the front end | Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for `wrangler deploy`; `GITHUB_TOKEN` for the Pages redirect |
+| `deploy.yml` | push to main | Publishes the front end | Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for `edge/deploy.sh` (lists the Worker's secret names, then `wrangler deploy`); `GITHUB_TOKEN` for the Pages redirect |
 | `api-performance-baseline-measurement.yml` | dispatch | Staging API | Staging, unchanged (`STAGING_API_KEY`) |
-| `staging-deploy.yml`, `staging-smoke-test.yml`, `staging-deploy-drift-check.yml` | push, schedule | Staging API, Render platform API | Staging, unchanged |
+| `staging-deploy.yml`, `staging-smoke-test.yml`, `staging-deploy-drift-check.yml`, `staging-nightly-jobs.yml` | push, schedule | Staging API, Render platform API | Staging, unchanged |
 | `render-si05-log-query.yml` | dispatch | Render platform API (logs) | `RENDER_PLATFORM_API_KEY`; not the app API |
-| `seed-preview.yml`, `si05-digest-staleness-check.yml`, `csv-export-content-regression-check.yml` | dispatch, schedule | Databases directly or local code | No app API call |
+| `seed-preview.yml`, `si05-digest-staleness-check.yml`, `csv-export-content-regression-check.yml`, `provider-outage-check.yml`, `us-earnings-calendar-refresh.yml` | dispatch, schedule | Databases directly or local code | No app API call |
 | `smoke-tests.yml`, `lighthouse-ci.yml`, `validate-analytics.yml`, `frontend-production-build.yml`, Playwright | PR, push | A local build and a local or mocked API | No production call |
 
-Evidence that each production row works after the lock (one successful run per workflow, with run ID) is recorded in `qa_evidence_EPIC-02.md` (ST-09 AC 2). Until then the post-merge tracker is `BLG-SEC-48`.
+Evidence that each production row works after the lock is in §5.1. The one row still to be seen, `si05-weekly-digest.yml`, is tracked by `BLG-SEC-48`.
 
 ## 5. Checks (ST-09 AC 1 and AC 2)
 
-Record each with the date in `qa_evidence_EPIC-02.md`.
+Record each with the date in the running cycle's QA evidence log. The first full record is §5.1.
 
 1. **Site, unauthenticated:** `curl -sI https://<EDGE_APP_URL>/` → a redirect to `<team>.cloudflareaccess.com` (or 403), never the app.
 2. **API through the Worker, unauthenticated:** `curl -s -o /dev/null -w '%{http_code}' https://<EDGE_APP_URL>/api/positions` → 302 or 403.
@@ -104,14 +104,57 @@ Record each with the date in `qa_evidence_EPIC-02.md`.
 6. **Health:** `<Render URL>/health` → 200; Render shows the service healthy.
 7. **Workflows:** dispatch each production row of §4 once (or wait for its schedule) and record its run ID and conclusion.
 
+### 5.1 Live Record, 2026-12-23 (ST-26, v9.21)
+
+The lock went on 2026-12-21. All HTTP checks below were made without signing in, 2026-12-23 12:17–12:21 UTC.
+
+| Check | Result |
+|-------|--------|
+| 1. Site, unauthenticated | 302 to the Cloudflare Access sign-in |
+| 2. API through the Worker (`/api/positions`) | 302 to the Cloudflare Access sign-in |
+| 3. API direct, no edge header (`/positions`, `/ai/journal-summary/history`) | 403. Sent without an API key; that a valid key does not help is covered by `tests/test_edge_secret_middleware.py` |
+| 4. Old site | Redirect page only; no `static/js` |
+| 5. Owner's browser | Signs in, Dashboard and Positions load, a small write saves (owner's confirmation, 2026-12-23) |
+| 6. `/health` | 200 |
+| Part B steps 3, 5, 6 | `FRONTEND_URL` updated; no other public copy of the production front end; API key rotated (owner's confirmation; both GitHub secrets were last changed 2026-12-21 11:54–11:55 UTC) |
+
+**7. Workflows after the lock** (latest successful run):
+
+| Workflow | Run | Date |
+|----------|-----|------|
+| `ai-daily-cost-check.yml` | 51262659919 | 2026-12-23 |
+| `ai-endpoint-anomaly-check.yml` | 51085771694 | 2026-12-22 |
+| `alert-evaluation.yml` | 51220312625 | 2026-12-23 |
+| `api-key-cross-environment-check.yml` | 51069666728 | 2026-12-22 |
+| `backtest.yml` (import) | 51271134449 | 2026-12-23 |
+| `daily-snapshot.yml` | 51169971593 | 2026-12-22 |
+| `deploy.yml` | 51329168306 | 2026-12-23 |
+| `health-check-alert.yml` | 51304444890 | 2026-12-23 |
+| `market-data-volume-check.yml` | 50860731792 | 2026-12-21 |
+| `nightly-stop-update-staleness-check.yml` | 51246815098 | 2026-12-23 |
+| `nightly-stop-update.yml` | 51230054595 | 2026-12-23 |
+| `post-deploy-stop-health.yml` | 51092410945 | 2026-12-22 |
+| `rebalance-exit.yml` | 51232933136 | 2026-12-23 |
+| `risk-off-alerts.yml` | 51228048384 | 2026-12-23 |
+| `screener-refresh.yml` | 51223104708 | 2026-12-23 |
+| `si05-weekly-digest.yml` | **Not yet run since the lock**; next scheduled Sunday 2026-12-27 (`BLG-SEC-48`) | — |
+| `st08-proxy-ip-verification.yml` | Not run: manual only, and it calls only the open `/health` | — |
+
+Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. Four runs failed after the switch-on for reasons other than access: `alert-evaluation.yml` 50795075976 started at 11:55 UTC while the API key was being rotated, and passed at 11:58; `post-deploy-stop-health.yml` failed twice on a wrong field name (BLG-OPS-235); `backtest.yml` 51000140837 imported its data and then stopped on its own P&L-change alarm.
+
+**Later the same day:** the owner made the GitHub repository private, because database backups and one workflow's log held portfolio data that signed-in GitHub users could read. GitHub Pages switched off with it, so the old address now answers 404 instead of redirecting. **Do not make the repository public again before `BLG-SEC-52` ships.** `BLG-OPS-245` covers the CI minutes limit and the lost branch protection.
+
 ## 6. Rollback
 
 - **API refuses legitimate calls:** remove `EDGE_SHARED_SECRET` from Render and redeploy. The API is then open to `X-API-Key` alone, as before v9.20.
-- **Worker or Access problem:** unset the `EDGE_DEPLOY` variable and re-run `deploy.yml` to republish GitHub Pages (this re-exposes the app; treat as an incident and record it in `credential_policy.md` §1.1).
+- **Worker or Access problem:** unset the `EDGE_DEPLOY` variable and re-run `deploy.yml` to republish GitHub Pages (this re-exposes the app; treat as an incident and record it in `credential_policy.md` §1.1). **Not available while the repository is private on the free plan:** Pages is off. Roll the Worker back to its previous version in the Cloudflare dashboard instead (Worker → Deployments).
 
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.4 | 2026-12-23 | The repository became private (owner's decision): §2, §5.1 and §6 say GitHub Pages is off, and §5.1 says what must ship before it is public again (BLG-SEC-52). |
+| 1.3 | 2026-12-23 | ST-26 (BLG-SEC-48, EPIC-03, v9.21): §5.1 records the live checks; §4 gains the v9.21 workflows and the site check. |
+| 1.2 | 2026-12-23 | ST-27 (BLG-OPS-234, EPIC-03, v9.21): §3 Part A step 6 says the Worker value must be type Secret, why, and what to do when the deploy check stops. The deploy log shows only wrangler lines that cannot hold a variable value, and preview URLs are off (`edge/wrangler.toml`). `API_ORIGIN`, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` still appear in the step's settings: they are not confidential (the sign-in redirect and this repository show them to anyone). |
 | 1.1 | 2026-12-18 | §3 rewritten as Part A (before merge; done by the owner 2026-12-18: dashboard-created Worker, Access on the Worker URL for all traffic, Cloudflare account login, 1-month session, token name/permission/12-month expiry) and Part B (after merge: switch, lock, rotate). |
 | 1.0 | 2026-12-18 | Created. ST-09 (BLG-SEC-48, EPIC-02, v9.20). |

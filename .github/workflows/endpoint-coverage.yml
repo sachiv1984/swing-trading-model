@@ -30,6 +30,7 @@ jobs:
     name: Endpoint Coverage Report (ST-16)
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
 
     steps:

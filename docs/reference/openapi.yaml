@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.66.0
+  version: 3.67.0
+  # v3.67.0 (2026-12-23, ST-30, EPIC-03, v9.21, BLG-SEC-47): every response except GET /health sends
+  # Cache-Control: no-store and Pragma: no-cache (shared headers in components/headers; conventions.md §2.3). No new path.
   # v3.65.0 (2026-12-23, ST-13, EPIC-02, v9.21, BLG-OPS-239): GET /health/scheduler reports stored runs, which survive a
   # restart; gains status_source; last_status enum gains degraded (already returned). No new path.
   # v3.64.0 (2026-12-23, hotfix, BLG-BE-251): POST /signals/rebalance-exit evaluates the month-end when its job starts late,
@@ -8234,8 +8236,27 @@ components:
       name: X-API-Key
       description: API key authentication via X-API-Key header
 
+  # ST-30 (v9.21, BLG-SEC-47): sent on every response of every path, including the ones whose
+  # responses are written inline and do not reference them, except GET /health and an unhandled 500 (conventions.md §2.3).
+  headers:
+    CacheControlNoStore:
+      description: >
+        Always no-store: the response may carry portfolio data, so no browser or proxy may keep a copy.
+        Sent on every response except those of /health and an unhandled 500.
+      schema:
+        type: string
+        enum: [no-store]
+    PragmaNoCache:
+      description: Always no-cache, for HTTP/1.0 caches. Sent with Cache-Control no-store.
+      schema:
+        type: string
+        enum: [no-cache]
+
   responses:
     BadRequest:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Validation error or business rule violation
       content:
         application/json:
@@ -8243,6 +8264,9 @@ components:
             $ref: "#/components/schemas/ApiError"
 
     NotFound:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Resource not found
       content:
         application/json:
@@ -8250,6 +8274,9 @@ components:
             $ref: "#/components/schemas/ApiError"
 
     InternalError:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Internal server error
       content:
         application/json:
@@ -8257,6 +8284,9 @@ components:
             $ref: "#/components/schemas/ApiError"
 
     OkPortfolioOverview:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Portfolio overview retrieved successfully
       content:
         application/json:
@@ -8269,6 +8299,9 @@ components:
                     $ref: "#/components/schemas/PortfolioOverview"
 
     OkAddPosition:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Position created successfully
       content:
         application/json:
@@ -8281,6 +8314,9 @@ components:
                     $ref: "#/components/schemas/AddPositionResponse"
 
     OkPositionSize:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Position size calculated
       content:
         application/json:
@@ -8293,6 +8329,9 @@ components:
                     $ref: "#/components/schemas/PositionSizeResponse"
 
     OkReplayRun:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Replay run result -- retrospective simulation of the requested trades under the current exit rules (BLG-FEAT-74, ST-01b, EPIC-01, v9.7)
       content:
         application/json:
@@ -8305,6 +8344,9 @@ components:
                     $ref: "#/components/schemas/ReplayRunResult"
 
     OkBacktestRuleChangeRun:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Backtest rule-change run result (candidate vs. live, over an identical bounded universe/window)
       content:
         application/json:
@@ -8317,6 +8359,9 @@ components:
                     $ref: "#/components/schemas/BacktestRuleChangeRunResult"
 
     OkBacktestRuleChangeRunList:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Backtest rule-change run history (summary rows)
       content:
         application/json:
@@ -8331,6 +8376,9 @@ components:
                       $ref: "#/components/schemas/BacktestRuleChangeRunSummary"
 
     OkPortfolioSnapshot:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Snapshot created/updated
       content:
         application/json:
@@ -8343,6 +8391,9 @@ components:
                     $ref: "#/components/schemas/PortfolioSnapshot"
 
     OkPortfolioHistory:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Portfolio history retrieved
       content:
         application/json:
@@ -8357,6 +8408,9 @@ components:
                       $ref: "#/components/schemas/PortfolioSnapshot"
 
     OkPositions:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Positions retrieved successfully
       content:
         application/json:
@@ -8371,6 +8425,9 @@ components:
                       $ref: "#/components/schemas/Position"
 
     OkPositionAnalysis:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Analysis complete
       content:
         application/json:
@@ -8383,6 +8440,9 @@ components:
                     $ref: "#/components/schemas/PositionAnalysisResult"
 
     OkExitPosition:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Exit successful
       content:
         application/json:
@@ -8395,6 +8455,9 @@ components:
                     $ref: "#/components/schemas/ExitPositionResponse"
 
     OkUpdateNote:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Notes updated
       content:
         application/json:
@@ -8407,6 +8470,9 @@ components:
                     $ref: "#/components/schemas/UpdateNoteResponse"
 
     OkUpdateTags:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Tags updated
       content:
         application/json:
@@ -8419,6 +8485,9 @@ components:
                     $ref: "#/components/schemas/UpdateTagsResponse"
 
     OkTagsList:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Tags retrieved
       content:
         application/json:
@@ -8431,6 +8500,9 @@ components:
                     $ref: "#/components/schemas/TagsListResponse"
 
     OkTrades:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Trade history retrieved
       content:
         application/json:
@@ -8443,6 +8515,9 @@ components:
                     $ref: "#/components/schemas/TradeHistoryResponse"
 
     OkCashTransaction:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Transaction recorded
       content:
         application/json:
@@ -8455,6 +8530,9 @@ components:
                     $ref: "#/components/schemas/CashTransactionResponse"
 
     OkCashTransactions:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Transactions retrieved
       content:
         application/json:
@@ -8469,6 +8547,9 @@ components:
                       $ref: "#/components/schemas/CashTransaction"
 
     OkCashSummary:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Summary retrieved
       content:
         application/json:
@@ -8481,6 +8562,9 @@ components:
                     $ref: "#/components/schemas/CashSummary"
 
     OkSignalsGenerate:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Signals generated
       content:
         application/json:
@@ -8493,6 +8577,9 @@ components:
                     $ref: "#/components/schemas/SignalsGenerateResult"
 
     OkSignalsList:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Signals retrieved
       content:
         application/json:
@@ -8507,6 +8594,9 @@ components:
                       $ref: "#/components/schemas/Signal"
 
     OkSignal:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Signal updated
       content:
         application/json:
@@ -8519,6 +8609,9 @@ components:
                     $ref: "#/components/schemas/Signal"
 
     OkDelete:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Deleted
       content:
         application/json:
@@ -8535,6 +8628,9 @@ components:
                       id: { type: string, format: uuid }
 
     OkAnalyticsMetrics:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Analytics metrics retrieved
       content:
         application/json:
@@ -8547,6 +8643,9 @@ components:
                     $ref: "#/components/schemas/AnalyticsMetricsResponse"
 
     OkValidation:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Validation complete
       content:
         application/json:
@@ -8559,6 +8658,9 @@ components:
                     $ref: "#/components/schemas/ValidationResponse"
 
     OkMarketStatus:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Market status retrieved
       content:
         application/json:
@@ -8571,6 +8673,9 @@ components:
                     $ref: "#/components/schemas/MarketStatus"
 
     OkSettings:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Settings retrieved
       content:
         application/json:
@@ -8585,6 +8690,9 @@ components:
                       $ref: "#/components/schemas/Settings"
 
     OkUpdateSettings:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Settings updated
       content:
         application/json:
@@ -8604,6 +8712,9 @@ components:
             $ref: "#/components/schemas/OperationalHealthResponse"
 
     OkDatabaseSize:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Database size monitoring response (v2.3, BLG-OPS-09)
       content:
         application/json:
@@ -8611,6 +8722,9 @@ components:
             $ref: "#/components/schemas/DatabaseSizeResponse"
 
     OkHealth:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Health check passed (legacy — see OkOperationalHealth for v2.2 schema)
       content:
         application/json:
@@ -8623,6 +8737,9 @@ components:
                     $ref: "#/components/schemas/HealthResponse"
 
     OkHealthDetailed:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Detailed health check passed
       content:
         application/json:
@@ -8635,6 +8752,9 @@ components:
                     $ref: "#/components/schemas/HealthDetailedResponse"
 
     OkEndpointTest:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: |
         Endpoint test results. Not wrapped in the standard `data` envelope: the
         summary, results and timestamp sit beside `status` at the top level

@@ -2,12 +2,15 @@
 # Deployed by .github/workflows/deploy.yml (`wrangler deploy`), which passes
 # API_ORIGIN, ACCESS_TEAM_DOMAIN and ACCESS_AUD with --var from GitHub
 # repository variables. EDGE_SHARED_SECRET is a Worker secret set once by the
-# owner (`npx wrangler secret put EDGE_SHARED_SECRET`); it never enters git.
+# owner (`npx wrangler secret put EDGE_SHARED_SECRET`); it never enters git, and
+# edge/deploy.sh refuses to deploy while it is missing or stored as plain text.
 # Runbook: docs/ops/access_control_runbook.md.
 name = "swing-trading-model"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+# No per-version preview hostnames: the app has one public address (ST-27, BLG-OPS-234).
+preview_urls = false
 
 [assets]
 directory = "../build"

@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.83
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50: the scheduled refresh is a second writer; no schema change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50 (v2.82): `us_earnings_calendar`); prior — 2026-12-23 (ST-19, EPIC-02, v9.21, BLG-OPS-209 — DS-49 (v2.81): `screener_runs.market_data_calls`); prior history retained — see prior entries in version control
+**Version:** 2.84
+**Last Updated:** 2026-12-23 (ST-28, EPIC-03, v9.21, BLG-BE-247 — DS-46 live reads on production and staging; no schema change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50: the scheduled refresh is a second writer; no schema change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50 (v2.82): `us_earnings_calendar`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -4188,6 +4188,8 @@ Expect no rows. `tests/test_backend_rls_postgres.py` runs every `ensure_*` that 
 - **Production, 2026-12-17:** RLS was off on 41 of 44 public tables; the user (Cybersecurity & Trust Lead) switched all 41 on by hand (`BLG-BE-247` Problem). The read-back after this backend deploys is a post-merge AC, tracked by `BLG-BE-247`.
 - **Staging, 2026-12-18 (read-only, Product Owner permission in session):** the Verification query returned 39 of 41 tables with RLS off. Enabling RLS there is a separate write, run only with the user's dated go-ahead; result recorded in `qa_evidence_EPIC-02.md`.
 - **Staging, 2026-12-18 (write by the owner in the Supabase SQL editor, DEL-20261218-02):** `ALTER ROLE readonly_staging BYPASSRLS`, then the Up Migration's enable loop. Re-check through `readonly_staging` at 2026-12-18T13:00:56Z: the Verification query returns no rows (41 of 41 public tables with RLS on); `readonly_staging` has `rolbypassrls` true and still reads rows (`positions`: 2).
+- **Production, 2026-12-23T12:21:34Z (read-only, Supabase MCP), after v9.21's first backend deploy (`4b56029a`):** no rows; 45 of 45 public tables have RLS on. This includes `us_earnings_calendar` (DS-50), which the deployed backend created itself that day, so the runtime step works on production. `nightly_job_runs` (DS-48) did not exist yet: its first nightly job creates it through the same step.
+- **Staging, 2026-12-23T12:22:20Z (read-only, owner's permission in session):** no rows; 41 of 41 public tables have RLS on.
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: no column, constraint or row changes; reversible; applied idempotently by the existing `ensure_*` functions. Pending agent-mediated review at the EPIC-02 DoQ.

@@ -1,7 +1,7 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 3)
 **Status:** Active
-**Last Updated:** 2026-12-23 (ST-16, BLG-OPS-232, EPIC-02, v9.21 — §6: nightly position jobs on staging); prior — 2026-12-18 (ST-11, BLG-BE-247, EPIC-02, v9.20 — `readonly_staging` needs `BYPASSRLS` once RLS is on, or it reads no rows); prior — 2026-10-30 (ST-43, BLG-SEC-43, EPIC-06, v9.14 — §5 and the service-name notes point at the per-environment CORS allow-list); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (ST-26, BLG-SEC-48, EPIC-03, v9.21 — production front end is the access-layer Worker); prior — 2026-12-23 (ST-16, BLG-OPS-232, EPIC-02, v9.21 — §6: nightly position jobs on staging); prior — 2026-12-18 (ST-11, BLG-BE-247, EPIC-02, v9.20 — `readonly_staging` needs `BYPASSRLS` once RLS is on, or it reads no rows); prior history retained — see prior entries in version control
 **Cycle:** 2026-03-15__release-v1.10 (ST-01); 2026-09-15__release-v9.5 (ST-14)
 
 ---
@@ -14,7 +14,7 @@
 
 | Component | Production | Staging |
 |-----------|-----------|---------|
-| Frontend | GitHub Pages (`sachiv1984.github.io/swing-trading-model`) | Render Static Site (`trading-assistant-staging.onrender.com`) |
+| Frontend | Cloudflare Worker behind Cloudflare Access (`docs/ops/access_control_runbook.md`); GitHub Pages is off | Render Static Site (`trading-assistant-staging.onrender.com`) |
 | API | Render Web Service (`trading-assistant-api-c0f9.onrender.com`) | Render Web Service (`trading-assistant-api-staging.onrender.com`) |
 | Database | Supabase (production project) | Supabase (staging project — separate) |
 

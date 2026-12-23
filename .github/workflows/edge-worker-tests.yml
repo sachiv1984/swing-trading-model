@@ -11,10 +11,12 @@ on:
     paths:
       - 'edge/**'
       - '.github/workflows/edge-worker-tests.yml'
+      - '.github/workflows/deploy.yml'
   push:
     branches: [main]
     paths:
       - 'edge/**'
+      - '.github/workflows/deploy.yml'
 
 permissions:
   contents: read
@@ -30,4 +32,4 @@ jobs:
           node-version: '22'
       - name: Run Worker tests
         working-directory: edge
-        run: node --test worker.test.mjs
+        run: npm test

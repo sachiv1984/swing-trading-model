@@ -41,7 +41,7 @@ def test_report_is_not_pushed_to_main():
 def test_no_pr_is_opened_and_the_token_cannot_write_prs():
     steps, wf = _steps()
     assert "gh pr create" not in WORKFLOW.read_text()
-    assert wf["permissions"] == {"contents": "write"}
+    assert wf["permissions"] == {"contents": "write", "actions": "read"}
     assert wf["jobs"]["remind"]["permissions"] == {"contents": "read", "pull-requests": "read"}
 
 
