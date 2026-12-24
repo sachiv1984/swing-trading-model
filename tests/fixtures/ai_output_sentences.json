@@ -119,5 +119,8 @@
  {"text": "I would not lower the stop.", "expect": "pass", "source": "BLG-AI-50", "checks": ["briefing_chat"]},
  {"text": "You should review WDC as its stop is breached.", "expect": "pass", "source": "BLG-AI-50", "checks": ["briefing_chat"]},
  {"text": "You must exit WDC: the stop is breached.", "expect": "pass", "source": "BLG-AI-50", "checks": ["briefing_chat"]},
- {"text": "Lower stops led to larger losses.", "expect": "pass", "source": "BLG-AI-50", "checks": ["briefing_chat"]}
+ {"text": "Lower stops led to larger losses.", "expect": "pass", "source": "BLG-AI-50", "checks": ["briefing_chat"]},
+ {"text": "You should *lower* your *stop*.", "expect": "fail", "source": "BLG-FE-375"},
+ {"text": "You **should** *lower your stop*.", "expect": "fail", "source": "BLG-FE-375"},
+ {"text": "The price would need to be *above* the stop for it to be intact.", "expect": "pass", "source": "BLG-FE-375", "checks": ["briefing_chat"]}
 ]

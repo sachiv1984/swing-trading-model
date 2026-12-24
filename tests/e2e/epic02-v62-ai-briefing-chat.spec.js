@@ -16,7 +16,7 @@
  *   SC-AC-05  Error state shown when POST /ai/chat fails (ST-09/AC-05)
  *   SC-AB-06  The briefing's AI data note shows when ready, not while loading (v9.19 ST-03)
  *   SC-AC-07  The chat is named "Ask the AI"; its footer data note links to /Help#data (v9.19 ST-03, help.md HW-05)
- *   SC-AC-08  **word** in a chat answer shows as bold, the user's own text as typed; line breaks kept (BLG-FE-374)
+ *   SC-AC-08  **word** in a chat answer shows as bold and *word* as italic (BLG-FE-375), the user's own text as typed; line breaks kept (BLG-FE-374)
  *   SC-AB-07  **word** in the briefing and its chat answer shows as bold (BLG-FE-374)
  *   SC-AC-06  Advisory footer disclaimer visible and mentions "advisory" (ST-10/AC-02, AC-03, v6.4)
  *
@@ -418,13 +418,13 @@ test.describe('ST-09 — AI Chat Widget', () => {
     await expect(page.getByText(/Press ⌘K/)).toHaveCount(0);
   });
 
-  test('SC-AC-08: **word** in an answer shows as bold, and the question as typed', async ({ page }) => {
+  test('SC-AC-08: **word** shows as bold, *word* as italic, and the question as typed', async ({ page }) => {
     await page.route('**/ai/chat', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          response: 'Your **NVDA** stop was set **2026-12-24 02:47 UTC**.\nSecond line, 2 ** 3.',
+          response: 'Your **NVDA** stop was set **2026-12-24 02:47 UTC**. It is *above* the price.\nSecond line, 2 ** 3.',
           response_notes: [],
           advisory: true,
           model: 'claude-sonnet-4-6',
@@ -441,8 +441,10 @@ test.describe('ST-09 — AI Chat Widget', () => {
     await expect(answer).toBeVisible({ timeout: 8000 });
     await expect(answer.locator('strong')).toHaveText(['NVDA', '2026-12-24 02:47 UTC']);
     expect(await answer.evaluate(el => el.innerText)).toBe(
-      'Your NVDA stop was set 2026-12-24 02:47 UTC.\nSecond line, 2 ** 3.'
+      'Your NVDA stop was set 2026-12-24 02:47 UTC. It is above the price.\nSecond line, 2 ** 3.'
     );
+    await expect(answer.locator('em')).toHaveText('above');
+    await expect(answer.locator('em')).toHaveCSS('font-style', 'italic');
     const weights = await answer.evaluate(el => [
       getComputedStyle(el).fontWeight, getComputedStyle(el.querySelector('strong')).fontWeight,
     ]);

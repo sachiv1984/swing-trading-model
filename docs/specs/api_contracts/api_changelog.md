@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.56.0
-**Last Updated:** 2026-12-24 (BLG-AI-50 — v9.21.0 entry: ai_endpoints.md v1.47); prior — 2026-12-23 (EPIC-04, v9.21 — v9.21.0 entry: ai_endpoints.md v1.46, trade_endpoints.md v2.13.0, reports_endpoints.md v0.23); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: portfolio_endpoints.md v2.16.0: missing trailing stop); prior history retained — see prior entries in version control
+**Version:** 1.57.0
+**Last Updated:** 2026-12-24 (BLG-FE-375 — v9.21.0 entry: ai_endpoints.md v1.48); prior — 2026-12-24 (BLG-AI-50 — v9.21.0 entry: ai_endpoints.md v1.47); prior — 2026-12-23 (EPIC-04, v9.21 — v9.21.0 entry: ai_endpoints.md v1.46, trade_endpoints.md v2.13.0, reports_endpoints.md v0.23); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
+
+### ai_endpoints.md — v1.48 (UPDATED)
+
+**EPIC:** none (hotfix after EPIC-04)
+**ST:** none (BLG-FE-375)
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary | Italic marks are ignored by the §13.2 check, as bold marks are (BLG-FE-375). |
 
 ### ai_endpoints.md — v1.47 (UPDATED)
 
