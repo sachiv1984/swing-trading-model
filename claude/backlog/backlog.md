@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-24 (EPIC-04 merged, v9.21 — 11 items marked complete; BLG-GOV-399 left open after the post-merge checks); prior — 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior — 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-24 (session — 1 new item(s) added: BLG-OPS-247); prior — 2026-12-24 (EPIC-04 merged, v9.21 — 11 items marked complete; BLG-GOV-399 left open after the post-merge checks); prior — 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9098,3 +9098,26 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 
 ---
 
+### BLG-OPS-247 — Delete AI output samples after 90 days in the daily clean-up
+**Priority:** P3 (Low)
+**Type:** Operations / Data Retention
+**Owner:** Infrastructure & Operations Owner; AI Compliance & Governance Officer
+**Source:** Found on 2026-12-24 while enabling AI output sampling in production for BLG-GOV-399 (ST-43, EPIC-04, `2026-12-22__release-v9.21`); filed at the user's direction — 2026-12-24
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`claude_api_log_hygiene_policy.md` §2.4 allows `ai_output_boundary_samples` to store full AI output text only because the rows are kept for 90 days. `purge_ai_output_boundary_samples_older_than_90_days()` exists and is tested, but nothing calls it (`data_model.md` says it is not yet wired to a scheduled job). This had no effect while sampling was off. Sampling was enabled in production on 2026-12-24, so rows start to pass the limit from 2027-03-24, and the text can include positions and prices.
+
+**Scope**
+- Call the purge from the daily audit-log clean-up in `backend/routers/cost_monitoring.py`, which `daily-snapshot.yml` already runs
+- Add the count of rows still past the limit, so that a failed purge is reported as it is for the other three tables
+- Update the endpoint's contract, `openapi.yaml`, the retention policy and `data_model.md`
+
+**Acceptance Criteria**
+- A test shows the daily clean-up deletes samples older than 90 days and keeps newer ones
+- A purge that deletes nothing while old rows remain appears in `possible_silent_failure`, in a test
+- The contract, `openapi.yaml`, the retention policy and `data_model.md` describe the scheduled purge
+- It is live in production before 2027-03-24
+
+---
