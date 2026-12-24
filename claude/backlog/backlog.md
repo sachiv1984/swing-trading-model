@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-24 (EPIC-04 merged, v9.21 — 8 items marked complete, 4 left open for post-merge checks); prior — 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior — 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-24 (EPIC-04 merged, v9.21 — 10 items marked complete; BLG-AI-45 and BLG-GOV-399 left open after the post-merge checks); prior — 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior — 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2787,7 +2787,7 @@ Returned to backlog from `2026-12-22__release-v9.21` (ST-42) on 2026-12-23: scop
 ---
 
 ### BLG-AI-41 — Label what each number in the debrief prompt is, so the focus sentence states it correctly
-**Progress (2026-12-24, ST-33, EPIC-04, PR #2507 merged):** prompt v1.4 is on `main`. Open until the production re-run on the real model.
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-33, EPIC-04, PR #2507, merge `4d5adbd0`): production re-run at prompt v1.4 shows a sentence on 11 of 12 runs, every criterion met (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run).**
 **Priority:** P2 (Medium)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -2839,7 +2839,7 @@ The trading-change check in `backend/services/ai_service.py` is shared by the jo
 ---
 
 ### BLG-AI-44 — Stop the debrief focus sentence repeating note dates and rewording note numbers
-**Progress (2026-12-24, ST-32, EPIC-04, PR #2507 merged):** prompt v1.4 is on `main`. Open until the production re-run on the real model.
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-32, EPIC-04, PR #2507, merge `4d5adbd0`): production re-run at prompt v1.4 shows a sentence on 11 of 12 runs, every criterion met (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run).**
 **Priority:** P2 (Medium)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -2865,7 +2865,7 @@ In the 2026-12-22 re-run, 8 of 12 debrief runs showed a focus sentence, against 
 ---
 
 ### BLG-AI-45 — Check the debrief focus sentence's day counts and stop-history claims, which the number check cannot see
-**Progress (2026-12-24, ST-34, EPIC-04, PR #2507 merged):** prompt v1.4 is on `main`. Open until the production re-run on the real model.
+**Progress (2026-12-24, ST-34, EPIC-04, PR #2507 merged):** AC 1 and AC 2 met. AC 3 not met: in the production re-run (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run) 1 of 11 sentences (DELL, run 1) says the stop was raised during the hold. The prompt forbids it; no output check looks for it. Remainder: rule whether to add a check or accept it.
 **Priority:** P3 (Low)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner

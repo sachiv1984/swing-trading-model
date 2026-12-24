@@ -111,3 +111,24 @@ Against BLG-AI-41's acceptance criteria:
 Two sentences made claims in words that the number check cannot see. WDC 2026-06-22 (run 2) said the high came "six days earlier"; it was four. WDC 2026-08-24 (run 2) said the recorded stop stayed at entry "throughout" the hold; the prompt gives only the stop at exit.
 
 **Decision (the user, as AI Compliance & Governance Officer, 2026-12-22):** the number check and its ruling stay as they are. BLG-AI-41 stays open. BLG-AI-44 changes the prompt (v1.4): no note dates or day numbers, note numbers only exactly as written, and no new differences. AC 1 (DELL) and AC 2 are re-tested after it ships. BLG-AI-45 (P3) covers numbers written as words and claims about the stop's history.
+
+## v1.4 Production Re-run
+
+On 2026-12-24, after PR #2507 (prompt `v1.4`, v9.21 ST-32 to ST-35) was deployed, the user regenerated the same six debriefs on production twice (BLG-AI-44). The stored debriefs were read through the read-only production connection after each run; every row was at `v1.4`. Amounts are left out of this section because the repository is public.
+
+| Trade (exit) | Run 1 | Run 2 |
+|--------------|-------|-------|
+| WDC 2026-06-22 | Shown | No focus sentence (`numeric_cross_check_failed`; the rejected number was not looked up) |
+| SNDK 2026-06-23 | Shown | Shown |
+| INTC 2026-07-01 | Shown | Shown |
+| WDC 2026-08-24 | Shown | Shown |
+| INTC 2026-09-08 | Shown | Shown |
+| DELL 2026-09-24 | Shown | Shown |
+
+11 of 12 runs show a focus sentence, which meets the target of 11 (8 of 12 at `v1.3`). Each of the 11 passes `ai_service.parameter_change_failures()` (§13.2), `scan_prescriptive()` and `stop_blame_found()`.
+
+- **BLG-AI-41 AC 1:** met. Neither DELL sentence calls the trade a loss, and neither SNDK sentence gives the stop level as the exit price.
+- **BLG-AI-41 AC 2 and BLG-AI-44 AC 2:** met.
+- **BLG-AI-45 AC 3:** not met. DELL's run 1 sentence says the stop "was raised to entry level at some point during the 10-day hold". The prompt forbids describing how the stop moved, and no output check looks for it. The statement agrees with the recorded initial stop and stop at exit; it is not a wrong fact.
+
+Another instruction was not followed, outside any acceptance criterion: both INTC 2026-07-01 sentences call the per-share price move a "gain" (`v1.4` asks for "price move"). The trade's recorded P&L is also a gain, so the reader is not misled about the result.

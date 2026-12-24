@@ -54,3 +54,9 @@ Last Updated: 2026-12-24
 - **QA sign-off and Product Owner acceptance:** confirmed by merge — sachiv1984 (the user, holding both roles), 2026-12-24T08:01:13Z, merge commit `4d5adbd00`. No separate written confirmation was given. The user had been asked for both in session, with the open points listed: prompt v1.4 not yet run on the real model, wordings that still pass (BLG-AI-43), and which commits each review agent had seen. The agent-mediated reviews are PR comment 8012419034 (both Approved with Comments); the Product Owner agent saw `3013dcfc3`, before the fixes, and neither agent saw `32a3dac0c` (documents and test data only).
 - **Merge:** PR #2507, sachiv1984, 2026-12-24T08:01:13Z, merge commit `4d5adbd00`; all 57 checks passed on the head, `32a3dac0c`.
 - **P1/P2 found defects filed during this EPIC:** BLG-BE-252 (P2), fixed in this EPIC
+
+## Post-Merge Checks
+
+- **Debrief re-run (2026-12-24, production, prompt v1.4, two runs of six trades by the user):** 11 of 12 runs show a sentence and all 11 pass §13.2, the prescriptive scan and the stop-blame check. ST-32 AC 2 and ST-33 AC 1 and AC 2: met (BLG-AI-44, BLG-AI-41 complete). ST-34 AC 3: **not met**: one DELL sentence describes how the stop moved, so BLG-AI-45 stays open. Record: `docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run.
+- **Output sampling (2026-12-24):** the user reports that sampling was switched on for the production API, which was then built from `25ba34882` (it contains the merge). No sample has been read yet; ST-43's remainder stays under BLG-GOV-399.
+- **P1/P2 defects filed by these checks:** none
