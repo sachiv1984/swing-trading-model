@@ -8,6 +8,6 @@ python-dateutil==2.9.0.post0
 pydantic==2.13.5
 psycopg2-binary==2.9.13
 httpx==0.28.1
-anthropic==0.105.2
+anthropic==2.25.0
 reportlab==5.2.0
 yfinance==1.7.0

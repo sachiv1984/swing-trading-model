@@ -235,7 +235,7 @@ class TestAiChatRetryAndTimeout:
 
     def test_retries_on_rate_limit_then_succeeds(self, database_stub):
         import anthropic
-        import httpx
+        import httpx2
         import sys as _sys
 
         _sys.modules["database"] = database_stub
@@ -246,7 +246,7 @@ class TestAiChatRetryAndTimeout:
 
         rate_limit_error = anthropic.RateLimitError(
             "rate limited",
-            response=httpx.Response(429, request=httpx.Request("POST", "https://api.anthropic.com/v1/messages")),
+            response=httpx2.Response(429, request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages")),
             body=None,
         )
         mock_client = MagicMock()
