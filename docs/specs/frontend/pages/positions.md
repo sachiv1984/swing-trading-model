@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.41
-**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — §Stop Distance: R is `stop_distance_r` from GET /positions); prior — 2026-12-23 (ST-10, EPIC-01, v9.21, BLG-FE-236 — §Monitor Suggestions footer: a split-pending row is not counted as in grace below its stop); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — §Open R: the value is `open_r` from GET /positions; table cells `px-3`); prior history retained — see prior entries in version control
+**Version:** 2.42
+**Last Updated:** 2026-12-24 (BLG-FE-374 — §Ask the AI Widget: bold marks and line breaks in answers); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — §Stop Distance: R is `stop_distance_r` from GET /positions); prior — 2026-12-23 (ST-10, EPIC-01, v9.21, BLG-FE-236 — §Monitor Suggestions footer: a split-pending row is not counted as in grace below its stop); prior history retained — see prior entries in version control
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
@@ -30,6 +30,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.42 | 2026-12-24 | BLG-FE-374 (user request): §Ask the AI Widget — `**word**` in an answer shows as bold and its line breaks are kept. |
 | 2.41 | 2026-12-23 | ST-02 (EPIC-01, v9.21): §Stop Distance R comes from `GET /positions` `stop_distance_r` (unrounded prices), the same basis as §Open R; from the PR #2506 review. |
 | 2.40 | 2026-12-23 | ST-10 (EPIC-01, v9.21, BLG-FE-236): §Monitor Suggestions footer excludes split-pending rows from the in-grace count, a high-review finding. |
 | 2.39 | 2026-12-23 | ST-02 (EPIC-01, v9.21, BLG-FEAT-106): §Open R value comes from `GET /positions` `open_r` (unrounded prices) instead of the row's 2 dp prices, a high-review finding; table cell padding `px-3`. |
@@ -921,7 +922,7 @@ Rounded pill button: chat icon + "Ask the AI" text *(v2.32: was "Ask Advisor")* 
 | Element | Spec |
 |---------|------|
 | Header | "Ask the AI" *(v2.32: was "AI Trade Advisor"; close button `aria-label="Close Ask the AI"`)* + amber "Advisory" badge (`bg-amber-700`, white text, fixed in both themes — v2.16, ST-24, BLG-FE-210: was `bg-amber-600`, 3.19:1) + ✕ close button |
-| Messages area | Scrollable; user bubbles right-aligned (blue); AI bubbles left-aligned (grey) |
+| Messages area | Scrollable; user bubbles right-aligned (blue); AI bubbles left-aligned (grey). *(v2.42, BLG-FE-374)* In AI bubbles `**word**` shows as bold (`<strong>`, `font-semibold`, shared `AiText`) and line breaks are kept; no other Markdown is read, a mark with no partner stays visible, and the question is shown as typed. Playwright: SC-AC-08 |
 | Input row | Text field ("Ask about your portfolio…") + "Ask" button |
 | Footer | Static advisory text: "AI responses are advisory only. All trade decisions require human confirmation.", then *(v2.32, ST-03)* the AI data note "Uses Anthropic: your question and portfolio details are sent to answer it. Where your data goes" (link → `/Help#data`, `text-xs text-app-muted`, `data-testid="ai-data-note"`). (`text-slate-600 dark:text-slate-400` italic, 11px, non-dismissible — contrast ≥4.5:1 on both `bg-slate-800` (dark) and `bg-slate-100` (light); was bare `text-slate-400` (dark-only, no light companion) prior to v2.0/BLG-FE-88, and `text-slate-600` (dark-only) prior to v1.9/BLG-UX-02); `data-testid="ai-chat-advisory-footer"` on footer container |
 

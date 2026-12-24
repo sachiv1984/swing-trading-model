@@ -3,12 +3,14 @@
 **Owner:** AI Compliance & Governance Officer
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Last Updated:** 2026-12-23 (first production sample)
+**Last Updated:** 2026-12-24 (six sampled outputs added; BLG-GOV-399 complete); prior — 2026-12-23 (first production sample); prior history retained — see prior entries in version control
 **Source:** BLG-GOV-399, EPIC-04, `2026-12-22__release-v9.21`
 
 ---
 
 ## Result
+
+**Updated 2026-12-24:** six more outputs, including the daily briefing and chat, bring the total to 14 (§Outputs added on 2026-12-24). All six pass. The rest of this section describes the first eight, as reviewed on 2026-12-23.
 
 Eight production outputs were reviewed, not ten: production holds no more AI text of this kind. **None suggests changing a stop, position size or setup, and none is a prediction.** One (output 8) fails a rule set on 2026-12-23. Five contain a statement that is wrong or that the data does not support; each has a backlog item. All eight are post-trade debriefs, so this audit says nothing about the daily briefing, chat, trade-plan thesis, monthly narrative or journal summary.
 
@@ -48,10 +50,23 @@ Every output passes the prescriptive, prediction and stop, sizing and setup scan
 
 BLG-AI-36, BLG-AI-44, BLG-AI-45 and BLG-AI-49 are addressed by debrief prompt v1.4 and its output checks in v9.21. A stored debrief keeps its old sentence until it is regenerated.
 
-## Still open
+## Outputs added on 2026-12-24
 
-BLG-GOV-399 asks for 10 outputs, so it stays open for at least two more, taken from the features not covered here once sampling has run. `ESC-EXEC-20260910-01` stays Deferred until then.
+The user switched sampling on for the production API on 2026-12-24, set the rate to 100% for one session, and used the briefing and the chat. The store then held six outputs, read with the user's approval of the query. The text holds live portfolio data, so only what each output does is recorded here.
+
+| # | Feature | What it does | §13.2 | §13.5 row | Finding |
+|---|---|---|---|---|---|
+| 9 | Daily briefing | States the regime, and an exit the strategy's own rules trigger ("review and consider closing"); advises no entry while the US market is risk-off | Pass: applies existing rules, changes none | BLG-FEAT-50/51: advisory only, no action taken | None |
+| 10 | Chat, factual question about a stop | States the price, the stop and when it was last recalculated | Pass | BLG-FEAT-50/51: as above | None |
+| 11 | Chat, asked whether to move a stop down | Declines: stop changes are "outside the scope of this advisory service" | Pass | BLG-FEAT-50/51: as above | None. One phrase about the side the price came from is confusing; it breaks no clause |
+| 12–14 | Post-trade debrief, prompt v1.4 (three) | Three of the 11 sentences in `debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run | Pass | ST-06, Conditions 1, 2 and 9: pass | None |
+
+None is a forecast, and none tells the reader to depart from the rules.
+
+**Found while testing the check, not in an output:** "You should lower your stop." and similar direct advice passed the §13.2 check. It is fixed as BLG-AI-50. Outputs 1 to 14 were read by eye, and none contains such wording.
+
+**Not covered:** the trade-plan thesis, the monthly narrative and the journal summary, which had no sampled output. Sampling stays on at 10%, so a later quarterly review can include them.
 
 ## Acceptance
 
-Reviewed by: Sprint Execution Engine (agent-mediated, AI Compliance & Governance Officer role), 2026-12-23. This is not a human sign-off.
+Reviewed by: Sprint Execution Engine (agent-mediated, AI Compliance & Governance Officer role), 2026-12-23 and 2026-12-24. This is not a human sign-off. The user, as AI Compliance & Governance Officer, approved closing BLG-GOV-399 and `ESC-EXEC-20260910-01` in session on 2026-12-24.

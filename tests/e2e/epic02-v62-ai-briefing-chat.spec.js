@@ -16,6 +16,8 @@
  *   SC-AC-05  Error state shown when POST /ai/chat fails (ST-09/AC-05)
  *   SC-AB-06  The briefing's AI data note shows when ready, not while loading (v9.19 ST-03)
  *   SC-AC-07  The chat is named "Ask the AI"; its footer data note links to /Help#data (v9.19 ST-03, help.md HW-05)
+ *   SC-AC-08  **word** in a chat answer shows as bold, the user's own text as typed; line breaks kept (BLG-FE-374)
+ *   SC-AB-07  **word** in the briefing and its chat answer shows as bold (BLG-FE-374)
  *   SC-AC-06  Advisory footer disclaimer visible and mentions "advisory" (ST-10/AC-02, AC-03, v6.4)
  *
  * AC-04 (ST-07) and AC-03 (ST-09) are staging-only human sign-off items and are
@@ -205,6 +207,36 @@ test.describe('ST-07 — AI Daily Briefing Card', () => {
     await expect(page.getByTestId('briefing-actions').getByText('MONITOR', { exact: true })).toBeVisible({ timeout: 3000 });
   });
 
+  test('SC-AB-07: **word** in the briefing and its chat answer shows as bold', async ({ page }) => {
+    await page.route('**/ai/chat', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ response: 'Cash is **£100**.', response_notes: [], advisory: true, model: 'claude-sonnet-4-6' }),
+      })
+    );
+    await stubDashboardRoutes(page, {
+      summary: 'US is **risk-off** today.',
+      actions: [{ type: 'MONITOR', ticker: 'NVDA', description: 'Near its **stop**.' }],
+      generated_at: '2026-06-25T08:30:00Z',
+      advisory: true,
+      model: 'claude-sonnet-4-6',
+    });
+    await page.goto('/#/');
+    await revealBriefing(page);
+    await page.getByTestId('regenerate-briefing-btn').click();
+
+    const content = page.getByTestId('briefing-content');
+    await expect(content).toBeVisible({ timeout: 8000 });
+    await expect(content.locator('strong')).toHaveText(['risk-off', 'stop']);
+    await expect(page.getByTestId('briefing-actions')).toContainText('NVDA — Near its stop.');
+    await page.getByTestId('briefing-chat-input').fill('How much cash?');
+    await page.getByTestId('briefing-chat-send').click();
+    const answer = page.getByTestId('briefing-chat-response');
+    await expect(answer.locator('strong')).toHaveText('£100');
+    await expect(content).not.toContainText('**');
+  });
+
   test('SC-AB-03: Card shows Regenerate button on initial render', async ({ page }) => {
     await stubDashboardRoutes(page, {
       summary: null,
@@ -384,6 +416,38 @@ test.describe('ST-09 — AI Chat Widget', () => {
     await expect(page.getByText('You currently have 0 open positions.')).toBeVisible({ timeout: 8000 });
     // The ⌘K hint stayed suppressed for the whole interaction (ST-37).
     await expect(page.getByText(/Press ⌘K/)).toHaveCount(0);
+  });
+
+  test('SC-AC-08: **word** in an answer shows as bold, and the question as typed', async ({ page }) => {
+    await page.route('**/ai/chat', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          response: 'Your **NVDA** stop was set **2026-12-24 02:47 UTC**.\nSecond line, 2 ** 3.',
+          response_notes: [],
+          advisory: true,
+          model: 'claude-sonnet-4-6',
+        }),
+      })
+    );
+    await stubPositionsRoutes(page);
+    await page.goto('/#/Positions');
+    await page.getByTestId('ai-chat-open-btn').click();
+    await page.getByTestId('ai-chat-input').fill('What is **my** stop?');
+    await page.getByTestId('ai-chat-submit').click();
+
+    const answer = page.getByTestId('ai-chat-answer');
+    await expect(answer).toBeVisible({ timeout: 8000 });
+    await expect(answer.locator('strong')).toHaveText(['NVDA', '2026-12-24 02:47 UTC']);
+    expect(await answer.evaluate(el => el.innerText)).toBe(
+      'Your NVDA stop was set 2026-12-24 02:47 UTC.\nSecond line, 2 ** 3.'
+    );
+    const weights = await answer.evaluate(el => [
+      getComputedStyle(el).fontWeight, getComputedStyle(el.querySelector('strong')).fontWeight,
+    ]);
+    expect(Number(weights[1])).toBeGreaterThan(Number(weights[0]));
+    await expect(page.getByTestId('ai-chat-messages').getByText('What is **my** stop?')).toBeVisible();
   });
 
   test('SC-AC-04: Loading indicator shown while POST /ai/chat is in-flight', async ({ page }) => {

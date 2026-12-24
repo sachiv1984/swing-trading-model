@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-24 (session — 1 new item(s) added: BLG-OPS-247); prior — 2026-12-24 (EPIC-04 merged, v9.21 — 11 items marked complete; BLG-GOV-399 left open after the post-merge checks); prior — 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-24 (session — 2 new item(s) added: BLG-AI-50, BLG-FE-374; BLG-GOV-399 completed); prior — 2026-12-24 (session — 1 new item(s) added: BLG-OPS-247); prior — 2026-12-24 (EPIC-04 merged, v9.21 — 11 items marked complete; BLG-GOV-399 left open after the post-merge checks); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -3353,7 +3353,7 @@ ST-25 gave the Post-Trade Debrief Generate and Regenerate buttons `text-slate-80
 ---
 
 ### BLG-GOV-399 — Review the first live quarterly AI output sample from production
-**Progress (2026-12-24, ST-43, EPIC-04, PR #2507 merged):** 8 of 10 production outputs reviewed (`docs/ops/ai_output_boundary_sample_audit_20261223.md`). Open until sampling is enabled in production and the rest are reviewed.
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-43, EPIC-04): 14 production outputs reviewed, covering debriefs, the daily briefing and chat; each finding is filed (`docs/ops/ai_output_boundary_sample_audit_20261223.md`). Closed by the AI Compliance & Governance Officer (the user, in session). The thesis, monthly narrative and journal summary had no sampled output.**
 **Priority:** P3 (Low)
 **Type:** Governance / AI Compliance
 **Owner:** AI Compliance & Governance Officer; Infrastructure & Operations Owner
@@ -9119,5 +9119,50 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 - A purge that deletes nothing while old rows remain appears in `possible_silent_failure`, in a test
 - The contract, `openapi.yaml`, the retention policy and `data_model.md` describe the scheduled purge
 - It is live in production before 2027-03-24
+
+---
+
+### BLG-AI-50 — §13.2 check: catch advice given directly to the reader
+**Fixed on 2026-12-24 in the hotfix PR for this item; closes when it merges.**
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Found while reviewing the first production samples (BLG-GOV-399, EPIC-04, `2026-12-22__release-v9.21`); wording approved by the AI Compliance & Governance Officer (the user, in session) — 2026-12-24
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+The check every AI feature uses to withhold advice on stops, sizing and setups matched "Consider lowering your stop." but not "You should lower your stop.", "You should reduce your position size." or "Lower your stop to $340.". The gap is older than EPIC-04. No reviewed production output contains such wording, and the prompts forbid it, but it would have been shown.
+
+**Scope**
+- Fail advice given directly to the reader, and first-person recommendations of a change
+- Ignore bold marks when checking
+- Keep refusals, denials and rule-based exits passing
+
+**Acceptance Criteria**
+- The sentences above, and their variants in `tests/fixtures/ai_output_sentences.json`, fail every §13.2 check
+- The refusals and rule-based exits in the same set pass the briefing and chat check
+- `tests/test_trading_change_corpus.py` passes unchanged
+
+---
+
+### BLG-FE-374 — Show the AI's bold marks as bold text
+**Fixed on 2026-12-24 in the hotfix PR for this item; closes when it merges.**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report — 2026-12-24
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+The AI marks key words in chat answers as `**word**`. The app showed the asterisks. Line breaks in an answer were also lost.
+
+**Scope**
+- Show `**word**` as bold in the Ask the AI widget and the AI Daily Briefing card; keep line breaks in chat answers
+
+**Acceptance Criteria**
+- `**word**` shows as bold, with no asterisks, in the widget, the briefing and the briefing's chat answer (Playwright SC-AC-08, SC-AB-07)
+- The user's own question is shown as typed, and an unpaired mark stays visible
 
 ---

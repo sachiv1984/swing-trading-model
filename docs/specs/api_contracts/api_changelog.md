@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.55.0
-**Last Updated:** 2026-12-23 (EPIC-04, v9.21 — v9.21.0 entry: ai_endpoints.md v1.46, trade_endpoints.md v2.13.0, reports_endpoints.md v0.23); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: portfolio_endpoints.md v2.16.0: missing trailing stop); prior — 2026-12-23 (ST-01/ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.30.0, signal_endpoints.md v1.15; openapi.yaml v3.71.0); prior history retained — see prior entries in version control
+**Version:** 1.56.0
+**Last Updated:** 2026-12-24 (BLG-AI-50 — v9.21.0 entry: ai_endpoints.md v1.47); prior — 2026-12-23 (EPIC-04, v9.21 — v9.21.0 entry: ai_endpoints.md v1.46, trade_endpoints.md v2.13.0, reports_endpoints.md v0.23); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: portfolio_endpoints.md v2.16.0: missing trailing stop); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
+
+### ai_endpoints.md — v1.47 (UPDATED)
+
+**EPIC:** none (hotfix after EPIC-04)
+**ST:** none (BLG-AI-50)
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary | Advice given directly to the reader ("You should lower your stop.") fails the §13.2 check, and bold marks are ignored by it (BLG-AI-50). The debrief and monthly narrative share the check. |
 
 ### ai_endpoints.md — v1.46 (UPDATED)
 

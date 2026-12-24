@@ -195,7 +195,8 @@ def test_two_failures_return_the_fallback(db, caplog):
         result, create, _ = _summarise(PRESCRIPTIVE, STAGING)
     assert result == {"summary": None, "model": None, "message": JOURNAL_SUMMARY_WITHHELD_MESSAGE}
     assert create.call_count == 2
-    assert _results(db) == ["fail_regenerate:prescriptive", "fail_fallback:trading_change"]
+    # PRESCRIPTIVE ("… reduce your position size …") fails both since BLG-AI-50.
+    assert _results(db) == ["fail_regenerate:prescriptive+trading_change", "fail_fallback:trading_change"]
     logged = " ".join(r.getMessage() for r in caplog.records)
     assert "categories=prescriptive" in logged and "categories=trading_change" in logged
     assert "stop placements" not in logged and "reduce your position" not in logged

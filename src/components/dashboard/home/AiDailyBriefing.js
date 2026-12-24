@@ -8,6 +8,7 @@ import AiDisclaimer from '../../shared/AiDisclaimer';
 import { useQuietDay, useQuietDayFold } from "./QuietDay";
 import { MORNING_BRIEFING_KEYS, shownCount } from "../../../lib/quietDay";
 import { FOCUS_RING } from "../../../lib/focusRing";
+import AiText from "../../ai/AiText";
 import AppNote from "../../ai/AppNote";
 
 const STORAGE_KEY = 'ai-briefing-collapsed-sections-v1';
@@ -201,7 +202,7 @@ export default function AiDailyBriefing() {
             onToggle={toggleSection}
           >
             {briefing.summary && (
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed pt-2">{briefing.summary}</p>
+              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed pt-2"><AiText text={briefing.summary} /></p>
             )}
             <AppNote notes={briefing.summary_notes} />
             {!briefing.summary && !briefing.summary_notes?.length && (
@@ -227,7 +228,7 @@ export default function AiDailyBriefing() {
                     </span>
                     <div>
                       <span className="font-semibold text-slate-900 dark:text-white">{action.ticker}</span>
-                      {action.description && ` — ${action.description}`}
+                      {action.description && <> — <AiText text={action.description} /></>}
                       <AppNote notes={action.description_notes} />
                     </div>
                   </li>
@@ -274,7 +275,7 @@ export default function AiDailyBriefing() {
               {chatResponse && (
                 <div data-testid="briefing-chat-response">
                   {chatResponse.response && (
-                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{chatResponse.response}</p>
+                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line"><AiText text={chatResponse.response} /></p>
                   )}
                   <AppNote notes={chatResponse.response_notes} />
                 </div>

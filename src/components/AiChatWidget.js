@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { api } from '../api/base44Client';
 import AiDisclaimer from './shared/AiDisclaimer';
+import AiText from './ai/AiText';
 import AppNote from './ai/AppNote';
 import { FOCUS_RING } from "../lib/focusRing";
 
@@ -171,11 +172,11 @@ export default function AiChatWidget() {
                       className={`rounded-lg px-3 py-2 text-sm ${
                         msg.role === 'user'
                           ? 'bg-blue-700 text-white'
-                          : 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
+                          : 'whitespace-pre-line bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
                       }`}
                       data-testid={msg.role === 'ai' ? 'ai-chat-answer' : undefined}
                     >
-                      {msg.text}
+                      {msg.role === 'ai' ? <AiText text={msg.text} /> : msg.text}
                     </div>
                   )}
                   <AppNote notes={msg.notes} />
