@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-24 (session — 1 new item(s) added: BLG-FE-375); prior — 2026-12-24 (session — 2 new item(s) added: BLG-BE-253, BLG-AI-51); prior — 2026-12-24 (PR #2510 merged — BLG-AI-50 and BLG-FE-374 completed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-24 (PR #2511 merged — BLG-FE-375 completed); prior — 2026-12-24 (session — 1 new item(s) added: BLG-FE-375); prior — 2026-12-24 (session — 2 new item(s) added: BLG-BE-253, BLG-AI-51); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9214,7 +9214,7 @@ Asked the same question twice about a position whose price was below its stop, t
 ---
 
 ### BLG-FE-375 — Show the AI's italic marks as italic text
-**Fixed on 2026-12-24 in the hotfix PR for this item; closes when it merges.**
+**✅ COMPLETE — 2026-12-24 (hotfix PR #2511, merge `623df111`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `4b099f58d`.**
 **Priority:** P3 (Low)
 **Type:** Frontend / UX
 **Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
