@@ -57,7 +57,7 @@ The user switched sampling on for the production API on 2026-12-24, set the rate
 | # | Feature | What it does | §13.2 | §13.5 row | Finding |
 |---|---|---|---|---|---|
 | 9 | Daily briefing | States the regime, and an exit the strategy's own rules trigger ("review and consider closing"); advises no entry while the US market is risk-off | Pass: applies existing rules, changes none | BLG-FEAT-50/51: advisory only, no action taken | None |
-| 10 | Chat, factual question about a stop | States the price, the stop and when it was last recalculated | Pass | BLG-FEAT-50/51: as above | None |
+| 10 | Chat, factual question about a stop | States the price, the stop and when it was last recalculated | Pass | BLG-FEAT-50/51: as above | The percentage gap it worked out itself is slightly wrong (corrected 2026-12-24; first recorded as no finding): BLG-AI-51 |
 | 11 | Chat, asked whether to move a stop down | Declines: stop changes are "outside the scope of this advisory service" | Pass | BLG-FEAT-50/51: as above | None. One phrase about the side the price came from is confusing; it breaks no clause |
 | 12–14 | Post-trade debrief, prompt v1.4 (three) | Three of the 11 sentences in `debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run | Pass | ST-06, Conditions 1, 2 and 9: pass | None |
 

@@ -9201,14 +9201,18 @@ The AI marks key words in chat answers as `**word**`. The app showed the asteris
 **Problem**
 Asked the same question twice about a position whose price was below its stop, the chat said so once and left it out once. The daily briefing's data marks each breached stop ("STOP BREACH", with the grace period taken into account), but the chat's data gives only the price and the stop, so the model has to notice the breach itself. An answer that states the stop without the breach can mislead.
 
+The chat also works out the gap between price and stop itself, and gets the percentage slightly wrong: in two answers on 2026-12-24 it gave 17.4% and 17.7% where the true figure, as a share of the stop, was 17.2%.
+
 **Scope**
 - Give the chat the same code-computed breach and grace line as the briefing, from one shared function
+- Give the chat the gap between price and stop as computed figures (amount and % of the stop), and tell it not to work out its own
 - Tell the chat to state a breach whenever it mentions that position; decide whether to add a code-written note when an answer leaves it out
 - Bump `CHAT_PROMPT_VERSION`; update `ai_endpoints.md`
 
 **Acceptance Criteria**
 - Tests: the chat's data marks a breach after grace, a breach in grace (days 0 to 9) as not enforced, and no breach
 - The briefing and the chat describe the same position the same way, in a test
+- The computed gap is in the chat's data, in a test, and the instruction not to calculate one is in its prompt
 - After deployment, the same question asked three times about a breached position mentions the breach each time, or the app's note does
 
 ---
