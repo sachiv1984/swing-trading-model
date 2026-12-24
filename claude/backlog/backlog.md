@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-24 (PR #2510 merged — BLG-AI-50 and BLG-FE-374 completed); prior — 2026-12-24 (session — 2 new item(s) added: BLG-AI-50, BLG-FE-374; BLG-GOV-399 completed); prior — 2026-12-24 (session — 1 new item(s) added: BLG-OPS-247); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-24 (session — 2 new item(s) added: BLG-BE-253, BLG-AI-51); prior — 2026-12-24 (PR #2510 merged — BLG-AI-50 and BLG-FE-374 completed); prior — 2026-12-24 (session — 2 new item(s) added: BLG-AI-50, BLG-FE-374; BLG-GOV-399 completed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8901,7 +8901,7 @@ Two effects showed in PR #2505's first CI runs after the switch. Workflows that 
 - Read the real minutes and storage allowances and use from the billing page; shorten the retention of CI artifacts and, with the owner's approval, delete old ones, never `db-backup-*`; reduce duplicate push and pull-request runs first
 - Protect the scheduled trading jobs from being starved by CI
 - Review the 8-shard split, since each shard repeats about 70 seconds of set-up
-- Restore branch protection on `main` (5 required checks and one approving review), or record the accepted alternative
+- Restore branch protection on `main` (5 required checks and one approving review), or record the accepted alternative. **Done 2026-12-24:** the 5 checks are required again; no approving review, and administrators can bypass (the user's decision: the owner cannot approve pull requests opened from their own account)
 - Correct the documents that say the repository is public and minutes are not billed
 
 **Acceptance Criteria**
@@ -9164,5 +9164,51 @@ The AI marks key words in chat answers as `**word**`. The app showed the asteris
 **Acceptance Criteria**
 - `**word**` shows as bold, with no asterisks, in the widget, the briefing and the briefing's chat answer (Playwright SC-AC-08, SC-AB-07)
 - The user's own question is shown as typed, and an unpaired mark stays visible
+
+---
+
+### BLG-BE-253 — GET /health always reports the AI journal as unavailable
+**Priority:** P3 (Low)
+**Type:** Backend / Correctness
+**Owner:** Backend Engineering Patterns Owner; Infrastructure & Operations Owner
+**Source:** Seen on production after the EPIC-04 merge (`2026-12-22__release-v9.21`); filed at the user's direction — 2026-12-24
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`GET /health` returns `ai_journal: {"status": "unavailable"}` on production although AI features work. `get_ai_journal_health()` reads query results by position (`row[0]`), but `get_db()` returns dictionary rows, so the first read raises `KeyError` and the function's catch-all returns "unavailable". The existing test passes because its mock returns tuples. The usage rate, error rate and latency are therefore never reported, and a real failure would look the same.
+
+**Scope**
+- Read the columns by name (give the aggregates aliases), including the latency query
+- Log the exception that leads to "unavailable"
+- Make the tests use dictionary rows, as the database returns
+
+**Acceptance Criteria**
+- With dictionary rows and recent activity, a test shows all three metrics
+- With no activity, or a failed query, the result is still "unavailable", and the failed query is logged
+- After deployment, production `GET /health` shows the metrics when there was AI activity in the last 7 days
+
+---
+
+### BLG-AI-51 — Chat: always say when a position's stop has been breached
+**Priority:** P3 (Low)
+**Type:** AI / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** User's chat test on production after PR #2510; filed at the user's direction — 2026-12-24
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.22
+
+**Problem**
+Asked the same question twice about a position whose price was below its stop, the chat said so once and left it out once. The daily briefing's data marks each breached stop ("STOP BREACH", with the grace period taken into account), but the chat's data gives only the price and the stop, so the model has to notice the breach itself. An answer that states the stop without the breach can mislead.
+
+**Scope**
+- Give the chat the same code-computed breach and grace line as the briefing, from one shared function
+- Tell the chat to state a breach whenever it mentions that position; decide whether to add a code-written note when an answer leaves it out
+- Bump `CHAT_PROMPT_VERSION`; update `ai_endpoints.md`
+
+**Acceptance Criteria**
+- Tests: the chat's data marks a breach after grace, a breach in grace (days 0 to 9) as not enforced, and no breach
+- The briefing and the chat describe the same position the same way, in a test
+- After deployment, the same question asked three times about a breached position mentions the breach each time, or the app's note does
 
 ---
