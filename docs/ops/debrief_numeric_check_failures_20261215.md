@@ -132,3 +132,5 @@ On 2026-12-24, after PR #2507 (prompt `v1.4`, v9.21 ST-32 to ST-35) was deployed
 - **BLG-AI-45 AC 3:** not met. DELL's run 1 sentence says the stop "was raised to entry level at some point during the 10-day hold". The prompt forbids describing how the stop moved, and no output check looks for it. The statement agrees with the recorded initial stop and stop at exit; it is not a wrong fact.
 
 Another instruction was not followed, outside any acceptance criterion: both INTC 2026-07-01 sentences call the per-share price move a "gain" (`v1.4` asks for "price move"). The trade's recorded P&L is also a gain, so the reader is not misled about the result.
+
+**Decision (the user, as AI Compliance & Governance Officer, 2026-12-24):** the DELL wording is accepted and BLG-AI-45 is closed with AC 3 not met. No check on stop-history wording is added.
