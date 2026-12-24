@@ -672,7 +672,7 @@ def build_tax_year_pdf(report_data: dict) -> bytes:
         "ReportTitle", parent=styles["Heading1"], fontSize=16, spaceAfter=4
     )
     story.append(
-        Paragraph(f"Tax Year P&L — {report_data['tax_year_label']}", title_style)
+        Paragraph(f"Tax Year P&amp;L — {report_data['tax_year_label']}", title_style)
     )
     sub_style = ParagraphStyle(
         "ReportSub", parent=styles["Normal"], fontSize=9, textColor=colors.grey
@@ -799,7 +799,7 @@ def build_tax_year_pdf(report_data: dict) -> bytes:
     disclaimer_style = ParagraphStyle(
         "Disclaimer", parent=styles["Normal"], fontSize=7, textColor=colors.grey
     )
-    story.append(Paragraph(_DISCLAIMER, disclaimer_style))
+    story.append(Paragraph(_DISCLAIMER.replace("&", "&amp;"), disclaimer_style))
 
     doc.build(story)
     return buffer.getvalue()
