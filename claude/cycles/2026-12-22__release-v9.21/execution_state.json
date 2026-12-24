@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-24T10:27:58Z",
+  "last_updated_utc": "2026-12-24T11:03:26Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1331,7 +1331,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-24 pass A — 7 done (no test built a PDF; the new test passes on 4.2.5 before the bump); 8 done (0, 2 and 120 trades, missing FX, negative P&L); 20 done (old and new PDF compared by eye, no difference seen; this exposed a stray semicolon, 'P&L;', in the title and disclaimer in both versions, fixed). 1,2,4,6,16,21 N/A."
+          "notes": "First-time-right: 2026-12-24 pass A — 7 done (no test built a PDF; the new test passes on 4.2.5 before the bump); 8 done (0, 2 and 120 trades, missing FX, negative P&L); 20 done (old and new PDF compared by eye, no difference seen; this exposed a stray semicolon, 'P&L;', in the title and disclaimer in both versions, fixed). 1,2,4,6,16,21 N/A. Pillow re-checked 2026-12-24: 13.0.0 is the latest and is still affected by CVE-2026-137940 (OSV: no fixed version)."
         },
         "ST-51": {
           "title": "Upgrade uvicorn from 0.24 to 0.54",
@@ -1352,7 +1352,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-24 pass A — 7 done (assessment re-read: only --host/--port used, no WebSocket route, logger names uvicorn, uvicorn.error and uvicorn.access unchanged in 0.58.0); 1,2,4,6,8,16,19,20,21 N/A. Pinned to 0.58.0, the latest, not 0.54 as titled: the scope asks for the latest release."
+          "notes": "First-time-right: 2026-12-24 pass A — 7 done (assessment re-read: only --host/--port used, no WebSocket route, logger names uvicorn, uvicorn.error and uvicorn.access unchanged in 0.58.0); 1,2,4,6,8,16,19,20,21 N/A. Pinned to 0.58.0, the latest, not 0.54 as titled: the scope asks for the latest release. 0.24.0 and 0.58.0 run side by side with the Render start command: the same access log line and the same client address from X-Forwarded-For."
         },
         "ST-52": {
           "title": "Upgrade framer-motion from 12 to 14 with a design check",
@@ -1394,7 +1394,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-24 pass A — 7 done (all 120 icon names used in src/ still exported by 1.96.0; the assessment counted 105); 20 done (every icon drawn by both versions: 103 look the same, 17 change shape, accepted by the Head of UX & Design, DEL-20261224-03); 19 done (each old lucide-<name> class the e2e specs select is still on the svg, aria-hidden still true). 1,2,4,6,8,16,17 N/A."
         }
       }
     },
