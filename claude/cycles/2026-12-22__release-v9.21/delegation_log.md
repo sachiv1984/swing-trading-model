@@ -169,3 +169,33 @@ Last Updated: 2026-12-23
 - **Unblock criteria:** a dated ruling, recorded before the commit.
 - **Commit format required:** `[EPIC-04][ST-39] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
 - **Status:** Unblocked. The user answered "Fix all three" in session 2026-12-23. Read as: the journal summary shares the exemption, and BLG-AI-48, BLG-AI-49 and BLG-BE-252 are fixed in this EPIC (unplanned additions at the user's direction)
+
+## DEL-20261224-01
+
+- **ST Item:** ST-46 — Decide whether checklist_skipped should count plans rather than saves
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** Product Owner; Strategy Rules & System Intent Owner (the user)
+- **GitHub Issue:** #2457
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-05
+- **Delegated at:** 2026-12-24T10:00:01Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** One event per save, per plan, or only when the unticked count changes.
+- **Spec reference:** `red_flag_journal.md` (contract v1.2.0)
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Commit format required:** `[EPIC-05][ST-46] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-05`
+- **Status:** Unblocked. Ruled in session 2026-12-24: once per plan. The entry keeps the unticked count from the first such save
+
+## DEL-20261224-02
+
+- **ST Item:** ST-47 — Monthly P&L narrative treats missing restatement fields as "not restated"
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** Backend Engineering Patterns Owner; Strategy Rules & System Intent Owner (the user)
+- **GitHub Issue:** #2458
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-05
+- **Delegated at:** 2026-12-24T10:00:01Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Refuse during a snapshot outage, or write the summary with the restatement status marked unavailable.
+- **Spec reference:** `reports_endpoints.md` §POST /reports/monthly-pnl/narrative
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Commit format required:** `[EPIC-05][ST-47] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-05`
+- **Status:** Unblocked. Ruled in session 2026-12-24: refuse: 503 before any model call; the prompt does not change

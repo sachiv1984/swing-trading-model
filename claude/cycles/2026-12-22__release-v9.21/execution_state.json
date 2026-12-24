@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-24T08:02:24Z",
+  "last_updated_utc": "2026-12-24T10:00:01Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1178,7 +1178,7 @@
     },
     "EPIC-05": {
       "title": "Backend Correctness and Dependency Upgrades",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
       "pr_number": null,
       "pr_status": "none",
@@ -1189,7 +1189,7 @@
         "ST-44": {
           "title": "Link override events to their position, and bound the AI debrief's flags to the trade's window",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2455,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1205,12 +1205,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-24 pass A — 7 raised in design (premise false: a plan's override event stored no plan id, so nothing could be linked; plan_id added to its context); 17 done (rules-followed reads both the position's events and the linked plan's acknowledgement, so the same reason code results; checklist_skipped is left unlinked because that reader counts a position-linked one once the plan is gone); 8 done (window = earlier of entry date and first linked plan's creation, to exit date; a flag written on a re-save after the exit is excluded); 16 done (production read 2026-12-24, user agreed: 14 override events, none with a position or plan id; 6 were written within 1 s of saving a plan now linked to a position, 8 belong to unlinked plans); 26 done (a link made between plan insert and event insert is still found through plan_id); 1,2,4,6,19,20,21 N/A (no UI)."
         },
         "ST-45": {
           "title": "Detect the live month-end on the exchange calendar, not weekdays only",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2454,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1226,17 +1226,17 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-24 pass A — 7 done (the UI already words two dates per market, ST-01 design); 8 done (Aug 2026: UK 28, US 31; May 2027: both 28; Mar 2024: both 28); 17 done (one run row holds one evaluated month-end, so two month-ends 3 days apart must use separate runs; the ranking window now stops at the other market's month-end); the daily briefing line is the third reader. Backtest uses one combined price index, so a UK-only holiday month-end (next 2037-08-31) still differs for UK positions. 1,2,4,6,19,20,21 N/A."
         },
         "ST-46": {
           "title": "Decide whether checklist_skipped should count plans rather than saves",
-          "classification": "delegated_decision",
-          "status": "not_started",
+          "classification": "autonomous",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2457,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261224-01",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -1247,17 +1247,17 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-24 pass A — 17 done (a later save after the plan is linked must still put the position on the entry: rules-followed reads it when the plan is deleted); 26 done (insert and existence check under one per-plan advisory lock); 16 done (production has no checklist_skipped events, so no history to correct); 2 done (0, 1 and 2 unticked; create then two updates; two plans on one ticker). Ruling 2026-12-24: once per plan (DEL-20261224-01)."
         },
         "ST-47": {
           "title": "Monthly P&L narrative treats missing restatement fields as \"not restated\"",
-          "classification": "delegated_decision",
-          "status": "not_started",
+          "classification": "autonomous",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2458,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261224-02",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -1268,7 +1268,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-24 pass A — 17 done (two readers of the report's months: POST refuses with 503, GET returns no summary since it cannot tell whether the stored one is current); 20 done (the card's existing failure message fits); 8 done (the month in progress carries restated: false, so it is known). Ruling 2026-12-24: refuse, no AI call (DEL-20261224-02)."
         },
         "ST-48": {
           "title": "Upgrade the anthropic Python SDK from 0.105 to 2.x",
@@ -1294,7 +1294,7 @@
         "ST-49": {
           "title": "Remove the unused SQLAlchemy dependency",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2460,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1310,7 +1310,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-24 not applicable — one unused dependency line removed; no value, reader or spec."
         },
         "ST-50": {
           "title": "Upgrade reportlab from 4.2 to 5.x and test the tax-year PDF build",
