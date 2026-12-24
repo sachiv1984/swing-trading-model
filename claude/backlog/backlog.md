@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior — 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior — 2026-12-23 (session — 1 new item(s) added: BLG-OPS-246; BLG-BE-207 and BLG-FE-365 completed; BLG-FE-292 part done); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-24 (EPIC-04 merged, v9.21 — 8 items marked complete, 4 left open for post-merge checks); prior — 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior — 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2654,6 +2654,7 @@ Returned to backlog from `2026-12-22__release-v9.21` (ST-38) on 2026-12-23: scop
 ---
 
 ### BLG-AI-36 — Debrief focus sentence on a gap through the stop implies the unmoved stop caused the loss
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-35, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P3 (Low)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -2679,6 +2680,7 @@ STX (2026-07-02) gapped through its stop: stop $1,045.26, exit $900.00, −2.92R
 ---
 
 ### BLG-AI-37 — One shared set of advice and non-advice sentences for every §13.2 output check
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-39, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). Known misses are listed exceptions under BLG-AI-43.**
 **Priority:** P3 (Low)
 **Type:** AI Compliance / Test Automation
 **Owner:** AI Compliance & Governance Officer; QA & Testing Owner
@@ -2705,6 +2707,7 @@ The journal summary, debrief, monthly narrative and (since v9.18) the daily brie
 ---
 
 ### BLG-AI-38 — Withheld briefing and chat copy hints at the advice it hides and invites rephrasing
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-40, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P3 (Low)
 **Type:** AI Compliance / UX Copy
 **Owner:** AI Compliance & Governance Officer; Frontend Specifications & UX Owner
@@ -2730,6 +2733,7 @@ The ruled copy (`ESC-EXEC-20261120-01`) tells the user the AI "suggested changin
 ---
 
 ### BLG-AI-39 — Rule-cited trailing-stop and sizing wording is withheld by the briefing and chat check
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-41, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). Ruled: this wording stays withheld.**
 **Priority:** P3 (Low)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -2783,6 +2787,7 @@ Returned to backlog from `2026-12-22__release-v9.21` (ST-42) on 2026-12-23: scop
 ---
 
 ### BLG-AI-41 — Label what each number in the debrief prompt is, so the focus sentence states it correctly
+**Progress (2026-12-24, ST-33, EPIC-04, PR #2507 merged):** prompt v1.4 is on `main`. Open until the production re-run on the real model.
 **Priority:** P2 (Medium)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -2834,6 +2839,7 @@ The trading-change check in `backend/services/ai_service.py` is shared by the jo
 ---
 
 ### BLG-AI-44 — Stop the debrief focus sentence repeating note dates and rewording note numbers
+**Progress (2026-12-24, ST-32, EPIC-04, PR #2507 merged):** prompt v1.4 is on `main`. Open until the production re-run on the real model.
 **Priority:** P2 (Medium)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -2859,6 +2865,7 @@ In the 2026-12-22 re-run, 8 of 12 debrief runs showed a focus sentence, against 
 ---
 
 ### BLG-AI-45 — Check the debrief focus sentence's day counts and stop-history claims, which the number check cannot see
+**Progress (2026-12-24, ST-34, EPIC-04, PR #2507 merged):** prompt v1.4 is on `main`. Open until the production re-run on the real model.
 **Priority:** P3 (Low)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -3346,6 +3353,7 @@ ST-25 gave the Post-Trade Debrief Generate and Regenerate buttons `text-slate-80
 ---
 
 ### BLG-GOV-399 — Review the first live quarterly AI output sample from production
+**Progress (2026-12-24, ST-43, EPIC-04, PR #2507 merged):** 8 of 10 production outputs reviewed (`docs/ops/ai_output_boundary_sample_audit_20261223.md`). Open until sampling is enabled in production and the rest are reviewed.
 **Priority:** P3 (Low)
 **Type:** Governance / AI Compliance
 **Owner:** AI Compliance & Governance Officer; Infrastructure & Operations Owner
@@ -8582,6 +8590,7 @@ Since 2026-12-21 the app is served by a Cloudflare Worker behind Cloudflare Acce
 ---
 
 ### BLG-AI-47 — Rule which open §13.2 output-check items the BLG-AI-43 rebuild subsumes
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-31, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P3 (Low)
 **Type:** AI / Governance
 **Owner:** AI Compliance & Governance Officer
@@ -8602,6 +8611,7 @@ Since 2026-12-21 the app is served by a Cloudflare Worker behind Cloudflare Acce
 ---
 
 ### BLG-AI-48 — Journal summary check: pass sentences that say not to change a stop
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): shipped with a stated limit (`qa_evidence_EPIC-04.md`): only the simplest negated sentences pass; one with another change word beside it is still withheld. The rest is BLG-AI-43.**
 **Priority:** P3 (Low)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -8625,6 +8635,7 @@ The journal summary check withholds sentences that negate or decline a change ("
 ---
 
 ### BLG-AI-49 — Debrief: tell the model where a manual exit stood against the recorded stop
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). First live run is under BLG-AI-44.**
 **Priority:** P3 (Low)
 **Type:** AI Compliance / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
@@ -9066,6 +9077,7 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 ---
 
 ### BLG-BE-252 — Count the entry day as grace in the daily briefing context
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P2 (Medium)
 **Type:** Backend / Correctness
 **Owner:** Backend Engineering Patterns Owner

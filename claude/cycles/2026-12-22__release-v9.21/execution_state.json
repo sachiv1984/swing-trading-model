@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-23T18:05:41Z",
+  "last_updated_utc": "2026-12-24T08:02:24Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -858,10 +858,10 @@
     },
     "EPIC-04": {
       "title": "AI Output Correctness",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
       "pr_number": 2507,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-04.md",
       "test_scenarios": [
@@ -880,7 +880,7 @@
         "ST-31": {
           "title": "Rule which open §13.2 output-check items the BLG-AI-43 rebuild subsumes",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2441,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -904,7 +904,7 @@
         "ST-32": {
           "title": "Stop the debrief focus sentence repeating note dates and rewording note numbers",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2443,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -927,7 +927,7 @@
         "ST-33": {
           "title": "Label what each number in the debrief prompt is, so the focus sentence states it correctly",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2442,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -950,7 +950,7 @@
         "ST-34": {
           "title": "Check the debrief focus sentence's day counts and stop-history claims, which the number check cannot see",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2444,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -973,7 +973,7 @@
         "ST-35": {
           "title": "Debrief focus sentence on a gap through the stop implies the unmoved stop caused the loss",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2445,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -1060,7 +1060,7 @@
         "ST-39": {
           "title": "One shared set of advice and non-advice sentences for every §13.2 output check",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2448,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -1084,7 +1084,7 @@
         "ST-40": {
           "title": "Withheld briefing and chat copy hints at the advice it hides and invites rephrasing",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2452,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -1108,7 +1108,7 @@
         "ST-41": {
           "title": "Rule-cited trailing-stop and sizing wording is withheld by the briefing and chat check",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2450,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -1153,7 +1153,7 @@
         "ST-43": {
           "title": "Review the first live quarterly AI output sample from production",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2453,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-04",
@@ -2260,10 +2260,10 @@
     "epics_merged": [
       "EPIC-02",
       "EPIC-03",
-      "EPIC-01"
+      "EPIC-01",
+      "EPIC-04"
     ],
     "epics_pending": [
-      "EPIC-04",
       "EPIC-05",
       "EPIC-06",
       "EPIC-07",
@@ -2276,7 +2276,8 @@
     "2026-12-23T12:38:23Z: EPIC-03 stories built together and committed one by one; one high code review covered the whole code diff. DoQ review Blocked once on record lines, Approved on retry 1.",
     "2026-12-23T12:54:51Z: The owner made the repository private during PR #2505's review, because database backup artifacts and a workflow log held portfolio data. Filed BLG-SEC-52 and BLG-OPS-245 (both P1).",
     "2026-12-23T13:57:27Z: EPIC-03 orphaned post-merge commit check: none on the branch.",
-    "2026-12-23T17:14:23Z: EPIC-01 orphaned post-merge commit check: none on the branch. No other EPIC branch exists yet, so no sibling sync was needed."
+    "2026-12-23T17:14:23Z: EPIC-01 orphaned post-merge commit check: none on the branch. No other EPIC branch exists yet, so no sibling sync was needed.",
+    "2026-12-24T08:02:24Z: EPIC-04 orphaned post-merge commit check: none on the branch. No other EPIC branch exists yet, so no sibling sync was needed."
   ],
   "sealed": false,
   "sealed_utc": null

@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-23
+Last Updated: 2026-12-24
 
 # QA Evidence — EPIC-04: AI Output Correctness
 
@@ -51,7 +51,6 @@ Last Updated: 2026-12-23
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** pending
-- **Product Owner acceptance:** pending
-- **Merge:** pending
+- **QA sign-off and Product Owner acceptance:** confirmed by merge — sachiv1984 (the user, holding both roles), 2026-12-24T08:01:13Z, merge commit `4d5adbd00`. No separate written confirmation was given. The user had been asked for both in session, with the open points listed: prompt v1.4 not yet run on the real model, wordings that still pass (BLG-AI-43), and which commits each review agent had seen. The agent-mediated reviews are PR comment 8012419034 (both Approved with Comments); the Product Owner agent saw `3013dcfc3`, before the fixes, and neither agent saw `32a3dac0c` (documents and test data only).
+- **Merge:** PR #2507, sachiv1984, 2026-12-24T08:01:13Z, merge commit `4d5adbd00`; all 57 checks passed on the head, `32a3dac0c`.
 - **P1/P2 found defects filed during this EPIC:** BLG-BE-252 (P2), fixed in this EPIC
