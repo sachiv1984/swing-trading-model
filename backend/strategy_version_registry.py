@@ -117,6 +117,7 @@ DOCUMENTATION_ONLY_VERSIONS = frozenset({
     "1.26",  # §4.2.1 Known deviation: plan-linked Trade Entry skips the acknowledgement (ESC-CLOSE-20261106-01, BLG-FE-271)
     "1.27",  # §4.2.1 Known deviation (v1.26) resolved (ST-05, EPIC-02, v9.16, BLG-FE-271)
     "1.29",  # §4.2.3 names the earnings sources (ST-12, EPIC-02, v9.21, BLG-OPS-238)
+    "1.30",  # §8.4 Known deviation (v1.17) removed: exchange holidays modelled (ST-45, EPIC-05, v9.21, BLG-BE-187)
 })
 
 

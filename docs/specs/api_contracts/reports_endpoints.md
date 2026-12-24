@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.23
-**Last Updated:** 2026-12-23 (ST-39, EPIC-04, v9.21, BLG-AI-37 — the monthly P&L narrative runs the §13.2 stop, sizing and setup check); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — `by_exit_condition` gains `rebalance` (§8.4)); prior — 2026-11-23 (ST-30, EPIC-05, v9.18, BLG-SPEC-203 — unrealised P&L on the three report endpoints is live, the GET /positions basis; new unrealised_price_stale_count); prior history retained — see prior entries in version control
+**Version:** 0.24
+**Last Updated:** 2026-12-24 (ST-47, EPIC-05, v9.21, BLG-BE-191 — the monthly narrative refuses while restatement status is unknown); prior — 2026-12-23 (ST-39, EPIC-04, v9.21, BLG-AI-37 — the monthly P&L narrative runs the §13.2 stop, sizing and setup check); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — `by_exit_condition` gains `rebalance` (§8.4)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -613,7 +613,7 @@ Returns the stored AI summary of one UK tax year's Monthly P&L figures, if one w
 }
 ```
 
-When nothing is stored for the current figures (or the tax year has no closed trades): `narrative`, `source` and `generated_at` are `null`, and `year` and `advisory` are still present.
+When nothing is stored for the current figures, the tax year has no closed trades, or the restatement status is unknown so the current figures cannot be matched (v0.24): `narrative`, `source` and `generated_at` are `null`, and `year` and `advisory` are still present.
 
 #### Field definitions
 
@@ -670,6 +670,7 @@ Returns the stored summary for the tax year's current figures, or generates one.
 ### Behaviour
 
 1. **Inputs (§13 Condition 2):** only the selected tax year's monthly figures from `GET /reports/monthly-pnl?year=` (`year`, `month`, `realised_pnl_gbp`, `trade_count`, `null_fee_trade_count`, `restated`, `restated_diff_gbp`), range figures computed in code (total, trades, month count, best and worst month, profitable and losing month counts, trades without fees), the tax-year label and the net-of-fees basis. They are sent as a JSON data block in the user message; the system prompt is static.
+   If any month has no `restated` value (the snapshot store could not be read, so `GET /reports/monthly-pnl` omits the restatement fields), the request ends with `503` *(v0.24, ST-47; ruling `DEL-20261224-02`)*: no model call, nothing stored, nothing counted toward the cap. A missing value is not read as "not restated".
 2. **Stored summary:** if one exists for the current figures and `regenerate` is `false`, it is returned. No model call, no cap check.
 3. **Daily cap:** 40 model calls per UTC day, counted from `claude_audit_log` rows for `POST /reports/monthly-pnl/narrative`. At the cap: `429`, no model call. If the count cannot be read: `503` (fails closed).
 4. **Output checks (§13 Conditions 3 and 4):** every number must be one of the given figures (0–2 dp, sign-agnostic value check); signed money figures must be described in the right direction; no prescriptive, forward-looking or tax-advice wording; and, from v0.23 (ST-39, BLG-AI-37; ruling `DEL-20261223-10`), no suggestion to change stops, sizing or setups (`trading_change`, the check in `ai_endpoints.md` `POST /ai/daily-briefing` check 4). On a failure the model is called once more and re-checked; a second failure stores and returns the code-written summary (`source: "fallback"`). One regeneration covers every failure type. If the regeneration call itself fails (the model raises after attempt 1 failed its checks), the code-written summary is also stored and returned (`source: "fallback"`), and that call's audit row is `fail_fallback:model_call_failed` (v0.20, ST-21, BLG-BE-172). The daily cap and audit rules still apply.
@@ -687,7 +688,7 @@ Same shape as `GET /reports/monthly-pnl/narrative`, with `narrative`, `source` a
 | `400` | `year` not a four-digit integer, or the tax year has not started |
 | `404` | No closed trades in this tax year (`"No closed trades in this tax year."`) |
 | `429` | Rate limit exceeded (10 requests/minute/IP; `"Rate limit exceeded. Try again later."`), or the daily cap is reached (`"Daily limit for AI summaries reached. Try again tomorrow."`, `Retry-After` = seconds until 00:00 UTC). The body carries no narrative. `Retry-After` is always set. |
-| `503` | `"AI summary is unavailable right now."` — no API key, the first model call failed (no checked output exists yet), or the daily cap could not be checked. Nothing is stored. A failed regeneration call returns `200` with the code-written summary instead (v0.20). |
+| `503` | `"AI summary is unavailable right now."` — no API key, the first model call failed (no checked output exists yet), the daily cap could not be checked, or the restatement status is unknown (v0.24). Nothing is stored. A failed regeneration call returns `200` with the code-written summary instead (v0.20). |
 | `500` | Internal server error |
 
 Error bodies use the standard envelope: `{"status": "error", "message": "..."}`.
@@ -837,6 +838,7 @@ GET /reports/reconciliation?year=2025
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.24 | 2026-12-24 | ST-47 (EPIC-05, v9.21, BLG-BE-191; ruling `DEL-20261224-02`): `POST /reports/monthly-pnl/narrative` returns `503`, with no model call, when the restatement fields are missing; `GET` returns a null summary. Both treated them as "not restated". No schema change |
 | 0.23 | 2026-12-23 | ST-39 (EPIC-04, v9.21, BLG-AI-37; ruling `DEL-20261223-10`): `POST /reports/monthly-pnl/narrative` output also fails when it suggests changing stops, sizing or setups (`trading_change` in `compliance_check_result`), inside the existing regenerate-once step. No schema or `openapi.yaml` change. |
 | 0.22 | 2026-12-22 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: `GET /reports/monthly-pnl` `by_exit_condition` gains `rebalance` (§8.4 Month-end rebalance exit, `Rebalance Exit`); the four categories sum to the month's totals. Additive. |
 | 0.21 | 2026-11-23 | ST-30 (EPIC-05, v9.18, BLG-SPEC-203; Product Owner decision 2026-11-18, option (a)): `estimated_unrealised_pnl` on `GET /reports/tax-year` (`summary`), `GET /reports/monthly-pnl` and `GET /reports/daily-pnl` is the live sum of `get_positions_with_prices()` `pnl` (GBP), the `GET /positions` basis, instead of the nightly `positions.pnl`; `null` if the live path fails. New `unrealised_price_stale_count` on all three. `unrealised_note` gains its live-basis sentence. Agrees with `reports.md` v0.29; `openapi.yaml` 3.50.1. |

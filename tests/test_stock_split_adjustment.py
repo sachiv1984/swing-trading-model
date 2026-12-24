@@ -421,7 +421,7 @@ class TestNoExitOnDayD(_Patcher):
 class TestMonthEndSkipsPending(_Patcher):
     def test_rebalance_exit_not_generated_for_a_pending_split(self):
         src = Path(signal_service.__file__).read_text()
-        start = src.index("def generate_rebalance_exit_signals")
+        start = src.index("def _evaluate_month_end(")
         body = src[start:start + 6000]
         assert "if pos.get('split_pending'):" in body
         assert body.index("if pos.get('split_pending'):") < body.index("signals.append(")

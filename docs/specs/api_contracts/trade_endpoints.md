@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.13.0
-**Last Updated:** 2026-12-23 (ST-32/ST-34/ST-35/ST-39, EPIC-04, v9.21 — debrief `prompt_version` v1.4; the output check reads number words and applies the §13.2 stop, sizing and setup check); prior — 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — `GET /trades/{trade_id}/plan-vs-reality` measures R on the debrief's plan choice and basis and returns `r_basis`/`r_stop`); prior — 2026-12-21 (ST-17, EPIC-03, v9.20, BLG-BE-246 — debrief `summary_text` names a stop as hit only when the exit is within 2% above it (metrics_definitions.md §Debrief Stop-Hit Tolerance); prompt v1.3 gains the same flag); prior history retained — see prior entries in version control
+**Version:** 2.14.0
+**Last Updated:** 2026-12-24 (ST-44, EPIC-05, v9.21, BLG-BE-186 — the debrief's journal context holds only the trade's own red flags, inside its window); prior — 2026-12-23 (ST-32/ST-34/ST-35/ST-39, EPIC-04, v9.21 — debrief `prompt_version` v1.4; the output check reads number words and applies the §13.2 stop, sizing and setup check); prior — 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — `GET /trades/{trade_id}/plan-vs-reality` measures R on the debrief's plan choice and basis and returns `r_basis`/`r_stop`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -436,7 +436,7 @@ Returns the existing AI-generated post-trade debrief for a closed trade, if one 
 
 **"Linked journal entries" sourcing (BLG-BE-108, ST-03, v9.0 — Product Owner decision, resolves `ESC-EXEC-20260821-01`):** the AC's "linked journal entries where present" draws on **both** of the following, not one or the other — passed to the model as free-text prompt context only, never as a source of numbers (§13 Condition 2 applies solely to quantitative claims):
 1. The trade's own `entry_note`/`exit_note` — the fields the UI itself labels "Trade Journal", directly adjacent to the Debrief panel in `TradeHistoryTable.js`. Included first, as the user's own contemporaneous reflection.
-2. Red Flag Journal events for this ticker (the original implementation) — system-detected compliance flags, retained as additional context for the focus-area recommendation.
+2. The trade's own Red Flag Journal events, retained as additional context for the focus-area recommendation. *(v2.14.0, ST-44, BLG-BE-186)* An event is the trade's if it carries the trade's `position_id` or names a plan linked to that position, and is dated (UTC) inside the trade's window: from the entry to the exit, each as dated or as recorded, whichever is wider, and from the first linked plan's creation if that is earlier. What a linked plan last saved decides: an override it withdrew and a checklist it completed are left out. Until v2.13.0 the latest five events for the ticker were used, whatever their date or trade.
 
 ### Path parameters
 
@@ -521,6 +521,7 @@ Same shape as `GET /trades/{trade_id}/debrief` above.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.14.0 | 2026-12-24 | ST-44 (EPIC-05, v9.21, BLG-BE-186): `POST /trades/{trade_id}/debrief` gives the model only red flags belonging to the trade and dated inside its window, not the ticker's latest five. No request, response or `prompt_version` change |
 | 2.13.0 | 2026-12-23 | ST-32, ST-34, ST-35, ST-39 (EPIC-04, v9.21; BLG-AI-41, BLG-AI-44, BLG-AI-45, BLG-AI-36, BLG-AI-49, BLG-AI-37): `POST /trades/{trade_id}/debrief` `prompt_version` v1.3 → v1.4 (note dates and numbers, stop history, gap below the stop, a non-stop exit's position against the stop). The output check also reads number words and fails `trading_change` and `stop_blamed_for_loss` text; both can appear in the stored omission reason and in `compliance_check_result`. Response schema unchanged; no `openapi.yaml` change. |
 | 2.12.0 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245): `GET /trades/{trade_id}/plan-vs-reality` measures `r_achieved` (and `r_delta`) on the debrief's plan choice and R basis through one shared helper, and gains `r_basis` and `r_stop`; a plan stop of 0 or below gives `stop_discipline: "not_captured"` instead of a 500. `trade_history.plan_vs_reality` is not written or recomputed (no writer; computed on read). `openapi.yaml` updated. |
 | 2.11.0 | 2026-12-21 | ST-17 (EPIC-03, v9.20, BLG-BE-246; ruling ESC-EXEC-20261221-01, T = 2%): `POST /trades/{trade_id}/debrief` `summary_text` names a stop as hit only when the exit is a stop exit at or below the stop × 1.02, in both stop sentences; otherwise it states the exit reason ("exited at $105.50 (Trailing Stop)"). The focus-area prompt (still `v1.3`, one combined bump with ST-14, neither shipped) gains the matching computed line. Response schema unchanged; no `openapi.yaml` change. |

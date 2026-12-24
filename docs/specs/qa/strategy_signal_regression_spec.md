@@ -1,8 +1,8 @@
 **Owner:** QA & Testing Owner; Director of Quality
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.1
-**Last Updated:** 2026-11-13 (ST-17, EPIC-06, v9.17, BLG-BE-178 — `suggested_shares` fits fees inside the allocation; IV-05 and the `inv_vol_weight` row brought in line with BLG-BE-157); prior — 2026-06-29 (ST-08, BLG-QA-66, v6.3 — initial version)
+**Version:** 1.2
+**Last Updated:** 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — the month-end check takes the market; RX-13 added); prior — 2026-11-13 (ST-17, EPIC-06, v9.17, BLG-BE-178 — `suggested_shares` fits fees inside the allocation; IV-05 and the `inv_vol_weight` row brought in line with BLG-BE-157); prior — 2026-06-29 (ST-08, BLG-QA-66, v6.3 — initial version); prior history retained — see prior entries in version control
 **Story:** ST-08 (BLG-QA-66, EPIC-02, v6.3)
 **Implements:** BLG-QA-65 (ST-07) — Nightly stop computation CI simulation tests
 
@@ -42,7 +42,7 @@ All scenarios test `calculate_trailing_stop(current_price, atr, is_profitable, c
 
 ### Rebalance Exit Detection — Required Scenarios
 
-All scenarios test `_is_last_trading_day_of_month(today)` and the full `generate_rebalance_exit_signals()` flow (mocked database).
+All scenarios test `_is_last_trading_day_of_month(today, market)` and the full `generate_rebalance_exit_signals()` flow (mocked database).
 
 | Scenario ID | Name | Description | Key invariant |
 |-------------|------|-------------|---------------|
@@ -51,6 +51,7 @@ All scenarios test `_is_last_trading_day_of_month(today)` and the full `generate
 | RX-03 | Rebalance day — position in top-5 → no signal | `today` is last trading day; position ticker IS in current top-5 momentum signals | No signal for this position (retained) |
 | RX-04 | Rebalance day — position at trailing stop → no signal | `today` is last trading day; `current_price ≤ current_stop` | Position skipped (already at stop exit; no duplicate signal) |
 | RX-05 | Rebalance day — mixed portfolio (2 positions: 1 retain, 1 exit) | Both RX-02 and RX-03 conditions present | Exactly 1 signal created for the non-top-5 position; top-5 position retained |
+| RX-13 | Month's last weekday is an exchange holiday | May 2027 (both exchanges closed on the 31st); August 2026 (London only) | Evaluated on each market's true last session, for that market's positions only (`tests/test_month_end_late_start.py`) |
 
 ### Inverse-Volatility Position Sizing — Required Scenarios
 

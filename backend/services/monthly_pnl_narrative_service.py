@@ -18,6 +18,8 @@ Flow for POST (generate):
    (§13 Condition 2) and hash it.
 2. A stored narrative written from the same figures is returned as-is unless
    regenerate is requested: no model call, no cap check.
+   If restatement status is unknown (snapshot store failed), raise
+   NarrativeUnavailable: no model call, nothing stored (ST-47, v9.21).
 3. Daily call cap (security checklist §2): count today's audit rows for this
    endpoint; at the cap, raise NarrativeCapReached. If the count fails, raise
    NarrativeUnavailable (fail closed, no model call).
@@ -267,7 +269,13 @@ def build_inputs(year: int, months: list, today: Optional[date] = None) -> dict:
 
     Only the §13 §1 fields per month, plus range figures computed here by
     deterministic code. Months are ordered oldest first.
+
+    ST-47 (BLG-BE-191, v9.21; ruling DEL-20261224-02): the report omits the
+    restatement fields when its snapshot store fails. Unknown is not "not
+    restated", so refuse (503) before any model call.
     """
+    if any(r.get("restated") is None for r in months):
+        raise NarrativeUnavailable("restatement status unknown: monthly P&L snapshots could not be read")
     today = today or date.today()
     rows = sorted(months, key=lambda r: (int(r["year"]), int(r["month"])))
     month_rows = [
@@ -276,7 +284,7 @@ def build_inputs(year: int, months: list, today: Optional[date] = None) -> dict:
             "realised_pnl_gbp": round(float(r["realised_pnl_gbp"]), 2),
             "trade_count": int(r["trade_count"]),
             "null_fee_trade_count": int(r.get("null_fee_trade_count") or 0),
-            "restated": bool(r.get("restated")),
+            "restated": bool(r["restated"]),
             "restated_diff_gbp": (round(float(r["restated_diff_gbp"]), 2)
                                   if r.get("restated_diff_gbp") is not None else None),
         }
@@ -461,10 +469,11 @@ def _load(year: int):
 
 def get_stored_narrative(year: int) -> dict:
     """GET: the stored narrative for the current figures, or nulls. Never
-    calls the model."""
+    calls the model. Nulls too while restatement status is unknown (ST-47):
+    whether the stored text matches the current figures cannot be told."""
     try:
         portfolio_id, _inputs, h = _load(year)
-    except NoMonthsInRange:
+    except (NoMonthsInRange, NarrativeUnavailable):
         return _serialize(year, None)
     return _serialize(year, get_monthly_pnl_narrative(portfolio_id, year, h))
 

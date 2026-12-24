@@ -103,6 +103,16 @@ def test_evaluation_is_saved_once(old_table):
         database.save_month_end_evaluation(PORTFOLIO, 2, "2026-12-31", [_signal("NEW")])
 
 
+def test_one_run_can_supply_two_month_ends(old_table):
+    """ST-45 (v9.21): the UK's and the US's, when their last sessions differ."""
+    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-30", [_signal("GSK.L")])
+    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", [_signal("WDC")])
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-30") is True
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31") is True
+    run = database.get_momentum_signal_run(PORTFOLIO, _utc(2026, 12, 31, 16), _utc(2027, 1, 1, 12))
+    assert (run["run_date"], run["tickers_ranked"], run["ranked_count"]) == ("2026-12-31", ["AAA"], 1)
+
+
 def test_failure_part_way_saves_neither_signals_nor_mark(old_table):
     with pytest.raises(Exception):
         database.save_month_end_evaluation(

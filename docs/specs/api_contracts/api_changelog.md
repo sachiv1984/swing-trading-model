@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.57.0
-**Last Updated:** 2026-12-24 (BLG-FE-375 — v9.21.0 entry: ai_endpoints.md v1.48); prior — 2026-12-24 (BLG-AI-50 — v9.21.0 entry: ai_endpoints.md v1.47); prior — 2026-12-23 (EPIC-04, v9.21 — v9.21.0 entry: ai_endpoints.md v1.46, trade_endpoints.md v2.13.0, reports_endpoints.md v0.23); prior history retained — see prior entries in version control
+**Version:** 1.58.0
+**Last Updated:** 2026-12-24 (EPIC-05, v9.21 — v9.21.0 entry: signal_endpoints.md v1.16, position_endpoints.md v2.31.0, red_flag_journal.md v1.3.0, trade_endpoints.md v2.14.0, reports_endpoints.md v0.24); prior — 2026-12-24 (BLG-FE-375 — v9.21.0 entry: ai_endpoints.md v1.48); prior — 2026-12-24 (BLG-AI-50 — v9.21.0 entry: ai_endpoints.md v1.47); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,51 @@ Rules:
 ---
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
+
+### signal_endpoints.md — v1.16 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-45
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /signals/rebalance-exit | The month-end is each market's last session on its own exchange calendar, holidays included (BLG-BE-187). |
+
+### position_endpoints.md — v2.31.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-45
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | `next_rebalance_date` and `trading_days_to_rebalance` follow the market's exchange holidays (BLG-BE-187). |
+
+### red_flag_journal.md — v1.3.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-44, ST-46
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /portfolio/red-flag-journal | A plan's override entries carry `plan_id` and, once the plan is linked, `position_id` (BLG-BE-186). At most one `checklist_skipped` entry per plan (BLG-BE-189). |
+
+### trade_endpoints.md — v2.14.0 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-44
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /trades/{trade_id}/debrief | The model sees only the trade's own red flags, inside the trade's window (BLG-BE-186). |
+
+### reports_endpoints.md — v0.24 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-47
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /reports/monthly-pnl/narrative | `503` with no model call while restatement status is unknown; `GET` returns a null summary (BLG-BE-191). |
 
 ### ai_endpoints.md — v1.48 (UPDATED)
 

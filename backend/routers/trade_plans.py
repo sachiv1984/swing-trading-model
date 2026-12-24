@@ -179,14 +179,20 @@ def _serialize(plan: dict) -> dict:
     return out
 
 
-def _maybe_write_override_event(ticker: str, position_id=None) -> None:
+def _maybe_write_override_event(ticker: str, position_id=None, plan_id=None) -> None:
     try:
         ensure_red_flag_events_table()
         create_red_flag_event(
             event_type="pre_entry_override",
             ticker=ticker,
             position_id=str(position_id) if position_id else None,
-            context={"source": "trade_plan", "override_acknowledged": True},
+            # ST-44 (BLG-BE-186, v9.21): plan_id lets the event follow the plan
+            # to its position (database.link_override_events_to_position).
+            context={
+                "source": "trade_plan",
+                "override_acknowledged": True,
+                "plan_id": str(plan_id) if plan_id else None,
+            },
         )
     except Exception as exc:
         record_red_flag_write_failure("pre_entry_override", ticker, exc)
@@ -212,8 +218,10 @@ def _unchecked_count(checklist_items) -> tuple:
 
 def _maybe_write_checklist_skipped_event(plan: dict, checklist_items) -> None:
     """ST-04 (BLG-BE-182, v9.13): a plan saved with a non-empty, incomplete
-    checklist writes one checklist_skipped event. Non-blocking: the plan is
-    saved whether or not this write succeeds (red_flag_journal.md)."""
+    checklist writes one checklist_skipped event, at most one per plan however
+    often it is saved (ST-46, BLG-BE-189, v9.21; ruling DEL-20261224-01).
+    Non-blocking: the plan is saved whether or not this write succeeds
+    (red_flag_journal.md)."""
     unchecked, total = _unchecked_count(checklist_items)
     if unchecked == 0:
         return
@@ -229,6 +237,7 @@ def _maybe_write_checklist_skipped_event(plan: dict, checklist_items) -> None:
                 "unchecked_items": unchecked,
                 "total_items": total,
             },
+            once_per_plan=True,
         )
     except Exception as exc:
         record_red_flag_write_failure("checklist_skipped", plan.get("ticker", ""), exc)
@@ -307,7 +316,7 @@ def create_plan(body: TradePlanCreate):
 
             plan = create_trade_plan(portfolio_id, plan_data)
             if body.pre_entry_override_acknowledged:
-                _maybe_write_override_event(body.ticker, body.position_id)
+                _maybe_write_override_event(body.ticker, body.position_id, plan.get("id"))
             _maybe_write_checklist_skipped_event(plan, body.checklist_items)
             return {"status": "ok", "data": _serialize(plan)}
 
@@ -646,7 +655,7 @@ def update_plan(plan_id: str, body: TradePlanUpdate):
         if not plan:
             raise HTTPException(status_code=404, detail="Trade plan not found")
         if body.pre_entry_override_acknowledged and not was_acknowledged:
-            _maybe_write_override_event(plan.get("ticker", ""), plan.get("position_id"))
+            _maybe_write_override_event(plan.get("ticker", ""), plan.get("position_id"), plan_id)
         # Only an update that saves the checklist can skip it.
         if "checklist_items" in data:
             _maybe_write_checklist_skipped_event(plan, data["checklist_items"])

@@ -1112,10 +1112,11 @@ def generate_daily_briefing() -> dict:
     regime = _get_regime_data()
 
     try:
-        from services.signal_service import _is_last_trading_day_of_month
-        is_month_end = _is_last_trading_day_of_month(datetime.now())
+        from services.signal_service import MARKETS, rebalance_markets
+        due = rebalance_markets(datetime.now())
+        month_end_due = "No" if not due else "Yes" if len(due) == len(MARKETS) else f"Yes, {due[0]} positions only"
     except Exception:
-        is_month_end = False
+        month_end_due = "No"
 
     # Top-5 signals from the most recent signal date
     top_signals = []
@@ -1132,7 +1133,7 @@ def generate_daily_briefing() -> dict:
     context_lines = [
         f"Today: {now.strftime('%Y-%m-%d')}",
         *regime_lines,
-        f"Month-end rebalance due today: {'Yes' if is_month_end else 'No'}",
+        f"Month-end rebalance due today: {month_end_due}",
         "",
         _briefing_cash_line(portfolio, len(positions)),
         "",

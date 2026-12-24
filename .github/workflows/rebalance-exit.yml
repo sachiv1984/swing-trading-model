@@ -15,13 +15,15 @@
 # evaluate, and returns a no-op summary otherwise.
 #
 # Late starts (BLG-BE-251): GitHub usually starts this run after midnight UTC.
-# It evaluates the latest month-end whose 22:45 UTC has passed, up to 7 days
-# ago, so a late or missed month-end is still evaluated, once. If you change the
+# It evaluates any month-end whose 22:45 UTC has passed, up to 7 days ago, so a
+# late or missed one is still evaluated, once. Each market has its own (its
+# exchange's last session of the month), so one run can evaluate two. If you change the
 # cron time, change MONTH_END_JOB_TIME_UTC in signal_service.py too.
 #
 # The ranking it reads comes from POST /signals/generate in daily-snapshot.yml
 # (16:00 UTC). If that run has not completed for the month-end, this one gets a
-# 503 and fails, which is the alert; the next weekday's run tries again.
+# 503 and fails, which is the alert; the next weekday's run tries again, and
+# succeeds if a momentum run completed by the end of the next NYSE session.
 # Uses GitHub Actions schedule (free tier) instead of Render cron (paid —
 # unavailable on this plan), consistent with alert-evaluation.yml/
 # screener-refresh.yml/risk-off-alerts.yml/nightly-stop-update.yml.

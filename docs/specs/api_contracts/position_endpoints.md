@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.30.0
-**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — GET /positions gains stop_distance_r; a null trailing stop no longer fails the request); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — GET /positions gains open_r); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — GET /positions gains five month-end ranking fields); prior history retained — see prior entries in version control
+**Version:** 2.31.0
+**Last Updated:** 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — `next_rebalance_date` and `trading_days_to_rebalance` follow exchange holidays); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — GET /positions gains stop_distance_r; a null trailing stop no longer fails the request); prior — 2026-12-23 (ST-02, EPIC-01, v9.21, BLG-FEAT-106 — GET /positions gains open_r); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,7 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.31.0 | 2026-12-24 | ST-45 (EPIC-05, v9.21, BLG-BE-187): `GET /positions` `next_rebalance_date` and `trading_days_to_rebalance` use the row's market's exchange calendar, so holidays are not counted as trading days. No schema change |
 | 2.30.0 | 2026-12-23 | ST-02 (EPIC-01, v9.21): `GET /positions` gains `stop_distance_r`, the distance to the trailing stop in R from unrounded native prices, and `stop_is_stored`. Additive. A position with no stored trailing stop no longer fails the request; every stop field falls back to its initial stop. |
 | 2.29.0 | 2026-12-23 | ST-02 (BLG-FEAT-106, EPIC-01, v9.21): `GET /positions` gains `open_r`, the open position's R multiple from unrounded native prices (`metrics_definitions.md` §Open R). Additive. |
 | 2.28.0 | 2026-12-23 | ST-01 (BLG-FEAT-105, EPIC-01, v9.21): `GET /positions` gains `in_top_ranking`, `momentum_rank`, `ranking_run_date`, `next_rebalance_date` and `trading_days_to_rebalance`: the holding's place in the latest momentum ranking and the next month-end rebalance day (`strategy_rules.md` §8.4). Additive, display only. |
@@ -225,8 +226,8 @@ This endpoint does **not** use the standard `{ status, data }` response envelope
 | `in_top_ranking` | `boolean` \| `null`. `true` when the ticker is in the latest completed momentum run's stored ranking (`momentum_signal_runs.tickers_ranked`, `data_model.md` DS-39), otherwise `false`. `null` when no run with the §8.4 settings has completed (`POST /signals/generate` with its defaults), or when the ranking could not be read (logged; the request still succeeds). UK tickers are matched with their `.L` suffix, as the ranking stores them. (v9.21 ST-01 BLG-FEAT-105) |
 | `momentum_rank` | `integer` \| `null`. The holding's 1-based place in that ranking. `null` when it is not in it, or when `in_top_ranking` is `null`. Not displayed. (v9.21 ST-01) |
 | `ranking_run_date` | `string` (`YYYY-MM-DD`) \| `null`. That run's date. `null` when `in_top_ranking` is `null`. (v9.21 ST-01) |
-| `next_rebalance_date` | `string` (`YYYY-MM-DD`). The first day on or after today (UTC) that the month-end job (`POST /signals/rebalance-exit`) evaluates as the last trading day of the month, for the row's market. It uses the job's own test: weekdays only until ST-45 (BLG-BE-187) adds exchange holidays. The job often starts after midnight UTC, so a past month-end it has not evaluated yet, and still can (up to 7 days), stays here until it has. (v9.21 ST-01) |
-| `trading_days_to_rebalance` | `integer`. Trading days after today up to and including `next_rebalance_date`, on the same calendar. `0` on the day itself, and while a past month-end is still to be evaluated. (v9.21 ST-01) |
+| `next_rebalance_date` | `string` (`YYYY-MM-DD`). The first day on or after today (UTC) that the month-end job (`POST /signals/rebalance-exit`) evaluates as the last trading day of the month, for the row's market. It uses the job's own test, on the market's exchange calendar (NYSE or London Stock Exchange), full-day holidays included (v2.31.0). The job often starts after midnight UTC, so a past month-end it has not evaluated yet, and still can (up to 7 days), stays here until it has. (v9.21 ST-01) |
+| `trading_days_to_rebalance` | `integer`. The market's trading days after today up to and including `next_rebalance_date`, on the same calendar. `0` on the day itself, and while a past month-end is still to be evaluated. (v9.21 ST-01) |
 
 > **Note:** For a summary view of open positions alongside portfolio totals, use `GET /portfolio`. This endpoint returns the full enriched position object including native prices, stop context, and journal fields; `GET /portfolio` returns a lighter position shape.
 

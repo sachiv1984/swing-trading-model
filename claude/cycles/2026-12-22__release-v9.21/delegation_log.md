@@ -199,3 +199,33 @@ Last Updated: 2026-12-23
 - **Unblock criteria:** a dated ruling, recorded before the code change.
 - **Commit format required:** `[EPIC-05][ST-47] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-05`
 - **Status:** Unblocked. Ruled in session 2026-12-24: refuse: 503 before any model call; the prompt does not change
+
+## DEL-20261224-03
+
+- **ST Item:** ST-53 — Upgrade lucide-react from 0.563 to 1.x with a design check
+- **EPIC:** EPIC-05
+- **Classification:** delegated_qa
+- **Assigned to:** Head of UX & Design (the user)
+- **GitHub Issue:** #2463
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-05
+- **Delegated at:** 2026-12-24T11:00:40Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Whether to accept the new shape of 17 of the 120 icons used: BookOpen, Calendar, CalendarDays, CalendarRange, CheckCircle2, CreditCard, DollarSign, FileQuestion, HelpCircle, Inbox, Mountain, Rocket, Send, ThumbsDown, ThumbsUp, Trophy, Zap. The slice addendum returns any change of icon shape to this role before merge.
+- **Spec reference:** `stage4_backlog_slice_addendum.md` §ST-52 and ST-53
+- **Unblock criteria:** a dated ruling, recorded before the upgrade is committed.
+- **Commit format required:** `[EPIC-05][ST-53] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-05`
+- **Status:** Unblocked. Ruled in session 2026-12-24 from an old/new picture of each: accept all 17. The staging design check is still to be done
+
+## DEL-20261224-04
+
+- **ST Item:** ST-44 — Link override events to their position, and bound the AI debrief's flags to the trade's window
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** Data Model & Domain Schema Owner (the user)
+- **GitHub Issue:** #2455
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-05
+- **Delegated at:** 2026-12-24T11:00:40Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Whether to back-fill the 6 production override events that match, by timing, a plan now linked to a position.
+- **Spec reference:** `data_model.md` DS-51
+- **Unblock criteria:** a dated ruling, then the back-fill run by the user (the engine's production access is read-only).
+- **Commit format required:** `[EPIC-05][ST-44] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-05`
+- **Status:** Ruled in session 2026-12-24: prepare one SQL statement, limited to the 6 rows, with an undo, for the user to run. Not run yet

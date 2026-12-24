@@ -2054,6 +2054,15 @@ def update_trade_plan(trade_plan_id: str, portfolio_id: str, data: dict, audit_s
         conn.commit()
         after_plan = dict(row) if row else None
 
+    # ST-44 (BLG-BE-186, v9.21): the plan's override events were written before
+    # the position existed. Non-blocking: readers also find them by plan_id.
+    if after_plan and fields.get("position_id"):
+        try:
+            link_override_events_to_position(trade_plan_id, str(fields["position_id"]))
+        except Exception as exc:
+            from services.health_service import record_red_flag_write_failure
+            record_red_flag_write_failure("pre_entry_override", after_plan.get("ticker", ""), exc)
+
     # ST-13 (BLG-BE-77, EPIC-03, v8.4): audit-trail pattern extended from
     # position_audit_log (BLG-BE-73) to trade plan mutations post-entry —
     # "post-entry" means the plan is linked to a position (position_id set).
@@ -2771,7 +2780,8 @@ def get_rules_followed_evidence(portfolio_id: str, position_ids: List[str]) -> D
     - events written with the position's id (red_flag_events.position_id);
     - events written at plan save, before the position existed, that name a
       plan (context->>'plan_id') now linked to the position
-      (trade_plans.position_id);
+      (trade_plans.position_id); an override only while the plan still
+      acknowledges it, because the trader can withdraw it before entry;
     - checklist_skipped events are not read while a plan is linked
       (ESC-EXEC-20261126-03): the linked plan's last saved checklist decides —
       "checklist_incomplete" is true when a judgement item (utils/checklist.py)
@@ -2826,6 +2836,8 @@ def get_rules_followed_evidence(portfolio_id: str, position_ids: List[str]) -> D
                        JOIN trade_plans tp ON tp.id::text = e.context->>'plan_id'
                        WHERE e.position_id IS NULL
                          AND e.event_type <> 'checklist_skipped'
+                         AND (e.event_type <> 'pre_entry_override'
+                              OR tp.pre_entry_override_acknowledged IS TRUE)
                          AND tp.portfolio_id = %s
                          AND tp.position_id::text = ANY(%s)
                        GROUP BY tp.position_id""",
@@ -3058,13 +3070,33 @@ def create_red_flag_event(
     position_id: Optional[str] = None,
     context: Optional[dict] = None,
     severity: Optional[str] = None,
+    once_per_plan: bool = False,
 ) -> dict:
-    """Create a red flag event. severity defaults: pre_entry_override → 'warning'; others → 'info'."""
+    """Create a red flag event. severity defaults: pre_entry_override → 'warning'; others → 'info'.
+
+    once_per_plan (ST-46, BLG-BE-189, v9.21): if context["plan_id"] already has
+    an event of this type, return that one instead of adding another. It gains
+    the position if it had none: rules-followed reads it by position once the
+    plan is deleted."""
     import json as _json
     if severity is None:
         severity = "warning" if event_type == "pre_entry_override" else "info"
+    plan_id = (context or {}).get("plan_id") if once_per_plan else None
     with get_db() as conn:
         with conn.cursor() as cur:
+            if plan_id:
+                # Two saves of one plan at once wait here, so only one inserts.
+                cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{event_type}:{plan_id}",))
+                cur.execute(
+                    """UPDATE red_flag_events SET position_id = COALESCE(position_id, %s::uuid)
+                       WHERE event_type = %s AND context->>'plan_id' = %s
+                       RETURNING *""",
+                    (position_id, event_type, plan_id),
+                )
+                existing = cur.fetchone()
+                if existing:
+                    conn.commit()
+                    return dict(existing)
             cur.execute(
                 """INSERT INTO red_flag_events (event_type, ticker, position_id, context, severity)
                    VALUES (%s, %s, %s, %s::jsonb, %s)
@@ -3080,6 +3112,65 @@ def create_red_flag_event(
             row = cur.fetchone()
         conn.commit()
         return dict(row)
+
+
+def link_override_events_to_position(plan_id: str, position_id: str) -> None:
+    """Put the position on a plan's pre_entry_override events when the plan is
+    linked (ST-44, BLG-BE-186, v9.21; data_model.md DS-51), unless the trader
+    withdrew the override before entry. checklist_skipped events are left alone:
+    rules-followed judges a linked plan by its saved checklist, and would count
+    a position-linked event once the plan is gone."""
+    ensure_red_flag_events_table()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """UPDATE red_flag_events e SET position_id = %s
+                   FROM trade_plans tp
+                   WHERE e.event_type = 'pre_entry_override' AND e.context->>'plan_id' = %s
+                     AND tp.id::text = e.context->>'plan_id'
+                     AND tp.pre_entry_override_acknowledged IS TRUE""",
+                (position_id, str(plan_id)),
+            )
+        conn.commit()
+
+
+def get_red_flag_events_for_trade(trade: Dict) -> List[Dict]:
+    """A closed trade's own red flag events, newest first (ST-44, BLG-BE-186,
+    v9.21): written with its position, or naming a plan linked to it. Never
+    matched by ticker. What a linked plan last saved decides, as in
+    get_rules_followed_evidence: an override it withdrew and a checklist it
+    completed are left out.
+
+    The trade's window (UTC dates) runs from the entry to the exit, each taken
+    as dated or as recorded, whichever is wider, and starts at the first linked
+    plan's creation if that is earlier: a past trade can be typed in later."""
+    portfolio_id, position_id = str(trade["portfolio_id"]), str(trade["position_id"])
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """SELECT id::text AS id, (created_at AT TIME ZONE 'UTC')::date AS created,
+                          pre_entry_override_acknowledged AS acknowledged, checklist_items
+                   FROM trade_plans WHERE portfolio_id = %s AND position_id::text = %s""",
+                (portfolio_id, position_id),
+            )
+            plans = cur.fetchall()
+            overrides = [p["id"] for p in plans if p["acknowledged"]]
+            skipped = [p["id"] for p in plans if _checklist_has_unticked_judgement_item(p["checklist_items"])]
+            cur.execute(
+                """SELECT e.event_type, e.created_at
+                   FROM red_flag_events e
+                   WHERE CASE WHEN e.event_type = 'checklist_skipped' AND %s
+                              THEN e.context->>'plan_id' = ANY(%s)
+                              ELSE e.position_id::text = %s OR e.context->>'plan_id' = ANY(%s) END
+                     AND (e.created_at AT TIME ZONE 'UTC')::date BETWEEN
+                         LEAST(%s::date, %s::date, (SELECT created_at::date FROM positions WHERE id::text = %s))
+                         AND GREATEST(%s::date, %s::date)
+                   ORDER BY e.created_at DESC""",
+                (bool(plans), skipped, position_id, overrides,
+                 trade.get("entry_date"), min((p["created"] for p in plans), default=None), position_id,
+                 trade["exit_date"], trade.get("created_at")),
+            )
+            return [dict(r) for r in cur.fetchall()]
 
 
 def get_red_flag_events(
@@ -4564,14 +4655,23 @@ def save_month_end_evaluation(portfolio_id: str, run_id: int, month_end: str,
                               signals: List[Dict]) -> List[Dict]:
     """Write the month-end's exit_rebalance signals and record it as evaluated,
     in one transaction (BLG-BE-251): a failure leaves neither, so the next run
-    starts clean and cannot restore a signal the user has dismissed."""
+    starts clean and cannot restore a signal the user has dismissed. A run that
+    already supplied the other market's month-end (ST-45, v9.21) gets a second
+    row, because a row holds one month-end."""
     ensure_momentum_signal_runs_table()
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
                 UPDATE momentum_signal_runs SET evaluated_month_end = %s
-                WHERE id = %s AND portfolio_id = %s
+                WHERE id = %s AND portfolio_id = %s AND evaluated_month_end IS NULL
             """, (month_end, run_id, portfolio_id))
+            if cur.rowcount == 0:
+                cur.execute("""
+                    INSERT INTO momentum_signal_runs
+                        (portfolio_id, run_date, completed_at, tickers_ranked, ranked_count, evaluated_month_end)
+                    SELECT portfolio_id, run_date, completed_at, tickers_ranked, ranked_count, %s
+                    FROM momentum_signal_runs WHERE id = %s AND portfolio_id = %s
+                """, (month_end, run_id, portfolio_id))
             created = [
                 create_rebalance_exit_signal(portfolio_id=portfolio_id, cur=cur, **signal)
                 for signal in signals
