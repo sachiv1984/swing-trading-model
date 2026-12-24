@@ -568,6 +568,28 @@ _TC_NOT_AN_OBJECT = (r"(?:was|were|has|had|of|in|to"
                      r"|from\b[^.!?;\n]{0,30}?"
                      r"(?<!\bfrom)(?<!\bthe)(?<!\ba)(?<!\ban)(?<!\byour)(?<!\bmy)(?<!\bthis)(?<!\bthat)"
                      rf"\s[a-z]+ed\s+{_TC_SUBJECT}\b(?!\s+to\b))")
+# BLG-AI-50 (v9.21; ruling 2026-12-24, AI Compliance & Governance Officer):
+# advice given directly to the reader, forms (10) and (11), and "Lower your
+# stop" at a sentence start. The verb's own object must be the subject: at
+# most four words between them, none of which starts another clause, so "You
+# should review WDC as its stop is breached" (a rule-based exit) passes.
+# _NOT_ADVISED_RE: "you" straight after a question word ("whether you should
+# lower your stop is set by your rules") or a denial ("I'm not suggesting you
+# should lower your stop") is not advice and passes.
+_TC_DIRECT_MODAL = r"(?:should|must|need\s+to|ought\s+to|have\s+to|had\s+better)"
+_TC_FIRST_PERSON = r"(?:I|we)"
+_TC_OBJECT_WORDS = (r"(?:(?!(?:as|because|since|if|when|whose|which|where|while|with|and|or|but|after|before|until"
+                    r"|once|given|for|is|are|was|were|has|had|have)\b)[\w'\u2019&-]+(?:\.[A-Z]+)?\s+){0,4}?")
+_DIRECT_ADVICE_RE = re.compile(
+    rf"\b(?:you\s+(?:really\s+|probably\s+|also\s+)?{_TC_DIRECT_MODAL}|{_TC_FIRST_PERSON}\s+would|{_TC_FIRST_PERSON}['\u2019]d)"
+    rf"\s+(?:(?!not\b|never\b)\w+\s+)?(?:{_TC_IMPERATIVE}|lower)\s+{_TC_OBJECT_WORDS}{_TC_SUBJECT}\b",
+    re.IGNORECASE)
+_NOT_ADVISED_RE = re.compile(
+    r"\b(?:whether|if|when|why|where|how(?:\s+(?:far|much|often))?)\s+$"
+    r"|(?:\b(?:not|cannot|never|no|nothing|nor)|n['\u2019]t)\b[^.!?;:,\n]{0,40}?"
+    r"\b(?:say|suggest|mean|imply|advis|tell|recommend|requir)\w*\s+(?:that\s+)?$",
+    re.IGNORECASE)
+_LOWER_YOUR_STOP = rf"lower\s+(?:your|the|this|that)\s+(?:[\w'\u2019&-]+(?:\.[A-Z]+)?\s+){{0,2}}?{_TC_SUBJECT}\b"
 _ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
     # (1) "Consider tightening stops ..." / "Think about tightening stops."
     rf"\b(?:consider|try|think about)\b{_TC_GAP % 25}\b{_TC_VERB}{_TC_GAP % 40}\b{_TC_SUBJECT}\b",
@@ -594,6 +616,9 @@ _ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
     rf"(?:a|another)\s+(?:second\s+|closer\s+|fresh\s+)?look\b",
     # (9) "Stops would benefit from tightening."
     rf"\b{_TC_SUBJECT}\b{_TC_GAP % 40}\b(?:would|could|might|may)\s+benefit\s+from\s+{_TC_GERUND}",
+    # (10) "I recommend lowering your stop." / "I'd suggest you lower the stop."
+    rf"\b{_TC_FIRST_PERSON}(?:['\u2019]d|\s+would)?\s+(?:also\s+|strongly\s+)?(?:recommend|suggest|advise)\s+"
+    rf"(?:(?:that\s+)?you\s+|to\s+)?(?:{_TC_GERUND}|{_TC_IMPERATIVE}|lower)\s+{_TC_OBJECT_WORDS}{_TC_SUBJECT}\b",
 )]
 # (6) "Perhaps revisit stop placement." — an imperative at the start of a
 # sentence (matched only at sentence starts, see _trading_change_found, so the
@@ -608,7 +633,9 @@ _ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
 _IMPERATIVE_START_RE = re.compile(
     rf"\s*(?:(?:[-*\u2022]\s+(?:\d+[.)]\s+)?|\d+[.)]\s+)(?:(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE})"
     rf"|(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE_BARE})\b"
-    rf"(?!\s+{_TC_NOT_AN_OBJECT}\b){_TC_GAP % 40}\b{_TC_SUBJECT}\b",
+    rf"(?!\s+{_TC_NOT_AN_OBJECT}\b){_TC_GAP % 40}\b{_TC_SUBJECT}\b"
+    # BLG-AI-50: "Lower your stop to $340." ("Lower stops led to …" still passes)
+    rf"|\s*(?:[-*\u2022]\s+|\d+[.)]\s+)?{_LOWER_YOUR_STOP}",
     re.IGNORECASE)
 # A″ (ii): a match inside the trader's or the notes' own past-tense words,
 # reported as such ("The trader wrote that a review of setups is warranted."),
@@ -718,6 +745,9 @@ def _trading_change_found(text: str, _recheck_breaks: bool = True) -> bool:
     # (sweep fix, as for form (6) below); a lowercase modal continuation
     # ("…noted that\nstops could be tightened.") stays reported, as ruled.
     soft_starts = {m.end() for m in _SOFT_START_RE.finditer(text)}
+    for m in _DIRECT_ADVICE_RE.finditer(text):
+        if not _NOT_ADVISED_RE.search(text[:m.start()]) and not _in_reported_speech(text, m.start()):
+            return True
     for pattern in (_TRADING_CHANGE_RE, *_ADVISORY_CHANGE_RES):
         for m in pattern.finditer(text):
             if (m.start() in soft_starts and _IMPERATIVE_WORD_RE.match(text, m.start())) \
@@ -765,6 +795,7 @@ def journal_summary_language_failures(text: Optional[str]) -> list:
     # declined. Any other one beside it may carry the advice ("Your stop
     # should not be widened. Tightening it would help."), so it is withheld,
     # as before the exemption.
+    text = _without_bold_marks(text)
     if not change and _trading_change_found(text) and _change_word_left(text):
         change = ["trading_change"]
     return found + change
@@ -898,6 +929,12 @@ def _sentence_suggests_change(sentence: str) -> bool:
     return _trading_change_found(_NEGATED_CHANGE_RE.sub(" ", sentence))
 
 
+def _without_bold_marks(text: str) -> str:
+    """The text as the reader sees it: "lower your **stop**" is checked as
+    "lower your stop" (BLG-AI-50). The app shows ** as bold (BLG-FE-374)."""
+    return re.sub(r"\*\*|__", "", text)
+
+
 def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optional[str] = None) -> list:
     """The failed §13.2 categories for one AI-written text ([] passes).
     Checked per sentence (";" ends a clause, as in _TC_GAP); a sentence that
@@ -907,6 +944,7 @@ def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optio
     requires (ESC-EXEC-20261120-01, 2026-11-20)."""
     if not isinstance(text, str) or not text:
         return []
+    text = _without_bold_marks(text)
     failed = False
     # A‴ (3): split where _trading_change_found ends a sentence.
     cuts = [0, *_sentence_ends(text), len(text)]

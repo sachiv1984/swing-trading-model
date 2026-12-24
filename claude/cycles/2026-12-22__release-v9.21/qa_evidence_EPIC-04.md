@@ -58,5 +58,5 @@ Last Updated: 2026-12-24
 ## Post-Merge Checks
 
 - **Debrief re-run (2026-12-24, production, prompt v1.4, two runs of six trades by the user):** 11 of 12 runs show a sentence and all 11 pass §13.2, the prescriptive scan and the stop-blame check. ST-32 AC 2 and ST-33 AC 1 and AC 2: met (BLG-AI-44, BLG-AI-41 complete). ST-34 AC 3: **not met**: one DELL sentence describes how the stop moved, accepted by the user as AI Compliance & Governance Officer on 2026-12-24, and BLG-AI-45 closed. Record: `docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run.
-- **Output sampling (2026-12-24):** the user reports that sampling was switched on for the production API, which was then built from `25ba34882` (it contains the merge). No sample has been read yet; ST-43's remainder stays under BLG-GOV-399.
-- **P1/P2 defects filed by these checks:** none
+- **Output sampling (2026-12-24):** the user reports that sampling was switched on for the production API, which was then built from `25ba34882` (it contains the merge). Six samples were read: with the 8 debriefs reviewed before, 14 outputs, none failing a §13 clause it was not already recorded against. ST-43's AC: met (BLG-GOV-399 complete; `docs/ops/ai_output_boundary_sample_audit_20261223.md`).
+- **P1/P2 defects filed by these checks:** BLG-AI-50 (P2): the §13.2 check passed direct advice ("You should lower your stop."), as it did before this EPIC. Fixed in a hotfix PR at the user's direction.

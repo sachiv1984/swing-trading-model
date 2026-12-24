@@ -898,9 +898,7 @@
       "owning_authority": "AI Compliance & Governance Officer",
       "resolved_by": "AI Compliance & Governance Officer (the user, in session)",
       "resolution_summary": "730 days stands; ST-22 cites docs/ops/ai_audit_log_retention_policy.md and adds a superseded note to docs/governance/ai_audit_log_retention_policy.md. No data or code change."
-    }
-  },
-  "deferred_escalations": {
+    },
     "ESC-EXEC-20260910-01": {
       "cycle": "2026-09-09__release-v9.3",
       "summary": "ST-22/EPIC-05 — genuine live-production AI-output boundary-language sample still pending (dry-run against illustrative examples satisfied the literal AC only)",
@@ -909,17 +907,20 @@
       "raised_utc": "2026-09-10T10:45:00Z",
       "sla_due_utc": "2026-09-13T10:45:00Z",
       "blocks_execution": false,
-      "disposition": "Deferred",
+      "disposition": "Resolved",
       "deferred_utc": "2026-09-14T12:42:04Z",
       "deferred_by": "AI Compliance & Governance Officer",
       "deferred_rationale": "72h SLA breached (~26h past due when reviewed); genuine live-production sample still structurally blocked in this execution environment (no DATABASE_URL, no ANTHROPIC_API_KEY — re-confirmed). Cannot mark Resolved without fabricating evidence. Cannot mark Accepted Risk — Strategy-boundary trigger type is barred from that disposition per shared_standards.md §4.",
       "deferred_trigger": "DEL-20261030-04 supplies 10 production ai_output_boundary_samples rows or grants a read (BLG-GOV-399); then resolve with the live sample.",
-      "resolution_summary": "Deferred, not Resolved — see docs/ops/ai_output_boundary_sample_audit_20260910.md Addendum (2026-09-14) and claude/backlog/backlog.md BLG-GOV-178/BLG-AI-06.",
+      "resolution_summary": "Live production sample reviewed: 14 outputs (11 debriefs, 1 daily briefing, 2 chat answers), none suggesting a stop, sizing or setup change. See docs/ops/ai_output_boundary_sample_audit_20261223.md. BLG-GOV-399 closed.",
       "reacknowledged_utc": "2026-10-30T17:28:46Z",
       "reacknowledged_by": "AI Compliance & Governance Officer (the user, in session; ST-23/EPIC-03, v9.14)",
-      "reacknowledgement_summary": "Deferred trigger met (BLG-AI-06 shipped v9.4). Re-deferred: the live sample needs a production DB read the execution environment lacks (DATABASE_URL is staging). New trigger: DEL-20261030-04 supplies 10 production ai_output_boundary_samples rows or a read; tracked by BLG-GOV-399. See docs/ops/ai_output_boundary_sample_audit_20260910.md addendum (2026-10-30)."
+      "reacknowledgement_summary": "Deferred trigger met (BLG-AI-06 shipped v9.4). Re-deferred: the live sample needs a production DB read the execution environment lacks (DATABASE_URL is staging). New trigger: DEL-20261030-04 supplies 10 production ai_output_boundary_samples rows or a read; tracked by BLG-GOV-399. See docs/ops/ai_output_boundary_sample_audit_20260910.md addendum (2026-10-30).",
+      "resolved_utc": "2026-12-24T08:45:00Z",
+      "resolved_by": "AI Compliance & Governance Officer (the user, in session)"
     }
   },
+  "deferred_escalations": {},
   "last_rebalance_cycle": "2026-12-22__scheduled",
   "last_rebalance_utc": "2026-12-22T21:03:30Z",
   "last_scheduled_rebalance_utc": "2026-12-22T21:03:30Z",
