@@ -137,7 +137,7 @@ class TestEachAiEndpointUnchangedBySamplingFailure:
 
         with patch.object(debrief_service, "ANTHROPIC_API_KEY", "k"), \
              patch.object(debrief_service, "get_trade_by_id", return_value=trade), \
-             patch.object(debrief_service, "get_red_flag_events", return_value={"items": []}), \
+             patch.object(debrief_service, "get_red_flag_events_for_trade", return_value=[]), \
              patch.object(debrief_service, "create_claude_audit_entry"), \
              patch.object(debrief_service, "create_trade_debrief", side_effect=fake_create), \
              patch.object(debrief_service, "_call_claude",

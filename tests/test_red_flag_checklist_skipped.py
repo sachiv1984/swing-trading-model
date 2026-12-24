@@ -143,6 +143,7 @@ class TestChecklistSkippedWriter:
             "ticker": "AAPL",
             "position_id": None,
             "context": {"source": "trade_plan", "plan_id": "plan-42", "unchecked_items": 3, "total_items": 5},
+            "once_per_plan": True,
         }
 
     @pytest.mark.parametrize("items", [_items([True, True, True]), []])

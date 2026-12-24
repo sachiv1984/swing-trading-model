@@ -3804,7 +3804,7 @@ Expect 6 columns, none nullable; `idx_momentum_signal_runs_portfolio_date` and t
 
 ### Addendum — `evaluated_month_end` (v2.79, 2026-12-23, BLG-BE-251)
 
-The month-end job sets this, on the run whose ranking it used, to the month-end it evaluated. NULL means the run was not used for one. The unique index allows one evaluation per portfolio and month-end, so a late job can catch up a missed month-end and a later run cannot evaluate it twice.
+The month-end job sets this, on the run whose ranking it used, to the month-end it evaluated. NULL means the run was not used for one. The unique index allows one evaluation per portfolio and month-end, so a late job can catch up a missed month-end and a later run cannot evaluate it twice. When one run supplies two month-ends (UK and US last sessions differ; ST-45, v9.21), the job adds a copy of the run's row for the second, because a row holds one.
 
 ```sql
 -- Up (v2.78 → v2.79); run by ensure_momentum_signal_runs_table() on first use
@@ -4406,6 +4406,41 @@ FROM us_earnings_calendar;
 
 ---
 
-**Document Version:** 2.85
+## DS-51 — red_flag_events.position_id lifecycle (v2.86, 2026-12-24)
+
+**Authority:** Data Model & Domain Schema Owner. ST-44 (BLG-BE-186) and ST-46 (BLG-BE-189), EPIC-05, v9.21. No DDL: it records when the existing nullable column is filled.
+
+| Event | `position_id` when written | Later |
+|---|---|---|
+| `pre_entry_override`, `source: trade_entry` | The new position | Does not change |
+| `pre_entry_override`, `source: trade_plan` | The plan's position, usually `NULL` | Set when the plan is linked: `update_trade_plan()` writing a `position_id` puts it on every override whose `context.plan_id` is that plan, if the plan still acknowledges the override |
+| `checklist_skipped` | The plan's position, usually `NULL` | Not set by linking. A later save of the linked plan with an unticked judgement item sets it, if it is still `NULL` |
+
+- **Finding a trade's events:** match `position_id`, or `context.plan_id` against the plans linked to the position (an override only while that plan's `pre_entry_override_acknowledged` is true). Never match by ticker alone.
+- **`checklist_skipped` is not set by linking** because `metrics_definitions.md` §Rules Followed reads a linked plan's saved checklist, and counts a position-linked event only once no plan is left.
+- **Overrides written before v9.21 have no `plan_id`**, so linking cannot reach them. Production, read 2026-12-24: 14 rows, all `trade_plan` overrides from 2026-05-26 to 2026-08-07, all with a `NULL` position. 6 of them were written within a second of saving a plan that is now linked to a position. The back-fill of those 6 is approved (`DEL-20261224-04`) and not run yet; the owner runs the SQL below.
+
+```sql
+-- Back-fill: matches an override to the plan saved within one second of it. Expect UPDATE 6.
+BEGIN;
+UPDATE red_flag_events e
+SET position_id = p.position_id,
+    context = e.context || jsonb_build_object('plan_id', p.id::text, 'backfilled', 'DEL-20261224-04')
+FROM trade_plans p
+WHERE e.event_type = 'pre_entry_override' AND e.context->>'source' = 'trade_plan'
+  AND e.position_id IS NULL AND NOT (e.context ? 'plan_id')
+  AND UPPER(p.ticker) = e.ticker AND p.position_id IS NOT NULL
+  AND p.pre_entry_override_acknowledged IS TRUE
+  AND e.created_at BETWEEN p.created_at AND p.created_at + INTERVAL '1 second';
+-- 6 rows: COMMIT;   any other number: ROLLBACK;
+
+-- Undo
+UPDATE red_flag_events SET position_id = NULL, context = context - 'plan_id' - 'backfilled'
+WHERE context->>'backfilled' = 'DEL-20261224-04';
+```
+
+---
+
+**Document Version:** 2.86
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: which runs write a marker (v2.85))
+**Last Review:** 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — DS-51: red_flag_events.position_id lifecycle (v2.86))

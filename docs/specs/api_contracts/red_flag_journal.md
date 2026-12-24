@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.2.0
-**Last Updated:** 2026-11-26 (ST-12, EPIC-02, v9.18, BLG-UX-19 — `checklist_skipped` counts judgement items only; items saved with `"auto": true` are not counted); prior — 2026-10-16 (ST-04, EPIC-01, v9.13, BLG-BE-182 — `checklist_skipped` written on incomplete-checklist plan saves; unwritten types marked); prior — 2026-05-22; prior history retained — see prior entries in version control
+**Version:** 1.3.0
+**Last Updated:** 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — plan overrides gain `plan_id` and, once linked, `position_id`; one `checklist_skipped` event per plan); prior — 2026-11-26 (ST-12, EPIC-02, v9.18, BLG-UX-19 — `checklist_skipped` counts judgement items only; items saved with `"auto": true` are not counted); prior — 2026-10-16 (ST-04, EPIC-01, v9.13, BLG-BE-182 — `checklist_skipped` written on incomplete-checklist plan saves; unwritten types marked); prior history retained — see prior entries in version control
 **Shipped:** v3.9 — ST-07, EPIC-03, cycle 2026-05-21__release-v3.9
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -67,7 +67,7 @@ Only `pre_entry_override` and `checklist_skipped` are written today. `tests/test
 | Value | Trigger |
 |-------|---------|
 | `pre_entry_override` | Operator acknowledged a `fail` or `warn` result from the SI-01 pre-entry validation panel |
-| `checklist_skipped` | A trade plan was created or updated with its entry checklist saved non-empty and incomplete (one event per such save) |
+| `checklist_skipped` | A trade plan was created or updated with its entry checklist saved non-empty and incomplete (at most one event per plan, v1.3.0) |
 | `stop_prompt_dismissed` | Operator dismissed a stop loss advisory prompt. Not yet recorded |
 | `drawdown_prompt_dismissed` | Operator dismissed a drawdown advisory prompt. Not yet recorded |
 
@@ -120,7 +120,7 @@ The `context` field is a free-form JSONB object. Common fields by event type:
 
 | event_type | Typical context fields |
 |------------|----------------------|
-| `pre_entry_override` | `source` (e.g. `"trade_plan"`), `override_acknowledged: true` |
+| `pre_entry_override` | `source` (`"trade_plan"` or `"trade_entry"`), `override_acknowledged: true`; from a trade plan also `plan_id` (v1.3.0; absent on older entries) |
 | `checklist_skipped` | `source: "trade_plan"`, `plan_id`, `unchecked_items` (integer), `total_items` (integer) |
 | `stop_prompt_dismissed` | `source`, `position_id` |
 | `drawdown_prompt_dismissed` | `source`, `drawdown_pct` (if available) |
@@ -137,13 +137,13 @@ Context is informational; callers must not depend on specific context fields for
 
 - Events are returned in reverse chronological order (`created_at DESC`).
 - An empty `items` array is a valid response when no events match the filter.
-- `position_id` may be null when the event was not associated with an open position (e.g. pre-entry override before position entry).
+- `position_id` may be null when the event was not associated with an open position (e.g. pre-entry override before position entry). A plan's override gains it when the plan is linked (v1.3.0); entries from before v9.21 name no plan, so they stay null.
 - The `since` filter is inclusive — events with `created_at == since` are included.
 - Ticker filtering is case-insensitive — `aapl` and `AAPL` return the same results.
 
 ### Write Path (Internal)
 
-The `create_red_flag_event` function in `backend/database.py` is the only authorised write path. It is invoked by SI-01 (pre-entry override acknowledgement, `trade_plans.py::_maybe_write_override_event`) and by `POST /trade-plans` and `PUT /trade-plans/{id}` when the saved checklist is incomplete (`trade_plans.py::_maybe_write_checklist_skipped_event`, v1.1.0). An update that does not include `checklist_items` writes nothing. Both writes are non-blocking: the plan is saved even if the event write fails. This endpoint has no write surface; it is GET-only.
+The `create_red_flag_event` function in `backend/database.py` is the only authorised write path. It is invoked by SI-01 (pre-entry override acknowledgement, `trade_plans.py::_maybe_write_override_event`) and by `POST /trade-plans` and `PUT /trade-plans/{id}` when the saved checklist is incomplete (`trade_plans.py::_maybe_write_checklist_skipped_event`, v1.1.0). An update that does not include `checklist_items` writes nothing. *(v1.3.0)* A plan has at most one `checklist_skipped` event however often it is saved: a later save returns the first event, whose counts stay as first recorded, and adds the position to it if the plan has been linked since. When a plan is linked to a position, `database.link_override_events_to_position` puts that position on the plan's `pre_entry_override` events, unless the plan no longer acknowledges the override (`data_model.md` DS-51); a failure there is recorded as a failed event write and does not fail the save. Both writes are non-blocking: the plan is saved even if the event write fails. This endpoint has no write surface; it is GET-only.
 
 ---
 
@@ -170,6 +170,7 @@ Indexes: `event_type`, `UPPER(ticker)`, `created_at DESC`.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.3.0 | 2026-12-24 | ST-44 (BLG-BE-186, EPIC-05, v9.21): a trade plan's `pre_entry_override` context gains `plan_id`, and the event gains `position_id` when the plan is linked. ST-46 (BLG-BE-189; ruling `DEL-20261224-01`): at most one `checklist_skipped` event per plan, keeping its first counts; it was one per save. No endpoint or schema change |
 | 1.2.0 | 2026-11-26 | ST-12 (BLG-UX-19, EPIC-02, v9.18): `checklist_skipped` counts only items without `"auto": true` (judgement items), per `ESC-EXEC-20261126-01` (Product Owner and Head of UX & Design, 2026-11-26). Tests: `tests/test_red_flag_checklist_skipped.py`. No endpoint change. |
 | 1.1.0 | 2026-10-16 | ST-04 (BLG-BE-182, EPIC-01, v9.13): `checklist_skipped` is now written, once per trade-plan create or update that saves a non-empty, incomplete checklist; context `source`, `plan_id`, `unchecked_items`, `total_items`. `stop_prompt_dismissed` and `drawdown_prompt_dismissed` are marked not yet recorded. No endpoint change. |
 | 1.0.0 | 2026-05-22 | Initial contract authored — spec debt closure for SI-03 (shipped v3.9). Content extracted from portfolio_endpoints.md §GET /portfolio/red-flag-journal and expanded with data model, context field notes, and write path documentation. BLG-SPEC-33. Authority: API Contracts & Documentation Owner (OA-02, 2026-05-22__scheduled). |

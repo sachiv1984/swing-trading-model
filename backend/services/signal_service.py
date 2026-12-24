@@ -10,7 +10,7 @@ Business logic for momentum signal generation including:
 All functions are independent of FastAPI for maximum testability.
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 from datetime import datetime, timedelta, timezone
 import pandas as pd
 
@@ -431,33 +431,52 @@ MOMENTUM_RUN_HOUR_UTC = 16          # daily-snapshot.yml: runs from then on coun
 MONTH_END_CATCH_UP_DAYS = 7         # how long a missed month-end can still be evaluated
 
 
-def _month_end_to_evaluate(now: datetime) -> Optional[datetime]:
-    """The latest month-end whose evaluation time (22:45 UTC that day) has
-    passed, if that was at most MONTH_END_CATCH_UP_DAYS ago. Otherwise None."""
+MARKETS = ("US", "UK")
+
+
+def _month_ends_to_evaluate(now: datetime) -> List[Tuple[datetime, List[str]]]:
+    """The month-ends whose evaluation time (22:45 UTC that day) has passed, at
+    most MONTH_END_CATCH_UP_DAYS ago, oldest first, each with the markets it is
+    the month-end of. Usually one; two when the exchanges' last sessions differ
+    (August 2026: UK 28th, US 31st)."""
     hour, minute = MONTH_END_JOB_TIME_UTC
-    for days_back in range(MONTH_END_CATCH_UP_DAYS + 1):
+    found = []
+    for days_back in range(MONTH_END_CATCH_UP_DAYS, -1, -1):
         due = (now - timedelta(days=days_back)).replace(hour=hour, minute=minute, second=0, microsecond=0)
-        if due <= now and _is_rebalance_day(due):
-            return due
-    return None
+        markets = rebalance_markets(due)
+        if due <= now and markets:
+            found.append((due, markets))
+    return found
 
 
-def _is_rebalance_day(day: datetime) -> bool:
-    """True if the month-end job evaluates §8.4 for `day`: a weekday that is the
-    last trading day of its month. The weekday test matters because
-    _is_last_trading_day_of_month is also True for a weekend that ends a month."""
-    return day.weekday() < 5 and _is_last_trading_day_of_month(day)
+def rebalance_markets(day: datetime) -> List[str]:
+    """The markets for which `day` is the last trading day of its month (§8.4)."""
+    return [m for m in MARKETS if _is_last_trading_day_of_month(day, m)]
+
+
+def _is_last_trading_day_of_month(check_date: datetime, market: str) -> bool:
+    """True if `check_date` is a session of the market's exchange and its next
+    session is in another month (ST-45, BLG-BE-187, v9.21: exchange holidays,
+    not weekends only)."""
+    from services.uk_market_calendar import is_session
+    d = check_date.date()
+    if not is_session(d, market):
+        return False
+    nxt = d + timedelta(days=1)
+    while not is_session(nxt, market):
+        nxt += timedelta(days=1)
+    return nxt.month != d.month
 
 
 def next_rebalance(today: datetime, market: str) -> Dict:
-    """The next month-end rebalance evaluation day on or after `today`, and how
-    many trading days are left to it (0 on the day itself), for GET /positions
-    (ST-01, BLG-FEAT-105). Uses the month-end job's own test. `market` is not
-    used yet: ST-45 (BLG-BE-187) gives each market its exchange calendar here."""
+    """The market's next month-end rebalance evaluation day on or after `today`,
+    and how many of its trading days are left to it (0 on the day itself), for
+    GET /positions (ST-01, BLG-FEAT-105). Uses the month-end job's own test."""
+    from services.uk_market_calendar import is_session
     day, trading_days = today, 0
-    while not _is_rebalance_day(day):
+    while not _is_last_trading_day_of_month(day, market):
         day += timedelta(days=1)
-        if day.weekday() < 5:
+        if is_session(day.date(), market):
             trading_days += 1
     return {
         "next_rebalance_date": day.strftime('%Y-%m-%d'),
@@ -478,15 +497,15 @@ def add_month_end_ranking_fields(positions: List[Dict]) -> None:
     if not positions:
         return
     now = datetime.now(timezone.utc)
-    run, rebalance_from = None, now
+    run, rebalance_from = None, {}   # market -> its month-end not yet evaluated
     try:
         portfolio = get_portfolio()
         if portfolio:
             run = get_latest_momentum_signal_run(str(portfolio['id']))
-            due = _month_end_to_evaluate(now)
-            if due and due.date() < now.date() and not is_month_end_evaluated(
-                    str(portfolio['id']), due.strftime('%Y-%m-%d')):
-                rebalance_from = due
+            for due, markets in _month_ends_to_evaluate(now):
+                if due.date() < now.date() and not is_month_end_evaluated(
+                        str(portfolio['id']), due.strftime('%Y-%m-%d')):
+                    rebalance_from.update(dict.fromkeys(markets, due))
     except Exception as exc:
         print(f"⚠️  Could not read the latest momentum ranking or month-end evaluation: {exc}")
     ranking = run["tickers_ranked"] if run else []
@@ -499,7 +518,7 @@ def add_month_end_ranking_fields(positions: List[Dict]) -> None:
         pos["in_top_ranking"] = in_ranking if run else None
         pos["momentum_rank"] = ranking.index(ticker) + 1 if in_ranking else None
         pos["ranking_run_date"] = run["run_date"] if run else None
-        pos.update(next_rebalance(rebalance_from, pos["market"]))
+        pos.update(next_rebalance(rebalance_from.get(pos["market"], now), pos["market"]))
 
 
 def _ranking_window(month_end: datetime):
@@ -517,23 +536,6 @@ def _opened_after(pos: Dict, day: datetime) -> bool:
     """True if the position's entry date is after `day`. Unknown: False."""
     entry = pos.get('entry_date')
     return bool(entry) and str(entry)[:10] > day.strftime('%Y-%m-%d')
-
-
-def _is_last_trading_day_of_month(check_date: datetime) -> bool:
-    """Return True if check_date is the last trading day of its calendar month.
-
-    Uses a simple rule: it is the last trading day if the next calendar
-    day that is not Saturday/Sunday falls in the following month.
-    Public holidays are not modelled (acceptable per spec — AC-03 requires
-    only weekend awareness).
-    """
-    import calendar
-    d = check_date.date()
-    next_day = d + __import__('datetime').timedelta(days=1)
-    # Skip weekends on the 'next trading day' check
-    while next_day.weekday() >= 5:
-        next_day += __import__('datetime').timedelta(days=1)
-    return next_day.month != d.month
 
 
 def _in_grace_period(pos: Dict, today) -> bool:
@@ -568,10 +570,12 @@ def generate_rebalance_exit_signals() -> Dict:
     ESC-EXEC-20261016-01).
 
     Logic:
-      1. Find the month-end to evaluate: the latest one whose 22:45 UTC job time
-         has passed, up to 7 days ago, so a run GitHub starts after midnight
+      1. Find the month-end to evaluate: one whose 22:45 UTC job time has
+         passed, up to 7 days ago, so a run GitHub starts after midnight
          still evaluates it and a missed one is caught up (BLG-BE-251). None, or
          already evaluated: return early. "Today" below is that month-end.
+         Each market has its own last session (ST-45, BLG-BE-187); when they
+         differ, each date is evaluated for its own market's positions.
       2. Read today's momentum ranking from the completion marker the
          momentum signal run (generate_momentum_signals) writes once it has
          saved its signals (DS-39): the tickers it ranked, so dismissing or
@@ -592,8 +596,8 @@ def generate_rebalance_exit_signals() -> Dict:
       5. Returns summary + list of exit_rebalance signals created.
     """
     now = datetime.now()
-    today = _month_end_to_evaluate(now)
-    if today is None:
+    due = _month_ends_to_evaluate(now)
+    if not due:
         return {
             "run_date": now.strftime('%Y-%m-%d'),
             "is_last_trading_day": False,
@@ -606,8 +610,10 @@ def generate_rebalance_exit_signals() -> Dict:
         raise ValueError("Portfolio not found")
 
     portfolio_id = str(portfolio['id'])
-    month_end_str = today.strftime('%Y-%m-%d')
-    if is_month_end_evaluated(portfolio_id, month_end_str):
+    pending = [(day, markets) for day, markets in due
+               if not is_month_end_evaluated(portfolio_id, day.strftime('%Y-%m-%d'))]
+    if not pending:
+        month_end_str = due[-1][0].strftime('%Y-%m-%d')
         return {
             "run_date": month_end_str,
             "is_last_trading_day": True,
@@ -616,6 +622,26 @@ def generate_rebalance_exit_signals() -> Dict:
             "message": f"Month-end {month_end_str} was already evaluated — no action taken",
         }
 
+    results = [_evaluate_month_end(portfolio_id, day, markets, now) for day, markets in pending]
+    if len(results) == 1:
+        return results[0]
+    # Two month-ends at once: the latest one's date, both ones' signals, and a
+    # missing run on either still reported.
+    combined = {
+        **results[-1],
+        "signals_created": sum(r["signals_created"] for r in results),
+        "exit_rebalance_signals": [row for r in results for row in r.get("exit_rebalance_signals", [])],
+    }
+    missing = [r["message"] for r in results if r.get("screener_run_missing")]
+    if missing:
+        combined.update(screener_run_missing=True, message="; ".join(missing))
+    return combined
+
+
+def _evaluate_month_end(portfolio_id: str, today: datetime, markets: List[str], now: datetime) -> Dict:
+    """Steps 2 to 5 of generate_rebalance_exit_signals for one month-end and
+    the markets it belongs to."""
+    month_end_str = today.strftime('%Y-%m-%d')
     # Today's momentum ranking (§8.4), from the completion marker the momentum
     # signal run writes once it has saved its signals (DS-39, ST-30/ST-32,
     # BLG-OPS-190/BLG-OPS-192). No marker today means the run is missing or did
@@ -646,6 +672,10 @@ def generate_rebalance_exit_signals() -> Dict:
     for pos in positions:
         pos = decimal_to_float(pos)
         ticker = pos['ticker']
+
+        # Another market's month-end is another day (ST-45).
+        if pos['market'] not in markets:
+            continue
 
         # Not held on the month-end (late or catch-up run).
         if _opened_after(pos, today):

@@ -148,32 +148,46 @@ class TestJournalContextForTrade:
     the trade's entry_note/exit_note (the fields the UI itself labels
     "Trade Journal") and Red Flag Journal events -- not one or the other."""
 
+    _LINKED = {"ticker": "AAPL", "portfolio_id": "pf-1", "position_id": "pos-1",
+               "entry_date": "2026-07-02", "exit_date": "2026-07-20"}
+
+    def test_flags_are_read_for_the_trade_not_the_ticker(self):
+        """ST-44 (BLG-BE-186): the read is bounded by the trade's own window."""
+        with patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[]) as read:
+            _journal_context_for_trade(self._LINKED)
+        read.assert_called_once_with(self._LINKED)
+
+    def test_a_trade_without_a_position_reads_no_flags(self):
+        with patch("services.debrief_service.get_red_flag_events_for_trade") as read:
+            assert _journal_context_for_trade({**self._LINKED, "position_id": None}) == "None"
+        read.assert_not_called()
+
     def test_includes_entry_and_exit_notes_when_present(self):
         trade = {"ticker": "AAPL", "entry_note": "Broke out on volume.", "exit_note": "Hit target."}
-        with patch("services.debrief_service.get_red_flag_events", return_value={"items": []}):
+        with patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[]):
             ctx = _journal_context_for_trade(trade)
         assert "Broke out on volume." in ctx
         assert "Hit target." in ctx
 
     def test_includes_red_flag_events_when_present(self):
-        trade = {"ticker": "AAPL", "entry_note": None, "exit_note": None}
-        events = {"items": [{"event_type": "pre_entry_override"}]}
-        with patch("services.debrief_service.get_red_flag_events", return_value=events):
+        trade = {**self._LINKED, "entry_note": None, "exit_note": None, **self._LINKED}
+        events = [{"event_type": "pre_entry_override"}]
+        with patch("services.debrief_service.get_red_flag_events_for_trade", return_value=events):
             ctx = _journal_context_for_trade(trade)
         assert "pre_entry_override" in ctx
-        assert "1 recent flag" in ctx
+        assert "1 flag(s) recorded for this trade" in ctx
 
     def test_includes_both_sources_together_when_both_present(self):
-        trade = {"ticker": "AAPL", "entry_note": "Broke out on volume.", "exit_note": None}
-        events = {"items": [{"event_type": "pre_entry_override"}]}
-        with patch("services.debrief_service.get_red_flag_events", return_value=events):
+        trade = {"ticker": "AAPL", "entry_note": "Broke out on volume.", "exit_note": None, **self._LINKED}
+        events = [{"event_type": "pre_entry_override"}]
+        with patch("services.debrief_service.get_red_flag_events_for_trade", return_value=events):
             ctx = _journal_context_for_trade(trade)
         assert "Broke out on volume." in ctx
         assert "pre_entry_override" in ctx
 
     def test_blank_or_whitespace_only_notes_are_treated_as_absent(self):
         trade = {"ticker": "AAPL", "entry_note": "   ", "exit_note": ""}
-        with patch("services.debrief_service.get_red_flag_events", return_value={"items": []}):
+        with patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[]):
             ctx = _journal_context_for_trade(trade)
         assert ctx == "None"
 
@@ -182,8 +196,8 @@ class TestJournalContextForTrade:
         assert _journal_context_for_trade(trade) == "None"
 
     def test_red_flag_lookup_failure_does_not_drop_notes(self):
-        trade = {"ticker": "AAPL", "entry_note": "Broke out on volume.", "exit_note": None}
-        with patch("services.debrief_service.get_red_flag_events", side_effect=Exception("db down")):
+        trade = {"ticker": "AAPL", "entry_note": "Broke out on volume.", "exit_note": None, **self._LINKED}
+        with patch("services.debrief_service.get_red_flag_events_for_trade", side_effect=Exception("db down")):
             ctx = _journal_context_for_trade(trade)
         assert "Broke out on volume." in ctx
 
@@ -200,7 +214,7 @@ class TestGenerateTradeDebriefSequencing:
 
     @patch("services.debrief_service.create_claude_audit_entry")
     @patch("services.debrief_service.create_trade_debrief")
-    @patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+    @patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[])
     @patch("services.debrief_service.get_trade_plans_by_position", return_value=[])
     @patch("services.debrief_service.get_trade_by_id")
     @patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key")
@@ -225,7 +239,7 @@ class TestGenerateTradeDebriefSequencing:
 
     @patch("services.debrief_service.create_claude_audit_entry")
     @patch("services.debrief_service.create_trade_debrief")
-    @patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+    @patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[])
     @patch("services.debrief_service.get_trade_plans_by_position", return_value=[])
     @patch("services.debrief_service.get_trade_by_id")
     @patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key")
@@ -251,7 +265,7 @@ class TestGenerateTradeDebriefSequencing:
 
     @patch("services.debrief_service.create_claude_audit_entry")
     @patch("services.debrief_service.create_trade_debrief")
-    @patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+    @patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[])
     @patch("services.debrief_service.get_trade_plans_by_position", return_value=[])
     @patch("services.debrief_service.get_trade_by_id")
     @patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key")
@@ -284,7 +298,7 @@ class TestGenerateTradeDebriefSequencing:
 
     @patch("services.debrief_service.create_claude_audit_entry")
     @patch("services.debrief_service.create_trade_debrief")
-    @patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+    @patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[])
     @patch("services.debrief_service.get_trade_plans_by_position", return_value=[])
     @patch("services.debrief_service.get_trade_by_id")
     @patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key")
@@ -466,7 +480,7 @@ class TestNumericCheckAcceptsDerivedR:
 class TestPromptIncludesTrailingStopContext:
     @patch("services.debrief_service.create_claude_audit_entry")
     @patch("services.debrief_service.create_trade_debrief")
-    @patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+    @patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[])
     @patch("services.debrief_service.get_position_by_id")
     @patch("services.debrief_service.get_trade_plans_by_position")
     @patch("services.debrief_service.get_trade_by_id")
@@ -588,7 +602,7 @@ class TestRMeasuredFromThePlanStop:
 
 @patch("services.debrief_service.create_claude_audit_entry")
 @patch("services.debrief_service.create_trade_debrief")
-@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[])
 @patch("services.debrief_service.get_position_by_id")
 @patch("services.debrief_service.get_trade_plans_by_position")
 @patch("services.debrief_service.get_trade_by_id")
@@ -630,7 +644,7 @@ def test_focus_area_prompt_gets_the_same_plan_stop_figures(
 ])
 @patch("services.debrief_service.create_claude_audit_entry")
 @patch("services.debrief_service.create_trade_debrief")
-@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[])
 @patch("services.debrief_service.get_position_by_id")
 @patch("services.debrief_service.get_trade_plans_by_position")
 @patch("services.debrief_service.get_trade_by_id")
@@ -792,7 +806,7 @@ class TestNoteNumbersAreSourced:
 ])
 @patch("services.debrief_service.create_claude_audit_entry")
 @patch("services.debrief_service.create_trade_debrief")
-@patch("services.debrief_service.get_red_flag_events", return_value={"items": []})
+@patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[])
 @patch("services.debrief_service.get_position_by_id")
 @patch("services.debrief_service.get_trade_plans_by_position")
 @patch("services.debrief_service.get_trade_by_id")
@@ -856,7 +870,7 @@ def _capture_prompt(trade, plans, position):
          patch("services.debrief_service.get_trade_by_id", return_value=dict(trade)), \
          patch("services.debrief_service.get_trade_plans_by_position", return_value=plans), \
          patch("services.debrief_service.get_position_by_id", return_value=dict(position)), \
-         patch("services.debrief_service.get_red_flag_events", return_value={"items": []}), \
+         patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[]), \
          patch("services.debrief_service.create_trade_debrief", return_value={
              "summary_text": "x", "focus_area_text": None, "generation_status": "ok",
              "model_version": "m", "prompt_version": "v1.4", "generated_at": None}), \
@@ -1036,7 +1050,7 @@ def _run_debrief(trade, position, outputs):
          patch("services.debrief_service.get_trade_by_id", return_value=dict(trade)), \
          patch("services.debrief_service.get_trade_plans_by_position", return_value=[]), \
          patch("services.debrief_service.get_position_by_id", return_value=dict(position)), \
-         patch("services.debrief_service.get_red_flag_events", return_value={"items": []}), \
+         patch("services.debrief_service.get_red_flag_events_for_trade", return_value=[]), \
          patch("services.debrief_service.create_trade_debrief",
                side_effect=lambda *a, **k: {**a[-1], "generated_at": None}) as create, \
          patch("services.debrief_service.create_claude_audit_entry") as audit, \

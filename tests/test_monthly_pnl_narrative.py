@@ -581,3 +581,34 @@ class TestUsageCountRule:
         for r in svc.TERMINAL_RESULTS:
             assert f"'{r}'" in src
         assert "fail\\\\_fallback:%%" in src
+
+
+# ─── ST-47 (BLG-BE-191, v9.21): restatement status unknown ─────────────────
+
+class TestRestatementUnknown:
+    """The report omits the restatement fields when the snapshot store fails.
+    Ruling DEL-20261224-02: refuse, no model call, nothing stored or counted."""
+
+    _MONTHS = [{k: v for k, v in m.items() if not k.startswith("restated")} for m in MONTHS]
+
+    def test_missing_status_is_never_read_as_not_restated(self):
+        with pytest.raises(NarrativeUnavailable):
+            build_inputs(YEAR, self._MONTHS, today=TODAY)
+
+    def test_one_unknown_month_is_enough(self):
+        with pytest.raises(NarrativeUnavailable):
+            build_inputs(YEAR, MONTHS[:2] + self._MONTHS[2:], today=TODAY)
+
+    @pytest.mark.parametrize("regenerate", [False, True])
+    def test_generate_refuses_before_any_model_call(self, flow, regenerate):
+        with patch.object(svc, "get_monthly_pnl_report", return_value={"months": self._MONTHS}), \
+             patch.object(svc, "_call_claude") as call, pytest.raises(NarrativeUnavailable):
+            generate_narrative(YEAR, regenerate=regenerate)
+        call.assert_not_called()
+        for name in ("upsert", "audit", "count"):
+            flow[name].assert_not_called()
+
+    def test_get_returns_no_summary(self, flow):
+        flow["get_stored"].return_value = {"narrative": "old", "source": "ai", "generated_at": None}
+        with patch.object(svc, "get_monthly_pnl_report", return_value={"months": self._MONTHS}):
+            assert get_stored_narrative(YEAR)["narrative"] is None

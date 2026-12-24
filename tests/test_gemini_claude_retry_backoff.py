@@ -19,19 +19,19 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
 
-import httpx
+import httpx2
 import anthropic
 
 import services.gemini_service as gemini_service  # noqa: E402
 
 
 def _request():
-    return httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    return httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
 
 
 def _rate_limit_error():
     return anthropic.RateLimitError(
-        "rate limited", response=httpx.Response(429, request=_request()), body=None
+        "rate limited", response=httpx2.Response(429, request=_request()), body=None
     )
 
 
@@ -45,13 +45,13 @@ def _connection_error():
 
 def _server_error():
     return anthropic.InternalServerError(
-        "server error", response=httpx.Response(500, request=_request()), body=None
+        "server error", response=httpx2.Response(500, request=_request()), body=None
     )
 
 
 def _bad_request_error():
     return anthropic.BadRequestError(
-        "bad request", response=httpx.Response(400, request=_request()), body=None
+        "bad request", response=httpx2.Response(400, request=_request()), body=None
     )
 
 

@@ -67,9 +67,9 @@ def test_no_run_or_failed_read_gives_nulls_and_keeps_the_date(run):
 
 @pytest.mark.parametrize("now, evaluated, date, days", [
     (datetime(2026, 12, 1, 11), False, "2026-11-30", 0),   # the real late job, not run yet
-    (datetime(2026, 12, 1, 12), True, "2026-12-31", 22),   # once it has run
+    (datetime(2026, 12, 1, 12), True, "2026-12-31", 21),   # once it has run
     (datetime(2026, 12, 7, 23), False, "2026-11-30", 0),   # last day it can still run
-    (datetime(2026, 12, 8, 0), False, "2026-12-31", 17),   # too late: never evaluated
+    (datetime(2026, 12, 8, 0), False, "2026-12-31", 16),   # too late: never evaluated
     (datetime(2026, 11, 30, 23), False, "2026-11-30", 0),
 ])
 def test_a_month_end_not_yet_evaluated_stays_the_next_rebalance(now, evaluated, date, days):
@@ -83,15 +83,15 @@ def test_no_positions_reads_nothing():
 
 
 @pytest.mark.parametrize("today, date, days", [
-    (datetime(2026, 12, 22), "2026-12-31", 7),
+    (datetime(2026, 12, 22), "2026-12-31", 6),
     (datetime(2026, 12, 28), "2026-12-31", 3),
     (datetime(2026, 12, 29), "2026-12-31", 2),
     (datetime(2026, 12, 31, 23, 59), "2026-12-31", 0),
-    (datetime(2027, 1, 1), "2027-01-29", 20),
+    (datetime(2027, 1, 1), "2027-01-29", 19),
     (datetime(2026, 8, 29), "2026-08-31", 1),   # Saturday, month ends on Monday
     (datetime(2026, 5, 29), "2026-05-29", 0),   # Friday, month ends on Sunday
-    (datetime(2026, 5, 30), "2026-06-30", 22),  # that weekend: the job never runs on it
-    (datetime(2026, 5, 31), "2026-06-30", 22),
+    (datetime(2026, 5, 30), "2026-06-30", 21),  # that weekend: the job never runs on it
+    (datetime(2026, 5, 31), "2026-06-30", 21),
 ])
 def test_next_rebalance(today, date, days):
     assert ss.next_rebalance(today, "US") == {
@@ -101,7 +101,26 @@ def test_next_rebalance(today, date, days):
 @pytest.mark.parametrize("month_end", [datetime(2026, m, 1) for m in range(1, 13)])
 def test_next_rebalance_is_the_day_the_job_evaluates(month_end):
     due = datetime.strptime(ss.next_rebalance(month_end, "US")["next_rebalance_date"], "%Y-%m-%d")
-    assert ss._month_end_to_evaluate(due.replace(hour=23)).date() == due.date()
+    assert [d.date() for d, m in ss._month_ends_to_evaluate(due.replace(hour=23)) if "US" in m] == [due.date()]
+
+
+@pytest.mark.parametrize("today, market, date, days", [
+    (datetime(2026, 8, 27), "UK", "2026-08-28", 1),
+    (datetime(2026, 8, 27), "US", "2026-08-31", 2),
+    (datetime(2026, 8, 31), "UK", "2026-09-30", 22),   # Summer holiday: UK month-end was Friday
+    (datetime(2027, 5, 27), "US", "2027-05-28", 1),
+    (datetime(2026, 12, 22), "UK", "2026-12-31", 5),   # 25 and 28 December closed
+])
+def test_next_rebalance_uses_the_markets_own_calendar(today, market, date, days):
+    assert ss.next_rebalance(today, market) == {
+        "next_rebalance_date": date, "trading_days_to_rebalance": days}
+
+
+def test_an_unevaluated_month_end_is_kept_for_its_own_market_only():
+    rows = _rows(("NVDA", "US"), ("GSK", "UK"))
+    _add(rows, now=datetime(2026, 8, 31, 12, tzinfo=timezone.utc), evaluated=False)
+    assert [(r["next_rebalance_date"], r["trading_days_to_rebalance"]) for r in rows] == [
+        ("2026-08-31", 0), ("2026-08-28", 0)]
 
 
 def test_latest_run_query_result_shape():

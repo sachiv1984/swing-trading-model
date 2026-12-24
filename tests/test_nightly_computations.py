@@ -218,28 +218,23 @@ def _marker(tickers, run_date="2026-06-30"):
 def test_RX01_non_rebalance_day_no_signals():
     """RX-01: Mid-month weekday → _is_last_trading_day returns False; no signals generated."""
     mid_month = datetime(2026, 6, 15)  # Monday, 15 June 2026
-    assert not _is_last_trading_day_of_month(mid_month)
+    assert not _is_last_trading_day_of_month(mid_month, "US")
 
 
 def test_RX_last_trading_day_detection_end_of_june():
     """RX-aux: 30 June 2026 is a Tuesday (next weekday is 1 July → different month)."""
     end_of_june = datetime(2026, 6, 30)
-    assert _is_last_trading_day_of_month(end_of_june)
+    assert _is_last_trading_day_of_month(end_of_june, "US")
 
 
 def test_RX_last_trading_day_detection_skips_weekend():
-    """RX-aux: When month ends on Sunday (May 31 2026), the function marks
-    both Friday May 29 and Saturday May 30 as 'last trading day' because
-    it only checks that the next non-weekend calendar day is in the next month.
-    The function does NOT validate that check_date itself is a weekday — it
-    is called from a scheduled job that only runs on weekdays in production.
-    Thursday May 28 must NOT be detected as last trading day (May 29 is a
-    non-weekend day in the same month).
-    """
+    """RX-aux: May 2026 ends on a Sunday, so Friday 29 May is the last session;
+    the weekend days are not sessions (ST-45, BLG-BE-187, v9.21)."""
     thursday = datetime(2026, 5, 28)    # Thursday — next weekday = Friday May 29 (same month)
     friday_before = datetime(2026, 5, 29)  # Friday — next weekday = June 1 (next month)
-    assert not _is_last_trading_day_of_month(thursday)
-    assert _is_last_trading_day_of_month(friday_before)
+    assert not _is_last_trading_day_of_month(thursday, "US")
+    assert _is_last_trading_day_of_month(friday_before, "US")
+    assert not _is_last_trading_day_of_month(datetime(2026, 5, 30), "US")
 
 
 def test_RX01_generate_returns_early_on_non_rebalance_day(database_stub):

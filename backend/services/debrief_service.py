@@ -44,7 +44,7 @@ from database import (
     get_trade_by_id,
     get_position_by_id,
     get_trade_plans_by_position,
-    get_red_flag_events,
+    get_red_flag_events_for_trade,
     create_trade_debrief,
     get_trade_debrief_by_trade_id,
     create_claude_audit_entry,
@@ -727,8 +727,9 @@ def _journal_context_for_trade(trade: dict) -> str:
          TradeHistoryTable.js -- the more literal reading of "journal
          entries") -- included first since it reflects the user's own
          contemporaneous reflection, the highest-signal context available;
-      2. Red Flag Journal events for this ticker (the pre-existing
-         implementation) -- system-detected compliance flags remain
+      2. The trade's own Red Flag Journal events (ST-44, BLG-BE-186, v9.21:
+         by position or linked plan and inside the trade's window, no longer
+         the ticker's latest five) -- system-detected compliance flags remain
          valuable context for the focus-area recommendation and are not
          dropped.
     Both are free text / labels, not numbers -- adding entry/exit notes
@@ -743,16 +744,14 @@ def _journal_context_for_trade(trade: dict) -> str:
     if exit_note:
         parts.append(f"Exit note: \"{exit_note}\"")
 
-    ticker = trade.get("ticker")
-    if ticker:
+    if trade.get("position_id") and trade.get("exit_date"):
         try:
-            result = get_red_flag_events(page=1, page_size=5, ticker=ticker)
-            events = result.get("items") or []
+            events = get_red_flag_events_for_trade(trade)
         except Exception:
             events = []
         if events:
             labels = [ev.get("event_type", "flag") for ev in events[:3]]
-            parts.append(f"{len(events)} recent flag(s) for this ticker: {', '.join(labels)}")
+            parts.append(f"{len(events)} flag(s) recorded for this trade: {', '.join(labels)}")
 
     return " ".join(parts) if parts else "None"
 

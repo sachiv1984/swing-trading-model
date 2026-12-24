@@ -64,8 +64,9 @@ def _job(store, now, positions=(HELD,)):
     (datetime(2026, 5, 31, 23, 0), "2026-05-29"),      # month ends on a Sunday
 ])
 def test_month_end_to_evaluate(now, expected):
-    due = ss._month_end_to_evaluate(now)
-    assert (due and due.strftime("%Y-%m-%d")) == expected
+    due = ss._month_ends_to_evaluate(now)
+    assert [(d.strftime("%Y-%m-%d"), m) for d, m in due] == (
+        [(expected, ["US", "UK"])] if expected else [])
 
 
 @pytest.mark.parametrize("month_end, start, end", [
@@ -73,6 +74,9 @@ def test_month_end_to_evaluate(now, expected):
     (datetime(2027, 1, 29, 22, 45), datetime(2027, 1, 29, 16), datetime(2027, 2, 2)),  # Friday
     # New Year's Day is a holiday, so runs up to Monday 4 January still count.
     (datetime(2026, 12, 31, 22, 45), datetime(2026, 12, 31, 16), datetime(2027, 1, 5)),
+    # UK month-end: Monday's run (the US one) still ranks on Friday's closes (ST-45).
+    (datetime(2026, 8, 28, 22, 45), datetime(2026, 8, 28, 16), datetime(2026, 9, 1)),
+    (datetime(2026, 8, 31, 22, 45), datetime(2026, 8, 31, 16), datetime(2026, 9, 2)),
 ])
 def test_ranking_window(month_end, start, end):
     assert ss._ranking_window(month_end) == (
@@ -138,3 +142,65 @@ def test_grace_is_judged_when_the_job_runs():
     on_time = Store(datetime(2026, 12, 31, 20, 0))
     _job(on_time, datetime(2026, 12, 31, 22, 45), positions=(pos,))
     assert on_time.saved == [("WDC", "2026-12-31")]
+
+
+# --- ST-45 (BLG-BE-187, v9.21): exchange holidays -----------------------------
+
+US_POS = {**HELD, "entry_date": "2026-06-01"}
+UK_POS = {**US_POS, "ticker": "GSK.L", "market": "UK"}
+
+
+@pytest.mark.parametrize("year, month, us, uk", [
+    (2024, 3, "2024-03-28", "2024-03-28"),   # 29 March was Good Friday
+    (2027, 5, "2027-05-28", "2027-05-28"),   # 31 May: Memorial Day and the Spring holiday
+    (2026, 8, "2026-08-31", "2026-08-28"),   # 31 August: UK Summer holiday only
+    (2026, 12, "2026-12-31", "2026-12-31"),
+])
+def test_last_session_of_a_month_per_market(year, month, us, uk):
+    found = {m: [f"{year}-{month:02d}-{d:02d}" for d in range(1, 32)
+                 if ss._is_last_trading_day_of_month(datetime(year, month, d), m)] for m in ss.MARKETS}
+    assert found == {"US": [us], "UK": [uk]}
+
+
+def test_a_month_ending_on_a_holiday_is_evaluated_on_its_last_session():
+    """28 May 2027 is the last session: the old weekday rule waited for 31 May,
+    a holiday, with no fresh ranking."""
+    pos = {**HELD, "entry_date": "2027-03-01"}
+    store = Store(datetime(2027, 5, 28, 20, 0))
+    assert _job(store, datetime(2027, 5, 28, 22, 45), positions=(pos,))["run_date"] == "2027-05-28"
+    assert store.saved == [("WDC", "2027-05-28")]
+    assert _job(store, datetime(2027, 5, 31, 22, 45), positions=(pos,))["already_evaluated"] is True
+
+
+def test_each_market_is_evaluated_on_its_own_month_end():
+    store = Store(datetime(2026, 8, 28, 20, 0))
+    _job(store, datetime(2026, 8, 28, 22, 45), positions=(US_POS, UK_POS))
+    assert store.saved == [("GSK.L", "2026-08-28")]
+    store.runs.append(datetime(2026, 8, 31, 20, 0))
+    _job(store, datetime(2026, 8, 31, 22, 45), positions=(US_POS, UK_POS))
+    assert store.saved == [("GSK.L", "2026-08-28"), ("WDC", "2026-08-31")]
+    assert store.evaluated == {"2026-08-28", "2026-08-31"}
+
+
+def test_two_missed_month_ends_are_both_caught_up():
+    store = Store(datetime(2026, 8, 28, 20, 0), datetime(2026, 8, 31, 20, 0))
+    result = _job(store, datetime(2026, 9, 1, 23, 0), positions=(US_POS, UK_POS))
+    assert result["run_date"] == "2026-08-31" and result["signals_created"] == 2
+    assert {s["ticker"] for s in result["exit_rebalance_signals"]} == {"WDC", "GSK.L"}
+    assert "as of 2026-08-28" in result["exit_rebalance_signals"][0]["reason"]
+
+
+def test_one_missing_run_of_two_still_alerts():
+    store = Store(datetime(2026, 8, 28, 20, 0))
+    result = _job(store, datetime(2026, 9, 1, 23, 0), positions=(US_POS, UK_POS))
+    assert result["screener_run_missing"] is True and "2026-08-31" in result["message"]
+    assert result["signals_created"] == 1 and store.evaluated == {"2026-08-28"}
+
+
+def test_mondays_run_supplies_both_month_ends_when_fridays_failed():
+    store = Store()
+    assert _job(store, datetime(2026, 8, 28, 22, 45), positions=(US_POS, UK_POS))["screener_run_missing"] is True
+    store.runs.append(datetime(2026, 8, 31, 20, 0))
+    result = _job(store, datetime(2026, 8, 31, 22, 45), positions=(US_POS, UK_POS))
+    assert "screener_run_missing" not in result and result["signals_created"] == 2
+    assert store.evaluated == {"2026-08-28", "2026-08-31"}
