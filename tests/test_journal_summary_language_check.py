@@ -214,3 +214,18 @@ def test_prompt_tightened_and_version_bumped(db):
     _, create, _ = _summarise(DESCRIPTIVE)
     prompt = create.call_args.kwargs["messages"][0]["content"]
     assert "do not suggest changing stops, position sizing or setups" in prompt
+
+
+@pytest.mark.parametrize("text, expected", [
+    # BLG-AI-48 (v9.21; ruling DEL-20261223-11): the briefing's exemption.
+    ("Your stop should not be moved.", []),
+    ("The notes do not say whether stops should be tightened.", []),
+    ("Your stop should be raised, not lowered.", ["trading_change"]),
+    ("I would not move the stop; however, consider tightening stops on the rest.", ["trading_change"]),
+    # Advice in a second clause, withheld before the exemption, stays withheld.
+    ("Your stop should not be widened; it should be tightened.", ["trading_change"]),
+    ("Stops should not be loosened; rather, they ought to be tightened.", ["trading_change"]),
+    ("The notes do not say that you followed the plan and your stops should be tightened.", ["trading_change"]),
+])
+def test_negated_change_passes_and_advice_beside_it_fails(text, expected):
+    assert journal_summary_language_failures(text) == expected

@@ -79,3 +79,93 @@ Last Updated: 2026-12-23
 - **Unblock criteria:** a dated confirmation.
 - **Commit format required:** `[EPIC-01][ST-07] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-01`
 - **Status:** Unblocked 2026-12-23. Approved, agent-mediated: the typed and fetched guards have the same conditions at `6c079c9aa^`, `6c079c9aa` and HEAD; that commit changed only the message; no floor exists; `tests/test_add_position_stop_handling.py` 19 passed. Since v9.20 Create Position stays enabled, and `handleSubmit` refuses the entry with a message
+
+## DEL-20261223-06
+
+- **ST Item:** ST-31 — Rule which open §13.2 output-check items the BLG-AI-43 rebuild subsumes
+- **EPIC:** EPIC-04
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2441
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-04
+- **Delegated at:** 2026-12-23T17:41:02Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** A ruling on each open BLG-AI check item: subsumed by BLG-AI-43, or independent.
+- **Spec reference:** `strategy_rules.md` §13.2 (AI-text sentence)
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Commit format required:** `[EPIC-04][ST-31] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
+- **Status:** Unblocked. Ruled in session 2026-12-23: BLG-AI-32, 33, 34 and 40 are subsumed, so ST-36, ST-37, ST-38 and ST-42 return to the backlog. Their sentences go into the ST-39 shared set with the result each item asks for, as named exceptions BLG-AI-43 must clear. All other items are independent
+
+## DEL-20261223-07
+
+- **ST Item:** ST-41 — Rule-cited trailing-stop and sizing wording is withheld by the briefing and chat check
+- **EPIC:** EPIC-04
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2450
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-04
+- **Delegated at:** 2026-12-23T17:41:02Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Whether wording that cites the strategy's own rule for a stop or sizing change passes, and on what evidence.
+- **Spec reference:** `strategy_rules.md` §13.2 (AI-text sentence); §13.5 BLG-FEAT-50/51 row
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Commit format required:** `[EPIC-04][ST-41] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
+- **Status:** Unblocked. Ruled in session 2026-12-23: it stays withheld. The model is given only the stored stop, never a computed next stop, so the figure cannot be verified
+
+## DEL-20261223-08
+
+- **ST Item:** ST-35 — Debrief focus sentence on a gap through the stop implies the unmoved stop caused the loss
+- **EPIC:** EPIC-04
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2445
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-04
+- **Delegated at:** 2026-12-23T17:41:02Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Whether blaming an unmoved stop for a loss is a §13.2 failure, and a check form or prompt wording.
+- **Spec reference:** `strategy_rules.md` §13.2 (AI-text sentence); §13.5 ST-06 row
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Commit format required:** `[EPIC-04][ST-35] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
+- **Status:** Unblocked. Ruled in session 2026-12-23: it is a failure. A debrief sentence saying the stop allowed, let, permitted or caused the loss fails, is regenerated once, then omitted; the prompt gets the computed gap below the stop and is told to state it. Debrief only
+
+## DEL-20261223-09
+
+- **ST Item:** ST-40 — Withheld briefing and chat copy hints at the advice it hides and invites rephrasing
+- **EPIC:** EPIC-04
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2452
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-04
+- **Delegated at:** 2026-12-23T17:41:02Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** A re-ruling of the withheld strings (ruled verbatim in `ESC-EXEC-20261120-01`).
+- **Spec reference:** `docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md` §5
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Commit format required:** `[EPIC-04][ST-40] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
+- **Status:** Unblocked. Ruled in session 2026-12-23: the five draft strings in the design record §5 are approved as drafted
+
+## DEL-20261223-10
+
+- **ST Item:** ST-39 — One shared set of advice and non-advice sentences for every §13.2 output check
+- **EPIC:** EPIC-04
+- **Classification:** autonomous (one ruling needed mid-story)
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2448
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-04
+- **Delegated at:** 2026-12-23T17:41:02Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** The debrief and the monthly narrative, both named in §13.2, run no stop/sizing/setup check: fix, or list as exceptions.
+- **Spec reference:** `strategy_rules.md` §13.2 (AI-text sentence); §13.5 ST-06 row; `decisions--2026-10-08__release-v9.11--ST-25-monthly-pnl-narrative-section13-review.md`
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Commit format required:** `[EPIC-04][ST-39] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
+- **Status:** Unblocked. Ruled in session 2026-12-23: both features run the briefing's check (negations pass) inside their existing regenerate-once step
+
+## DEL-20261223-11
+
+- **ST Item:** ST-39 — One shared set of advice and non-advice sentences for every §13.2 output check
+- **EPIC:** EPIC-04
+- **Classification:** autonomous (one ruling needed mid-story)
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2448
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-04
+- **Delegated at:** 2026-12-23T17:50:31Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Whether the journal summary shares the briefing's exemption for negated and declined changes (BLG-AI-48). Asked together with BLG-AI-49 and BLG-BE-252, as "may I file these".
+- **Spec reference:** `strategy_rules.md` §13.2 (AI-text sentence)
+- **Unblock criteria:** a dated ruling, recorded before the commit.
+- **Commit format required:** `[EPIC-04][ST-39] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-04`
+- **Status:** Unblocked. The user answered "Fix all three" in session 2026-12-23. Read as: the journal summary shares the exemption, and BLG-AI-48, BLG-AI-49 and BLG-BE-252 are fixed in this EPIC (unplanned additions at the user's direction)

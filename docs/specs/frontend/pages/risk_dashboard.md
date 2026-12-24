@@ -74,7 +74,7 @@ When `GET /portfolio`'s `fx_rate_source` is not `live`, one line appears directl
 - Secondary: threshold label badge (see §3.3)
 - Tertiary: GBP value at risk in smaller text (e.g., `£4,260 at risk`) — derived from portfolio response
 - The gauge's labels are never cut off by the drawing. Its unfilled track is `slate-200` in light and `slate-700` in dark, and its labels use `app-muted`, so both follow the theme.
-- **Every card on this page** uses `bg-app-card` (`design_system.md` §Semantic Colour Tokens, rule 7).
+- **Every neutral card on this page** has the solid card colour: `bg-app-card` (`design_system.md` §Semantic Colour Tokens, rule 7), or the same colours written out in the sector heat map and regime trend cards. Error cards are rose.
 
 ### 3.3 Colour Thresholds
 

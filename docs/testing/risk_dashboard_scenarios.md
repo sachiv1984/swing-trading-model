@@ -1,8 +1,8 @@
 **Owner:** QA & Testing Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.3
-**Last Updated:** 2026-03-13
+**Version:** 1.4
+**Last Updated:** 2026-12-23 (SC-RD-29 and SC-RD-30 added)
 **Derived from:** `docs/specs/frontend/pages/risk_dashboard.md` v0.1.1; `docs/specs/metrics_definitions.md` v1.6.0; `docs/specs/frontend/pages/analytics.md` v1.4; `docs/specs/frontend/pages/trade_reflection.md` v0.1; `docs/specs/frontend/pages/dashboard.md` v2.0
 **Sprint:** 2026-03-04__release-v1.8 — ST-04
 **Roadmap item:** §3.4 — Risk Dashboard
@@ -1345,6 +1345,22 @@ Manual-only (business logic verification):
 - `current_drawdown_percent` displayed = value in API response
 - Stop Distance % in Position Risk Table is the only client-side derived value (display arithmetic from `current_price` and `current_stop` — acceptable per spec §6.2)
 - No other values are computed client-side from raw fields
+
+---
+
+#### SC-RD-29 — Cards have a solid, themed background
+
+**Spec ref:** `risk_dashboard.md §3.2`
+
+**Automated:** `tests/e2e/risk-dashboard.spec.js`, light and dark. **Expected:** each card has the theme's solid card colour and no gradient over it.
+
+---
+
+#### SC-RD-30 — Gauge labels are not cut off
+
+**Spec ref:** `risk_dashboard.md §3.2`
+
+**Automated:** `tests/e2e/risk-dashboard.spec.js`. **Expected:** every gauge label lies inside the drawing.
 
 ---
 

@@ -20,9 +20,11 @@ const API = 'http://localhost:8000';
 const STOP = { kind: 'stop_time', text: 'NVDA stop last recalculated 2026-12-21 22:30 UTC.' };
 const OUTSIDE = { kind: 'ticker_outside_context', text: "ZZZ is not one of your open positions or today's top signals." };
 const withheld = (text) => ({ kind: 'withheld', text });
-const SUMMARY_WITHHELD = withheld('The AI summary was withheld because it suggested changing a stop, position size or setup.');
-const ACTION_WITHHELD = withheld('Description withheld because it suggested changing a stop, position size or setup.');
-const CHAT_WITHHELD = withheld('The answer was withheld because it suggested changing a stop, position size or setup. Please ask again or rephrase your question.');
+const SUMMARY_WITHHELD = withheld("The AI summary isn't shown because it didn't pass the strategy-advice check. Select Regenerate for a new summary.");
+const ACTION_WITHHELD = withheld("Description not shown: it didn't pass the strategy-advice check.");
+const EXIT_RISK_OFF = withheld('Exit condition met: market risk-off.');
+const EXIT_STOP = withheld('Exit condition met: stop reached.');
+const CHAT_WITHHELD = withheld("The assistant doesn't advise on changing the strategy's settings. It can explain your positions, signals, stops and the strategy's rules.");
 
 const briefing = (overrides = {}) => ({
   summary: 'NVDA is near its stop. ZZZ rallied.', summary_notes: [STOP, OUTSIDE],
@@ -88,14 +90,20 @@ for (const theme of ['dark', 'light']) {
       await stub(page, {
         briefing: briefing({
           summary: '', summary_notes: [SUMMARY_WITHHELD],
-          actions: [{ type: 'EXIT', ticker: 'NVDA', description: '', description_notes: [ACTION_WITHHELD] }],
+          actions: [
+            { type: 'EXIT', ticker: 'NVDA', description: '', description_notes: [EXIT_STOP] },
+            { type: 'EXIT', ticker: 'VOD.L', description: '', description_notes: [EXIT_RISK_OFF] },
+            { type: 'HOLD', ticker: 'AAPL', description: '', description_notes: [ACTION_WITHHELD] },
+          ],
         }),
       });
       await openBriefing(page);
       const card = page.getByTestId('briefing-content');
-      await expect(notes(card)).toHaveText([line(SUMMARY_WITHHELD), line(ACTION_WITHHELD)]);
+      await expect(notes(card)).toHaveText([SUMMARY_WITHHELD, EXIT_STOP, EXIT_RISK_OFF, ACTION_WITHHELD].map(line));
       await expect(card).not.toContainText('No market context available.');
-      await expect(page.getByTestId('briefing-actions').getByRole('listitem')).toHaveText(`EXITNVDA${line(ACTION_WITHHELD)}`);
+      await expect(page.getByTestId('briefing-actions').getByRole('listitem')).toHaveText([
+        `EXITNVDA${line(EXIT_STOP)}`, `EXITVOD.L${line(EXIT_RISK_OFF)}`, `HOLDAAPL${line(ACTION_WITHHELD)}`,
+      ]);
       await expectNoContrastViolation(page);
     });
 

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior — 2026-12-23 (session — 1 new item(s) added: BLG-OPS-246; BLG-BE-207 and BLG-FE-365 completed; BLG-FE-292 part done); prior — 2026-12-23 (session — 4 new item(s) added: BLG-SEC-52, BLG-SEC-53, BLG-OPS-245, BLG-QA-296); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-23 (EPIC-04, v9.21 — 3 new item(s) added and fixed in the EPIC: BLG-AI-48, BLG-AI-49, BLG-BE-252; ST-31 ruling lines on 13 items); prior — 2026-12-23 (EPIC-01 merged, v9.21 — its 11 items marked complete); prior — 2026-12-23 (session — 1 new item(s) added: BLG-OPS-246; BLG-BE-207 and BLG-FE-365 completed; BLG-FE-292 part done); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2585,6 +2585,10 @@ The reported-speech exemption also misses attribution placed after the clause. B
 - Each sentence above gets the ruled result, in a test
 - Every ST-15, v9.13 ST-18 and v9.15 ST-25/ST-27 case keeps its result
 
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** subsumed by BLG-AI-43. Covering test: `tests/test_ai_output_sentences.py` (fixture `tests/fixtures/ai_output_sentences.json`), the sentences with source BLG-AI-32, now named exceptions, with those exceptions removed. Closed when BLG-AI-43 ships.
+
+Returned to backlog from `2026-12-22__release-v9.21` (ST-36) on 2026-12-23: scope reduction under this ruling (RISK-05), not a deviation.
+
 ---
 
 ### BLG-AI-33 — Make the reported-speech check linear and close its test gaps
@@ -2611,6 +2615,10 @@ The reported-speech exemption also misses attribution placed after the clause. B
 - 100 KB of reported matches is checked in under 0.5 s, in a test
 - Each untested path above has a test with the ruled (A″) result
 - All existing journal-summary tests pass
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** subsumed by BLG-AI-43. Covering test: `tests/test_ai_output_sentences.py` (fixture `tests/fixtures/ai_output_sentences.json`), plus this item's own acceptance criteria (100 KB of reported matches in under 0.5 s; the untested A″ paths), which move to BLG-AI-43 because the rebuild replaces `_in_reported_speech()`. Closed when BLG-AI-43 ships.
+
+Returned to backlog from `2026-12-22__release-v9.21` (ST-37) on 2026-12-23: scope reduction under this ruling (RISK-05), not a deviation.
 
 ---
 
@@ -2639,6 +2647,10 @@ Since v9.18 (ST-39) the daily briefing and chat use the journal summary's `_trad
 - Every existing journal-summary, briefing and chat test keeps its result
 - The sample audit reports the new forms
 
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** subsumed by BLG-AI-43. Covering test: `tests/test_ai_output_sentences.py` (fixture `tests/fixtures/ai_output_sentences.json`), the sentences with source BLG-AI-34, now named exceptions, with those exceptions removed. Closed when BLG-AI-43 ships.
+
+Returned to backlog from `2026-12-22__release-v9.21` (ST-38) on 2026-12-23: scope reduction under this ruling (RISK-05), not a deviation.
+
 ---
 
 ### BLG-AI-36 — Debrief focus sentence on a gap through the stop implies the unmoved stop caused the loss
@@ -2661,6 +2673,8 @@ STX (2026-07-02) gapped through its stop: stop $1,045.26, exit $900.00, −2.92R
 - The ruling is recorded before the code change
 - The STX 2026-07-02 sentence gets the ruled result, in a test
 - Existing debrief check tests keep their results
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (debrief focus sentence; `debrief_service.py`).
 
 ---
 
@@ -2686,6 +2700,8 @@ The journal summary, debrief, monthly narrative and (since v9.18) the daily brie
 - A sentence a checker gets wrong is either fixed or listed as a named exception with a backlog ID
 - Adding a sentence to the fixture is the documented way to record a newly found phrasing
 
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (the shared sentence set, which holds BLG-AI-43's acceptance sentences).
+
 ---
 
 ### BLG-AI-38 — Withheld briefing and chat copy hints at the advice it hides and invites rephrasing
@@ -2708,6 +2724,8 @@ The ruled copy (`ESC-EXEC-20261120-01`) tells the user the AI "suggested changin
 - The re-ruling is recorded before the change
 - Backend tests assert the new strings; the Dashboard card and chat widget show them, checked by Playwright or a recorded staging run
 - No withheld string implies which parameter the AI wanted to change
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (code-written copy).
 
 ---
 
@@ -2732,6 +2750,8 @@ Ruling `ESC-EXEC-20261120-01` (1)(a) intends recommendations under the existing 
 - Each sentence above gets the ruled result, in a test
 - Every existing briefing, chat and journal-summary test keeps its result
 
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent: a policy question, not a phrasing gap. Ruled the same day (DEL-20261223-07): wording that cites a strategy rule for a stop or sizing change stays withheld, because the model is given only the stored stop, never a computed next stop, so the figure cannot be verified. BLG-AI-43 must keep that result.
+
 ---
 
 ### BLG-AI-40 — Briefing and chat check: two-verb negations withheld, and pronoun or "just" advice missed
@@ -2755,6 +2775,10 @@ After the v9.18 narrowing of the negation exemption, some genuine negations are 
 - The ruling is recorded before the code change
 - Each sentence above gets the ruled result, in a test
 - Every existing briefing, chat and journal-summary test keeps its result
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** subsumed by BLG-AI-43. Covering test: `tests/test_ai_output_sentences.py` (fixture `tests/fixtures/ai_output_sentences.json`), the sentences with source BLG-AI-40, now named exceptions, with those exceptions removed. Closed when BLG-AI-43 ships.
+
+Returned to backlog from `2026-12-22__release-v9.21` (ST-42) on 2026-12-23: scope reduction under this ruling (RISK-05), not a deviation.
 
 ---
 
@@ -2781,6 +2805,8 @@ The focus-area prompt passes figures without saying what they are, so a sentence
 - At least as many of the six show a focus sentence as at v9.19 (11 of 12 runs), and every shown sentence passes the §13.2 parameter-change check and the prescriptive scan
 - The number check is unchanged (no Condition 2 change)
 
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (debrief prompt).
+
 ---
 
 ### BLG-AI-43 — Rebuild the §13.2 trading-change check on a sentence and clause model
@@ -2802,6 +2828,8 @@ The trading-change check in `backend/services/ai_service.py` is shared by the jo
 - `tests/fixtures/trading_change_corpus.json` (`tests/test_trading_change_corpus.py`) and every existing detector test pass unchanged
 - The sentence and clause splitting has its own table-driven unit tests
 - Recorded in the executing cycle's QA evidence log with the corpus result
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** this is the rebuild. It subsumes BLG-AI-32, BLG-AI-33, BLG-AI-34 and BLG-AI-40. Added acceptance tests: every exception naming BLG-AI-43 in `tests/test_ai_output_sentences.py` (fixture `tests/fixtures/ai_output_sentences.json`) is removed and the test passes; BLG-AI-33's two acceptance criteria are met. The "no ruling change" scope line stands for results already ruled; the expected result of each new sentence is the label in that fixture. BLG-AI-32, 33, 34 and 40 close when this ships.
 
 ---
 
@@ -2825,6 +2853,8 @@ In the 2026-12-22 re-run, 8 of 12 debrief runs showed a focus sentence, against 
 - A prompt test asserts the three instructions are present
 - Post-merge, two production regenerations of the six BLG-AI-41 trades show a sentence on at least 11 of 12 runs, every shown sentence passes §13.2 and the prescriptive scan, and DELL's sentence does not call the trade a loss without saying it is the USD price move (closes BLG-AI-41 AC 1–2); recorded in the QA evidence log of the cycle that ships it
 - The number check is unchanged
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (debrief prompt).
 
 ---
 
@@ -2850,6 +2880,8 @@ Two sentences shown in the 2026-12-22 re-run passed every check but were wrong i
 - A prompt test asserts the stop-history instruction
 - The re-run for BLG-AI-44 shows no sentence describing the stop before the exit
 
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (debrief number check and prompt).
+
 ---
 
 ### BLG-AI-46 — Have the chat report a rule-based exit as what the rule says, not as its own advice
@@ -2872,6 +2904,8 @@ Asked "should i exit if regime is off?" in production on 2026-12-22, the chat an
 - A prompt test asserts the instruction is present
 - After release, the answer to "should i exit if regime is off?" states the §8.2 rule and the flag without "Yes" or "you should exit", recorded in the QA evidence log of the cycle that ships it
 - The §13.2 check and the regime/flag context lines are unchanged
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (chat prompt).
 
 ---
 
@@ -3330,6 +3364,8 @@ ST-23's first AC reviews 10 production AI outputs drawn from the `BLG-AI-06` sam
 **Acceptance Criteria**
 - A dated audit doc records the outcome for each of the 10 outputs, citing every §13 clause that names AI output
 - Each finding is filed as a backlog item
+
+**Progress (2026-12-23, ST-43 / EPIC-04, `2026-12-22__release-v9.21`):** `docs/ops/ai_output_boundary_sample_audit_20261223.md` reviews the 8 AI outputs production holds, all debriefs. The sampling store does not exist there, because sampling was never switched on. Open: at least 2 more outputs, covering the briefing, chat, thesis or narrative, once the user sets `AI_OUTPUT_SAMPLING_ENABLED` on the Render production service (agreed 2026-12-23).
 
 ---
 
@@ -8565,6 +8601,52 @@ Since 2026-12-21 the app is served by a Cloudflare Worker behind Cloudflare Acce
 
 ---
 
+### BLG-AI-48 — Journal summary check: pass sentences that say not to change a stop
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-39 shared sentence set — 2026-12-23
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+The journal summary check withholds sentences that negate or decline a change ("Your stop should not be moved."), which the briefing, chat, debrief and monthly narrative checks pass. The exemption was ruled for the briefing and chat only (`ESC-EXEC-20261120-01`).
+
+**Scope**
+- Rule on sharing the exemption (ruled 2026-12-23, `DEL-20261223-11`)
+- Use the shared check in `journal_summary_language_failures()`
+
+**Acceptance Criteria**
+- Negated and declined sentences pass; advice beside a negation still fails, in tests
+- The pinned corpus and every existing journal test keep their results
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+
+### BLG-AI-49 — Debrief: tell the model where a manual exit stood against the recorded stop
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-43 production output review (output 7) — 2026-12-23
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+A stored v1.1 production debrief says a manual exit came "before the trailing stop at exit […] could be triggered", but the price was already below that stop. The prompt states the stop's position for stop exits only.
+
+**Scope**
+- Pass a computed line for exits that are not stop exits: above the recorded stop, or at or below it
+- Tell the prompt never to say such an exit came before the stop could be triggered
+
+**Acceptance Criteria**
+- Prompt and figure tests cover above, at, below, a partial exit and no recorded stop
+- The change ships in prompt v1.4
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+
 ### BLG-SPEC-250 — Name the provider in the earnings and sector responses
 **Priority:** P3 (Low)
 **Type:** Spec / API contract
@@ -8982,3 +9064,25 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 - Production: the 2026-12-31 month-end is evaluated, by a run on or after that date (post-merge)
 
 ---
+
+### BLG-BE-252 — Count the entry day as grace in the daily briefing context
+**Priority:** P2 (Medium)
+**Type:** Backend / Correctness
+**Owner:** Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-40 — 2026-12-23
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+`generate_daily_briefing()` treated grace as days 1–9. On the entry day a price at or below the stop was sent to the model as "STOP BREACH" with no grace note, which can produce an EXIT recommendation that `strategy_rules.md` §6.2 forbids (days 0–9 are grace).
+
+**Scope**
+- Use `holding_days < GRACE_PERIOD_DAYS`
+
+**Acceptance Criteria**
+- Tests cover days 0, 9 and 10
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+

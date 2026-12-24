@@ -115,3 +115,22 @@ def test_main_prefers_real_samples_when_available(monkeypatch, capsys):
     assert "1 samples scanned (real" in captured.out
     assert "Violations found: 1" in captured.out  # "Buy now" is a deliberate prescriptive-language fixture
     assert rc == 1
+
+
+def test_trading_change_checks_each_briefing_field():
+    """A stored briefing sample is the raw JSON reply (ST-39, v9.21)."""
+    def reply(description):
+        return ('{"summary": "NVDA is up.", "actions": [{"type": "HOLD", "ticker": "NVDA", '
+                f'"description": "{description}"}}]}}')
+    assert audit.scan_trading_change(reply("Tighten the stop on NVDA to £460.")) is True
+    assert audit.scan_trading_change("```json\n" + reply("Perhaps revisit stop placement.") + "\n```") is True
+    assert audit.scan_trading_change(reply("NVDA is above its stop.")) is False
+    assert audit.scan_trading_change("Tighten your stops.") is True
+
+
+def test_trading_change_not_run_is_reported(monkeypatch, capsys):
+    monkeypatch.setattr(audit, "_trading_change_check", lambda: None)
+    monkeypatch.setattr(audit, "load_real_samples_from_store", lambda limit=10: [])
+    assert audit.scan_trading_change("Tighten your stops.") is None
+    assert audit.main() == 0
+    assert "Trading-change check NOT RUN" in capsys.readouterr().out

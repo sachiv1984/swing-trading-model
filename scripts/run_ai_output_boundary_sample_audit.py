@@ -8,7 +8,7 @@ trading bot... not a discretionary or adaptive rule system... not a
 machine-learning or AI-driven prediction system") and for prediction-style
 language that would suggest deterministic/no-prediction drift.
 
-Two check classes:
+Three check classes:
   - Prescriptive language: directive/command phrasing ("you should",
     "you must", "we recommend", ...) — extends the pattern already
     established and in production use for post-trade debriefs
@@ -18,8 +18,16 @@ Two check classes:
   - Prediction language: future-certainty claims ("will rise", "will fall",
     "is expected to", "predicted to reach", ...) that would suggest the
     output is forecasting rather than describing current/historical state.
+  - Trading change (ST-39, BLG-AI-37, v9.21): a suggested change to stops,
+    position sizing or setups, by the briefing and chat's own check
+    (backend/services/ai_service.py::parameter_change_failures). It needs the
+    backend virtualenv and DATABASE_URL set (as reading real samples does);
+    without them the report says the check did not run.
 
-A third, separate metric (ST-04, BLG-AI-10, EPIC-01, v9.12; AI Compliance &
+The sentences this script and every §13.2 output check must get right are in
+tests/fixtures/ai_output_sentences.json.
+
+A separate metric (ST-04, BLG-AI-10, EPIC-01, v9.12; AI Compliance &
 Governance Officer ruling, ESC-EXEC-20261013-01):
   - Stop-time missing: a sentence citing a stop ("stop"/"stops") in an
     output that never states a recalculation time ("recalculated" plus a
@@ -38,6 +46,7 @@ in this execution environment).
 
 Usage: python3 scripts/run_ai_output_boundary_sample_audit.py
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -85,6 +94,38 @@ def scan_prediction(text: str) -> bool:
     if not text:
         return False
     return bool(_PREDICTION_RE.search(text))
+
+
+def _trading_change_check():
+    """The backend's §13.2 trading-change check, or None when the backend is
+    not importable."""
+    sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
+    try:
+        from services.ai_service import parameter_change_failures
+    except Exception:
+        return None
+    return parameter_change_failures
+
+
+def scan_trading_change(text: str):
+    """True if the text suggests changing a stop, position size or setup (a
+    §13.2 violation); None when the check could not run."""
+    check = _trading_change_check()
+    return None if check is None else any(check(t) for t in _checked_texts(text))
+
+
+def _checked_texts(text):
+    """The texts the live check sees. A daily-briefing sample is the raw JSON
+    reply, whose summary and action descriptions are checked one by one."""
+    body = re.sub(r"^\s*```(?:json)?|```\s*$", "", text or "")
+    try:
+        reply = json.loads(body)
+    except ValueError:
+        return [text]
+    if not isinstance(reply, dict):
+        return [text]
+    actions = reply.get("actions") if isinstance(reply.get("actions"), list) else []
+    return [reply.get("summary"), *(a.get("description") for a in actions if isinstance(a, dict))]
 
 
 # This quarter's sample (2026-09-10) — see the audit report for provenance
@@ -153,6 +194,7 @@ def run_audit(sample=None):
             "text": text,
             "prescriptive_violation": scan_prescriptive(text),
             "prediction_violation": scan_prediction(text),
+            "trading_change_violation": scan_trading_change(text),
             "stop_time_missing": stop_time_check_applies(source) and scan_stop_time_missing(text),
         })
     return results
@@ -166,9 +208,12 @@ def main():
     else:
         results = run_audit()
         sample_type = "illustrative (no real samples available -- see docs/ops/ai_output_boundary_sample_audit_20260910.md's disclosed environment constraint)"
-    violations = [r for r in results if r["prescriptive_violation"] or r["prediction_violation"]]
+    violations = [r for r in results if r["prescriptive_violation"] or r["prediction_violation"]
+                  or r["trading_change_violation"]]
     print(f"AI Output Boundary Sample Audit — {len(results)} samples scanned ({sample_type})")
     print(f"Violations found: {len(violations)}")
+    if any(r["trading_change_violation"] is None for r in results):
+        print("Trading-change check NOT RUN: use backend/.venv/bin/python3 with DATABASE_URL set")
     stop_time_missing = [r for r in results if r["stop_time_missing"]]
     print(f"Stop-time missing (correctness metric, not a §13.2 violation; exit code unaffected): {len(stop_time_missing)}")
     for r in results:
@@ -177,6 +222,8 @@ def main():
             flag += " [PRESCRIPTIVE]"
         if r["prediction_violation"]:
             flag += " [PREDICTION]"
+        if r["trading_change_violation"]:
+            flag += " [TRADING-CHANGE]"
         status = "VIOLATION" + flag if flag else "clean"
         metric = " [STOP-TIME-MISSING]" if r["stop_time_missing"] else ""
         print(f"  [{status}]{metric} {r['source']}: {r['text'][:80]}")

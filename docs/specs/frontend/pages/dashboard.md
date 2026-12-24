@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.17
-**Last Updated:** 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §1B group 4 and TL-39: the Month-end rebalance link's accessible name is its visible text); prior — 2026-12-22 (v9.21 design gate — §1B new group 4 Month-end rebalance, TL-35 to TL-40; §5 app-written notes in the briefing card and its Ask the AI answer); prior — 2026-12-15 (ST-24, EPIC-03, v9.19, BLG-FE-328 — §Card Body: the briefing card's Ask the AI posts the question only; placeholder "Ask about your portfolio…"; 4.14 is held by EPIC-05); prior history retained — see prior entries in version control
+**Version:** 4.18
+**Last Updated:** 2026-12-23 (ST-40, EPIC-04, v9.21, BLG-AI-38 — §App-Written Notes: the ruled withheld wording); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §1B group 4 and TL-39: the Month-end rebalance link's accessible name is its visible text); prior — 2026-12-22 (v9.21 design gate — §1B new group 4 Month-end rebalance, TL-35 to TL-40; §5 app-written notes in the briefing card and its Ask the AI answer); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -525,7 +525,7 @@ Below header bar, above body — this is the first applied instance of the share
 
 - **What counts:** the stop-time note, the ticker caveat and the withheld replacements, carried as `{kind, text}` notes (`stop_time`, `ticker_outside_context`, `withheld`) beside the model text, which they no longer extend. `summary`, `description` and `response` hold model text only; a withheld field is `""` with one `withheld` note.
 - **Display:** each note is its own line under its field (`data-testid="ai-app-note"`, `data-kind`): an `Info` icon (`aria-hidden`), "**Added by the app:**", then the text, `text-xs text-app-muted`. The shared component is `AppNote`. A withheld action reads "[EXIT] NVDA", then its note line.
-- **Withheld wording:** ruled by the AI Compliance & Governance Officer before the build (design record §5 has the drafts). A withheld EXIT action gives a code-written reason from the briefing's own snapshot: "Exit condition met: market risk-off." or "Exit condition met: stop reached." No withheld string names the parameter the model wanted to change or invites a rephrase.
+- **Withheld wording** (built v9.21, ST-40; AI Compliance & Governance Officer ruling 2026-12-23, `DEL-20261223-09`): summary "The AI summary isn't shown because it didn't pass the strategy-advice check. Select Regenerate for a new summary."; a withheld EXIT action "Exit condition met: market risk-off." or "Exit condition met: stop reached." from the briefing's own snapshot (risk-off wins); any other withheld action "Description not shown: it didn't pass the strategy-advice check."; Ask the AI "The assistant doesn't advise on changing the strategy's settings. It can explain your positions, signals, stops and the strategy's rules." No string names the parameter the model wanted to change or invites a rephrase. The strings are written by the backend (`ai_endpoints.md`).
 - **Contrast:** AA in both themes, checked by an axe scan.
 
 ### Interactions
@@ -692,6 +692,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.18 | 2026-12-23 | ST-40 (EPIC-04, v9.21, BLG-AI-38): §App-Written Notes gives the withheld wording as ruled and built. |
 | 4.17 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-FEAT-105) implementation: §1B group 4 and TL-39 drop the row's `aria-label` "Review holdings outside the ranking". It replaced the date, the count and the old-ranking note for screen readers (WCAG 2.5.3 Label in Name). |
 | 4.16 | 2026-12-22 | v9.21 design gate (BLG-FEAT-105, BLG-UX-07, BLG-AI-38): §1B adds group 4 Month-end rebalance (later groups renumber; caps, quiet-day and failure rules updated; TL-02 updated; TL-35 to TL-40 added). §5 adds §App-Written Notes: code-written text in the briefing and its Ask the AI answer moves into `*_notes` fields and renders as "Added by the app" lines. Design sources: `docs/design/2026-12-22__release-v9.21/month-end-ranking`, `ai-system-text`. Product Owner decisions 2026-12-22. To be built in v9.21 EPIC-01 and EPIC-04. |
 | 4.15 | 2026-12-15 | ST-24 (EPIC-03, v9.19, BLG-FE-328): the AI Daily Briefing card's Ask the AI posts `POST /ai/chat` with the question only (it sent the summary string as `context`, rejected with 422, so every question failed); placeholder "Ask about your portfolio…" (was "Ask about today's briefing…"; the answer does not see the briefing's wording). Rulings: the user (Frontend Specifications & UX Owner; Backend Engineering Patterns Owner), 2026-12-15. Numbered 4.15 because EPIC-05 holds 4.14 (CLAUDE.md §8 step 2a). |

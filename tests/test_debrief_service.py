@@ -6,6 +6,7 @@ language scan, numeric cross-check, regenerate-then-fallback sequencing),
 the deterministic (never model-generated) summary text, and audit logging
 of the compliance-check outcome.
 """
+from datetime import date
 from unittest.mock import patch, MagicMock
 
 import pytest
@@ -502,7 +503,7 @@ class TestPromptIncludesTrailingStopContext:
         # derived R reaches the persisted debrief's compliance outcome.
         mock_get_position.assert_called_once_with("pos-ex1")
         assert mock_audit.call_args.kwargs["compliance_check_result"] == "pass"
-        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.3"
+        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.4"
 
 
 # ─── ST-22 (BLG-BE-226, v9.19) — R achieved and the R target on one basis ──
@@ -858,7 +859,7 @@ def _capture_prompt(trade, plans, position):
          patch("services.debrief_service.get_red_flag_events", return_value={"items": []}), \
          patch("services.debrief_service.create_trade_debrief", return_value={
              "summary_text": "x", "focus_area_text": None, "generation_status": "ok",
-             "model_version": "m", "prompt_version": "v1.3", "generated_at": None}), \
+             "model_version": "m", "prompt_version": "v1.4", "generated_at": None}), \
          patch("services.debrief_service.create_claude_audit_entry") as audit, \
          patch("services.debrief_service._call_claude", side_effect=fake_call):
         generate_trade_debrief(trade["id"])
@@ -916,8 +917,8 @@ class TestPromptLabelsEveryFigure:
     def test_prompt_version_bumped_and_number_check_unchanged(self):
         from services import debrief_service
         c = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)
-        assert debrief_service.PROMPT_VERSION == "v1.3"
-        assert c["audit"].call_args.kwargs["prompt_version"] == "v1.3"
+        assert debrief_service.PROMPT_VERSION == "v1.4"
+        assert c["audit"].call_args.kwargs["prompt_version"] == "v1.4"
         # Condition 2 unchanged: a figure the prompt does not give still fails,
         # and the note's "$24" still passes only as the note marks it.
         source = {"exit_price": 540.5, "pnl": 0.29, "stop_at_exit": 548.5}
@@ -1013,3 +1014,219 @@ class TestStopNamedOnlyWhenItClosedTheTrade:
         assert 'A "Stop Loss Hit" exit whose stop at exit is above' not in dell["system"]
         manual = dict(_DELL_TRADE, exit_reason="Manual Exit")
         assert "closed at (computed): not applicable" in _capture_prompt(manual, [], _DELL_POSITION)["user"]
+
+
+# ─── Prompt v1.4 and the focus-sentence output checks (v9.21) ─────────────
+# ST-32 (BLG-AI-44), ST-33 (BLG-AI-41), ST-34 (BLG-AI-45), ST-35 (BLG-AI-36);
+# rulings DEL-20261223-08 and -10. STX 2026-07-02: stop $1,045.26, exit
+# $900.00, 10 days, -20.61% (the BLG-AI-36 record).
+from services.debrief_service import EXIT_IN_GRACE, stop_blame_found  # noqa: E402
+
+_STX_TRADE = {"id": "t-stx", "portfolio_id": "pf-1", "position_id": "pos-stx", "ticker": "STX",
+              "market": "US", "entry_price": 1133.66, "exit_price": 900.0, "exit_reason": "Stop Loss Hit",
+              "holding_days": 10, "pnl": -210.0, "pnl_pct": -20.61, "exit_date": "2026-07-02"}
+_STX_POSITION = {"initial_stop": 1045.26, "current_stop": 1045.26, "status": "closed", "exit_date": date(2026, 7, 2)}
+_STX_SENTENCE = ("The trade's stop-loss level at 1045.26 remained unchanged throughout the 10-day holding "
+                 "period, allowing the position to decline 20.61% before triggering an exit.")
+
+
+def _run_debrief(trade, position, outputs):
+    usage = MagicMock(input_tokens=1, output_tokens=1)
+    with patch("services.debrief_service.ANTHROPIC_API_KEY", "fake-key"), \
+         patch("services.debrief_service.get_trade_by_id", return_value=dict(trade)), \
+         patch("services.debrief_service.get_trade_plans_by_position", return_value=[]), \
+         patch("services.debrief_service.get_position_by_id", return_value=dict(position)), \
+         patch("services.debrief_service.get_red_flag_events", return_value={"items": []}), \
+         patch("services.debrief_service.create_trade_debrief",
+               side_effect=lambda *a, **k: {**a[-1], "generated_at": None}) as create, \
+         patch("services.debrief_service.create_claude_audit_entry") as audit, \
+         patch("services.debrief_service._call_claude",
+               side_effect=[(o, usage) for o in outputs]) as call:
+        result = generate_trade_debrief(trade["id"])
+    return result, create.call_args.args[-1], audit.call_args.kwargs["compliance_check_result"], call.call_count
+
+
+class TestPromptV14:
+    def test_system_prompt_states_the_new_rules(self):
+        system = _capture_prompt(_STX_TRADE, [], _STX_POSITION)["system"]
+        # ST-32: the three note rules.
+        assert "Never write a date or a day number from a note" in system
+        assert "only exactly as the note writes it" in system
+        assert "Never work out a new difference" in system
+        # ST-33: a note's price move is not the trade's result.
+        assert "never the trade's gain or loss" in system
+        # ST-34: no stop history.
+        assert "only the stop at exit is known" in system
+        assert "Never say how the stop moved" in system
+        # ST-35: state the gap, do not blame the stop.
+        assert "state the figure as given" in system
+        assert "Never say or imply that the stop allowed, permitted or caused the loss" in system
+
+    def test_gap_below_the_stop_reaches_the_prompt(self):
+        line = "Exit price below the recorded stop at exit, as a % of that stop (computed): "
+        assert line + "13.9\n" in _capture_prompt(_STX_TRADE, [], _STX_POSITION)["user"]
+        # INTC-shaped: the exit was above the recorded stop, so there is no gap.
+        assert line + "not applicable\n" in _capture_prompt(_INTC_TRADE, [dict(_INTC_PLAN)], _INTC_POSITION)["user"]
+
+    @pytest.mark.parametrize("trade, position, expected", [
+        ({}, {}, 13.9),
+        ({"exit_price": 1045.26}, {}, None),                 # sold at the stop
+        ({"exit_price": 1050.0}, {}, None),                  # sold just above it
+        ({"exit_reason": "Manual Exit"}, {}, None),
+        ({"exit_price": 1045.25}, {}, None),                 # rounds to 0.0%
+        ({}, {"status": "open", "exit_date": None}, None),   # partial exit, still open
+        # An earlier partial exit of a position closed since: the stop may have moved.
+        ({"exit_date": "2026-06-26"}, {}, None),
+        ({}, {"current_stop": None}, None),
+    ])
+    def test_stop_gap_pct(self, trade, position, expected):
+        figures = derive_trade_figures({**_STX_TRADE, **trade}, None, {**_STX_POSITION, **position})
+        assert figures["stop_gap_pct"] == expected
+
+
+class TestManualExitAgainstTheStop:
+    """BLG-AI-49: a v1.1 production debrief said a manual exit at 767.2 came
+    "before the trailing stop at exit (811.88) could be triggered"."""
+
+    @pytest.mark.parametrize("trade, position, expected", [
+        ({"exit_price": 767.2}, {}, "at or below it"),
+        ({"exit_price": 811.88}, {}, "at or below it"),
+        ({"exit_price": 820.0}, {}, "above it"),
+        ({"exit_price": 767.2, "exit_reason": "Trailing Stop"}, {}, None),
+        ({"exit_price": 767.2}, {"status": "open", "exit_date": None}, None),
+        ({"exit_price": 767.2, "exit_date": "2026-06-26"}, {}, None),
+        ({"exit_price": 767.2}, {"current_stop": None}, None),
+        # §6.3: no stop is enforced on days 0-9, so nothing was missed.
+        ({"exit_price": 767.2, "holding_days": 0}, {}, EXIT_IN_GRACE),
+        ({"exit_price": 767.2, "holding_days": 9}, {}, EXIT_IN_GRACE),
+        ({"exit_price": 767.2, "holding_days": 10}, {}, "at or below it"),
+        ({"exit_price": 767.2, "holding_days": None}, {}, "at or below it"),
+    ])
+    def test_exit_vs_stop(self, trade, position, expected):
+        trade = {**_STX_TRADE, "exit_reason": "Manual Exit", **trade}
+        position = {"initial_stop": 236.38, "current_stop": 811.88, "status": "closed",
+                    "exit_date": date(2026, 7, 2), **position}
+        assert derive_trade_figures(trade, None, position)["exit_vs_stop"] == expected
+        line = "for an exit that was not a stop exit (computed): "
+        assert line + (expected or "not applicable") + "\n" in _capture_prompt(trade, [], position)["user"]
+
+    def test_system_prompt_rule(self):
+        system = _capture_prompt(_STX_TRADE, [], _STX_POSITION)["system"]
+        assert "never say the exit came before the stop could be triggered" in system
+
+
+class TestNumberWords:
+    """ST-34: a count written as a word is checked like its digits."""
+
+    @pytest.mark.parametrize("text, days, ok", [
+        ("The high came six days earlier.", 20, False),
+        ("The high came six days earlier.", 6, True),
+        ("Held for twenty-five days.", 25, True),
+        ("Held for twenty-five days.", 20, False),
+        ("Held for twenty five days.", 25, True),
+        ("Held for thirty days.", 30, True),
+        ("Held for Thirty days.", 29, False),
+        ("Held for one day.", 1, True),
+        ("Held for one day.", 5, False),
+        ("The exit came one trading day after entry.", 5, False),
+        ("The exit came one full day later.", 1, True),
+        ("The six trading days ended at the stop.", 5, False),
+        # Counting things named in the sentence.
+        ("The difference between the two prices was small.", 5, True),
+        ("Two stops were recorded.", 5, False),
+        # "one" as a pronoun is not a number.
+        ("One takeaway: the exit matched the plan, a clean one.", 20, True),
+        ("The someone who wrote the note often tended to it.", 20, True),
+        # A size word makes it another number.
+        ("The gain was two hundred dollars.", 2, False),
+    ])
+    def test_word_counts(self, text, days, ok):
+        source = {"holding_days": days}
+        assert numeric_cross_check(text, source, number_words=True) is ok
+        assert (unmatched_numbers(text, source)["numeric"] == []) is ok
+
+    def test_other_callers_keep_their_result(self):
+        assert numeric_cross_check("The high came six days earlier.", {"holding_days": 20})
+
+    def test_generation_regenerates_a_wrong_word_count(self):
+        good = "The position was held for 10 days."
+        _, stored, result, calls = _run_debrief(
+            _STX_TRADE, _STX_POSITION, ["The high came six days earlier.", good])
+        assert (stored["focus_area_text"], result, calls) == (good, "pass_on_regenerate", 2)
+
+
+class TestStopBlame:
+    """ST-35, ruling DEL-20261223-08."""
+
+    @pytest.mark.parametrize("text", [
+        _STX_SENTENCE,
+        "The wide stop let the loss grow to 20.61%.",
+        "Your initial stop permitted a 20.61% fall.",
+        "The loss was caused by the stop at 1045.26.",
+        "The unmoved stop caused the loss.",
+        "The price fell below entry while the stop allowed a 20.61% decline.",
+        "The position dropped under entry and your stop let the loss grow.",
+        "The 20.61% decline that the unmoved stop allowed was larger than planned.",
+        "The stop allowed for a 20.61% downside.",
+        "The stop allowed the price to go down 20.61%.",
+        "The stop left unmoved after the entry allowed a 20% decline.",
+        "The stop stayed at 1045.26 after the entry and allowed a 20% loss.",
+        "The stop at 1045.26, unmoved while the price fell, allowed a 20.61% loss.",
+        "The stop was not moved and the unmoved stop caused the loss.",
+        "The stop allowed most of the gain to erode.",
+        "The stop allowed the position to keep falling 20%.",
+        "The stop let the price keep dropping until 900.0.",
+        "The stop allowed the trade to capture a 20% loss.",
+        "The stop was set wide and the wide distance caused the loss.",
+        "The stop was left unmoved and this inaction caused the loss.",
+    ])
+    def test_blaming_the_stop_fails(self, text):
+        assert stop_blame_found(text)
+
+    @pytest.mark.parametrize("text", [
+        "The gap below the stop caused the 20.61% loss.",
+        "The price gapped through your recorded stop, causing a 20.61% loss.",
+        "The exit at 900.0 was 13.9% below the recorded stop, so the loss was larger than planned.",
+        "The stop did not cause the loss.",
+        "The stop didn\u2019t cause the loss.",
+        "The stop did not directly cause the loss.",
+        "The stop caused the exit, which limited the loss.",
+        "Your trailing stop let you lock in gains before the price fell further.",
+        "The stop did its job and caused no further loss.",
+        "The exit was 13.9% below the $1,045.26 stop, which caused a larger loss.",
+        "The stop limited the loss.",
+        "The trailing stop let the position keep running.",
+        "The stop was hit. The gap caused the loss.",
+        # Something else is the cause (review, 2026-12-23).
+        "The exchange-rate move, not the stop, caused the loss.",
+        "The recorded stop was 1045.26 and the overnight gap caused a larger loss.",
+        "The stop closed the trade after an earnings miss caused the drop.",
+        "Your stop was reached after earnings caused a drop.",
+        "The loss was caused by the gap, not by the stop.",
+        "The trailing stop allowed you to keep most of the gain when the price dropped.",
+        "", None,
+    ])
+    def test_gap_and_neutral_wording_passes(self, text):
+        assert not stop_blame_found(text)
+
+    def test_stx_sentence_regenerates_then_passes(self):
+        good = "The exit at 900.0 was 13.9% below the recorded stop of 1045.26."
+        _, stored, result, calls = _run_debrief(_STX_TRADE, _STX_POSITION, [_STX_SENTENCE, good])
+        assert (stored["focus_area_text"], result, calls) == (good, "pass_on_regenerate", 2)
+
+    def test_stx_sentence_twice_is_omitted(self):
+        _, stored, result, _ = _run_debrief(_STX_TRADE, _STX_POSITION, [_STX_SENTENCE] * 2)
+        assert stored["focus_area_text"] is None
+        assert stored["generation_status"] == "fallback_no_focus_area"
+        assert stored["focus_area_omitted_reason"] == "stop_blamed_for_loss"
+        assert result == "fail_fallback:stop_blamed_for_loss"
+
+
+class TestTradingChangeCheck:
+    """ST-39, ruling DEL-20261223-10: the debrief runs the §13.2 check."""
+
+    def test_advice_twice_is_omitted(self):
+        _, stored, result, _ = _run_debrief(
+            _STX_TRADE, _STX_POSITION, ["Position sizing should be reviewed."] * 2)
+        assert stored["focus_area_text"] is None
+        assert result == "fail_fallback:trading_change"

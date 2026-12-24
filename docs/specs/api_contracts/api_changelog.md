@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.54.0
-**Last Updated:** 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: portfolio_endpoints.md v2.16.0: missing trailing stop); prior — 2026-12-23 (ST-01/ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.30.0, signal_endpoints.md v1.15; openapi.yaml v3.71.0); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.29.0; openapi.yaml v3.70.0); prior history retained — see prior entries in version control
+**Version:** 1.55.0
+**Last Updated:** 2026-12-23 (EPIC-04, v9.21 — v9.21.0 entry: ai_endpoints.md v1.46, trade_endpoints.md v2.13.0, reports_endpoints.md v0.23); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — v9.21.0 entry: portfolio_endpoints.md v2.16.0: missing trailing stop); prior — 2026-12-23 (ST-01/ST-02, EPIC-01, v9.21 — v9.21.0 entry: position_endpoints.md v2.30.0, signal_endpoints.md v1.15; openapi.yaml v3.71.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,35 @@ Rules:
 ---
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
+
+### ai_endpoints.md — v1.46 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-39, ST-40, ST-41
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /ai/daily-briefing | The withheld note texts are re-ruled and no longer name the parameter; a withheld `EXIT` action's note gives its exit condition (BLG-AI-38). The entry day counts as grace in the context (BLG-BE-252). |
+| Updated endpoint: POST /ai/chat | The withheld note says what the assistant can explain (BLG-AI-38). |
+| Updated endpoint: POST /ai/journal-summary | A sentence that negates or declines a change is no longer withheld (BLG-AI-48). |
+
+### trade_endpoints.md — v2.13.0 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-32, ST-34, ST-35, ST-39
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /trades/{trade_id}/debrief | `prompt_version` v1.4; the output check reads number words and fails stop, sizing or setup advice and a sentence that blames the stop for the loss (BLG-AI-44, BLG-AI-45, BLG-AI-36, BLG-AI-37, BLG-AI-49). No shape change. |
+
+### reports_endpoints.md — v0.23 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-39
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /reports/monthly-pnl/narrative | The output check also fails stop, sizing or setup advice (BLG-AI-37). No shape change. |
 
 ### portfolio_endpoints.md — v2.16.0 (UPDATED)
 
