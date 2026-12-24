@@ -931,8 +931,10 @@ def _sentence_suggests_change(sentence: str) -> bool:
 
 def _without_bold_marks(text: str) -> str:
     """The text as the reader sees it: "lower your **stop**" is checked as
-    "lower your stop" (BLG-AI-50). The app shows ** as bold (BLG-FE-374)."""
-    return re.sub(r"\*\*|__", "", text)
+    "lower your stop" (BLG-AI-50), and so is "*lower* your stop". The app
+    shows ** as bold and * as italic (BLG-FE-374, BLG-FE-375)."""
+    text = re.sub(r"\*\*|__", "", text)
+    return re.sub(r"(?<![\w*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![\w*])", r"\1", text)
 
 
 def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optional[str] = None) -> list:

@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.19
-**Last Updated:** 2026-12-24 (BLG-FE-374 — §5: bold marks in the briefing and its chat answer); prior — 2026-12-23 (ST-40, EPIC-04, v9.21, BLG-AI-38 — §App-Written Notes: the ruled withheld wording); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §1B group 4 and TL-39: the Month-end rebalance link's accessible name is its visible text); prior history retained — see prior entries in version control
+**Version:** 4.20
+**Last Updated:** 2026-12-24 (BLG-FE-375 — §5: italic marks); prior — 2026-12-24 (BLG-FE-374 — §5: bold marks in the briefing and its chat answer); prior — 2026-12-23 (ST-40, EPIC-04, v9.21, BLG-AI-38 — §App-Written Notes: the ruled withheld wording); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -497,7 +497,7 @@ Below header bar, above body — this is the first applied instance of the share
 |---------|---------|
 | Summary | `response.summary` — plain paragraph, 2–4 sentences |
 | Actions | `response.actions[]` — ordered list: type chip + bold ticker + description |
-| Bold text | *(v4.19, BLG-FE-374)* `**word**` in the summary, an action description or an Ask the AI answer shows as bold, by the same rule as `positions.md` §Ask the AI Widget (shared `AiText`). Playwright: SC-AB-07 |
+| Bold text | *(v4.19, BLG-FE-374)* `**word**` in the summary, an action description or an Ask the AI answer shows as bold, and `*word*` as italic *(v4.20, BLG-FE-375)*, by the same rule as `positions.md` §Ask the AI Widget (shared `AiText`). Playwright: SC-AB-07 |
 | App-written notes | *(v4.16)* `summary_notes` under the summary and `actions[i].description_notes` under each action; `response_notes` under an Ask the AI answer. See §App-Written Notes below |
 | Ask the AI | *(v4.15, ST-24, BLG-FE-328)* A question box (placeholder "Ask about your portfolio…", `data-testid="briefing-chat-input"`) and send button. It posts `POST /ai/chat` with the question only (`{"question": …}`), like the floating Ask the AI widget: `context` accepts only `{ticker, position_id}` (`ai_endpoints.md`), and the chat builds the portfolio context itself, so the answer does not see the briefing's wording. Before v9.19 the card sent the summary string as `context`, which the API rejected, so every question showed "Unable to get a response. Try again." |
 
@@ -693,6 +693,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.20 | 2026-12-24 | BLG-FE-375 (user report): §5 — `*word*` in the same texts shows as italic. |
 | 4.19 | 2026-12-24 | BLG-FE-374 (user request): §5 — `**word**` in the summary, action descriptions and Ask the AI answer shows as bold. |
 | 4.18 | 2026-12-23 | ST-40 (EPIC-04, v9.21, BLG-AI-38): §App-Written Notes gives the withheld wording as ruled and built. |
 | 4.17 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-FEAT-105) implementation: §1B group 4 and TL-39 drop the row's `aria-label` "Review holdings outside the ranking". It replaced the date, the count and the old-ranking note for screen readers (WCAG 2.5.3 Label in Name). |
