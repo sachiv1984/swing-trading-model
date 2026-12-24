@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-24T11:13:48Z",
+  "last_updated_utc": "2026-12-24T12:05:38Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1178,10 +1178,10 @@
     },
     "EPIC-05": {
       "title": "Backend Correctness and Dependency Upgrades",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
       "pr_number": 2512,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-05.md",
       "test_scenarios": [
@@ -1201,7 +1201,7 @@
         "ST-44": {
           "title": "Link override events to their position, and bound the AI debrief's flags to the trade's window",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2455,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1226,7 +1226,7 @@
         "ST-45": {
           "title": "Detect the live month-end on the exchange calendar, not weekdays only",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2454,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1251,7 +1251,7 @@
         "ST-46": {
           "title": "Decide whether checklist_skipped should count plans rather than saves",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2457,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1274,7 +1274,7 @@
         "ST-47": {
           "title": "Monthly P&L narrative treats missing restatement fields as \"not restated\"",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2458,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1297,7 +1297,7 @@
         "ST-48": {
           "title": "Upgrade the anthropic Python SDK from 0.105 to 2.x",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2456,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1318,7 +1318,7 @@
         "ST-49": {
           "title": "Remove the unused SQLAlchemy dependency",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2460,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1339,7 +1339,7 @@
         "ST-50": {
           "title": "Upgrade reportlab from 4.2 to 5.x and test the tax-year PDF build",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2459,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1360,7 +1360,7 @@
         "ST-51": {
           "title": "Upgrade uvicorn from 0.24 to 0.54",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2461,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1381,7 +1381,7 @@
         "ST-52": {
           "title": "Upgrade framer-motion from 12 to 14 with a design check",
           "classification": "delegated_qa",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "qa",
           "github_issue": 2462,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -1402,7 +1402,7 @@
         "ST-53": {
           "title": "Upgrade lucide-react from 0.563 to 1.x with a design check",
           "classification": "delegated_qa",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "qa",
           "github_issue": 2463,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-05",
@@ -2295,10 +2295,10 @@
       "EPIC-02",
       "EPIC-03",
       "EPIC-01",
-      "EPIC-04"
+      "EPIC-04",
+      "EPIC-05"
     ],
     "epics_pending": [
-      "EPIC-05",
       "EPIC-06",
       "EPIC-07",
       "EPIC-08"
