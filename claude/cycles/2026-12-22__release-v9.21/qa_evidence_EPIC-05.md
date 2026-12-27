@@ -45,3 +45,7 @@ Last Updated: 2026-12-24
 - **Merge:** PR #2512, 2026-12-24T12:05:24Z, merge commit `af8972068`, run by the engine under the user's GitHub account (sachiv1984) once both approvals were given; 55 checks passed and 5 docs-only skips on the head.
 - **Post-merge checks:** the user will do them: BLG-TECH-25 to BLG-TECH-30, including the staging design checks for ST-52 and ST-53. The ST-44 back-fill (`data_model.md` DS-51) is also open.
 - **P1/P2 found defects filed during this EPIC:** none
+- **Post-merge results, recorded 2026-12-27:**
+  - **BLG-TECH-26 (ST-49): Pass.** The Render staging backend built and started without `sqlalchemy` on `af8972068`, and all 4 staging smoke checks passed (workflow run 51581332906, 2026-12-24).
+  - **BLG-TECH-28 (ST-51): Pass.** Same staging start. The Render log supplied by the user (2026-12-24, 12:08 to 12:09 UTC) shows access lines in the unchanged format, `INFO:     <client address>:0 - "GET /health HTTP/1.1" 200 OK`, with the forwarded client address. The 401s on `/` are Render's own unauthenticated probes; only `GET /health` is exempt from the API key check.
+  - **Still open:** BLG-TECH-25, BLG-TECH-27, BLG-TECH-29, BLG-TECH-30 and the ST-44 back-fill.
