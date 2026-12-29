@@ -2,7 +2,7 @@
 **Class:** Governance Document (Class 6)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-84, BLG-GOV-383 — created: full text of 13 situational sections and the background to four more, moved from `shared_standards.md`)
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-84, BLG-GOV-380 — created: full text of 13 situational sections and the background to four more, moved from `shared_standards.md`)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---

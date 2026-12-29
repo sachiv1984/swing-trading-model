@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
 **Version:** 3.44
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-84, BLG-GOV-383 — split into a core and `shared_standards_appendix.md`); prior — 2026-11-17 (AUD-2026-11-17-002, Head of Specs Team ruling, user-directed — §11 cumulative-raise rule: a baseline raise past 5% of seed sets the split item to P2; §16.14 Problem history moved to the changelog); prior — 2026-11-10 (sprint execution `2026-11-06__release-v9.16` ST-25, BLG-QA-22 — new §25 DoQ checks for hand-off, lifecycle and data-gated stories); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-84, BLG-GOV-380 — split into a core and `shared_standards_appendix.md`); prior — 2026-11-17 (AUD-2026-11-17-002, Head of Specs Team ruling, user-directed — §11 cumulative-raise rule: a baseline raise past 5% of seed sets the split item to P2; §16.14 Problem history moved to the changelog); prior — 2026-11-10 (sprint execution `2026-11-06__release-v9.16` ST-25, BLG-QA-22 — new §25 DoQ checks for hand-off, lifecycle and data-gated stories); prior history retained — see prior entries in version control
 
 # Shared Standards — All Governed Routines
 

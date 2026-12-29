@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
 **Version:** 2.79
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-381 — split into a core and `release_planning_prompt_appendix.md`); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — §1.4c step 1d seats items the prior closure names for this release (LL-v9.20-Release-02); not-ready exclusions are re-read each run (LL-v9.20-Release-01)); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — §-1.2 stops for Product Owner confirmation when the prior closure asked for a rebalance first and none has run (LL-v9.19-Release-01)); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — split into a core and `release_planning_prompt_appendix.md`); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — §1.4c step 1d seats items the prior closure names for this release (LL-v9.20-Release-02); not-ready exclusions are re-read each run (LL-v9.20-Release-01)); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — §-1.2 stops for Product Owner confirmation when the prior closure asked for a rebalance first and none has run (LL-v9.19-Release-01)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/release_planning_prompt_appendix.md` — Part A: STEP 5 to 10 (mandatory). Part B: the full wording and rulings behind the rules cited as "Appendix B §…". Where Part B and this file differ, this file governs.

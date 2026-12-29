@@ -2,7 +2,7 @@
 **Class:** Governance Document (Class 6)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-381 — created: STEP 5 to 10 and the full wording of cited rules, moved from `release_planning_prompt.md`)
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — created: STEP 5 to 10 and the full wording of cited rules, moved from `release_planning_prompt.md`)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
