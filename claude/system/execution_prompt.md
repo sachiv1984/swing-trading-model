@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.104
-**Last Updated:** 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — §5.3 sprint close lists carried checks with outcomes and links seal-named trackers to the cycle (LL-v9.20-P4-02)); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-13, BLG-OPS-231 — §3.2.B pre-PR secret scan, halting when gitleaks is missing); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-33, BLG-GOV-435 — §9.2 names the unfiled-escalation and merged-EPIC checks; two origin notes moved to the changelog); prior history retained — see prior entries in version control
+**Version:** 3.105
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-77, BLG-GOV-424 — STEP -1.2A and the global state mirror: open and deferred escalations only; resolved ones are archived); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — §5.3 sprint close lists carried checks with outcomes and links seal-named trackers to the cycle (LL-v9.20-P4-02)); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-13, BLG-OPS-231 — §3.2.B pre-PR secret scan, halting when gitleaks is missing); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -410,9 +410,7 @@ Read `.claude_current_state.json`:
 
 ### -1.2A Non-Blocking SLA-Breach Advisory Surfacing (Advisory — not a hard gate)
 
-**Origin:** Post-ship closure `2026-09-14__release-v9.4` STEP 8 (`LL-v9.4-Release-Carry-02`, resolving the deferred patch first recorded at `2026-09-09__release-v9.3`'s own closure Phase 3 friction item). `shared_standards.md §16.4`'s SLA Breach Tracking halt applies once an escalation has been open 72h+ — but that check only runs *within* an active Sprint Execution invocation, and a non-blocking escalation (`blocks_execution: false`) correctly does not gate anything even after its own SLA breaches, so nothing surfaces the breach to a human until whatever session happens to touch the escalation next. `ESC-EXEC-20260910-01` sat ~26h past its own SLA due-by, crossing an entire Delivery Verification and Post-Ship Closure unhalted, before this gap was found.
-
-At every `run sprint` invocation (fresh or resuming), regardless of reason: read `.claude_current_state.json.open_escalations`. For any entry with `disposition: Open` and a `sla_due_utc` earlier than the current time:
+At every `run sprint` invocation (fresh or resuming), regardless of reason: read `.claude_current_state.json.open_escalations`. It holds open and deferred records only; `Resolved` ones are in `claude/escalations/resolved_archive.json`, which this step does not read. For any entry with `disposition: Open` and a `sla_due_utc` earlier than the current time:
 - Output an advisory notice (not a halt): `⚠ SLA-BREACHED ESCALATION (non-blocking) — <ESC-ID>: <summary> — breached <sla_due_utc>, owner <owning_authority>. Does not block this run; surfaced per shared_standards.md §16.4.1.`
 - List every such entry found — do not stop at the first.
 - Continue to STEP -1.3 regardless — this is advisory only.
@@ -891,7 +889,7 @@ Use `ESC-EXEC-YYYYMMDD-nn` as the ID prefix (to distinguish from Release Plannin
 
 After processing escalations: update `execution_state.json.open_escalations`.
 
-**Global state mirror (LL-v9.11-P3-02, applied v9.11 post-ship closure):** when an `ESC-EXEC-*` record is filed, also write it to `.claude_current_state.json.open_escalations.<ESC-ID>` with `cycle`, `summary`, `trigger_type`, `owning_authority`, `raised_utc`, `sla_due_utc`, `blocks_execution` and `disposition`. Commit that file to `main` in the same session, so that STEP -1.2A and `.github/workflows/escalation-sla-reminder.yml` can see it. When the escalation resolves, update the same entry's `disposition` and add `resolved_utc`, `resolved_by` and `resolution_summary`. Origin: at `2026-10-08__release-v9.11`, `ESC-EXEC-20261008-01/02/03` were written only to the cycle files, and `-03` breached its SLA by about 5h with nothing surfacing it.
+**Global state mirror (LL-v9.11-P3-02, applied v9.11 post-ship closure):** when an `ESC-EXEC-*` record is filed, also write it to `.claude_current_state.json.open_escalations.<ESC-ID>` with `cycle`, `summary`, `trigger_type`, `owning_authority`, `raised_utc`, `sla_due_utc`, `blocks_execution` and `disposition`. Commit that file to `main` in the same session, so that STEP -1.2A and `.github/workflows/escalation-sla-reminder.yml` can see it. When the escalation resolves, update the same entry's `disposition`, add `resolved_utc`, `resolved_by` and `resolution_summary`, and run `python3 scripts/archive_resolved_escalations.py` in the same commit. It moves the record to the resolved archive (BLG-GOV-424).
 
 If any escalations remain `Open` with `Blocks execution: Yes`: set cycle status to `Blocked` and output the halt report per `claude/system/shared_standards.md` §5.
 
