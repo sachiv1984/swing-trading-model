@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.28
-**Last Updated:** 2026-12-29 (BLG-FE-376 — §AI Journal Summary and the debrief's focus area: bold, italic and heading marks); prior — 2026-12-21 (ST-16/ST-17, EPIC-03, v9.20, BLG-BE-245/BLG-BE-246 — Plan vs Reality R basis line built; debrief stop wording uses T = 2%); prior — 2026-12-17 (ST-02, EPIC-01, v9.20, BLG-FE-351 — row toggle built; label "Show trade journal for {TICKER}, exited {date}", Product Owner ruling 2026-12-17); prior history retained — see prior entries in version control
+**Version:** 1.29
+**Last Updated:** 2026-12-29 (v9.22 design gate — §Calendar View: the ticker banner says the calendar shows all tickers); prior — 2026-12-29 (BLG-FE-376 — §AI Journal Summary and the debrief's focus area: bold, italic and heading marks); prior — 2026-12-21 (ST-16/ST-17, EPIC-03, v9.20, BLG-BE-245/BLG-BE-246 — Plan vs Reality R basis line built; debrief stop wording uses T = 2%); prior history retained — see prior entries in version control
+**Design Source (v1.29 additions):** docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.15 Debrief Regenerate):** docs/design/2026-10-08__release-v9.11/debrief-regenerate-feedback/decision_record.md
@@ -554,6 +555,8 @@ A **Table** / **Calendar** view toggle at the top of the page, alongside the fil
 
 Calendar view renders a standard month-grid (`react-day-picker`, single-month mode, prev/next navigation). Each day cell with 1+ trade exits (`exit_date`) shows a compact realised-P&L indicator (green/red dot); hovering shows `"+£240.50 (3 trades)"` style detail. Clicking a day with exits switches to Table view with the date range filter set to that single day (reuses the existing Date range filter — no new detail view). Empty days are not clickable.
 
+**With `?ticker=` in the address (v1.29, ST-26, BLG-FE-276).** `GET /reports/daily-pnl` takes a year and a month only, so the calendar cannot be filtered by ticker. In Calendar view the ticker banner reads "Calendar shows all tickers. {TICKER} filters the table only." with the same "Show all trades" button. In Table view it still reads "Showing trades for {TICKER}". Clicking a day opens the table with that date and the ticker both applied.
+
 **Unrealised P&L:** never shown per-day (not date-attributable — no historical daily mark-to-market source exists). Shown once, in a summary banner above the grid: `"Unrealised P&L (as of today): {value}"` — reuses the exact wording/treatment already used on the Monthly P&L and Tax Year reports.
 
 **Empty state:** a month with zero exits still renders the grid (no indicators). If the account has no closed trades at all, the standard full-page `DataState` empty state is shown above the grid instead: `"No closed trades yet."` / `"Your trading calendar will populate as you close trades."`
@@ -673,6 +676,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.29 | 2026-12-29 | v9.22 design gate. (ST-26) §Calendar View: what the `?ticker=` banner says in Calendar view |
 | 1.28 | 2026-12-29 | BLG-FE-376 (user report): §AI Journal Summary — bold, italic and heading marks in the summary show as formatting; so do those in the debrief's focus area. |
 | 1.27 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245) build: §Plan vs Reality R Basis — the basis line and the `market` prop; Playwright SC-PVR-06a–d. ST-17 (BLG-BE-246) build: §Debrief Summary Stop Wording — T = 2%. |
 | 1.26 | 2026-12-17 | ST-02 (EPIC-01, v9.20, BLG-FE-351) build: §Keyboard Sorting and Row Expansion — the row toggle's label reads "Show trade journal for {TICKER}, exited {d MMM yy}" (Product Owner ruling 2026-12-17), 24 × 24 px target, detail row id `trade-history-detail-{trade id}`. Tests: `tests/e2e/trade-history-row-toggle-keyboard.spec.js`. |

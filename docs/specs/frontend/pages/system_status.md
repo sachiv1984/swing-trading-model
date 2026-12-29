@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.5
-**Last Updated:** 2026-12-22 (v9.21 design gate — §Stop Freshness Panel: age format rounds before choosing hours or days and clamps negative ages; the panel follows Refresh Health and Auto-refresh; Retry on the unavailable state; never-recalculated hint; threshold rejected, Product Owner 2026-12-22); prior — 2026-10-29 (v9.14 design gate — ST-28/BLG-FE-217: `/reports` endpoints group under Analytics; the Replay row corrected to the shipped Analytics mapping); prior — 2026-10-16 (v9.13 design gate — ST-10/BLG-SPEC-188: new §Stop Freshness Panel); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-29 (v9.22 design gate — §Endpoint Test Results: skipped checks counted and shown separately); prior — 2026-12-22 (v9.21 design gate — §Stop Freshness Panel: age format rounds before choosing hours or days and clamps negative ages; the panel follows Refresh Health and Auto-refresh; Retry on the unavailable state; never-recalculated hint; threshold rejected, Product Owner 2026-12-22); prior — 2026-10-29 (v9.14 design gate — ST-28/BLG-FE-217: `/reports` endpoints group under Analytics; the Replay row corrected to the shipped Analytics mapping); prior history retained — see prior entries in version control
+**Design Source (v1.6 additions):** docs/design/2026-12-29__release-v9.22/system-status-skipped-checks/decision_record.md
 **Design Source (v1.5 stop freshness formats, refresh and states):** docs/design/2026-12-22__release-v9.21/stop-freshness/decision_record.md
 **Design Source (v1.3 stop freshness):** docs/design/2026-10-16__release-v9.13/stop-freshness-status/decision_record.md
 **Design Source (v1.2 endpoint category labels):** docs/design/2026-09-28__release-v9.8/system-status-replay-categorisation/decision_record.md
@@ -103,6 +104,20 @@ A full-width card placed after Component Health Checks and before Endpoint Tests
 - Health indicator icons  
 - Timestamp labels  
 - Error explanation text blocks  
+
+---
+
+## Endpoint Test Results (v1.6)
+
+**Design source:** `docs/design/2026-12-29__release-v9.22/system-status-skipped-checks/decision_record.md`
+
+*Built by ST-40 (BLG-BE-258).* On the live app, checks that change data are not run. Each such result has `status: "skipped"`, and `summary` gains `skipped`.
+
+- **Summary row:** Total · Passed · Failed · Errors · **Skipped: {n}** (`text-app-muted`, `data-testid="tests-skipped"`, shown when above 0) · Success Rate. Total counts every check. Success Rate = passed ÷ (total − skipped), 1 dp; "—" when every check was skipped.
+- **Line under the summary**, when any were skipped (`text-xs text-app-muted`, `tests-skipped-note`): "{n} checks change data, so they are not run on the live app." (1: "1 check changes data, so it is not run on the live app.")
+- **Skipped row:** `MinusCircle` icon and neutral slate surface, the endpoint name, "Not run on the live app" where a failure's text goes, and no status code or time.
+- **Category badge:** passed ÷ checks run in that category. A category with only skipped checks reads "Skipped".
+- **Expected refusals:** a check that expects a refusal (for example 404 for an ID that does not exist) shows as passed, with its status code.
 
 ---
 

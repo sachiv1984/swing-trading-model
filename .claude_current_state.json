@@ -1,17 +1,17 @@
 {
-  "active_cycle": "2026-12-22__release-v9.21",
-  "cycle_name": "v9.21 — Production Data Correctness, Month-End Visibility and Backlog Clearance",
-  "status": "Closed",
-  "prior_status": "Verified",
-  "engine": "Post-Ship Closure",
-  "last_updated_utc": "2026-12-29T17:55:10Z",
-  "execution_state_path": "claude/cycles/2026-12-22__release-v9.21/execution_state.json",
-  "backlog_slice_path": "claude/cycles/2026-12-22__release-v9.21/stage4_backlog_slice.md",
+  "active_cycle": "2026-12-29__release-v9.22",
+  "cycle_name": "v9.22 — Data Loading Speed, CI Capacity and Backlog Clearance",
+  "status": "Design_Gate_Passed",
+  "prior_status": "Closed",
+  "engine": "Release Planning",
+  "last_updated_utc": "2026-12-29T18:21:03Z",
+  "execution_state_path": "claude/cycles/2026-12-29__release-v9.22/execution_state.json",
+  "backlog_slice_path": "claude/cycles/2026-12-29__release-v9.22/stage4_backlog_slice.md",
   "design_gate_required": true,
   "design_gate_status": "Passed",
-  "design_gate_record": "claude/cycles/2026-12-22__release-v9.21/design_gate.md",
-  "design_gate_completed_utc": "2026-12-22T21:56:52Z",
-  "sprint_sealed": true,
+  "design_gate_record": "claude/cycles/2026-12-29__release-v9.22/design_gate.md",
+  "design_gate_completed_utc": "2026-12-29T19:23:07Z",
+  "sprint_sealed": false,
   "_sprint_sealed_note": "Set true at Sprint Planning STEP 7 for 2026-12-22__release-v9.21. Sign-off gate (STEP 6.2) passed. Product Owner confirmed the goal, 90 stories in one sprint at 54.90/56.00 (98.0%, doubled band), and the release-plan judgement calls. RISK-02 decided (Yahoo search + Alpha Vantage free tier); RISK-03 closed (access already on). Strategy Rules & System Intent Owner confirmed the strategy_rules.md §8.4 and §4.2.3 named-file writes. Capacity outcome pass.",
   "sprint_goal_path": "claude/cycles/2026-12-22__release-v9.21/sprint_goal.md",
   "sprint_backlog_path": "claude/cycles/2026-12-22__release-v9.21/sprint_backlog.md",
@@ -38,7 +38,7 @@
   "sprint2_gate_confirmed_utc": "2026-08-18T00:00:00Z",
   "sprint2_close_utc": "2026-08-20T11:58:57Z",
   "verification_utc": "2026-12-29T16:38:18Z",
-  "last_sync_utc": "2026-12-29T17:55:10Z",
+  "last_sync_utc": "2026-12-29T18:21:03Z",
   "blocked_sla_breached": false,
   "last_deviation_consolidation_review_utc": "2026-12-17T12:15:59Z",
   "deviation_consolidation_review_cycle_count": 2,
@@ -49,7 +49,7 @@
   "last_audit_overall_score": 75,
   "last_audit_open_items": 4,
   "last_audit_cycle_count": 97,
-  "next_release": "v9.21",
+  "next_release": "v9.22",
   "prior_cycle": "2026-12-22__release-v9.21",
   "lifecycle_schema": "claude/system/lifecycle_schema.json",
   "schema_version": "1.0",
@@ -82,9 +82,9 @@
     }
   },
   "release_plan": {
-    "release_plan_path": "claude/cycles/2026-12-22__release-v9.21/release_plan.md",
-    "cycle_id": "2026-12-22__release-v9.21",
-    "published_utc": "2026-12-22T21:27:36Z",
+    "release_plan_path": "claude/cycles/2026-12-29__release-v9.22/release_plan.md",
+    "cycle_id": "2026-12-29__release-v9.22",
+    "published_utc": "2026-12-29T18:21:03Z",
     "epics": [
       "EPIC-01",
       "EPIC-02",
@@ -95,19 +95,19 @@
       "EPIC-07",
       "EPIC-08"
     ],
-    "story_items": 90,
-    "story_items_firm": 90,
+    "story_items": 120,
+    "story_items_firm": 120,
     "story_items_conditional": 0,
-    "scope_items": 90,
+    "scope_items": 120,
     "capacity_check": "pass",
     "design_gate_required": true,
-    "state_json": "claude/cycles/2026-12-22__release-v9.21/state.json",
-    "scope_doc": "docs/product/scope/scope--2026-12-22__release-v9.21-production-data-month-end-backlog-clearance.md"
+    "state_json": "claude/cycles/2026-12-29__release-v9.22/state.json",
+    "scope_doc": "docs/product/scope/scope--2026-12-29__release-v9.22-data-loading-ci-capacity-backlog-clearance.md"
   },
   "prior_release_plan": {
     "release_plan_path": "claude/cycles/2026-11-06__release-v9.16/release_plan.md",
     "cycle_id": "2026-11-06__release-v9.16",
     "published_utc": "2026-11-06T17:18:06Z"
   },
-  "_next_release_note": "Set 2026-12-22 by release_planning_prompt.md STEP 9 from --version at `plan release v9.21` (cycle 2026-12-22__release-v9.21). Prior: set 2026-12-22 (advisory) by roadmap rebalance 2026-12-22__scheduled STEP 12.1 from DL-091."
+  "_next_release_note": "Set 2026-12-29 by release_planning_prompt.md STEP 9 from --version at `plan release v9.22` (cycle 2026-12-29__release-v9.22). Prior: v9.21, set 2026-12-22 by release planning."
 }

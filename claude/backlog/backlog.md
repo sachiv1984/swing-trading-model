@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (`GROOM-20261229-01`, post-ship closure `2026-12-22__release-v9.21` STEP 12 — 96 items archived, P3 tiers set for the first time (133 next, 77 parked), 103 out-of-date targets reset); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` — 41 items marked complete, 7 remainder estimates and 5 new items added); prior — 2026-12-29 (sprint close `2026-12-22__release-v9.21` — 9 met items marked complete, 8 post-merge trackers noted); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 3 new items added: BLG-FE-380, BLG-FE-381, BLG-FE-382; decisions recorded on BLG-FE-274 and BLG-SPEC-246); prior — 2026-12-29 (7 met items marked complete for the next `groom backlog`, Product Owner confirmed); prior — 2026-12-29 (Release Planning `2026-12-29__release-v9.22` — `BLG-OPS-243` gate cleared; `BLG-GOV-452` added); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2435,6 +2435,7 @@ Asked "should i exit if regime is off?" in production on 2026-12-22, the chat an
 ---
 
 ### BLG-GOV-396 — Release Planning §1.3a: read the gate scan's "explicitly ungated" and "known non-gate dates" sections
+**✅ COMPLETE — 2026-12-29: AC 1 shipped at v9.21 ST-89; AC 2 met by Release Planning `2026-12-29__release-v9.22`, whose `run_manifest.md` records the explicitly-ungated count (0) and the allow-list review outcome. Confirmed by the Product Owner (the user, in session).**
 *Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-89, EPIC-08) shipped AC 1. Still open: AC 2, the next Release Planning run.*
 **Priority:** P3 (Low)
 **Type:** Governance Process / Tooling Integration
@@ -2525,6 +2526,7 @@ ST-03 makes an unmeasured regime `unknown`. The Trade Plan page fills `regime_co
 ---
 
 ### BLG-BE-198 — Store the native entry in trade_history for a US exit whose fill_price is NULL
+**✅ COMPLETE — 2026-12-29: already met by v9.16 ST-16 (`BLG-BE-175`, commit `be22f8136`): `exit_position()` uses `native_entry_price()`, tested in `tests/test_exit_null_fill_price.py`; no default-argument `fill_price` read remains in `backend/` code (two comments mention it). Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Backend Engineering / Correctness
@@ -2987,6 +2989,8 @@ ST-12 removed the legacy widget Dashboard and the components only it rendered, a
 **Acceptance Criteria**
 - A dated Product Owner decision is recorded on this item, with follow-up items filed if the views return
 
+**Product Owner decision (the user, in session, 2026-12-29):** the portfolio value view returns: a value line on the Dashboard (`BLG-FE-380`) and a value chart on Performance (`BLG-FE-381`). The allocation chart does not return, because the Risk Dashboard already shows sector concentration.
+
 ---
 
 ### BLG-QA-247 — Stop check_data_model_drift.py reporting a prose "CREATE INDEX IF NOT EXISTS" as an index named IF
@@ -3120,6 +3124,7 @@ DS-39 (`data_model.md` v2.68) adds `momentum_signal_runs`, the completion marker
 ---
 
 ### BLG-SPEC-223 — Add POST /reports/monthly-pnl/narrative to the AI feature touchpoint register and the anomaly check's endpoint list
+**✅ COMPLETE — 2026-12-29: already met by v9.21 ST-71 (`BLG-SPEC-211`, commit `85efbf90c`): the touchpoint register, the anomaly check list and the credential inventory all include the monthly P&L narrative. Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Spec Debt
@@ -3318,6 +3323,7 @@ ST-03's "Showing trades for {TICKER}" banner sits above both Trade History views
 ---
 
 ### BLG-FE-279 — Signal Context follows the Ticker field when Trade Plan was opened with signal_id
+**✅ COMPLETE — 2026-12-29: already met by `BLG-FE-295` (v9.17): Signal Context is hidden when the ticker no longer matches the signal (`src/pages/TradePlan.js`; Playwright SC-TPSP-09). Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Frontend / UX
@@ -3422,6 +3428,7 @@ ST-12 (`BLG-OPS-213`) removed the client-side `HAS_AI` check (`!!process.env.REA
 ---
 
 ### BLG-FEAT-101 — Decide whether the Dashboard Today list's New signals should offer "Plan this"
+**✅ COMPLETE — 2026-12-29: already met by v9.18 ST-11 (`BLG-UX-13`): "Plan this" is on the Dashboard's New signals rows (`dashboard.md` §1B, TL-30; Playwright SC-TL-30). Product Owner decision 2026-11-18; the §13 note is in `signals.md` §"Plan this" Action. Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Product Feature
@@ -3864,6 +3871,7 @@ CRA inlines every `REACT_APP_*` variable into the public bundle. `REACT_APP_ANTH
 ---
 
 ### BLG-GOV-419 — Release Planning §1.3a: let a gate clearance also set a gate-worded Provisional-Target to TBD
+**✅ COMPLETE — 2026-12-29: AC 2 met by Release Planning `2026-12-29__release-v9.22`: `BLG-OPS-243`'s gate was cleared, and the rescan lists no data-quality warning. Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **Type:** Governance Process
 **Owner:** Head of Specs Team; PMO Lead
@@ -6522,6 +6530,8 @@ ST-37 added `.github/workflows/requirements-resolve-pinned-python.yml`, which fa
 - `strategy_benchmark.md` and the rendered page agree: either both have the Panel 1 P&L chart or neither mentions it (grep for "PnL bar chart" / "P&L bar chart" in the spec).
 - If built: the chart passes the wcag22 1.1.1 check and has a summary and Show data table asserted in Playwright, recorded in the executing cycle's QA evidence log.
 
+**Product Owner decision (the user, in session, 2026-12-29):** retire §5.2. The chart would repeat the yearly table's figures. The trade list is improved instead (`BLG-FE-382`).
+
 ---
 
 ### BLG-OPS-233 — Rewrite API redirect Location headers in the access-layer Worker
@@ -6959,6 +6969,7 @@ The position card mentions earnings only when the date could not be fetched ("Ea
 ---
 
 ### BLG-GOV-439 — Split P3 into P3-next and P3-parked so the ready pool counts only what a release could take
+**✅ COMPLETE — 2026-12-29: AC met by Release Planning `2026-12-29__release-v9.22`: `run_manifest.md` records the ready pool (144 items, 68.25d) with P3-parked excluded and reported. Confirmed by the Product Owner (the user, in session).**
 *Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-79, EPIC-08) shipped AC 1, first part. Still open: the first Release Planning run after it.*
 **Priority:** P2 (Medium)
 **Type:** Governance / Prompt change
@@ -7008,7 +7019,7 @@ The pooled Skill-Silo reading has been above 40% at all 6 recorded rebalances (9
 **Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-cybersecurity-20261222-01 (`IW-20261222-01`) — 2026-12-22
 **Effort:** S (~0.5d)
 **Provisional-Target:** TBD
-**Gate criteria:** `BLG-SEC-48` switched on and its live checks recorded.
+**Gate note (2026-12-29, Release Planning `2026-12-29__release-v9.22` §1.3a):** gate cleared. `BLG-SEC-48` was switched on and its live checks recorded at v9.21 ST-26 (EPIC-03, PR #2505, merge `fde06776`; `qa_evidence_EPIC-03.md`; archived ✅ Complete 2026-12-29). No acceptance criterion names the gate.
 
 **Problem**
 Once `BLG-SEC-48` is on, portfolio data is private only while the Cloudflare Access layer and the Worker's edge secret hold. `BLG-OPS-234` records a deploy that refused everything; the opposite failure, an open API after a config change, would be silent, because `health-check-alert.yml` only checks that `/health` answers.
@@ -7670,6 +7681,83 @@ After a position is opened from the watchlist, `TradeEntry.js` sends `DELETE /wa
 
 ---
 
+### BLG-FE-380 — Show portfolio value, today's change and cash in one line on the Dashboard
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Product Owner; Head of UX & Design
+**Source:** Product Owner decision (the user, in session) on ST-29 and ST-32, cycle `2026-12-29__release-v9.22`, design gate — 2026-12-29
+**Effort:** M (~1d)
+**Provisional-Target:** TBD
+
+**Problem**
+The Dashboard says what the strategy needs today, but never shows portfolio value, cash or profit. The user has to leave the page to see how they are doing. The 2026-11-17 site review (`docs/ux/site_structure_rereview_2026-11-17.md` §14.3 row 4) already recommended a one-row status strip that includes cash.
+
+**Scope**
+- One line under the Today list: portfolio value, today's change and cash, linking to Performance
+- Design pass: settle what "today's change" is measured from (the last stored daily snapshot is the likely source), and what shows on a weekend, when a snapshot is missing and when cash was paid in or out that day
+- No allocation figure and no advice wording (`strategy_rules.md` §13)
+
+**Acceptance Criteria**
+- The Dashboard shows the three figures, and the value and cash match `GET /portfolio` (Playwright)
+- A deposit or withdrawal is not counted in today's change (test)
+- With no usable earlier snapshot, the change is left out rather than shown as zero (Playwright)
+
+---
+
+### BLG-FE-381 — Add a portfolio value chart to Performance
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Product Owner; Head of UX & Design
+**Source:** Product Owner decision (the user, in session) on ST-29 and ST-32, cycle `2026-12-29__release-v9.22`, design gate — 2026-12-29
+**Effort:** M (~1.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+No screen charts what the portfolio was worth over time. Performance's "Portfolio Growth" chart (`PortfolioGrowthChart.js`) adds up the profit of closed trades only, so open positions and cash are missing and its title promises more than it shows. `GET /portfolio/history` returns the daily total value, cash and positions value, and no screen uses it.
+
+**Scope**
+- A chart of total portfolio value over time in Performance's Summary section, from `GET /portfolio/history`, following the page's period selector
+- Mark deposits and withdrawals on the chart, so they do not look like profit or loss
+- Retitle the existing chart so it says it covers closed trades only
+- Name, one-sentence summary and Show data table, per `design_system.md` §Accessibility
+
+**Acceptance Criteria**
+- The chart's last value matches the latest stored snapshot (Playwright)
+- A deposit in the period is marked and named on the chart and in its data table (Playwright)
+- Days with no snapshot are shown as gaps or joined by a stated rule, never as zero (test)
+- The closed-trades chart's title says it covers closed trades
+
+---
+
+### BLG-FE-382 — Make the Strategy vs backtest trade list filterable, sortable and paged, and name the backtest's open positions
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Product Owner; Head of UX & Design
+**Source:** Product Owner decision (the user, in session) on ST-29 and ST-32, cycle `2026-12-29__release-v9.22`, design gate — 2026-12-29
+**Effort:** M (~1.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+The trade list in Strategy vs backtest is one long table. It follows the section's Year and Market filters but has no ticker, exit reason or win/loss filter, no sorting and no paging, and it starts with the oldest trade. The "Open Positions" table above it holds the backtest's positions, not the user's, and does not say so (`StrategyBenchmark.js` `Panel0`, `Panel3`).
+
+**Scope**
+- Trade list filters: ticker, exit reason, winners or losers
+- Sortable columns with the shared keyboard sorting pattern; newest entry first by default
+- Paging, and the number of trades that match
+- Rename the "Open Positions" table to "Backtest open positions"
+- Update `strategy_benchmark.md` §4.5 and §7
+
+**Acceptance Criteria**
+- Each filter narrows the list in all three modes and combines with Year and Market (Playwright)
+- The list opens with the newest entry first, and every sortable column sorts by keyboard (Playwright)
+- No page of the list renders more than the page size, and the match count is shown (Playwright)
+- The table heading reads "Backtest open positions" (Playwright)
+
+---
+
 ### BLG-AI-52 — Stop the monthly summary describing a finished tax year as "to date"
 **Priority:** P3 (Low)
 **P3-tier:** next
@@ -7976,6 +8064,27 @@ The notes of 14 v9.21 stories say that the first-time-right check was recorded a
 **Acceptance Criteria**
 - Tests: an edit to `backend/` or `src/` on an `exec/**` branch is blocked, with a message naming `/first-time-right`, until the current story's line exists
 - Tests: edits on `main`, on other branches and to other paths are not affected
+
+---
+
+### BLG-GOV-452 — Remove the expired BLG-OPS-53 entry from the backlog gate scan's allow-list
+**Priority:** P3 (Low)
+**Type:** Governance Process / Tooling
+**Owner:** Head of Specs Team
+**Source:** Release Planning `2026-12-29__release-v9.22` §1.3a, known non-gate dates; post-ship closure `2026-12-22__release-v9.21` `closure_record.md` §6 row 10 — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`KNOWN_NON_GATE_DATES` in `scripts/scan_backlog_gate_conditions.py` still carries an entry for `BLG-OPS-53`. Its review was due on 2026-11-22, and the item is archived, so the entry no longer applies to any gate. Every scan reports it as `REVIEW DUE`, and each Release Planning run has to read and dismiss it.
+
+**Scope**
+- Remove the `BLG-OPS-53` entry from the allow-list, and its mention in the script's docstring
+- Move the tests in `tests/test_scan_backlog_gate_conditions_known_non_gate_dates.py` that rely on the live entry to a fixture entry, so the date-specific rule stays covered
+
+**Acceptance Criteria**
+- `python3 scripts/scan_backlog_gate_conditions.py` no longer lists `BLG-OPS-53` under known non-gate dates
+- The allow-list tests pass and still cover an entry that ignores one named date while the item's other dates count
 
 ---
 

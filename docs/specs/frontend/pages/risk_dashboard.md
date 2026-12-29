@@ -1,8 +1,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Active
-**Version:** 0.1.18
-**Last Updated:** 2026-12-23 (§3.2 gauge labels and neutral colours; cards use `bg-app-card`); prior — 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior — 2026-11-11 (v9.17 design gate — ST-04/BLG-FE-257: §5 Grace Period panel becomes a count and a link to the single grace view on Positions); prior history retained — see prior entries in version control
+**Version:** 0.1.19
+**Last Updated:** 2026-12-29 (v9.22 design gate — §5.2 next-ends wording and one grace count; §7 heat calculator inputs, market, fields and errors); prior — 2026-12-23 (§3.2 gauge labels and neutral colours; cards use `bg-app-card`); prior — 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior history retained — see prior entries in version control
+**Design Source (v0.1.19 additions):** docs/design/2026-12-29__release-v9.22/heat-calculator/decision_record.md, docs/design/2026-12-29__release-v9.22/grace-and-warning-strip/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v0.1.14):** docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md, docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md
 **Design Source (v0.1.12):** docs/design/2026-10-08__release-v9.11/risk-price-integrity/decision_record.md
@@ -140,10 +141,10 @@ Colour applies to: gauge fill, threshold label badge, card left-border accent.
 
 ### 5.2 Display
 
-> **v0.1.16 (ST-04, BLG-FE-257) — supersedes the row list below when ST-04 merges.** Grace detail lives only in `positions.md` §Grace Period View. This panel shows: the card heading; the count badge (unchanged); a line "Next ends in {n} day(s)" from the lowest `grace_days_remaining` ("Ends today" when it is 1, omitted when null); and a text link "View grace periods on Positions" → `/#/Positions?grace=open` (`data-testid="grace-panel-link"`, trailing `ChevronRight` as the v0.1.13 row link). No rows. §5.3 and §5.4 retire with the rows; §5.5's Empty, Loading and Error states stand, and Loaded renders the count, line and link. Design source: `docs/design/2026-11-11__release-v9.17/positions-decision-first/decision_record.md` §5.3.
+> **v0.1.16 (ST-04, BLG-FE-257) — supersedes the row list below when ST-04 merges.** Grace detail lives only in `positions.md` §Grace Period View. This panel shows: the card heading; the count badge (unchanged); a line from the lowest `grace_days_remaining`, n: "Ends today" when n is 1, "Next ends in {n − 1} day(s)" when n is 2 or more, omitted when null *(v0.1.19, ST-08, BLG-SPEC-234: the shipped `nextEndsText` wording; n = 1 is the last day)*; and a text link "View grace periods on Positions" → `/#/Positions?grace=open` (`data-testid="grace-panel-link"`, trailing `ChevronRight` as the v0.1.13 row link). No rows. §5.3 and §5.4 retire with the rows; §5.5's Empty, Loading and Error states stand, and Loaded renders the count, line and link. Design source: `docs/design/2026-11-11__release-v9.17/positions-decision-first/decision_record.md` §5.3.
 
 - Card heading: "Grace Period Positions"
-- Count badge: "N positions in grace period" where N is the count ("1 position in grace period" when N = 1)
+- Count badge *(v0.1.19, ST-09: the positions for which `isInGrace` holds, the same count as the Positions strip and Dashboard Card 3)*: "N positions in grace period" where N is the count ("1 position in grace period" when N = 1)
 - Rows, one per position *(v0.1.13: the shipped component renders a list of rows, not a table. Fields and order are unchanged)*:
 
 | Field | Source field | Format |
@@ -362,11 +363,15 @@ Allows the user to estimate portfolio heat impact of a hypothetical new position
 
 ### 7.3 Inputs
 
+*(v0.1.19, ST-01, BLG-FE-378: Ticker and Market added; prices are in the instrument's own currency, as the endpoint expects.)*
+
 | Field | Type | Validation |
 |-------|------|-----------|
-| Position size (shares) | Numeric integer | Required; positive integer; > 0 |
-| Entry price (GBP) | Numeric decimal | Required; positive; 2 decimal places |
-| Stop price (GBP) | Numeric decimal | Required; positive; must be < entry price |
+| Ticker | Text | Required |
+| Market | Select, US or UK (`data-testid="heat-market"`) | Follows the ticker until the user changes it: UK when it ends in `.L`, otherwise US |
+| Shares | Numeric | Required; > 0 |
+| Entry price ($ or £, by market) | Numeric decimal | Required; > 0 |
+| Stop price ($ or £, by market) | Numeric decimal | Required; > 0; must be < entry price |
 
 - "Calculate" button: enabled only when all three fields are valid
 - "Reset" button: clears all inputs and result
@@ -375,16 +380,16 @@ Allows the user to estimate portfolio heat impact of a hypothetical new position
 
 All calculation performed server-side using the canonical heat formula (`metrics_definitions.md §Portfolio Heat`). No client-side formula re-implementation.
 
-- Endpoint: to be confirmed in ST-02 pre-alignment (may be a new query parameter on `GET /portfolio` or a dedicated endpoint)
+- Endpoint *(v0.1.19)*: `GET /portfolio/prospective-heat` with `ticker`, `shares`, `entry_price`, `stop_price` and always `market` (`portfolio_endpoints.md`). Without `market` the endpoint assumes UK and reads dollars as pounds
 - Input: current portfolio state + hypothetical position parameters
-- Output: projected heat percentage
+- Output: `prospective_heat_percent`, `incremental_heat_percent`; `valid: false` with `error` when it cannot be worked out
 
 ### 7.5 Result Display
 
 Shown after Calculate is pressed successfully:
 
-- "Projected heat: **X.X%**" — value formatted to 1 decimal place, colour-coded per heat thresholds (§3.3)
-- "Heat increase: **+X.X%**" from current level — colour-coded: green if decrease, amber/orange/red per resulting threshold
+- "Projected heat: **X.X%**" from `prospective_heat_percent` — 1 decimal place, with the level pill (§3.3: Low, Moderate, High, Extreme)
+- "Heat increase: **+X.X%**" from `incremental_heat_percent` — taken from the API, not worked out in the browser
 - Threshold label changes if hypothetical position crosses a boundary
 
 ### 7.6 States
@@ -395,7 +400,8 @@ Shown after Calculate is pressed successfully:
 | Expanded, no result | Input form only |
 | Expanded, calculating | Spinner on Calculate button; inputs disabled |
 | Expanded, result shown | Input form + result row |
-| Calculation error | "Unable to calculate — please try again" inline error |
+| `valid: false` *(v0.1.19)* | "Couldn't calculate: {reason}" inline (`role="alert"`, `data-testid="heat-error"`), and no result row. Reason by the contract's cases: "the stop price must be below the entry price", "shares and prices must be above zero", "the portfolio has no value yet"; any other text is shown as the API sent it |
+| Request failed | "Unable to calculate — please try again" inline error |
 | Stop ≥ entry price | Inline validation error on stop price field; Calculate disabled |
 
 ---
@@ -475,6 +481,7 @@ Charts on this page: Sector & regime exposure trend.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.1.19 | 2026-12-29 | v9.22 design gate. (ST-01) §7: Ticker and Market inputs; native prices; endpoint and fields named; the `valid: false` state. (ST-08) §5.2 states the shipped next-ends wording. (ST-09) the count uses `isInGrace` |
 | 0.1.18 | 2026-12-23 | Owner-reported fault: in dark mode five cards kept a white background under a see-through gradient, so their text was hard to read (since v9.17). The cards now use `bg-app-card`, the gauge track and labels follow the theme, and the gauge's "Portfolio Heat" and "at risk" lines are no longer cut off. Tests SC-RD-29 and SC-RD-30. |
 | 0.1.17 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.1.16 | 2026-11-11 | v9.17 design gate. (ST-04, BLG-FE-257) §5 Grace Period Status Panel: the per-position rows are removed; the panel shows its heading, the count badge, "Next ends in {n} day(s)" and a "View grace periods on Positions" link to `/Positions?grace=open` (`positions.md` v2.25 §Grace Period View, the only per-position grace detail). §5.3–§5.4 retire with the rows. §6 "Not enforced (grace)" cells unchanged. Design source: `docs/design/2026-11-11__release-v9.17/positions-decision-first/decision_record.md` §5.3. Approved: Head of UX & Design and Product Owner, 2026-11-11. |

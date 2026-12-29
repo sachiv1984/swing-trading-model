@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.13
-**Last Updated:** 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Market Status Bar states the unknown-regime text itself); prior — 2026-12-17 (ST-04, EPIC-01, v9.20, BLG-FE-357 — §320 px Reflow names "Plan this", which stacks between the two buttons); prior — 2026-12-17 (v9.20 design gate — ST-04/BLG-FE-357: §320 px Reflow, the signal card action row stacks below sm); prior history retained — see prior entries in version control
+**Version:** 0.14
+**Last Updated:** 2026-12-29 (v9.22 design gate — §Month-End Exit Badge matches the app; "Plan this" beside the watchlist banner); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Market Status Bar states the unknown-regime text itself); prior — 2026-12-17 (ST-04, EPIC-01, v9.20, BLG-FE-357 — §320 px Reflow names "Plan this", which stacks between the two buttons); prior history retained — see prior entries in version control
+**Design Source (v0.14 additions):** docs/design/2026-12-29__release-v9.22/colour-and-labels/decision_record.md, docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md
 **Design Source (v0.9 Plan this):** docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v0.7 market status bar):** docs/design/2026-10-29__release-v9.14/market-regime-unknown/decision_record.md, docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md
 **Design Source (v0.5 rebalance interim label):** docs/design/2026-10-16__release-v9.13/rebalance-exit-interim-label/decision_record.md
@@ -111,21 +112,13 @@ Columns correspond to the fields returned by the signal endpoint (see `docs/spec
 
 Column set must not be derived independently — it must match the canonical response fields defined in the API contract.
 
-### Signal Type Badge Styling (v6.2 — ST-03)
+### Month-End Exit Badge
 
-**Design source:** docs/design/2026-06-24__release-v6.2/rebalance-exit-signal-style/ux_spec.md
+*Rewritten v0.14 (v9.22 design gate, ST-31, BLG-FE-267) to match the app. Design source: `docs/design/2026-12-29__release-v9.22/colour-and-labels/decision_record.md` §2.*
 
-The Signal Type column renders a styled badge for exit-class signal types to provide instant visual distinction:
+A signal with `status: "exit_rebalance"` shows the card's status badge "Month-End Exit" (`SignalCard.js`, icon `TrendingDown`): `bg-amber-500/20 text-amber-800 dark:text-amber-400 border-amber-500/40`. Contrast on the card: 6.1:1 in light, 7.4:1 in dark (AA for small text is 4.5:1). The label carries the meaning; colour is supplementary.
 
-| Signal Type (API value) | Display Label | Badge Background | Rationale |
-|------------------------|--------------|-----------------|-----------|
-| `exit_rebalance` | "Rebalance Exit" | `#0891B2` (cyan-600) | Planned/scheduled exit; distinct from urgency-red stop exits |
-| `stop_exit` | "Stop Exit" | `#DC2626` (red-600) | Stop trigger; red conveys urgency |
-| Other types | Existing label (no change) | No badge change | Not affected by this story |
-
-Badge format: white text, weight 500, 11px, rounded pill. Signal type text label ("Rebalance Exit", "Stop Exit") is the primary differentiator — colour is supplementary.
-
-The frontend maps API snake_case type values to display labels via a client-side constant (not runtime-derived).
+There is no separate "Rebalance Exit" or "Stop Exit" signal badge. The v0.4 table specified both (`#0891B2` and `#DC2626`), but neither was built, and no `stop_exit` signal exists.
 
 ### Rebalance Exit Interim Label (v0.5 — ST-05, BLG-GOV-391; retired v0.6)
 
@@ -181,7 +174,7 @@ Cards whose signal is not new (Entered, Already Held, Dismissed, Cannot Size, an
 | Element | Spec |
 |---------|------|
 | Shown when | `status` is `new` or `watchlisted`. Hidden for `dismissed`, `entered`, `already_held` and `allocation_insufficient`. |
-| Placement | Action row, after the primary CTA (or after "View in Watchlist" when watchlisted). Secondary button style. |
+| Placement | New card: action row, after the primary CTA. Watchlisted card *(v0.14, ST-23, BLG-UX-09; Head of UX & Design, 2026-12-29)*: beside the "Added to Watchlist" banner in one row, `flex flex-col gap-2 sm:flex-row sm:items-stretch`; the banner takes the free width and "Plan this" sits at its right. Below `sm` the button is full width under the banner. Secondary button style. |
 | Label | "Plan this", `aria-label="Plan this: {TICKER}"`, `data-testid="signal-plan-this-{ticker}"` |
 | Action | Navigates to `/TradePlan?ticker={ticker}&market={market}&entry_price={current_price}&signal_id={id}`. `entry_price` is omitted when the price is null. |
 | Side effects | None. The signal's status is unchanged, and no plan exists until the user saves (`trade_plan.md` §2, §5a.1). |
@@ -236,6 +229,7 @@ The signal card action row (Add to Watchlist, "Plan this" when shown, Dismiss) i
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.14 | 2026-12-29 | v9.22 design gate. (ST-31) §Month-End Exit Badge replaces §Signal Type Badge Styling: the shipped amber badge and its measured contrast; the two unbuilt badges removed. (ST-23) "Plan this" sits beside the watchlist banner |
 | 0.13 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): §Market Status Bar states the unknown-regime text itself. No UI change. |
 | 0.12 | 2026-12-17 | ST-04 (EPIC-01, v9.20, BLG-FE-357) build: §320 px Reflow names the "Plan this" button, which sits between Add to Watchlist and Dismiss on a new card and stacks in that order below `sm`. Tests: `tests/e2e/phone-reflow.spec.js` SC-PHR-01 (Signals). |
 | 0.11 | 2026-12-17 | v9.20 design gate — ST-04 (BLG-FE-357): §320 px Reflow. Design source: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md`. Approved by Head of UX & Design + Product Owner. |

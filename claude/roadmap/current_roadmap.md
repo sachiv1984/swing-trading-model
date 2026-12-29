@@ -1,7 +1,7 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 2 — v9.21 ✅ Complete; Next planned release → v9.22, not yet scoped (Product Owner); DL-089 access-remedy row closed; §8 v9.21 row added; STEP 11 — v9.21 section and the DL-089 programme plan retired to the archive); prior — 2026-12-22 (Release Planning `2026-12-22__release-v9.21` STEP 5 — execution notes added under the §3 v9.21 section, `RA:v9.21`); prior — 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` — v9.21 Now-horizon section added (STEP 8.1 option (a), 11 committed items); SI-02 block: live production read via the read-only Supabase MCP, gate-query join defect recorded (BLG-SPEC-249); DL-091, DL-092); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (Release Planning `2026-12-29__release-v9.22` STEP 5 — execution notes added under §1 Next planned release, `RA:v9.22`); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 2 — v9.21 ✅ Complete; Next planned release → v9.22, not yet scoped (Product Owner); DL-089 access-remedy row closed; §8 v9.21 row added; STEP 11 — v9.21 section and the DL-089 programme plan retired to the archive); prior — 2026-12-22 (Release Planning `2026-12-22__release-v9.21` STEP 5 — execution notes added under the §3 v9.21 section, `RA:v9.21`); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-12-22 (cycle 2026-12-22__scheduled — Standard tier, CPS=N/A (0 active initiatives, 21st consecutive cycle); STEP -1.5 clean (BLG-GOV-429 on its 1st carry); full-roster intake IW-20261222-01 (23 ideas → 17 backlog items, 0 rejected); PVR 0.449 (Advisory, 3rd reading — sustained-Advisory clause applies); Skill-Silo 55.6% pooled (6th reading above ceiling, sustained-failure clause applies); STEP 7.3 review fired (gap grew 4 releases) — option (b) P3 sub-tiering (BLG-GOV-439); STEP 8.0 fast-track: BLG-OPS-238 (P1); STEP 8.1 Option (a), v9.21 section added; SI-02 re-read live on production (NOT MET); DL-091, DL-092)
 
 > ⚠️ **Standing Notice:** This document records product intent and prioritisation thinking. All implementation detail (formulas, schemas, endpoint paths) is illustrative and indicative only. Before any feature moves to implementation, the relevant canonical specifications must be authored or updated by the appropriate domain owner. This document must not be cited as canonical intent.
@@ -12,6 +12,16 @@
 
 **v9.21** — Production Data Correctness, Month-End Visibility and Backlog Clearance — ✅ Complete — Shipped 2026-12-29 — cycle: 2026-12-22__release-v9.21
 **Next planned release:** v9.22 — Status: [TBD], not yet scoped (named by the Product Owner, the user, in session, 2026-12-29; no title yet. The 13 open P1/P2 defects accepted at v9.21 delivery verification carry `Provisional-Target: v9.22`; one of them, `BLG-BE-251` (P1), has shipped and only waits for its 2026-12-31 month-end read. Scope is set by `run roadmap --reason "scheduled"` (rebalance due, cycle count even) and then `plan release`)
+
+<!-- roadmap-annotation-marker: RA:v9.22:2026-12-29__release-v9.22 -->
+
+**Execution notes (added by Release Planning Engine):**
+- Cycle: 2026-12-29__release-v9.22
+- Plan published: 2026-12-29
+- Cycle folder: claude/cycles/2026-12-29__release-v9.22/
+- Backlog slice: claude/cycles/2026-12-29__release-v9.22/stage4_backlog_slice.md
+- Status at annotation: Committed
+- Capacity: ~48–56 days for this cycle, the same doubled band as v9.21, by user instruction. 120 items, 55.90 days, 8 EPICs. Planned without the scheduled rebalance by Product Owner decision (2026-12-29)
 
 <!-- roadmap-annotation-marker: RA:v9.20:2026-12-17__release-v9.20 -->
 
