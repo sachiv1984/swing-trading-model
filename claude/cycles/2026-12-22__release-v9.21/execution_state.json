@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T13:58:59Z",
+  "last_updated_utc": "2026-12-29T14:25:48Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1424,11 +1424,11 @@
     },
     "EPIC-06": {
       "title": "Test Suite Health",
-      "status": "pr_open",
+      "status": "done",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
       "pr_number": 2516,
       "pr_status": "open",
-      "qa_signed_off": false,
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-06.md",
       "test_scenarios": [
         "tests/test_check_e2e_mock_schemas.py",
