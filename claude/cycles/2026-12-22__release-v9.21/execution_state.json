@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T15:27:41Z",
+  "last_updated_utc": "2026-12-29T15:39:19Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -2506,7 +2506,8 @@
     "2026-12-23T17:14:23Z: EPIC-01 orphaned post-merge commit check: none on the branch. No other EPIC branch exists yet, so no sibling sync was needed.",
     "2026-12-24T08:02:24Z: EPIC-04 orphaned post-merge commit check: none on the branch. No other EPIC branch exists yet, so no sibling sync was needed.",
     "2026-12-29T15:27:02Z: EPIC-06 ST-62 follow-up: first post-merge main Pytest run 52542996597 passed all 1,947 tests. Shard test phases 186/168/138/144/138/162/204/144 s, mean 160, slowest 27% over the mean, against the 20% target in BLG-QA-241, which needs three main runs.",
-    "2026-12-29T15:27:02Z: EPIC-08 code review: 5 findings, all fixed in e0d6e17c9. Scans of backend/ now skip the leftover backend/mutants/ folder (00e932654), raised by the user in session."
+    "2026-12-29T15:27:02Z: EPIC-08 code review: 5 findings, all fixed in e0d6e17c9. Scans of backend/ now skip the leftover backend/mutants/ folder (00e932654), raised by the user in session.",
+    "2026-12-29T15:39:00Z: PR #2517 agent-mediated review: 2 gaps (ST-78 document versions, ST-80 missing job rows), both fixed in 8140cce99 at the user's request."
   ],
   "sealed": false,
   "sealed_utc": null
