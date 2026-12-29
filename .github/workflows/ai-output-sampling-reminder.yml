@@ -1,0 +1,53 @@
+name: AI Output Sampling Reminder
+
+# [GOVERNANCE] Quarterly trigger for the AI output boundary sample
+# (docs/ops/quarterly_ai_copy_boundary_scan_cadence.md). The cadence was written
+# down in v9.4 but nothing prompted anyone to run it. Added at the v9.21
+# post-ship closure when BLG-GOV-178 was archived (AI Compliance & Governance
+# Officer, 2026-12-29).
+#
+# Opens one issue a quarter. It only reminds: the sample is read from production
+# with each query approved by the user, so a person starts it. If the last
+# quarter's issue is still open, a comment is added there instead of a new issue.
+
+on:
+  schedule:
+    - cron: '17 8 1 1,4,7,10 *'  # quarterly: 1 Jan, 1 Apr, 1 Jul, 1 Oct, 08:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  issues: write
+
+jobs:
+  open-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or update the quarterly sampling issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          month=$(date -u +%-m)
+          quarter="Q$(( (month - 1) / 3 + 1 )) $(date -u +%Y)"
+          gh label create "ai-output-sampling" --color "5319e7" \
+            --description "Quarterly AI output boundary sample is due" --force
+
+          cat > body.md <<EOF
+          The ${quarter} AI output boundary sample is due. Owner: AI Compliance & Governance Officer.
+
+          1. Follow \`docs/ops/quarterly_ai_copy_boundary_scan_cadence.md\`.
+          2. Read about 10 real production outputs across the AI features (table \`ai_output_boundary_samples\`; read-only, each query shown to the owner first). Generate outputs for a feature that has none.
+          3. Check each against \`strategy_rules.md\` §13.2 and its §13.5 row. File every finding as a backlog item.
+          4. Record the result in \`docs/ops/ai_output_boundary_sample_audit_<YYYYMMDD>.md\`, then close this issue.
+
+          Last quarter's method and format: \`docs/ops/ai_output_boundary_sample_audit_20261223.md\`.
+          EOF
+
+          existing=$(gh issue list --label "ai-output-sampling" --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file body.md
+          else
+            gh issue create --title "[GOVERNANCE] AI output boundary sample due: ${quarter}" \
+              --label "ai-output-sampling" --body-file body.md
+          fi

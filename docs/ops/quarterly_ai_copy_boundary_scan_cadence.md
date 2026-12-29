@@ -1,8 +1,8 @@
 **Owner:** AI Compliance & Governance Officer
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-10-30 (ST-22, EPIC-03, v9.14, BLG-BE-163 — surface 5 cites the surviving contract `docs/specs/api_contracts/ai_thesis_generation.md`; `gemini_thesis_generation.md` deleted); prior — 2026-09-15 (ST-21, EPIC-05, v9.4, BLG-AI-04: initial version); prior history retained — see prior entries in version control
+**Version:** 1.2
+**Last Updated:** 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178` — §2: a quarterly reminder issue now triggers the scan); prior — 2026-10-30 (ST-22, EPIC-03, v9.14, BLG-BE-163 — surface 5 cites the surviving contract `docs/specs/api_contracts/ai_thesis_generation.md`; `gemini_thesis_generation.md` deleted); prior — 2026-09-15 (ST-21, EPIC-05, v9.4, BLG-AI-04: initial version); prior history retained — see prior entries in version control
 
 ---
 
@@ -19,6 +19,8 @@ This formalises the cadence and checklist; it does not replace the one-time Q3 2
 ## 2. Cadence
 
 **Quarterly, aligned to calendar quarters** (Q1 Jan–Mar, Q2 Apr–Jun, Q3 Jul–Sep, Q4 Oct–Dec) — matches the "Q3 2026" naming already established by the first sample. Target scan date: the **first business day of each quarter**. Owner: **AI Compliance & Governance Officer**.
+
+**Trigger (added 2026-12-29):** `.github/workflows/ai-output-sampling-reminder.yml` opens a GitHub issue on the 1st of each quarter. It stays open until the scan report is filed. Before this, nothing prompted the scan. The issue is now the recurring tracker, in place of `BLG-GOV-178` (archived at the v9.21 post-ship closure; AI Compliance & Governance Officer decision).
 
 If a scan is missed (owner unavailable, session gap), run it at the next available session and note the actual-vs-target date gap in that scan's own report — do not skip a quarter silently.
 
@@ -51,7 +53,8 @@ Every feature where model-generated text reaches the user, per the current AI-en
 | Quarter | Scheduled date | Actual date | Sample type | Result | Report |
 |---------|-----------------|--------------|--------------|--------|--------|
 | Q3 2026 | (pre-dates this cadence) | 2026-09-10 | Illustrative (5 features × 2 examples ≈ 10; disclosed) | 0 violations | `docs/ops/ai_output_boundary_sample_audit_20260910.md` |
-| Q4 2026 | **2026-10-01** | _(pending)_ | _(pending — genuine if ST-23's hook is live by then, else illustrative + disclosure)_ | _(pending)_ | _(pending)_ |
+| Q4 2026 | **2026-10-01** | 2026-12-23 and 2026-12-24 (12 weeks late; nothing prompted the scan) | Genuine: 14 production outputs (11 debriefs, 1 briefing, 2 chat replies) | 13 pass, 1 fails §13.2 (`BLG-AI-36`, shipped in v9.21); other findings filed | `docs/ops/ai_output_boundary_sample_audit_20261223.md` |
+| Q1 2027 | **2027-01-01** (reminder issue) | _(pending)_ | Genuine; include the trade-plan, monthly narrative and journal summary outputs the Q4 sample lacked | _(pending)_ | _(pending)_ |
 
 **First scan scheduled under this formal cadence:** Q4 2026, target date **2026-10-01**, owner **AI Compliance & Governance Officer** — satisfies this story's AC directly (the Q3 2026 row above pre-dates this document and is retained for continuity, not counted as "the first scan scheduled under the new cadence").
 
@@ -68,3 +71,4 @@ Every feature where model-generated text reaches the user, per the current AI-en
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-09-15 | ST-21 (EPIC-05, v9.4, BLG-AI-04): Initial version. Quarterly cadence, in-scope feature list, reusable 7-step checklist, and first formally-scheduled scan (Q4 2026, 2026-10-01, AI Compliance & Governance Officer). |
+| 1.2 | 2026-12-29 | v9.21 post-ship closure (`BLG-GOV-178`): §2 trigger (`ai-output-sampling-reminder.yml`); §5 Q4 2026 result recorded and Q1 2027 row added. |

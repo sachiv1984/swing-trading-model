@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.8
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `us-earnings-calendar-refresh.yml` added); prior — 2026-12-23 (ST-25, BLG-OPS-222, EPIC-02, v9.21 — `health-check-alert.yml` also polls the front end); prior — 2026-12-23 (ST-15/ST-16, BLG-OPS-244/BLG-OPS-232, EPIC-02, v9.21 — `provider-outage-check.yml` and `staging-nightly-jobs.yml` rows added); prior history retained — see prior entries in version control
+**Version:** 1.9
+**Last Updated:** 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178` — `ai-output-sampling-reminder.yml` added); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `us-earnings-calendar-refresh.yml` added); prior — 2026-12-23 (ST-25, BLG-OPS-222, EPIC-02, v9.21 — `health-check-alert.yml` also polls the front end); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -23,6 +23,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 |---|---|---|---|---:|---:|---:|
 | `ai-daily-cost-check.yml` | FinOps & Resource Architect | `15 */6 * * *` (4×/day) | `scheduled_alert_dedup`; Telegram | 5 † | 0.98 | 119.3 † |
 | `ai-endpoint-anomaly-check.yml` | FinOps & Resource Architect | `0 7 * * *` | `scheduled_alert_dedup`; Telegram | 30 | 1.01 | 30.3 |
+| `ai-output-sampling-reminder.yml` | AI Compliance & Governance Officer | `17 8 1 1,4,7,10 *` (quarterly) | GitHub issue (`ai-output-sampling`); no database | 0 \*\* | 0.2 \*\* | 0.1 \*\* |
 | `alert-evaluation.yml` | Infrastructure & Operations Owner | `30 21 * * 1-5` | `alert_evaluations`, `alert_rules`, `price_alerts`, `notifications`, `api_call_log` | 21 | 1.02 | 21.4 |
 | `api-key-cross-environment-check.yml` | Cybersecurity & Trust Lead | `0 6 * * *` | None (read-only); Telegram | 30 | 0.76 | 22.8 |
 | `audit-cadence-reminder.yml` | PMO Lead | `17 6 * * *` | GitHub issue (open/update/close); no database | 30 | 0.23 | 6.9 |
@@ -62,6 +63,8 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 ¶ Added 2026-11-13 (ST-16, BLG-OPS-195, v9.17), after this inventory's 30-day window, so it has no runs yet. Avg min/run is an estimate (checkout, Python setup and one GET, like `nightly-stop-update-staleness-check.yml`); minutes/month is 0.5 × 4.35 weekly runs.
 
 \# Added 2026-12-23 (ST-12, ST-15 and ST-16, v9.21), after this inventory's 30-day window, so they have no scheduled runs yet and are not in the total. Avg min/run is an estimate; minutes/month is that × 21.7 runs, or × 60.8 for `us-earnings-calendar-refresh.yml`, which runs twice every day. It and `provider-outage-check.yml` use the database directly, not the API, so the wake-up rule below does not apply to them. `staging-nightly-jobs.yml` wakes staging first.
+
+\*\* Added 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178`), after this inventory's 30-day window, so it has no runs yet and is not in the total. Avg min/run is an estimate. It calls no API.
 
 ## Wake-up rule for jobs that call the API
 
