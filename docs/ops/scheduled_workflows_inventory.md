@@ -100,7 +100,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 4. To public: check that no artifact, log or commit holds portfolio data or a credential (`access_control_runbook.md` §5.1).
 5. After either change: read `main`'s branch protection back and confirm the required checks (`gh api repos/<repo>/branches/main/protection`), run `nightly-stop-update-staleness-check.yml` and `production-db-backup.yml` by hand and confirm both pass, and update this section.
 
-**Branch protection, confirmed 2026-12-29:** `main` requires five checks (`verify_governance`, Pytest Phase A, Endpoint Coverage Report, OpenAPI Drift Detection, Non-Registry Dependency Check). No approving review is required and administrators can bypass, by the owner's decision of 2026-12-24.
+**Branch protection, confirmed 2026-12-29:** `main` requires seven checks (`verify_governance`, Pytest Phase A, Pytest Phase B, Endpoint Coverage Report, OpenAPI Drift Detection, Non-Registry Dependency Check, Requirements resolve on pinned Python); the owner added Phase B and the requirements check that day, after EPIC-04 merged. No approving review is required and administrators can bypass, by the owner's decision of 2026-12-24.
 
 ## Wake-up rule for jobs that call the API
 

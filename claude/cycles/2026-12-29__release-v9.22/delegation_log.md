@@ -31,4 +31,4 @@ Last Updated: 2026-12-29
 - **What is needed:** after EPIC-04 merges and both checks have passed on a pull request, add these two names to `main`'s required status checks: `Pytest Phase B (integration — real Postgres service)` and `Requirements resolve on pinned Python (ST-37)`. Open pull requests branched before the merge must take in `main` first, or they wait for a check they do not have.
 - **Spec reference:** `docs/ops/ci_pipeline_baseline.md` §13
 - **Unblock criteria:** both names are read back from GitHub's branch protection. Post-merge (BLG-OPS-250, BLG-OPS-230); it does not block the merge.
-- **Status:** Open
+- **Status:** Unblocked. Cleared 2026-12-29T21:46:41Z: the owner added both checks; both names read back from GitHub's branch protection
