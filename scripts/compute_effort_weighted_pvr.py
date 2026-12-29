@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Compute effort-weighted PVR (Product Value Ratio) for the last 5 rolling
-shipped-release windows, cross-validated against product_value_ratio_history.md's
+Compute effort-weighted PVR (Product Value Ratio) for a window of shipped
+releases, or for the 5 backfilled windows, cross-validated against product_value_ratio_history.md's
 already-recorded story-count U/G/D/P breakdown (ST-31, EPIC-06, v9.8, BLG-GOV-339).
 
 Cross-references each shipped story's docs/product/changelog.md U/G/D/P tag
@@ -10,8 +10,16 @@ sums effort-days per tag per window instead of raw story counts. See
 docs/specs/metrics_definitions.md Appendix F, "PVR Measurement Package", for
 the full methodology, weight-normalisation table, and disclosed coverage gaps.
 
-Run from the repo root: python3 scripts/compute_effort_weighted_pvr.py
+Each version's cycle folder is found from claude/cycles/*__release-<version>, so
+a new window needs no edit here (ST-87, BLG-GOV-384, v9.21).
+
+Usage:
+  python3 scripts/compute_effort_weighted_pvr.py --window v9.6-v9.10
+  python3 scripts/compute_effort_weighted_pvr.py                (the 5 backfilled windows)
+Exit 0 = printed; 2 = the window is malformed, or one of its releases has no
+cycle folder or no tagged stories in the changelog.
 """
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -20,28 +28,8 @@ from collections import defaultdict
 REPO = Path(__file__).resolve().parent.parent
 CHANGELOG = REPO / "docs/product/changelog.md"
 
-VERSION_TO_FOLDER = {
-    "v7.5": "2026-07-17__release-v7.5", "v7.6": "2026-07-20__release-v7.6",
-    "v7.7": "2026-07-21__release-v7.7", "v7.8": "2026-07-24__release-v7.8",
-    "v7.9": "2026-07-27__release-v7.9",
-    "v8.1": "2026-08-03__release-v8.1", "v8.2": "2026-08-04__release-v8.2",
-    "v8.3": "2026-08-05__release-v8.3", "v8.4": "2026-08-07__release-v8.4",
-    "v8.5": "2026-08-08__release-v8.5", "v8.6": "2026-08-11__release-v8.6",
-    "v8.7": "2026-08-12__release-v8.7", "v8.8": "2026-08-14__release-v8.8",
-    "v8.9": "2026-08-17__release-v8.9", "v9.0": "2026-08-21__release-v9.0",
-    "v9.1": "2026-09-03__release-v9.1", "v9.2": "2026-09-07__release-v9.2",
-    "v9.3": "2026-09-09__release-v9.3", "v9.4": "2026-09-14__release-v9.4",
-    "v9.5": "2026-09-15__release-v9.5", "v9.6": "2026-09-21__release-v9.6",
-    "v9.7": "2026-09-23__release-v9.7",
-}
-
-WINDOWS = {
-    "v7.5-v7.9": ["v7.5", "v7.6", "v7.7", "v7.8", "v7.9"],
-    "v8.1-v8.5": ["v8.1", "v8.2", "v8.3", "v8.4", "v8.5"],
-    "v8.9-v9.3": ["v8.9", "v9.0", "v9.1", "v9.2", "v9.3"],
-    "v9.1-v9.5": ["v9.1", "v9.2", "v9.3", "v9.4", "v9.5"],
-    "v9.3-v9.7": ["v9.3", "v9.4", "v9.5", "v9.6", "v9.7"],
-}
+# The five backfilled windows Appendix F records; a run with no --window prints them.
+DEFAULT_WINDOWS = ["v7.5-v7.9", "v8.1-v8.5", "v8.9-v9.3", "v9.1-v9.5", "v9.3-v9.7"]
 RECORDED = {
     "v8.1-v8.5": {"U": 14, "G": 30, "D": 80, "P": 3, "total": 127},
     "v8.9-v9.3": {"U": 16, "G": 48, "D": 110, "P": 0, "total": 174},
@@ -62,6 +50,42 @@ LEADING_QUANTITY = re.compile(
     r"(d|days?|h|hrs?|hours?|(?-i:m)|mins?|minutes?)?\b",
     re.IGNORECASE,
 )
+
+
+class WindowError(ValueError):
+    """A window that cannot be computed as asked."""
+
+
+def release_folders():
+    """{(major, minor): cycle folder name} for every claude/cycles/*__release-vX.Y folder."""
+    folders = {}
+    for path in sorted((REPO / "claude/cycles").glob("*__release-v*")):
+        m = re.search(r"__release-v(\d+)\.(\d+)$", path.name)
+        if not m or not path.is_dir():
+            continue
+        key = (int(m.group(1)), int(m.group(2)))
+        if key in folders:
+            raise WindowError(f"v{key[0]}.{key[1]} has two cycle folders: {folders[key]} and {path.name}")
+        folders[key] = path.name
+    return folders
+
+
+def expand_window(window, folders):
+    """[(version, folder)] for every release from vA to vB inclusive, oldest first."""
+    m = re.match(r"^v(\d+)\.(\d+)-v(\d+)\.(\d+)$", window)
+    if not m:
+        raise WindowError(f"window {window!r} is not of the form vA.B-vC.D")
+    first, last = (int(m.group(1)), int(m.group(2))), (int(m.group(3)), int(m.group(4)))
+    if first > last:
+        raise WindowError(f"window {window} runs backwards")
+    # The changelog says which releases shipped: a gap on either side would give a normal-looking wrong ratio.
+    shipped = {(int(a), int(b)) for a, b in re.findall(r"^## v(\d+)\.(\d+)\b", CHANGELOG.read_text(), re.M)}
+    inside = {v for v in shipped | set(folders) | {first, last} if first <= v <= last}
+    for a, b in sorted(inside - set(folders)):
+        raise WindowError(f"no claude/cycles/*__release-v{a}.{b} folder")
+    for a, b in sorted(inside - shipped):
+        raise WindowError(f"v{a}.{b} has no changelog entry")
+    return [(f"v{a}.{b}", folders[(a, b)]) for a, b in sorted(inside)]
 
 
 def parse_changelog_tags(version: str):
@@ -153,13 +177,26 @@ def parse_sprint_backlog_efforts(folder: str):
     return results, unparsed
 
 
-def main():
-    for window_name, versions in WINDOWS.items():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Effort-weighted PVR over a window of releases.")
+    parser.add_argument("--window", help="first and last release, e.g. v9.6-v9.10; default: the 5 backfilled windows")
+    args = parser.parse_args(argv)
+    try:
+        folders = release_folders()
+        windows = {w: expand_window(w, folders) for w in ([args.window] if args.window else DEFAULT_WINDOWS)}
+        for versions in windows.values():
+            for v, _ in versions:
+                if not parse_changelog_tags(v):
+                    raise WindowError(f"{v} has no tagged stories in docs/product/changelog.md")
+    except WindowError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    for window_name, versions in windows.items():
         weighted = defaultdict(float)
         counted = defaultdict(int)
         missing_effort = []
-        for v in versions:
-            folder = VERSION_TO_FOLDER[v]
+        for v, folder in versions:
             tags = parse_changelog_tags(v)
             efforts, unparsed = parse_sprint_backlog_efforts(folder)
             for sid, tag in tags.items():
@@ -186,9 +223,10 @@ def main():
         print(f"  Effort-weighted: U={weighted['U']:.2f}d G={weighted['G']:.2f}d D={weighted['D']:.2f}d P={weighted['P']:.2f}d total={weighted['total']:.2f}d")
         print(f"  Effort-weighted PVR: {weighted_pvr:.3f}")
         print(f"  Missing effort lookups: {len(missing_effort)} of {counted['total']}")
-        for v, sid, tag in missing_effort[:10]:
+        for v, sid, tag in missing_effort:
             print(f"    {v} {sid} [{tag}]")
         print()
+    return 0
 
 
 if __name__ == "__main__":

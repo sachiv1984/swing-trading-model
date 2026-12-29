@@ -63,3 +63,56 @@ def test_table_rows_are_weighted(effort, weight):
 @pytest.mark.parametrize("effort", ["S–M (~1–2d)", "VS", "VS (~0.1-0.2d)", "TBD"])
 def test_values_outside_the_table_are_not_weighted(effort):
     assert pvr.parse_effort_weight(effort) is None
+
+
+# ST-87 (BLG-GOV-384, EPIC-08, v9.21): the window is an argument.
+
+FOLDERS = {(8, 9): "a__release-v8.9", (9, 0): "c__release-v9.0",
+           (9, 1): "d__release-v9.1", (9, 10): "e__release-v9.10"}
+
+
+def test_a_window_is_every_release_in_it_in_version_order():
+    assert [v for v, _ in pvr.expand_window("v8.9-v9.1", FOLDERS)] == ["v8.9", "v9.0", "v9.1"]
+    whole = {**FOLDERS, **{(9, n): f"f__release-v9.{n}" for n in range(1, 10)}}
+    assert pvr.expand_window("v9.1-v9.10", whole)[-1] == ("v9.10", "e__release-v9.10")
+
+
+def test_a_release_missing_inside_the_window_is_an_error():
+    gap = {**FOLDERS, **{(9, n): f"f__release-v9.{n}" for n in range(1, 10) if n != 4}}
+    with pytest.raises(pvr.WindowError, match="v9.4"):
+        pvr.expand_window("v9.1-v9.10", gap)
+
+
+def test_a_release_with_no_changelog_entry_is_an_error():
+    with pytest.raises(pvr.WindowError, match="v9.99 has no changelog entry"):
+        pvr.expand_window("v9.99-v9.99", {(9, 99): "x__release-v9.99"})
+
+
+@pytest.mark.parametrize("window", ["v9.1", "9.0-9.1", "v9.1-v8.9", "v9.1-v9.5", "v7.0-v9.1", "v9.0-v9.1x"])
+def test_a_window_that_cannot_be_computed_is_an_error(window):
+    with pytest.raises(pvr.WindowError):
+        pvr.expand_window(window, FOLDERS)
+
+
+def _readings(capsys, *args):
+    assert pvr.main(list(args)) == 0
+    out = capsys.readouterr().out
+    return [line.split(": ")[1] for line in out.splitlines() if "Effort-weighted PVR:" in line], out
+
+
+def test_no_argument_run_still_prints_the_five_backfilled_readings(capsys):
+    """Appendix F's values. v9.1-v9.5 and v9.3-v9.7 were 0.021 and 0.093 before ST-48 (v9.14)."""
+    readings, out = _readings(capsys)
+    assert readings == ["0.457", "0.115", "0.109", "0.024", "0.104"]
+    assert "MISMATCH" not in out
+
+
+def test_a_window_outside_the_backfill_needs_no_edit(capsys):
+    readings, out = _readings(capsys, "--window", "v9.6-v9.10")
+    assert len(readings) == 1
+    assert "Missing effort lookups: 0 of 155" in out
+
+
+def test_an_unknown_release_exits_2_and_names_it(capsys):
+    assert pvr.main(["--window", "v9.6-v99.9"]) == 2
+    assert "v99.9" in capsys.readouterr().err
