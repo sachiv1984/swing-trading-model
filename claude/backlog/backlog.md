@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (Release Planning `2026-12-29__release-v9.22` — `BLG-OPS-243` gate cleared; `BLG-GOV-452` added); prior — 2026-12-29 (`GROOM-20261229-01`, post-ship closure `2026-12-22__release-v9.21` STEP 12 — 96 items archived, P3 tiers set for the first time (133 next, 77 parked), 103 out-of-date targets reset); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` — 41 items marked complete, 7 remainder estimates and 5 new items added); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (7 met items marked complete for the next `groom backlog`, Product Owner confirmed); prior — 2026-12-29 (Release Planning `2026-12-29__release-v9.22` — `BLG-OPS-243` gate cleared; `BLG-GOV-452` added); prior — 2026-12-29 (`GROOM-20261229-01`, post-ship closure `2026-12-22__release-v9.21` STEP 12 — 96 items archived, P3 tiers set for the first time (133 next, 77 parked), 103 out-of-date targets reset); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2435,6 +2435,7 @@ Asked "should i exit if regime is off?" in production on 2026-12-22, the chat an
 ---
 
 ### BLG-GOV-396 — Release Planning §1.3a: read the gate scan's "explicitly ungated" and "known non-gate dates" sections
+**✅ COMPLETE — 2026-12-29: AC 1 shipped at v9.21 ST-89; AC 2 met by Release Planning `2026-12-29__release-v9.22`, whose `run_manifest.md` records the explicitly-ungated count (0) and the allow-list review outcome. Confirmed by the Product Owner (the user, in session).**
 *Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-89, EPIC-08) shipped AC 1. Still open: AC 2, the next Release Planning run.*
 **Priority:** P3 (Low)
 **Type:** Governance Process / Tooling Integration
@@ -2525,6 +2526,7 @@ ST-03 makes an unmeasured regime `unknown`. The Trade Plan page fills `regime_co
 ---
 
 ### BLG-BE-198 — Store the native entry in trade_history for a US exit whose fill_price is NULL
+**✅ COMPLETE — 2026-12-29: already met by v9.16 ST-16 (`BLG-BE-175`, commit `be22f8136`): `exit_position()` uses `native_entry_price()`, tested in `tests/test_exit_null_fill_price.py`; no default-argument `fill_price` read remains in `backend/` code (two comments mention it). Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Backend Engineering / Correctness
@@ -3120,6 +3122,7 @@ DS-39 (`data_model.md` v2.68) adds `momentum_signal_runs`, the completion marker
 ---
 
 ### BLG-SPEC-223 — Add POST /reports/monthly-pnl/narrative to the AI feature touchpoint register and the anomaly check's endpoint list
+**✅ COMPLETE — 2026-12-29: already met by v9.21 ST-71 (`BLG-SPEC-211`, commit `85efbf90c`): the touchpoint register, the anomaly check list and the credential inventory all include the monthly P&L narrative. Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Spec Debt
@@ -3318,6 +3321,7 @@ ST-03's "Showing trades for {TICKER}" banner sits above both Trade History views
 ---
 
 ### BLG-FE-279 — Signal Context follows the Ticker field when Trade Plan was opened with signal_id
+**✅ COMPLETE — 2026-12-29: already met by `BLG-FE-295` (v9.17): Signal Context is hidden when the ticker no longer matches the signal (`src/pages/TradePlan.js`; Playwright SC-TPSP-09). Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Frontend / UX
@@ -3422,6 +3426,7 @@ ST-12 (`BLG-OPS-213`) removed the client-side `HAS_AI` check (`!!process.env.REA
 ---
 
 ### BLG-FEAT-101 — Decide whether the Dashboard Today list's New signals should offer "Plan this"
+**✅ COMPLETE — 2026-12-29: already met by v9.18 ST-11 (`BLG-UX-13`): "Plan this" is on the Dashboard's New signals rows (`dashboard.md` §1B, TL-30; Playwright SC-TL-30). Product Owner decision 2026-11-18; the §13 note is in `signals.md` §"Plan this" Action. Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Product Feature
@@ -3864,6 +3869,7 @@ CRA inlines every `REACT_APP_*` variable into the public bundle. `REACT_APP_ANTH
 ---
 
 ### BLG-GOV-419 — Release Planning §1.3a: let a gate clearance also set a gate-worded Provisional-Target to TBD
+**✅ COMPLETE — 2026-12-29: AC 2 met by Release Planning `2026-12-29__release-v9.22`: `BLG-OPS-243`'s gate was cleared, and the rescan lists no data-quality warning. Confirmed by the Product Owner (the user, in session).**
 **Priority:** P3 (Low)
 **Type:** Governance Process
 **Owner:** Head of Specs Team; PMO Lead
@@ -6959,6 +6965,7 @@ The position card mentions earnings only when the date could not be fetched ("Ea
 ---
 
 ### BLG-GOV-439 — Split P3 into P3-next and P3-parked so the ready pool counts only what a release could take
+**✅ COMPLETE — 2026-12-29: AC met by Release Planning `2026-12-29__release-v9.22`: `run_manifest.md` records the ready pool (144 items, 68.25d) with P3-parked excluded and reported. Confirmed by the Product Owner (the user, in session).**
 *Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-79, EPIC-08) shipped AC 1, first part. Still open: the first Release Planning run after it.*
 **Priority:** P2 (Medium)
 **Type:** Governance / Prompt change
