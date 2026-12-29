@@ -10,8 +10,9 @@ such items reached sprint close without one. This check fails when all hold:
   - the change adds a `### BLG-...` item to claude/backlog/backlog.md;
   - its `**Priority:**` is P0, P1 or P2;
   - its `**Source:**` names the active cycle, by cycle ID or by version
-    (`v9.21` for `2026-12-22__release-v9.21`), or names no cycle at all: an
-    item filed while the cycle is executing belongs to it unless it says otherwise;
+    (`v9.21` for `2026-12-22__release-v9.21`), or names no cycle at all (a
+    document's own version is not a cycle): an item filed while the cycle is
+    executing belongs to it unless it says otherwise;
   - no `P1/P2 found ...` line (or the list or table under it) in a
     `## Merge Gate Confirmations` section of that cycle's qa_evidence_EPIC-*.md
     names its ID.
@@ -46,8 +47,10 @@ ITEM = re.compile(r"^### (BLG-[A-Z]+-[A-Z]?\d+)\b.*?(?=^#{1,3} |\Z)", re.MULTILI
 PRIORITY = re.compile(r"(?:^|\|[ \t]*)\*\*Priority:\*\*\s*(P[0-2])\b", re.MULTILINE)
 SOURCE = re.compile(r"(?:^|\|[ \t]*)\*\*Source:\*\*(.*?)(?=\|\s*\*\*[A-Z][\w -]*:\*\*|$)", re.MULTILINE)
 PENDING = re.compile(r"^\*\*Merge Gate row pending:\*\*\s*\d{4}-\d{2}-\d{2}\s*[-–—]\s*\S", re.MULTILINE)
-# A cycle folder ID, or a release version such as v9.20.
-ANY_CYCLE = re.compile(r"\d{4}-\d{2}-\d{2}__\w|\bv\d+\.\d+")
+CYCLE_ID = re.compile(r"\d{4}-\d{2}-\d{2}__\w")
+# A version straight after a file name (`strategy_rules.md` v1.15) is the document's, not a release's.
+DOC_VERSION = re.compile(r"\.[a-z]{2,5}`?[ \t]+v\d+(?:\.\d+)+")
+VERSION = re.compile(r"\bv\d+(?:\.\d+)+")
 BLG = re.compile(r"\bBLG-[A-Z]+-[A-Z]?\d+\b")
 ROW = re.compile(r"^(\s*)(?:[-*]\s+)?\**P1/P2 found[^:]*:\**\s*(.*)$")
 SECTION = re.compile(r"^## Merge Gate Confirmations\b.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
@@ -66,9 +69,10 @@ def names_cycle(source, cycle):
     return bool(version and re.search(re.escape(version.group(1)) + r"(?![\d.]*\d)", source))
 
 
-def in_scope(source, cycle):
-    """True unless the Source line names only other cycles."""
-    return names_cycle(source, cycle) or not ANY_CYCLE.search(source)
+def in_scope(source, cycle, releases):
+    """True unless the Source line names only other cycles: a cycle ID, or the version of a release that exists."""
+    source = DOC_VERSION.sub("", source)
+    return names_cycle(source, cycle) or not (CYCLE_ID.search(source) or releases.intersection(VERSION.findall(source)))
 
 
 def accepted_ids(qa_logs):
@@ -96,13 +100,13 @@ def accepted_ids(qa_logs):
     return ids
 
 
-def unaccepted(new_backlog, known_ids, cycle, qa_logs):
+def unaccepted(new_backlog, known_ids, cycle, qa_logs, releases):
     """[(id, priority)] of new P0-P2 items for the cycle with no row and no override."""
     accepted = accepted_ids(qa_logs)
     out = []
     for blg, body in items(new_backlog).items():
         priority, source = PRIORITY.search(body), SOURCE.search(body)
-        if (blg not in known_ids and priority and in_scope(source.group(1) if source else "", cycle)
+        if (blg not in known_ids and priority and in_scope(source.group(1) if source else "", cycle, releases)
                 and blg not in accepted and not PENDING.search(body)):
             out.append((blg, priority.group(1)))
     return out
@@ -122,6 +126,13 @@ def _qa_logs(rev, cycle):
     listing = (_git("ls-files", "--", folder) if rev == ""
                else _git("ls-tree", "-r", "--name-only", rev, "--", folder)).stdout.splitlines()
     return [_show(rev, p) for p in listing if re.search(r"/qa_evidence_EPIC-[^/]*\.md$", p)]
+
+
+def _releases(rev):
+    """Versions that have a cycle folder: {"v9.20", ...}."""
+    listing = (_git("ls-files", "--", "claude/cycles/") if rev == ""
+               else _git("ls-tree", "--name-only", rev, "--", "claude/cycles/")).stdout
+    return set(re.findall(r"__release-(v\d+(?:\.\d+)+)(?=/|$)", listing, re.MULTILINE))
 
 
 def main(argv=None):
@@ -156,7 +167,7 @@ def main(argv=None):
     merging = args.staged and _git("rev-parse", "-q", "--verify", "MERGE_HEAD").returncode == 0
     known = {blg for rev in [old] + ["MERGE_HEAD"] * merging for path in (BACKLOG, ARCHIVE)
              for blg in items(_show(rev, path))}
-    problems = unaccepted(backlog, known, cycle, _qa_logs(new, cycle))
+    problems = unaccepted(backlog, known, cycle, _qa_logs(new, cycle), _releases(new))
     for blg, priority in problems:
         print(f"[P1/P2 acceptance] {blg} ({priority}) is new for {cycle} and no Merge Gate row names it. Add it to "
               f"the 'P1/P2 found defects' line under '## Merge Gate Confirmations' in the finding EPIC's "

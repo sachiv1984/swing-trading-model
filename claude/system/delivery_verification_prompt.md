@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.23
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — STEP 6.5 stop check skips grace and split-pending positions); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — references to moved Sprint Execution steps name the appendix); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — STEP 6.5 runs read-only production checks); prior history retained — see prior entries in version control
+**Version:** 3.24
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` PR #2517 review — STEP 6.5 names the six nightly jobs; a missing row fails); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — STEP 6.5 stop check skips grace and split-pending positions); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — references to moved Sprint Execution steps name the appendix); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -459,7 +459,7 @@ Confirm on production what CI and staging cannot. Run these through the read-onl
 | 2 | Nightly jobs ran and passed | `SELECT job_name, last_run_utc, last_status, last_error FROM nightly_job_runs ORDER BY job_name;` |
 | 3 | Stops were recalculated | `SELECT COUNT(*) AS due, COUNT(*) FILTER (WHERE p.stop_calculated_at::date >= r.last_run_utc::date) AS recalculated, MIN(p.stop_calculated_at) AS oldest FROM positions p JOIN nightly_job_runs r ON r.job_name = 'trailing_stop' WHERE p.status = 'open' AND p.entry_date::date + 10 <= r.last_run_utc::date AND NOT EXISTS (SELECT 1 FROM position_split_adjustments s WHERE s.position_id = p.id AND s.confirmed_at IS NULL);` |
 
-Expected: (1) `fetched_at` within 2 days and `symbols` above 0; (2) every job `ok`, last run on the latest scheduled day; (3) `recalculated` equals `due`. `due` leaves out positions the job skips by rule: those in the 10-day grace period at its last run (`strategy_rules.md` §6.3) and those with a split to confirm (§9.1). If `due` is 0, record "not run: no position due". The earnings `data_status` value is computed per request and not stored, so query 1 reads the stored calendar behind it.
+Expected: (1) `fetched_at` within 2 days and `symbols` above 0; (2) one row for each of the six jobs in `_NIGHTLY_JOB_NAMES` (`backend/services/health_service.py`): `trailing_stop`, `rebalance_exit`, `inv_vol_sizing`, `custom_price_alerts`, `screener_refresh`, `risk_off_alerts`; each `ok`, last run on the latest scheduled day. A missing row is a failed check; (3) `recalculated` equals `due`. `due` leaves out positions the job skips by rule: those in the 10-day grace period at its last run (`strategy_rules.md` §6.3) and those with a split to confirm (§9.1). If query 2 has a `trailing_stop` row and `due` is 0, record "not run: no position due". The earnings `data_status` value is computed per request and not stored, so query 1 reads the stored calendar behind it.
 
 **Planned set:** run each row of `sprint_backlog.md`'s `## Production-only ACs` table whose time has come. Leave a later one to its tracking backlog item.
 

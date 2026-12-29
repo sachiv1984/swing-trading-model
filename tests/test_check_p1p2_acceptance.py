@@ -29,6 +29,8 @@ class Repo:
         self.state("Executing")
         self.write("claude/backlog/backlog.md", "# Backlog\n\n" + item("BLG-" "OPS-1", source=f"cycle `{CYCLE}`"))
         self.write("claude/backlog/backlog_archive.md", "# Archive\n")
+        for version in ("v9.20", "v9.210"):
+            self.write(f"claude/cycles/2026-12-17__release-{version}/release_plan.md", "# Plan\n")
         self.write(QA, "# QA\n\n## Merge Gate Confirmations\n\n- **P1/P2 found defects filed during this EPIC:** none\n")
         self.commit()
         self.git("branch", "base")
@@ -81,7 +83,13 @@ def test_p1_and_a_source_that_names_only_the_version_fail(repo):
     assert repo.check().returncode == 1
 
 
-@pytest.mark.parametrize("source", ["ST-12 (EPIC-02) — 2026-12-23", "User report — 2026-12-23"])
+@pytest.mark.parametrize("source", [
+    "ST-12 (EPIC-02) — 2026-12-23",
+    "User report — 2026-12-23",
+    "ST-12, against `strategy_rules.md` v1.15 — 2026-12-23",
+    "ST-12, against openapi.yaml v9.20 — 2026-12-23",
+    "ST-12, prompt version v3.108 — 2026-12-23",
+])
 def test_a_source_that_names_no_cycle_counts_as_this_one(repo, source):
     repo.file_item(source=source)
     assert repo.check().returncode == 1
@@ -103,6 +111,7 @@ def test_a_mention_outside_the_merge_gate_section_does_not_count(repo):
 @pytest.mark.parametrize("kw", [
     {"priority": "P3 (Low)"},
     {"source": "cycle `2026-12-17__release-v9.20` — 2026-12-20"},
+    {"source": "found after v9.20 shipped — 2026-12-20"},
     {"source": "hotfix after v9.210 — 2026-12-20"},
     {"extra": "**Merge Gate row pending:** 2026-12-23 - EPIC-05 has no QA log yet\n"},
 ])
