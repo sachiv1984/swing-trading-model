@@ -61,9 +61,11 @@ class TestRatingRoute:
         svc.assert_not_called()
 
     def test_non_uuid_answer_404(self):
-        resp, svc = _rate({"rating": "useful"}, None, answer="not-a-uuid")
-        assert resp.status_code == 404
-        svc.assert_not_called()
+        # Postgres refuses the second form, which Python's uuid accepts.
+        for answer in ("not-a-uuid", f"urn:uuid:{ANSWER}"):
+            resp, svc = _rate({"rating": "useful"}, None, answer=answer)
+            assert resp.status_code == 404
+            svc.assert_not_called()
 
 
 def test_service_delegates_to_database(database_stub):

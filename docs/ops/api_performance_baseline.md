@@ -2442,7 +2442,7 @@ Nothing slowed down. §10's figures (226–244 ms) match a request that does no 
 
 ### 56.5 What remains
 
-Each staging round trip still costs about 120 ms, so a page read needs about 0.6 s of database time for 5 queries. That is distance between the service and its database, which code cannot remove. Whether staging uses the Supabase connection pooler is set in Render's `DATABASE_URL`, which only the owner can read: **not yet checked** (asked 2026-12-29, the owner will check later; BLG-BE-257). The targets are met either way.
+Each staging round trip still costs about 120 ms, so a page read needs about 0.6 s of database time for 5 queries. That is distance between the service and its database, which code cannot remove. Whether staging uses the Supabase connection pooler is set in Render's `DATABASE_URL`, which only the owner can read: **not yet checked** (asked 2026-12-29, the owner will check later; BLG-BE-257). The targets are met either way. Each API process keeps up to 15 idle connections (`backend/db_pool.py`), and two run at once during a deploy, so compare that with the pooler's client limit when checking.
 
 ---
 

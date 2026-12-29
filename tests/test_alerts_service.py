@@ -339,7 +339,7 @@ class TestMarketRegimeChangeTrigger(unittest.TestCase):
         """ST-03 (v9.14): an unknown regime (None) is not a risk-off transition."""
         self._run_check(True, True)
         self.assertIsNone(self._run_check(None, True))
-        self.assertTrue(_last_known_regime["test-portfolio"])
+        self.assertEqual(set(_last_known_regime["test-portfolio"].values()), {True})
         self.assertIsNotNone(self._run_check(False, True))
 
     def test_measured_market_fires_while_the_other_is_unknown(self):

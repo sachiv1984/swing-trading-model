@@ -17,10 +17,13 @@ class UnknownIdError(Exception):
 def require_valid_path_ids(request: Request) -> None:
     for name, value in request.path_params.items():
         if name.endswith("_id"):
+            # uuid.UUID() also reads forms Postgres refuses, such as urn:uuid:…
             try:
-                uuid.UUID(str(value))
+                valid = str(uuid.UUID(str(value))) == str(value).lower()
             except ValueError:
-                raise UnknownIdError() from None
+                valid = False
+            if not valid:
+                raise UnknownIdError()
 
 
 def unknown_id_response(_request: Request, _exc: UnknownIdError) -> JSONResponse:
