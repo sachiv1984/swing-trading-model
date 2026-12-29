@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.48.0
-**Last Updated:** 2026-12-29 (ST-74 and ST-75, EPIC-07, v9.21, BLG-SPEC-218 and BLG-SPEC-219 — §Realized / Unrealized P&L Split: why the two bases differ; reports' unrealized figure is live); prior — 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — §Rules Followed: when plan events gain a position, one `checklist_skipped` event per plan; no formula change); prior — 2026-12-23 (ST-02 and ST-05, EPIC-01, v9.21, BLG-FEAT-106 and BLG-FEAT-100 — new §Open R; §Stop Freshness records why it has no threshold); prior history retained — see prior entries in version control
+**Version:** 1.49.0
+**Last Updated:** 2026-12-29 (ST-73, EPIC-07, v9.21, BLG-SPEC-213 — Appendix F: hour-scale effort converts at 8 hours a day, minimum 0.15); prior — 2026-12-29 (ST-74 and ST-75, EPIC-07, v9.21, BLG-SPEC-218 and BLG-SPEC-219 — §Realized / Unrealized P&L Split: why the two bases differ; reports' unrealized figure is live); prior — 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — §Rules Followed: when plan events gain a position, one `checklist_skipped` event per plan; no formula change); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -1873,6 +1873,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-29 | 1.49.0 | ST-73 (EPIC-07, v9.21, `BLG-SPEC-213`): Appendix F effort normalisation — an hour- or minute-scale estimate is converted at 8 hours a day with a 0.15 minimum (was a flat 0.15), and `m` is read as minutes. The five backfilled readings are unchanged. | Metrics Definitions & Analytics Canonical Owner |
 | 2026-12-29 | 1.48.0 | ST-74 and ST-75 (EPIC-07, v9.21, `BLG-SPEC-218`, `BLG-SPEC-219`): §Realized / Unrealized P&L Split gains a Basis subsection with the decision to keep the two bases different. Its ownership text now says the reports' unrealized figure is live (true since v9.18, `BLG-SPEC-203`). No formula change. | Data Model & Domain Schema Owner (the user, in session; `DEL-20261229-02`, `DEL-20261229-03`) |
 | 2026-12-24 | 1.47.0 | ST-44 and ST-46 (EPIC-05, v9.21, `BLG-BE-186`, `BLG-BE-189`): §Rules Followed — linking a plan puts the position on its overrides, unless the trader withdrew the acknowledgement before entry; at most one `checklist_skipped` event per plan. No formula change. | Sprint Execution Engine (ST-44, ST-46) |
 | 2026-12-23 | 1.46.0 | ST-02 (EPIC-01, v9.21, `BLG-FEAT-106`): new §Open R (Visualisation-Only), native price basis, the same formula as Trade History's R (Product Owner decision 2026-12-22). ST-05 (EPIC-01, v9.21, `BLG-FEAT-100`): §Stop Freshness "Threshold: none" gives the decision and its reason. | Sprint Execution Engine (ST-02, ST-05) |
@@ -2136,12 +2137,13 @@ When any required input field is unavailable from the API (e.g. null `override_r
 | Bare numeric, no unit | `0.1`, `0.75`, `0.5` | The number itself (unit-less entries are always days in this field, confirmed by cross-checking against adjacent dated entries) |
 | Band with a day range at the start of its parenthetical | `S (~0.5-1d)`, `M (~1–2 days)`, `S (~0.5–1d, pending root cause)` | Midpoint of the stated range |
 | Band with a single day quantity at the start of its parenthetical | `S (~0.5d)`, `S (~1 day)`, `M (~2 days, 3 small sub-items)` | That quantity |
-| Band with an hour- or minute-scale quantity, or `<`, at the start of its parenthetical | `XS (<1h)`, `XS (<1 hour)`, `XS (~0.5 hr)`, `S (~4 hrs)`, `XS (~15min)` | 0.15 (sub-day, hour-scale) |
+| Band with `<` at the start of its parenthetical | `XS (<1h)`, `XS (<1 hour)` | 0.15 |
+| Band with an hour- or minute-scale quantity at the start of its parenthetical (`h`, `hr`, `hour`, `m`, `min`, `minute`) | `M (~10 hrs)` = 1.25, `S (~4 hrs)` = 0.5, `XS (~0.5 hr)` = 0.15, `XS (~30m)` = 0.15 | Converted to days at 8 hours a day (a range uses its midpoint), never below 0.15 |
 | Band whose parenthetical does not start with a quantity that has a day/hour/minute unit or `<` | `M (Product Owner-confirmed scope, 2026-08-14 — see below)`, `XS (confirmation only, …)`, `M (2026-08-14 PO-confirmed)`, `S (3 sub-items)` | The fixed band midpoint (next row). Numbers later in the note (dates, counts) are never read as effort |
 | Band alone, no annotation | `S`, `M` | A fixed band midpoint: XS=0.4, S=0.75, M=1.75, L/VL=3.5, VH=12.0 (used only when no cycle-specific range is stated) |
 | Anything else | `S–M (~1–2d)` (a band range), `VS` (no defined band) | Not weighted. The story is excluded from the weighted sum and reported as a missing effort lookup in the Coverage column |
 
-**Table–script parity (ST-48, BLG-SPEC-191):** `scripts/compute_effort_weighted_pvr.py` `parse_effort_weight()` implements exactly the rows above, in order, and `tests/test_compute_effort_weighted_pvr.py` pins one example per row. A change to either must change both. Before v9.14 the script also matched a `VS` band with no midpoint, and read any number in a band's parenthetical, so `XS (~15min)` weighed 15 days and a dated note could weigh 1,017; the two affected readings below are corrected.
+**Table–script parity (ST-48, BLG-SPEC-191):** `scripts/compute_effort_weighted_pvr.py` `parse_effort_weight()` implements exactly the rows above, in order, and `tests/test_compute_effort_weighted_pvr.py` pins one example per row. A change to either must change both. Before v9.14 the script also matched a `VS` band with no midpoint, and read any number in a band's parenthetical, so `XS (~15min)` weighed 15 days and a dated note could weigh 1,017; the two affected readings below are corrected. Before v9.21 every hour-scale quantity weighed 0.15, so `M (~10 hrs)` counted as about an hour (ST-73, `BLG-SPEC-213`). The five readings below do not change: re-run 2026-12-29.
 
 **Cross-validation method:** for each window, the same `**Source:**`-tag parse used by `roadmap_prompt.md` STEP 2.4 (via `docs/product/changelog.md`'s `### Tech backlog items shipped` list) was independently re-run and checked against `product_value_ratio_history.md`'s already-recorded U/G/D/P/Total counts for that window before trusting the effort-weighted figure — see `scripts/compute_effort_weighted_pvr.py`.
 

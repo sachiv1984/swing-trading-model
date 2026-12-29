@@ -31,12 +31,20 @@ _spec.loader.exec_module(pvr)
     ("S (~0.5d)", 0.5),
     ("S (~1 day)", 1.0),
     ("M (~2 days, 3 small sub-items)", 2.0),
-    # Hour- or minute-scale quantity, or "<"
+    # Hour- or minute-scale quantity: days at 8 hours a day, never below 0.15
     ("XS (<1h)", 0.15),
     ("XS (<1 hour)", 0.15),
     ("XS (~0.5 hr)", 0.15),
-    ("S (~4 hrs)", 0.15),
+    ("S (~4 hrs)", 0.5),
+    ("M (~10 hrs)", 1.25),
+    ("M (~8-12 hrs)", 1.25),
+    ("XS (~1.2h)", 0.15),
+    ("S (~2h)", 0.25),
     ("XS (~15min)", 0.15),
+    ("XS (~30m)", 0.15),
+    ("S (~90 mins)", 0.1875),
+    ("S (~240m)", 0.5),
+    # "<" is always the floor
     ("XS (<1h, plus a live measurement re-run)", 0.15),
     # Parenthetical that does not start with a quantity -> band midpoint
     ("M (Product Owner-confirmed scope, 2026-08-14 — see below)", 1.75),
