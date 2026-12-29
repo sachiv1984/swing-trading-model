@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.59
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — archive file staged at STEP 13); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-88, BLG-GOV-394 — new STEP 12.8 appends the closed cycle's role-share row); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-85, BLG-GOV-381 — split into a core and `post_ship_closure_appendix.md`); prior history retained — see prior entries in version control
+**Version:** 2.60
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65, BLG-GOV-447 — new STEP 12.9, CI check review); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — archive file staged at STEP 13); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-88, BLG-GOV-394 — new STEP 12.8 appends the closed cycle's role-share row); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/post_ship_closure_appendix.md` — the full wording of the parts cited as "appendix §…". §5.1 and §6 are mandatory reading when their condition is met; the rest is background. Where the two differ, this file governs.
@@ -757,6 +757,16 @@ On completion: record outcome (matches found, artefact-exists check, backlog ite
 ## STEP 12.8 — Role-Share History Row (Mandatory, ST-88, BLG-GOV-394)
 
 Run `python3 scripts/compute_role_share_history.py claude/cycles/<cycle_id>/sprint_backlog.md` for the cycle being closed. Append its History row and Full Per-Role Breakdown section to `claude/roadmap/role_share_history.md`, in the file's own formats, and update the rolling 3-cycle aggregate line. If the cycle already has a row, verify it and do not append. If the script fails or prints a `WARNING`, record it in `closure_record.md` and resolve it before appending. `roadmap_prompt.md` §7.2 step 1 stays as the backstop for a missing row.
+
+---
+
+## STEP 12.9 — CI Check Review (Mandatory, ST-65, BLG-GOV-447)
+
+1. **Time.** Run `python3 scripts/review_ci_check_timings.py --since <date of this cycle_id> --previous-since <date of the prior cycle_id>` and copy its table into `closure_record.md` as "CI Check Review". Limits: `docs/ops/ci_pipeline_baseline.md` §8.2.
+2. **Exit 2, or no result:** write "CI check timings NOT READ", the workflows and the reason there and in the Advisory Summary, and carry an action to repeat it. Never a pass.
+3. **Overruns.** File or confirm one `BLG-OPS-*` item (owner Infrastructure & Operations Owner; STEP 12.6's new-item exception) per sustained overrun. Do not raise the limit instead.
+4. **Value.** Fill the last column for every workflow: what its failed runs caught this release (not a runner failure), which check repeats it, and **keep**, **change** or **remove**. File an item for change or remove; weakening or removing a check needs the Director of Quality's dated agreement.
+5. Record in `closure_state.json` `steps.step_12_9_ci_check_review` and one Advisory Summary line.
 
 ---
 
