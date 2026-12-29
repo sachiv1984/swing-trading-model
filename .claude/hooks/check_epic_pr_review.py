@@ -9,8 +9,9 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
-PROJECT_ROOT = "/root/swing-trading-model"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def review_request(command, output, current_branch):

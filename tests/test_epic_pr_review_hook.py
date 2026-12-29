@@ -46,6 +46,10 @@ def _run(payload):
     return subprocess.run([sys.executable, str(HOOK)], input=payload, capture_output=True, text=True)
 
 
+def test_the_hook_works_wherever_the_repository_is_checked_out():
+    assert hook.PROJECT_ROOT == ROOT.resolve()
+
+
 def test_the_hook_prints_context_for_claude():
     result = _run(json.dumps({"tool_input": {"command": f"gh pr create --head {EPIC}"},
                               "tool_response": {"stdout": URL}}))
