@@ -218,7 +218,6 @@ test('SC-COMP-05: Table View — grace period position shows "Not set" and "—"
 
   // Expand the panel (collapsed because all-compliant default)
   await page.getByText('Strategy Compliance').click();
-  await page.waitForTimeout(400); // allow CSS max-height transition
 
   // Grace position: stop_age_days null → "Not set"
   await expect(page.getByText('Not set')).toBeVisible({ timeout: 5000 });
@@ -255,7 +254,6 @@ test('SC-COMP-07: panel can be manually collapsed and re-expanded by clicking th
 
   // Click header to collapse
   await page.getByText('Strategy Compliance').click();
-  await page.waitForTimeout(400); // allow CSS transition
 
   // Panel now collapsed — aria-expanded="false"
   // Scoped to the panel header: the v2 sidebar area headers (ST-01, v9.16) and the
@@ -265,7 +263,6 @@ test('SC-COMP-07: panel can be manually collapsed and re-expanded by clicking th
 
   // Click header again to expand
   await page.getByText('Strategy Compliance').click();
-  await page.waitForTimeout(400);
 
   // Panel now expanded — aria-expanded="true"
   await expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');

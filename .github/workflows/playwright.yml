@@ -65,6 +65,10 @@ on:
       - 'tests/e2e/**'
       - 'playwright.config.js'
       - 'playwright.visual-regression.config.js'
+      # ST-54 (v9.21): a schema change can make an existing mock wrong.
+      - 'docs/reference/openapi.yaml'
+      - 'scripts/check_e2e_mock_schemas.py'
+      - 'scripts/playwright_shards.py'
       - '.github/workflows/playwright.yml'
       - 'scripts/build_e2e_bundle.js'
       # ST-06 (BLG-OPS-149, EPIC-03, v9.2): a dependency bump can change
@@ -89,6 +93,10 @@ on:
       - 'tests/e2e/**'
       - 'playwright.config.js'
       - 'playwright.visual-regression.config.js'
+      # ST-54 (v9.21): a schema change can make an existing mock wrong.
+      - 'docs/reference/openapi.yaml'
+      - 'scripts/check_e2e_mock_schemas.py'
+      - 'scripts/playwright_shards.py'
       - '.github/workflows/playwright.yml'
       - 'scripts/build_e2e_bundle.js'
       # ST-06 (BLG-OPS-149, EPIC-03, v9.2): see push.paths comment above.
@@ -212,12 +220,31 @@ jobs:
           NEEDRESTART_MODE: a
 
       - name: Run E2E acceptance tests (shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
-        run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        run: |
+          mkdir -p e2e-logs
+          # Whole files, balanced by measured duration (ST-62, v9.21). Assigned on
+          # its own line so that a script failure fails the step; an empty list
+          # would run the whole suite.
+          files=$(python3 scripts/playwright_shards.py files ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
+          npx playwright test $files
         env:
           CI: true
           # Serves the prebuilt bundle. Build-time env (REACT_APP_*) belongs in
           # playwright.config.js webServer.env, which the build job reads.
           E2E_PREBUILT_BUNDLE: '1'
+          # What the suite mocked and what state-changing requests it sent
+          # (tests/e2e/fixtures/api-status-guard.js; ST-54/ST-57, v9.21).
+          API_MOCK_LOG: ${{ github.workspace }}/e2e-logs/mocks.jsonl
+          API_CALL_LOG: ${{ github.workspace }}/e2e-logs/state-changing-calls.jsonl
+
+      - name: Upload mock and call logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-logs-shard-${{ matrix.shardIndex }}
+          path: e2e-logs/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4

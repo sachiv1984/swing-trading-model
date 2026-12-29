@@ -442,9 +442,8 @@ test('SC-TP-11: Setup type value is persisted in saved plan payload', async ({ p
   await expect(page.getByTestId('setup-type-select')).toBeVisible({ timeout: 8000 });
   await page.getByTestId('setup-type-select').selectOption('Breakout');
   await page.getByRole('button', { name: /save plan/i }).click();
-  await page.waitForTimeout(500);
 
-  expect(posts.length).toBeGreaterThan(0);
+  await expect.poll(() => posts.length).toBeGreaterThan(0);
   expect(posts[0].setup_type).toBe('Breakout');
 });
 

@@ -131,8 +131,6 @@ test('SC-TEFX-06: switching to a UK ticker hides the FX field and saves fx_rate 
 test('SC-TEFX-07: with no rate, saving a US entry is refused with "FX rate missing for US trades"', async ({ page }) => {
   let posted = 0;
   let body = null;
-  // The Layout "⌘K" tip toast can cover Create Position on this taller page.
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   await mockFallback(page);
   await mockMarketStatus(page, { fail: true });
   await page.route(`${API}/portfolio/position`, (route) => {

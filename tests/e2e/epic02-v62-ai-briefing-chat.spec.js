@@ -47,6 +47,7 @@ async function expectNoContrastViolation(page, selector) {
   // reads settled colours rather than a mid-fade frame.
   await page.waitForFunction(() => document.getAnimations()
     .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+  // Fixed wait: lets colours and layout settle; no DOM event marks the end.
   await page.waitForTimeout(200);
   const results = await new AxeBuilder({ page }).include(selector).withRules(['color-contrast']).analyze();
   expect(results.violations).toEqual([]);
@@ -365,15 +366,6 @@ test.describe('v9.19 ST-03 — AI data note on the briefing (BLG-UX-18)', () => 
 });
 
 test.describe('ST-09 — AI Chat Widget', () => {
-  // ST-37 (BLG-QA-219, EPIC-05, v9.14): Layout.js shows a first-visit "Press ⌘K"
-  // sonner toast 1.2s after mount, over the chat widget's buttons. A click that
-  // lands while it is showing times out with "intercepts pointer events", so
-  // SC-AC-03 was flaky locally. Mark the hint as seen before the app loads, as a
-  // returning user would have it; the app is unchanged.
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
-  });
-
   test('SC-AC-01: Chat widget "Ask the AI" button is visible on the Positions page', async ({ page }) => {
     await stubPositionsRoutes(page);
     await page.goto('/#/Positions');
@@ -414,7 +406,7 @@ test.describe('ST-09 — AI Chat Widget', () => {
 
     // Response displayed
     await expect(page.getByText('You currently have 0 open positions.')).toBeVisible({ timeout: 8000 });
-    // The ⌘K hint stayed suppressed for the whole interaction (ST-37).
+    // The shared fixture keeps the ⌘K tip away for the whole interaction (ST-37).
     await expect(page.getByText(/Press ⌘K/)).toHaveCount(0);
   });
 

@@ -278,9 +278,8 @@ test.describe('SC-SS-02 — Run Tests button triggers POST /test/endpoints', () 
     await page.goto('/#/SystemStatus');
 
     await page.getByRole('button', { name: /run tests/i }).click();
-    await page.waitForTimeout(500);
 
-    expect(requests.length).toBeGreaterThan(0);
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
     expect(requests[0]).toContain('/test/endpoints');
   });
 });
@@ -295,7 +294,6 @@ test.describe('Post-run state — SC-SS-03 through SC-SS-07', () => {
     await mockBaseEndpoints(page);
     await page.goto('/#/SystemStatus');
     await page.getByRole('button', { name: /run tests/i }).click();
-    await page.waitForTimeout(1000);
   });
 
   // SC-SS-03 — Alerts category

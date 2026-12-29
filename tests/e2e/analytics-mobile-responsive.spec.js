@@ -60,6 +60,7 @@ async function setupAnalytics(page) {
   const trigger = page.locator('[class*="SelectTrigger"], button[role="combobox"]').first();
   await trigger.click();
   await page.locator('[role="option"]').filter({ hasText: 'All Time' }).click();
+  // Fixed wait: the charts re-render for the new period with no event to wait for.
   await page.waitForTimeout(500);
 }
 

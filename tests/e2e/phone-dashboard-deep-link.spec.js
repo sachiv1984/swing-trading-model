@@ -78,7 +78,6 @@ const noSideScroll = (page) =>
   page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= window.innerWidth);
 
 async function openFromTelegram(page) {
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   await page.goto('/#/Dashboard');
   await expect(page).toHaveURL(/#\/$/, { timeout: 15000 });
   await expect(page.getByTestId('today-list')).toBeVisible({ timeout: 15000 });

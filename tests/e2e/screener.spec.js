@@ -258,8 +258,7 @@ test('SC-SCR-06: Scan button calls POST /screener/run', async ({ page }) => {
   await goto(page, '/#/Screener');
   await page.getByRole('button', { name: /scan|refresh/i }).first().click();
 
-  await page.waitForTimeout(200);
-  expect(postCalled).toBe(true);
+  await expect.poll(() => postCalled).toBe(true);
 });
 
 // SC-SCR-07 — Empty state when results is empty

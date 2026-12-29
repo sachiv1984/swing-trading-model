@@ -39,10 +39,6 @@ async function expectFocused(locator) {
   await expect.poll(() => locator.evaluate((el) => el === document.activeElement)).toBe(true);
 }
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
-});
-
 test('SC-KOP-01: Daily Position Monitor exit selection works with Tab and Space/Enter', async ({ page }) => {
   test.setTimeout(60000);
   await routed.mockDailyMonitor(page);

@@ -156,8 +156,7 @@ test('SC-UK-04: POST /watchlist body ticker has .L stripped for UK tickers', asy
   const visible = await confirmBtn.isVisible().catch(() => false);
   if (visible) await confirmBtn.click();
 
-  await page.waitForTimeout(500);
-  expect(capturedBody).not.toBeNull();
+  await expect.poll(() => capturedBody).not.toBeNull();
   expect(capturedBody.ticker).toBe('BP');
   expect(capturedBody.ticker).not.toContain('.L');
 });

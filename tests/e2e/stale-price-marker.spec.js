@@ -120,6 +120,7 @@ test('SC-SPM-03: axe finds no violation on /risk with a stale row', async ({ pag
   await mockAll(page);
   await page.goto('/#/RiskDashboard');
   await expect(page.getByTestId('price-stale-marker')).toBeVisible({ timeout: 15000 });
+  // Fixed wait: lets colours and layout settle; no DOM event marks the end.
   await page.waitForTimeout(1000);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);

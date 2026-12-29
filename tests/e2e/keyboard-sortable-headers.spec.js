@@ -32,7 +32,6 @@ const journey = (name) => JOURNEY_PAGES.find(([, n]) => n === name);
 
 async function openJourneyPage(page, name) {
   const [, , route, mock, ready] = journey(name);
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   await mock(page);
   await page.goto(route);
   await ready(page);
@@ -161,7 +160,6 @@ test.describe('Keyboard sortable headers (ST-01, BLG-FE-345)', () => {
         trades: [trade('AAPL', '2026-05-20', 120.0), trade('MSFT', '2026-06-02', -100.0)],
       } }),
     }));
-    await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
     await page.goto('/#/Performance?section=reports');
     await page.getByRole('tab', { name: 'Tax year' }).click();
     const table = page.locator('main table').filter({ has: page.getByRole('button', { name: 'Realised P&L', exact: true }) });

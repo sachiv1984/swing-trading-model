@@ -37,6 +37,7 @@ async function expectNoContrastViolation(page, selector) {
   // reads settled colours rather than a mid-fade frame.
   await page.waitForFunction(() => document.getAnimations()
     .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+  // Fixed wait: lets colours and layout settle; no DOM event marks the end.
   await page.waitForTimeout(200);
   const results = await new AxeBuilder({ page }).include(selector).withRules(['color-contrast']).analyze();
   expect(results.violations).toEqual([]);
@@ -84,6 +85,8 @@ const TRADES_RESPONSE = {
   ],
   actual_trades: [
     { ticker: 'AAPL', entry_date: '2024-03-01', exit_date: '2024-03-22', holding_days: 21, entry_price: 175.4, exit_price: 182.1, pnl_gbp: 312.5, pnl_pct: 3.82, market: 'US', exit_reason: 'trailing_stop', was_profitable: true, entry_year: 2024 },
+    // v9.21 ST-66 (BLG-QA-245): a reason with no badge mapping renders the plain-text fallback.
+    { ticker: 'VOD', entry_date: '2024-04-02', exit_date: '2024-04-12', holding_days: 10, entry_price: 0.72, exit_price: 0.7, pnl_gbp: -20.0, pnl_pct: -2.78, market: 'UK', exit_reason: 'Manual Exit', was_profitable: false, entry_year: 2024 },
   ],
 };
 
@@ -189,10 +192,9 @@ test.describe('SC-SB-02 — Year and Market filters apply simultaneously', () =>
     await expect(page.getByTestId('benchmark-year-filter')).toBeVisible({ timeout: 10000 });
 
     await page.getByTestId('benchmark-year-filter').selectOption('2023');
-    await page.waitForTimeout(500);
 
-    expect(summaryUrl).toContain('year=2023');
-    expect(tradesUrl).toContain('year=2023');
+    await expect.poll(() => summaryUrl).toContain('year=2023');
+    await expect.poll(() => tradesUrl).toContain('year=2023');
   });
 
   test('SC-SB-02b: selecting a market re-requests summary and trades with the market query param', async ({ page }) => {
@@ -213,10 +215,9 @@ test.describe('SC-SB-02 — Year and Market filters apply simultaneously', () =>
     await expect(page.getByTestId('benchmark-market-uk')).toBeVisible({ timeout: 10000 });
 
     await page.getByTestId('benchmark-market-uk').click();
-    await page.waitForTimeout(500);
 
-    expect(summaryUrl).toContain('market=UK');
-    expect(tradesUrl).toContain('market=UK');
+    await expect.poll(() => summaryUrl).toContain('market=UK');
+    await expect.poll(() => tradesUrl).toContain('market=UK');
   });
 });
 
@@ -276,11 +277,12 @@ test.describe('SC-SB-04 — Panel 3 toggle modes and exit reason badges', () => 
     await expect(table.getByText('AAPL')).not.toBeVisible();
   });
 
-  test('SC-SB-04b: "Actual Only" toggle shows only the live trade', async ({ page }) => {
+  test('SC-SB-04b: "Actual Only" toggle shows only the live trades', async ({ page }) => {
     await page.getByTestId('benchmark-mode-actual').click();
 
     const table = page.getByTestId('benchmark-trade-table');
     await expect(table.getByText('AAPL')).toBeVisible();
+    await expect(table.getByText('VOD')).toBeVisible();
     await expect(table.getByText('NVDA')).not.toBeVisible();
   });
 
@@ -290,12 +292,12 @@ test.describe('SC-SB-04 — Panel 3 toggle modes and exit reason badges', () => 
     const table = page.getByTestId('benchmark-trade-table');
     await expect(table.getByText('NVDA')).toBeVisible();
     await expect(table.getByText('AAPL')).toBeVisible();
-    // 3 backtest rows -> 3 "BT" badges; 1 actual row -> 1 "Live" badge.
+    // 3 backtest rows -> 3 "BT" badges; 2 actual rows -> 2 "Live" badges.
     // Multiple matches are expected here, so assert counts rather than a
     // single toBeVisible() (which requires exactly one match under
     // Playwright strict mode).
     await expect(table.getByText('BT', { exact: true })).toHaveCount(3);
-    await expect(table.getByText('Live', { exact: true })).toHaveCount(1);
+    await expect(table.getByText('Live', { exact: true })).toHaveCount(2);
   });
 });
 
@@ -320,8 +322,10 @@ test.describe('SC-SB-08 — Trade Log exit-reason badge contrast', () => {
       else await expect(html).not.toHaveClass(/(^|\s)dark(\s|$)/);
 
       const badges = page.getByTestId('benchmark-trade-table').getByTestId('benchmark-exit-reason');
-      // 3 backtest rows (Stop, Risk-Off, Rebalance) + 1 live row (trailing_stop -> Stop).
-      await expect(badges).toHaveCount(4);
+      // 3 backtest rows (Stop, Risk-Off, Rebalance) + 2 live rows (trailing_stop -> Stop,
+      // and Manual Exit, which has no mapping and renders the plain-text fallback).
+      await expect(badges).toHaveCount(5);
+      await expect(badges.filter({ hasText: 'Manual Exit' })).toHaveClass(/text-slate-600 dark:text-slate-400/);
       await expectNoContrastViolation(page, '[data-testid="benchmark-trade-table"] [data-testid="benchmark-exit-reason"]');
     });
   }
@@ -369,9 +373,8 @@ test.describe('SC-SB-06 — Panel 0 Market-filter-only interaction', () => {
     await expect(page.getByTestId('benchmark-market-uk')).toBeVisible({ timeout: 10000 });
 
     await page.getByTestId('benchmark-market-uk').click();
-    await page.waitForTimeout(500);
 
-    expect(openPositionsUrl).toContain('market=UK');
+    await expect.poll(() => openPositionsUrl).toContain('market=UK');
   });
 
   test('SC-SB-06b: selecting a Year does not add a year param to the open-positions request', async ({ page }) => {
@@ -387,6 +390,7 @@ test.describe('SC-SB-06 — Panel 0 Market-filter-only interaction', () => {
     await expect(page.getByTestId('benchmark-year-filter')).toBeVisible({ timeout: 10000 });
 
     await page.getByTestId('benchmark-year-filter').selectOption('2023');
+    // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
     await page.waitForTimeout(500);
 
     // Open positions are current-state, not year-filtered (ux_spec.md "Filter

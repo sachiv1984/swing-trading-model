@@ -43,6 +43,10 @@
 'use strict';
 
 const { test, expect } = require('./fixtures/api-status-guard');
+
+// ST-62 (v9.21): one of the two slowest specs. Its tests share no state, so both
+// workers of a shard run them; in one worker the file alone outlasts a shard.
+test.describe.configure({ mode: 'parallel' });
 const { expandAllPositionRows, positionDetail } = require('./fixtures/positions-table');
 const AxeBuilder = require('@axe-core/playwright').default;
 
@@ -372,11 +376,6 @@ function describeNode(n) {
 test.describe('Standalone axe-core Accessibility Scan (ST-21)', () => {
   test.beforeEach(async ({ page }) => {
     await mockRoutes(page);
-    // The ⌘K hint toast appears 1200 ms after the Layout mounts. Since pages
-    // load as chunks (v9.19 ST-13), networkidle can land in its fade-in and
-    // axe reads the half-faded text as low contrast. It is not page content;
-    // turn it off as the theme blocks below already do.
-    await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   });
 
   test('DashboardHome has no serious/critical accessibility violations', { tag: ['@smoke'] }, async ({ page }) => {
@@ -485,7 +484,6 @@ for (const theme of ['dark', 'light']) {
     test.beforeEach(async ({ page }) => {
       await page.addInitScript((t) => {
         window.localStorage.setItem('theme', t);
-        window.localStorage.setItem('command-palette-tooltip-seen', 'true'); // ⌘K hint fade-in (see the ST-21 block)
       }, theme);
       await mockRoutes(page);
       await mockSt19Routes(page);
@@ -578,10 +576,6 @@ for (const theme of ['dark', 'light']) {
     test.beforeEach(async ({ page }) => {
       await page.addInitScript((t) => {
         window.localStorage.setItem('theme', t);
-        // The first-session ⌘K hint toast (Layout.js) fades in 1.2s after load;
-        // a scan that lands while it fades reads it as undecided page content
-        // (ReplayTradeSet:dark, run 45456088330). Same suppression as the ST-08 scans.
-        window.localStorage.setItem('command-palette-tooltip-seen', 'true');
       }, theme);
       await mockRoutes(page);
       await mockReplayRoutes(page);
@@ -658,7 +652,6 @@ test.describe('Shell pages axe scan — light theme (ST-09)', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       window.localStorage.setItem('theme', 'light');
-      window.localStorage.setItem('command-palette-tooltip-seen', 'true'); // ⌘K hint fade-in (see the ST-21 block)
     });
     await mockRoutes(page);
   });
@@ -790,7 +783,6 @@ test.describe('Shell consumers axe scan, populated — light theme (ST-09)', () 
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       window.localStorage.setItem('theme', 'light');
-      window.localStorage.setItem('command-palette-tooltip-seen', 'true'); // ⌘K hint fade-in (see the ST-21 block)
     });
     await mockRoutes(page);
     await mockSt09Populated(page);
@@ -1016,9 +1008,6 @@ for (const theme of ['light', 'dark']) {
     test.beforeEach(async ({ page }) => {
       await page.addInitScript((t) => {
         window.localStorage.setItem('theme', t);
-        // The first-session ⌘K hint (Layout.js) is a toast shown 1.2s after load;
-        // a scan that lands while it fades in reads it mid-animation (flaky).
-        window.localStorage.setItem('command-palette-tooltip-seen', 'true');
       }, theme);
     });
 
@@ -1117,7 +1106,6 @@ for (const theme of ['light', 'dark']) {
     test.beforeEach(async ({ page }) => {
       await page.addInitScript((t) => {
         window.localStorage.setItem('theme', t);
-        window.localStorage.setItem('command-palette-tooltip-seen', 'true');
       }, theme);
     });
 
@@ -1149,7 +1137,6 @@ for (const theme of ['light', 'dark']) {
     test.setTimeout(60000);
     await page.addInitScript((t) => {
       window.localStorage.setItem('theme', t);
-      window.localStorage.setItem('command-palette-tooltip-seen', 'true');
     }, theme);
     await mockRoutes(page);
     await mockSt09PopulatedPositions(page);
@@ -1202,7 +1189,6 @@ for (const theme of ['light', 'dark']) {
   test(`Notifications feed with Not sent lines (${theme}) (ST-03)`, async ({ page }) => {
     await page.addInitScript((t) => {
       window.localStorage.setItem('theme', t);
-      window.localStorage.setItem('command-palette-tooltip-seen', 'true');
     }, theme);
     await routed.catchAll(page);
     const feed = [
@@ -1232,7 +1218,6 @@ test.describe('axe incomplete color-contrast (ST-20)', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       window.localStorage.setItem('theme', 'dark');
-      window.localStorage.setItem('command-palette-tooltip-seen', 'true');
     });
     await routed.catchAll(page);
     await page.goto('/#/Research');

@@ -15,6 +15,10 @@ GUARD_IMPORT = re.compile(r"""(require\(\s*|from\s+)(['"])\./fixtures/api-status
 DIRECT_IMPORT = re.compile(r"""(require\(\s*|from\s+)(['"])@playwright/test\2""")
 
 
+# The guard fixture marks the first-visit ⌘K tip as seen (ST-65, v9.21).
+TIP_KEY_WRITE = re.compile(r"""setItem\(\s*(['"])command-palette-tooltip-seen\1""")
+
+
 def _spec_files():
     return sorted(p for p in E2E_DIR.rglob("*.spec.js") if p.is_file())
 
@@ -33,3 +37,11 @@ def test_no_spec_imports_playwright_test_directly():
 def test_every_spec_uses_the_guard_module():
     missing = [p.relative_to(E2E_DIR).as_posix() for p in _spec_files() if not GUARD_IMPORT.search(p.read_text())]
     assert missing == [], "Spec(s) not using fixtures/api-status-guard: " + ", ".join(missing)
+
+
+def test_no_spec_suppresses_the_command_palette_tip_itself():
+    offenders = [p.relative_to(E2E_DIR).as_posix() for p in _spec_files() if TIP_KEY_WRITE.search(p.read_text())]
+    assert offenders == [], (
+        "fixtures/api-status-guard already hides the ⌘K tip; opt back in with "
+        "test.use({ commandPaletteTip: true }): " + ", ".join(offenders)
+    )

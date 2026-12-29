@@ -134,7 +134,6 @@ test.describe("Trailing Stop Currency Basis — US-market position (V-CURR-01, V
     const tableBtn = page.locator('[aria-label="Table view"]');
     await tableBtn.waitFor({ state: "visible", timeout: 10000 });
     await tableBtn.click();
-    await page.waitForTimeout(300);
 
     const row = page.getByRole("row").filter({ hasText: "WDC" });
     // ST-01 (BLG-FE-260, v9.17): the initial stop moved to the expanded row;
@@ -166,7 +165,6 @@ test.describe("Trailing Stop Currency Basis — UK-market position (V-CURR-03, V
     const tableBtn = page.locator('[aria-label="Table view"]');
     await tableBtn.waitFor({ state: "visible", timeout: 10000 });
     await tableBtn.click();
-    await page.waitForTimeout(300);
 
     const row = page.getByRole("row").filter({ hasText: "VOD.L" });
     // ST-01 (BLG-FE-260, v9.17): the initial stop moved to the expanded row;

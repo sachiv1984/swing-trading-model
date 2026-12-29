@@ -60,10 +60,6 @@ async function gotoDashboard(page) {
   await page.waitForLoadState('networkidle');
 }
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
-});
-
 test('SC-DRQ-01: a Dashboard load requests GET /positions and GET /signals once each', async ({ page }) => {
   const counts = await mockApi(page);
   await gotoDashboard(page);

@@ -88,6 +88,7 @@ async function setupAnalytics(page) {
   const trigger = page.locator('[class*="SelectTrigger"], button[role="combobox"]').first();
   await trigger.click();
   await page.locator('[role="option"]').filter({ hasText: 'All Time' }).click();
+  // Fixed wait: the charts re-render for the new period with no event to wait for.
   await page.waitForTimeout(500);
 }
 
@@ -225,7 +226,6 @@ test.describe('SC-CHART-IX-02 — Underwater Equity Curve: Zoom', () => {
       const el = document.querySelector('[data-testid="underwater-chart"]');
       el.dispatchEvent(new WheelEvent('wheel', { deltaY: -200, bubbles: true, cancelable: true }));
     });
-    await page.waitForTimeout(300);
 
     // Reset button should appear after zooming
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible({ timeout: 5000 });
@@ -237,7 +237,6 @@ test.describe('SC-CHART-IX-02 — Underwater Equity Curve: Zoom', () => {
 
     // Click + (ZoomIn button, title="Zoom in")
     await page.locator('button[title="Zoom in"]').click();
-    await page.waitForTimeout(200);
 
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible({ timeout: 5000 });
   });
@@ -249,11 +248,11 @@ test.describe('SC-CHART-IX-02 — Underwater Equity Curve: Zoom', () => {
     // Zoom in twice first to create headroom for zoom out
     await page.locator('button[title="Zoom in"]').click();
     await page.locator('button[title="Zoom in"]').click();
-    await page.waitForTimeout(200);
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible();
 
     // Zoom out once — Reset remains visible (still zoomed)
     await page.locator('button[title="Zoom out"]').click();
+    // Fixed wait: the chart redraws its SVG with no event to wait for.
     await page.waitForTimeout(200);
     // Still zoomed — Reset should still be visible
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible();
@@ -267,6 +266,7 @@ test.describe('SC-CHART-IX-02 — Underwater Equity Curve: Zoom', () => {
     for (let i = 0; i < 15; i++) {
       await page.locator('button[title="Zoom in"]').click();
     }
+    // Fixed wait: the chart redraws its SVG with no event to wait for.
     await page.waitForTimeout(300);
 
     // Chart should still be visible (no crash, no empty state from over-zoom)
@@ -284,11 +284,9 @@ test.describe('SC-CHART-IX-02 — Underwater Equity Curve: Zoom', () => {
     await setupAnalytics(page);
 
     await page.locator('button[title="Zoom in"]').click();
-    await page.waitForTimeout(200);
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible();
 
     await page.locator('button').filter({ hasText: 'Reset' }).click();
-    await page.waitForTimeout(200);
 
     // Reset button disappears after returning to full range
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toHaveCount(0);
@@ -308,7 +306,6 @@ test.describe('SC-CHART-IX-03 — Underwater Equity Curve: Pan', () => {
 
     // Zoom in first
     await page.locator('button[title="Zoom in"]').click();
-    await page.waitForTimeout(200);
     await expect(page.locator('button').filter({ hasText: 'Reset' })).toBeVisible();
 
     const chartContainer = page.locator('[data-testid="underwater-chart"]');
@@ -321,6 +318,7 @@ test.describe('SC-CHART-IX-03 — Underwater Equity Curve: Pan', () => {
     await page.mouse.down();
     await page.mouse.move(startX - 80, startY, { steps: 10 });
     await page.mouse.up();
+    // Fixed wait: the chart redraws its SVG with no event to wait for.
     await page.waitForTimeout(200);
 
     // Chart still visible after pan — no crash
@@ -344,6 +342,7 @@ test.describe('SC-CHART-IX-03 — Underwater Equity Curve: Pan', () => {
     await page.mouse.down();
     await page.mouse.move(startX - 80, startY, { steps: 10 });
     await page.mouse.up();
+    // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
     await page.waitForTimeout(200);
 
     // Still not zoomed — Reset remains hidden
@@ -371,6 +370,7 @@ test.describe('SC-CHART-IX-04 — Underwater Equity Curve: Hover Tooltip', () =>
     const y = box.y + box.height * 0.5;
     for (let pct = 0.2; pct <= 0.8; pct += 0.1) {
       await page.mouse.move(box.x + box.width * pct, y);
+      // Fixed wait: the chart redraws its SVG with no event to wait for.
       await page.waitForTimeout(80);
     }
 
@@ -390,6 +390,7 @@ test.describe('SC-CHART-IX-04 — Underwater Equity Curve: Hover Tooltip', () =>
 
     // Zoom in first
     await page.locator('button[title="Zoom in"]').click();
+    // Fixed wait: the chart redraws its SVG with no event to wait for.
     await page.waitForTimeout(200);
 
     const chartContainer = page.locator('[data-testid="underwater-chart"]');
@@ -399,6 +400,7 @@ test.describe('SC-CHART-IX-04 — Underwater Equity Curve: Hover Tooltip', () =>
     // Sweep across chart area
     for (let pct = 0.2; pct <= 0.8; pct += 0.1) {
       await page.mouse.move(box.x + box.width * pct, y);
+      // Fixed wait: the chart redraws its SVG with no event to wait for.
       await page.waitForTimeout(80);
     }
 
@@ -431,6 +433,7 @@ test.describe('SC-CHART-IX-05 — R-Multiple Analysis: Bar Hover Tooltip', () =>
     const y = box.y + box.height * 0.35;
     for (let pct = 0.05; pct <= 0.45; pct += 0.05) {
       await page.mouse.move(box.x + box.width * pct, y);
+      // Fixed wait: the chart redraws its SVG with no event to wait for.
       await page.waitForTimeout(80);
     }
 
@@ -569,6 +572,7 @@ test.describe('SC-CHART-IX-06 — Cross-Chart Data Integrity', () => {
     await trigger.click();
     const allTimeOption = page.locator('[role="option"]').filter({ hasText: 'All Time' });
     await allTimeOption.click();
+    // Fixed wait: lets the period's own requests finish before counting extra ones.
     await page.waitForTimeout(500);
 
     // Reset counter after initial load
@@ -593,6 +597,7 @@ test.describe('SC-CHART-IX-06 — Cross-Chart Data Integrity', () => {
     if (await chartContainer.isVisible()) {
       const box = await chartContainer.boundingBox();
       await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+      // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
       await page.waitForTimeout(200);
     }
 

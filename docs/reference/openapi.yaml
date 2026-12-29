@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.71.2
+  version: 3.71.3
+  # v3.71.3 (2026-12-29, ST-54, EPIC-06, v9.21, BLG-QA-291): components/responses/Unauthorized defined (13 operations already
+  # referenced it); GET /reports/monthly-pnl documents its text/csv response. No new path; no behaviour change.
   # v3.71.2 (2026-12-29, ST-70, EPIC-07, v9.21, BLG-SPEC-210): the unknown market regime is documented on
   # POST /positions/risk-off-alerts, GET /positions/analyze and POST /signals/generate. No new path; no behaviour change.
   # v3.71.1 (2026-12-29, BLG-BE-256, v9.21): POST /trade-plans/generate-plan regime_context_at_entry is nullable. No new path.
@@ -1142,6 +1144,10 @@ paths:
                         type: string
                         nullable: true
                         example: sector_concentration
+            text/csv:
+              schema:
+                type: string
+                description: CSV download, returned when format=csv is supplied.
         "400":
           description: format query parameter present and not csv
         "500":
@@ -8363,6 +8369,16 @@ components:
         Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
         Pragma: { $ref: "#/components/headers/PragmaNoCache" }
       description: Validation error or business rule violation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+
+    Unauthorized:
+      headers:
+        Cache-Control: { $ref: "#/components/headers/CacheControlNoStore" }
+        Pragma: { $ref: "#/components/headers/PragmaNoCache" }
+      description: API key missing or not accepted
       content:
         application/json:
           schema:

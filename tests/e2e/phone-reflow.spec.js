@@ -124,10 +124,6 @@ const ROUTES = [
 // Signals and Performance removed at v9.20 ST-04 (BLG-FE-357): both now reflow at 320 px.
 const KNOWN_FAILURES = {};
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
-});
-
 for (const [name, route, mock] of ROUTES) {
   test(`SC-PHR-01 ${name}: no horizontal page scroll at 320 px (${route})`, async ({ page }) => {
     if (KNOWN_FAILURES[name]) {

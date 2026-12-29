@@ -136,7 +136,6 @@ test.describe("Positions Table View — P&L Columns (V-PATH2-01 to V-PATH2-04)",
     const tableBtn = page.locator('[aria-label="Table view"]');
     await tableBtn.waitFor({ state: 'visible', timeout: 10000 });
     await tableBtn.click();
-    await page.waitForTimeout(300);
   });
 
   // ST-01 (BLG-FE-260, v9.17): the decision-first table keeps P&L % as a default

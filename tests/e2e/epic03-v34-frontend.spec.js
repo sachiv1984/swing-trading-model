@@ -49,6 +49,7 @@ async function expectNoContrastViolation(page, selector) {
   // reads settled colours rather than a mid-fade frame.
   await page.waitForFunction(() => document.getAnimations()
     .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+  // Fixed wait: lets colours and layout settle; no DOM event marks the end.
   await page.waitForTimeout(200);
   const results = await new AxeBuilder({ page }).include(selector).withRules(['color-contrast']).analyze();
   expect(results.violations).toEqual([]);

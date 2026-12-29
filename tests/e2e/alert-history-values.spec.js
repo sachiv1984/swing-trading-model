@@ -72,7 +72,6 @@ const valuesCell = (page, index) =>
   page.locator('main tbody tr').filter({ has: page.getByTestId('alert-history-expand') }).nth(index).locator('td').nth(5);
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   await mockHistory(page);
   await page.goto('/#/notifications/history');
   await expect(page.getByTestId('alert-history-expand').first()).toBeVisible({ timeout: 10000 });

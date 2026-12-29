@@ -13,6 +13,7 @@
  *   SC-DBF-05: Regression — Plan vs Reality section still renders alongside the new Debrief section
  *   SC-DBF-06: Regenerate has a visible border/background in dark and light themes; axe scan of the
  *              debrief section reports no colour-contrast violations (ST-05, v9.11, BLG-FE-205)
+ *   SC-DBF-06b: Generate and Regenerate text is slate-800 in light and slate-300 in dark (v9.21 ST-59)
  *   SC-DBF-07: A mocked 500 on POST shows the regenerate error and keeps the existing debrief (ST-05)
  *   SC-DBF-08: After a successful regenerate, the generated timestamp updates (ST-05)
  *   SC-DBF-09: A 200 with no `data` keeps the previous debrief (Regenerate) or the empty state
@@ -292,6 +293,28 @@ async function mockExistingDebrief(page, { postStatus = 200, postBody = null } =
       contentType: 'application/json',
       body: JSON.stringify(postBody || { status: 'error', message: 'Internal Server Error' }),
     });
+  });
+}
+
+// v9.21 ST-59 (BLG-QA-233): asserted directly, because axe skips a button that
+// sits off-screen (the 1.48:1 failure fixed at v9.13 ST-25 was missed that way).
+for (const [theme, colour] of [['light', 'rgb(30, 41, 59)'], ['dark', 'rgb(203, 213, 225)']]) {
+  test(`SC-DBF-06b: Generate and Regenerate text colour (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
+    await mockFallback(page);
+    await mockAnalytics(page);
+    await mockTrades(page);
+    await mockPlanVsRealityNotFound(page);
+    await page.route(new RegExp(`/trades/${TRADE_ID}/debrief`), (route) => (
+      route.request().method() === 'GET'
+        ? route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'No debrief generated yet for this trade' }) })
+        : route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DEBRIEF_OK) })
+    ));
+    await gotoAndExpand(page);
+    const generate = page.getByTestId('generate-debrief-btn');
+    await expect(generate).toHaveCSS('color', colour, { timeout: 8000 });
+    await generate.click();
+    await expect(page.getByTestId('regenerate-debrief-btn')).toHaveCSS('color', colour, { timeout: 8000 });
   });
 }
 

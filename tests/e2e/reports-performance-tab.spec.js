@@ -174,10 +174,8 @@ test.describe('SC-REP-02 — Period selector maps to correct backend period para
     await mockPositions(page, []);
     await page.goto('/#/Performance?section=reports');
     // Allow request to fire
-    await page.waitForTimeout(500);
 
-    const analyticsRequests = requests.filter(u => u.includes('/analytics/metrics'));
-    expect(analyticsRequests.length).toBeGreaterThan(0);
+    await expect.poll(() => requests.filter(u => u.includes('/analytics/metrics')).length).toBeGreaterThan(0);
     // ST-06: the staleness indicator may request /analytics/metrics first; the
     // page's own request carries the period.
     expect(analyticsRequests.some((u) => u.includes('period=last_month'))).toBe(true);
@@ -194,6 +192,8 @@ test.describe('SC-REP-02 — Period selector maps to correct backend period para
     await mockAnalyticsMetrics(page, ANALYTICS_FULL);
     await mockPositions(page, []);
     await page.goto('/#/Performance?section=reports');
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
+    // Fixed wait: lets any second initial request land before the count is cleared.
     await page.waitForTimeout(300);
 
     // Clear captured requests to isolate the selector change
@@ -204,11 +204,7 @@ test.describe('SC-REP-02 — Period selector maps to correct backend period para
     await selectTrigger.click();
     await page.getByRole('option', { name: 'Last 7 Days' }).click();
 
-    await page.waitForTimeout(500);
-
-    const afterChange = requests.filter(u => u.includes('/analytics/metrics'));
-    expect(afterChange.length).toBeGreaterThan(0);
-    expect(afterChange[afterChange.length - 1]).toContain('period=last_7_days');
+    await expect.poll(() => requests.at(-1) ?? '').toContain('period=last_7_days');
   });
 
   test('SC-REP-02c: Selecting "All Time" re-fetches with period=all_time', async ({ page }) => {
@@ -222,6 +218,8 @@ test.describe('SC-REP-02 — Period selector maps to correct backend period para
     await mockAnalyticsMetrics(page, ANALYTICS_FULL);
     await mockPositions(page, []);
     await page.goto('/#/Performance?section=reports');
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
+    // Fixed wait: lets any second initial request land before the count is cleared.
     await page.waitForTimeout(300);
 
     requests.length = 0;
@@ -230,11 +228,7 @@ test.describe('SC-REP-02 — Period selector maps to correct backend period para
     await selectTrigger.click();
     await page.getByRole('option', { name: 'All Time' }).click();
 
-    await page.waitForTimeout(500);
-
-    const afterChange = requests.filter(u => u.includes('/analytics/metrics'));
-    expect(afterChange.length).toBeGreaterThan(0);
-    expect(afterChange[afterChange.length - 1]).toContain('period=all_time');
+    await expect.poll(() => requests.at(-1) ?? '').toContain('period=all_time');
   });
 });
 

@@ -274,8 +274,7 @@ test('SC-CL-03: Checklist state is included in POST body when saving', async ({ 
   await saveBtn.click();
 
   // Verify POST body contained checklist_items
-  await page.waitForTimeout(1000);
-  expect(capturedBody).not.toBeNull();
+  await expect.poll(() => capturedBody).not.toBeNull();
   expect(capturedBody).toHaveProperty('checklist_items');
   expect(Array.isArray(capturedBody.checklist_items)).toBe(true);
 });

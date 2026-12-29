@@ -163,6 +163,7 @@ test.describe('reduced motion', () => {
     await setupHeatmap(page);
     const tile = page.locator('[class*="aspect-square"]').filter({ hasText: '2026-01' }).first();
     await tile.hover();
+    // Fixed wait: lets colours and layout settle; no DOM event marks the end.
     await page.waitForTimeout(300);
     const t = await tile.evaluate((el) => ({ transform: getComputedStyle(el).transform, property: getComputedStyle(el).transitionProperty }));
     expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(t.transform);
@@ -194,6 +195,7 @@ async function fadeOpacities(page) {
   await routed.mockSignals(page);
   await page.goto('/#/Signals');
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 15000 });
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(800);
   return page.evaluate(() => window.__frmSeen);
 }

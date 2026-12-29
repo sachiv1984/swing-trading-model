@@ -515,6 +515,7 @@ test('SC-JNL-15: the Journal calls no /ai/ endpoint from any tab', async ({ page
   await expect(panel(page, 'red-flags').getByTestId('event-row')).toHaveCount(2, { timeout: 15000 });
   await tab(page, 'Position notes').click();
   await expect(panel(page, 'notes').getByTestId('position-note-card')).toHaveCount(5, { timeout: 15000 });
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(500);
   expect(requests.filter((r) => r.path.startsWith('/ai/'))).toEqual([]);
 });
@@ -531,6 +532,7 @@ test('SC-JNL-17: red flags refetch 300 ms after typing stops, or at once on Ente
 
   await filter(page).fill('AAPL');
   await page.clock.runFor(250);
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(200);
   expect(flagCalls('AAPL')).toHaveLength(0);
   await page.clock.runFor(100);
@@ -562,6 +564,7 @@ test('SC-JNL-19: a section\'s data is requested only when its tab is first opene
   await stub(page, { requests });
   await page.goto('/#/Journal');
   await expect(panel(page, 'reflections').getByTestId('reflection-card')).toHaveCount(3, { timeout: 15000 });
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(500);
   const flagCount = () => requests.filter((r) => r.path === '/portfolio/red-flag-journal').length;
   const positionsCount = () => requests.filter((r) => r.path === '/positions').length;
@@ -579,6 +582,7 @@ test('SC-JNL-19: a section\'s data is requested only when its tab is first opene
 
   // Switching back keeps the data: no refetch of red flags.
   await tab(page, 'Red flags').click();
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(300);
   expect(flagCount()).toBe(1);
 });

@@ -207,7 +207,6 @@ for (const theme of ['light', 'dark']) {
   test(`SC-QD-06: axe finds no serious or critical violation on the quiet day (${theme})`, async ({ page }) => {
     await page.addInitScript((t) => {
       window.localStorage.setItem('theme', t);
-      window.localStorage.setItem('command-palette-tooltip-seen', 'true');
     }, theme);
     await mockQuietDay(page);
     await gotoDashboard(page);
