@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (`GROOM-20261229-01`, post-ship closure `2026-12-22__release-v9.21` STEP 12 — 96 items archived, P3 tiers set for the first time (133 next, 77 parked), 103 out-of-date targets reset); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` — 41 items marked complete, 7 remainder estimates and 5 new items added); prior — 2026-12-29 (sprint close `2026-12-22__release-v9.21` — 9 met items marked complete, 8 post-merge trackers noted); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (Release Planning `2026-12-29__release-v9.22` — `BLG-OPS-243` gate cleared; `BLG-GOV-452` added); prior — 2026-12-29 (`GROOM-20261229-01`, post-ship closure `2026-12-22__release-v9.21` STEP 12 — 96 items archived, P3 tiers set for the first time (133 next, 77 parked), 103 out-of-date targets reset); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` — 41 items marked complete, 7 remainder estimates and 5 new items added); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7008,7 +7008,7 @@ The pooled Skill-Silo reading has been above 40% at all 6 recorded rebalances (9
 **Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-cybersecurity-20261222-01 (`IW-20261222-01`) — 2026-12-22
 **Effort:** S (~0.5d)
 **Provisional-Target:** TBD
-**Gate criteria:** `BLG-SEC-48` switched on and its live checks recorded.
+**Gate note (2026-12-29, Release Planning `2026-12-29__release-v9.22` §1.3a):** gate cleared. `BLG-SEC-48` was switched on and its live checks recorded at v9.21 ST-26 (EPIC-03, PR #2505, merge `fde06776`; `qa_evidence_EPIC-03.md`; archived ✅ Complete 2026-12-29). No acceptance criterion names the gate.
 
 **Problem**
 Once `BLG-SEC-48` is on, portfolio data is private only while the Cloudflare Access layer and the Worker's edge secret hold. `BLG-OPS-234` records a deploy that refused everything; the opposite failure, an open API after a config change, would be silent, because `health-check-alert.yml` only checks that `/health` answers.
@@ -7976,6 +7976,27 @@ The notes of 14 v9.21 stories say that the first-time-right check was recorded a
 **Acceptance Criteria**
 - Tests: an edit to `backend/` or `src/` on an `exec/**` branch is blocked, with a message naming `/first-time-right`, until the current story's line exists
 - Tests: edits on `main`, on other branches and to other paths are not affected
+
+---
+
+### BLG-GOV-452 — Remove the expired BLG-OPS-53 entry from the backlog gate scan's allow-list
+**Priority:** P3 (Low)
+**Type:** Governance Process / Tooling
+**Owner:** Head of Specs Team
+**Source:** Release Planning `2026-12-29__release-v9.22` §1.3a, known non-gate dates; post-ship closure `2026-12-22__release-v9.21` `closure_record.md` §6 row 10 — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`KNOWN_NON_GATE_DATES` in `scripts/scan_backlog_gate_conditions.py` still carries an entry for `BLG-OPS-53`. Its review was due on 2026-11-22, and the item is archived, so the entry no longer applies to any gate. Every scan reports it as `REVIEW DUE`, and each Release Planning run has to read and dismiss it.
+
+**Scope**
+- Remove the `BLG-OPS-53` entry from the allow-list, and its mention in the script's docstring
+- Move the tests in `tests/test_scan_backlog_gate_conditions_known_non_gate_dates.py` that rely on the live entry to a fixture entry, so the date-specific rule stays covered
+
+**Acceptance Criteria**
+- `python3 scripts/scan_backlog_gate_conditions.py` no longer lists `BLG-OPS-53` under known non-gate dates
+- The allow-list tests pass and still cover an entry that ignores one named date while the item's other dates count
 
 ---
 
