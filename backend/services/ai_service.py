@@ -786,7 +786,7 @@ def journal_summary_language_failures(text: Optional[str]) -> list:
     if not text:
         return []
     found = []
-    if scan_prescriptive(text):
+    if scan_prescriptive(_without_bold_marks(text)):
         found.append("prescriptive")
     # BLG-AI-48 (v9.21; ruling DEL-20261223-11): the briefing's check, so a
     # sentence that negates or declines a change passes here too.
@@ -932,7 +932,9 @@ def _sentence_suggests_change(sentence: str) -> bool:
 def _without_bold_marks(text: str) -> str:
     """The text as the reader sees it: "lower your **stop**" is checked as
     "lower your stop" (BLG-AI-50), and so is "*lower* your stop". The app
-    shows ** as bold and * as italic (BLG-FE-374, BLG-FE-375)."""
+    shows ** as bold and * as italic (BLG-FE-374, BLG-FE-375), and a "# "
+    heading line as bold without its marks (BLG-FE-376)."""
+    text = re.sub(r"(?m)^[ \t]{0,3}#{1,6}[ \t]+", "", text)
     text = re.sub(r"\*\*|__", "", text)
     return re.sub(r"(?<![\w*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![\w*])", r"\1", text)
 

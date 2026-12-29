@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.48
-**Last Updated:** 2026-12-24 (BLG-FE-375 — the §13.2 checks also ignore italic marks); prior — 2026-12-24 (BLG-AI-50, hotfix after EPIC-04, v9.21 — advice given directly to the reader fails every §13.2 check; bold marks are ignored by the checks); prior — 2026-12-23 (ST-39/ST-40/ST-41, EPIC-04, v9.21 — withheld copy re-ruled, EXIT reasons, negated changes pass in every §13.2 check, one shared sentence set, entry-day grace); prior history retained — see prior entries in version control
+**Version:** 1.49
+**Last Updated:** 2026-12-29 (BLG-FE-376 — the §13.2 checks ignore heading marks; the journal summary's prescriptive scan ignores all marks); prior — 2026-12-24 (BLG-FE-375 — the §13.2 checks also ignore italic marks); prior — 2026-12-24 (BLG-AI-50, hotfix after EPIC-04, v9.21 — advice given directly to the reader fails every §13.2 check; bold marks are ignored by the checks); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -1015,6 +1015,7 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.49 | 2026-12-29 | BLG-FE-376: a `# ` heading mark is ignored by the §13.2 trading-change check, so "# Widen your stop" fails as "Widen your stop" does, and the journal summary's prescriptive scan ignores bold, italic and heading marks ("You **should** exit"). No schema, prompt or `openapi.yaml` change. |
 | 1.48 | 2026-12-24 | BLG-FE-375: italic marks are ignored by every §13.2 check, as bold marks are; the app shows `*word*` as italic. No schema, prompt or `openapi.yaml` change. |
 | 1.47 | 2026-12-24 | BLG-AI-50 (AI Compliance & Governance Officer ruling 2026-12-24): direct advice ("You should lower your stop.", "I'd suggest lowering …", "Lower your stop …") fails every §13.2 check; bold marks are ignored by the checks. BLG-FE-374: the app shows `**word**` in briefing and chat text as bold; the response text itself is unchanged. No schema, prompt or `openapi.yaml` change. |
 | 1.46 | 2026-12-23 | ST-39, ST-40, ST-41 (EPIC-04, v9.21; BLG-AI-37, BLG-AI-38, BLG-AI-39, BLG-AI-48, BLG-BE-252; AI Compliance & Governance Officer rulings `DEL-20261223-07`, `-09`, `-10`, `-11`): the withheld briefing and chat strings no longer name the parameter or invite a rephrase; a withheld `EXIT` gives its condition from the position rows; rule-cited stop and sizing wording stays withheld; the journal summary passes negated and declined changes; known misses move to the shared sentence set; the briefing context counts the entry day as grace. No schema, prompt or `openapi.yaml` change. |

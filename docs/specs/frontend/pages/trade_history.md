@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.27
-**Last Updated:** 2026-12-21 (ST-16/ST-17, EPIC-03, v9.20, BLG-BE-245/BLG-BE-246 — Plan vs Reality R basis line built; debrief stop wording uses T = 2%); prior — 2026-12-17 (ST-02, EPIC-01, v9.20, BLG-FE-351 — row toggle built; label "Show trade journal for {TICKER}, exited {date}", Product Owner ruling 2026-12-17); prior — 2026-12-17 (ST-01, EPIC-01, v9.20, BLG-FE-345 — one sorted column at a time, Product Owner ruling 2026-12-17; keyboard sort headers built); prior history retained — see prior entries in version control
+**Version:** 1.28
+**Last Updated:** 2026-12-29 (BLG-FE-376 — §AI Journal Summary: bold, italic and heading marks); prior — 2026-12-21 (ST-16/ST-17, EPIC-03, v9.20, BLG-BE-245/BLG-BE-246 — Plan vs Reality R basis line built; debrief stop wording uses T = 2%); prior — 2026-12-17 (ST-02, EPIC-01, v9.20, BLG-FE-351 — row toggle built; label "Show trade journal for {TICKER}, exited {date}", Product Owner ruling 2026-12-17); prior history retained — see prior entries in version control
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.15 Debrief Regenerate):** docs/design/2026-10-08__release-v9.11/debrief-regenerate-feedback/decision_record.md
@@ -162,6 +162,7 @@ Header row only visible. No API call made until the user expands.
 | Background | Distinct card — e.g. slate-800 or subtle differentiation from raw journal entries |
 | Font | Regular body size; not journal-entry styling |
 | Overflow | Max-height with scroll if content is long |
+| Marks *(v1.28, BLG-FE-376)* | `**word**` shows as bold, `*word*` as italic and a `# ` heading line as bold without its marks, by the same rule as `positions.md` §Ask the AI Widget (shared `AiText`); paragraphs are kept. Playwright: SC-TH-AI-05 |
 
 #### States
 
@@ -672,6 +673,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.28 | 2026-12-29 | BLG-FE-376 (user report): §AI Journal Summary — bold, italic and heading marks in the summary show as formatting. |
 | 1.27 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245) build: §Plan vs Reality R Basis — the basis line and the `market` prop; Playwright SC-PVR-06a–d. ST-17 (BLG-BE-246) build: §Debrief Summary Stop Wording — T = 2%. |
 | 1.26 | 2026-12-17 | ST-02 (EPIC-01, v9.20, BLG-FE-351) build: §Keyboard Sorting and Row Expansion — the row toggle's label reads "Show trade journal for {TICKER}, exited {d MMM yy}" (Product Owner ruling 2026-12-17), 24 × 24 px target, detail row id `trade-history-detail-{trade id}`. Tests: `tests/e2e/trade-history-row-toggle-keyboard.spec.js`. |
 | 1.25 | 2026-12-17 | ST-01 (EPIC-01, v9.20, BLG-FE-345) build: §Sortable Columns gains "One sorted column" (Product Owner ruling 2026-12-17; the design record's premise that the handlers already reset the other columns was false); §Keyboard Sorting states one `aria-sort` at a time. Tests: `tests/e2e/keyboard-sortable-headers.spec.js`. |
