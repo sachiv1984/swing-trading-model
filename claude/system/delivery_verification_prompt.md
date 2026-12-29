@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.20
-**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — STEP 4.1: a filed item's AC names the executing cycle's QA evidence log, not this cycle's sealed files (LL-v9.19-Release-03)); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 3 item 3: a P3 `DEV-*` accepted as-is by Owner ruling, with no remainder, needs no backlog item (LL-v9.18-P4-02)); prior — 2026-11-11 (post-ship closure `2026-11-06__release-v9.16` STEP 8 — STEP 2.1: a `Pass_with_deviation` gap met before this run is registered `Resolved post-merge` (LL-v9.16-P4-01)); prior history retained — see prior entries in version control
+**Version:** 3.24
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` PR #2517 review — STEP 6.5 names the six nightly jobs; a missing row fails); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — STEP 6.5 stop check skips grace and split-pending positions); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — references to moved Sprint Execution steps name the appendix); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -156,6 +156,7 @@ Checks that would run:
   STEP 4:  Backlog traceability — filed deviations have BLG IDs; source items archived or updated
   STEP 5:  Test scenario coverage — Playwright tests referenced in qa_evidence match tests/e2e/
   STEP 6:  Spec/contract drift — openapi.yaml in sync with canonical contracts
+  STEP 6.5: Production read checks — read-only, each query shown to the user first
   STEP 7:  Commit format compliance — all exec/* commits have [EPIC-xx][ST-xx] prefix
   STEP 8:  Verification report written, .claude_current_state.json updated → Verified/Not_Verified
 Artefacts that would be created:
@@ -204,7 +205,7 @@ For each EPIC in `execution_state.json.merge_gate.epics_merged`:
 Sign-off check (STRUCTURAL — two-tier, AUD-2026-04-11-005):
 - **TIER 1 — BLANK:** If `Signed off by:` field is empty or "pending" → HALT. List exactly which EPICs are affected. Do not proceed until Director of Quality signs.
 - **TIER 2 — WRONG AUTHORITY:** If sign-off is present but the signer is neither Director of Quality nor "Sprint Execution Engine (autonomous class)" nor a recognised agent-mediated format nor a recognised named domain-authority format (see below) → FLAG (do not halt). Require Director of Quality to provide a counter-sign note in that EPIC's `qa_evidence_EPIC-xx.md` before proceeding to STEP 1. Record the mismatch in `run_manifest` as a compliance advisory.
-  - **Autonomous class exception (BLG-GOV-19):** If the signer is "Sprint Execution Engine (autonomous class)", verify that all four qualifying criteria defined in `execution_prompt.md §3.2.A` (Autonomous DoQ sign-off class) are met for this EPIC: (1) all stories autonomous, (2) all AC code-review-verifiable with no UI/staging requirement, (3) no frontend-visible change, (4) engine signer field populated. If all four are met: treat as compliant — do not apply Tier 2 treatment. If any criterion is not met: apply Tier 2 treatment and require Director of Quality counter-sign.
+  - **Autonomous class exception (BLG-GOV-19):** If the signer is "Sprint Execution Engine (autonomous class)", verify that all four qualifying criteria defined in `execution_prompt_appendix.md §3.2.A` (Autonomous DoQ sign-off class) are met for this EPIC: (1) all stories autonomous, (2) all AC code-review-verifiable with no UI/staging requirement, (3) no frontend-visible change, (4) engine signer field populated. If all four are met: treat as compliant — do not apply Tier 2 treatment. If any criterion is not met: apply Tier 2 treatment and require Director of Quality counter-sign.
   - **Agent-mediated class exception (ST-03, v5.1):** `"Sprint Execution Engine (agent-mediated, <Role Name> role — §X.Y)"` is accepted for mixed-class EPICs as equivalent to agent-mediated sign-off with named role. If the signer field matches this pattern (role name and section reference both present, referencing `execution_prompt.md §5.3` agent-mediated sign-off protocol), treat as compliant — do not apply Tier 2 treatment. Example of compliant format: `"Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)"`. If the format is incomplete (missing role name or section reference): apply Tier 2 treatment and require Director of Quality counter-sign.
   - **Named domain-authority class exception (ESC-CLOSE-20260731-01):** A signer naming a specific human or agent-mediated domain-authority role (e.g. `Infrastructure & Operations Owner`, `Head of Engineering`, `Head of Specs Team`) — including compound forms such as `<Role A> ..., with <Role B> concurrence` or execution_prompt.md's Infrastructure co-sign format `<Role A> + Director of Quality: Confirmed — [N] stories, YYYY-MM-DD` — is accepted as compliant, provided the EPIC contains no `autonomous`-class story. Autonomous-class stories always require one of the literal Director of Quality, autonomous-class, or agent-mediated paths above regardless of this exception. If the EPIC contains any autonomous-class story and the signer only matches this domain-authority pattern: apply Tier 2 treatment and require Director of Quality counter-sign.
 
@@ -233,7 +234,7 @@ Purpose: confirm every item that was in scope has a traceable outcome.
 For every ST item in the authoritative backlog slice (identified in STEP -1.1):
 
 1. Locate its record in `execution_state.json`.
-2. Check status — must be `done`, `merged`, `returned_to_backlog`, or `deferred_at_planning` (the status `execution_prompt.md` STEP 5.1 requires for a slice item deferred at Sprint Planning; LL-v9.15-P4-01, applied v9.15 post-ship closure). Record a `deferred_at_planning` item in the traceability matrix with Outcome `deferred_at_planning` and its recorded reason.
+2. Check status — must be `done`, `merged`, `returned_to_backlog`, or `deferred_at_planning` (the status `execution_prompt_appendix.md` STEP 5.1 requires for a slice item deferred at Sprint Planning; LL-v9.15-P4-01, applied v9.15 post-ship closure). Record a `deferred_at_planning` item in the traceability matrix with Outcome `deferred_at_planning` and its recorded reason.
    - If any item has no record, or has status `not_started` / `in_progress` / `blocked_*` without a `returned_to_backlog` disposition: traceability gap — halt in `strict` mode; flag and continue in `standard` mode.
 3. For `done` / `merged` items: confirm `spec_references` is non-empty.
    - If `spec_references = []`: check `spec_reference_not_applicable`. If `true` (per `execution_prompt.md` STEP 3.1.A Case E — a structured field, added v3.55): this is exempt, not a gap — record it in the traceability matrix as `spec_reference_not_applicable` with the story's `spec_reference_not_applicable_reason` as the rationale, and do **not** count it toward the `Traceability gaps` flag count. Legacy records predating this field are exempt on the same terms if `notes` contains exactly "no prior spec applicable".
@@ -440,15 +441,35 @@ Verify:
 
 If any discrepancy: correct the system status report now (permitted write). Record the correction in `verification_report.md` §7.
 
-If `docs/System_status_report.md` does not exist: create it (the execution engine should have done this — if missing, create it using the execution_prompt §5.3A template).
+If `docs/System_status_report.md` does not exist: create it (the execution engine should have done this — if missing, create it using the execution_prompt_appendix §5.3A template).
 
-**Status-line update (expected step, BLG-GOV-170):** As part of this reconciliation, update the section's `**Status:**` line from `Sprint_Complete — pending verification` (written by `execution_prompt.md` STEP 5.3A) to `Verified — <date>` or `Verified_with_deviations — <date>` — whichever matches the STEP 7 outcome for this cycle, using the date this verification run completes. This is expected, routine behaviour on every verification run, not a new or unusual finding — do not log it as friction in `lessons_learnt_cycle.md`.
+**Status-line update (expected step, BLG-GOV-170):** As part of this reconciliation, update the section's `**Status:**` line from `Sprint_Complete — pending verification` (written by `execution_prompt_appendix.md` STEP 5.3A) to `Verified — <date>` or `Verified_with_deviations — <date>` — whichever matches the STEP 7 outcome for this cycle, using the date this verification run completes. This is expected, routine behaviour on every verification run, not a new or unusual finding — do not log it as friction in `lessons_learnt_cycle.md`.
+
+---
+
+## STEP 6.5 — Production Read Checks (ST-80, BLG-QA-293)
+
+Confirm on production what CI and staging cannot. Run these through the read-only Supabase MCP server only; never use the sandbox `DATABASE_URL`. **Show the user each query before it runs.** Run nothing but a single `SELECT`: no writes, DDL or function calls with side effects.
+
+**Fixed set (every cycle):**
+
+| # | Confirms | Query |
+|---|----------|-------|
+| 1 | US earnings data is fresh | `SELECT last_attempt_at, fetched_at, (SELECT COUNT(*) FROM jsonb_object_keys(dates)) AS symbols FROM us_earnings_calendar;` |
+| 2 | Nightly jobs ran and passed | `SELECT job_name, last_run_utc, last_status, last_error FROM nightly_job_runs ORDER BY job_name;` |
+| 3 | Stops were recalculated | `SELECT COUNT(*) AS due, COUNT(*) FILTER (WHERE p.stop_calculated_at::date >= r.last_run_utc::date) AS recalculated, MIN(p.stop_calculated_at) AS oldest FROM positions p JOIN nightly_job_runs r ON r.job_name = 'trailing_stop' WHERE p.status = 'open' AND p.entry_date::date + 10 <= r.last_run_utc::date AND NOT EXISTS (SELECT 1 FROM position_split_adjustments s WHERE s.position_id = p.id AND s.confirmed_at IS NULL);` |
+
+Expected: (1) `fetched_at` within 2 days and `symbols` above 0; (2) one row for each of the six jobs in `_NIGHTLY_JOB_NAMES` (`backend/services/health_service.py`): `trailing_stop`, `rebalance_exit`, `inv_vol_sizing`, `custom_price_alerts`, `screener_refresh`, `risk_off_alerts`; each `ok`, last run on the latest scheduled day. A missing row is a failed check; (3) `recalculated` equals `due`. `due` leaves out positions the job skips by rule: those in the 10-day grace period at its last run (`strategy_rules.md` §6.3) and those with a split to confirm (§9.1). If query 2 has a `trailing_stop` row and `due` is 0, record "not run: no position due". The earnings `data_status` value is computed per request and not stored, so query 1 reads the stored calendar behind it.
+
+**Planned set:** run each row of `sprint_backlog.md`'s `## Production-only ACs` table whose time has come. Leave a later one to its tracking backlog item.
+
+**Record** in `verification_report.md` §7: each query, the UTC time it ran, the result (counts and timestamps only, no holdings or amounts) and pass, fail or not run. A failed check is a deviation: classify it at STEP 3's severities before STEP 7. If the MCP server is unavailable or the user declines a query, record "not run" with the reason and confirm that a backlog item tracks it. A check that did not run is never recorded as a pass.
 
 ---
 
 ## STEP 7 — Determine Verification Status
 
-Based on findings from STEPS 1–6:
+Based on findings from STEPS 1–6.5:
 
 | Condition | Status |
 |-----------|--------|
@@ -504,7 +525,7 @@ Two sub-sections: (a) outstanding items carried to backlog; (b) deferred executi
 
 **§6 — Test Coverage Assessment** — from STEP 5. Per EPIC: scenario status and TSG table. If all EPICs are `not_applicable`: record "No test scenario gaps identified — all EPICs autonomous/governance/backend-only class" and omit feedback record blocks.
 
-**§7 — System Status Confirmation** — from STEP 6. Confirmed / corrected / created. Any corrections listed.
+**§7 — System Status Confirmation** — from STEP 6. Confirmed / corrected / created. Any corrections listed. Then a `### Production read checks` table from STEP 6.5 (check, query, run time UTC, result, pass/fail/not run).
 
 **§8 — Open Items** *(only if `Not_Verified`)* — every condition that must be resolved before re-running. Each: description, owner, resolution path. Reference any `verification_escalations.md` entries by ID. Omit this section entirely when status is `Verified` or `Verified_with_deviations`.
 

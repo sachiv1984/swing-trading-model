@@ -18,7 +18,7 @@ from pathlib import Path
 
 BACKEND = Path(__file__).parent.parent / "backend"
 SERVICES = BACKEND / "services"
-EXCLUDED_DIRS = {".venv", "venv", "site-packages", "__pycache__", "node_modules"}
+EXCLUDED_DIRS = {".venv", "venv", "site-packages", "__pycache__", "node_modules", "mutants"}
 
 SERVICE_MODULES = {p.stem for p in SERVICES.glob("*.py") if p.stem != "__init__"}
 

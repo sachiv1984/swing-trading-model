@@ -69,7 +69,8 @@ else:
 
 import ast  # noqa: E402
 
-_DB_STUB_SCAN_EXCLUDE_DIRS = {".venv", "venv", "site-packages", "node_modules", "__pycache__", "build", "dist"}
+_DB_STUB_SCAN_EXCLUDE_DIRS = {".venv", "venv", "site-packages", "node_modules", "__pycache__", "build", "dist",
+                               "mutants"}  # mutmut output: whole copies of backend/, git-ignored
 
 
 def _discover_database_stub_functions(backend_dir: Path) -> list:

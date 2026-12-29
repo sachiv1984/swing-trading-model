@@ -70,11 +70,17 @@
     "blocked_sla_breached": { "type": "boolean" },
     "open_escalations": {
       "type": "object",
-      "description": "Map of ESC-* / ESC-EXEC-* / ESC-CLOSE-* IDs to escalation records. Each record's own shape is defined by shared_standards.md SS4, not repeated here."
+      "description": "Map of ESC-* / ESC-EXEC-* / ESC-CLOSE-* IDs to escalation records. Each record's own shape is defined by shared_standards.md SS4, not repeated here. A Resolved record belongs in claude/escalations/resolved_archive.json: run scripts/archive_resolved_escalations.py (ST-77, v9.21).",
+      "additionalProperties": {
+        "properties": { "disposition": { "not": { "const": "Resolved" } } }
+      }
     },
     "deferred_escalations": {
       "type": "object",
-      "description": "Same record shape as open_escalations, for escalations formally deferred rather than resolved."
+      "description": "Same record shape as open_escalations, for escalations formally deferred rather than resolved. A Resolved record belongs in claude/escalations/resolved_archive.json: run scripts/archive_resolved_escalations.py (ST-77, v9.21).",
+      "additionalProperties": {
+        "properties": { "disposition": { "not": { "const": "Resolved" } } }
+      }
     },
     "release_plan": { "type": "object" },
     "prior_release_plan": { "type": "object" },

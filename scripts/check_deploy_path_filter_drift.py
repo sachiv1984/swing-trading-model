@@ -139,7 +139,7 @@ def _static_scan_candidates() -> list:
     pattern = re.compile(r"""(?:open|read_text|read_csv)\([^)]*['"]([^'"]+\.(?:json|csv|md|yaml|yml))['"]""")
     candidates = set()
     for py_file in (REPO_ROOT / "backend").rglob("*.py"):
-        if ".venv" in py_file.parts or "__pycache__" in py_file.parts or "test_data" in py_file.parts:
+        if {".venv", "__pycache__", "test_data", "mutants"}.intersection(py_file.parts):
             continue
         try:
             text = py_file.read_text()

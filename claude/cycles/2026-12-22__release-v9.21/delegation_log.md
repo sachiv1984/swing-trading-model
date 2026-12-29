@@ -274,3 +274,18 @@ Last Updated: 2026-12-23
 - **Unblock criteria:** a dated ruling, recorded before the documents change.
 - **Commit format required:** `[EPIC-07][ST-75] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-07`
 - **Status:** Unblocked. Ruled in session 2026-12-29, with ST-74: the code is canonical; the dictionary changes to the native price change
+
+## DEL-20261229-04
+
+- **ST Item:** ST-81 — Run the first §13.5 semi-annual re-attestation and decide the weekend-gap deviation by 2027-02-06
+- **EPIC:** EPIC-08
+- **Classification:** delegated_decision
+- **Assigned to:** Strategy Rules & System Intent Owner (the user)
+- **GitHub Issue:** #2491
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-08
+- **Delegated at:** 2026-12-29T15:10:24Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** The decision on `BLG-BE-136`'s weekend-gap deviation; how to re-attest SI-01 and the AI chat, which now store data; how to re-attest AI trade-plan generation, which has no review of its own.
+- **Spec reference:** `strategy_rules.md` §13.3, §13.5
+- **Unblock criteria:** a dated ruling on each, recorded in `section13_reattestation_log.md`.
+- **Commit format required:** `[EPIC-08][ST-81] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-08`
+- **Status:** Unblocked. Ruled in session 2026-12-29: (1) resolved, the trigger is retired; (2) SI-01 and chat re-attested within their clearance, with the reading noted; (3) trade-plan generation re-attested on its contract note, with a P3 review item filed (`BLG-AI-54`)

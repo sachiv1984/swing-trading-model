@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 9.40
-**Last Updated:** 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-34, BLG-GOV-200 — STEP 7.1 takes the Skill-Silo reading and trend from `scripts/skill_silo_trend.py` and its per-rebalance record); prior — 2026-12-14 (sprint execution `2026-12-10__release-v9.19` ST-40, BLG-GOV-433 — STEP 8.1 option (a): the release section lists committed items as table rows, which Release Planning §1.4c step 1c seats); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — STEP 11 action-now patches run the size budget check before commit); prior history retained — see prior entries in version control
+**Version:** 9.43
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — §7.3 reports P3-parked beside the ready-pool gap); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — history rows are computed read-only and appended at STEP 9; the effort-weighted script takes `--window`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -64,9 +64,9 @@ Agent definitions: `claude/agents/*.md`. Switch agent perspective explicitly whe
 - `claude/roadmap/current_roadmap.md`
 - `claude/roadmap/initiative_register.md`
 - `claude/roadmap/workforce_capacity.md`
-- `claude/roadmap/product_value_ratio_history.md` (STEP 2.4 — append History row, refresh sparkline; listed retroactively, Head of Specs Team ruling ESC-EXEC-20261001-04)
+- `claude/roadmap/product_value_ratio_history.md` (STEP 2.4 row, appended at STEP 9, with the sparkline refresh; listed retroactively, Head of Specs Team ruling ESC-EXEC-20261001-04)
 - `claude/roadmap/ready_pool_history.md` (STEP 7.3 — append a missing release row only; BLG-GOV-374, v9.35)
-- `claude/roadmap/role_share_history.md` (§7.2 — append the newest shipped cycle's row and breakdown only; ESC-EXEC-20261001-04)
+- `claude/roadmap/role_share_history.md` (§7.2 row and breakdown for the newest shipped cycle only, appended at STEP 9; ESC-EXEC-20261001-04)
 - `claude/roadmap/decision_log.md`
 - `claude/backlog/backlog.md`
 - `claude/cycles/<cycle_id>/*`
@@ -357,11 +357,11 @@ Record the classification table and computed ratio in `run_manifest.md` under `#
 
 **Optional acceleration (ST-25, v9.9, BLG-GOV-352):** `python3 scripts/compute_rebalance_diagnostics.py docs/product/changelog.md` reproduces this computation from the changelog tags. The manual procedure is authoritative if the two disagree (the script skips pre-v6.6 cycles).
 
-**Structured history (ST-22, BLG-FEAT-72, v8.5):** in the same commit, append one row (unless a row for this `cycle_id` is already present, as on a resumed run; then verify it and do not append, per AUD-2026-11-03-006) to `claude/roadmap/product_value_ratio_history.md` (cycle_id, date, ratio, tier, U/G/D/P, total, window, this cycle's `DL-xxx`) and refresh its sparkline. Use this file, not `decision_log.md` prose, for the consecutive-readings rules below. The `decision_log.md` prose sentence is still written.
+**Structured history (ST-22, BLG-FEAT-72, v8.5):** compute, read-only, one row for `claude/roadmap/product_value_ratio_history.md` (cycle_id, date, ratio, tier, U/G/D/P, total, window, this cycle's `DL-xxx`) and record it in `run_manifest.md`. **Do not write the history file at this step:** list the append and the sparkline refresh as a write-plan row at STEP 8.5.B, and make them in the STEP 9 write (ST-82, BLG-GOV-429). If a row for this `cycle_id` is already present, as on a resumed run, verify it and do not append (AUD-2026-11-03-006). Use this file, not `decision_log.md` prose, for the consecutive-readings rules below. The `decision_log.md` prose sentence is still written.
 
-**Effort-weighted reading (ST-34, v9.11, BLG-GOV-355 / BLG-GOV-339):** in the same History row, fill `Effort-weighted Ratio` (3 decimals): effort-days of U stories ÷ effort-days of U+G+D+P stories, over the same window and tags. Weight each story by the `**Estimated effort:**` line under its `#### ST-xx` block in its own cycle's `sprint_backlog.md`, converted to days with the normalisation table in `docs/specs/metrics_definitions.md` Appendix F ("1. Effort-weighted PVR"). Exclude from numerator and denominator any story with no such block, no effort line, or a value the table does not cover; never assume a weight. Record the coverage (e.g. `153/155`) and the excluded IDs in `run_manifest.md`; if no story can be weighted, write `—` and give the reason. Run `scripts/compute_effort_weighted_pvr.py` only if its `WINDOWS` map already contains this window, and never edit it (`scripts/` is outside §4); otherwise compute by hand. The manual method is authoritative. Record both readings under `## Product Value Ratio Diagnostic`. The effort-weighted reading is diagnostic only: tiers, the Alert and the sustained-Advisory rule use the story-count ratio.
+**Effort-weighted reading (ST-34, v9.11, BLG-GOV-355 / BLG-GOV-339):** in the same History row, fill `Effort-weighted Ratio` (3 decimals): effort-days of U stories ÷ effort-days of U+G+D+P stories, over the same window and tags. Weight each story by the `**Estimated effort:**` line under its `#### ST-xx` block in its own cycle's `sprint_backlog.md`, converted to days with the normalisation table in `docs/specs/metrics_definitions.md` Appendix F ("1. Effort-weighted PVR"). Exclude from numerator and denominator any story with no such block, no effort line, or a value the table does not cover; never assume a weight. Record the coverage (e.g. `153/155`) and the excluded IDs in `run_manifest.md`; if no story can be weighted, write `—` and give the reason. Run `python3 scripts/compute_effort_weighted_pvr.py --window v<A>-v<B>`; it prints the reading, the coverage and the excluded IDs, and exits 2 if it cannot resolve the window (then compute by hand). The manual method is authoritative. Record both readings under `## Product Value Ratio Diagnostic`. The effort-weighted reading is diagnostic only: tiers, the Alert and the sustained-Advisory rule use the story-count ratio.
 
-**Mandatory pull-forward on sustained Advisory tier (v9.9, ST-04, BLG-GOV-268):** if `product_value_ratio_history.md` shows the ratio in the Advisory band (0.30–0.49) for 3 or more consecutive readings, the Product Owner must commit **at least 1 build-and-ship-shaped U-item** at the next release (same content test as §7.1).
+**Mandatory pull-forward on sustained Advisory tier (v9.9, ST-04, BLG-GOV-268):** if the rows of `product_value_ratio_history.md` plus the row just computed (not in the file until STEP 9) show the ratio in the Advisory band (0.30–0.49) for 3 or more consecutive readings, the Product Owner must commit **at least 1 build-and-ship-shaped U-item** at the next release (same content test as §7.1).
 
 ---
 
@@ -589,14 +589,14 @@ Write: `claude/roadmap/workforce_capacity.md` and/or `claude/economics/workforce
 Distinct from §7.1's Skill-Silo Alert, which classifies story *shape* (governance-heavy vs execution-heavy) — this check tallies story *ownership by named role* (the `**Owner:**` field on each ST item in `sprint_backlog.md`), to catch a single role silently carrying a disproportionate share of delivery across consecutive cycles even when the governance/execution shape ratio itself looks healthy.
 
 **Method:**
-1. Read `claude/roadmap/role_share_history.md` (raw-tally method: each `**Owner:**` string tallied verbatim, compound multi-role strings as their own bucket). If the most recently shipped cycle has no row, run `python3 scripts/compute_role_share_history.py claude/cycles/<that cycle_id>/sprint_backlog.md` and append its History row and Full Per-Role Breakdown section (same formats; update the rolling-aggregate line) in this run's commit. Take the last 3 shipped cycles from the file; do not re-parse recorded cycles by hand. **Fallback:** if the file is missing or unreadable, tally each cycle's `sprint_backlog.md` `**Owner:**` fields directly and record the fallback in `run_manifest.md`. (ST-26, BLG-GOV-353, v9.9.)
+1. Read `claude/roadmap/role_share_history.md` (raw-tally method: each `**Owner:**` string tallied verbatim, compound multi-role strings as their own bucket). If the most recently shipped cycle has no row, run `python3 scripts/compute_role_share_history.py claude/cycles/<that cycle_id>/sprint_backlog.md` and compute its History row and Full Per-Role Breakdown section (same formats, with the updated rolling-aggregate line) read-only and record them in `run_manifest.md`. **Do not write the history file at this step:** list the append as a write-plan row at STEP 8.5.B, and make it in the STEP 9 write (ST-82, BLG-GOV-429). Take the last 3 shipped cycles from the file plus any row just computed; do not re-parse recorded cycles by hand. **Fallback:** if the file is missing or unreadable, tally each cycle's `sprint_backlog.md` `**Owner:**` fields directly and record the fallback in `run_manifest.md`. (ST-26, BLG-GOV-353, v9.9.)
 2. Compute each role's share: role's story count ÷ total stories across the 3-cycle window × 100.
 3. **> 40% Ceiling (mirrors §7.1's ceiling):** if any single role's rolling 3-cycle share exceeds 40%, surface as an advisory: "⚠ Cross-role workload balance: `<role>` owned N% of stories across the last 3 cycles (v<X>–v<Z>)." Record in `## STEP 8`, alongside the Skill-Silo Alert output.
 4. **Advisory only:** no scope gate and no mandatory pull-forward. Role concentration can reflect a release's theme; the check gives the Product Owner and Director of HR visibility when scoping future releases.
 
 **Formal threshold review (ST-37, v9.2, BLG-GOV-300):** advisory-only retained; no mandatory escalation.
 
-Write: same target as §7.1 (`claude/roadmap/workforce_capacity.md` and/or `claude/economics/workforce_economics.md`), plus `claude/roadmap/role_share_history.md` (append-only, step 1).
+Write: same target as §7.1 (`claude/roadmap/workforce_capacity.md` and/or `claude/economics/workforce_economics.md`), plus `claude/roadmap/role_share_history.md` (append-only, step 1; written at STEP 9).
 
 #### 7.3 Ready-Pool Capacity Gap Trend (LL-v9.4-Release-Carry-03)
 
@@ -604,7 +604,7 @@ Distinct from §7.1/§7.2 (story shape and role concentration): tracks whether t
 
 **Method:**
 1. Read `claude/roadmap/ready_pool_history.md` (BLG-GOV-374, v9.35). Release Planning §1.4c appends one row per release. **Missing row:** if the newest release with a Release Planning `run_manifest.md` has no row, read that manifest's Scope Construction `**Result:**` line, append the row in the file's own format, and record the fallback in `run_manifest.md`. Never record "not re-measured".
-2. The gap is ready-pool days minus the capacity band's upper bound (the file's `Gap` column). A positive gap that grows release-over-release means the pool is outpacing what any single release can select.
+2. The gap is ready-pool days minus the capacity band's upper bound (the file's `Gap` column). A positive gap that grows release-over-release means the pool is outpacing what any single release can select. From the first P3-split row (ST-79, BLG-GOV-439) the pool excludes P3-parked items, so also report that row's `P3-parked` items and days and their change; growth there is backlog growth that the gap no longer shows.
 3. **Mandatory review trigger:** if the gap has increased release-over-release for **3 or more consecutive releases**, the Product Owner and Head of Specs Team must jointly decide at this rebalance between (a) raising the confirmed capacity band, (b) a secondary prioritisation pass within the P3 tier (sub-tiering), or (c) an explicit documented decision that the gap is acceptable. Record the decision and rationale in `decision_log.md`.
 4. Below that threshold: advisory only. Note the gap and trend in `## STEP 8`.
 
@@ -739,7 +739,7 @@ If a change is not implied by a STEP 8 decision or required for lifecycle compli
 
 1. Re-read Section 4 (Write Scope Restriction).
 2. Re-read Section 10 (Completion Condition).
-3. Construct the write plan using `claude/system/templates/write_plan_template.md`.
+3. Construct the write plan using `claude/system/templates/write_plan_template.md`. Include the history rows computed at STEP 2.4 and §7.2.
 4. **Register row status verification:** Every `Status: Advancing` row from §4.2 must have a terminal status in the write plan (`Promoted-Added` or `Promoted-Rejected`). Missing → add explicitly.
 
 5. **BLG-ID collision advisory (non-blocking):** before assigning new BLG-IDs, find the highest ID in each series across **both** `backlog.md` and `backlog_archive.md` (e.g. `grep -o 'BLG-GOV-[0-9]*' claude/backlog/backlog.md claude/backlog/backlog_archive.md | sort -t'-' -k3,3n | tail -1`) and assign from highest+1. History: appendix §STEP 8.5.B.

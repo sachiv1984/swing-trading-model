@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Pre-commit hook — ST-10 (EPIC-10, v7.9, BLG-QA-125); extended ST-05 (EPIC-02, v7.10, BLG-SEC-22);
 # extended ST-23 (EPIC-05, v9.3, BLG-GOV-179); ST-31 (EPIC-05, v9.14, BLG-QA-238);
-# ST-23 (EPIC-04, v9.18, BLG-GOV-421); ST-41 (EPIC-06, v9.19, BLG-QA-279)
+# ST-23 (EPIC-04, v9.18, BLG-GOV-421); ST-41 (EPIC-06, v9.19, BLG-QA-279);
+# ST-78 (EPIC-08, v9.21, BLG-GOV-437)
 #
 # Blocks a commit that adds a new backend route without a matching
 # backend/routers/test.py registration. Setup: `git config core.hooksPath .githooks`
@@ -24,6 +25,10 @@ python3 scripts/check_staged_state_path.py
 # exists in the staged backlog.md/backlog_archive.md, and a newly filed ID is
 # not already used on origin/main or another open exec/<active_cycle>/* branch.
 python3 scripts/check_staged_backlog_ids.py
+
+# ST-78 (BLG-GOV-437, EPIC-08, v9.21): a new P1/P2 item for the active cycle
+# needs a Merge Gate acceptance row (execution_prompt.md STEP 4).
+python3 scripts/check_p1p2_acceptance.py --staged
 
 # ST-23 (BLG-GOV-421, EPIC-04, v9.18): the engine prompt size budget
 # (shared_standards.md §11) on the staged prompts. Before this, only the PR

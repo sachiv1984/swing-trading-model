@@ -7,6 +7,10 @@ name: "Backlog Item Integrity"
 # exactly one Problem block, at most one Scope/AC block, each required
 # metadata field once, and no repeated ID. CLAUDE.md §8 also runs it after
 # every merge resolution that touches backlog.md.
+#
+# [EPIC-08][ST-78] (BLG-GOV-437, v9.21) - The second job fails a new P1/P2 item
+# for the active cycle that no Merge Gate Confirmations section names. It also
+# runs on pushes to main, because defects found after a merge are filed there.
 
 on:
   pull_request:
@@ -15,6 +19,15 @@ on:
     paths:
       - 'claude/backlog/backlog.md'
       - 'scripts/check_backlog_item_integrity.py'
+      - 'scripts/check_p1p2_acceptance.py'
+  push:
+    branches:
+      - main
+    paths:
+      - 'claude/backlog/backlog.md'
+
+permissions:
+  contents: read
 
 jobs:
   backlog_item_integrity:
@@ -31,3 +44,17 @@ jobs:
 
       - name: Check backlog.md item structure
         run: python3 scripts/check_backlog_item_integrity.py claude/backlog/backlog.md
+
+  p1p2_acceptance:
+    name: P1/P2 acceptance row check (ST-78)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check new P1/P2 items for the active cycle
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || format('origin/{0}', github.base_ref) }}
+        run: python3 scripts/check_p1p2_acceptance.py --base "$BASE"

@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.278
-**Last Updated:** 2026-12-22 (AUD-2026-12-22 fixes, Head of Specs Team ruling, user-directed — `post_ship_closure.md` v2.55 and `lessons_learnt_prompt.md` v1.18; §14 rows and §10 source-prompt line updated); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — `release_planning_prompt.md` v2.78, `execution_prompt.md` v3.104, `qa_evidence_template.md` v1.21, `post_ship_closure.md` v2.54: source-prompt lines and §14 rows updated); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` EPIC-02/ST-13, BLG-OPS-231 — `execution_prompt.md` v3.103 (§3.2.B pre-PR secret scan): §8 source-prompt line and §14 row updated); prior history retained — see prior entries in version control
+**Version:** 4.291
+**Last Updated:** 2026-12-29 (PR #2517 review fix — `delivery_verification_prompt.md` v3.23→v3.24: source-prompt lines and §14 rows updated); prior — 2026-12-29 (EPIC-08 code review fixes, appendix — `execution_prompt_appendix.md` v1.0→v1.1: source-prompt lines and §14 rows updated); prior — 2026-12-29 (EPIC-08 code review fixes — `execution_prompt.md` v3.107→v3.108, `post_ship_closure.md` v2.58→v2.59, `delivery_verification_prompt.md` v3.22→v3.23, `roadmap_prompt.md` v9.42→v9.43, `roadmap_prompt_appendix.md` v1.4→v1.5: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -398,7 +398,7 @@ The idea template includes a "What Would You Stop?" field as a thinking prompt �
 
 ## 6. Phase 1 — Roadmap Rebalance (Optional)
 
-**Source prompt:** `claude/system/roadmap_prompt.md` (v9.40) + `claude/system/roadmap_prompt_appendix.md` (STEP 9 onward, plus detailed rationale for the core's compacted rules)
+**Source prompt:** `claude/system/roadmap_prompt.md` (v9.43) + `claude/system/roadmap_prompt_appendix.md` (STEP 9 onward, plus detailed rationale for the core's compacted rules)
 **Invoke when:** A roadmap item completes and a priority reassessment is warranted before proceeding to release planning, or on a scheduled review cadence without a completion event.
 
 ### 6.1 Invocation
@@ -477,7 +477,7 @@ Any other input is treated as conversational — the Engine will not run.
 
 ## 6M. Phase 1M — Document Management (Optional)
 
-**Source prompts:** `claude/system/roadmap_management_prompt.md` (v1.7), `claude/system/backlog_management_prompt.md` (v1.19), `claude/system/ideas_housekeeping_prompt.md` (v1.2)  
+**Source prompts:** `claude/system/roadmap_management_prompt.md` (v1.7), `claude/system/backlog_management_prompt.md` (v1.20), `claude/system/ideas_housekeeping_prompt.md` (v1.2)  
 **Owner:** PMO Lead / Product Owner  
 **Trigger:** Optional — strongly recommended at either of the following windows:
 
@@ -622,7 +622,7 @@ If the gate is bypassed (Sprint Planning run without a passing design gate), thi
 
 ## 6B. Phase 1B — Release Planning
 
-**Source prompt:** `claude/system/release_planning_prompt.md` (v2.78)
+**Source prompt:** `claude/system/release_planning_prompt.md` (v2.80) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
 **Purpose:** Translate an already-approved roadmap release into an execution-ready plan: sequencing, dependencies, acceptance gates, backlog slice, optional GitHub issues.
 
 > **This routine does NOT rebalance the roadmap.** It may not add, replace, defer, or kill initiatives. Those remain reserved for Phase 1.
@@ -767,7 +767,7 @@ amend cycle --cycle "<original_cycle_id>" --reason "<emergency-fix|hard-blocker>
 
 ## 7. Phase 2 — Sprint Planning
 
-**Source prompt:** `claude/system/sprint_planning_prompt.md` (v3.24)
+**Source prompt:** `claude/system/sprint_planning_prompt.md` (v3.25)
 **Owner:** PMO Lead  
 **Trigger:** Phase 1B complete — `.claude_current_state.json` status = `Published` (or `Validated` / `Committed`)
 
@@ -888,7 +888,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.104)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.108) + `claude/system/execution_prompt_appendix.md` (STEP 3.2 and STEP 4 onward, plus the full wording of the rules the core cites)
 
 ### 8.1 Invocation
 
@@ -982,7 +982,7 @@ A PR may only be merged when all of the following are true:
 
 ## 9. Phase 4 — Delivery Verification
 
-**Source prompt:** `claude/system/delivery_verification_prompt.md` (v3.20)
+**Source prompt:** `claude/system/delivery_verification_prompt.md` (v3.24)
 
 Phase 4 is a **mandatory gate** between sprint close and the next planning cycle. It verifies that what was built matches what was scoped, specified, and accepted.
 
@@ -1068,7 +1068,7 @@ If test scenario gaps are found (scenarios that exist in `docs/testing/` but wer
 
 ## 10. Post-Ship Closure
 
-**Source prompt:** `claude/system/post_ship_closure.md` (v2.55)
+**Source prompt:** `claude/system/post_ship_closure.md` (v2.59) + `claude/system/post_ship_closure_appendix.md` (full wording of the parts the core cites)
 **Process document:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); `claude/system/post_ship_closure.md` is the sole authority.
 **Owner:** PMO Lead
 **Trigger:** Phase 4 complete — `.claude_current_state.json` status = `Verified` or `Verified_with_deviations`
@@ -1285,18 +1285,22 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Strategy Rules | `claude/strategy/strategy_rules.md` | 1 | Strategy Rules Owner | Governance |
 | Roadmap Rebalance Prompt | `claude/system/roadmap_prompt.md` | 6 | Head of Specs Team | Governance |
 | Release Planning Prompt | `claude/system/release_planning_prompt.md` | 6 | Head of Specs Team | Governance |
+| Release Planning Prompt Appendix | `claude/system/release_planning_prompt_appendix.md` | 6 | Head of Specs Team | Governance |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` | 6 (v2.10) | Head of Specs Team | Governance |
 | Idea Template | `claude/system/idea_template.md` | 6 | Head of Specs Team | Governance |
 | Amendment Cycle Prompt | `claude/system/amendment_cycle_prompt.md` | 6 | Head of Specs Team | Governance |
 | Delivery Verification Prompt | `claude/system/delivery_verification_prompt.md` | 6 | Head of Specs Team | Governance |
 | Shared Standards | `claude/system/shared_standards.md` | 6 | Head of Specs Team | Governance |
+| Shared Standards Appendix | `claude/system/shared_standards_appendix.md` | 6 | Head of Specs Team | Governance |
 | Governance Invariants | `claude/system/invariants.md` | 6 | Head of Specs Team | Governance |
 | Shared Governance Modules | `claude/system/shared/*.md` | 6 (sub-type) | Head of Specs Team | Governance |
 | Governance Changelogs | `claude/system/changelogs/*.md` | 6 (sub-type) | Head of Specs Team | Governance |
 | Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` | 6 | Head of Specs Team | Governance |
 | Sprint Planning Prompt | `claude/system/sprint_planning_prompt.md` | 6 | Head of Specs Team | Governance |
 | Sprint Execution Prompt | `claude/system/execution_prompt.md` | 6 | Head of Specs Team | Governance |
+| Sprint Execution Prompt Appendix | `claude/system/execution_prompt_appendix.md` | 6 | Head of Specs Team | Governance |
 | Post-Ship Closure Prompt | `claude/system/post_ship_closure.md` | 6 | Head of Specs Team | Governance |
+| Post-Ship Closure Prompt Appendix | `claude/system/post_ship_closure_appendix.md` | 6 | Head of Specs Team | Governance |
 | Design Gate Prompt | `claude/system/design_gate_prompt.md` | 6 | Head of Specs Team | Governance |
 | Roadmap Management Prompt | `claude/system/roadmap_management_prompt.md` | 6 | Head of Specs Team | Governance |
 | Backlog Management Prompt | `claude/system/backlog_management_prompt.md` | 6 | Head of Specs Team | Governance |
@@ -1336,6 +1340,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Cycle Summary (Release) | `claude/cycles/<id>/cycle_summary.md` | 3 | PMO Lead | 1B |
 | Lessons Learnt (Release) | `claude/cycles/<id>/lessons_learnt.md` | 3 | PMO Lead | 1B |
 | Global State Pointer | `.claude_current_state.json` | — | PMO Lead | 1B, 2, 3, 4 |
+| Resolved Escalations Archive | `claude/escalations/resolved_archive.json` | — | PMO Lead | All (written by `scripts/archive_resolved_escalations.py`) |
 | Sprint Goal | `claude/cycles/<id>/sprint_goal.md` | 4 | Product Owner | 2 |
 | Sprint Backlog | `claude/cycles/<id>/sprint_backlog.md` | 4 | PMO Lead | 2 |
 | Sprint Backlog Index | `claude/cycles/<id>/sprint_backlog_index.json` | — | PMO Lead | 2 |
@@ -1388,13 +1393,13 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.278 |
-| Last Updated | 2026-12-22 |
+| Version | 4.291 |
+| Last Updated | 2026-12-29 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
 | Idea Template | `claude/system/idea_template.md` |
 | Roadmap Management Engine | `claude/system/roadmap_management_prompt.md` v1.7 |
-| Backlog Management Engine | `claude/system/backlog_management_prompt.md` v1.19 |
+| Backlog Management Engine | `claude/system/backlog_management_prompt.md` v1.20 |
 | Design Gate Engine | `claude/system/design_gate_prompt.md` v1.13 |
 | Governance Preamble | `claude/system/shared/governance_preamble.md` v1.0 |
 | Shared Escalation Subroutine | `claude/system/shared/escalation_subroutine.md` v1.0 |
@@ -1402,17 +1407,21 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Shared Lock Recovery Procedure | `claude/system/shared/lock_recovery_procedure.md` v1.0 |
 | Shared Preflight Common Checks | `claude/system/shared/preflight_common.md` v1.1 |
 | Shared Publish Gate | `claude/system/shared/publish_gate.md` v1.1 |
-| Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.40 (+ `roadmap_prompt_appendix.md`) |
-| Roadmap Engine Appendix | `claude/system/roadmap_prompt_appendix.md` v1.3 |
-| Release Engine Source | `claude/system/release_planning_prompt.md` v2.78 |
-| Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.24 |
+| Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.43 (+ `roadmap_prompt_appendix.md`) |
+| Roadmap Engine Appendix | `claude/system/roadmap_prompt_appendix.md` v1.5 |
+| Release Engine Source | `claude/system/release_planning_prompt.md` v2.80 (+ `release_planning_prompt_appendix.md`) |
+| Release Engine Appendix | `claude/system/release_planning_prompt_appendix.md` v1.0 |
+| Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.25 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.104 |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.108 (+ `execution_prompt_appendix.md`) |
+| Execution Engine Appendix | `claude/system/execution_prompt_appendix.md` v1.1 |
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.21 |
-| Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.20 |
+| Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.24 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
-| Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.55 |
-| Shared Standards | `claude/system/shared_standards.md` v3.43 |
+| Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.59 (+ `post_ship_closure_appendix.md`) |
+| Post-Ship Closure Engine Appendix | `claude/system/post_ship_closure_appendix.md` v1.0 |
+| Shared Standards | `claude/system/shared_standards.md` v3.44 (+ `shared_standards_appendix.md`) |
+| Shared Standards Appendix | `claude/system/shared_standards_appendix.md` v1.0 |
 | Governance Invariants | `claude/system/invariants.md` v1.0 |
 | Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` v1.18 |
 | Prompt Change Log | `claude/system/prompt_change_log.md` |
@@ -1529,6 +1538,20 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 **Header-drift prevention (added v4.85, roadmap rebalance 2026-07-08__scheduled, Friction Item — 4th recurrence of this exact pattern per the 4.79/4.80/4.81 entries below):** Before bumping the top `**Version:**`/`**Last Updated:**` header fields, read the highest version number already present in this table's top row — do not increment from the header field alone, since it has drifted below the table's actual latest entry on at least 4 prior occasions.
 
 | Version | Date | Change Summary |
+|---------|------|----------------|
+| 4.291 | 2026-12-29 | **PR #2517 review fix — 1 governance file(s) bumped.** `delivery_verification_prompt.md` v3.23→v3.24. Source-prompt lines and §14 rows updated; §14 self-row and header 4.290→4.291. Authority: Head of Specs Team (agent-mediated, §5.3), v9.21 ST-80. |
+| 4.290 | 2026-12-29 | **EPIC-08 code review fixes, appendix — 1 governance file(s) bumped.** `execution_prompt_appendix.md` v1.0→v1.1. Source-prompt lines and §14 rows updated; §14 self-row and header 4.289→4.290. Authority: Head of Specs Team (agent-mediated, §5.3), v9.21 ST-77, ST-83. |
+| 4.289 | 2026-12-29 | **EPIC-08 code review fixes — 5 governance file(s) bumped.** `execution_prompt.md` v3.107→v3.108; `post_ship_closure.md` v2.58→v2.59; `delivery_verification_prompt.md` v3.22→v3.23; `roadmap_prompt.md` v9.42→v9.43; `roadmap_prompt_appendix.md` v1.4→v1.5. Source-prompt lines and §14 rows updated; §14 self-row and header 4.288→4.289. Authority: Head of Specs Team (agent-mediated, §5.3), v9.21 ST-77, ST-78, ST-80, ST-82, ST-83. |
+| 4.288 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-79 and ST-89 (BLG-GOV-439, BLG-GOV-396) — 3 governance file(s) bumped.** `release_planning_prompt.md` v2.79→v2.80; `backlog_management_prompt.md` v1.19→v1.20; `roadmap_prompt.md` v9.41→v9.42. Source-prompt lines and §14 rows updated; §14 self-row and header 4.287→4.288. Authority: Head of Specs Team with the PMO Lead and FinOps & Resource Architect, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
+| 4.287 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-88 (BLG-GOV-394) — 1 governance file(s) bumped.** `post_ship_closure.md` v2.57→v2.58. Source-prompt lines and §14 rows updated; §14 self-row and header 4.286→4.287. Authority: Head of Specs Team with the Director of HR, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
+| 4.286 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-85 (BLG-GOV-381) — 1 governance file(s) bumped.** `post_ship_closure.md` v2.56→v2.57. New `post_ship_closure_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.285→4.286. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
+| 4.285 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-86 (BLG-GOV-383) — 1 governance file(s) bumped.** `release_planning_prompt.md` v2.78→v2.79. New `release_planning_prompt_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.284→4.285. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
+| 4.284 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-84 (BLG-GOV-380) — 1 governance file(s) bumped.** `shared_standards.md` v3.43→v3.44. New `shared_standards_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.283→4.284. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
+| 4.283 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-83 (BLG-GOV-379) — 2 governance file(s) bumped.** `execution_prompt.md` v3.106→v3.107; `delivery_verification_prompt.md` v3.21→v3.22. New `execution_prompt_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.282→4.283. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
+| 4.282 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-80 (BLG-QA-293) — 2 governance file(s) bumped.** `sprint_planning_prompt.md` v3.24→v3.25; `delivery_verification_prompt.md` v3.20→v3.21. Source-prompt lines and §14 rows updated; §14 self-row and header 4.281→4.282. Authority: Director of Quality with the Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
+| 4.281 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-82 and ST-87 (BLG-GOV-429, BLG-GOV-384) — 2 governance file(s) bumped.** `roadmap_prompt.md` v9.40→v9.41; `roadmap_prompt_appendix.md` v1.3→v1.4. Source-prompt lines and §14 rows updated; §14 self-row and header 4.280→4.281. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
+| 4.280 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-78 (BLG-GOV-437) — 1 governance file(s) bumped.** `execution_prompt.md` v3.105→v3.106. Source-prompt lines and §14 rows updated; §14 self-row and header 4.279→4.280. Authority: Head of Specs Team (Sprint Execution Engine, ST-78 sealed AC). |
+| 4.279 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-77 (BLG-GOV-424) — 2 governance file(s) bumped.** `execution_prompt.md` v3.104→v3.105; `post_ship_closure.md` v2.55→v2.56. New §13 row for `claude/escalations/resolved_archive.json`. Also fixed in-file: the Change Log table separator row had drifted to the foot of the table and is back under the header. Source-prompt lines and §14 rows updated; §14 self-row and header 4.278→4.279. Authority: Head of Specs Team (Sprint Execution Engine, ST-77 sealed AC). |
 | 4.278 | 2026-12-22 | **Lifecycle audit `AUD-2026-12-22`, Head of Specs Team ruling (agent-mediated, user-directed: "review the 4 items and make ruling if approved apply them") — 2 source prompts bumped.** `post_ship_closure.md` v2.54→v2.55: one 3rd-closure age limit for §6, Carry-Forward and Outstanding deferred patches rows; event targets name a backlog item (AUD-2026-12-22-001). `lessons_learnt_prompt.md` v1.17→v1.18: §3.7 scope-gap "section" is the top-level STEP; Recurrence Note fold suggestions get a disposition (AUD-2026-12-22-002). §10 source-prompt line, §14 rows and self-row updated. |
 | 4.277 | 2026-12-22 | **Post-ship closure `2026-12-17__release-v9.20` STEP 8 — 4 governance files bumped (immediate lessons-learnt actions).** `release_planning_prompt.md` v2.77→v2.78: §1.4c step 1d seats items the prior closure names for this release (LL-v9.20-Release-02, Head of Specs Team ruling, user-directed); not-ready exclusions re-read each run (LL-v9.20-Release-01). `execution_prompt.md` v3.103→v3.104: §5.3 lists carried checks with outcomes and links seal-named trackers (LL-v9.20-P4-02). `qa_evidence_template.md` v1.20→v1.21: "Scenarios run" names every `test_scenarios` path or a full-suite CI run ID (LL-v9.20-P4-01). `post_ship_closure.md` v2.53→v2.54: STEP 3.1, an owner's dated keep-open ruling wins over case (ii) (LL-v9.20-Closure-01). §6B, §8 and post-ship source-prompt lines and §14 rows updated; §14 self-row → 4.277/2026-12-22. |
 | 4.276 | 2026-12-18 | **Sprint execution `2026-12-17__release-v9.20` EPIC-02/ST-13 (BLG-OPS-231) — 1 source prompt bumped.** `execution_prompt.md` v3.102→v3.103: §3.2.B runs `scripts/pre_pr_secret_scan.sh` before `gh pr create` and halts when gitleaks is missing (`scripts/install_gitleaks.sh` installs the pinned version). §8 source-prompt header and §14 Execution Engine Source row updated; §14 self-row and header bumped. Authority: Head of Specs Team (Sprint Execution Engine, ST-13 sealed AC; allowlist decision Cybersecurity & Trust Lead, 2026-12-18). |
@@ -1703,7 +1726,6 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 | 4.107 | 2026-07-24 | **Roadmap rebalance `2026-07-24__scheduled` STEP -1.5 (resolving 2 deferred patches from `2026-07-17__scheduled`, both due at this cycle) — roadmap_prompt.md v9.2→v9.3: STEP -1.7 Governance Health Score Outstanding Action Count extended to a due-date-aware cross-routine scan.** §6 source prompt header v9.2→v9.3. §13 Artefact Register Roadmap Rebalance Prompt row v9.2→v9.3. §14 Roadmap Engine Source v9.2→v9.3. §14 Version 4.106→4.107/2026-07-24. Changes: (1) `roadmap_prompt.md` STEP -1.7 — Outstanding Action Count now also scans the last 3 completed cycles' `lessons_learnt_closure.md`/`lessons_learnt.md` files across all five routines for escalations whose deadline falls on or before the current cycle's date, regardless of owning routine, closing the gap that let a Release-Planning-filed escalation with a roadmap-window deadline go undetected except by ad hoc manual review (`2026-07-17__scheduled` Friction Item 2). (2) `changelogs/shared_standards_changelog.md` — backfilled missing rows 3.12–3.16 (deferred from `2026-07-17__scheduled` Friction Item 1 as disproportionate for that same-session action-now patch). Authority: Head of Specs Team (roadmap rebalance `2026-07-24__scheduled`, STEP -1.5). |
 | 4.106 | 2026-07-21 | **Lifecycle audit AUD-2026-07-20, findings AUD-2026-07-20-001/003/004/005 applied — §14 self-metadata desync fixed (3rd recurrence) + shared_standards.md v3.17→v3.18 + execution_prompt.md v3.58→v3.59 + lessons_learnt_prompt.md v1.9→v1.10.** §14 Version/Last Updated table row corrected from a stale 4.102/2026-07-17 to 4.106/2026-07-21 (3 further version bumps — 4.103, 4.104, 4.105 — had all updated the document header and Change Log but never this row, a 3rd recurrence of the pattern the §9.1 guard exists to catch). §8 source prompt header v3.58→v3.59. §14 Execution Engine Source v3.58→v3.59; Shared Standards v3.17→v3.18; Lessons Learnt Prompt v1.9→v1.10. Changes: (1) `shared_standards.md` §9.1 — mechanical-enforcement note added pointing to the `commit-check` skill, since two successive prose-only strengthenings (v3.10, v3.16) both failed to prevent recurrence (AUD-2026-07-20-001); new §16.13 Sign-Off Record Schema added, canonicalising the block moved out of `execution_prompt.md` (AUD-2026-07-20-004). (2) `execution_prompt.md` §3 merge-order note — async-merge sibling notification added, closing a 3-cycle-OVERDUE deferred patch (AUD-2026-07-20-003); inline sign-off schema replaced with a reference to `shared_standards.md` §16.13 (AUD-2026-07-20-004). (3) `lessons_learnt_prompt.md` — `classification` field rule clarified to exclude undocumented values such as "monitor" (AUD-2026-07-20-005). `.github/workflows/sprint_close_reminder.yml` also extended with a sibling-PR rebase-notification step to make AUD-2026-07-20-003's prompt text true in practice. Authority: Head of Specs Team (audit AUD-2026-07-20 patch application, user-directed, 2026-07-21). |
 | 4.105 | 2026-07-20 | **Post-ship closure `2026-07-20__release-v7.6` Phase 4 friction, immediate action — post_ship_closure.md v2.17→v2.18: amendment field reset rule (LL-v7.6-P4-01) added to STEP 10.** §10 source prompt header v2.17→v2.18. §14 Post-Ship Closure Engine v2.17→v2.18. §14 Version 4.104→4.105/2026-07-20. Change: STEP 10 (Global State Update) now checks whether `active_amendment` is non-empty and, if its originating cycle has already reached `Closed`/`Closed_with_actions`, clears `amended_backlog_slice_path`, `amendment_sealed_utc`, `active_amendment`, and `amendment_status` in the same write. Root cause: `.claude_current_state.json`'s `amended_backlog_slice_path` still pointed to the already-closed `2026-07-17__release-v7.4`/`AMD-20260717-01` amendment when this cycle's own delivery verification ran, requiring manual cross-referencing (checking for an `amendments/` folder under the current cycle, comparing against `execution_state.json.backlog_slice_source`) to correctly dismiss it as inapplicable — flagged as a Phase 4 friction item (`lessons_learnt_cycle.md` `2026-07-20__release-v7.6` §Phase 4) and applied now per the non-deferrable immediate-action rule rather than deferred a second time. Authority: Head of Specs Team (post-ship closure `2026-07-20__release-v7.6`, STEP 8 — immediate lessons-learnt action rule). |
-|---------|------|----------------|
 | 4.104 | 2026-07-20 | **Sprint execution `2026-07-20__release-v7.6` Phase 3 friction, action-now — execution_prompt.md v3.57→v3.58: API performance baseline pre-PR check added to STEP 3.2.B.** §8 source prompt header v3.57→v3.58. §14 Execution Engine Source v3.57→v3.58. §14 Version 4.103→4.104/2026-07-20. Change: new "API performance baseline pre-PR check (LL-v7.6-P3-01)" added alongside the existing qa_evidence commit advisory — if an EPIC's commits added a new `openapi.yaml` path, the engine must `grep` `docs/ops/api_performance_baseline.md` for that exact endpoint string before running `gh pr create`, registering it now (following the most recent `## N. vX.Y Endpoint Registration` section's pattern) rather than relying on the "API Performance Baseline Drift Detection (ST-12)" CI gate to catch the omission after the PR is already open. Root cause: the existing STEP 3.1.A advisory (AUD-2026-06-22-006) was insufficient under multi-file endpoint-addition load — `v7.6` ST-07 (EPIC-07) added a new `GET /ai/monthly-cost` endpoint across 8 files, missed the baseline doc specifically, and the omission was caught only by CI after PR #1035 was opened, requiring a follow-up commit before merge. Authority: PMO Lead (sprint execution `2026-07-20__release-v7.6`, STEP 5.4 Phase 3 lessons-learnt action-now rule). |
 | 4.103 | 2026-07-20 | **Post-ship closure `2026-07-17__release-v7.5` STEP 8 immediate action — delivery_verification_prompt.md v3.4→v3.5 and qa_evidence_template.md v1.7→v1.8: staging-deferred Result value + agent-mediated DoQ signer provenance.** §9 source prompt header v3.4→v3.5. §14 Verification Engine Source v3.4→v3.5; QA Evidence Template v1.7→v1.8. §14 Version 4.102→4.103/2026-07-20. Changes: (1) `delivery_verification_prompt.md` STEP 2.1 — `Staging-deferred (per CLAUDE.md §2 / shared_standards.md §16.11)` added as an explicitly accepted `Result` value alongside `Pass`/`Pass with notes`/`Fail`, conditioned on a confirmed pre-PR backlog item; resolves ambiguity where the verifying pass had to reason by cross-reference that this recognised disposition was not equivalent to a blocking `Fail`. (2) `qa_evidence_template.md` Standard Sign-Off Block — new agent-mediated provenance requirement: when DoQ sign-off is performed by the engine acting in the Director of Quality role under explicit user direction, `Signed off by:` must use `Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)`, not the literal `Director of Quality` string, so true signer provenance is visible in the field itself rather than requiring cross-reference to `sprint_close.md` prose. Resolves both v7.5 Phase 4 friction items, applied now per post-ship closure's non-deferrable immediate-action rule rather than deferred. Authority: Head of Specs Team (post-ship closure `2026-07-17__release-v7.5`, STEP 8 — immediate lessons-learnt action rule). |
 | 4.102 | 2026-07-17 | **Roadmap rebalance `2026-07-17__scheduled` STEP 11 Friction Item 1 — shared_standards.md v3.16→v3.17: new "Companion per-file changelog rule" added to §11.** §14 Shared Standards v3.16→v3.17. §14 Version 4.101→4.102/2026-07-17. Change: each Class 6 prompt's standalone `claude/system/changelogs/<prompt>_changelog.md` file must now be updated in the same commit as any version bump, alongside `prompt_change_log.md` — closes the gap where `changelogs/roadmap_prompt_changelog.md` fell 3 versions behind (missing 8.9, 9.0, 9.1) because no rule named it as a required companion write, even though `prompt_change_log.md` and `OPERATIONAL_GUIDE.md` §14 stayed correctly in sync throughout. Authority: Head of Specs Team (roadmap rebalance `2026-07-17__scheduled`, STEP 11). |

@@ -19,6 +19,8 @@ This file holds one row per release for the ready (ungated) backlog pool at Rele
 - **Δ leftover:** leftover days minus the prior release's leftover days.
 - **Rolling Δ:** the mean of up to the last 3 Δ leftover values (Appendix F).
 - **Runway:** leftover days ÷ |Rolling Δ| when Rolling Δ < 0; otherwise "N/A — pool growing".
+- **P3-parked (from the first release after v9.21; ST-79, BLG-GOV-439):** ready P3 items outside the capped P3-next tier, as `P3-parked: <items> / <days>` at the start of the Source cell. They are not in Pool, Leftover or Gap. Rows up to v9.21 count every ready P3 in the pool.
+- **Series break at the split:** the first row that uses the split has a smaller pool by definition, so write `N/A — P3 split` for its Δ leftover, Rolling Δ and Runway. The next row restarts the rolling mean from its own Δ leftover. Do not compare pool, leftover or gap across the break.
 
 ## History
 
