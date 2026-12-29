@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-257); prior — 2026-12-29 (staging checks — BLG-TECH-25, BLG-TECH-29, BLG-TECH-30 and BLG-BE-256 completed; BLG-BE-255 raised to P2); prior — 2026-12-29 (session — 1 new item(s) added: BLG-AI-53; BLG-BE-220 progress noted); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (staging checks — BLG-TECH-26, BLG-TECH-27 and BLG-TECH-28 completed); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-257); prior — 2026-12-29 (staging checks — BLG-TECH-25, BLG-TECH-29, BLG-TECH-30 and BLG-BE-256 completed; BLG-BE-255 raised to P2); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -363,6 +363,7 @@ The backend pins `anthropic==0.105.2`. The 0.x line no longer gets fixes and sen
 ---
 
 ### BLG-TECH-26 — Remove the unused SQLAlchemy dependency
+**✅ COMPLETE — 2026-12-29 (ST-49, PR #2512, merge `af897206`): staging built and started without `sqlalchemy`, and all 4 smoke checks passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
 **Priority:** P3 (Low)
 **Type:** Tech Debt / Dependencies
 **Owner:** Head of Engineering; Backend Engineering Patterns Owner
@@ -383,6 +384,7 @@ The backend pins `anthropic==0.105.2`. The 0.x line no longer gets fixes and sen
 ---
 
 ### BLG-TECH-27 — Upgrade reportlab from 4.2 to 5.x and test the tax-year PDF build
+**✅ COMPLETE — 2026-12-29 (ST-50, PR #2512, merge `af897206`): the staging tax-year PDF check passed with a note (BLG-BE-254, not caused by the upgrade). Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
 **Priority:** P3 (Low)
 **Type:** Tech Debt / Dependencies
 **Owner:** Head of Engineering; Backend Engineering Patterns Owner
@@ -405,6 +407,7 @@ The backend pins `anthropic==0.105.2`. The 0.x line no longer gets fixes and sen
 ---
 
 ### BLG-TECH-28 — Upgrade uvicorn from 0.24 to 0.54
+**✅ COMPLETE — 2026-12-29 (ST-51, PR #2512, merge `af897206`): staging started, with the access log format unchanged. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
 **Priority:** P3 (Low)
 **Type:** Tech Debt / Dependencies
 **Owner:** Head of Engineering; Infrastructure & Operations Owner
