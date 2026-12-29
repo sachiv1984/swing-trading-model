@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T11:46:33Z",
+  "last_updated_utc": "2026-12-29T12:17:51Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1709,10 +1709,10 @@
     },
     "EPIC-07": {
       "title": "Specifications and Data Definitions",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
       "pr_number": 2515,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-07.md",
       "test_scenarios": [
@@ -1724,7 +1724,7 @@
         "ST-67": {
           "title": "Correct the SI-02 linked-trade-plan definition: join trade_history.position_id, not trade_history.id",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2477,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1748,7 +1748,7 @@
         "ST-68": {
           "title": "check_data_model_drift.py: strip SQL comments only outside quotes, and fix two default-normalisation false positives",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2479,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1773,7 +1773,7 @@
         "ST-69": {
           "title": "Correct the external API dependency register and credential inventory for Alpaca news and the inactive Stooq and Twelve Data fetchers",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2478,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1798,7 +1798,7 @@
         "ST-70": {
           "title": "Document the unknown-regime response shapes on three endpoints, and drop the unruled branches from two page specs",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2481,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1825,7 +1825,7 @@
         "ST-71": {
           "title": "Remove the retired generate-thesis endpoint from live documents",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2480,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1850,7 +1850,7 @@
         "ST-72": {
           "title": "Strategy version comparison contract defines `win_rate` by R, the code by P&L",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2482,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1874,7 +1874,7 @@
         "ST-73": {
           "title": "Effort-weighted PVR weighs every hour-scale estimate at 0.15 days, including `M (~10 hrs)`",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2483,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1898,7 +1898,7 @@
         "ST-74": {
           "title": "Open-position unrealised pnl uses a different basis from realised pnl",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2485,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1922,7 +1922,7 @@
         "ST-75": {
           "title": "positions.pnl_pct is the native price change, not pnl / total_cost as the dictionary says",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2484,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1947,7 +1947,7 @@
         "ST-76": {
           "title": "List \"Daily Monitor\" as a secondary button in design_system.md",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2486,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -2346,11 +2346,11 @@
       "EPIC-03",
       "EPIC-01",
       "EPIC-04",
-      "EPIC-05"
+      "EPIC-05",
+      "EPIC-07"
     ],
     "epics_pending": [
       "EPIC-06",
-      "EPIC-07",
       "EPIC-08"
     ],
     "all_merged": false

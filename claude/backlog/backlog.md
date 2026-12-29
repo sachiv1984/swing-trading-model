@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-OPS-248); prior — 2026-12-29 (session — 3 new item(s) added: BLG-SPEC-251, BLG-SEC-55, BLG-BE-260); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-259); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-OPS-249); prior — 2026-12-29 (session — 1 new item(s) added: BLG-OPS-248); prior — 2026-12-29 (session — 3 new item(s) added: BLG-SPEC-251, BLG-SEC-55, BLG-BE-260); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9171,6 +9171,29 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 - A PR run executes the suite once and its comment still shows the change against the base branch
 - A second push to the same PR cancels the report still running for the first
 - With no stored base figure, the report still posts, with the head total only
+
+---
+
+### BLG-OPS-249 — Skip the Lighthouse check on pull requests that cannot change the app
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner; Director of Quality (agreement)
+**Source:** User question after EPIC-07 (v9.21), filed at the user's request — 2026-12-29
+**Effort:** S (<0.5 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+`.github/workflows/lighthouse-ci.yml` runs on every pull request to `main`, for about 4 to 5 minutes, even when nothing in the frontend changed (PR #2515, for example). About 3 minutes is the measurement: 4 pages on 2 profiles, 3 loads each. Running on every PR was a deliberate choice (v9.18 ST-06, AC 2), because a list of frontend files could miss one and skip a check that was needed.
+
+**Scope**
+- Director of Quality agrees to the skip rule, which changes ST-06's AC 2
+- Skip only when every changed file is on a list known not to affect the app (such as `docs/`, `claude/` and `backend/`); run in every other case, and when the change cannot be determined
+- Update `docs/specs/frontend/performance_budget.md` §4
+- Keep 3 loads per page, and do not run the two profiles at once on one machine: both would make the results less reliable
+
+**Acceptance Criteria**
+- A PR that changes only listed paths skips the measurement; one that also changes any unlisted file runs it
+- The Director of Quality's agreement is recorded with its date
 
 ---
 
