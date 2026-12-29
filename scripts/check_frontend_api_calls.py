@@ -32,6 +32,9 @@ How a call is resolved:
 - A literal starting with http:// or https:// is an external call. It must
   match a prefix in EXTERNAL_ALLOW_LIST.
 
+A plain `fetch()` outside src/api/base44Client.js fails: it sends no API key,
+so production refuses the request (found in TradeEntry.js, v9.21).
+
 ALLOW_LIST holds calls that intentionally target a route missing from
 openapi.yaml, or that hard-code a path parameter's value. Each entry names its reason and, for a dead method, the
 backlog item that removes it and the date it was added. Remove the entry
@@ -55,6 +58,9 @@ OPENAPI_PATH = REPO_ROOT / "docs" / "reference" / "openapi.yaml"
 HTTP_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
 
 CALL_RE = re.compile(r"(?<![\w.$])(doFetch|apiFetch)\s*\(")
+RAW_FETCH_RE = re.compile(r"(?<![\w.$])(?:window\.)?fetch\s*\(")
+# The only file that may call fetch() itself: doFetch and apiFetch live there and add the API key.
+CLIENT_FILE = "src/api/base44Client.js"
 DEFINITION_RE = re.compile(r"function\s+$")
 
 # "METHOD /path" -> reason. Paths use the same {param} form as openapi.yaml.
@@ -239,7 +245,13 @@ def find_missing_calls(src_dir: Path, openapi_path: Path) -> list[str]:
         if "node_modules" in js.parts or ".test." in js.name:
             continue
         rel = js.relative_to(src_dir.parent).as_posix()
-        for call in extract_calls(js.read_text(encoding="utf-8")):
+        text = js.read_text(encoding="utf-8")
+        if rel != CLIENT_FILE:
+            for m in RAW_FETCH_RE.finditer(text):
+                line = text.count("\n", 0, m.start()) + 1
+                if not text.splitlines()[line - 1].lstrip().startswith(("//", "*", "/*")):
+                    problems.append(f"{rel}:{line}: plain fetch() sends no API key and hides the call from this check; use apiFetch")
+        for call in extract_calls(text):
             where = f"{rel}:{call['line']}"
             external = re.match(r"""['"`](https?://[^'"`$]*)""", call["first_arg"])
             if external:

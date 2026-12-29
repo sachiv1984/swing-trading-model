@@ -291,7 +291,7 @@ export default function TradeEntry() {
       }
       // If opened from watchlist, delete the watchlist entry then go to Positions
       if (prefill?.id) {
-        fetch(`${API_BASE_URL}/watchlist/${prefill.id}`, { method: "DELETE" })
+        apiFetch(`${API_BASE_URL}/watchlist/${prefill.id}`, { method: "DELETE" })
           .catch(() => {}) // non-blocking — position was created successfully
           .finally(() => navigate(createPageUrl("Positions")));
       } else {

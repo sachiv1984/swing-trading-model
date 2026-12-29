@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 1 new item(s) added: BLG-FE-377); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 4 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-QA-297, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8707,6 +8707,28 @@ A stored v1.1 production debrief says a manual exit came "before the trailing st
 
 ---
 
+### BLG-SPEC-252 — Bring openapi.yaml response schemas up to what the API returns
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** API Contracts & Documentation Owner; Head of Specs Team
+**Source:** ST-54/EPIC-06 (`2026-12-22__release-v9.21`), first full run of the mock-vs-OpenAPI check, CI run 52528111441 — 2026-12-29
+**Effort:** M (~1–2 days)
+**Provisional-Target:** v9.22
+
+**Problem**
+50 of the mismatches found by `scripts/check_e2e_mock_schemas.py` look like gaps in `docs/reference/openapi.yaml`, not in the mocks. The `Signal` schema lacks the sizing fields the API returns (`allocation_gbp`, `atr_value`, `initial_stop`, `rank`, `suggested_shares`) and the `watchlisted` status. `GET /positions` and `GET /signals` return a bare array while the schema documents an envelope. Several fields that can be null are not marked nullable, and the trade plan, research, notification and benchmark trade schemas miss fields or give the wrong type. The entries are listed in `tests/e2e/fixtures/mock-schema-known-mismatches.json`.
+
+**Scope**
+- For each entry tagged with this ID, compare with the backend code and the API contract, then correct `openapi.yaml` and, if needed, the contract
+- Where the backend does not return the field, move the entry to `BLG-QA-297` and correct the mock
+
+**Acceptance Criteria**
+- No entry in `mock-schema-known-mismatches.json` carries this ID
+- The mock check and the OpenAPI drift check pass in CI
+- `openapi.yaml`'s version is bumped
+
+---
+
 ### BLG-GOV-439 — Split P3 into P3-next and P3-parked so the ready pool counts only what a release could take
 **Priority:** P2 (Medium)
 **Type:** Governance / Prompt change
@@ -9024,6 +9046,29 @@ E2E specs build one-off fixtures, and staging's positions do not cover every sta
 **Acceptance Criteria**
 - Every baseline shows the current product name and navigation
 - The baselines run either in the blocking shards or in the advisory job, as decided, and not in both
+
+---
+
+### BLG-QA-297 — Correct the Playwright mocks that do not match the API
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** ST-54/EPIC-06 (`2026-12-22__release-v9.21`), first full run of the mock-vs-OpenAPI check, CI run 52528111441 — 2026-12-29
+**Effort:** M (~1–2 days)
+**Provisional-Target:** v9.22
+
+**Problem**
+The first full run of `scripts/check_e2e_mock_schemas.py` found 264 distinct mismatches between what the Playwright specs mock and `docs/reference/openapi.yaml`. 212 of them look like wrong mocks: responses without their `status`/`data` envelope (`GET /portfolio`, `GET /trades`, `GET /cash/summary`, `GET /market/status`, `GET /health/detailed`), one catch-all body answering several routes, invented fields (`avg_pnl_per_trade_gbp`, `gross_profit_gbp`), and error bodies in another shape than the documented `{status, message}`. They are listed in `tests/e2e/fixtures/mock-schema-known-mismatches.json`, which stops new ones but not these. A test on a wrong mock can pass while the page is broken, as BLG-FE-378 shows.
+
+**Scope**
+- Work through the entries tagged with this ID, correcting each mock and deleting its entry
+- Error bodies: some routes really return FastAPI's `{detail}`. For those, correct `openapi.yaml` instead
+- If a corrected mock makes a test fail, find out whether the page is wrong before changing the test
+
+**Acceptance Criteria**
+- No entry in `mock-schema-known-mismatches.json` carries this ID
+- The mock check passes in CI
+- Each page defect found on the way is fixed or filed
 
 ---
 
@@ -9485,6 +9530,32 @@ BLG-FE-374 and BLG-FE-375 covered the chat and the daily briefing only. The AI J
 - With the results response held back, the Screener shows what §10 says
 - VS-09 passes without its `test.fail` line
 - SC-SCR-09 fails if the loading state is not shown
+
+---
+
+### BLG-FE-378 — Fix the Prospective Heat Calculator: it shows no result and treats US prices as pounds
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering
+**Source:** ST-54/EPIC-06 (`2026-12-22__release-v9.21`), first full run of the mock-vs-OpenAPI check, CI run 52528111441 — 2026-12-29
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+The Risk Dashboard's Prospective Heat Calculator never shows a projected heat. `ProspectiveHeatPanel.js` reads `projected_heat_percent`, but `GET /portfolio/prospective-heat` returns `prospective_heat_percent` (`portfolio_endpoints.md`, `calculate_prospective_heat()`), so the panel shows "—" with no level and no change. It has been this way since the panel was added in March 2026. The panel's tests passed because their mock used the page's wrong field names.
+
+Two more faults sit behind it. The panel never sends `market`, and the API then assumes UK, so a US ticker's dollar prices would be read as pounds and its risk overstated by the exchange rate. And when the API answers `valid: false`, its `error` text is not shown.
+
+**Scope**
+- `ProspectiveHeatPanel.js`: read `prospective_heat_percent` and `incremental_heat_percent`, send `market`, and show the `error` text when `valid` is false
+- `tests/e2e/risk-dashboard.spec.js`: mock the documented response; add a US case
+- Check the panel's other callers of the same API (`POST /portfolio/size` heat impact) for the same field names
+
+**Acceptance Criteria**
+- With the documented response, the panel shows the projected heat, its level and the change
+- A US ticker's request carries `market=US`; a Playwright test asserts it
+- A `valid: false` answer shows its reason
+- The `GET /portfolio/prospective-heat` entries are gone from `mock-schema-known-mismatches.json`
 
 ---
 

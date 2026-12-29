@@ -173,12 +173,9 @@ test.describe('SC-REP-02 — Period selector maps to correct backend period para
     await mockAnalyticsMetrics(page, ANALYTICS_FULL);
     await mockPositions(page, []);
     await page.goto('/#/Performance?section=reports');
-    // Allow request to fire
-
-    await expect.poll(() => requests.filter(u => u.includes('/analytics/metrics')).length).toBeGreaterThan(0);
     // ST-06: the staleness indicator may request /analytics/metrics first; the
     // page's own request carries the period.
-    expect(analyticsRequests.some((u) => u.includes('period=last_month'))).toBe(true);
+    await expect.poll(() => requests.some((u) => u.includes('period=last_month'))).toBe(true);
   });
 
   test('SC-REP-02b: Selecting "Last 7 Days" re-fetches with period=last_7_days', async ({ page }) => {

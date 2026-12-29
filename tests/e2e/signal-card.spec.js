@@ -352,7 +352,11 @@ test.describe('SC-SIG-CB-02 — Cash balance fallback to 0', () => {
     await cbMockFallback(page);
     await cbMockCashSummaryError(page);
     await cbMockSignals(page);
+    // £0.00 also shows before the request answers, so wait for the answer first.
+    const answered = page.waitForResponse(`${API}/cash/summary`);
     await page.goto('/#/Signals');
+    await answered;
+    await page.waitForLoadState('networkidle');
 
     // availableCashBalance = cashSummary?.current_cash ?? 0 = 0
     // Should render 0 / £0 / £0.00 — not a hard crash
@@ -376,7 +380,11 @@ test.describe('SC-SIG-CB-02 — Cash balance fallback to 0', () => {
       })
     );
     await cbMockSignals(page);
+    // £0.00 also shows before the request answers, so wait for the answer first.
+    const answered = page.waitForResponse(`${API}/cash/summary`);
     await page.goto('/#/Signals');
+    await answered;
+    await page.waitForLoadState('networkidle');
 
     // cashSummary?.current_cash ?? 0 → 0 when current_cash is null
     // Use exact:true + first() — same strict-mode fix as SC-SIG-CB-02a.

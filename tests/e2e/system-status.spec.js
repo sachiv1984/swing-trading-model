@@ -338,7 +338,9 @@ test.describe('Post-run state — SC-SS-03 through SC-SS-07', () => {
 
   // SC-SS-07 — Targeted endpoints absent from "Other" category
   test('SC-SS-07a: "Other" category section is NOT rendered (all endpoints are categorised)', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /^other/i })).not.toBeVisible({ timeout: 3000 });
+    // The categories render together, so wait for one before checking Other is absent.
+    await expect(page.getByRole('button', { name: /^alerts/i })).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole('button', { name: /^other/i })).toHaveCount(0);
   });
 
   test('SC-SS-07b: /alerts/rules endpoint appears under Alerts, not Other', async ({ page }) => {

@@ -180,5 +180,12 @@ def test_every_allow_list_entry_names_its_backlog_item_or_reason():
 # Real tree
 # ---------------------------------------------------------------------------
 
+def test_plain_fetch_is_rejected_outside_the_client(tmp_path):
+    call = "// fetch(x) in a comment is fine\nfetch(`${API}/watchlist/${id}`, { method: 'DELETE' });\nquery.refetch();\n"
+    src, openapi = _write_tree(tmp_path, {"pages/A.js": call, "api/base44Client.js": call})
+    problems = cfac.find_missing_calls(src, openapi)
+    assert len(problems) == 1 and problems[0].startswith("src/pages/A.js:2: plain fetch()")
+
+
 def test_real_src_tree_passes():
     assert cfac.find_missing_calls(cfac.SRC_DIR, cfac.OPENAPI_PATH) == []

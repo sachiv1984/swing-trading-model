@@ -254,6 +254,41 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  mock-schema-check:
+    # ST-54 (EPIC-06, v9.21, BLG-QA-291): compares every response the shards
+    # mocked with openapi.yaml. Known mismatches, each with a backlog item, are in
+    # tests/e2e/fixtures/mock-schema-known-mismatches.json.
+    needs: playwright-e2e
+    # Runs when a shard failed too: a skipped job passes a required check.
+    if: ${{ !cancelled() }}
+    name: Playwright Mock vs OpenAPI Schema Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyYAML
+        run: pip install pyyaml==6.0.2
+
+      - name: Download the shards' mock logs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-logs-shard-*
+          path: e2e-logs/
+
+      - name: Confirm every shard's log is present
+        run: test "$(ls e2e-logs/*/mocks.jsonl | wc -l)" -eq 8
+
+      - name: Check mocks against openapi.yaml
+        run: python3 scripts/check_e2e_mock_schemas.py e2e-logs/*/mocks.jsonl
+
   playwright-visual:
     needs: build-e2e-bundle
     # Runs when the build failed too, so the download step fails this job
