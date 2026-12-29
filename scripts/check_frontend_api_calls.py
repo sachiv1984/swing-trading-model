@@ -19,8 +19,9 @@ How a call is resolved:
 - The query string is dropped: everything from a literal `?`, and a
   trailing `${...}` interpolation whose expression contains `'?'` or `"?"`
   (the `${qs ? '?' + qs : ''}` idiom).
-- Any other `${...}` interpolation matches one path segment, the same way
-  an openapi `{param}` does.
+- Any other `${...}` interpolation matches an openapi `{param}`, and only
+  that. A literal segment must match a literal openapi segment, so
+  `/positions/complainse` does not pass through `/positions/{position_id}`.
 - The method comes from a `method:` option in the call's argument list.
   A conditional (`method: id ? 'PUT' : 'POST'`) yields every quoted verb in
   the expression, and each is checked. No `method:` option means GET.
@@ -32,7 +33,7 @@ How a call is resolved:
   match a prefix in EXTERNAL_ALLOW_LIST.
 
 ALLOW_LIST holds calls that intentionally target a route missing from
-openapi.yaml. Each entry names its reason and, for a dead method, the
+openapi.yaml, or that hard-code a path parameter's value. Each entry names its reason and, for a dead method, the
 backlog item that removes it and the date it was added. Remove the entry
 when the backlog item lands.
 
@@ -213,21 +214,22 @@ def extract_calls(text: str) -> list[dict]:
     return calls
 
 
-def load_openapi_routes(openapi_path: Path) -> list[tuple[str, re.Pattern]]:
+def load_openapi_routes(openapi_path: Path) -> list[tuple[str, str]]:
+    """(METHOD, path) pairs, every path parameter written as {param}."""
     spec = yaml.safe_load(openapi_path.read_text())
-    routes = []
-    for path, ops in (spec.get("paths") or {}).items():
-        pattern = re.compile("^" + re.sub(r"\\\{[^}]+\\\}", r"[^/]+", re.escape(path.rstrip("/") or "/")) + "$")
-        for method in ops or {}:
-            if method.upper() in HTTP_METHODS:
-                routes.append((method.upper(), pattern))
-    return routes
+    return [
+        (method.upper(), re.sub(r"\{[^}]+\}", "{param}", path.rstrip("/") or "/"))
+        for path, ops in (spec.get("paths") or {}).items()
+        for method in ops or {}
+        if method.upper() in HTTP_METHODS
+    ]
 
 
 def _route_exists(method: str, path: str, routes) -> bool:
-    # {param} stands for any one segment value, so test it as a placeholder.
-    concrete = path.replace("{param}", "x")
-    return any(m == method and p.match(concrete) for m, p in routes)
+    """A literal segment must match a literal openapi segment, and an
+    interpolated one ({param}) a parameter. Otherwise a mistyped literal such as
+    /positions/complainse would pass through /positions/{position_id}."""
+    return any(m == method and template == path for m, template in routes)
 
 
 def find_missing_calls(src_dir: Path, openapi_path: Path) -> list[str]:

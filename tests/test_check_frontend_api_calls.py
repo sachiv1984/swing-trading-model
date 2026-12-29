@@ -121,6 +121,30 @@ def test_fails_on_wrong_method_for_existing_path(tmp_path):
     assert len(cfac.find_missing_calls(src, openapi)) == 1
 
 
+def test_fails_on_mistyped_literal_segment_of_a_parameter_route(tmp_path):
+    # ST-60 (BLG-QA-234): /positions/{position_id} must not accept a literal typo.
+    src, openapi = _write_tree(tmp_path, {
+        "pages/A.js": (
+            "doFetch('/positions/complainse');\n"
+            "doFetch('/trade-plans/bluk', { method: 'DELETE' });\n"
+            "doFetch(`/positions/${id}`);\n"
+            "doFetch(`/trade-plans/${plan.id}`, { method: 'DELETE' });\n"
+        ),
+    })
+    openapi.write_text(OPENAPI_FIXTURE + "  /positions/{position_id}:\n    get: {}\n  /trade-plans/{id}:\n    delete: {}\n")
+    assert cfac.find_missing_calls(src, openapi) == [
+        "src/pages/A.js:1: GET /positions/complainse is not in openapi.yaml",
+        "src/pages/A.js:2: DELETE /trade-plans/bluk is not in openapi.yaml",
+    ]
+
+
+def test_allow_list_covers_a_hard_coded_parameter_value(tmp_path, monkeypatch):
+    src, openapi = _write_tree(tmp_path, {"pages/A.js": "doFetch('/watchlist/demo', { method: 'PATCH' });\n"})
+    assert len(cfac.find_missing_calls(src, openapi)) == 1
+    monkeypatch.setattr(cfac, "ALLOW_LIST", {"PATCH /watchlist/demo": "hard-coded demo entry"})
+    assert cfac.find_missing_calls(src, openapi) == []
+
+
 def test_fails_on_unresolved_path_argument(tmp_path):
     src, openapi = _write_tree(tmp_path, {"pages/A.js": "apiFetch(someUrl);\n"})
     problems = cfac.find_missing_calls(src, openapi)
