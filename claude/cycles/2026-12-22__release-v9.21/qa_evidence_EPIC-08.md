@@ -43,7 +43,6 @@ Last Updated: 2026-12-29
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** no confirmation recorded yet
-- **Product Owner acceptance:** no confirmation recorded yet
-- **Merge:** not merged
+- **QA sign-off and Product Owner acceptance:** given by the user, holding both roles, in session 2026-12-29, before the merge and for the merged head `ab7d476b9`, on condition that CI passed; recorded in PR comment 8190855443. The agent-mediated reviews are PR comment 8190689561 (both Approved with Comments), followed up in comment 8190808993.
+- **Merge:** PR #2517, 2026-12-29T15:53:33Z, merge commit `4871236a2`, run by the engine under the user's GitHub account (sachiv1984) at the user's request. All 48 checks had passed on `ab7d476b9`, including Pytest runs 52554679036 and 52554672633.
 - **P1/P2 found defects filed during this EPIC:** none

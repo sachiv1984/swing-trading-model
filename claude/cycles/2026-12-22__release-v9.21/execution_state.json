@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T15:39:19Z",
+  "last_updated_utc": "2026-12-29T15:53:50Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -2037,10 +2037,10 @@
     },
     "EPIC-08": {
       "title": "Governance Process and Record Fixes",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
       "pr_number": 2517,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-08.md",
       "test_scenarios": [
@@ -2055,7 +2055,7 @@
         "ST-77": {
           "title": "Archive Resolved escalation records out of .claude_current_state.json",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2488,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2081,7 +2081,7 @@
         "ST-78": {
           "title": "Fail a new P1/P2 backlog item for the active cycle that has no Merge Gate acceptance row",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2487,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2105,7 +2105,7 @@
         "ST-79": {
           "title": "Split P3 into P3-next and P3-parked so the ready pool counts only what a release could take",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2489,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2130,7 +2130,7 @@
         "ST-80": {
           "title": "Plan production-only acceptance checks at Sprint Planning and run them at Delivery Verification",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2490,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2154,7 +2154,7 @@
         "ST-81": {
           "title": "Run the first §13.5 semi-annual re-attestation and decide the weekend-gap deviation by 2027-02-06",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "human",
           "github_issue": 2491,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2178,7 +2178,7 @@
         "ST-82": {
           "title": "Roadmap §7.2: compute the role-share rows read-only, and append them only in the STEP 9 write",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2492,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2202,7 +2202,7 @@
         "ST-83": {
           "title": "Split `execution_prompt.md` into a core plus an appendix so it fits a single read",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2493,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2226,7 +2226,7 @@
         "ST-84": {
           "title": "Split `shared_standards.md` into a core plus an appendix so it fits a single read",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2494,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2250,7 +2250,7 @@
         "ST-85": {
           "title": "Trim or split `post_ship_closure.md` so it fits a single read",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2496,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2274,7 +2274,7 @@
         "ST-86": {
           "title": "Split `release_planning_prompt.md` so it fits a single read",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2497,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2298,7 +2298,7 @@
         "ST-87": {
           "title": "Let compute_effort_weighted_pvr.py take the window as an argument",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2495,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2323,7 +2323,7 @@
         "ST-88": {
           "title": "Append the role-share history row at post-ship closure",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2500,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2346,7 +2346,7 @@
         "ST-89": {
           "title": "Release Planning §1.3a: read the gate scan's \"explicitly ungated\" and \"known non-gate dates\" sections",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2498,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2369,7 +2369,7 @@
         "ST-90": {
           "title": "Footnote the corrected v9.1–v9.5 and v9.3–v9.7 effort-weighted readings in `product_value_ratio_history.md`",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2499,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-08",
@@ -2491,12 +2491,11 @@
       "EPIC-04",
       "EPIC-05",
       "EPIC-07",
-      "EPIC-06"
-    ],
-    "epics_pending": [
+      "EPIC-06",
       "EPIC-08"
     ],
-    "all_merged": false
+    "epics_pending": [],
+    "all_merged": true
   },
   "process_notes": [
     "2026-12-22T22:22:57Z: STEP 0 initialised for all 8 EPICs from the slice and its addendum; this invocation is scoped to EPIC-02 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
@@ -2507,7 +2506,8 @@
     "2026-12-24T08:02:24Z: EPIC-04 orphaned post-merge commit check: none on the branch. No other EPIC branch exists yet, so no sibling sync was needed.",
     "2026-12-29T15:27:02Z: EPIC-06 ST-62 follow-up: first post-merge main Pytest run 52542996597 passed all 1,947 tests. Shard test phases 186/168/138/144/138/162/204/144 s, mean 160, slowest 27% over the mean, against the 20% target in BLG-QA-241, which needs three main runs.",
     "2026-12-29T15:27:02Z: EPIC-08 code review: 5 findings, all fixed in e0d6e17c9. Scans of backend/ now skip the leftover backend/mutants/ folder (00e932654), raised by the user in session.",
-    "2026-12-29T15:39:00Z: PR #2517 agent-mediated review: 2 gaps (ST-78 document versions, ST-80 missing job rows), both fixed in 8140cce99 at the user's request."
+    "2026-12-29T15:39:00Z: PR #2517 agent-mediated review: 2 gaps (ST-78 document versions, ST-80 missing job rows), both fixed in 8140cce99 at the user's request.",
+    "2026-12-29T15:53:50Z: EPIC-08 merged (PR #2517, 4871236a2). Orphaned post-merge commit check: none on the branch. No EPIC is pending, so no sibling sync was needed."
   ],
   "sealed": false,
   "sealed_utc": null

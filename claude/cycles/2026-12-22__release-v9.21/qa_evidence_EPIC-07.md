@@ -41,4 +41,4 @@ Last Updated: 2026-12-29
 
 - **QA sign-off and Product Owner acceptance:** given by the user, holding both roles, in session 2026-12-29, before the merge and at the merged head `c55288cb2`; recorded in PR comment 8185002416. The agent-mediated reviews are PR comment 8184981513 (both Approved with Comments).
 - **Merge:** PR #2515, 2026-12-29T12:17:32Z, merge commit `15906c5aa`, run by the engine under the user's GitHub account (sachiv1984) at the user's request. Every required check had passed, and so had Pytest Phase B. The advisory Backend Test Coverage Report was still running.
-- **P1/P2 found defects filed during this EPIC:** BLG-SPEC-251 (P2) and BLG-SEC-55 (P2), both documentation, filed with the user's approval on 2026-12-29
+- **P1/P2 found defects filed during this EPIC:** BLG-SPEC-251 (P2) and BLG-SEC-55 (P2), both documentation, filed with the user's approval on 2026-12-29. Filed after the merge from a user question: BLG-GOV-447 and BLG-OPS-250 (both P2). Accepted by the user as Product Owner and Director of Quality, in session 2026-12-29 (PR #2517 comment 8190855443), as known issues to fix in v9.22
