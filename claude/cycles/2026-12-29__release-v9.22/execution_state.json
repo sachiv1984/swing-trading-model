@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T23:43:38Z",
+  "last_updated_utc": "2026-12-29T23:50:25Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -815,7 +815,7 @@
       "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
       "pr_number": null,
       "pr_status": "none",
-      "qa_signed_off": false,
+      "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-03.md",
       "test_scenarios": [
         "tests/e2e/position-sizing-widget-behaviours.spec.js",
@@ -863,7 +863,8 @@
         "tests/test_stop_trail_value.py",
         "tests/test_strategy_version_registry.py",
         "tests/test_trade_plan_close_on_exit.py",
-        "tests/test_trade_plan_setup_type_default.py"
+        "tests/test_trade_plan_setup_type_default.py",
+        "tests/e2e/what-if-sizing-preview.spec.js"
       ],
       "stories": {
         "ST-38": {
@@ -1062,7 +1063,7 @@
           "assigned_to": "engine",
           "github_issue": 2564,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
-          "commit_sha": "d73b68d9781cac14a7fa2db5d548f6f3a8050071",
+          "commit_sha": "ced570427cf50e3f014accf79c18c29ae3c007f4",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
