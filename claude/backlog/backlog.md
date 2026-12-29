@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-AI-52); prior — 2026-12-29 (session — 1 new item(s) added: BLG-FE-376); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-255); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (PR #2513 merged — BLG-FE-376 completed); prior — 2026-12-29 (session — 1 new item(s) added: BLG-AI-52); prior — 2026-12-29 (session — 1 new item(s) added: BLG-FE-376); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9281,6 +9281,7 @@ BLG-FE-374 shows `**word**` as bold, but the AI also writes `*word*` for italic,
 ---
 
 ### BLG-FE-376 — Show the AI's bold, italic and heading marks properly in the journal summary
+**✅ COMPLETE — 2026-12-29 (hotfix PR #2513, merge `f10d5a0a`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `f85e212a1`.**
 **Priority:** P3 (Low)
 **Type:** Frontend / UX
 **Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
