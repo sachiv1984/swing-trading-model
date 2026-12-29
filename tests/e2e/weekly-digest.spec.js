@@ -321,6 +321,7 @@ test("SC-DIG-13: opening writes one event, Refresh writes none", async ({ page }
 
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect.poll(() => digestGets).toBe(2);
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(300);
   expect(posts).toHaveLength(1);
 

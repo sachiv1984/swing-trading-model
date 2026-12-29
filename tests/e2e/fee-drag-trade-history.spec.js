@@ -169,7 +169,6 @@ test.describe('SC-FEE-01 — Fee Drag column header', () => {
     await mockBaseEndpoints(page, TRADES_MIXED_RESPONSE);
     await page.goto('/#/TradeHistory');
     await page.waitForSelector('h1', { timeout: 10000 });
-    await page.waitForTimeout(500);
   });
 
   test('SC-FEE-01a: Fee Drag column header is visible in the trade table', async ({ page }) => {
@@ -187,7 +186,6 @@ test.describe('SC-FEE-02 — Non-null fee drag renders amber', () => {
     await mockBaseEndpoints(page, TRADES_MIXED_RESPONSE);
     await page.goto('/#/TradeHistory');
     await page.waitForSelector('h1', { timeout: 10000 });
-    await page.waitForTimeout(500);
   });
 
   test('SC-FEE-02a: Trade with fee_drag_pct renders +X.XX% in amber', async ({ page }) => {
@@ -212,7 +210,6 @@ test.describe('SC-FEE-03 — Avg Fee Drag StatsCard', () => {
     await mockBaseEndpoints(page, TRADES_WITH_AVG_RESPONSE);
     await page.goto('/#/TradeHistory');
     await page.waitForSelector('h1', { timeout: 10000 });
-    await page.waitForTimeout(500);
 
     // avg_fee_drag_pct: 0.35 → rendered as "+0.35%"
     const statsSection = page.locator('text=Avg Fee Drag').locator('..');
@@ -240,7 +237,6 @@ test.describe('SC-FEE-04 — Null fee drag shows em dash', () => {
     await mockBaseEndpoints(page, TRADES_MIXED_RESPONSE);
     await page.goto('/#/TradeHistory');
     await page.waitForSelector('h1', { timeout: 10000 });
-    await page.waitForTimeout(500);
   });
 
   test('SC-FEE-04a: Trade without fee drag shows em dash in slate colour', async ({ page }) => {

@@ -53,7 +53,6 @@ async function mockTradeHistory(page) {
 async function gotoTradeHistory(page) {
   await page.addInitScript(() => {
     window.localStorage.removeItem('tradeHistory.filters');
-    window.localStorage.setItem('command-palette-tooltip-seen', 'true');
   });
   await page.goto('/#/TradeHistory');
   await expect(page.getByRole('heading', { level: 1, name: 'Trade History', exact: true })).toBeVisible({ timeout: 15000 });
@@ -86,7 +85,6 @@ function metrics(us) {
 const NONE = { us_price_effect_gbp: null, us_fx_effect_gbp: null, us_fees_gbp: null, us_split_trade_count: 0, us_split_excluded_count: 0 };
 
 async function gotoPerformance(page, us) {
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   await page.route(new RegExp(`${API}/`), (r) => r.fulfill(json({ status: 'ok', data: [] })));
   await page.route(/localhost:8000\/analytics\/metrics/, (r) => r.fulfill(json(metrics(us))));
   await page.route(/localhost:8000\/trades(\?|$)/, (r) => r.fulfill(json({ status: 'ok', data: { trades: PERF_TRADES } })));

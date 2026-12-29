@@ -171,11 +171,13 @@ test.describe('SC-PA-02 — Paper Account Panel hidden when not configured', () 
   });
 
   test('SC-PA-02a: Paper Account panel is NOT rendered when credentials absent', async ({ page }) => {
+    // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
     await page.waitForTimeout(1500);
     await expect(page.getByTestId('paper-account-panel')).toHaveCount(0);
   });
 
   test('SC-PA-02b: No "Paper Account" header text when disabled', async ({ page }) => {
+    // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
     await page.waitForTimeout(1500);
     const headers = page.locator('button').filter({ hasText: /^paper account$/i });
     await expect(headers).toHaveCount(0);

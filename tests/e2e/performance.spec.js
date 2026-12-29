@@ -245,6 +245,7 @@ test('SC-PERF-07: the period selector sets ?period= and refetches metrics and co
   await page.getByRole('option', { name: 'All Time' }).click();
   await expect(page).toHaveURL(/period=all_time/);
   await expect.poll(() => requests.some((r) => r.startsWith('/analytics/metrics') && r.includes('period=all_time'))).toBe(true);
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(500);
   expect(taxYearCalls()).toBe(before);
 });
@@ -319,6 +320,7 @@ for (const width of [390, 375]) {
     for (const view of ['tax-year', 'monthly', 'reconciliation']) {
       await page.getByTestId(`performance-report-tab-${view}`).click();
       await expect(page.getByTestId(`performance-report-tab-${view}`)).toHaveAttribute('aria-selected', 'true');
+      // Fixed wait: lets colours and layout settle; no DOM event marks the end.
       await page.waitForTimeout(300);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${view}: page-level horizontal scroll`).toBeLessThanOrEqual(0);

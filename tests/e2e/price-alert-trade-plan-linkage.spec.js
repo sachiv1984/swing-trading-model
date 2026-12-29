@@ -79,8 +79,7 @@ test('SC-PA-TP-01: price_alert_id query param is included in POST /trade-plans b
   await saveBtn.waitFor({ timeout: 5000 });
   await saveBtn.click();
 
-  await page.waitForTimeout(1000);
-  expect(capturedBody).not.toBeNull();
+  await expect.poll(() => capturedBody).not.toBeNull();
   expect(capturedBody.triggered_by_price_alert_id).toBe(PRICE_ALERT_ID);
 });
 
@@ -112,7 +111,6 @@ test('SC-PA-TP-02: no price_alert_id query param leaves triggered_by_price_alert
   await saveBtn.waitFor({ timeout: 5000 });
   await saveBtn.click();
 
-  await page.waitForTimeout(1000);
-  expect(capturedBody).not.toBeNull();
+  await expect.poll(() => capturedBody).not.toBeNull();
   expect(capturedBody.triggered_by_price_alert_id).toBeNull();
 });

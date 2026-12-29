@@ -171,9 +171,8 @@ test.describe('SC-TU-02 — Add ticker form', () => {
     await page.getByTestId('add-ticker-btn').click();
     await page.getByLabel('Ticker symbol').fill('NVDA');
     await page.getByTestId('add-ticker-form').getByRole('button', { name: /add ticker/i }).click();
-    await page.waitForTimeout(500);
 
-    expect(requests.length).toBeGreaterThan(0);
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
     const body = JSON.parse(requests[0].postData());
     expect(body.ticker).toBe('NVDA');
     expect(body.market).toBe('US');
@@ -209,9 +208,8 @@ test.describe('SC-TU-03 — Toggle ticker active/inactive', () => {
 
     await page.getByTestId('ticker-table').waitFor({ timeout: 8000 });
     await page.getByTestId('toggle-AAPL').click();
-    await page.waitForTimeout(500);
 
-    expect(requests.length).toBeGreaterThan(0);
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
     expect(requests[0]).toContain('/ticker-universe/AAPL');
   });
 });
@@ -241,9 +239,8 @@ test.describe('SC-TU-04 — Delete ticker', () => {
 
     await page.getByTestId('ticker-table').waitFor({ timeout: 8000 });
     await page.getByTestId('delete-MSFT').click();
-    await page.waitForTimeout(500);
 
-    expect(requests.length).toBeGreaterThan(0);
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
     expect(requests[0]).toContain('/ticker-universe/MSFT');
   });
 
@@ -343,9 +340,8 @@ test.describe('SC-TU-DISP-01 — LSE .L suffix stripped in display', () => {
 
     await page.getByTestId('ticker-table').waitFor({ timeout: 8000 });
     await page.getByTestId('toggle-BATS.L').click();
-    await page.waitForTimeout(500);
 
-    expect(requests.length).toBeGreaterThan(0);
+    await expect.poll(() => requests.length).toBeGreaterThan(0);
     expect(requests[0]).toContain('/ticker-universe/BATS.L');
   });
 });

@@ -65,9 +65,6 @@ test.setTimeout(90000);
 async function setTheme(page, theme) {
   await page.addInitScript((t) => {
     window.localStorage.setItem('theme', t);
-    // Layout.js shows the one-time "Press ⌘K" tip for a few seconds: whether it is
-    // in the shot would depend on how fast the runner is.
-    window.localStorage.setItem('command-palette-tooltip-seen', 'true');
   }, theme);
 }
 
@@ -139,6 +136,7 @@ async function setupAnalytics(page) {
   const trigger = page.locator('[class*="SelectTrigger"], button[role="combobox"]').first();
   await trigger.click();
   await page.locator('[role="option"]').filter({ hasText: 'All Time' }).click();
+  // Fixed wait: lets colours and layout settle; no DOM event marks the end.
   await page.waitForTimeout(500);
 }
 

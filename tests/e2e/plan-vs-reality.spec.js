@@ -224,6 +224,7 @@ test.describe('SC-PVR-02 — Plan vs Reality section hidden when no plan exists'
 
   test('SC-PVR-02b: No error or placeholder text shown when plan is absent', async ({ page }) => {
     await page.getByText('MSFT').first().click();
+    // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
     await page.waitForTimeout(1500);
 
     // Neither "Plan vs Reality" section header nor error message should appear

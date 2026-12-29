@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior — 2026-12-29 (session — 2 new item(s) added: BLG-GOV-447, BLG-OPS-250; BLG-OPS-245 and BLG-SEC-52 note the repository is public again); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 7 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-FE-379, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8707,6 +8707,28 @@ A stored v1.1 production debrief says a manual exit came "before the trailing st
 
 ---
 
+### BLG-SPEC-252 — Bring openapi.yaml response schemas up to what the API returns
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** API Contracts & Documentation Owner; Head of Specs Team
+**Source:** ST-54/EPIC-06 (`2026-12-22__release-v9.21`), first full run of the mock-vs-OpenAPI check, CI run 52528111441 — 2026-12-29
+**Effort:** M (~1–2 days)
+**Provisional-Target:** v9.22
+
+**Problem**
+50 of the mismatches found by `scripts/check_e2e_mock_schemas.py` look like gaps in `docs/reference/openapi.yaml`, not in the mocks. The `Signal` schema lacks the sizing fields the API returns (`allocation_gbp`, `atr_value`, `initial_stop`, `rank`, `suggested_shares`) and the `watchlisted` status. `GET /positions` and `GET /signals` return a bare array while the schema documents an envelope. Several fields that can be null are not marked nullable, and the trade plan, research, notification and benchmark trade schemas miss fields or give the wrong type. The entries are listed in `tests/e2e/fixtures/mock-schema-known-mismatches.json`.
+
+**Scope**
+- For each entry tagged with this ID, compare with the backend code and the API contract, then correct `openapi.yaml` and, if needed, the contract
+- Where the backend does not return the field, move the entry to `BLG-QA-297` and correct the mock
+
+**Acceptance Criteria**
+- No entry in `mock-schema-known-mismatches.json` carries this ID
+- The mock check and the OpenAPI drift check pass in CI
+- `openapi.yaml`'s version is bumped
+
+---
+
 ### BLG-GOV-439 — Split P3 into P3-next and P3-parked so the ready pool counts only what a release could take
 **Priority:** P2 (Medium)
 **Type:** Governance / Prompt change
@@ -9024,6 +9046,70 @@ E2E specs build one-off fixtures, and staging's positions do not cover every sta
 **Acceptance Criteria**
 - Every baseline shows the current product name and navigation
 - The baselines run either in the blocking shards or in the advisory job, as decided, and not in both
+
+---
+
+### BLG-QA-297 — Correct the Playwright mocks that do not match the API
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** ST-54/EPIC-06 (`2026-12-22__release-v9.21`), first full run of the mock-vs-OpenAPI check, CI run 52528111441 — 2026-12-29
+**Effort:** M (~1–2 days)
+**Provisional-Target:** v9.22
+
+**Problem**
+The first full run of `scripts/check_e2e_mock_schemas.py` found 264 distinct mismatches between what the Playwright specs mock and `docs/reference/openapi.yaml`. 212 of them look like wrong mocks: responses without their `status`/`data` envelope (`GET /portfolio`, `GET /trades`, `GET /cash/summary`, `GET /market/status`, `GET /health/detailed`), one catch-all body answering several routes, invented fields (`avg_pnl_per_trade_gbp`, `gross_profit_gbp`), and error bodies in another shape than the documented `{status, message}`. They are listed in `tests/e2e/fixtures/mock-schema-known-mismatches.json`, which stops new ones but not these. A test on a wrong mock can pass while the page is broken, as BLG-FE-378 shows.
+
+**Scope**
+- Work through the entries tagged with this ID, correcting each mock and deleting its entry
+- Error bodies: some routes really return FastAPI's `{detail}`. For those, correct `openapi.yaml` instead
+- If a corrected mock makes a test fail, find out whether the page is wrong before changing the test
+
+**Acceptance Criteria**
+- No entry in `mock-schema-known-mismatches.json` carries this ID
+- The mock check passes in CI
+- Each page defect found on the way is fixed or filed
+
+---
+
+### BLG-QA-298 — Run the 11 pytest tests that skip in every CI run, and fail CI when a test skips unexpectedly
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Infrastructure & Operations Owner
+**Source:** ST-56/EPIC-06 (`2026-12-22__release-v9.21`), `docs/testing/test_health_report_2026-12-29.md` — 2026-12-29
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+17 tests skipped in Phase B of CI run 52528111757. Six (`test_gitleaks_uuid_allowlist.py`) run in the Secret Scan workflow instead. The other 11 run in no workflow, because the runner lacks what they need: gitleaks (3, `test_secrets_scanning_hook.py`), `age` and a scratch database (4, `test_workflow_private_data.py`) and full git history (4: two backtest parity tests in `test_strategy_engine_consolidation.py`, one each in `test_check_backlog_item_integrity.py` and `test_staging_smoke_test.py`). The parity, backlog integrity and hook tests pass locally (2026-12-29). A skip looks the same as a pass, so a break in any of them, or a Postgres test that starts skipping, would go unnoticed.
+
+**Scope**
+- Give Phase B full git history, gitleaks (`scripts/install_gitleaks.sh`), `age` and `BACKUP_TEST_DATABASE_URL`, or run these tests in a separate job
+- The parity tests compare with the strategy engine as of v9.0: decide whether they stay once the engine's rules change
+- Fail Phase B when a test skips that is not on a short list with reasons
+
+**Acceptance Criteria**
+- The 11 tests run and pass in CI, with the run ID recorded
+- A seeded unexpected skip fails CI
+
+---
+
+### BLG-QA-299 — Stop the dark Positions table accessibility test failing on its first try
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** ST-56/EPIC-06 (`2026-12-22__release-v9.21`), `docs/testing/test_health_report_2026-12-29.md` — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`wcag22-journeys.spec.js` "Daily review: Positions (table) (dark)" was the only flaky test in 14 finished CI runs. It failed and passed on retry in 2 of them (51571444064 and 51573105984). Both times, at 320 px, the "How this stop was set" pop-up covered the VOD.L "Show details" button during the Tab walk (WCAG 2.4.11). Either the pop-up closes late and the check runs too early, or it can stay open over the next focused control, which would be a page defect.
+
+**Scope**
+- Find out which of the two it is. If the pop-up can stay open once focus has moved on, fix the page; otherwise wait for it to close before the check
+
+**Acceptance Criteria**
+- 20 repeats of the test pass with no retry
 
 ---
 
@@ -9463,6 +9549,73 @@ BLG-FE-374 and BLG-FE-375 covered the chat and the daily briefing only. The AI J
 - "# Widen your stop" fails every §13.2 check, and "You **should** exit early next time." fails the journal summary's (shared sentence set)
 - That sentence also fails the debrief's, monthly summary's and audit script's checks, and "> Widen your stop" and "`Widen` your stop" fail every §13.2 check (shared sentence set)
 - Bold and italic marks show as formatting in the debrief's focus area and the monthly summary (Playwright SC-DBF-11a, SC-MPN-12)
+
+---
+
+### BLG-FE-377 — Show the Screener's skeleton rows while results load
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** ST-56/EPIC-06 (`2026-12-22__release-v9.21`), found when VS-09, which had skipped itself in every CI run read, was made to run — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`screener_results.md` §10 says the Screener shows the column headers and 8 skeleton rows while `GET /screener/results` loads. It shows a centred spinner instead. `Screener.js` passes `loading={loading}` to `DataState`, which returns its spinner and does not render its children, so the `SkeletonRow` branch inside the table is never reached. The two tests meant to cover this did not catch it: VS-09 skipped itself when it saw no skeleton, and SC-SCR-09 only checks that results appear in the end.
+
+**Scope**
+- Show the header row and skeleton rows while loading, or, if the spinner is preferred, correct §10 and delete `SkeletonRow`
+- Make SC-SCR-09 check the loading state while the response is held back
+
+**Acceptance Criteria**
+- With the results response held back, the Screener shows what §10 says
+- VS-09 passes without its `test.fail` line
+- SC-SCR-09 fails if the loading state is not shown
+
+---
+
+### BLG-FE-378 — Fix the Prospective Heat Calculator: it shows no result and treats US prices as pounds
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering
+**Source:** ST-54/EPIC-06 (`2026-12-22__release-v9.21`), first full run of the mock-vs-OpenAPI check, CI run 52528111441 — 2026-12-29
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+The Risk Dashboard's Prospective Heat Calculator never shows a projected heat. `ProspectiveHeatPanel.js` reads `projected_heat_percent`, but `GET /portfolio/prospective-heat` returns `prospective_heat_percent` (`portfolio_endpoints.md`, `calculate_prospective_heat()`), so the panel shows "—" with no level and no change. It has been this way since the panel was added in March 2026. The panel's tests passed because their mock used the page's wrong field names.
+
+Two more faults sit behind it. The panel never sends `market`, and the API then assumes UK, so a US ticker's dollar prices would be read as pounds and its risk overstated by the exchange rate. And when the API answers `valid: false`, its `error` text is not shown.
+
+**Scope**
+- `ProspectiveHeatPanel.js`: read `prospective_heat_percent` and `incremental_heat_percent`, send `market`, and show the `error` text when `valid` is false
+- `tests/e2e/risk-dashboard.spec.js`: mock the documented response; add a US case
+- Check the panel's other callers of the same API (`POST /portfolio/size` heat impact) for the same field names
+
+**Acceptance Criteria**
+- With the documented response, the panel shows the projected heat, its level and the change
+- A US ticker's request carries `market=US`; a Playwright test asserts it
+- A `valid: false` answer shows its reason
+- The `GET /portfolio/prospective-heat` entries are gone from `mock-schema-known-mismatches.json`
+
+---
+
+### BLG-FE-379 — Tell the user when a watchlist entry could not be removed after its position is opened
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** PR #2516 review, EPIC-06 (`2026-12-22__release-v9.21`, ST-57) — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+After a position is opened from the watchlist, `TradeEntry.js` sends `DELETE /watchlist/{id}` and ignores the answer. If the server refuses or cannot be reached, the entry stays on the watchlist and nothing says so. This hid a real fault until v9.21: the request had no API key.
+
+**Scope**
+- Check the response and, on failure, say that the position was added but the watchlist entry was not removed. The Head of UX & Design settles the wording
+
+**Acceptance Criteria**
+- When the delete fails, the message shows and the app still goes to Positions (Playwright)
 
 ---
 

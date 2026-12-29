@@ -48,7 +48,6 @@ function recordHeadings() {
 const API = 'http://localhost:8000';
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   await page.addInitScript(recordHeadings);
   await page.route(new RegExp(`${API}/`), (r) => r.fulfill({
     status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }),

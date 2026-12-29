@@ -229,8 +229,10 @@ test('VS-08: Freshness badge stale state is amber with "Results may be stale"', 
 // ---------------------------------------------------------------------------
 test('VS-09: SkeletonRow renders correct shimmer structure', async ({ page }) => {
   await stubCommon(page);
+  let release;
+  const released = new Promise((resolve) => { release = resolve; });
   await page.route(`${API}/screener/results**`, async (route) => {
-    await new Promise((r) => setTimeout(r, 2000));
+    await released;
     await route.fulfill({
       status: 200, contentType: 'application/json',
       body: JSON.stringify(screenerResponse([makeRow()])),
@@ -247,16 +249,15 @@ test('VS-09: SkeletonRow renders correct shimmer structure', async ({ page }) =>
   );
 
   await page.goto('/#/Screener');
-  await page.waitForTimeout(300);
-
-  const firstSkeleton = page.locator('tr.border-b').first();
-  const visible = await firstSkeleton.isVisible().catch(() => false);
-  if (visible) {
-    // Skeleton cells use animate-pulse shimmer
-    await expect(firstSkeleton.locator('div.animate-pulse').first()).toBeVisible();
-  } else {
-    test.skip(true, 'Skeleton not visible — response too fast in this environment');
-  }
+  await expect(page.getByRole('heading', { level: 1, name: 'Screener' })).toBeVisible({ timeout: 15000 });
+  // Expected to fail until BLG-FE-377 is fixed: DataState shows its spinner in place
+  // of the table while loading, so the skeleton rows never appear. Playwright fails
+  // this test when the bug is fixed; delete the next line then.
+  test.fail(true, 'BLG-FE-377: the Screener skeleton rows never render');
+  const shimmer = page.locator('tr.border-b div.animate-pulse');
+  await expect(shimmer.first()).toBeVisible();
+  release();
+  await expect(shimmer).toHaveCount(0);
 });
 
 // ---------------------------------------------------------------------------

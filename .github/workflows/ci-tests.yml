@@ -106,7 +106,7 @@ jobs:
       - name: Run docs-coupled tests (governance-only or docs-only change, ST-31)
         if: needs.changes.outputs.code == 'false'
         run: |
-          python -m pytest tests/ --docs-coupled-only -v --tb=short
+          python -m pytest tests/ --docs-coupled-only -v --tb=short --durations=25
 
       - name: Run Phase A clean tests
         if: needs.changes.outputs.code != 'false'
@@ -130,12 +130,12 @@ jobs:
             tests/test_service_coverage.py \
             tests/test_backend_import_path_isolation.py \
             tests/test_ai_sampling_failsafe.py \
-            -v --tb=short
+            -v --tb=short --durations=25
 
       - name: Run mock harness smoke tests (BLG-QA-08)
         if: needs.changes.outputs.code != 'false'
         run: |
-          python -m pytest tests/test_api_mock_harness.py -v --tb=short
+          python -m pytest tests/test_api_mock_harness.py -v --tb=short --durations=25
 
   pytest-phase-b:
     name: Pytest Phase B (integration — real Postgres service)
@@ -194,4 +194,4 @@ jobs:
 
       - name: Run Phase B tests (full suite against real Postgres)
         run: |
-          python -m pytest tests/ -v --tb=short
+          python -m pytest tests/ -v --tb=short --durations=25

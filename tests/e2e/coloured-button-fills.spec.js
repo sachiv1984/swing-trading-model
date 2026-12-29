@@ -60,6 +60,7 @@ async function expectContrast(button) {
   // Wait out finite animations (dialog open, colour transitions) so axe reads settled colours.
   await page.waitForFunction(() => document.getAnimations()
     .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+  // Fixed wait: lets colours and layout settle; no DOM event marks the end.
   await page.waitForTimeout(200);
   await button.evaluate((el) => el.setAttribute('data-cbf-target', ''));
   const results = await new AxeBuilder({ page }).include('[data-cbf-target]').withRules(['color-contrast']).analyze();

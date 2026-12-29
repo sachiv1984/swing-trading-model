@@ -435,6 +435,7 @@ async function unreachedByTab(page, walk, rootSelector = 'main') {
 async function textSpacingClipping(page) {
   const before = new Set(await page.evaluate(() => window.__wcag.clippedNow()));
   const handle = await page.addStyleTag({ content: TEXT_SPACING_CSS });
+  // Fixed wait: lets colours and layout settle; no DOM event marks the end.
   await page.waitForTimeout(100);
   const after = await page.evaluate(() => window.__wcag.clippedNow());
   const added = after.filter((id) => !before.has(id));

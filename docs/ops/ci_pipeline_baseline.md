@@ -1,8 +1,8 @@
 **Owner:** QA Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.7
-**Last Updated:** 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21 — governance-only PR check on `main` recorded); prior — 2026-11-24 (ST-36, v9.18 EPIC-06, BLG-OPS-206 — new §10 Build the E2E Bundle Once per Run before/after evidence; Document History renumbered §10→§11); prior — 2026-09-10 (ST-15, v9.3 EPIC-03, BLG-OPS-97 — new §9 Shard Count Increase 4→8 Before/After Evidence added; Document History renumbered §9→§10); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-29 (ST-62, ST-64, EPIC-06, v9.21 — new §12: where to read per-test timing, and duration-balanced Playwright shards); prior — 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21 — governance-only PR check on `main` recorded); prior — 2026-11-24 (ST-36, v9.18 EPIC-06, BLG-OPS-206 — new §10 Build the E2E Bundle Once per Run before/after evidence; Document History renumbered §10→§11); prior history retained — see prior entries in version control
 **Cycle:** 2026-05-29__release-v4.3 (ST-11 — BLG-QA-38)
 
 ---
@@ -370,10 +370,28 @@ All five required checks reported success: `verify_governance`, Pytest Phase A, 
 
 **Limit:** the rule treats any path outside `claude/` and `docs/` as code. A governance PR that also changes `.claude_current_state.json`, as most sprint, planning and closure PRs do, still runs every suite (seen on #2409 and #2410). This is the rule as ruled in `ESC-EXEC-20261105-05`.
 
-## 12. Document History
+## 12. Per-Test Timing and Shard Balance
+
+**Recorded:** 2026-12-29 (EPIC-06, v9.21; ST-64, BLG-QA-243 and ST-62, BLG-QA-241).
+
+**Pytest.** Every pytest command in `ci-tests.yml` passes `--durations=25`. Open a CI Pytest Suite run, then the Phase A or Phase B job, and read the "slowest 25 durations" block at the end of the test step: it lists setup, call and teardown separately.
+
+**Playwright.** `python3 scripts/playwright_shards.py measure <run id> [<run id> ...]` reads finished `playwright.yml` runs and prints each shard's test phase, the slowest shard against the mean, and any flaky test.
+
+**Shard assignment.** Shards no longer use Playwright's `--shard`, which splits by test count in file-name order and put the slow accessibility specs together on shard 1. `scripts/playwright_shards.py files <n>/8` gives each shard whole spec files, longest first, using the durations in `tests/e2e/shard-durations.json`. A spec that is not in that file gets the median duration, so it still runs. `accessibility-axe-scan.spec.js` and `wcag22-journeys.spec.js` run their tests in parallel, because either one in a single worker takes about as long as a whole shard.
+
+| `main` run | Tests | Mean test phase | Slowest shard |
+|---|---|---|---|
+| 52490888351 (before) | 1938 | 176s | 222s (+26%) |
+| 52493666985 (before) | 1941 | 174s | 264s (+52%) |
+
+**Refresh:** when the slowest shard is more than 20% above the mean on recent `main` runs, run `measure <run ids> --write` and commit the updated durations.
+
+## 13. Document History
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 1.8 | 2026-12-29 | Sprint Execution Engine | ST-62 and ST-64 (EPIC-06, v9.21, BLG-QA-241, BLG-QA-243) — new §12: `--durations=25` on every CI pytest command, duration-balanced Playwright shards and the command that measures them; Document History renumbered §12→§13 |
 | 1.7 | 2026-12-23 | Sprint Execution Engine | ST-21 (EPIC-02, v9.21, BLG-OPS-211) — new §11: PR #2144 confirms that governance-only PRs skip the code-test suites; Document History renumbered §11→§12 |
 | 1.6 | 2026-11-24 | Sprint Execution Engine (agent-mediated, Infrastructure & Operations Owner role — §5.3) | ST-36 (EPIC-06, v9.18, BLG-OPS-206) — new §10: the E2E bundle is built once per Playwright run and served by the 8 shards and both visual jobs. Mean wall time 399s → 306s, runner time 2322s → 1509s (4 before, 2 after runs). Former §10 Document History renumbered to §11. |
 | 1.5 | 2026-09-10 | Sprint Execution Engine (agent-mediated, Infrastructure & Operations Owner role — §5.3) | ST-15 (EPIC-03, v9.3, BLG-OPS-97) — new §9 Shard Count Increase 4→8 Before/After Evidence: `playwright-e2e` shard count doubled (4→8); critical path 198.5s (prior §8.5 baseline) → 163.0s (8-shard, 2-run sample), a ~17.9% reduction. Former §9 Document History renumbered to §10. |

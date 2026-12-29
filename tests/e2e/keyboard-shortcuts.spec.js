@@ -152,17 +152,11 @@ test('SC-KBD-06: r key does not fire app:refresh when focus is in a text input',
   });
 
   // Focus a text input
-  const input = page.locator('input[type="text"]').first();
-  const inputVisible = await input.isVisible().catch(() => false);
-  if (inputVisible) {
-    await input.focus();
-    await page.keyboard.press('r');
-    const fired = await page.evaluate(() => window._refreshFired === true);
-    expect(fired).toBe(false);
-  } else {
-    // If no text input on page, test is advisory — pass
-    test.skip();
-  }
+  const input = page.getByLabel('Ticker Symbol');
+  await input.focus();
+  await page.keyboard.press('r');
+  await expect(input).toHaveValue(/^r$/i);
+  expect(await page.evaluate(() => window._refreshFired === true)).toBe(false);
 });
 
 // SC-KBD-07 — 'n' key suppressed inside textarea
@@ -228,14 +222,9 @@ test('SC-KBD-11: Typing in an input field works normally (no interference)', asy
 
   await goto(page, '/#/TradeEntry');
 
-  const input = page.locator('input[type="text"]').first();
-  const inputVisible = await input.isVisible().catch(() => false);
-  if (inputVisible) {
-    await input.fill('AAPL');
-    await expect(input).toHaveValue('AAPL');
-  } else {
-    test.skip();
-  }
+  const input = page.getByLabel('Ticker Symbol');
+  await input.pressSequentially('AAPL');
+  await expect(input).toHaveValue('AAPL');
 });
 
 // SC-KBD-12 — New v2 sidebar entry (Trade Plans, ST-01 BLG-FE-250 v9.16):
@@ -250,6 +239,7 @@ test('SC-KBD-12: on Trade Plans (new sidebar entry) only the r hint shows and n 
   await page.locator('body').click({ position: { x: 900, y: 600 } });
   const startUrl = page.url();
   await page.keyboard.press('n');
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(300);
   expect(page.url()).toBe(startUrl);
 });

@@ -499,6 +499,7 @@ for (const theme of ['dark', 'light']) {
       await gotoDashboard(page);
       await group(page, 'regime').getByTestId('today-item-regime-US').click();
       await expect(page).toHaveURL(/#\/Signals$/);
+      // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
       await page.waitForTimeout(300);
       expect(events).toHaveLength(clicks.length);
     });

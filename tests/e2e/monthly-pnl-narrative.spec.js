@@ -101,6 +101,7 @@ test('SC-MPN-01: the card renders unprompted, with badge and caption, and nothin
   await expect(page.getByTestId('monthly-narrative-caption')).toHaveText(CAPTION);
   await expect(card).toContainText('Get a short written summary of these months.');
   await expect(page.getByTestId('monthly-narrative-generate')).toHaveText('Generate summary');
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(500);
   expect(posts).toHaveLength(0);
 });
@@ -113,6 +114,7 @@ test('SC-MPN-02: a stored summary from GET renders populated with no POST', asyn
   await expect(page.getByTestId('monthly-narrative-text')).toHaveText(TEXT, { timeout: 8000 });
   await expect(page.getByTestId('monthly-narrative-generate')).toHaveText('Regenerate');
   await expect(page.getByTestId('monthly-narrative-generated-at')).toContainText('Generated');
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(500);
   expect(posts).toHaveLength(0);
 });
@@ -223,6 +225,7 @@ test('SC-MPN-05: a tax-year change fetches that year; a late response for the ol
   await expect.poll(() => gets.includes(YEAR - 1)).toBe(true);
 
   releaseOldPost();
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(500);
   await expect(page.getByTestId('monthly-narrative-text')).toHaveCount(0);
   await expect(page.getByTestId('monthly-narrative-generate')).toHaveText('Generate summary');

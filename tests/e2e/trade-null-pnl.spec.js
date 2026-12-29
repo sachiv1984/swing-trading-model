@@ -47,7 +47,6 @@ async function mockTrades(page) {
   );
   await page.addInitScript(() => {
     window.localStorage.removeItem('tradeHistory.filters');
-    window.localStorage.setItem('command-palette-tooltip-seen', 'true');
   });
 }
 

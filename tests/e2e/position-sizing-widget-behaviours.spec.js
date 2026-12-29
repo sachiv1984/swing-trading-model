@@ -114,6 +114,7 @@ test('SC-PSW-02 (C4.1.7-02): recalculates on entry, stop and risk % change, 300 
     await page.clock.runFor(60);
   }
   await page.clock.runFor(180); // 240 ms after the last keystroke
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(200);
   expect(calls.length).toBe(0);
 

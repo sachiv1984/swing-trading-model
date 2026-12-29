@@ -89,6 +89,7 @@ test('SC-TPSZ-02: before entry and stop are both valid there is no suggested-siz
   await mockSize(page, VALID());
   await gotoNewPlan(page);
   await entry(page).fill('150');
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(600);
   await expect(line(page)).toHaveCount(0);
   await expect(page.getByTestId('plan-suggested-size-loading')).toHaveCount(0);

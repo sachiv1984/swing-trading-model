@@ -27,7 +27,6 @@ const { JOURNEY_PAGES } = require('./fixtures/wcag22-journeys');
 
 async function openTradeHistory(page) {
   const [, , route, mock, ready] = JOURNEY_PAGES.find(([, n]) => n === 'Trade History');
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
   await mock(page);
   await page.goto(route);
   await ready(page);

@@ -248,6 +248,7 @@ test('SC-ONW-12: dead-end scan re-run — the former dead-end pages all link onw
   for (const hash of DEAD_END_PAGES) {
     await page.goto(hash);
     await expect(page.locator('main h1').first()).toBeVisible({ timeout: 15000 });
+    // Fixed wait: lets colours and layout settle; no DOM event marks the end.
     await page.waitForTimeout(500);
     if (hash === '/#/Performance?section=analytics') {
       // Count only the populated state (navigation.md: an empty-state-only link does not count).

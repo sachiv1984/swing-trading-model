@@ -65,10 +65,6 @@ async function mockFeed(page) {
 const rowFor = (page, title) =>
   page.getByTestId('notification-row').filter({ has: page.getByText(title, { exact: true }) });
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('command-palette-tooltip-seen', 'true'));
-});
-
 test('SC-NDT-01: Notification Preferences says Telegram and has no "email" wording', async ({ page }) => {
   await routed.catchAll(page);
   // GET /notifications/preferences seeds all five types (alerts_endpoints.md), so the

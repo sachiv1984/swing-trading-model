@@ -252,7 +252,6 @@ for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width: 1280, height: 1400 });
     await page.addInitScript((t) => {
       window.localStorage.setItem('theme', t);
-      window.localStorage.setItem('command-palette-tooltip-seen', 'true');
     }, theme);
     await mockTradeHistory(page);
     await gotoTradeHistory(page, '?rules=broken');

@@ -21,6 +21,7 @@
  *   SC-SCA-12  Row 39 — Edit an alert threshold rule: PATCH /alerts/rules/{id} {threshold_percent}
  *   SC-SCA-13  Row 46 — Reactivate an inactive ticker: POST /ticker-universe {ticker, market, sector, industry}
  *   SC-SCA-14  Row 52 — Run Validation on System Status: POST /validate/calculations
+ *   SC-SCA-15  Row 55 — Opening a position from the watchlist removes the entry: DELETE /watchlist/{id}
  *
  * Infrastructure: page.route() network interception under the API status guard; no live backend.
  * ROUTING NOTE: HashRouter — navigate with '/#/…'. Playwright's "*" does not cross "/".
@@ -346,4 +347,29 @@ test('SC-SCA-14 — Row 52: Run Validation posts to /validate/calculations', asy
   await page.getByRole('button', { name: 'Run Validation' }).click();
   await expect.poll(() => calls.length).toBe(1);
   expect(calls[0]).toEqual({ method: 'POST', path: '/validate/calculations', body: null });
+});
+
+// ---------------------------------------------------------------------------
+// Trade Entry opened from the watchlist (row 55)
+// ---------------------------------------------------------------------------
+
+test('SC-SCA-15 — Row 55: opening a position from the watchlist removes the entry', async ({ page }) => {
+  await fallback(page);
+  const ENTRY = { id: 'wl-sca-15', ticker: 'VOD', market: 'UK', company_name: 'Vodafone Group', signal_status: 'no_signal',
+    tags: [], target_entry_price: 100, initial_stop_price: 90, current_stop_price: null, added_at: '2026-12-01T10:00:00Z',
+    days_on_watchlist: 5, is_stale: false };
+  await page.route(`${API}/watchlist`, (r) => r.fulfill(json({ status: 'ok', data: [ENTRY] })));
+  const created = await capture(page, `${API}/portfolio/position`, 'POST',
+    { status: 'ok', data: { ticker: 'VOD', trade_plan_linked: false, initial_stop: 90 } });
+  const deleted = await capture(page, `${API}/watchlist/${ENTRY.id}`, 'DELETE');
+  await page.goto('/#/Watchlist');
+  await page.getByRole('button', { name: 'Add to Position' }).click();
+  await expect(page).toHaveURL(/TradeEntry/);
+  await page.getByPlaceholder('Fetched automatically if blank').fill('2');
+  await page.getByPlaceholder('0', { exact: true }).fill('10');
+  await page.getByRole('button', { name: 'Create Position' }).click();
+  await expect.poll(() => created.length).toBe(1);
+  await expect.poll(() => deleted.length).toBe(1);
+  expect(deleted[0].path).toBe(`/watchlist/${ENTRY.id}`);
+  await expect(page).toHaveURL(/Positions/);
 });

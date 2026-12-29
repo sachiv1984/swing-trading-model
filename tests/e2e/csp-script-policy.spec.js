@@ -27,7 +27,6 @@ test.beforeEach(async ({ page }) => {
     document.addEventListener('securitypolicyviolation', (e) => {
       window.__cspViolations.push({ directive: e.effectiveDirective || e.violatedDirective, blocked: e.blockedURI, sample: e.sample });
     });
-    window.localStorage.setItem('command-palette-tooltip-seen', 'true');
   });
 });
 

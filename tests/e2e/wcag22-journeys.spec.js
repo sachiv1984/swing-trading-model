@@ -27,6 +27,10 @@
 'use strict';
 
 const { test, expect } = require('./fixtures/api-status-guard');
+
+// ST-62 (v9.21): one of the two slowest specs. Its tests share no state, so both
+// workers of a shard run them; in one worker the file alone outlasts a shard.
+test.describe.configure({ mode: 'parallel' });
 const checks = require('./fixtures/wcag22-checks');
 const { JOURNEY_PAGES, JOURNEY_OVERLAYS, mockCore } = require('./fixtures/wcag22-journeys');
 
@@ -85,11 +89,8 @@ const KNOWN = {
 const DESKTOP = { width: 1280, height: 800 };
 const MOBILE = { width: 320, height: 640 }; // 1280 px at 400% zoom
 
-async function setTheme(page, theme, { tipSeen = true } = {}) {
-  await page.addInitScript(([t, seen]) => {
-    window.localStorage.setItem('theme', t);
-    if (seen) window.localStorage.setItem('command-palette-tooltip-seen', 'true');
-  }, [theme, tipSeen]);
+async function setTheme(page, theme) {
+  await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
 }
 
 async function settle(page) {
@@ -164,6 +165,7 @@ for (const theme of ['light', 'dark']) {
         const clippedAtDesktop = new Set(await page.evaluate(() => window.__wcag.clippedNow()));
 
         await page.setViewportSize(MOBILE);
+        // Fixed wait: lets colours and layout settle; no DOM event marks the end.
         await page.waitForTimeout(300);
         await settle(page);
         const reflow = await page.evaluate(() => window.__wcag.reflowOffenders());
@@ -259,9 +261,11 @@ for (const theme of ['light', 'dark']) {
 // 2.4.11 and 2.4.3: the first-visit "Press ⌘K" toast must not cover focus, and
 // the command palette opens with Ctrl+K, closes with Escape and returns focus.
 test.describe('WCAG 2.2 journeys — command palette and first-visit tip (ST-12)', () => {
+  test.use({ commandPaletteTip: true });
+
   test('the ⌘K tip does not cover focus at 320 px; the palette releases focus', async ({ page }, testInfo) => {
     test.setTimeout(90000);
-    await setTheme(page, 'light', { tipSeen: false });
+    await setTheme(page, 'light');
     await checks.install(page);
     await mockCore(page);
     await page.setViewportSize(MOBILE);
@@ -342,6 +346,7 @@ test.describe('WCAG 2.2 journeys — form errors (ST-12)', () => {
         findings['3.3.1'].push('submit disabled while invalid: no error is shown');
       } else {
         await submit.click();
+        // Fixed wait: lets colours and layout settle; no DOM event marks the end.
         await page.waitForTimeout(300);
         const linked = await scope.evaluate((root) => Array.from(root.querySelectorAll('[aria-invalid="true"]')).some((f) => {
           const ids = `${f.getAttribute('aria-describedby') || ''} ${f.getAttribute('aria-errormessage') || ''}`.trim().split(/\s+/);

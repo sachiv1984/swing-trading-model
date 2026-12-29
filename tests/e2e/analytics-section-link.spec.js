@@ -113,6 +113,7 @@ test('SC-SEC-02: an unknown section loads the page at the top with no error', as
   await page.goto('/#/Performance?section=unknown');
 
   await expect(arc5Heading(page)).toBeVisible({ timeout: 15000 });
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await complianceFocused(page)).toBe(false);
@@ -127,6 +128,7 @@ test('SC-SEC-03: without a section parameter the page loads at the top', async (
   await page.goto('/#/Performance');
 
   await expect(arc5Heading(page)).toBeVisible({ timeout: 15000 });
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await complianceFocused(page)).toBe(false);
@@ -156,6 +158,7 @@ test('SC-SEC-05: no jump while the page data is loading; it jumps once the data 
   await page.goto('/#/Performance?section=compliance');
 
   await expect(complianceHeading(page)).toBeVisible({ timeout: 15000 });
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await complianceFocused(page)).toBe(false);

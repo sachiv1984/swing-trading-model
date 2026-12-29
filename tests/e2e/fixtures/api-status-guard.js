@@ -29,13 +29,27 @@
  * RegExp tested against the URL pathname, or an exact pathname string.
  * `method` is optional. Keep each entry as narrow as the probe it covers.
  *
+ * ⌘K tip: Layout.js shows a first-visit "Press ⌘K" toast 1.2 s after load. It
+ * can cover lower buttons, and axe reads it as half-faded text while it fades
+ * in, so this fixture marks it as already seen for every test. A test about the
+ * tip opts back in with test.use({ commandPaletteTip: true }) (ST-65, v9.21).
+ *
  * Coverage log: with API_CALL_LOG=<file> set, every POST/PUT/PATCH/DELETE
  * request the app sends to API_ORIGIN is appended to <file> as a JSON line
  * ({ method, path, spec, title }), whether or not a mock answers it. This is
  * how the state-changing action inventory in
  * docs/testing/state_changing_action_coverage.md is regenerated. It is off by
  * default and never fails a test.
+ *
+ * Mock log: with API_MOCK_LOG=<file> set, every response a page.route() or
+ * context.route() handler fulfils for API_ORIGIN is appended to <file> as a
+ * JSON line ({ method, path, status, content_type, body, spec, title }), once per distinct
+ * response, spec and worker. scripts/check_e2e_mock_schemas.py checks that log
+ * against the response schemas in docs/reference/openapi.yaml. The body is
+ * taken from the route.fulfill() call itself, not from the browser, so a page
+ * that closes early cannot hide a mock. Off by default; never fails a test.
  */
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const base = require('@playwright/test');
@@ -57,11 +71,57 @@ function isAllowed(allowList, status, method, pathname) {
   );
 }
 
+const loggedMocks = new Set();
+
+function logMock(request, options, testInfo) {
+  const url = new URL(request.url());
+  if (url.origin !== API_ORIGIN) return;
+  const body = options.json !== undefined ? JSON.stringify(options.json) : String(options.body ?? '');
+  const spec = path.basename(testInfo.file);
+  const status = options.status ?? 200;
+  const header = Object.entries(options.headers ?? {}).find(([name]) => name.toLowerCase() === 'content-type');
+  const contentType = options.contentType ?? header?.[1] ?? '';
+  const key = crypto.createHash('sha1')
+    .update([request.method(), url.pathname, status, contentType, spec, body].join('\n')).digest('hex');
+  if (loggedMocks.has(key)) return;
+  loggedMocks.add(key);
+  fs.appendFileSync(process.env.API_MOCK_LOG, JSON.stringify({
+    method: request.method(), path: url.pathname, status, content_type: contentType, body, spec, title: testInfo.title,
+  }) + '\n');
+}
+
+// Makes target.route() (a Page or BrowserContext) log what each handler
+// fulfils. unroute() still accepts the handler the spec passed in.
+function logFulfilledRoutes(target, testInfo) {
+  const wrapped = new WeakMap();
+  const route = target.route.bind(target);
+  const unroute = target.unroute.bind(target);
+  target.route = (url, handler, options) => {
+    const logging = wrapped.get(handler) || ((r, request) => {
+      const fulfill = r.fulfill.bind(r);
+      r.fulfill = (fulfillOptions = {}) => {
+        logMock(r.request(), fulfillOptions, testInfo);
+        return fulfill(fulfillOptions);
+      };
+      return handler(r, request);
+    });
+    wrapped.set(handler, logging);
+    return route(url, logging, options);
+  };
+  target.unroute = (url, handler) => unroute(url, handler && (wrapped.get(handler) || handler));
+}
+
 const test = base.test.extend({
   allowedApiErrors: [{ entries: [] }, { option: true }],
+  commandPaletteTip: [false, { option: true }],
 
   apiStatusGuard: [
-    async ({ context, allowedApiErrors }, use, testInfo) => {
+    async ({ context, allowedApiErrors, commandPaletteTip }, use, testInfo) => {
+      if (!commandPaletteTip) {
+        await context.addInitScript(() => {
+          try { window.localStorage.setItem('command-palette-tooltip-seen', 'true'); } catch (e) { /* no storage on about:blank */ }
+        });
+      }
       const violations = [];
       const onRequest = (request) => {
         const url = new URL(request.url());
@@ -81,6 +141,10 @@ const test = base.test.extend({
         violations.push(`${status} ${method} ${url.pathname}`);
       };
       if (process.env.API_CALL_LOG) context.on('request', onRequest);
+      if (process.env.API_MOCK_LOG) {
+        logFulfilledRoutes(context, testInfo);
+        context.on('page', (page) => logFulfilledRoutes(page, testInfo));
+      }
       context.on('response', onResponse);
       await use(violations);
       context.off('response', onResponse);

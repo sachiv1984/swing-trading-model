@@ -1,7 +1,7 @@
 **Owner:** Director of Quality; QA & Testing Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Last Updated:** 2026-10-17 (ST-13, BLG-QA-208, EPIC-02, v9.13 — C4-01 and C4.2.6 moved to Asserted by `tests/test_entry_required_fields.py` and `tests/e2e/trade-plan.spec.js` SC-TP-31); prior — 2026-10-13 (ST-19, BLG-QA-206, EPIC-03, v9.12 — C4.1.7-01/02/03/05/06/07/08 moved to Asserted by `tests/e2e/position-sizing-widget-behaviours.spec.js`); prior — 2026-10-13 (ST-09, BLG-QA-205, EPIC-02, v9.12 — C4.1.5-01/02/03 and C4.1.6-01/02 moved to Asserted by `tests/test_sizing_fx_and_cash.py`); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (ST-55, BLG-QA-291, EPIC-06, v9.21 — new section: every rule changed since 17 October 2026, §8.4 and grace-day numbering included); prior — 2026-10-17 (ST-13, BLG-QA-208, EPIC-02, v9.13 — C4-01 and C4.2.6 moved to Asserted by `tests/test_entry_required_fields.py` and `tests/e2e/trade-plan.spec.js` SC-TP-31); prior — 2026-10-13 (ST-19, BLG-QA-206, EPIC-03, v9.12 — C4.1.7-01/02/03/05/06/07/08 moved to Asserted by `tests/e2e/position-sizing-widget-behaviours.spec.js`); prior history retained — see prior entries in version control
 **Source:** ST-11 (BLG-QA-185, EPIC-03, cycle `2026-09-30__release-v9.9`)
 
 ---
@@ -138,6 +138,31 @@ Follow-ups for every Partial/None clause are filed, grouped by area, as `BLG-QA-
 | BLG-QA-206 | Playwright coverage of §4.1.7 sizing-widget behaviours. **Done** in ST-19, v9.12 | C4.1.7-01, C4.1.7-02, C4.1.7-03, C4.1.7-05, C4.1.7-06, C4.1.7-07, C4.1.7-08 |
 | BLG-QA-207 | Live exit decision and grace-period behaviour (`should_exit_position`, stop persistence at entry). **Done** in ST-04, v9.10; C7.1-02 stays Partial for a behaviour reason, see its row | C5-02, C6.3-01, C6.3-02, C6.3-03, C7.1-02, C8-00, C8.1-01, C8.1-02, C8.2, C8.3 |
 | BLG-QA-208 | Entry required-field set and advisory panel non-blocking at the UI. **Done** in ST-13, v9.13 | C4-01, C4.2.6 |
+
+## Rules changed since 17 October 2026
+
+**Checked:** 2026-12-29 (EPIC-06, v9.21; ST-55, BLG-QA-291), against every `strategy_rules.md` Change Log entry dated 2026-10-17 to 2026-12-24 (v1.18–v1.30), plus §8.4 (v1.17, 2026-10-16), which the snapshot above did not yet hold. These clauses are listed here and are **not** in the Summary counts, which stay as the 49-clause snapshot.
+
+| Rule (version, date) | Clause | Status | Asserting test(s) |
+|---|---|---|---|
+| §8.4 (v1.17, 2026-10-16) | Evaluated once, on the last trading day of the month | Asserted | `tests/test_nightly_computations.py` RX01, `test_RX_last_trading_day_*`; `tests/test_month_end_late_start.py::test_second_run_does_nothing`, `::test_exits_join_the_newest_momentum_run_not_the_job_date` |
+| §8.4 (v1.30, 2026-12-24) | The last trading day comes from each market's exchange calendar, holidays included | Asserted | `tests/test_month_end_late_start.py::test_last_session_of_a_month_per_market`, `::test_a_month_ending_on_a_holiday_is_evaluated_on_its_last_session`, `::test_each_market_is_evaluated_on_its_own_month_end` |
+| §8.4 (v1.17) | Exit recommended when the position is not in that day's top-5 ranking | Asserted | `tests/test_nightly_computations.py` RX02, RX03, RX05, RX06, RX11 |
+| §8.4, §6.3 (v1.17) | Not stop-based; applies during the grace period | Asserted | `tests/test_nightly_computations.py` RX10 |
+| §8.4 (v1.17) | §8.1 or §8.2 on the same day takes precedence | Asserted | `tests/test_nightly_computations.py` RX04 (stop), RX07 (risk-off) |
+| §8.4 (v1.17) | No completed momentum run that day: no recommendation, and the failure is alerted | Asserted | `tests/test_nightly_computations.py` RX08, RX09; `tests/test_month_end_late_start.py::test_runs_outside_the_window_do_not_count_and_keep_alerting` |
+| §4.2.1 (v1.20, 2026-10-29) | Unknown regime: the pre-entry regime gate fails for that market | Asserted | `tests/test_regime_unknown.py::test_pre_entry_regime_gate_fails_when_unknown` |
+| §4.2.1 (v1.20) | Unknown regime: live signal generation gives no entry signals for that market | Asserted | `tests/test_momentum_signal_run_marker.py::test_unknown_us_market_gives_no_us_signals_and_leaves_uk_alone` (added by ST-61, v9.21; a gap until then) |
+| §8.2 (v1.20) | An unknown regime never triggers the risk-off exit; stops still apply | Asserted | `tests/test_regime_unknown.py::test_unknown_regime_never_triggers_the_risk_off_exit`, `::test_unknown_regime_leaves_the_stop_in_force`, `::test_nightly_risk_off_job_leaves_unknown_market_flags_unchanged` |
+| §4.1.3 (v1.21, 2026-10-30) | US shares: `RiskAmount × FX / StopDistance` | Asserted | `tests/test_sizing_fx_and_cash.py::TestUsShareCalculation::test_worked_example_divides_stop_distance_by_fx` |
+| §4.2.1, §4.2.6 (v1.23, 2026-11-04; v1.27, 2026-11-09) | WARN/FAIL keeps Save disabled until acknowledged; an acknowledged entry writes one `pre_entry_override` event | Asserted | `tests/test_trade_entry_pre_entry_override.py`; `tests/e2e/trade-entry-pre-entry-checks.spec.js` |
+| §9.1 (v1.28, 2026-11-23) | Split arithmetic: quantity × r; entry and stops ÷ r; cost unchanged; original entry fields kept | Asserted | `tests/test_stock_split_adjustment.py::TestConfirmedAdjustmentOnRead`, `::TestPreviewMatchesTheWorkedExample`, `::TestConfirm` |
+| §9.1 (v1.28) | Only a split effective after the entry date counts | Asserted | `tests/test_stock_split_adjustment.py::TestParseSplitEvents::test_only_splits_after_the_entry_date_count` |
+| §9.1, §8.1 (v1.28) | Until confirmed: no stop-breach alert and no exit recommendation (§8.4 included) | Asserted | `tests/test_stock_split_adjustment.py::TestNoExitOnDayD`, `::TestStopAlertSkipsPending`, `::TestMonthEndSkipsPending` |
+| §9.1 (v1.28) | A non-whole quantity is entered by the user, not confirmed automatically | Asserted | `tests/test_stock_split_adjustment.py::TestConfirm::test_non_whole_needs_the_count`, `::test_out_of_range_counts_are_refused` |
+| §6.2 day numbering (display, v9.20) | Rule days 0–9 are shown as Day 1–Day 10, the entry day as Day 1, on Positions and in the grace alert. No rule text changed | Asserted | `tests/test_alerts_service.py` (grace warning day number); `tests/e2e/positions-grace-view.spec.js`; `tests/e2e/epic01-v34-lifecycle.spec.js` SC-GP-05; `tests/e2e/alert-history-values.spec.js` SC-AHV-05 |
+
+**Documentation-only versions, no clause to test:** v1.18, v1.19, v1.22, v1.24, v1.25, v1.26, v1.29. (v1.25's sentence on AI-written text is §13, outside this matrix.)
 
 ## Maintenance
 

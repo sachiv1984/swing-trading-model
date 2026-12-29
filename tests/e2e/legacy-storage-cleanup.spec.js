@@ -37,7 +37,6 @@ test('SC-LSC-01: keys left by an earlier version are removed on load; other keys
     localStorage.setItem('settings_data', '[]');
     localStorage.setItem('marketregime_data', JSON.stringify([{ id: '1', market: 'US', status: 'risk_on' }, { id: '2', market: 'UK', status: 'risk_on' }]));
     localStorage.setItem('theme', 'light');
-    localStorage.setItem('command-palette-tooltip-seen', 'true');
   });
   await page.goto('/#/Help');
   await expect(page.locator('main h1')).toHaveText('How this works', { timeout: 15000 });
