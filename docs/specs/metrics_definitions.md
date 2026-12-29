@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.47.0
-**Last Updated:** 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — §Rules Followed: when plan events gain a position, one `checklist_skipped` event per plan; no formula change); prior — 2026-12-23 (ST-02 and ST-05, EPIC-01, v9.21, BLG-FEAT-106 and BLG-FEAT-100 — new §Open R; §Stop Freshness records why it has no threshold); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Core Loop Metrics: the Month-end rebalance row also records `due_today_action`); prior history retained — see prior entries in version control
+**Version:** 1.48.0
+**Last Updated:** 2026-12-29 (ST-74 and ST-75, EPIC-07, v9.21, BLG-SPEC-218 and BLG-SPEC-219 — §Realized / Unrealized P&L Split: why the two bases differ; reports' unrealized figure is live); prior — 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — §Rules Followed: when plan events gain a position, one `checklist_skipped` event per plan; no formula change); prior — 2026-12-23 (ST-02 and ST-05, EPIC-01, v9.21, BLG-FEAT-106 and BLG-FEAT-100 — new §Open R; §Stop Freshness records why it has no threshold); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -1664,10 +1664,18 @@ Formalises the realized-vs-unrealized P&L split shipped in v7.0 (EPIC-03 ST-14, 
 ### Ownership Decision (stored vs. computed-on-read)
 
 - **Realized:** stored. `trade_history.pnl` is written once, at exit time (`exit_position()`, `backend/services/position_service.py`), and never recomputed afterward. Reports sum this stored, immutable value — a closed trade's realized P&L cannot drift after the fact.
-- **Unrealized:** **not** uniformly computed-on-read across the app — this is the one genuine ownership ambiguity this hardening pass surfaced (see reports.md `DEV-REPORTS-ST06-01`, `BLG-SPEC-87`):
-  - The Positions page (`GET /positions` → `get_positions_with_prices()`) computes `pnl` **live**, against the current market price, on every request.
-  - The Reports page's `estimated_unrealised_pnl` (`get_estimated_unrealised_pnl()`, `backend/services/reports_service.py`) sums the **stored** `positions.pnl` column, which is refreshed only once per night by the automatic trailing-stop ratchet (`run_nightly_trailing_stop_update()`) — a snapshot, not a live read, despite reading from the same underlying column name.
-  - **This document's canonical position:** the Reports figure is a nightly snapshot by current implementation, not by documented design intent — `BLG-SPEC-87` tracks resolving this (either make it live, or explicitly label it as a snapshot). Until resolved, do not assume the two pages' unrealized figures agree at any given moment.
+- **Unrealized:** computed live on every request, on the Positions page (`GET /positions` → `get_positions_with_prices()`) and in the reports: `estimated_unrealised_pnl` (`get_estimated_unrealised_pnl()`, `backend/services/reports_service.py`) sums the same live `pnl`, so the two pages agree at the same moment. A position whose live price fetch fails is valued at its stored price. Before v9.18 the reports summed the stored `positions.pnl`, refreshed once a night (`reports.md` `DEV-REPORTS-ST06-01`, resolved).
+
+### Basis: Why Realized and Unrealized Differ
+
+**Decision (Data Model & Domain Schema Owner, 2026-12-29):** the two figures keep different bases.
+
+| Figure | Basis |
+|--------|-------|
+| Unrealized `pnl` and `pnl_pct` | The native price move since entry; a US amount is converted at today's rate. No fees, no currency movement on the principal |
+| Realized `pnl` and `pnl_pct` | Net proceeds less total cost in GBP, each at its own day's rate, fees included |
+
+An open position shows how its price has moved, which matches §Open R and the profitable or losing status. A closed trade shows what was made. The accepted drawback is that a US position's P&L can jump when it closes. Full rationale and a worked example: `data_model_positions_dictionary.md` §5.2 and §5.3.
 
 ### Currency & Rounding Rules (Base44 frontend prompt)
 
@@ -1687,7 +1695,7 @@ Formalises the realized-vs-unrealized P&L split shipped in v7.0 (EPIC-03 ST-14, 
 
 ### Reconciliation Rule
 
-`realised_pnl_gbp` (summed over a period, or lifetime) plus `estimated_unrealised_pnl` (current snapshot) is an **approximate**, not exact, tie-back to the portfolio-level `total_pnl` field (`GET /portfolio`, balance-sheet method: `total_value − net_cash_flow`) — the two are independently derived and can diverge by the live-vs-snapshot valuation gap described above, plus minor FX-timing and rounding effects. See `docs/specs/frontend/pages/reports.md` §Combined Total Line for the full reconciliation rule text and a verified production example (2026-07-14: realised £1,100.46 + unrealised −£126.25 = £974.21 vs `total_pnl` £988.19, diff £13.98/≈1.4%).
+`realised_pnl_gbp` (summed over a period, or lifetime) plus `estimated_unrealised_pnl` (current snapshot) is an **approximate**, not exact, tie-back to the portfolio-level `total_pnl` field (`GET /portfolio`, balance-sheet method: `total_value − net_cash_flow`) — the two are independently derived. They diverge because open positions' `pnl` leaves out entry fees and currency movement on the principal (see Basis above), plus minor FX-timing and rounding effects. See `docs/specs/frontend/pages/reports.md` §Combined Total Line for the full reconciliation rule text and a verified production example (2026-07-14: realised £1,100.46 + unrealised −£126.25 = £974.21 vs `total_pnl` £988.19, diff £13.98/≈1.4%).
 
 ### Visual Treatment
 
@@ -1865,6 +1873,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-29 | 1.48.0 | ST-74 and ST-75 (EPIC-07, v9.21, `BLG-SPEC-218`, `BLG-SPEC-219`): §Realized / Unrealized P&L Split gains a Basis subsection with the decision to keep the two bases different. Its ownership text now says the reports' unrealized figure is live (true since v9.18, `BLG-SPEC-203`). No formula change. | Data Model & Domain Schema Owner (the user, in session; `DEL-20261229-02`, `DEL-20261229-03`) |
 | 2026-12-24 | 1.47.0 | ST-44 and ST-46 (EPIC-05, v9.21, `BLG-BE-186`, `BLG-BE-189`): §Rules Followed — linking a plan puts the position on its overrides, unless the trader withdrew the acknowledgement before entry; at most one `checklist_skipped` event per plan. No formula change. | Sprint Execution Engine (ST-44, ST-46) |
 | 2026-12-23 | 1.46.0 | ST-02 (EPIC-01, v9.21, `BLG-FEAT-106`): new §Open R (Visualisation-Only), native price basis, the same formula as Trade History's R (Product Owner decision 2026-12-22). ST-05 (EPIC-01, v9.21, `BLG-FEAT-100`): §Stop Freshness "Threshold: none" gives the decision and its reason. | Sprint Execution Engine (ST-02, ST-05) |
 | 2026-12-23 | 1.45.0 | ST-01 (EPIC-01, v9.21, `BLG-FEAT-105`): §Core Loop Metrics — the Today list's Month-end rebalance row joins the links that record `due_today_action` (`dashboard.md` TL-39). No formula change. | Sprint Execution Engine (ST-01) |

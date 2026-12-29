@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T11:16:15Z",
+  "last_updated_utc": "2026-12-29T11:17:17Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1867,7 +1867,7 @@
         "ST-74": {
           "title": "Open-position unrealised pnl uses a different basis from realised pnl",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2485,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1883,12 +1883,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 1 done (formula traced to calculate_position_pnl and its 4 callers, native price change; closed trades use calculate_realized_pnl over cost); 2 done (worked example, both bases, in the dictionary §5.2); 7 done (every statement of the old formula found: dictionary §3.5, §5.1, §5.3, data_model.md positions row, position_endpoints.md, portfolio_endpoints.md); decision raised to the Data Model & Domain Schema Owner and ruled 2026-12-29; 3,4,6,8,11,17-21,23-26 N/A (documentation only). No design pass needed: no displayed figure changes."
         },
         "ST-75": {
           "title": "positions.pnl_pct is the native price change, not pnl / total_cost as the dictionary says",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2484,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1904,7 +1904,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 1 done (formula traced to calculate_position_pnl and its 4 callers, native price change; closed trades use calculate_realized_pnl over cost); 2 done (worked example, both bases, in the dictionary §5.2); 7 done (every statement of the old formula found: dictionary §3.5, §5.1, §5.3, data_model.md positions row, position_endpoints.md, portfolio_endpoints.md); decision raised to the Data Model & Domain Schema Owner and ruled 2026-12-29; 3,4,6,8,11,17-21,23-26 N/A (documentation only). No design pass needed: no displayed figure changes."
         },
         "ST-76": {
           "title": "List \"Daily Monitor\" as a secondary button in design_system.md",

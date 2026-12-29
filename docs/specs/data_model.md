@@ -131,7 +131,7 @@ CREATE INDEX idx_positions_tags ON positions USING GIN(tags);
 | atr | DECIMAL(10,4) | YES | user-entered | ATR value. **User-entered or derived**: typed at entry (`atr_source = 'user'`), fetched from market data (`fetched`) or the 2%-of-entry fallback (`fallback`); `atr_source` says which |
 | holding_days | INTEGER | YES | system-stamped | Calendar days held, written by the stop recompute paths. Can lag a day or more: `GET /portfolio` and the alert, compliance and AI readers compute it live from `entry_date` instead (v9.11, ST-12) |
 | pnl | DECIMAL(12,2) | YES | derived | Unrealised (open) or realised (closed) P&L in GBP |
-| pnl_pct | DECIMAL(10,2) | YES | derived | P&L as percentage of entry cost. Also returned as `pnl_percent` by the API |
+| pnl_pct | DECIMAL(10,2) | YES | derived | Native price change since entry, as a percentage (`data_model_positions_dictionary.md` §5.3). Also returned as `pnl_percent` by the API |
 | status | VARCHAR(20) | YES | system-stamped | `'open'` or `'closed'`; set to `'closed'` by the exit flow |
 | exit_date | DATE | YES | user-entered | Exit date (null while open); user-entered at exit, defaulting to today |
 | exit_price | DECIMAL(10,4) | YES | user-entered | Exit price in native currency (null while open) |
