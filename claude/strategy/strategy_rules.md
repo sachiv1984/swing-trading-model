@@ -2,8 +2,8 @@
 
 **Owner:** Strategy Rules & System Intent Owner  
 **Status:** Canonical  
-**Version:** 1.31
-**Last Updated:** 2026-12-29 (ST-50, EPIC-03, v9.22, BLG-BE-203 — Change Log rows 1.17 and 1.20 dated to their deploy dates; documentation only); prior — 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — §8.4 Known deviation (v1.17) removed: the live check models exchange holidays; documentation only); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §4.2.3 names Alpha Vantage and Yahoo Finance as the earnings sources; documentation only); prior history retained — see prior entries in version control
+**Version:** 1.32
+**Last Updated:** 2026-12-29 (ST-56, EPIC-03, v9.22, BLG-SPEC-243 — §8.3 names the split exception to manual exit; documentation only); prior — 2026-12-29 (ST-50, EPIC-03, v9.22, BLG-BE-203 — Change Log rows 1.17 and 1.20 dated to their deploy dates; documentation only); prior — 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — §8.4 Known deviation (v1.17) removed: the live check models exchange holidays; documentation only); prior history retained — see prior entries in version control
 **Applies to:** Production backtests, live system, and documentation  
 
 ---
@@ -12,6 +12,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.32 | 29 December 2026 | §8.3 says a manual exit waits while a detected stock split is unconfirmed (§9.1) (ST-56, EPIC-03, v9.22, `BLG-SPEC-243`) — Documentation only. Rationale: §9.1 (v1.28) already refuses the exit and the live system returns 409, while §8.3 still said "at any time"; ruling 2026-12-29: the refusal stands. Impact: documentation only; no rule, parameter, live-logic or backtest change, so §12.3's comparability acknowledgement does not apply. §13 reference: none (no AI or automation boundary touched). §15 re-run: 124 files cite a `strategy_rules.md` version; the only citations of v1.29 or later are dated v9.21 cycle records; 0 actionable findings. Authorised by `claude/cycles/2026-12-29__release-v9.22/sprint_backlog.md` §Named-file writes (Strategy Rules & System Intent Owner, 2026-12-29). |
 | 1.31 | 29 December 2026 | Change Log rows 1.17 and 1.20 dated to the days their code reached `main` and deployed: 17 October 2026 (was 16 October) and 30 October 2026 (was 29 October) (ST-50, EPIC-03, v9.22, `BLG-BE-203`) — Documentation only. Rationale: v1.24 set that rule for behavioural versions and left these two for this item. Impact: documentation and records only; no rule, parameter, live-logic or backtest change, so §12.3's comparability acknowledgement does not apply. v1.20 and v1.21 deployed on the same day, so v1.20's window in the SI-04 comparison is empty, as v1.1's is. No production position was entered on 9–11, 16, 17, 29 or 30 October 2026, so no trade changes version. §13 reference: none (no AI or automation boundary touched). §15 re-run: 124 files cite a `strategy_rules.md` version; the only citations of v1.29 or later are dated v9.21 cycle records; 0 actionable findings. Authorised by `claude/cycles/2026-12-29__release-v9.22/sprint_backlog.md` §Named-file writes (Strategy Rules & System Intent Owner, 2026-12-29). |
 | 1.30 | 24 December 2026 | §8.4 Known deviation (v1.17) removed: the live last-trading-day check now uses each market's exchange calendar, holidays included (ST-45, EPIC-05, v9.21, `BLG-BE-187`) — Documentation only. Rationale: the live code now does what §8.4 says, so the entry is resolved, as v1.27 did for v1.26. One small difference stays: the backtest takes one month-end from its combined US and UK price index, so in a month whose last weekday is a holiday in London only (next: August 2037) it rebalances UK positions on the US date. Impact: documentation only; no rule, parameter or backtest change, so §12.3's comparability acknowledgement does not apply. The live job moves only in a month whose last weekday is an exchange holiday (next: US and UK 28 May 2027). §13 reference: none (no AI or automation boundary touched). §15 re-run: 79 files cite a `strategy_rules.md` version; the only citation of v1.28 or later is a dated QA evidence row (v1.29, EPIC-02, v9.21); 0 actionable findings. Authorised by `claude/cycles/2026-12-22__release-v9.21/sprint_backlog.md` §Named-file writes (Strategy Rules & System Intent Owner, 2026-12-22). |
 | 1.29 | 23 December 2026 | §4.2.3 names the earnings sources, Alpha Vantage's earnings calendar and then Yahoo Finance, instead of Yahoo Finance alone (ST-12, EPIC-02, v9.21, `BLG-OPS-238`) — Documentation only. Rationale: Yahoo refused its session token to production from 2026-12-02, so US earnings dates now come from a second provider first. Impact: documentation only. The 5-day window, the WARN status and the US-only scope are unchanged, and backtests do not use earnings dates, so §12.3's comparability acknowledgement does not apply. §13 reference: none (no AI or automation boundary touched). §15 re-run: 67 files cite a `strategy_rules.md` version; none cites v1.28 or later; 0 actionable findings. Authorised by `claude/cycles/2026-12-22__release-v9.21/sprint_backlog.md` §Named-file writes (Strategy Rules & System Intent Owner, 2026-12-22). |
@@ -438,7 +439,7 @@ A position may exit under exactly four conditions.
 
 ### 8.3 Manual exit
 - User-initiated.  
-- Available at any time.
+- Available at any time, except while a detected stock split is unconfirmed (§9.1): confirm the split first.
 
 ### 8.4 Month-end rebalance exit
 - Evaluated once, on the last trading day of each calendar month.  

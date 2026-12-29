@@ -120,6 +120,7 @@ DOCUMENTATION_ONLY_VERSIONS = frozenset({
     "1.29",  # §4.2.3 names the earnings sources (ST-12, EPIC-02, v9.21, BLG-OPS-238)
     "1.30",  # §8.4 Known deviation (v1.17) removed: exchange holidays modelled (ST-45, EPIC-05, v9.21, BLG-BE-187)
     "1.31",  # Change Log rows 1.17 and 1.20 dated to their deploy dates (ST-50, EPIC-03, v9.22, BLG-BE-203)
+    "1.32",  # §8.3 cross-references §9.1's exit refusal (ST-56, EPIC-03, v9.22, BLG-SPEC-243)
 })
 
 
