@@ -35,7 +35,9 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parent.parent / "backend"
 EXCLUDED_DIRS = {".venv", "venv", "site-packages", "__pycache__", "node_modules",
                  # Test code and fixture generators, not part of the running app.
-                 "mutmut_pilot_tests", "test_data"}
+                 "mutmut_pilot_tests", "test_data",
+                 # mutmut output: whole copies of backend/, git-ignored.
+                 "mutants"}
 
 
 def _backend_sources():

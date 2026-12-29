@@ -113,6 +113,7 @@ rm -rf mutants                 # a stale mutants/ gets copied into the next run 
 python3 -m pip install mutmut   # not a pinned dependency; install ad hoc
 python3 -m mutmut run           # uses backend/setup.cfg's [mutmut] section
 python3 -m mutmut results --all true
+rm -rf mutants                 # once the results are read: it holds whole copies of backend/, which slow or break scans of backend/
 python3 -m pip uninstall -y mutmut libcst textual setproctitle linkify-it-py mdit-py-plugins
 ```
 

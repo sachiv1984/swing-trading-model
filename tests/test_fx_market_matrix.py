@@ -238,7 +238,7 @@ def test_no_new_inline_native_entry_fallback():
     added: call position_service.native_entry_price() instead (BLG-BE-208)."""
     found = {}
     for path in (REPO_ROOT / "backend").rglob("*.py"):
-        if ".venv" in path.parts or "site-packages" in path.parts:
+        if {".venv", "site-packages", "mutants"}.intersection(path.parts):
             continue
         count = len(_INLINE_PATTERN.findall(path.read_text(encoding="utf-8")))
         if count:

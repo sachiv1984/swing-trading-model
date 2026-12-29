@@ -16,7 +16,7 @@ import pytest
 
 BACKEND = Path(__file__).resolve().parent.parent / "backend"
 MODULE = BACKEND / "ai_models.py"
-EXCLUDED_DIRS = {".venv", "venv", "site-packages", "__pycache__", "node_modules"}
+EXCLUDED_DIRS = {".venv", "venv", "site-packages", "__pycache__", "node_modules", "mutants"}
 
 # A model ID literal: claude-<family>... (not e.g. "claude-audit-log").
 MODEL_LITERAL_RE = re.compile(r"claude-(?:haiku|sonnet|opus|fable|mythos|instant|\d)[\w.-]*")

@@ -49,7 +49,7 @@ def written_event_types(sources) -> set:
 
 def backend_sources():
     for path in BACKEND.rglob("*.py"):
-        if ".venv" in path.parts or "site-packages" in path.parts:
+        if {".venv", "site-packages", "mutants"}.intersection(path.parts):
             continue
         yield path.read_text(encoding="utf-8")
 

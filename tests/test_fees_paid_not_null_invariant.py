@@ -202,7 +202,7 @@ def positions_insert_problems(sql, label):
 
 def _seed_files():
     return sorted(p for base in ("backend", "scripts") for p in (ROOT / base).rglob("*.sql")
-                  if ".venv" not in p.parts and "node_modules" not in p.parts)
+                  if not {".venv", "node_modules", "mutants"}.intersection(p.parts))
 
 
 def test_repo_seeds_supply_fees_paid():
