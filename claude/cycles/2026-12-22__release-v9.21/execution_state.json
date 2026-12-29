@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T15:53:50Z",
+  "last_updated_utc": "2026-12-29T15:57:51Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -2507,7 +2507,8 @@
     "2026-12-29T15:27:02Z: EPIC-06 ST-62 follow-up: first post-merge main Pytest run 52542996597 passed all 1,947 tests. Shard test phases 186/168/138/144/138/162/204/144 s, mean 160, slowest 27% over the mean, against the 20% target in BLG-QA-241, which needs three main runs.",
     "2026-12-29T15:27:02Z: EPIC-08 code review: 5 findings, all fixed in e0d6e17c9. Scans of backend/ now skip the leftover backend/mutants/ folder (00e932654), raised by the user in session.",
     "2026-12-29T15:39:00Z: PR #2517 agent-mediated review: 2 gaps (ST-78 document versions, ST-80 missing job rows), both fixed in 8140cce99 at the user's request.",
-    "2026-12-29T15:53:50Z: EPIC-08 merged (PR #2517, 4871236a2). Orphaned post-merge commit check: none on the branch. No EPIC is pending, so no sibling sync was needed."
+    "2026-12-29T15:53:50Z: EPIC-08 merged (PR #2517, 4871236a2). Orphaned post-merge commit check: none on the branch. No EPIC is pending, so no sibling sync was needed.",
+    "2026-12-29T15:57:51Z: BLG-BE-251 (P1) accepted by the user as Product Owner and Director of Quality. Carry to sprint close as outstanding: its production check of the 2026-12-31 month-end, from 2027-01-01. The ranking comes from daily-snapshot.yml, which failed on 2026-12-18, 2026-12-23 (GitHub billing or spending limit) and 2026-12-25 (HTTP 429). A ranking completed by the end of 2027-01-04 UTC counts, and the exit check retries until 2027-01-07."
   ],
   "sealed": false,
   "sealed_utc": null
