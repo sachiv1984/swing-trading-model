@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T20:53:19Z",
+  "last_updated_utc": "2026-12-29T20:54:15Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -1224,8 +1224,8 @@
       "title": "CI Capacity and Speed",
       "status": "done",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2639,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-04.md",
       "test_scenarios": [
