@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.2.0
-**Last Updated:** 2026-10-30 (ST-22, EPIC-03, v9.14, BLG-BE-163 — POST /trade-plans/{plan_id}/generate-thesis retired (404); this is now the only thesis-generation contract, documenting generate-plan); prior — 2026-10-08 (ST-32, EPIC-05, v9.11, BLG-SPEC-175 — error example corrected to the canonical {status, message} envelope the code returns); prior — 2026-05-28; prior history retained — see prior entries in version control
+**Version:** 2.3.0
+**Last Updated:** 2026-12-29 (BLG-BE-256, v9.21 — JSON format enforced by the API; regime and R-target only as sent; unreadable replies logged and costed); prior — 2026-10-30 (ST-22, EPIC-03, v9.14, BLG-BE-163 — POST /trade-plans/{plan_id}/generate-thesis retired (404); this is now the only thesis-generation contract, documenting generate-plan); prior — 2026-10-08 (ST-32, EPIC-05, v9.11, BLG-SPEC-175 — error example corrected to the canonical {status, message} envelope the code returns); prior history retained — see prior entries in version control
 **Shipped:** v4.0 — ST-12, EPIC-03, cycle 2026-05-22__release-v4.0
 **Supersedes:** docs/specs/api_contracts/gemini_thesis_generation.md v2.0.0 (renamed in v4.2 ST-08; the superseded file was deleted in v9.14 ST-22)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
@@ -117,11 +117,11 @@ When the Anthropic API key is configured and the API call succeeds:
     "entry_rationale": "Price holding above the 200 SMA with ATR expanding at 1.8x baseline; momentum at +4.2% with regime firmly Risk On.",
     "confirmation_criteria": "Volume > 1.5x average on breakout candle; RSI below overbought territory; price does not close back below breakout level.",
     "early_exit_conditions": "Close below 200 SMA; regime flips to Risk Off; price retraces more than 1 ATR from entry.",
-    "regime_context_at_entry": "risk_on",
+    "regime_context_at_entry": "Risk-on regime.",
     "r_target": 2.5
   },
   "model_version": "claude-haiku-4-5-20251001",
-  "prompt_version": "v3.0"
+  "prompt_version": "v3.1"
 }
 ```
 
@@ -132,7 +132,7 @@ When the Anthropic API key is configured and the API call succeeds:
 | available | boolean | Always `true` when generation succeeded |
 | fields | object | Generated plan fields (see sub-schema below) |
 | model_version | string | Claude model ID used (e.g. `claude-haiku-4-5-20251001`, pinned in `backend/ai_models.py` — ST-09, v9.11). Matches `MODEL_VERSION` in `gemini_service.py`. |
-| prompt_version | string | Internal prompt template version (e.g. `v3.0`) |
+| prompt_version | string | Internal prompt template version (e.g. `v3.1`) |
 
 **Note on usage fields:** Token counts (`input_tokens`, `output_tokens`) and cost are written to `claude_audit_log`, not returned in this response. Query `GET /ai/claude-audit-log` for per-call usage data.
 
@@ -144,14 +144,23 @@ When the Anthropic API key is configured and the API call succeeds:
 | entry_rationale | string | Specific entry rationale |
 | confirmation_criteria | string | Entry confirmation criteria |
 | early_exit_conditions | string | Conditions for early exit |
-| regime_context_at_entry | string | Regime label at time of generation |
-| r_target | number \| null | Target R-multiple, or null if not determinable |
+| regime_context_at_entry | string \| null | One sentence on the regime in `signal_data.regime`; `null` when the request gives none (v2.3.0), so the form keeps the app's own regime |
+| r_target | number \| null | The request's own `r_target`, else `signal_data.r_target`, else `null` (v2.3.0). Never written by the model |
+
+---
+
+### What the model is held to (v2.3.0, BLG-BE-256)
+
+- The request sends the reply's JSON schema in `output_config.format`, so the API enforces the shape.
+- A parameter the request leaves out is sent to the model as "not set" (prices, stop method, shares, R-target, risk per share) or "None" (signal data). The model is told to say so and never to supply a value, and not to call the entry price support, resistance or a breakout level.
+- Prices are sent in the plan's currency: `£` for `UK`, `$` otherwise.
+- **Unreadable reply** (`not_json`, `not_an_object`, `empty`, `cut_off`, `refusal`): the response is `available: false` with `"Claude returned non-JSON response"`. The reason is logged at WARNING without the reply's text, and the call is recorded in `claude_audit_log` with its cost and `compliance_check_result = 'fail_unreadable:<reason>'`.
 
 ---
 
 ### Response (200 — Plan unavailable)
 
-When the Anthropic API key is absent or the API call fails:
+When the Anthropic API key is absent, the API call fails, or the reply can't be read:
 
 ```json
 {
@@ -189,6 +198,7 @@ When the Anthropic API key is absent or the API call fails:
 | Plan generated successfully | 200 | `true` | Normal path |
 | API key not configured | 200 | `false` | Graceful degradation |
 | Anthropic API error | 200 | `false` | Graceful degradation |
+| Unreadable reply | 200 | `false` | Logged and costed (v2.3.0) |
 | Server error | 500 | — | Unexpected failure |
 
 ---
@@ -197,6 +207,7 @@ When the Anthropic API key is absent or the API call fails:
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 2.3.0 | 2026-12-29 | BLG-BE-256 (hotfix, v9.21): the API enforces the reply's JSON format; `regime_context_at_entry` is `null` unless the request gives a regime; `r_target` is the request's own; missing parameters are sent as "not set"; prices carry the plan's currency; unreadable replies are logged and costed. Prompt v3.1. |
 | 2.2.0 | 2026-10-30 | ST-22 (EPIC-03, v9.14, BLG-BE-163): `POST /trade-plans/{plan_id}/generate-thesis` retired: route, `generate_setup_thesis()` and its prompt removed; the path returns 404. Its section is removed; the superseded duplicate `gemini_thesis_generation.md` is merged into this file and deleted, so this is the only thesis-generation contract and documents `POST /trade-plans/generate-plan`. |
 | 2.1.2 | 2026-10-08 | ST-32 (EPIC-05, v9.11, BLG-SPEC-175): 404 example corrected to the standard error envelope the route returns. (2.1.1 is EPIC-01's ST-09.) |
 | 2.1.1 | 2026-10-08 | ST-09 (EPIC-01, v9.11, BLG-BE-142): Model is the pinned snapshot `claude-haiku-4-5-20251001` from `backend/ai_models.py`, replacing the floating alias `claude-haiku-4-5`. |

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-255); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-254); prior — 2026-12-24 (PR #2511 merged — BLG-FE-375 completed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-256); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-255); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-254); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9277,5 +9277,30 @@ BLG-FE-374 shows `**word**` as bold, but the AI also writes `*word*` for italic,
 **Acceptance Criteria**
 - Tests show the stored P&L matches the stored price after the nightly job, for UK and US positions, during and after grace
 - On staging, after a nightly run, the briefing's P&L matches the Positions page at the same price
+
+---
+
+### BLG-BE-256 — Make "Improve with AI" always return a readable plan
+**Priority:** P2 (Medium)
+**Type:** Backend / AI
+**Owner:** Backend Engineering Patterns Owner; AI Compliance & Governance Officer
+**Source:** Post-merge check of BLG-TECH-25 (ST-48, EPIC-05, cycle `2026-12-22__release-v9.21`); draft approved by the user — 2026-12-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+On staging on 2026-12-29, "Improve with AI" with a ticker and setup type but no prices failed with "Claude returned non-JSON response"; with prices it worked. `generate_full_plan` (`backend/services/gemini_service.py`) relies on the prompt alone to get JSON, so any extra text makes it fail, and a failed reply is neither logged nor costed. With no signal data the AI also states a market regime and price levels it wasn't given. The page never sends a regime, yet the AI's invented one replaces the app's own regime when the plan is saved.
+
+**Scope**
+- Have the API enforce the JSON format
+- Tell the AI to say when a price, the regime or the signal isn't known, never to invent one, and not to call the entry price support or resistance unless the data says so
+- Keep the app's own regime when none was sent to the AI
+- Log why a reply couldn't be read, without its text, and record its cost
+- Send the AI the right currency for UK plans and the right name for the 50-day average
+
+**Acceptance Criteria**
+- Tests: the request carries the format, and an unreadable or cut-off reply is logged and its cost recorded
+- On staging, `AAPL` with and without prices fills the form, with no invented prices
+- On staging, a plan without a signal claims no regime, resistance or momentum
 
 ---

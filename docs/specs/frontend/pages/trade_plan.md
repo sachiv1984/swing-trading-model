@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.39
-**Last Updated:** 2026-12-22 (BLG-FE-361, PR #2408 review, v9.20 — §5e: "Update Plan" after a first save on the create page follows the edit rules); prior — 2026-12-22 (EPIC-05 QA review, v9.20 — §5e: the null-when-no-result sentence scoped to create, matching the v1.37 edit rules); prior — 2026-12-22 (ST-29, EPIC-05, v9.20, BLG-FE-277 — §5e clear-on-edit built; DEV-v9.16-ST05-01 resolved); prior history retained — see prior entries in version control
+**Version:** 1.40
+**Last Updated:** 2026-12-29 (BLG-FE-287, BLG-BE-256, v9.21 — §5b: message when no draft comes back; the app's regime is kept); prior — 2026-12-22 (BLG-FE-361, PR #2408 review, v9.20 — §5e: "Update Plan" after a first save on the create page follows the edit rules); prior — 2026-12-22 (EPIC-05 QA review, v9.20 — §5e: the null-when-no-result sentence scoped to create, matching the v1.37 edit rules); prior history retained — see prior entries in version control
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -276,6 +276,9 @@ Feedback is persisted per generation (recommended: `thesis_feedback` field on th
 | Feedback given | Selected option highlighted, both disabled, transient confirmation text |
 | Thesis edited after feedback | Control hidden (existing `isAiDraft → false` on edit) |
 | Draft regenerated | Feedback control resets to unrated |
+| No draft came back (v1.40, BLG-FE-287) | Any answer without a draft (`available: false`, an HTTP error, no connection) shows "AI drafting is unavailable right now. The form was not changed." below the field label row (`role="alert"`, `ai-draft-error`). The form is unchanged. The message clears on the next click of the button |
+
+**Regime (v1.40, BLG-BE-256):** the page sends no regime with the request, so the draft's Regime Context is `null` and the form keeps the app's own regime. Before v1.40 the model's guess replaced it on save.
 
 ---
 
@@ -820,6 +823,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.40 | 2026-12-29 | BLG-FE-287 and BLG-BE-256 (hotfix, v9.21): §5b.2 gains the "no draft came back" message, and the draft no longer replaces the app's regime. |
 | 1.39 | 2026-12-22 | BLG-FE-361 (PR #2408 review, EPIC-05, v9.20): §5e says that "Update Plan" after a first save on the create page follows the edit rules (a `PUT`), as the form now does. No rule change. |
 | 1.38 | 2026-12-22 | ST-29 QA review (EPIC-05, v9.20): §5e's opening sentence scoped to create; on edit the rules after it apply (null only when Planned Shares is empty; omitted while loading or failed). Wording only, no rule change. |
 | 1.37 | 2026-12-22 | ST-29, EPIC-05, v9.20, BLG-FE-277: §5e's clear-on-edit is built and narrowed by owner ruling (2026-12-22): cleared only when Planned Shares is empty; while loading or after an error the stored result is kept; a linked plan's snapshot is replace-only. Known Deviations DEV-v9.16-ST05-01 resolved. No UI change. |

@@ -118,10 +118,11 @@ class TestEachAiEndpointUnchangedBySamplingFailure:
         from services import gemini_service
         fields = {"setup_thesis": "Thesis.", "entry_rationale": "Why.", "early_exit_conditions": "When."}
         with patch.object(gemini_service, "ANTHROPIC_API_KEY", "k"), \
-             patch.object(gemini_service, "_call_claude", return_value=(json.dumps(fields), MagicMock())), \
+             patch.object(gemini_service, "_call_claude", return_value=(json.dumps(fields), MagicMock(), "end_turn")), \
              patch.object(gemini_service, "_log_audit"):
             ok, imp, hook = _run_three_ways(lambda: gemini_service.generate_full_plan("AAPL"))
-        assert ok["available"] is True and ok["fields"] == fields
+        assert ok["available"] is True
+        assert ok["fields"] == {**fields, "r_target": None, "regime_context_at_entry": None}
         assert ok == imp == hook
 
     def test_post_trade_debrief(self):

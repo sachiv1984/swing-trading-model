@@ -801,6 +801,59 @@ test('SC-TP-23b: feedback control appears after "Improve with AI" (Claude draft)
   await expect(page.getByTestId('thesis-feedback-not-useful')).toBeVisible();
 });
 
+// BLG-FE-287: a click that produces no draft says so and changes nothing.
+for (const [name, status, body] of [
+  ['available: false', 200, { status: 'ok', data: { available: false, error: 'Claude returned non-JSON response' } }],
+  ['a 500', 500, { status: 'error', message: 'boom' }],
+]) {
+  test(`SC-TP-33 (${name}): "Improve with AI" says it is unavailable and leaves the form alone`, async ({ page }) => {
+    await gotoTradePlanForAi(page);
+    await page.route(`${API}/trade-plans/generate-plan`, (route) =>
+      route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+    );
+    await page.getByTestId('setup-thesis-textarea').fill('My own thesis.');
+    await expect(page.getByTestId('ai-draft-error')).toHaveCount(0);
+
+    await page.getByTestId('improve-with-ai-btn').click();
+    await expect(page.getByTestId('ai-draft-error')).toHaveText(
+      'AI drafting is unavailable right now. The form was not changed.'
+    );
+    await expect(page.getByTestId('setup-thesis-textarea')).toHaveValue('My own thesis.');
+    await expect(page.getByTestId('ai-draft-badge')).toHaveCount(0);
+
+    // A later attempt that works clears the message and fills the form.
+    await mockImproveWithAi(page);
+    await page.getByTestId('improve-with-ai-btn').click();
+    await expect(page.getByTestId('setup-thesis-textarea')).toHaveValue(GENERATE_PLAN_RESPONSE.data.fields.setup_thesis);
+    await expect(page.getByTestId('ai-draft-error')).toHaveCount(0);
+  });
+}
+
+test('SC-TP-34: a draft with no regime keeps the regime the app recorded', async ({ page }) => {
+  await gotoTradePlanForAi(page, {
+    improveWithAi: {
+      ...GENERATE_PLAN_RESPONSE,
+      data: {
+        ...GENERATE_PLAN_RESPONSE.data,
+        fields: { ...GENERATE_PLAN_RESPONSE.data.fields, regime_context_at_entry: null, r_target: null },
+      },
+    },
+  });
+  // The app has a regime of its own to keep.
+  await mockMarketStatus(page, { status: 'ok', data: { regime_status: 'risk_off' } });
+  await page.reload();
+  let saved = null;
+  await page.route(`${API}/trade-plans`, (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    saved = route.request().postDataJSON();
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: { id: 'p1' } }) });
+  });
+  await page.getByTestId('improve-with-ai-btn').click();
+  await expect(page.getByTestId('ai-draft-badge')).toBeVisible();
+  await page.getByRole('button', { name: /Save Plan/i }).click();
+  await expect.poll(() => saved?.regime_context_at_entry).toBe('risk_off');
+});
+
 test('SC-TP-23c: selecting "Useful" highlights it, disables both options, and shows the confirmation', async ({ page }) => {
   await gotoTradePlanForAi(page, { improveWithAi: true });
 

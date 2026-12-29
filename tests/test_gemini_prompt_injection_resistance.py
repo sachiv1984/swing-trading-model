@@ -83,6 +83,7 @@ def _usage_response(text):
     resp = MagicMock()
     resp.content = [MagicMock(text=text)]
     resp.usage = MagicMock(input_tokens=10, output_tokens=5)
+    resp.stop_reason = "end_turn"
     return resp
 
 

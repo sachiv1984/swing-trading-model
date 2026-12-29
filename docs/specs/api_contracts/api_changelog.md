@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.58.0
-**Last Updated:** 2026-12-24 (EPIC-05, v9.21 — v9.21.0 entry: signal_endpoints.md v1.16, position_endpoints.md v2.31.0, red_flag_journal.md v1.3.0, trade_endpoints.md v2.14.0, reports_endpoints.md v0.24); prior — 2026-12-24 (BLG-FE-375 — v9.21.0 entry: ai_endpoints.md v1.48); prior — 2026-12-24 (BLG-AI-50 — v9.21.0 entry: ai_endpoints.md v1.47); prior history retained — see prior entries in version control
+**Version:** 1.60.0
+**Last Updated:** 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior — 2026-12-24 (EPIC-05, v9.21 — v9.21.0 entry: signal_endpoints.md v1.16, position_endpoints.md v2.31.0, red_flag_journal.md v1.3.0, trade_endpoints.md v2.14.0, reports_endpoints.md v0.24); prior — 2026-12-24 (BLG-FE-375 — v9.21.0 entry: ai_endpoints.md v1.48); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
+
+### ai_thesis_generation.md — v2.3.0 (UPDATED)
+
+**EPIC:** none (hotfix after EPIC-05)
+**ST:** none (BLG-BE-256)
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /trade-plans/generate-plan | The API enforces the reply's JSON format. `regime_context_at_entry` is `null` unless the request gives a regime, and `r_target` is the request's own. Unreadable replies are logged and costed (BLG-BE-256). |
 
 ### signal_endpoints.md — v1.16 (UPDATED)
 

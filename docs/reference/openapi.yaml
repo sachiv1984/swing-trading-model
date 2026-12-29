@@ -2,7 +2,8 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.71.0
+  version: 3.71.1
+  # v3.71.1 (2026-12-29, BLG-BE-256, v9.21): POST /trade-plans/generate-plan regime_context_at_entry is nullable. No new path.
   # v3.71.0 (2026-12-23, ST-01/ST-02, EPIC-01, v9.21, BLG-BE-207): GET /positions gains stop_distance_r and stop_is_stored; POST /signals/generate
   # with non-default settings does not set the month-end ranking. No new path.
   # v3.70.0 (2026-12-23, ST-02, EPIC-01, v9.21, BLG-FEAT-106): GET /positions gains open_r. No new path.
@@ -6050,8 +6051,8 @@ paths:
         confirmation_criteria, early_exit_conditions, regime_context_at_entry, r_target)
         from a ticker and optional signal data. No existing plan record required.
         Returns available=true with fields on success; available=false with error on
-        graceful degradation (no API key or API failure).
-        Canonical contract: docs/specs/api_contracts/ai_thesis_generation.md v2.1.0
+        graceful degradation (no API key, API failure or unreadable reply).
+        Canonical contract: docs/specs/api_contracts/ai_thesis_generation.md v2.3.0
       tags: [Trade Plans]
       requestBody:
         required: true
@@ -6098,7 +6099,7 @@ paths:
                       entry_rationale: { type: string }
                       confirmation_criteria: { type: string }
                       early_exit_conditions: { type: string }
-                      regime_context_at_entry: { type: string }
+                      regime_context_at_entry: { type: string, nullable: true }
                       r_target: { type: number, nullable: true }
                   model_version: { type: string }
                   prompt_version: { type: string }
