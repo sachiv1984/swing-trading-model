@@ -81,6 +81,12 @@ def test_p1_and_a_source_that_names_only_the_version_fail(repo):
     assert repo.check().returncode == 1
 
 
+@pytest.mark.parametrize("source", ["ST-12 (EPIC-02) — 2026-12-23", "User report — 2026-12-23"])
+def test_a_source_that_names_no_cycle_counts_as_this_one(repo, source):
+    repo.file_item(source=source)
+    assert repo.check().returncode == 1
+
+
 def test_passes_once_the_row_names_the_item(repo):
     repo.file_item()
     repo.write(QA, "# QA\n\n## Merge Gate Confirmations\n\n- **P1/P2 found defects filed during this EPIC:** "

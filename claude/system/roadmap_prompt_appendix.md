@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — STEP 9 writes the two history rows; the effort-weighted script takes `--window`); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — Part A STEP 11.2 action-now step runs the staged size budget check); prior — 2026-11-03 (BLG-GOV-393, Head of Specs Team, user-directed — Part A STEP 11.2: every deferred patch files a tracking backlog item); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — STEP 9 writes the two history rows; the effort-weighted script takes `--window`); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — Part A STEP 11.2 action-now step runs the staged size budget check); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -377,7 +377,7 @@ On 2026-10-16 (roadmap rebalance `2026-10-16__scheduled` STEP -1.5, Head of Spec
 
 ### STEP 2.4 — Sustained Advisory tier
 
-**Mandatory pull-forward on sustained Advisory tier (added v9.9 — ST-04, BLG-GOV-268, mirrors the Skill-Silo sustained-failure clause in §7.1):** Read the last several rows of `claude/roadmap/product_value_ratio_history.md` (not `decision_log.md` prose) to determine the consecutive-readings count. If the ratio has remained in the **Advisory band (0.30–0.49)** for **3 or more consecutive readings** (neither Healthy ≥0.50 nor Alert <0.30), the "Facilitator surfaces in STEP 8" action becomes a **mandatory scope requirement**: the Product Owner must commit **at least 1 build-and-ship-shaped U-item** at the next release, using the same content-based test as §7.1. Full rationale: `roadmap_prompt_appendix.md` §STEP 2.4.
+**Mandatory pull-forward on sustained Advisory tier (added v9.9 — ST-04, BLG-GOV-268, mirrors the Skill-Silo sustained-failure clause in §7.1):** Read the last several rows of `claude/roadmap/product_value_ratio_history.md` (not `decision_log.md` prose), plus the row just computed (not in the file until STEP 9), to determine the consecutive-readings count. If the ratio has remained in the **Advisory band (0.30–0.49)** for **3 or more consecutive readings** (neither Healthy ≥0.50 nor Alert <0.30), the "Facilitator surfaces in STEP 8" action becomes a **mandatory scope requirement**: the Product Owner must commit **at least 1 build-and-ship-shaped U-item** at the next release, using the same content-based test as §7.1. Full rationale: `roadmap_prompt_appendix.md` §STEP 2.4.
 
 ### STEP 3.1 — Scale-appropriate methodology
 

@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.22
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — references to moved Sprint Execution steps name the appendix); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — STEP 6.5 runs read-only production checks); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — STEP 4.1: a filed item's AC names the executing cycle's QA evidence log, not this cycle's sealed files (LL-v9.19-Release-03)); prior history retained — see prior entries in version control
+**Version:** 3.23
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — STEP 6.5 stop check skips grace and split-pending positions); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — references to moved Sprint Execution steps name the appendix); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — STEP 6.5 runs read-only production checks); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -457,9 +457,9 @@ Confirm on production what CI and staging cannot. Run these through the read-onl
 |---|----------|-------|
 | 1 | US earnings data is fresh | `SELECT last_attempt_at, fetched_at, (SELECT COUNT(*) FROM jsonb_object_keys(dates)) AS symbols FROM us_earnings_calendar;` |
 | 2 | Nightly jobs ran and passed | `SELECT job_name, last_run_utc, last_status, last_error FROM nightly_job_runs ORDER BY job_name;` |
-| 3 | Stops were recalculated | `SELECT COUNT(*) AS open_positions, COUNT(stop_calculated_at) AS recalculated, MIN(stop_calculated_at) AS oldest FROM positions WHERE status = 'open';` |
+| 3 | Stops were recalculated | `SELECT COUNT(*) AS due, COUNT(*) FILTER (WHERE p.stop_calculated_at::date >= r.last_run_utc::date) AS recalculated, MIN(p.stop_calculated_at) AS oldest FROM positions p JOIN nightly_job_runs r ON r.job_name = 'trailing_stop' WHERE p.status = 'open' AND p.entry_date::date + 10 <= r.last_run_utc::date AND NOT EXISTS (SELECT 1 FROM position_split_adjustments s WHERE s.position_id = p.id AND s.confirmed_at IS NULL);` |
 
-Expected: (1) `fetched_at` within 2 days and `symbols` above 0; (2) every job `ok`, last run on the latest scheduled day; (3) `recalculated` equals `open_positions`, `oldest` on the latest trading day. The earnings `data_status` value is computed per request and not stored, so query 1 reads the stored calendar behind it.
+Expected: (1) `fetched_at` within 2 days and `symbols` above 0; (2) every job `ok`, last run on the latest scheduled day; (3) `recalculated` equals `due`. `due` leaves out positions the job skips by rule: those in the 10-day grace period at its last run (`strategy_rules.md` §6.3) and those with a split to confirm (§9.1). If `due` is 0, record "not run: no position due". The earnings `data_status` value is computed per request and not stored, so query 1 reads the stored calendar behind it.
 
 **Planned set:** run each row of `sprint_backlog.md`'s `## Production-only ACs` table whose time has come. Leave a later one to its tracking backlog item.
 

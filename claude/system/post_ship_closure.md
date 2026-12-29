@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.58
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-88, BLG-GOV-394 — new STEP 12.8 appends the closed cycle's role-share row); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-85, BLG-GOV-381 — split into a core and `post_ship_closure_appendix.md`); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-77, BLG-GOV-424 — §5 state-pointer sync: open and deferred escalations only; resolved ones are archived); prior history retained — see prior entries in version control
+**Version:** 2.59
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — archive file staged at STEP 13); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-88, BLG-GOV-394 — new STEP 12.8 appends the closed cycle's role-share row); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-85, BLG-GOV-381 — split into a core and `post_ship_closure_appendix.md`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/post_ship_closure_appendix.md` — the full wording of the parts cited as "appendix §…". §5.1 and §6 are mandatory reading when their condition is met; the rest is background. Where the two differ, this file governs.
@@ -117,6 +117,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 - `claude/cycles/<cycle_id>/closure_record.md` (create at close)
 - `claude/cycles/<cycle_id>/closure_state.json` (create at STEP 0; update at batch checkpoints)
 - `.claude_current_state.json` (status update only)
+- `claude/escalations/resolved_archive.json` (by `archive_resolved_escalations.py` only)
 - `docs/governance/ai_output_review.md` (Register rows only — STEP 12.7)
 - `claude/roadmap/role_share_history.md` (the closed cycle's row, breakdown and rolling-aggregate line only — STEP 12.8)
 
@@ -782,6 +783,7 @@ git add claude/cycles/<cycle_id>/lessons_learnt_closure.md
 git add claude/cycles/<cycle_id>/closure_record.md
 git add claude/cycles/<cycle_id>/closure_state.json
 git add .claude_current_state.json
+git add claude/escalations/resolved_archive.json (if modified)
 git commit -m "[GOVERNANCE] Post-ship closure complete: <cycle_id> — v<X.Y>"
 git push origin <current-branch>
 ```

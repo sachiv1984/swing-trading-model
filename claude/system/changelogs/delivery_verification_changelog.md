@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 3.23 | 2026-12-29 | EPIC-08 code review fix (v9.21): STEP 6.5 query 3 counts only positions the nightly job recalculates, so a position in grace or with a split to confirm is not reported as a failed check |
 | 3.22 | 2026-12-29 | ST-83 (BLG-GOV-379): four references to Sprint Execution §3.2.A, STEP 5.1 and STEP 5.3A now name `execution_prompt_appendix.md`. |
 | 3.21 | 2026-12-29 | ST-80 (BLG-QA-293): new STEP 6.5 runs three fixed read-only production queries (US earnings calendar, nightly jobs, stop recalculation) and the sprint's planned production-only checks through the read-only Supabase MCP server. Each query is shown to the user before it runs, and results go in `verification_report.md` §7. |
 | 3.20 | 2026-12-17 | Post-ship closure `2026-12-10__release-v9.19` STEP 8, immediate lessons-learnt action (LL-v9.19-Release-03): STEP 4.1 — any item this engine files asks for its result in the QA evidence log of the cycle that executes it, never in the filing cycle's files, which are sealed at post-ship closure. `BLG-OPS-224` (filed at v9.18 verification) named v9.18's `delegation_log.md` and was met at v9.19 only through its fallback wording. The `backlog-add` skill's Acceptance Criteria field note says the same. |

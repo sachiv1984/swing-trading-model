@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 9.42
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — §7.3 reports P3-parked beside the ready-pool gap); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — history rows are computed read-only and appended at STEP 9; the effort-weighted script takes `--window`); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-34, BLG-GOV-200 — STEP 7.1 takes the Skill-Silo reading and trend from `scripts/skill_silo_trend.py` and its per-rebalance record); prior history retained — see prior entries in version control
+**Version:** 9.43
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — §7.3 reports P3-parked beside the ready-pool gap); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — history rows are computed read-only and appended at STEP 9; the effort-weighted script takes `--window`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -361,7 +361,7 @@ Record the classification table and computed ratio in `run_manifest.md` under `#
 
 **Effort-weighted reading (ST-34, v9.11, BLG-GOV-355 / BLG-GOV-339):** in the same History row, fill `Effort-weighted Ratio` (3 decimals): effort-days of U stories ÷ effort-days of U+G+D+P stories, over the same window and tags. Weight each story by the `**Estimated effort:**` line under its `#### ST-xx` block in its own cycle's `sprint_backlog.md`, converted to days with the normalisation table in `docs/specs/metrics_definitions.md` Appendix F ("1. Effort-weighted PVR"). Exclude from numerator and denominator any story with no such block, no effort line, or a value the table does not cover; never assume a weight. Record the coverage (e.g. `153/155`) and the excluded IDs in `run_manifest.md`; if no story can be weighted, write `—` and give the reason. Run `python3 scripts/compute_effort_weighted_pvr.py --window v<A>-v<B>`; it prints the reading, the coverage and the excluded IDs, and exits 2 if it cannot resolve the window (then compute by hand). The manual method is authoritative. Record both readings under `## Product Value Ratio Diagnostic`. The effort-weighted reading is diagnostic only: tiers, the Alert and the sustained-Advisory rule use the story-count ratio.
 
-**Mandatory pull-forward on sustained Advisory tier (v9.9, ST-04, BLG-GOV-268):** if `product_value_ratio_history.md` shows the ratio in the Advisory band (0.30–0.49) for 3 or more consecutive readings, the Product Owner must commit **at least 1 build-and-ship-shaped U-item** at the next release (same content test as §7.1).
+**Mandatory pull-forward on sustained Advisory tier (v9.9, ST-04, BLG-GOV-268):** if the rows of `product_value_ratio_history.md` plus the row just computed (not in the file until STEP 9) show the ratio in the Advisory band (0.30–0.49) for 3 or more consecutive readings, the Product Owner must commit **at least 1 build-and-ship-shaped U-item** at the next release (same content test as §7.1).
 
 ---
 

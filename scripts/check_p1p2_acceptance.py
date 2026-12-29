@@ -10,7 +10,8 @@ such items reached sprint close without one. This check fails when all hold:
   - the change adds a `### BLG-...` item to claude/backlog/backlog.md;
   - its `**Priority:**` is P0, P1 or P2;
   - its `**Source:**` names the active cycle, by cycle ID or by version
-    (`v9.21` for `2026-12-22__release-v9.21`);
+    (`v9.21` for `2026-12-22__release-v9.21`), or names no cycle at all: an
+    item filed while the cycle is executing belongs to it unless it says otherwise;
   - no `P1/P2 found ...` line (or the list or table under it) in a
     `## Merge Gate Confirmations` section of that cycle's qa_evidence_EPIC-*.md
     names its ID.
@@ -45,6 +46,8 @@ ITEM = re.compile(r"^### (BLG-[A-Z]+-[A-Z]?\d+)\b.*?(?=^#{1,3} |\Z)", re.MULTILI
 PRIORITY = re.compile(r"(?:^|\|[ \t]*)\*\*Priority:\*\*\s*(P[0-2])\b", re.MULTILINE)
 SOURCE = re.compile(r"(?:^|\|[ \t]*)\*\*Source:\*\*(.*?)(?=\|\s*\*\*[A-Z][\w -]*:\*\*|$)", re.MULTILINE)
 PENDING = re.compile(r"^\*\*Merge Gate row pending:\*\*\s*\d{4}-\d{2}-\d{2}\s*[-–—]\s*\S", re.MULTILINE)
+# A cycle folder ID, or a release version such as v9.20.
+ANY_CYCLE = re.compile(r"\d{4}-\d{2}-\d{2}__\w|\bv\d+\.\d+")
 BLG = re.compile(r"\bBLG-[A-Z]+-[A-Z]?\d+\b")
 ROW = re.compile(r"^(\s*)(?:[-*]\s+)?\**P1/P2 found[^:]*:\**\s*(.*)$")
 SECTION = re.compile(r"^## Merge Gate Confirmations\b.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
@@ -61,6 +64,11 @@ def names_cycle(source, cycle):
         return True
     version = re.search(r"__release-(v\d+(?:\.\d+)+)$", cycle)
     return bool(version and re.search(re.escape(version.group(1)) + r"(?![\d.]*\d)", source))
+
+
+def in_scope(source, cycle):
+    """True unless the Source line names only other cycles."""
+    return names_cycle(source, cycle) or not ANY_CYCLE.search(source)
 
 
 def accepted_ids(qa_logs):
@@ -94,7 +102,7 @@ def unaccepted(new_backlog, known_ids, cycle, qa_logs):
     out = []
     for blg, body in items(new_backlog).items():
         priority, source = PRIORITY.search(body), SOURCE.search(body)
-        if (blg not in known_ids and priority and source and names_cycle(source.group(1), cycle)
+        if (blg not in known_ids and priority and in_scope(source.group(1) if source else "", cycle)
                 and blg not in accepted and not PENDING.search(body)):
             out.append((blg, priority.group(1)))
     return out

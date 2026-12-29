@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Governance Document (Class 6)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — created: STEP 3.2, STEP 4 onward and the full wording of cited rules, moved from `execution_prompt.md` v3.106)
+**Version:** 1.1
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — autonomous sign-off limits restored; STEP 8 stages the escalation archive); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — created: STEP 3.2, STEP 4 onward and the full wording of cited rules, moved from `execution_prompt.md` v3.106); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -70,7 +70,7 @@ The autonomous class sign-off (BLG-GOV-19) is unavailable for any EPIC with fron
 **Focus and interaction-timing ACs (LL-v8.3-P3-02):** for focus moves, keyboard traps, debounce/throttle or animation-gated changes, a local or sandboxed pass is not enough. Cite a real GitHub Actions run (URL or SHA) in which the scenario passed; if none exists yet, record it as pending and re-check before merge.
 
 **Autonomous DoQ sign-off class (BLG-GOV-19):** the engine may sign without Director of Quality review only when **all four** hold:
-1. Every story has `delegation_class: autonomous`, or every story's verification is by document inspection only. Any live interaction actually used to verify (a staging or production query, a live API call) fails this criterion, whatever the AC allowed. If in doubt, treat it as unmet.
+1. Every story has `delegation_class: autonomous`; or the EPIC's primary deliverable is a governance or spec document and every story's verification is by document inspection only. The second route is closed to an EPIC with `delegated_backend` execution whose deliverable is a running system component. Any live interaction actually used to verify (a staging or production query, a live API call) fails this criterion, whatever the AC allowed. If in doubt, treat it as unmet.
 2. All AC is verifiable by code review alone.
 3. No story creates or modifies a file under `src/components/**` or `src/pages/**`, and nothing visible to users changes.
 4. The signer field reads "Sprint Execution Engine (autonomous class)", using the BLG-GOV-19 template in `qa_evidence_template.md`.
@@ -448,6 +448,7 @@ git add claude/cycles/<cycle_id>/sprint_close.md
 git add claude/cycles/<cycle_id>/lessons_learnt_cycle.md
 git add docs/System_status_report.md
 git add .claude_current_state.json
+git add claude/escalations/resolved_archive.json  (if modified)
 git commit -m "[GOVERNANCE] Sprint execution closed: <cycle_id>"
 git push origin <current-branch>
 ```
