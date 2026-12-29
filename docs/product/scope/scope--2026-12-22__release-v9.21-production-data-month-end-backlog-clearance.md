@@ -1,9 +1,14 @@
 Owner: Head of Specs Team
 Class: Planning Document (Class 4)
-Status: Active
+Status: Superseded
 Release: v9.21
 Cycle: 2026-12-22__release-v9.21
-Last Updated: 2026-12-22 (created; Release Planning `2026-12-22__release-v9.21` STEP 2)
+Last Updated: 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 4 — Active → Superseded); prior — 2026-12-22 (created; Release Planning `2026-12-22__release-v9.21` STEP 2)
+
+Superseded by: v9.21 ship — 2026-12-29
+Changelog: docs/product/changelog.md#v9.21
+Verification report: claude/cycles/2026-12-22__release-v9.21/verification_report.md
+Cycle: 2026-12-22__release-v9.21
 
 ## Release Scope — v9.21 Production Data Correctness, Month-End Visibility and Backlog Clearance
 

@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.291
-**Last Updated:** 2026-12-29 (PR #2517 review fix — `delivery_verification_prompt.md` v3.23→v3.24: source-prompt lines and §14 rows updated); prior — 2026-12-29 (EPIC-08 code review fixes, appendix — `execution_prompt_appendix.md` v1.0→v1.1: source-prompt lines and §14 rows updated); prior — 2026-12-29 (EPIC-08 code review fixes — `execution_prompt.md` v3.107→v3.108, `post_ship_closure.md` v2.58→v2.59, `delivery_verification_prompt.md` v3.22→v3.23, `roadmap_prompt.md` v9.42→v9.43, `roadmap_prompt_appendix.md` v1.4→v1.5: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
+**Version:** 4.292
+**Last Updated:** 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — v4.292); prior — 2026-12-29 (PR #2517 review fix — `delivery_verification_prompt.md` v3.23→v3.24: source-prompt lines and §14 rows updated); prior — 2026-12-29 (EPIC-08 code review fixes, appendix — `execution_prompt_appendix.md` v1.0→v1.1: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -622,7 +622,7 @@ If the gate is bypassed (Sprint Planning run without a passing design gate), thi
 
 ## 6B. Phase 1B — Release Planning
 
-**Source prompt:** `claude/system/release_planning_prompt.md` (v2.80) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
+**Source prompt:** `claude/system/release_planning_prompt.md` (v2.81) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
 **Purpose:** Translate an already-approved roadmap release into an execution-ready plan: sequencing, dependencies, acceptance gates, backlog slice, optional GitHub issues.
 
 > **This routine does NOT rebalance the roadmap.** It may not add, replace, defer, or kill initiatives. Those remain reserved for Phase 1.
@@ -767,7 +767,7 @@ amend cycle --cycle "<original_cycle_id>" --reason "<emergency-fix|hard-blocker>
 
 ## 7. Phase 2 — Sprint Planning
 
-**Source prompt:** `claude/system/sprint_planning_prompt.md` (v3.25)
+**Source prompt:** `claude/system/sprint_planning_prompt.md` (v3.26)
 **Owner:** PMO Lead  
 **Trigger:** Phase 1B complete — `.claude_current_state.json` status = `Published` (or `Validated` / `Committed`)
 
@@ -1393,7 +1393,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.291 |
+| Version | 4.292 |
 | Last Updated | 2026-12-29 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1409,9 +1409,9 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Shared Publish Gate | `claude/system/shared/publish_gate.md` v1.1 |
 | Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.43 (+ `roadmap_prompt_appendix.md`) |
 | Roadmap Engine Appendix | `claude/system/roadmap_prompt_appendix.md` v1.5 |
-| Release Engine Source | `claude/system/release_planning_prompt.md` v2.80 (+ `release_planning_prompt_appendix.md`) |
+| Release Engine Source | `claude/system/release_planning_prompt.md` v2.81 (+ `release_planning_prompt_appendix.md`) |
 | Release Engine Appendix | `claude/system/release_planning_prompt_appendix.md` v1.0 |
-| Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.25 |
+| Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.26 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
 | Execution Engine Source | `claude/system/execution_prompt.md` v3.108 (+ `execution_prompt_appendix.md`) |
 | Execution Engine Appendix | `claude/system/execution_prompt_appendix.md` v1.1 |
@@ -1420,7 +1420,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
 | Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.59 (+ `post_ship_closure_appendix.md`) |
 | Post-Ship Closure Engine Appendix | `claude/system/post_ship_closure_appendix.md` v1.0 |
-| Shared Standards | `claude/system/shared_standards.md` v3.44 (+ `shared_standards_appendix.md`) |
+| Shared Standards | `claude/system/shared_standards.md` v3.45 (+ `shared_standards_appendix.md`) |
 | Shared Standards Appendix | `claude/system/shared_standards_appendix.md` v1.0 |
 | Governance Invariants | `claude/system/invariants.md` v1.0 |
 | Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` v1.18 |
@@ -1539,6 +1539,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.292 | 2026-12-29 | **Post-ship closure `2026-12-22__release-v9.21` STEP 8 — 3 governance file(s) bumped.** `release_planning_prompt.md` v2.80→v2.81, `sprint_planning_prompt.md` v3.25→v3.26, `shared_standards.md` v3.44→v3.45. Source-prompt lines and §14 rows updated; §14 self-row and header 4.291→4.292. Authority: Head of Specs Team. |
 | 4.291 | 2026-12-29 | **PR #2517 review fix — 1 governance file(s) bumped.** `delivery_verification_prompt.md` v3.23→v3.24. Source-prompt lines and §14 rows updated; §14 self-row and header 4.290→4.291. Authority: Head of Specs Team (agent-mediated, §5.3), v9.21 ST-80. |
 | 4.290 | 2026-12-29 | **EPIC-08 code review fixes, appendix — 1 governance file(s) bumped.** `execution_prompt_appendix.md` v1.0→v1.1. Source-prompt lines and §14 rows updated; §14 self-row and header 4.289→4.290. Authority: Head of Specs Team (agent-mediated, §5.3), v9.21 ST-77, ST-83. |
 | 4.289 | 2026-12-29 | **EPIC-08 code review fixes — 5 governance file(s) bumped.** `execution_prompt.md` v3.107→v3.108; `post_ship_closure.md` v2.58→v2.59; `delivery_verification_prompt.md` v3.22→v3.23; `roadmap_prompt.md` v9.42→v9.43; `roadmap_prompt_appendix.md` v1.4→v1.5. Source-prompt lines and §14 rows updated; §14 self-row and header 4.288→4.289. Authority: Head of Specs Team (agent-mediated, §5.3), v9.21 ST-77, ST-78, ST-80, ST-82, ST-83. |

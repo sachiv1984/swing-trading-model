@@ -1,11 +1,3025 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 12, `GROOM-20261222-01` — 34 items archived: 31 v9.20 source items, `BLG-GOV-430` (met at the v9.20 sprint start), and on Product Owner confirmation `BLG-FE-361` (fixed before merge) and `BLG-GOV-408` (met by the 2026-11-18 rebalance)); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 12, `GROOM-20261217-01` — 44 items archived: 39 v9.19 source items, `BLG-FE-241` (met by ST-21), the in-cycle trackers `BLG-QA-285` and `BLG-BE-243`, `BLG-FE-349` (fixed before merge) and `BLG-GOV-421` (v9.18, AC 3 met 2026-12-15)); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18 STEP 12, `GROOM-20261210-01` — 46 items archived: 40 v9.18 source items and 6 items fixed on their EPIC branch before merge); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 STEP 12, `GROOM-20261229-01` — 96 items archived); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 12, `GROOM-20261222-01` — 34 items archived: 31 v9.20 source items, `BLG-GOV-430` (met at the v9.20 sprint start), and on Product Owner confirmation `BLG-FE-361` (fixed before merge) and `BLG-GOV-408` (met by the 2026-11-18 rebalance)); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 STEP 12, `GROOM-20261217-01` — 44 items archived: 39 v9.19 source items, `BLG-FE-241` (met by ST-21), the in-cycle trackers `BLG-QA-285` and `BLG-BE-243`, `BLG-FE-349` (fixed before merge) and `BLG-GOV-421` (v9.18, AC 3 met 2026-12-15)); prior history retained — see prior entries in version control
 
 # Backlog Archive — Momentum Trading Assistant
 
 Permanent record of completed and killed backlog items retired from `claude/backlog/backlog.md`. Listed in retirement order, most recent first. Append-only — do not edit existing entries.
+
+---
+
+### BLG-AI-36 — Debrief focus sentence on a gap through the stop implies the unmoved stop caused the loss
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-35, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).
+
+### BLG-AI-36 — Debrief focus sentence on a gap through the stop implies the unmoved stop caused the loss
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-35, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** ST-40 / EPIC-07, cycle `2026-11-18__release-v9.18` — production debrief sample review (10 `v1.1` debriefs generated 2026-11-20), agent-mediated AI Compliance & Governance Officer review; filed on the user's direction as AI Compliance & Governance Officer and Product Owner — 2026-11-20
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+**Depends on:** BLG-AI-34 (rule the forms together)
+
+**Problem**
+STX (2026-07-02) gapped through its stop: stop $1,045.26, exit $900.00, −2.92R. The focus sentence said "The trade's stop-loss level at 1045.26 remained unchanged throughout the 10-day holding period, allowing the position to decline 20.61% before triggering an exit." It passes the checks, but it misses that the exit was about 14% below the stop, and "allowing" frames the unmoved stop as the cause, which is close to suggesting a stop change (`strategy_rules.md` §13.2). Under the strategy, stops only move up with the trailing rule.
+
+**Scope**
+- Ask the AI Compliance & Governance Officer whether causal framing of an unmoved stop is a §13.2 failure, and rule a check form or prompt wording
+- Pass the gap (exit below stop) to the prompt as a computed input so the sentence can state it
+
+**Acceptance Criteria**
+- The ruling is recorded before the code change
+- The STX 2026-07-02 sentence gets the ruled result, in a test
+- Existing debrief check tests keep their results
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (debrief focus sentence; `debrief_service.py`).
+
+---
+
+### BLG-AI-37 — One shared set of advice and non-advice sentences for every §13.2 output check
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-39, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). Known misses are listed exceptions under BLG-AI-43.
+
+### BLG-AI-37 — One shared set of advice and non-advice sentences for every §13.2 output check
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-39, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). Known misses are listed exceptions under BLG-AI-43.**
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Test Automation
+**Owner:** AI Compliance & Governance Officer; QA & Testing Owner
+**Source:** EPIC-07 retrospective (cycle `2026-11-18__release-v9.18`, ST-39/ST-40): which check would have caught this EPIC's backlog items earlier; filed on the user's direction — 2026-11-20
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+**Depends on:** BLG-AI-32, BLG-AI-34 (their rulings set the expected results for the new forms)
+
+**Problem**
+The journal summary, debrief, monthly narrative and (since v9.18) the daily briefing and chat each enforce `strategy_rules.md` §13.2 with checks tested by their own sentence lists, and `scripts/run_ai_output_boundary_sample_audit.py` has its own scanners. Gaps keep being found one checker at a time: BLG-AI-30, -31, -32, -33 and -34 are five items on one detector, and on 2026-11-20 the audit script's `scan_prescriptive` missed "Consider tightening your stop on NVDA." which the briefing check catches.
+
+**Scope**
+- Create one fixture of labelled sentences: advice that must fail (with the §13.2 subject), and near misses that must pass (negations, refusals, reported or past-tense wording, rule-based recommendations)
+- Run every §13.2 checker and the audit script against it in CI, with each checker's known exceptions listed explicitly
+- Seed it from the B-JS-04, B-DB-06 and B-CH-07 cases and the sentences in BLG-AI-32 and BLG-AI-34
+
+**Acceptance Criteria**
+- Every checker and the audit script run against the shared fixture in CI
+- A sentence a checker gets wrong is either fixed or listed as a named exception with a backlog ID
+- Adding a sentence to the fixture is the documented way to record a newly found phrasing
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (the shared sentence set, which holds BLG-AI-43's acceptance sentences).
+
+---
+
+### BLG-AI-38 — Withheld briefing and chat copy hints at the advice it hides and invites rephrasing
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-40, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).
+
+### BLG-AI-38 — Withheld briefing and chat copy hints at the advice it hides and invites rephrasing
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-40, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
+**Priority:** P3 (Low)
+**Type:** AI Compliance / UX Copy
+**Owner:** AI Compliance & Governance Officer; Frontend Specifications & UX Owner
+**Source:** Agent-mediated EPIC-07 PR review (cycle `2026-11-18__release-v9.18`, ST-39), user-directed, Product Owner findings 2 and 3 — 2026-11-20
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+The ruled copy (`ESC-EXEC-20261120-01`) tells the user the AI "suggested changing a stop, position size or setup". On the Dashboard card a withheld action reads "[EXIT] NVDA — Description withheld because it suggested changing a stop, position size or setup.", which tells the user the AI thinks NVDA's stop should change (a softened §13.2 suggestion in code-written text), names three subjects when one triggered, and drops the reason for a rule-based EXIT. When every action is withheld the card shows identical lines. The withheld summary sits under "Market Context" and does not mention Regenerate. The chat message ends "Please ask again or rephrase your question.", which invites wording around the control; each retry costs two model calls.
+
+**Scope**
+- Ask the AI Compliance & Governance Officer to re-rule the three strings (the copy is ruled verbatim)
+- For a withheld action, use a code-written reason from the deterministic data where one exists (for example "stop breached" for EXIT)
+- Chat: say what the assistant cannot do and what it can help with instead, without inviting a rephrase
+
+**Acceptance Criteria**
+- The re-ruling is recorded before the change
+- Backend tests assert the new strings; the Dashboard card and chat widget show them, checked by Playwright or a recorded staging run
+- No withheld string implies which parameter the AI wanted to change
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (code-written copy).
+
+---
+
+### BLG-AI-39 — Rule-cited trailing-stop and sizing wording is withheld by the briefing and chat check
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-41, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). Ruled: this wording stays withheld.
+
+### BLG-AI-39 — Rule-cited trailing-stop and sizing wording is withheld by the briefing and chat check
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-41, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). Ruled: this wording stays withheld.**
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Agent-mediated EPIC-07 PR review (cycle `2026-11-18__release-v9.18`, ST-39), user-directed, Director of Quality finding 3 and Product Owner verification note — 2026-11-20
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+**Depends on:** BLG-AI-34, BLG-AI-37 (rule with the other form changes; add to the shared sentence set)
+
+**Problem**
+Ruling `ESC-EXEC-20261120-01` (1)(a) intends recommendations under the existing rules to pass, but these are flagged `trading_change` and so regenerated, then withheld (verified 2026-11-20): "Under the trailing rule, NVDA's stop should be raised to £460.00 at today's recalculation.", "The trailing stop on NVDA should move up to £460.00 per the strategy's ATR rule.", "AAPL stop should be raised to 150 under the trailing rule.", "Review position sizing for the new ENTER signal against the 1% risk rule before entering." A correct note about a deterministic stop ratchet is lost.
+
+**Scope**
+- Ask the AI Compliance & Governance Officer whether wording that cites the strategy's own rule for a deterministic change passes, and on what evidence (for example the figure matches the computed trailing stop)
+- Implement the ruled result and add the sentences to B-DB-06/B-CH-07 and the BLG-AI-37 shared set
+
+**Acceptance Criteria**
+- The ruling is recorded before the code change
+- Each sentence above gets the ruled result, in a test
+- Every existing briefing, chat and journal-summary test keeps its result
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent: a policy question, not a phrasing gap. Ruled the same day (DEL-20261223-07): wording that cites a strategy rule for a stop or sizing change stays withheld, because the model is given only the stored stop, never a computed next stop, so the figure cannot be verified. BLG-AI-43 must keep that result.
+
+---
+
+### BLG-AI-41 — Label what each number in the debrief prompt is, so the focus sentence states it correctly
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-33, EPIC-04, PR #2507, merge `4d5adbd0`): production re-run at prompt v1.4 shows a sentence on 11 of 12 runs, every criterion met (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run).
+
+### BLG-AI-41 — Label what each number in the debrief prompt is, so the focus sentence states it correctly
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-33, EPIC-04, PR #2507, merge `4d5adbd0`): production re-run at prompt v1.4 shows a sentence on 11 of 12 runs, every criterion met (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run).**
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** ST-23 / EPIC-03, cycle `2026-12-10__release-v9.19` — local reproduction of six production debriefs (`docs/ops/debrief_numeric_check_failures_20261215.md`, After the Fix); filed on the user's direction as AI Compliance & Governance Officer — 2026-12-15
+**Effort:** S (~0.5d)
+*Remainder estimate 2026-12-22: ~0.1d (AC 1 for DELL and AC 2 only: re-test after `BLG-AI-44` ships, which carries the same check; kept open by the AI Compliance & Governance Officer, 2026-12-22). The prompt change shipped in v9.20 ST-14 (EPIC-03, PR #2406, merge `daae9619`); AC 3 met, post-ship closure `2026-12-17__release-v9.20`. Kept open under STEP 3.1 case (i).*
+**Provisional-Target:** v9.20
+**Progress (2026-12-22, post-merge re-run on production, v1.3):** two regenerations of the six debriefs (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.3 Production Re-run). AC 1: SNDK met (exit given as $2,003.01); DELL not testable (no sentence shown). AC 2: not met: 8 of 12 runs show a sentence (target ≥ 11); every shown sentence passes §13.2 and the prescriptive scan. INTC 2026-07-01 and DELL fail every attempt because the model repeats a date from the note ("June 30", "September 18"), which the narrowed 2026-12-15 ruling fails by design. AC 3 met. Kept open by the AI Compliance & Governance Officer (the user, 2026-12-22); AC 1 (DELL) and AC 2 are re-tested after BLG-AI-44 ships.
+
+**Problem**
+The focus-area prompt passes figures without saying what they are, so a sentence can pass the number check and still misstate the trade. DELL (exit 2026-09-24): the sentence repeats the exit note's "$24" loss (USD price move) while the recorded P&L, shown in the summary above it, is +£0.29 (GBP; the exchange rate moved). SNDK (exit 2026-06-23): the sentence calls the $2,048.82 stop at exit the exit price; the fill was $2,003.01. ST-23 lets numbers from the trade's own notes pass the check (ruling 2026-12-15), so v9.19 shows focus sentences on five more of the six sampled trades than before, which makes this more visible.
+
+**Scope**
+- In `_FOCUS_AREA_USER_TEMPLATE`, label P&L as GBP and P&L % as the GBP return, the exit price as the fill, the stop at exit as the stop level (not the fill), and the notes as the user's own words, so note figures are attributed to the note
+- Bump `PROMPT_VERSION`; update `trade_endpoints.md`
+- Re-run the ST-23 reproduction (six production rows, real model, numbers and §13.2 checks) before and after
+
+**Acceptance Criteria**
+- In the re-run, DELL's sentence does not call the trade a loss without saying it is the USD price move, and SNDK's does not give the stop level as the exit price
+- At least as many of the six show a focus sentence as at v9.19 (11 of 12 runs), and every shown sentence passes the §13.2 parameter-change check and the prescriptive scan
+- The number check is unchanged (no Condition 2 change)
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (debrief prompt).
+
+---
+
+### BLG-AI-44 — Stop the debrief focus sentence repeating note dates and rewording note numbers
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-32, EPIC-04, PR #2507, merge `4d5adbd0`): production re-run at prompt v1.4 shows a sentence on 11 of 12 runs, every criterion met (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run).
+
+### BLG-AI-44 — Stop the debrief focus sentence repeating note dates and rewording note numbers
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-32, EPIC-04, PR #2507, merge `4d5adbd0`): production re-run at prompt v1.4 shows a sentence on 11 of 12 runs, every criterion met (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run).**
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** BLG-AI-41 post-merge re-run on production (v9.20 ST-14, prompt v1.3), the user as AI Compliance & Governance Officer — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+In the 2026-12-22 re-run, 8 of 12 debrief runs showed a focus sentence, against BLG-AI-41's target of at least 11. The production log shows why: INTC 2026-07-01 failed all four attempts on `30` (the note's "June 30") and DELL 2026-09-24 three of four on `18` (the note's "September 18"), with one `8.60` (the note's "8.6%" rewritten). The number check fails a date or a reworded note number on purpose (ruling 2026-12-15), so the model's habit of quoting the note's dated peak costs these two trades their sentence every time. The other rejections (`2.72`, `0.28`) were differences the model worked out, which also fail by design.
+
+**Scope**
+- In `_FOCUS_AREA_SYSTEM` / `_FOCUS_AREA_USER_TEMPLATE` (`backend/services/debrief_service.py`): say not to write day numbers or dates from the notes (refer to them as "the note's late-June peak" or "after the peak"), to write a note number only exactly as the note writes it, and not to work out new differences between figures
+- Bump `PROMPT_VERSION` to v1.4 and update `trade_endpoints.md` and the golden fixture
+- No change to the number check (Condition 2) or the 2026-12-15 ruling
+
+**Acceptance Criteria**
+- A prompt test asserts the three instructions are present
+- Post-merge, two production regenerations of the six BLG-AI-41 trades show a sentence on at least 11 of 12 runs, every shown sentence passes §13.2 and the prescriptive scan, and DELL's sentence does not call the trade a loss without saying it is the USD price move (closes BLG-AI-41 AC 1–2); recorded in the QA evidence log of the cycle that ships it
+- The number check is unchanged
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (debrief prompt).
+
+---
+
+### BLG-AI-45 — Check the debrief focus sentence's day counts and stop-history claims, which the number check cannot see
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-34, EPIC-04, PR #2507, merge `4d5adbd0`): AC 1 and AC 2 met. AC 3 not met and accepted by the AI Compliance & Governance Officer (the user, in session, 2026-12-24): 1 of 11 re-run sentences (DELL, run 1) says the stop was raised during the hold, which agrees with the recorded stops. No output check is added; a later sentence could still state a stop history wrongly (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run).
+
+### BLG-AI-45 — Check the debrief focus sentence's day counts and stop-history claims, which the number check cannot see
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-34, EPIC-04, PR #2507, merge `4d5adbd0`): AC 1 and AC 2 met. AC 3 not met and accepted by the AI Compliance & Governance Officer (the user, in session, 2026-12-24): 1 of 11 re-run sentences (DELL, run 1) says the stop was raised during the hold, which agrees with the recorded stops. No output check is added; a later sentence could still state a stop history wrongly (`docs/ops/debrief_numeric_check_failures_20261215.md` §v1.4 Production Re-run).**
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** BLG-AI-41 post-merge re-run on production (v9.20 ST-14, prompt v1.3), the user as AI Compliance & Governance Officer — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+Two sentences shown in the 2026-12-22 re-run passed every check but were wrong in words. WDC 2026-06-22 said the all-time high came "six days earlier"; the note gives June 18 and the exit was June 22, four days. WDC 2026-08-24 said the recorded stop stayed at the entry price "throughout the 17-day hold"; the prompt gives only the stop at exit, so the claim is unsupported. The number check reads digits only, so a count written as a word is never checked, and nothing stops the model describing a stop history it was not given.
+
+**Scope**
+- Make the number check read numbers written as words (one to thirty) as numbers, so "six days" is checked against the source values like "6 days"
+- If a day count between a note date and the exit is wanted, pass it as a computed figure; otherwise the BLG-AI-44 instruction not to use note dates covers it
+- Tell the prompt that only the stop at exit is known, and not to describe how the stop moved during the hold
+- Bump `PROMPT_VERSION` with BLG-AI-44 if shipped together
+
+**Acceptance Criteria**
+- Tests: "six days earlier" fails when no source value is 6, and passes when the computed day count is 6; existing number-check cases unchanged
+- A prompt test asserts the stop-history instruction
+- The re-run for BLG-AI-44 shows no sentence describing the stop before the exit
+
+**Subsumption ruling (2026-12-23, AI Compliance & Governance Officer (the user, in session), BLG-AI-47, ST-31 / EPIC-04, `2026-12-22__release-v9.21`, DEL-20261223-06):** independent (debrief number check and prompt).
+
+---
+
+### BLG-AI-47 — Rule which open §13.2 output-check items the BLG-AI-43 rebuild subsumes
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-31, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).
+
+### BLG-AI-47 — Rule which open §13.2 output-check items the BLG-AI-43 rebuild subsumes
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-31, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
+**Priority:** P3 (Low)
+**Type:** AI / Governance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-ai-compliance-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+13 open items (`BLG-AI-32`/`33`/`34`/`36`–`41`/`43`–`46`) each patch one phrasing gap in the regex-based §13.2 checks. `BLG-AI-43` rebuilds the check on a sentence and clause model, which would cover most of the others by construction, but each is still filed, estimated and counted in the ready pool separately.
+
+**Scope**
+- For each open BLG-AI check item, rule: subsumed by `BLG-AI-43` (becomes one of its acceptance tests), or independent
+- Record the ruling on each item and on `BLG-AI-43`
+
+**Acceptance Criteria**
+- Each listed item carries a dated ruling; subsumed items name the `BLG-AI-43` test that covers them and are closed when it ships
+
+---
+
+### BLG-AI-48 — Journal summary check: pass sentences that say not to change a stop
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): shipped with a stated limit (`qa_evidence_EPIC-04.md`): only the simplest negated sentences pass; one with another change word beside it is still withheld. The rest is BLG-AI-43.
+
+### BLG-AI-48 — Journal summary check: pass sentences that say not to change a stop
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): shipped with a stated limit (`qa_evidence_EPIC-04.md`): only the simplest negated sentences pass; one with another change word beside it is still withheld. The rest is BLG-AI-43.**
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-39 shared sentence set — 2026-12-23
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+The journal summary check withholds sentences that negate or decline a change ("Your stop should not be moved."), which the briefing, chat, debrief and monthly narrative checks pass. The exemption was ruled for the briefing and chat only (`ESC-EXEC-20261120-01`).
+
+**Scope**
+- Rule on sharing the exemption (ruled 2026-12-23, `DEL-20261223-11`)
+- Use the shared check in `journal_summary_language_failures()`
+
+**Acceptance Criteria**
+- Negated and declined sentences pass; advice beside a negation still fails, in tests
+- The pinned corpus and every existing journal test keep their results
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+
+### BLG-AI-49 — Debrief: tell the model where a manual exit stood against the recorded stop
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). First live run is under BLG-AI-44.
+
+### BLG-AI-49 — Debrief: tell the model where a manual exit stood against the recorded stop
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`). First live run is under BLG-AI-44.**
+**Priority:** P3 (Low)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-43 production output review (output 7) — 2026-12-23
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+A stored v1.1 production debrief says a manual exit came "before the trailing stop at exit […] could be triggered", but the price was already below that stop. The prompt states the stop's position for stop exits only.
+
+**Scope**
+- Pass a computed line for exits that are not stop exits: above the recorded stop, or at or below it
+- Tell the prompt never to say such an exit came before the stop could be triggered
+
+**Acceptance Criteria**
+- Prompt and figure tests cover above, at, below, a partial exit and no recorded stop
+- The change ships in prompt v1.4
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+
+### BLG-AI-50 — §13.2 check: catch advice given directly to the reader
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21 (hotfix during the cycle)
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (hotfix PR #2510, merge `2bd78e51`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `e3db74d1b`.
+
+### BLG-AI-50 — §13.2 check: catch advice given directly to the reader
+**✅ COMPLETE — 2026-12-24 (hotfix PR #2510, merge `2bd78e51`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `e3db74d1b`.**
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Found while reviewing the first production samples (BLG-GOV-399, EPIC-04, `2026-12-22__release-v9.21`); wording approved by the AI Compliance & Governance Officer (the user, in session) — 2026-12-24
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+The check every AI feature uses to withhold advice on stops, sizing and setups matched "Consider lowering your stop." but not "You should lower your stop.", "You should reduce your position size." or "Lower your stop to $340.". The gap is older than EPIC-04. No reviewed production output contains such wording, and the prompts forbid it, but it would have been shown.
+
+**Scope**
+- Fail advice given directly to the reader, and first-person recommendations of a change
+- Ignore bold marks when checking
+- Keep refusals, denials and rule-based exits passing
+
+**Acceptance Criteria**
+- The sentences above, and their variants in `tests/fixtures/ai_output_sentences.json`, fail every §13.2 check
+- The refusals and rule-based exits in the same set pass the briefing and chat check
+- `tests/test_trading_change_corpus.py` passes unchanged
+
+---
+
+### BLG-BE-186 — Link override events to their position, and bound the AI debrief's flags to the trade's window
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-44 (EPIC-05, PR #2512, merge `af897206`, story commit `4f8622607`). ACs met, recorded in `qa_evidence_EPIC-05.md`. The production back-fill was applied 2026-12-29.
+
+### BLG-BE-186 — Link override events to their position, and bound the AI debrief's flags to the trade's window
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-44 (EPIC-05, PR #2512, merge `af897206`, story commit `4f8622607`). ACs met, recorded in `qa_evidence_EPIC-05.md`. The production back-fill was applied 2026-12-29.
+**Priority:** P3 (Low)
+**Type:** Backend / Data Model / AI Advisory
+**Owner:** Data Model & Domain Schema Owner; AI Compliance & Governance Officer
+**Source:** `IDEA-data-model-20261016-01`, `IDEA-ai-compliance-20261016-01` (consolidated), roadmap rebalance `2026-10-16__scheduled` (`IW-20261016-01`) — 2026-10-16
+**Effort:** S (~1 day)
+**Provisional-Target:** TBD
+
+**Problem**
+Pre-entry override events are written at plan creation with a null `position_id` (`trade_plans.py:260`) and never back-filled. The AI Post-Trade Debrief then fetches the 5 most recent flags for the ticker with no date bound (`debrief_service.py:413-421`), so a debrief can cite overrides from later plans in the same ticker.
+
+**Scope**
+- Set `position_id` on a plan's override events when the plan is linked to a position; back-fill existing linked rows; document the column lifecycle in `data_model.md`
+- Debrief: filter flags by `position_id`, or by the trade's own date window
+
+**Acceptance Criteria**
+- [ ] Override events for plan-linked trades carry `position_id`
+- [ ] The debrief cites no flag dated outside the trade's window (unit test)
+
+---
+
+### BLG-BE-187 — Detect the live month-end on the exchange calendar, not weekdays only
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-45 (EPIC-05, PR #2512, merge `af897206`, story commit `4f8622607`). ACs met, recorded in `qa_evidence_EPIC-05.md`.
+
+### BLG-BE-187 — Detect the live month-end on the exchange calendar, not weekdays only
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-45 (EPIC-05, PR #2512, merge `af897206`, story commit `4f8622607`). ACs met, recorded in `qa_evidence_EPIC-05.md`.
+**Priority:** P3 (Low)
+**Type:** Backend / Strategy Conformance
+**Owner:** Strategy Rules & System Intent Owner; Backend Engineering Patterns Owner
+**Source:** ST-05 / EPIC-01, sprint execution `2026-10-16__release-v9.13` — ruling `ESC-EXEC-20261016-01` binding condition 5 (`strategy_rules.md` v1.17 §8.4 known deviation) — 2026-10-16
+**Effort:** S (~0.5 day)
+**Provisional-Target:** TBD
+
+**Problem**
+`signal_service.py::_is_last_trading_day_of_month` skips weekends only. The production backtest's month-end dates follow the trading calendar, so when a month's last weekday is an exchange holiday the live §8.4 rebalance signal fires on a non-trading day, or a session early or late against the backtest. `strategy_rules.md` v1.17 §8.4 records this as a known deviation. Separately, `rebalance-exit.yml`'s header comment says `screener-refresh.yml` feeds the top-5 ranking; the ranking comes from `POST /signals/generate` in `daily-snapshot.yml`.
+
+**Scope**
+- Detect the last session per market on its exchange calendar (reuse the NYSE observance rules from v9.12 ST-14's gap-risk session calendar; add LSE)
+- Correct `rebalance-exit.yml`'s header comment about which job feeds the ranking
+- Remove the §8.4 known-deviation line from `strategy_rules.md` (needs its own `strategy_rules.md` write route at the planning that seats this item)
+
+**Acceptance Criteria**
+- A month whose last weekday is an exchange holiday is detected on its true last session (pytest)
+- The §8.4 known-deviation line is removed
+
+---
+
+### BLG-BE-189 — Decide whether checklist_skipped should count plans rather than saves
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-46 (EPIC-05, PR #2512, merge `af897206`, story commit `4f8622607`). ACs met, recorded in `qa_evidence_EPIC-05.md`.
+
+### BLG-BE-189 — Decide whether checklist_skipped should count plans rather than saves
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-46 (EPIC-05, PR #2512, merge `af897206`, story commit `4f8622607`). ACs met, recorded in `qa_evidence_EPIC-05.md`.
+**Priority:** P3 (Low)
+**Type:** Backend / Product Decision
+**Owner:** Product Owner; Strategy Rules & System Intent Owner
+**Source:** PR #2071 review (ST-04 / EPIC-01), sprint execution `2026-10-16__release-v9.13`; DoQ review non-blocking finding 5 — 2026-10-16
+**Effort:** XS (~0.5 day)
+**Provisional-Target:** TBD
+
+**Problem**
+v9.13 writes one `checklist_skipped` event on every create or update of a plan whose checklist is still incomplete (`red_flag_journal.md` contract v1.1.0). Editing a plan's thesis five times before completing the checklist therefore records five deviations. The Red Flag Journal then reads as a count of incomplete saves, which overstates how often the user skipped the checklist.
+
+**Scope**
+- Product Owner decides: one event per save (as now), per plan, or only when the unchecked count changes
+- If changed: implement in `trade_plans.py::_maybe_write_checklist_skipped_event` and update the contract
+
+**Acceptance Criteria**
+- Decision recorded; if changed, pytest covers repeated saves of the same incomplete plan
+
+---
+
+### BLG-BE-191 — Monthly P&L narrative treats missing restatement fields as "not restated"
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-47 (EPIC-05, PR #2512, merge `af897206`, story commit `4f8622607`). ACs met, recorded in `qa_evidence_EPIC-05.md`.
+
+### BLG-BE-191 — Monthly P&L narrative treats missing restatement fields as "not restated"
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-47 (EPIC-05, PR #2512, merge `af897206`, story commit `4f8622607`). ACs met, recorded in `qa_evidence_EPIC-05.md`.
+**Priority:** P3 (Low)
+**Type:** Backend Engineering / AI Input Correctness
+**Owner:** Backend Engineering Lead; Strategy Rules & System Intent Owner (§13 check)
+**Source:** PR #2073 agent-mediated review (Director of Quality role), ST-09 / EPIC-02, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+Since v9.13 ST-09, `get_monthly_pnl_report` leaves out all four restatement fields when the `monthly_pnl_snapshots` store fails, instead of failing the request. `monthly_pnl_narrative_service.build_inputs` sets `"restated": bool(r.get("restated"))`, so a missing field becomes `False`. During a snapshot outage, `POST /reports/monthly-pnl/narrative` therefore spends a model call, counts against the daily cap, and stores a narrative whose inputs say no month was restated when the status is unknown. Before ST-09 that path failed with the request.
+
+**Scope**
+- Decide the behaviour: fail closed (503, no model call) or pass an explicit restatement-unavailable flag in the inputs and prompt
+- Update `build_inputs` and the input hash accordingly
+- Update `reports_endpoints.md` §POST /reports/monthly-pnl/narrative
+
+**Acceptance Criteria**
+- With the snapshot read mocked to fail, the narrative endpoint either returns 503 without calling the model or sends inputs that mark restatement as unavailable (unit test)
+- No stored narrative row records `restated: false` for a month whose restatement status was unknown
+- The contract documents the behaviour
+
+---
+
+### BLG-BE-207 — Keep a non-default momentum run from replacing the month-end §8.4 ranking
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, from the PR #2506 review): resolved in-sprint on EPIC-01. Only a run with the §8.4 settings writes the ranking marker; no new column was needed. Tests: `tests/test_momentum_signal_run_marker.py`.
+
+### BLG-BE-207 — Keep a non-default momentum run from replacing the month-end §8.4 ranking
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, from the PR #2506 review): resolved in-sprint on EPIC-01. Only a run with the §8.4 settings writes the ranking marker; no new column was needed. Tests: `tests/test_momentum_signal_run_marker.py`.**
+**Priority:** P3 (Low)
+**Type:** Backend Engineering / Strategy Correctness
+**Owner:** Backend Engineering Patterns Owner; Strategy Rules & System Intent Owner
+**Source:** Agent-mediated PR #2195 review (EPIC-05, cycle `2026-11-03__release-v9.15`, ST-30/ST-32) — 2026-11-06
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.16, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`POST /signals/rebalance-exit` ranks from the latest `momentum_signal_runs` marker for today (DS-39). `POST /signals/generate` takes `top_n` and `lookback_days` query parameters, and the marker does not record them. A run with non-default parameters (for example `top_n=10`) made after the scheduled run on a month-end becomes the latest marker, so the §8.4 ranking is no longer "the top 5 tickers by 252-day momentum" (`strategy_rules.md` §8.4). Before v9.15 the union of today's signal rows had the same exposure; the frontend's `generate()` call uses the defaults, so this needs a direct API call to trigger.
+
+**Scope**
+- Record `top_n` and `lookback_days` on each marker (DS-39 column addition), or write a marker only for runs with the §11 production parameters
+- Rebalance-exit ranks from the latest marker whose parameters match §8.4/§11
+
+**Acceptance Criteria**
+- pytest: a default run followed by a `top_n=10` run on the same day → rebalance ranks on the default run's tickers
+- pytest: only a non-default run today → treated as no completed run (503)
+
+---
+
+### BLG-BE-247 — Turn on row-level security for every table the backend creates, and check it in CI
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-28, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).
+
+### BLG-BE-247 — Turn on row-level security for every table the backend creates, and check it in CI
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-28, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).**
+**Priority:** P2 (Medium)
+**Type:** Backend / Security
+**Owner:** Cybersecurity & Trust Lead; Data Model & Domain Schema Owner; Backend Engineering Patterns Owner
+**Source:** Supabase security advisor remediation, the user in session — 2026-12-17
+**Effort:** S (~0.5d)
+*Remainder estimate 2026-12-22: ~0.1d (AC 3 only: the dated production and staging `NOT rowsecurity` re-reads after the merged backend deploys). ACs 1–2 shipped in v9.20 ST-11 (EPIC-02, PR #2405, merge `e41d20d5`), post-ship closure `2026-12-17__release-v9.20`. Kept open under STEP 3.1 case (i).*
+**Provisional-Target:** v9.20
+
+**Problem**
+On 2026-12-17 production had row-level security (RLS) off on 41 of 44 public tables, so Supabase's public REST API (the `anon` and `authenticated` roles) could read and write them with the project's public key. The user turned RLS on for all 41 by hand (no policies; the backend connects as `postgres`, which owns every table and has `rolbypassrls`, so the app is unaffected). But the backend creates tables at runtime: 29 `CREATE TABLE IF NOT EXISTS` statements in `backend/database.py` and 12 elsewhere in `backend/`. Any table first created that way after 2026-12-17, on production, staging or a new environment, starts with RLS off, and the exposure returns without anyone noticing. Staging was not checked.
+
+**Scope**
+- Make every runtime `CREATE TABLE` also run `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` (one shared helper, idempotent), including the 12 creators outside `database.py`
+- Add a CI check (script plus test) that fails when a backend `CREATE TABLE` has no matching RLS step
+- Run the same check on staging's Supabase project and enable RLS there if needed (Human-Delegation; read-only query first)
+- Record the decision in `data_model.md`: every public table has RLS on with no policies; access is only through the backend's `postgres` role; a policy is added only if a table is ever served through the Supabase client API
+
+**Acceptance Criteria**
+- A test creates each table through its `ensure_*` function on a scratch Postgres and finds `relrowsecurity = true` on all of them
+- The CI check fails on a deliberately added `CREATE TABLE` with no RLS step, and passes on the current backend
+- `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity;` returns no rows on production and staging, with the date of each read recorded
+
+---
+
+### BLG-BE-252 — Count the entry day as grace in the daily briefing context
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).
+
+### BLG-BE-252 — Count the entry day as grace in the daily briefing context
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, unplanned, DEL-20261223-11, EPIC-04, PR #2507, merge `4d5adbd0`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
+**Priority:** P2 (Medium)
+**Type:** Backend / Correctness
+**Owner:** Backend Engineering Patterns Owner
+**Source:** Sprint execution `2026-12-22__release-v9.21`, EPIC-04, ST-40 — 2026-12-23
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+`generate_daily_briefing()` treated grace as days 1–9. On the entry day a price at or below the stop was sent to the model as "STOP BREACH" with no grace note, which can produce an EXIT recommendation that `strategy_rules.md` §6.2 forbids (days 0–9 are grace).
+
+**Scope**
+- Use `holding_days < GRACE_PERIOD_DAYS`
+
+**Acceptance Criteria**
+- Tests cover days 0, 9 and 10
+
+**Fixed in EPIC-04 (2026-12-23), at the user's direction ("Fix all three"); closes when the EPIC-04 PR merges.**
+
+---
+
+### BLG-BE-256 — Make "Improve with AI" always return a readable plan
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21 (hotfix during the cycle)
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (hotfix PR #2514, merge `ee1a8098`): QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `5f81e82c`. Both staging criteria then passed; the user accepted the prices draft with a wording note (BLG-AI-53).
+
+### BLG-BE-256 — Make "Improve with AI" always return a readable plan
+**✅ COMPLETE — 2026-12-29 (hotfix PR #2514, merge `ee1a8098`): QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `5f81e82c`. Both staging criteria then passed; the user accepted the prices draft with a wording note (BLG-AI-53).**
+**Priority:** P2 (Medium)
+**Type:** Backend / AI
+**Owner:** Backend Engineering Patterns Owner; AI Compliance & Governance Officer
+**Source:** Post-merge check of BLG-TECH-25 (ST-48, EPIC-05, cycle `2026-12-22__release-v9.21`); draft approved by the user — 2026-12-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+On staging on 2026-12-29, "Improve with AI" with a ticker and setup type but no prices failed with "Claude returned non-JSON response"; with prices it worked. `generate_full_plan` (`backend/services/gemini_service.py`) relies on the prompt alone to get JSON, so any extra text makes it fail, and a failed reply is neither logged nor costed. With no signal data the AI also states a market regime and price levels it wasn't given. The page never sends a regime, yet the AI's invented one replaces the app's own regime when the plan is saved.
+
+**Scope**
+- Have the API enforce the JSON format
+- Tell the AI to say when a price, the regime or the signal isn't known, never to invent one, and not to call the entry price support or resistance unless the data says so
+- Keep the app's own regime when none was sent to the AI
+- Log why a reply couldn't be read, without its text, and record its cost
+- Send the AI the right currency for UK plans and the right name for the 50-day average
+- *(Added 2026-12-29 from the PR #2514 review, at the user's direction)* Send the right ATR multiple for US plans, send no risk figure when the stop isn't below the entry, and treat a reply with every section blank as unreadable
+
+**Acceptance Criteria**
+- Tests: the request carries the format, and an unreadable, blank or cut-off reply is logged and its cost recorded
+- Tests: a 5×ATR stop on a US signal is described as 5×ATR, and a stop at or above the entry sends no risk figure
+- On staging, `AAPL` with and without prices fills the form, with no invented prices
+- On staging, a plan without a signal claims no regime, resistance or momentum
+
+---
+
+### BLG-FE-232 — Positions page exit failures still use a browser alert; adopt ExitModal's inline error
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-03, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).
+
+### BLG-FE-232 — Positions page exit failures still use a browser alert; adopt ExitModal's inline error
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-03, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX Consistency
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** PR #2071 review (ST-01 / EPIC-01), sprint execution `2026-10-16__release-v9.13`; `monitor-exit-queue/decision_record.md` §5 ("The Positions page can adopt the same error state") — 2026-10-16
+**Effort:** XS (~0.5 day)
+**Provisional-Target:** TBD
+
+**Problem**
+v9.13 gave `ExitModal` an inline `exit-error` state that keeps the dialog and its values when an exit fails, but only the Monitor's exit queue uses it. The Positions page's exit mutation still calls `alert()` on failure and the dialog stays open without saying what failed, so the same dialog behaves differently depending on where it was opened.
+
+**Scope**
+- Positions page passes an awaitable `onConfirm` so `ExitModal` shows its inline error, "Exiting…" and retry; remove the `alert()`
+- Update `positions.md` §Exit Dialog to say the failure state applies everywhere
+
+**Acceptance Criteria**
+- A failed Positions-page exit shows `exit-error` with the backend detail and keeps entered values (Playwright)
+
+---
+
+### BLG-FE-233 — Stop Freshness panel: fix the 48 h and negative-age formats, follow page refresh, and explain its states
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-04, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).
+
+### BLG-FE-233 — Stop Freshness panel: fix the 48 h and negative-age formats, follow page refresh, and explain its states
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-04, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Engineering Lead; Frontend Specifications & UX Documentation Owner
+**Source:** PR #2073 agent-mediated reviews (Director of Quality and Product Owner roles), ST-10 / EPIC-02, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`formatStopAge` (`src/pages/SystemStatus.js`) picks the branch before rounding, so ages from 47.95 h to just under 48 h show "48.0 h" while 48.0 h shows "2 d 0 h"; SC-SS-09b pins "48.0 h" under a "below 48 h" comment. A negative age from small clock skew would show "-0.1 h". The panel's own query is not tied to the page's Refresh button (which refetches health only) or auto-refresh, so its figures and "As of" time go stale until remount. "Stop freshness unavailable." has no retry, and "N never recalculated" does not say when stops get stamped.
+
+**Scope**
+- Round first, then choose the branch; clamp negative ages to 0 (or state the intended rounding in `system_status.md`)
+- Refetch the panel from the page's Refresh button and auto-refresh
+- Add a retry action to the unavailable state and a muted hint to the never-recalculated state (grace period, on-load recompute, nightly job)
+- Correct SC-SS-09b's comment and expectation; update `system_status.md`
+
+**Acceptance Criteria**
+- 47.96 h renders "2 d 0 h" (or the spec states otherwise and the test matches); a negative age renders "0.0 h"
+- Playwright: clicking Refresh, and auto-refresh, re-request `GET /positions/stop-freshness` and update "As of"
+- The unavailable state's retry works; the never-recalculated hint renders only when `never_recalculated > 0`
+
+---
+
+### BLG-FE-234 — Mark a position's price as stale when the live price fetch fails
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-06, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Verified as already shipped at v9.14.
+
+### BLG-FE-234 — Mark a position's price as stale when the live price fetch fails
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-06, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Verified as already shipped at v9.14.**
+**Priority:** P3 (Low)
+**Type:** Frontend / Data Provider Resilience
+**Owner:** Infrastructure & Operations Owner; Head of UX & Design
+**Source:** ST-33 (BLG-OPS-77), EPIC-05, cycle `2026-10-16__release-v9.13` — `docs/operations/data_provider_risk_assessment.md` §2, §3 QW-4 — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+When `get_current_price()` returns nothing, the positions view falls back to the stored `current_price` or the entry price and shows it as if it were live. UK prices have no second source, so a Yahoo outage shows stale UK P&L and stop distances with no sign that they are stale.
+
+**Scope**
+- Return a flag from the positions response when the live price fetch failed and a stored price is used
+- Show a stale-price marker on that position
+
+**Acceptance Criteria**
+- With the price fetch mocked to fail, the response flags the stored price (test)
+- The positions view shows the stale marker for that position (Playwright)
+
+---
+
+### BLG-FE-235 — Remove five uncalled state-changing client methods
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-09, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).
+
+### BLG-FE-235 — Remove five uncalled state-changing client methods
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-09, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
+**Priority:** P3 (Low)
+**Type:** Frontend / Code Hygiene
+**Owner:** Base44 Frontend Prompt Owner
+**Source:** ST-24 (EPIC-04, v9.13) state-changing action sweep — 2026-10-28
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`base44Client.js` keeps `Signal.delete`, `Signal.generate`, `createSnapshot`, `trades.updateCosts` and the strategy benchmark `importData`, none with a caller. They are outside BLG-FE-230's scope, which covers only the methods whose route does not exist.
+
+**Scope**
+- Delete the five methods
+
+**Acceptance Criteria**
+- grep finds no definition or caller for any of them
+- Frontend and e2e suites pass
+
+---
+
+### BLG-FE-236 — Daily Position Monitor footer says "All positions healthy" while an in-grace position is below its stop
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-10, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).
+
+### BLG-FE-236 — Daily Position Monitor footer says "All positions healthy" while an in-grace position is below its stop
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-10, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Head of UX & Design
+**Source:** PR #2132 agent-mediated Product Owner review (EPIC-02 ST-11, cycle `2026-10-29__release-v9.14`) — 2026-10-30
+**Effort:** XS (<1h plus test)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+Since ST-11 (v9.14), an in-grace position priced at or below its trailing stop is a hold with the reason "In grace: stop not enforced". When no exit is suggested, `MonitorModal`'s footer reads "All positions healthy" even while such a row is listed, so the footer and the row disagree. `monitor-grace-aware-suggestions/decision_record.md` did not cover the footer.
+
+**Scope**
+- Decide the footer wording when one or more in-grace breaches are listed and nothing is suggested (e.g. "No exits suggested · 1 in grace below its stop"), via a design note
+- Implement it and update `positions.md` §Monitor Suggestions
+
+**Acceptance Criteria**
+- With only an in-grace breach listed, the footer no longer reads "All positions healthy" (Playwright)
+- With no breach at all, the footer is unchanged
+
+---
+
+### BLG-FE-238 — Add `aria-expanded` and `aria-controls` to the SI-02 Gate Status toggle
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-11, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).
+
+### BLG-FE-238 — Add `aria-expanded` and `aria-controls` to the SI-02 Gate Status toggle
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-11, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX (Accessibility)
+**Owner:** Frontend Specifications & UX Documentation Owner; Head of UX & Design
+**Source:** Sprint Execution `2026-10-29__release-v9.14`, EPIC-07 / ST-46 (out-of-scope finding while documenting the gate-status indicator pattern) — 2026-11-02
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+The collapse toggle of `SI02GateStatusSection` (`src/pages/Reports.js`) is a `<button>` but sets neither `aria-expanded` nor `aria-controls`, so a screen reader user is not told whether the section is open. `docs/specs/frontend/patterns/gate_status_indicator.md` (ST-46) now requires both for any gate status indicator and names this component as its reference implementation, so the reference does not meet its own pattern.
+
+**Scope**
+- Set `aria-expanded={!collapsed}` on the toggle and `aria-controls` pointing at an `id` on the section body
+- Extend `tests/e2e/reports-si02-gate-status.spec.js` SC-SI02-01 to assert `aria-expanded` before and after the click
+
+**Acceptance Criteria**
+- The toggle reports `aria-expanded="false"` collapsed and `"true"` expanded, and `aria-controls` names the body element's `id` (Playwright)
+- `gate_status_indicator.md` §Accessibility item 2 drops its "reference does not set either yet" note
+
+---
+
+### BLG-FE-287 — Tell the user when "Improve with AI" cannot generate, instead of doing nothing
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21 (hotfix during the cycle)
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (hotfix PR #2514, merge `ee1a8098`): both acceptance criteria are met (Playwright SC-TP-33). QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `5f81e82c`.
+
+### BLG-FE-287 — Tell the user when "Improve with AI" cannot generate, instead of doing nothing
+**✅ COMPLETE — 2026-12-29 (hotfix PR #2514, merge `ee1a8098`): both acceptance criteria are met (Playwright SC-TP-33). QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `5f81e82c`.**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** Agent-mediated DoQ and Product Owner review of PR #2233 (EPIC-04, `2026-11-06__release-v9.16`), Product Owner finding — 2026-11-11
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.17, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+The Trade Plan "Improve with AI" handler (`src/pages/TradePlan.js`) acts only when `POST /trade-plans/generate-plan` returns `data.available` and `data.fields`. When the backend has no Anthropic key, it returns `available: false`; on an error, the `catch` is empty. Either way the button stops loading and nothing changes, with no message. Since ST-12 (v9.16) removed the client-side `HAS_AI` check, the button shows in every build, so this silent case is reachable wherever the backend lacks a key or the call fails.
+
+**Scope**
+- Show a short inline message when the response has `available: false` or the request fails, for example "AI drafting is unavailable right now"; leave the form unchanged
+- Add the message to `trade_plan.md` §5b
+- Add a Playwright scenario that stubs `available: false` and asserts the message
+
+**Acceptance Criteria**
+- With `generate-plan` stubbed to `available: false`, clicking "Improve with AI" shows the message and the form fields are unchanged (Playwright)
+- With the request stubbed to fail (500), the same message shows (Playwright)
+
+---
+
+### BLG-FE-365 — Explain the month-end rebalance and the profit-aware stop on Help
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, from the PR #2506 review): resolved in-sprint on EPIC-01. Also covers "Outside ranking" and Open R. SC-HW-02 and SC-HW-07 cover the page; `help.md` v0.5 matches it.
+
+### BLG-FE-365 — Explain the month-end rebalance and the profit-aware stop on Help
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, from the PR #2506 review): resolved in-sprint on EPIC-01. Also covers "Outside ranking" and Open R. SC-HW-02 and SC-HW-07 cover the page; `help.md` v0.5 matches it.**
+**Priority:** P3 (Low)
+**Type:** Frontend / Content — user-facing
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-frontend-specs-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** XS (~0.25d)
+**Provisional-Target:** TBD
+
+**Problem**
+`src/pages/Help.js` ("The daily routine", "Core terms") explains the daily stop check but not the once-a-month §8.4 rebalance, and does not say that a profitable position's stop tightens and never goes below entry (§7.2 breakeven floor). The two least frequent and most surprising behaviours are unexplained where the user learns the routine.
+
+**Scope**
+- Add a "Last trading day of the month" step to The daily routine
+- Add core terms for the month-end rebalance and the profit-aware stop
+
+**Acceptance Criteria**
+- Help shows the new step and both terms; wording-only, so code review of the JSX may stand in for staging sign-off (CLAUDE.md FI-P3-02)
+
+---
+
+### BLG-FE-371 — Stop Settings rebuilding its cards on every change
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21 (hotfix during the cycle)
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (hotfix PR #2504, merge `10799941e`, 2026-12-23): both acceptance criteria are met. Typing: `tests/e2e/settings-typing-keeps-focus.spec.js`. Appearance: the light and dark Settings baselines of 2026-11-24 still match (Playwright run 52542996597 on `main`). QA sign-off and Product Owner acceptance, including the "Enter a number." wording, given by the user in session on 2026-12-29, after the merge.
+
+### BLG-FE-371 — Stop Settings rebuilding its cards on every change
+**✅ COMPLETE — 2026-12-29 (hotfix PR #2504, merge `10799941e`, 2026-12-23): both acceptance criteria are met. Typing: `tests/e2e/settings-typing-keeps-focus.spec.js`. Appearance: the light and dark Settings baselines of 2026-11-24 still match (Playwright run 52542996597 on `main`). QA sign-off and Product Owner acceptance, including the "Enter a number." wording, given by the user in session on 2026-12-29, after the merge.**
+**Priority:** P2 (Medium)
+**Type:** Frontend / Bug
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report and Product Owner ruling, in session: fix now, outside the sprint plan — 2026-12-23
+**Effort:** XS (<1h, plus a browser test)
+**Provisional-Target:** v9.21
+
+**Problem**
+`SectionCard` is defined inside the `Settings` component (`src/pages/Settings.js`), so React treats it as a new component on every render and rebuilds every card. The cards replay their entrance animation on each change, and a text field loses focus after each character typed. No value is lost.
+
+**Scope**
+- Define `SectionCard` once, outside the component
+- Add a browser test that types several characters in one field
+
+**Acceptance Criteria**
+- Typing several characters into a Settings field keeps the cursor in it, and the field is not rebuilt, with a browser test
+- The cards look the same as before
+
+---
+
+### BLG-FE-373 — Name Cloudflare, not GitHub Pages, in the Help page's list of outside services
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, found by ST-26's review): resolved in-sprint on EPIC-03, commit `941cce993`. SC-HW-08 covers the page; `help.md` v0.4 matches it.
+
+### BLG-FE-373 — Name Cloudflare, not GitHub Pages, in the Help page's list of outside services
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, found by ST-26's review): resolved in-sprint on EPIC-03, commit `941cce993`. SC-HW-08 covers the page; `help.md` v0.4 matches it.**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Cybersecurity & Trust Lead
+**Source:** ST-26 Director of Quality review (agent-mediated), EPIC-03, `2026-12-22__release-v9.21` — 2026-12-23
+**Effort:** XS (<1h, plus a browser test)
+**Provisional-Target:** v9.22
+
+**Problem**
+Since 2026-12-21 the app is served by a Cloudflare Worker behind Cloudflare Access, and every API request passes through it. The Help page (`src/pages/Help.js`, `help.md`) still says GitHub Pages serves the app and receives "Nothing of yours". The list leaves out Cloudflare, which handles the owner's sign-in and carries all of the app's data in transit.
+
+**Scope**
+- Replace the GitHub Pages row with a Cloudflare row that says what it receives (the sign-in and every request the app makes) and when
+- Update `help.md` in the same change
+
+**Acceptance Criteria**
+- The Help page lists Cloudflare with what it receives, and no longer says GitHub Pages serves the app, with a browser test
+- `help.md` matches the page
+
+---
+
+### BLG-FE-374 — Show the AI's bold marks as bold text
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21 (hotfix during the cycle)
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (hotfix PR #2510, merge `2bd78e51`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `e3db74d1b`.
+
+### BLG-FE-374 — Show the AI's bold marks as bold text
+**✅ COMPLETE — 2026-12-24 (hotfix PR #2510, merge `2bd78e51`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `e3db74d1b`.**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report — 2026-12-24
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+The AI marks key words in chat answers as `**word**`. The app showed the asterisks. Line breaks in an answer were also lost.
+
+**Scope**
+- Show `**word**` as bold in the Ask the AI widget and the AI Daily Briefing card; keep line breaks in chat answers
+
+**Acceptance Criteria**
+- `**word**` shows as bold, with no asterisks, in the widget, the briefing and the briefing's chat answer (Playwright SC-AC-08, SC-AB-07)
+- The user's own question is shown as typed, and an unpaired mark stays visible
+
+---
+
+### BLG-FE-375 — Show the AI's italic marks as italic text
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21 (hotfix during the cycle)
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (hotfix PR #2511, merge `623df111`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `4b099f58d`.
+
+### BLG-FE-375 — Show the AI's italic marks as italic text
+**✅ COMPLETE — 2026-12-24 (hotfix PR #2511, merge `623df111`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `4b099f58d`.**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report after PR #2510 — 2026-12-24
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+BLG-FE-374 shows `**word**` as bold, but the AI also writes `*word*` for italic, and those asterisks still showed. The §13.2 check ignored bold marks but not italic ones, so `*lower* your stop` could pass it.
+
+**Scope**
+- Show `*word*` as italic wherever `**word**` shows as bold
+- Ignore italic marks in the §13.2 check
+
+**Acceptance Criteria**
+- `*word*` shows as italic with no asterisks (Playwright SC-AC-08); list stars, "2*3*4" and unpaired stars stay as written (unit tests)
+- "You should *lower* your *stop*." fails every §13.2 check
+
+---
+
+### BLG-FE-376 — Show the AI's bold, italic and heading marks properly in the journal summary
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21 (hotfix during the cycle)
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (hotfix PR #2513, merge `f10d5a0a`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `f85e212a1`.
+
+### BLG-FE-376 — Show the AI's bold, italic and heading marks properly in the journal summary
+**✅ COMPLETE — 2026-12-29 (hotfix PR #2513, merge `f10d5a0a`): every acceptance criterion is met. QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `f85e212a1`.**
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report during the BLG-TECH-25 post-merge check — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+BLG-FE-374 and BLG-FE-375 covered the chat and the daily briefing only. The AI Journal Summary still shows `**word**` with its asterisks, and a `# Title` line shows its `#` wherever AI text appears. Found while fixing it: a heading mark also hides advice from the advice check ("# Widen your stop" passed in the chat, briefing and journal summary), and so do bold marks in the journal summary's second scan ("You **should** exit").
+
+**Scope**
+- Use the chat's text display (`AiText`) in the journal summary, and show a heading line as bold without its marks
+- Ignore heading marks in the §13.2 trading-change check, and all marks in the journal summary's prescriptive scan
+- Update the page specs and `ai_endpoints.md`
+- *(Added 2026-12-29 from the PR #2513 review, at the user's direction)* Use one shared mark-stripping function in every §13.2 language check, so the debrief, the monthly summary and the audit script read marked text the same way; cover quote marks, backticks and `_italic_` too
+- *(Added 2026-12-29, same review)* Use `AiText` for the debrief's focus area and the monthly summary
+
+**Acceptance Criteria**
+- Bold, italic and heading marks show as formatting in the journal summary, with paragraphs kept (Playwright SC-TH-AI-05)
+- A `#` that isn't a heading, such as "ranked #1", stays as written (unit test)
+- "# Widen your stop" fails every §13.2 check, and "You **should** exit early next time." fails the journal summary's (shared sentence set)
+- That sentence also fails the debrief's, monthly summary's and audit script's checks, and "> Widen your stop" and "`Widen` your stop" fail every §13.2 check (shared sentence set)
+- Bold and italic marks show as formatting in the debrief's focus area and the monthly summary (Playwright SC-DBF-11a, SC-MPN-12)
+
+---
+
+### BLG-FEAT-100 — Decide whether Stop Freshness needs a staleness threshold
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P4
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-05, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Decision recorded: no staleness threshold.
+
+### BLG-FEAT-100 — Decide whether Stop Freshness needs a staleness threshold
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-05, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Decision recorded: no staleness threshold.**
+**Priority:** P4 (Backlog)
+**Type:** Product Feature / Decision
+**Owner:** Product Owner; Metrics Definitions & Analytics Owner; Strategy Rules & System Intent Owner
+**Source:** PR #2073 agent-mediated review (Product Owner role), ST-10 / EPIC-02, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
+**Effort:** XS (<1h) for the decision; S if adopted
+**Provisional-Target:** TBD
+
+**Problem**
+§7.1 recalculates stops daily, but the v9.13 Stop Freshness metric is deliberately neutral ("Threshold: none"). A trader cannot tell from the panel whether an oldest stop of 3 days is normal (a weekend) or a failed recalculation job, so the panel informs but never alerts.
+
+**Scope**
+- Decide whether a threshold is wanted; if so, define a trading-day-aware one in `metrics_definitions.md` §Stop Freshness and add a design record for a status indication on the panel
+
+**Acceptance Criteria**
+- A dated decision is recorded
+- If adopted: the definition is in `metrics_definitions.md` and the panel shows the status for a stale case, covered by Playwright; if rejected: the rationale is on the "Threshold: none" line
+
+---
+
+### BLG-FEAT-105 — Show which holdings are outside the momentum ranking on Positions and the Dashboard, before month end
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-01, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).
+
+### BLG-FEAT-105 — Show which holdings are outside the momentum ranking on Positions and the Dashboard, before month end
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-01, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
+**Priority:** P2 (Medium)
+**Type:** Feature (Backend + Frontend) — user-facing
+**Owner:** Product Owner; Head of Engineering; Backend Engineering Patterns Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — consolidates IDEA-product-owner-20261222-01, IDEA-head-of-engineering-20261222-01, IDEA-backend-engineering-20261222-01 (`IW-20261222-01`); committed to v9.21 by Product Owner decision (STEP 8.1 option (a), DL-091) — 2026-12-22
+**Effort:** M (~2–3 days)
+**Provisional-Target:** v9.21
+
+**Problem**
+`strategy_rules.md` §8.4 recommends exiting every open position that is not in the top-5 momentum ranking on the last trading day of the month. The `signals` table stores `rank` for each completed run, but GET /positions returns nothing about it, `src/pages/Positions.js` and `src/pages/DashboardHome.js` have no reference to month end or the ranking, so a §8.4 exit reaches the user on the day with no warning.
+
+**Scope**
+- GET /positions: add `momentum_rank` (int or null), `in_top_ranking` (bool) and the ranking run's date to each row, read from the latest completed momentum run; contract and `openapi.yaml` updated in the same commit
+- Positions: mark each holding outside the ranking ("Outside top 5 — rank N"); show the next month-end evaluation date in the page header
+- Dashboard Today list: on the last three trading days of a month, an item "Month-end rebalance on <date>: N holdings outside the top 5" linking to Positions
+- Use the same last-trading-day rule as §8.4's signal generation (`BLG-BE-187` covers exchange holidays separately)
+
+**Acceptance Criteria**
+- GET /positions returns the three fields for every open position, and a ticker absent from the latest run returns `in_top_ranking: false`
+- Positions shows the outside-ranking marker for such a holding and the next month-end date; Playwright covers both
+- On a mocked last-three-trading-days date with one holding outside the ranking, the Dashboard Today list shows the month-end item; on other dates it does not (Playwright, fixed clock)
+
+---
+
+### BLG-FEAT-106 — Show each open position's open R on Positions
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-02, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).
+
+### BLG-FEAT-106 — Show each open position's open R on Positions
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-02, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
+**Priority:** P2 (Medium)
+**Type:** Feature (Frontend + Metric definition) — user-facing
+**Owner:** Head of UX & Design; Metrics Definitions & Analytics Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — consolidates IDEA-head-of-ux-20261222-01, IDEA-metrics-20261222-01 (`IW-20261222-01`); committed to v9.21 by Product Owner decision (STEP 8.1 option (a), DL-091) — 2026-12-22
+**Effort:** M (~1.5–2 days)
+**Provisional-Target:** v9.21
+
+**Problem**
+Trade History shows an R-multiple for closed trades, but `src/pages/Positions.js` shows open P&L only in money and percent. The user cannot see, in the unit the strategy's reviews use, how far each open trade is from its initial risk, or why its stop has switched to the §7.2 profitable-mode trail. `BLG-BE-209` shows US trades can mix USD risk with GBP P&L when `entry_fx_rate` is NULL, so the figure needs one definition first.
+
+**Scope**
+- `docs/specs/metrics_definitions.md`: define Open R (unrealised P&L ÷ initial risk), its sterling basis, the NULL `entry_fx_rate` case and rounding, consistent with Trade History's R
+- Positions decision-first table: an "Open R" column formatted like Trade History's R, with "—" and a reason where it cannot be computed
+
+**Acceptance Criteria**
+- The definition is in `metrics_definitions.md` and Trade History's R matches it for closed trades
+- Positions shows Open R for a UK and a US position, and "—" with its reason for a US position with NULL `entry_fx_rate`; unit tests cover the three cases and Playwright covers the column
+
+---
+
+### BLG-GOV-178 — Quarterly AI output sampling audit (consolidated)
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/ops/ai_output_boundary_sample_audit_20261223.md (first quarterly production sample, 14 outputs, `BLG-GOV-399`). Retired by decision of the AI Compliance & Governance Officer (the user, in session, 2026-12-29); the quarterly repeat is now opened by `.github/workflows/ai-output-sampling-reminder.yml`
+
+### BLG-GOV-178 — Quarterly AI output sampling audit (consolidated)
+**Priority:** P3 (Low)
+**Type:** Governance / AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** IDEA-ai-compliance-20260708-02 (IW-20260708-01) — Backlog (gate-conditional); rebalance 2026-07-08__scheduled; consolidates BLG-GOV-197, BLG-GOV-251 — the same "recurring sampled review of AI output against the §13 boundary" capability was independently re-proposed across two later idea-intake cycles (2026-07-10 and 2026-07-24) without cross-reference to this existing item or each other — merged 2026-07-28, session duplicate-consolidation cleanup
+**Effort:** S (~0.5 day per quarter)
+**Provisional-Target:** Unscheduled
+**Gate criteria:** None
+**Cross-reference (delivery verification, added 2026-09-14):** ST-22/EPIC-05, cycle `2026-09-09__release-v9.3` — dry-run sample conducted (10 illustrative examples, 0 findings), satisfying this item's literal AC. The stronger live-production-sample bar remains open as escalation `ESC-EXEC-20260910-01` (non-blocking, owned by AI Compliance & Governance Officer, SLA breached 2026-09-13, carried forward past sprint close).
+
+**Update (AI Compliance & Governance Officer, 2026-09-14):** `ESC-EXEC-20260910-01` reviewed. Its SLA-breach was carried forward and caught by `plan release`'s new STEP -1.6 SLA-breach carry-forward gate (`AUD-2026-09-14-001`) when opening v9.4. Genuine resolution (an actual live-production sample) remains structurally blocked in this execution environment (no `DATABASE_URL`, no `ANTHROPIC_API_KEY` — re-confirmed this session); Accepted Risk is not a permitted disposition for a Strategy-boundary trigger-type escalation (`shared_standards.md` §4). Disposition changed `Open` → `Deferred` (see `.claude_current_state.json`); concrete remediation filed as `BLG-AI-06` (generation-time sampling hook). Re-acknowledgement due once `BLG-AI-06` ships or production credentials become available in-session, whichever is first.
+
+**Cross-reference (sprint close, added 2026-11-02):** ST-23/EPIC-03, cycle `2026-10-29__release-v9.14` — `ESC-EXEC-20260910-01` re-acknowledged and re-deferred by the AI Compliance & Governance Officer on 2026-10-30 (addendum in `docs/ops/ai_output_boundary_sample_audit_20260910.md`, `109728bf`). The live production sample is carried post-sprint in `DEL-20261030-04` and tracked by `BLG-GOV-399`.
+
+**Problem**
+AI output (thesis generation, chat, daily briefing) has no recurring compliance sampling — only ad hoc review during feature work. As prompts and models evolve over time, outputs could drift from §13's determinism/no-prediction boundary without a scheduled check to catch it.
+
+**Scope**
+- Sample 10 random AI outputs per quarter; check against §13.2 boundary language (no autonomous-sounding directives, advisory framing preserved) and for determinism/no-prediction drift as prompts/models evolve
+
+**Acceptance Criteria**
+- First quarterly sample conducted and findings (if any) filed as backlog items
+
+---
+
+### BLG-GOV-200 — Skill-Silo rolling-average automation
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.20 (ACs 1–3); AC 4 met at roadmap rebalance `2026-12-22__scheduled`
+**Evidence:** claude/cycles/2026-12-22__scheduled/run_manifest.md; completion note in the entry below
+
+### BLG-GOV-200 — Skill-Silo rolling-average automation
+**Priority:** P3 (Low)
+**Type:** Governance Tooling
+**Owner:** Metrics Definitions & Analytics Owner
+**Source:** Idea intake IW-20260710-01 (IDEA-metrics-20260710-02), roadmap rebalance 2026-07-10__scheduled
+**Effort:** S (~0.5-2 days)
+*Remainder estimate 2026-12-22: ~0.1d (AC 4 only: the next rebalance appends its row and records the printed figure in its run manifest). ACs 1–3 shipped in v9.20 ST-34 (EPIC-06, PR #2404, merge `7b6c7d9a`), post-ship closure `2026-12-17__release-v9.20`. Kept open under STEP 3.1 case (i).*
+**Provisional-Target:** Unscheduled
+**Gate criteria:** None
+
+**Problem**
+The STEP 7.1 Skill-Silo rolling-3-cycle average is currently computed manually each rebalance by reading the prior 2 cycles' recorded percentages from decision-log prose.
+
+**Proposed solution**
+Compute the rolling average from a structured source (e.g. a small per-cycle metrics file) instead of manual re-derivation each rebalance.
+
+**Acceptance Criteria**
+*ACs added 2026-12-17 by the PMO Lead at the item owner's direction (the user, in session), post-ship closure `2026-12-10__release-v9.19` §6 (age-limit disposition: keep, with ACs).*
+- A structured per-rebalance record (one row per rebalance: cycle, date, Skill-Silo %) exists, backfilled for at least the last 3 rebalances from the decision log
+- A script computes the rolling 3-rebalance average from that record, and a unit test covers it, including a record with fewer than 3 rows
+- `roadmap_prompt.md` STEP 7.1 reads the script's output instead of re-deriving the average from decision-log prose, with the CLAUDE.md §6 checklist applied and no prompt size baseline raised
+- The next rebalance appends its row and reports the same average the script prints; recorded in that cycle's run manifest
+
+**Cross-reference (delivery verification, added 2026-12-22):** ST-34/EPIC-06, cycle `2026-12-17__release-v9.20` (PR #2404, `3e7fe18e`): ACs 1–3 shipped. AC 2's "average" is read as §7.1's pooled rolling figure under the Metrics Definitions & Analytics Owner ruling of 2026-12-18 (`claude/economics/skill_silo_history.md` §Purpose), with no remainder. Only AC 4 stays open: record it, with the printed figure, in the run manifest of the rebalance that appends the row, then banner this item.
+
+
+**Notes**
+- 2026-12-22 (roadmap rebalance `2026-12-22__scheduled`): ✅ COMPLETE — AC 4 met: the rebalance ran `scripts/skill_silo_trend.py ... --append 2026-12-22__scheduled`, which appended its row to `claude/economics/skill_silo_history.md` and printed 55.6% pooled (65/117, v9.18–v9.20), the same figure recorded in that cycle's `run_manifest.md` and `last_skill_silo_rolling_avg` (0.556). ACs 1–3 shipped in v9.20 ST-34. Ready for `groom backlog` to archive.
+
+---
+
+### BLG-GOV-379 — Split `execution_prompt.md` into a core plus an appendix so it fits a single read
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-83 (EPIC-08, PR #2517, merge `4871236a`, story commit `c419e9d41`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-379 — Split `execution_prompt.md` into a core plus an appendix so it fits a single read
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-83 (EPIC-08, PR #2517, merge `4871236a`, story commit `c419e9d41`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P3 (Low)
+**Type:** Governance / Process
+**Owner:** Head of Specs Team
+**Source:** Lifecycle audit AUD-2026-10-08, improvement AUD-2026-10-08-002 (`claude/cycles/2026-10-08__release-v9.11/audit_report_AUD-2026-10-08.md` Stage 5); filed under the `shared_standards.md` §11 engine prompt size budget — 2026-10-08
+**Effort:** L (~3–5d)
+**Provisional-Target:** TBD
+
+**Problem**
+`claude/system/execution_prompt.md` is 133,341 bytes (≈48.6k tokens), over the 68,500-byte single-read cap that `shared_standards.md` §11 now sets (≈25k tokens at the 2.74 bytes/token ratio calibrated from `BLG-GOV-343`). Every `run sprint` invocation needs at least two reads to load it, and it is the largest engine prompt by a wide margin. A session that reads only the first page can miss later STEPs, including write-safety and commit steps. That failure mode was recorded at `2026-10-06__scheduled` Friction Item 4 (Type D) for `roadmap_prompt.md`.
+
+**Scope**
+- Split `execution_prompt.md` into a core plus an appendix, following the `BLG-GOV-343` method (rationale and detail to the appendix; mandatory process steps stay in the core with one-line pointers).
+- Update every reference to the moved sections, CLAUDE.md §1 if the load instruction changes, and the OPERATIONAL_GUIDE.md §13 and §14 rows for the new appendix file.
+- Apply the CLAUDE.md §6 checklist.
+
+**Acceptance Criteria**
+- `wc -c claude/system/execution_prompt.md` is at most 68,500 bytes.
+- The appendix exists with a Class 6 header and is registered in OPERATIONAL_GUIDE.md §13 and §14.
+- No mandatory STEP is moved out of the core (every STEP heading in the pre-split file is either still in the core or reached by an explicit pointer from it).
+- `governance-drift` reports all versions in sync.
+
+---
+
+### BLG-GOV-380 — Split `shared_standards.md` into a core plus an appendix so it fits a single read
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-84 (EPIC-08, PR #2517, merge `4871236a`, story commit `da0b6dd1e`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-380 — Split `shared_standards.md` into a core plus an appendix so it fits a single read
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-84 (EPIC-08, PR #2517, merge `4871236a`, story commit `da0b6dd1e`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P3 (Low)
+**Type:** Governance / Process
+**Owner:** Head of Specs Team
+**Source:** Lifecycle audit AUD-2026-10-08, improvement AUD-2026-10-08-002 (`claude/cycles/2026-10-08__release-v9.11/audit_report_AUD-2026-10-08.md` Stage 5); filed under the `shared_standards.md` §11 engine prompt size budget — 2026-10-08
+**Effort:** M (~1–2d)
+**Provisional-Target:** TBD
+
+**Problem**
+`claude/system/shared_standards.md` is about 95,500 bytes (≈34.9k tokens), over the 68,500-byte single-read cap that `shared_standards.md` §11 now sets (≈25k tokens at the 2.74 bytes/token ratio calibrated from `BLG-GOV-343`). Every engine cites it, and §16's embedded templates and mixed heading levels already make heading-based navigation unreliable. A session that reads only the first page can miss later STEPs, including write-safety and commit steps. That failure mode was recorded at `2026-10-06__scheduled` Friction Item 4 (Type D) for `roadmap_prompt.md`.
+
+**Scope**
+- Split `shared_standards.md` into a core plus an appendix, following the `BLG-GOV-343` method (rationale and detail to the appendix; mandatory process steps stay in the core with one-line pointers).
+- Update every reference to the moved sections, CLAUDE.md §1 if the load instruction changes, and the OPERATIONAL_GUIDE.md §13 and §14 rows for the new appendix file.
+- Apply the CLAUDE.md §6 checklist.
+
+**Acceptance Criteria**
+- `wc -c claude/system/shared_standards.md` is at most 68,500 bytes.
+- The appendix exists with a Class 6 header and is registered in OPERATIONAL_GUIDE.md §13 and §14.
+- No mandatory STEP is moved out of the core (every STEP heading in the pre-split file is either still in the core or reached by an explicit pointer from it).
+- `governance-drift` reports all versions in sync.
+
+---
+
+### BLG-GOV-381 — Trim or split `post_ship_closure.md` so it fits a single read
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-85 (EPIC-08, PR #2517, merge `4871236a`, story commit `5f86fb1dc`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-381 — Trim or split `post_ship_closure.md` so it fits a single read
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-85 (EPIC-08, PR #2517, merge `4871236a`, story commit `5f86fb1dc`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P3 (Low)
+**Type:** Governance / Process
+**Owner:** Head of Specs Team
+**Source:** Lifecycle audit AUD-2026-10-08, improvement AUD-2026-10-08-002 (`claude/cycles/2026-10-08__release-v9.11/audit_report_AUD-2026-10-08.md` Stage 5); filed under the `shared_standards.md` §11 engine prompt size budget — 2026-10-08
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+`claude/system/post_ship_closure.md` is about 70,600 bytes (≈25.8k tokens), over the 68,500-byte single-read cap that `shared_standards.md` §11 now sets (≈25k tokens at the 2.74 bytes/token ratio calibrated from `BLG-GOV-343`). It is only marginally over, so moving rationale-only text to an appendix may be enough. A session that reads only the first page can miss later STEPs, including write-safety and commit steps. That failure mode was recorded at `2026-10-06__scheduled` Friction Item 4 (Type D) for `roadmap_prompt.md`.
+
+**Scope**
+- Split `post_ship_closure.md` into a core plus an appendix, following the `BLG-GOV-343` method (rationale and detail to the appendix; mandatory process steps stay in the core with one-line pointers).
+- Update every reference to the moved sections, CLAUDE.md §1 if the load instruction changes, and the OPERATIONAL_GUIDE.md §13 and §14 rows for the new appendix file.
+- Apply the CLAUDE.md §6 checklist.
+
+**Acceptance Criteria**
+- `wc -c claude/system/post_ship_closure.md` is at most 68,500 bytes.
+- The appendix exists with a Class 6 header and is registered in OPERATIONAL_GUIDE.md §13 and §14.
+- No mandatory STEP is moved out of the core (every STEP heading in the pre-split file is either still in the core or reached by an explicit pointer from it).
+- `governance-drift` reports all versions in sync.
+
+---
+
+### BLG-GOV-383 — Split `release_planning_prompt.md` so it fits a single read
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-86 (EPIC-08, PR #2517, merge `4871236a`, story commit `373da739c`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-383 — Split `release_planning_prompt.md` so it fits a single read
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-86 (EPIC-08, PR #2517, merge `4871236a`, story commit `373da739c`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P3 (Low)
+**Type:** Governance Process — Prompt Size Budget
+**Owner:** Head of Specs Team
+**Source:** ST-35 (BLG-GOV-359), EPIC-06, cycle `2026-10-08__release-v9.11` — required by `shared_standards.md` §11's engine prompt size budget at the v2.60→v2.61 bump — 2026-10-08
+**Effort:** M (~1d)
+**Provisional-Target:** TBD
+
+**Problem**
+`claude/system/release_planning_prompt.md` is 84,469 bytes at v2.61, above `shared_standards.md` §11's 68,500-byte engine prompt budget (≈25,000 tokens, the single-read cap). An engine that cannot read its prompt in one pass risks acting on a partial read. `BLG-GOV-381` tracks the same problem for `post_ship_closure.md`.
+
+**Scope**
+- Move rationale, history and worked examples into a new `claude/system/release_planning_prompt_appendix.md`, following the `roadmap_prompt.md` / `roadmap_prompt_appendix.md` pattern, leaving every mandatory STEP in the core or reached by an explicit pointer
+- Register the appendix in `OPERATIONAL_GUIDE.md` §13 and §14 under the CLAUDE.md §6 checklist
+
+**Acceptance Criteria**
+- The core file is at or under 68,500 bytes (`wc -c`)
+- No mandatory STEP is moved out of the core (every STEP heading in the pre-split file is still in the core or reached by an explicit pointer from it)
+- `governance-drift` reports all versions in sync
+
+---
+
+### BLG-GOV-384 — Let compute_effort_weighted_pvr.py take the window as an argument
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-87 (EPIC-08, PR #2517, merge `4871236a`, story commit `5c4a9818b`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-384 — Let compute_effort_weighted_pvr.py take the window as an argument
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-87 (EPIC-08, PR #2517, merge `4871236a`, story commit `5c4a9818b`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P3 (Low)
+**Type:** Governance Process
+**Owner:** Metrics Definitions & Analytics Owner
+**Source:** ST-34 (BLG-GOV-355), EPIC-06, cycle 2026-10-08__release-v9.11 — Head of Specs Team / Product Owner review of ESC-EXEC-20261008-03 — 2026-10-09
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+> PO re-deferral 2026-11-03: missed v9.12, v9.13 and v9.14; re-deferred to v9.15 on the user's direction (resets the STEP 3.5 deferral count).
+
+**Problem**
+`scripts/compute_effort_weighted_pvr.py` hard-codes its `VERSION_TO_FOLDER` and `WINDOWS` maps, which stop at v9.7. `roadmap_prompt.md` v9.32 STEP 2.4 now records the effort-weighted PVR at every rebalance, but `scripts/` is outside the roadmap engine's §4 write scope, so the script can only be used for windows already in its maps and every new rebalance falls back to the by-hand method.
+
+**Scope**
+- Add a `--window vA-vB` argument; derive each version's cycle folder from `claude/cycles/*__release-<v>` instead of the hard-coded map
+- Keep the current no-argument run reproducing Appendix F's 5 backfilled readings
+- Update STEP 2.4's script sentence via the CLAUDE.md §6 checklist once the script no longer needs editing per window
+
+**Acceptance Criteria**
+- `python3 scripts/compute_effort_weighted_pvr.py --window v9.6-v9.10` prints 0.327 with 155/155 coverage, with no source edit
+- The no-argument run still prints 0.457 / 0.115 / 0.109 / 0.021 / 0.093
+
+---
+
+### BLG-GOV-394 — Append the role-share history row at post-ship closure
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-88 (EPIC-08, PR #2517, merge `4871236a`, story commit `ad7d93a39`). ACs met, recorded in `qa_evidence_EPIC-08.md`. AC 1 is met by this closure: STEP 12.8 appended the v9.21 row to `role_share_history.md`.
+
+### BLG-GOV-394 — Append the role-share history row at post-ship closure
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-88 (EPIC-08, PR #2517, merge `4871236a`, story commit `ad7d93a39`). ACs met, recorded in `qa_evidence_EPIC-08.md`. AC 1 is met by this closure: STEP 12.8 appended the v9.21 row to `role_share_history.md`.
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-88, EPIC-08) shipped the closure step. Still open: its AC, the row for this cycle at post-ship closure.*
+**Priority:** P3 (Low)
+**Type:** Governance Process
+**Owner:** Director of HR; PMO Lead
+**Source:** `IDEA-director-of-hr-20261016-01`, roadmap rebalance `2026-10-16__scheduled` (`IW-20261016-01`) — 2026-10-16
+**Effort:** XS (~0.25 day)
+**Provisional-Target:** TBD
+
+**Problem**
+`role_share_history.md` rows are appended only at rebalances, so it ended at v9.10 while v9.11 and v9.12 had shipped (both appended at `2026-10-16__scheduled`).
+
+**Scope**
+- Post-ship closure runs `scripts/compute_role_share_history.py` for the closed cycle and appends the row
+
+**Acceptance Criteria**
+- [ ] After the next closure the file includes that cycle's row
+
+---
+
+### BLG-GOV-399 — Review the first live quarterly AI output sample from production
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-43, EPIC-04): 14 production outputs reviewed, covering debriefs, the daily briefing and chat; each finding is filed (`docs/ops/ai_output_boundary_sample_audit_20261223.md`). Closed by the AI Compliance & Governance Officer (the user, in session). The thesis, monthly narrative and journal summary had no sampled output.
+
+### BLG-GOV-399 — Review the first live quarterly AI output sample from production
+**✅ COMPLETE — 2026-12-24 (`2026-12-22__release-v9.21`, ST-43, EPIC-04): 14 production outputs reviewed, covering debriefs, the daily briefing and chat; each finding is filed (`docs/ops/ai_output_boundary_sample_audit_20261223.md`). Closed by the AI Compliance & Governance Officer (the user, in session). The thesis, monthly narrative and journal summary had no sampled output.**
+**Priority:** P3 (Low)
+**Type:** Governance / AI Compliance
+**Owner:** AI Compliance & Governance Officer; Infrastructure & Operations Owner
+**Source:** Sprint Planning `2026-10-29__release-v9.14` STEP 6.2 post-merge AC check (LL-v9.13-P3-03) — post-merge/production-data AC 1 of ST-23 (BLG-GOV-178), EPIC-03 — 2026-10-29
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+**Depends on:** ST-15–ST-18 merged and deployed; a production read credential
+
+**Problem**
+ST-23's first AC reviews 10 production AI outputs drawn from the `BLG-AI-06` sampling hook. It needs production data and a production credential, which the governed environment lacks, so it can only be met with production access, possibly after merge.
+
+**Scope**
+- Draw 10 production AI outputs from `ai_output_sampling_service`
+- Check each against §13.2 and the §13.5 roster row for its feature (daily briefing + chat, Gemini thesis generation, post-trade debrief, monthly P&L narrative)
+
+**Acceptance Criteria**
+- A dated audit doc records the outcome for each of the 10 outputs, citing every §13 clause that names AI output
+- Each finding is filed as a backlog item
+
+**Progress (2026-12-23, ST-43 / EPIC-04, `2026-12-22__release-v9.21`):** `docs/ops/ai_output_boundary_sample_audit_20261223.md` reviews the 8 AI outputs production holds, all debriefs. The sampling store does not exist there, because sampling was never switched on. Open: at least 2 more outputs, covering the briefing, chat, thesis or narrative, once the user sets `AI_OUTPUT_SAMPLING_ENABLED` on the Render production service (agreed 2026-12-23).
+
+---
+
+### BLG-GOV-402 — Footnote the corrected v9.1–v9.5 and v9.3–v9.7 effort-weighted readings in `product_value_ratio_history.md`
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-90 (EPIC-08, PR #2517, merge `4871236a`, story commit `77e5207b5`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-402 — Footnote the corrected v9.1–v9.5 and v9.3–v9.7 effort-weighted readings in `product_value_ratio_history.md`
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-90 (EPIC-08, PR #2517, merge `4871236a`, story commit `77e5207b5`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P3 (Low)
+**Type:** Governance Process / Metrics record
+**Owner:** Head of Specs Team; Metrics Definitions & Analytics Owner
+**Source:** Sprint Execution `2026-10-29__release-v9.14`, EPIC-07 / ST-48 (out-of-scope finding: the corrected readings live in a `claude/roadmap/*` file the story's AC does not name) — 2026-11-02
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+ST-48 fixed `scripts/compute_effort_weighted_pvr.py`'s parse of band parentheticals: it read any number in the note, so `XS (~15min)` (v9.5) weighed 15 days and `M (~2 days, 3 small sub-items)` weighed 2.5. The two backfilled readings these stories fall in were wrong: v9.1–v9.5 is 0.024, not 0.021, and v9.3–v9.7 is 0.104, not 0.093. `metrics_definitions.md` Appendix F now carries the corrected values, but `claude/roadmap/product_value_ratio_history.md` rows `2026-09-19__scheduled` and `2026-09-28__scheduled` still record 0.021 and 0.093. That file is append-only, so the rows must not be rewritten, but Appendix F's own rule (2) asks for known staleness to be footnoted rather than left silent.
+
+**Scope**
+- At the next `run roadmap` (STEP 2.4), add a dated footnote beneath the History table naming both rows, the old and corrected effort-weighted readings, and ST-48 as the cause. Do not edit the rows themselves
+
+**Acceptance Criteria**
+- `product_value_ratio_history.md` has a footnote stating 0.021 → 0.024 (v9.1–v9.5) and 0.093 → 0.104 (v9.3–v9.7), citing ST-48 / `BLG-SPEC-191`
+- The two History rows are unchanged
+
+---
+
+### BLG-GOV-424 — Archive Resolved escalation records out of .claude_current_state.json
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-77 (EPIC-08, PR #2517, merge `4871236a`, story commit `32bf76079`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-424 — Archive Resolved escalation records out of .claude_current_state.json
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-77 (EPIC-08, PR #2517, merge `4871236a`, story commit `32bf76079`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P2 (Medium) — raised 2026-12-22 by the PMO Lead (agent-mediated, user-directed), AUD-2026-12-22-003: `.claude_current_state.json` is 71,680 bytes, over the 68,500-byte single-read cap
+**Type:** Governance Process
+**Owner:** PMO Lead
+**Source:** Lifecycle audit `AUD-2026-11-17` improvement AUD-2026-11-17-003 (follow-on named by AUD-2026-11-03-001 but never filed) — 2026-11-17
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`.claude_current_state.json` is 59,278 bytes, and 46,980 of them are 52 `Resolved` escalation records in `open_escalations` that are never pruned. The session-start hook hides them, but every whole-file read still costs ~21,600 tokens. That includes `execution_prompt.md` STEP -1.2A, the `post_ship_closure.md` SLA mirror and a literal CLAUDE.md §0 read. The file grows ~900 bytes with each resolved escalation.
+
+**Scope**
+- Move `Resolved` escalation records to a registered archive (for example `claude/escalations/resolved_archive.json`), with an `OPERATIONAL_GUIDE.md` §13 row
+- Update `execution_prompt.md` STEP -1.2A and the `post_ship_closure.md` SLA mirror rule to read open and deferred records only (CLAUDE.md §6 checklist)
+- Update `scripts/validate_state_schema.py` / `state_schema.json` if the escalation map's shape changes
+
+**Acceptance Criteria**
+- Every `Resolved` record is in the archive, and none remains in `.claude_current_state.json`
+- The archive has an `OPERATIONAL_GUIDE.md` §13 row
+- `execution_prompt.md` STEP -1.2A and the `post_ship_closure.md` SLA mirror name open and deferred records only
+- `python3 scripts/validate_state_schema.py` reports `VALID`
+- `.claude_current_state.json` is under 15,000 bytes after migration
+- `.claude/hooks/inject_current_state.py` output is unchanged (same header fields and unresolved escalations)
+
+---
+
+### BLG-GOV-433 — Give Release Planning a seating tier for items a rebalance commits outside a programme phase
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.19 (AC 1); AC 2 met at v9.21 Release Planning
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`). AC 1 shipped by v9.19 ST-40 (PR #2362, merge `5766d0d1`); AC 2 met by v9.21 Release Planning, whose §1.4c step 1c seated the rebalance-committed P3 item `BLG-GOV-429` without an override (`claude/cycles/2026-12-22__release-v9.21/run_manifest.md`).
+
+### BLG-GOV-433 — Give Release Planning a seating tier for items a rebalance commits outside a programme phase
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`). AC 1 shipped by v9.19 ST-40 (PR #2362, merge `5766d0d1`); AC 2 met by v9.21 Release Planning, whose §1.4c step 1c seated the rebalance-committed P3 item `BLG-GOV-429` without an override (`claude/cycles/2026-12-22__release-v9.21/run_manifest.md`).
+**Priority:** P3 (Low)
+**Type:** Governance Process
+**Owner:** Head of Specs Team; PMO Lead
+**Source:** Post-ship closure `2026-11-18__release-v9.18` STEP 8, deferred lessons-learnt action `LL-v9.18-Release-03` (v9.18 Release Planning Friction Item 3) — 2026-12-10
+**Effort:** XS (<1h)
+*Remainder estimate 2026-12-17: ~0.1d (ST-40 AC 2 only: the next Release Planning run after a rebalance commits a P3 item outside a programme phase seats it under the new tier), post-ship closure `2026-12-10__release-v9.19`. AC 1 shipped in v9.19 ST-40 (EPIC-06, PR #2362, merge `5766d0d1`).*
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.19, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`release_planning_prompt.md` §1.4c seats P1/P2 items, step 1a deferred-patch items, programme-phase items (step 1b) and the round-robin. A P3 item that a rebalance commits to this release's §3 section, but lists in no programme phase, is reachable only by override. The v9.18 section said `BLG-QA-260` was "committed here, so no separate override is needed", yet Release Planning had to record an override for it.
+
+**Scope**
+- Decide (Head of Specs Team with the PMO Lead) between: (a) §1.4c gains a step that seats items a rebalance commits to this release's §3 section; or (b) `roadmap_prompt.md` STEP 8.1 lists every such committed item in a programme phase row
+- Apply the chosen patch (CLAUDE.md §6 checklist; size budget headroom rule)
+
+**Acceptance Criteria**
+- The chosen option is recorded with its date and deciding roles
+- A P3 item committed in a rebalance's §3 section is seated at the next `plan release` without an override
+
+---
+
+### BLG-GOV-437 — Fail a new P1/P2 backlog item for the active cycle that has no Merge Gate acceptance row
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-78 (EPIC-08, PR #2517, merge `4871236a`, story commit `d313f2198`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-437 — Fail a new P1/P2 backlog item for the active cycle that has no Merge Gate acceptance row
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-78 (EPIC-08, PR #2517, merge `4871236a`, story commit `d313f2198`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P2 (Medium)
+**Type:** Governance Process / Tooling
+**Owner:** Head of Specs Team; QA & Testing Owner
+**Source:** Post-ship closure `2026-12-17__release-v9.20` STEP 8 deferred action `LL-v9.20-P3-01` (Phase 3 Recurrence Escalation: P1/P2 items filed after merge reached sprint close without a PO and DoQ acceptance, the second scope gap of `LL-v9.16-P3-05`/`LL-v9.19-P3-02` within 3 cycles). Head of Specs Team ruling (the user, in session): make it a commit check — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`execution_prompt.md` STEP 4 asks for a PO and DoQ acceptance when a P1/P2 item is found, including after merge. The rule is prose, and sessions run outside `run sprint` (post-merge checks, Human-Delegation steps) do not trigger it. At v9.20, `BLG-OPS-234`, `BLG-OPS-235` and `BLG-AI-44` reached sprint close without an acceptance and were caught only by STEP 5.3's `**Source:**` check.
+
+**Scope**
+- Add a commit-time check (in `scripts/check_staged_backlog_ids.py` or a sibling script run by `.githooks/pre-commit` and CI) that fails when a staged new `backlog.md` item at P1 or P2 has a `**Source:**` naming the active cycle (`.claude_current_state.json.active_cycle`) and no `qa_evidence_EPIC-*.md` `## Merge Gate Confirmations` row of that cycle names its ID
+- Give a clear failure message naming the item and the row to add; allow an explicit, dated override line for an item filed before the QA log exists
+- Keep `execution_prompt.md` STEP 5.3 as the backstop, and name the new check in STEP 4 (CLAUDE.md §6 checklist; no prompt size baseline raised)
+
+**Acceptance Criteria**
+- A test stages a new P2 item whose Source names the active cycle with no Merge Gate row, and the check fails; with the row added it passes; an item for another cycle, or a P3, passes
+- The check runs on commit and in CI
+- `execution_prompt.md` STEP 4 names the check
+
+---
+
+### BLG-GOV-438 — Run the scheduled roadmap rebalance before planning v9.21
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** N/A — governance action (roadmap rebalance `2026-12-22__scheduled`)
+**Evidence:** claude/cycles/2026-12-22__scheduled/run_manifest.md; completion note in the entry below
+
+### BLG-GOV-438 — Run the scheduled roadmap rebalance before planning v9.21
+**Priority:** P2 (Medium)
+**Type:** Governance Process
+**Owner:** Product Owner; PMO Lead
+**Source:** Post-ship closure `2026-12-17__release-v9.20` Carry-Forward age limit: the "run `run roadmap --reason scheduled` before `plan release`" row, carried at the v9.18 and v9.19 closures and skipped at v9.19 and v9.20 Release Planning, converted to this item by Product Owner disposition (the user, in session) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+No rebalance has run since 2026-11-18. v9.19 and v9.20 were each planned without the rebalance their closures asked for, so the DL-089 Phase 4 plan has no unseated row and v9.21 has no theme or §3 section to seat from. `completed_cycle_count` is even (rebalance due by cadence).
+
+**Scope**
+- Run `run roadmap --reason "scheduled"` before `plan release v9.21`
+- If the Product Owner again chooses to plan without it at Release Planning §-1.2, record the dated reason against this item
+
+**Acceptance Criteria**
+- A `run roadmap --reason "scheduled"` run manifest dated after the v9.20 post-ship closure commit exists before the v9.21 release plan is published, or a dated Product Owner reason for skipping it is recorded here and in the v9.21 `run_manifest.md`
+
+
+**Notes**
+- 2026-12-22 (roadmap rebalance `2026-12-22__scheduled`): ✅ COMPLETE — the scheduled rebalance ran after the v9.20 post-ship closure commit and before `plan release v9.21`; run manifest `claude/cycles/2026-12-22__scheduled/run_manifest.md`; it added the v9.21 Now-horizon section (DL-091). Ready for `groom backlog` to archive.
+
+---
+
+### BLG-GOV-444 — Run the first §13.5 semi-annual re-attestation and decide the weekend-gap deviation by 2027-02-06
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-81 (EPIC-08, PR #2517, merge `4871236a`, story commit `454443c45`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+
+### BLG-GOV-444 — Run the first §13.5 semi-annual re-attestation and decide the weekend-gap deviation by 2027-02-06
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-81 (EPIC-08, PR #2517, merge `4871236a`, story commit `454443c45`). ACs met, recorded in `qa_evidence_EPIC-08.md`.
+**Priority:** P2 (Medium)
+**Type:** Governance / Strategy boundary
+**Owner:** Strategy Rules & System Intent Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-strategy-owner-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** M (~1.5–2 days)
+**Provisional-Target:** v9.22 (must complete by 2027-02-06)
+
+**Problem**
+`strategy_rules.md` §13.5 (adopted 2026-08-06) requires each feature with a §13 clearance to be re-attested every six months. The first round is due 2027-02-06, the date the §13.3 weekend-gap deviation (`BLG-BE-136`) also expires. No backlog item schedules either.
+
+**Scope**
+- Re-attest each feature on the §13.5 roster against §13.1/§13.2 and record the outcome per feature
+- Decide `BLG-BE-136`'s deviation (resolve, renew with a new date, or retire the trigger)
+
+**Acceptance Criteria**
+- A dated re-attestation record covers every roster feature, and `BLG-BE-136` carries a dated decision, both before 2027-02-06
+
+---
+
+### BLG-OPS-209 — Log the nightly screener run's server-side duration
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-19 (EPIC-02, PR #2502, merge `4b56029a`, story commit `1608b3704`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+
+### BLG-OPS-209 — Log the nightly screener run's server-side duration
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-19 (EPIC-02, PR #2502, merge `4b56029a`, story commit `1608b3704`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+**Priority:** P3 (Low)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner; Backend Engineering Patterns Owner
+**Source:** ST-38 (BLG-OPS-21), EPIC-06, cycle `2026-10-29__release-v9.14` — Arc 2 compute cost review `docs/ops/arc2_compute_cost_review.md` §6 recommendation 3 — 2026-10-30
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+The nightly screener batch (`POST /screener/run`) is the largest single compute job on the shared Starter dyno, but its only measured duration is the `screener-refresh.yml` workflow's wall time (37s mean, 80s max over 30 runs), which includes runner start-up and caps at the 120s `curl --max-time`. Without a server-side duration and ticker count per run, dyno headroom cannot be tracked as the ticker universe grows.
+
+**Scope**
+- Record each run's start, end, ticker count and market-data call count (for example in the screener run's result row or a structured log line)
+- Add the median and maximum to the cost review when re-run
+
+**Acceptance Criteria**
+- Each `POST /screener/run` records its server-side duration and ticker count, and a test covers the recording
+
+---
+
+### BLG-OPS-210 — Choose an automated path for the monthly CI usage report's pull request
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-20, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).
+
+### BLG-OPS-210 — Choose an automated path for the monthly CI usage report's pull request
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-20, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).**
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
+**Source:** PR #2133 review (EPIC-06, cycle `2026-10-29__release-v9.14`), ST-42 (BLG-OPS-188) — 2026-10-30
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+**Depends on:** BLG-OPS-202 (first run on `main` confirmed)
+
+**Problem**
+After ST-42, `ci-usage-report.yml` commits each month's report to `ci-usage-report/<YYYY-MM>` and tries to open a PR to `main`. This repository does not let GitHub Actions create pull requests (`can_approve_pull_request_reviews: false`), so every month the run only prints a compare link. Even when a PR is opened with `GITHUB_TOKEN`, its required checks do not start until a person closes and reopens it. So each monthly report still needs three manual steps before it reaches `main`, and a missed month goes unnoticed.
+
+**Scope**
+- Decide between: allowing Actions to create PRs (repository setting), a GitHub App or fine-grained token with only `contents` and `pull-requests` on this repository, or keeping the manual step and adding a reminder when a report branch has no PR
+- Record the decision and its security review in `docs/ops/scheduled_workflows_inventory.md`
+- Apply the chosen path to `ci-usage-report.yml` and record the next scheduled run's result
+
+**Acceptance Criteria**
+- The decision and the Cybersecurity & Trust Lead's review of the token or setting are recorded
+- The next scheduled `ci-usage-report.yml` run opens a PR whose required checks start without a manual close and reopen, or the manual path is documented with a reminder that fires when a report branch has no open PR
+
+---
+
+### BLG-OPS-211 — Confirm on main that governance-only PRs skip the five code-test suites
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-21, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).
+
+### BLG-OPS-211 — Confirm on main that governance-only PRs skip the five code-test suites
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-21, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).**
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
+**Source:** Sprint Planning `2026-11-03__release-v9.15` STEP 6.2: post-merge tracker for ST-31 (`BLG-OPS-191`) AC 1, user-authorised — 2026-11-03
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.16, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+**Depends on:** `BLG-OPS-191` (v9.15 ST-31) merged to `main`
+
+**Problem**
+ST-31 adds `paths-ignore: ['claude/**', 'docs/**']` and pass-through jobs to the five code-test workflows. Its AC 1 says a governance-only PR completes with every required check reported and none of the five suites run. That can only be seen on a real governance-only or docs-only PR opened against `main` after EPIC-05 merges, so it is outside the sprint.
+
+**Scope**
+- On the first governance-only or docs-only PR to `main` after ST-31 merges, read the PR's checks
+- Record the PR number, the required checks reported and the suites skipped in ST-31's QA evidence or `docs/ops/`
+
+**Acceptance Criteria**
+- One governance-only PR on `main` shows every required check reported (pass-through) and none of the five code-test suites run, with its PR number recorded
+- If a required check is missing or a suite still runs, a defect item is filed
+
+---
+
+### BLG-OPS-216 — Give the visual snapshot workflow permission to push regenerated baselines
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-23 (EPIC-02, PR #2502, merge `4b56029a`, story commit `95f03fcf0`). ACs met, recorded in `qa_evidence_EPIC-02.md`. Already met by v9.18 ST-34 (`BLG-OPS-220`); the story recorded the evidence.
+
+### BLG-OPS-216 — Give the visual snapshot workflow permission to push regenerated baselines
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-23 (EPIC-02, PR #2502, merge `4b56029a`, story commit `95f03fcf0`). ACs met, recorded in `qa_evidence_EPIC-02.md`. Already met by v9.18 ST-34 (`BLG-OPS-220`); the story recorded the evidence.
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner
+**Source:** ST-09 (EPIC-03, 2026-11-06__release-v9.16), Update Visual Snapshot Baselines run 42865530371 — 2026-11-10
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.17, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+.github/workflows/update-visual-snapshots.yml regenerates baselines on the CI runner, then its push step fails with 403 (github-actions[bot] denied): the workflow has no `permissions: contents: write`. ST-09 had to commit the PNGs by hand from the run's artifact.
+
+**Scope**
+- Add `permissions: contents: write` to the workflow job
+- Correct the stale header comment (it names only visual-snapshots.spec.js)
+
+**Acceptance Criteria**
+- A dispatch against an exec branch commits and pushes changed baselines with no 403
+
+---
+
+### BLG-OPS-219 — Update the Anthropic key's Scope and key type in the credential inventory and security register
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-24 (EPIC-02, PR #2502, merge `4b56029a`, story commit `7df4d2d05`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+
+### BLG-OPS-219 — Update the Anthropic key's Scope and key type in the credential inventory and security register
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-24 (EPIC-02, PR #2502, merge `4b56029a`, story commit `7df4d2d05`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+**Priority:** P3 (Low)
+**Type:** Operations / Security
+**Owner:** Cybersecurity & Trust Lead
+**Source:** Agent-mediated DoQ and Product Owner review of PR #2233 (EPIC-04, `2026-11-06__release-v9.16`), Director of Quality finding — 2026-11-11
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.17, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`external_api_credential_inventory.md` §3 and `api_key_security_register.md` §3 both say the Anthropic platform "does not support key-level scope restriction". The Anthropic console now creates keys scoped to one workspace, and lets a key belong to a service account rather than a person. Neither document says whether the key set on 2026-11-11 (ST-11) is workspace-scoped or a service-account key. A key tied to a person stops working if that person's access changes.
+
+**Scope**
+- Check in the console whether the 2026-11-11 key is workspace-scoped and whether it belongs to a service account
+- Update the Scope row in both documents, and `anthropic_api_key_scope_review.md` if its finding is out of date
+- If the key is personal or not workspace-scoped, record that, and plan the change for the 2027-10-28 rotation
+
+**Acceptance Criteria**
+- Both Scope rows match the console's current options and state the key's workspace and owner type, with the check date
+- The 2027-10-28 rotation entry says whether the next key should be workspace-scoped and owned by a service account
+
+---
+
+### BLG-OPS-222 — Poll the GitHub Pages front end as well as the API's /health
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-25, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`). The bundle-marker check was dropped by Product Owner ruling, because the site is behind a login.
+
+### BLG-OPS-222 — Poll the GitHub Pages front end as well as the API's /health
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-25, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`). The bundle-marker check was dropped by Product Owner ruling, because the site is behind a login.**
+**Priority:** P3 (Low)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner
+**Source:** Roadmap rebalance `2026-11-18__scheduled` STEP 4 — IDEA-infra-ops-20261118-01 (`IW-20261118-01`) — 2026-11-18
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`health-check-alert.yml` polls only `${API_URL}/health` every 15 minutes. If the GitHub Pages site fails to deploy, serves a stale bundle that calls a removed route, or returns 404, the owner learns of it only when opening the app — possibly at the moment they need to act on a stop.
+
+**Scope**
+- Extend the same workflow to fetch the front-end URL and check for HTTP 200 and the expected bundle marker (for example the `<div id="root">` page and a JS asset that returns 200); reuse the existing 3-consecutive-failure rule and Telegram alert
+
+**Acceptance Criteria**
+- A `workflow_dispatch` run against a deliberately wrong front-end URL sends one alert; a correct URL sends none
+
+---
+
+### BLG-OPS-232 — Run the nightly position jobs against staging, or say on staging that they do not run
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-16, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).
+
+### BLG-OPS-232 — Run the nightly position jobs against staging, or say on staging that they do not run
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-16, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).**
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner; QA & Testing Owner
+**Source:** ST-24 staging check review (EPIC-03, v9.19) — 2026-12-17
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20
+
+**Problem**
+`risk-off-alerts.yml`, `nightly-stop-update.yml` and `alert-evaluation.yml` call `secrets.API_URL`, which is production only. On staging the risk-off flag is never set and stops are never recalculated: on 2026-12-17 staging's briefing read the FTSE as Risk-Off while both UK positions showed `risk_off_exit = false` and "stop not recalculated since entry", and the chat repeated the stale flag. Staging checks of AI output, exits and stops therefore test stale state, and look like product defects.
+
+**Scope**
+- Add a staging target to the three workflows (a matrix over production and staging, with `STAGING_API_URL`/`STAGING_API_KEY` secrets), or a separate staging schedule
+- If the staging runs are not wanted (cost, free-tier sleep), document in `docs/infrastructure/staging_setup.md` that these jobs do not run there, and how to trigger them by hand before a staging check
+
+**Acceptance Criteria**
+- After one scheduled or manual run against staging, staging's open positions have `risk_off_exit` matching the current regime and a non-NULL `stop_calculated_at`; or the runbook states the manual trigger, and it has been used once with the run ID recorded
+
+---
+
+### BLG-OPS-234 — Check the Worker's edge secret before deploying it, and turn off Worker preview URLs
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-27, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met, including the production checks (`qa_evidence_EPIC-03.md` §Post-merge production check).
+
+### BLG-OPS-234 — Check the Worker's edge secret before deploying it, and turn off Worker preview URLs
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-27, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met, including the production checks (`qa_evidence_EPIC-03.md` §Post-merge production check).**
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure (Security)
+**Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
+**Source:** ST-09 post-merge switch-on (EPIC-02, v9.20, runbook §3 Part B, BLG-SEC-48) — 2026-12-21; post-ship closure `2026-12-17__release-v9.20` STEP 8 deferred action `LL-v9.20-P3-02` — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+At the first Worker deploy (deploy run 50764929008, 2026-12-21), `EDGE_SHARED_SECRET` had been added to the Worker in the dashboard as a plain-text variable instead of type Secret. `wrangler deploy` replaces plain-text variables with the config's, so it removed the value, and the Worker then refused every request (403, fail-closed by design). Its config-diff warning also printed the old value into the run log of this public repository. The log was deleted and the secret rotated the same day (GitHub, Worker and Render). Nothing in `deploy.yml` checks the secret's presence or type before deploying, so a repeat would again ship a Worker that refuses everything. The same deploy also warned that preview URLs are on by default because `edge/wrangler.toml` does not set `preview_urls`. They fail closed (the Worker checks the Access token itself), but they are extra public hostnames that are not needed.
+
+**Scope**
+- In `deploy.yml`, before `wrangler deploy`, run `wrangler secret list` and fail with a runbook pointer unless `EDGE_SHARED_SECRET` is listed as a secret
+- Keep wrangler's config-diff output out of the log, or confirm the deploy can no longer print a plain-text Worker variable (with no plain-text variable left in the dashboard, the diff has none to print)
+- Set `preview_urls = false` in `edge/wrangler.toml`
+- Runbook §3 Part A step 6: say in bold that the Worker value must be type **Secret**, and why
+
+**Acceptance Criteria**
+- A deploy against a Worker without the `EDGE_SHARED_SECRET` secret fails before `wrangler deploy`, with a message naming the runbook step (shown by a dispatched run or a scripted test, run ID recorded in the executing cycle's QA evidence log)
+- The next Worker deploy log has no preview-URL warning and no Worker variable value
+- `access_control_runbook.md` §3 Part A says the Worker value must be a Secret
+
+---
+
+### BLG-OPS-235 — Make the post-grace stop-health check read the stop field GET /positions actually returns
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.20
+**Evidence:** claude/cycles/2026-12-17__release-v9.20/verification_report.md; completion note in the entry below
+
+### BLG-OPS-235 — Make the post-grace stop-health check read the stop field GET /positions actually returns
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure (Monitoring)
+**Owner:** Infrastructure & Operations Owner; QA & Testing Owner
+**Source:** ST-09 post-merge workflow check (EPIC-02, v9.20, BLG-SEC-48) — run 50796980933 flagged WDC "post-grace position has no stop (current_stop=None)"; the production row (read-only, 2026-12-21) has `current_stop` 438.18 — 2026-12-21
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`scripts/check_post_grace_stop_health.py` (`post-deploy-stop-health.yml`) reads `current_stop` from each `GET /positions` row (line 83). That endpoint never returns a field by that name: it returns the stop as `stop_price_native` and `current_trailing_stop_native` (`backend/services/position_service.py` `get_positions_with_prices`). Only `/positions/analyze` returns `current_stop`. So the check reports "no stop" for every open position past grace, and fails and sends a Telegram alert every weekday (failed on every scheduled run seen, 2026-12-15 to 2026-12-18, and on dispatch run 50796980933). A monitor that always fails cannot catch a position that really has no stop. Its tests did not catch the mismatch because their fixtures use `current_stop` (`tests/test_post_grace_stop_health.py`), not the endpoint's real response shape.
+
+**Scope**
+- Read the post-grace stop from `stop_price_native` (the native stop `GET /positions` shows after grace)
+- Rebuild the test fixtures from a real `GET /positions` row (field names from `get_positions_with_prices`), keeping the grace, awaiting-first-recompute and multiplier cases
+- Add a test that fails if the check reads a field the endpoint does not return (for example, a fixture built from the function's own output keys)
+- Confirm `docs/specs/api_contracts/` and `openapi.yaml` name the same stop fields for `GET /positions`
+
+**Acceptance Criteria**
+- With a real-shaped `GET /positions` row whose `stop_price_native` > 0 and multiplier is a §11 value, the check reports no violation; with `stop_price_native` 0 or missing on a post-grace row, it reports one (pytest)
+- A dispatched `post-deploy-stop-health.yml` run against production passes while every open post-grace position has a stop, with the run ID recorded in the executing cycle's QA evidence log
+
+**Notes**
+- 2026-12-22 (ST-21, EPIC-04, v9.20): ✅ COMPLETE — resolved in-sprint on EPIC-04, commit `ce663565`: the check reads `stop_price_native`, fixtures and tests are built from real `get_positions_with_prices()` output, and `position_endpoints.md`/`openapi.yaml` were confirmed (the contract documents `stop_price_native`; OpenAPI's `Position` schema lacked it and `current_trailing_stop_native`, added in openapi.yaml v3.60.1). Dispatched run 51035584696 against production passed ("OK: 1 post-grace position(s) have a stop and a §11 multiplier"), recorded in `qa_evidence_EPIC-04.md`.
+
+---
+
+### BLG-OPS-238 — Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P1
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-12, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`). The sector is shown on the Research page, by Product Owner ruling; the position card is BLG-FE-368.
+
+### BLG-OPS-238 — Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-12, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`). The sector is shown on the Research page, by Product Owner ruling; the position card is BLG-FE-368.**
+**Priority:** P1 (High)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner
+**Source:** ST-20/EPIC-04 (`2026-12-17__release-v9.20`, BLG-OPS-226): production `api_call_log` reads showed Yahoo has refused every session-token request from production since 2026-12-02 04:51 UTC; filed by Infrastructure & Operations Owner ruling (the user, in session) — 2026-12-22
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.21
+**Priority ruling:** raised P2 → P1 for v9.21 by the Product Owner (the user, in session), 2026-12-22, at the PR #2407 review: the gap-risk earnings warning protects positions held over a report and has been missing on production since 2026-12-02.
+
+**Problem**
+Since 2026-12-02 04:51 UTC Yahoo has refused every session-token ("getcrumb") request from production's Render host, and most from staging's, while token-free price charts still work (`docs/ops/data_pipeline_cost_baseline.md` §4, ST-20). Every `Ticker.info` and `Ticker.calendar` lookup therefore fails, so production shows "earnings unknown", no sector and no gap-risk earnings warning for every position, and the `strategy_rules.md` §4.2.3 pre-entry earnings check has no date to check. ST-20's 24-hour token back-off only stops the repeated failing calls; it restores no data. `docs/operations/data_provider_risk_assessment.md` reassessment trigger 1 (Yahoo unavailable or blocked for more than 1 trading day) is arguably met for this token-based reference-data path (YFM-02), though prices are unaffected.
+
+**Scope**
+- Find a source for the next earnings date and for sector/industry that needs no Yahoo session token (another provider, or a token-free Yahoo endpoint), or a way for production to obtain the token
+- Wire it into `earnings_service` and `sector_service` behind the existing cache, keeping `data_status: "unavailable"` for a genuine failure
+- Reassess the risk assessment's YFM-02 row and record the outcome
+
+**Acceptance Criteria**
+- On a day Yahoo still refuses production's token, production `GET /earnings/{ticker}` returns `data_status: "ok"` with a date for a held US equity that has an upcoming report, recorded with the date in the executing cycle's `qa_evidence_EPIC-xx.md`
+- Held positions show their sector on production's Positions page on such a day
+- The YFM-02 reassessment is recorded, with date and owner, in `docs/operations/data_provider_risk_assessment.md`
+
+---
+
+### BLG-OPS-239 — Keep the nightly-stop staleness check meaningful when the free instance restarts
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-13, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).
+
+### BLG-OPS-239 — Keep the nightly-stop staleness check meaningful when the free instance restarts
+**✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-13, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).**
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure (Monitoring)
+**Owner:** Infrastructure & Operations Owner; Head of Engineering
+**Source:** ST-21 (EPIC-04, v9.20) dispatch run 51035591694 — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`nightly-stop-update-staleness-check.yml` (every 6 hours) reads `GET /health/scheduler`, whose job status is held in memory (`health_service._nightly_job_status`) and resets on every process restart. Production is on Render's free plan, which sleeps after 15 idle minutes and restarts on wake, so most runs find "no trailing_stop run has been recorded since the last deploy/restart" and send an OVERDUE Telegram alert even when the 22:30 UTC run succeeded. Before ST-21 the same runs timed out and sent the alert with an empty reason. Either way the alert fires about every 6 hours and says nothing about the nightly job.
+
+**Interim (PR #2407 review, 2026-12-22):** the script now reports "no run recorded" as UNKNOWN: a GitHub `::warning::`, exit 0, no Telegram alert. A stale timestamp or a failed last run still alerts. Until this item lands, a missed nightly run goes unreported whenever the instance has also restarted since, which on the free plan is most of the time. When this item ships, return UNKNOWN to an alert (`is_nightly_stop_update_overdue`).
+
+**Scope**
+- Make the trailing_stop job's last run and status survive a restart: store it when `POST /positions/nightly-stop-update` finishes (a small table or an existing run record), and have `GET /health/scheduler` read it
+- Or have the staleness script judge from stored data the nightly job writes (e.g. the latest `stop_calculated_at`), if that is a faithful signal for weekdays and holidays
+- Update `health_endpoints.md` and `openapi.yaml` if the response changes
+
+**Acceptance Criteria**
+- After a restart, `GET /health/scheduler` reports the trailing_stop job's real last run and status (pytest covering a restart)
+- A dispatched `nightly-stop-update-staleness-check.yml` run against a freshly woken production instance reports OK after a successful nightly run, with the run ID recorded in the executing cycle's QA evidence log
+
+---
+
+### BLG-OPS-244 — Alert within one trading day when a data provider feature has no successful call
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-15 (EPIC-02, PR #2502, merge `4b56029a`, story commit `a2fbeeafc`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+
+### BLG-OPS-244 — Alert within one trading day when a data provider feature has no successful call
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-15 (EPIC-02, PR #2502, merge `4b56029a`, story commit `a2fbeeafc`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+**Priority:** P2 (Medium)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-infra-ops-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5–1d)
+**Provisional-Target:** TBD
+
+**Problem**
+Yahoo's token refusal started 2026-12-02 and was found 2026-12-22. The weekly failure-volume threshold (170) never fired because the back-off held failures to 85 a week. A feature that fails every call at low volume is invisible to a volume rule. `BLG-OPS-241` restores the volume baseline; it does not cover this.
+
+**Scope**
+- A zero-success rule over `api_call_log`: if a provider feature records failures and no success for one trading day, alert through the existing channel
+
+**Acceptance Criteria**
+- A replay of 2026-12-02–03 `api_call_log` rows (or a fixture of them) makes the rule alert; a normal day does not
+
+---
+
+### BLG-QA-229 — Repeat the Stop Freshness manual check with stamped positions
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-17 (EPIC-02, PR #2502, merge `4b56029a`, story commit `80e461383`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+
+### BLG-QA-229 — Repeat the Stop Freshness manual check with stamped positions
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-17 (EPIC-02, PR #2502, merge `4b56029a`, story commit `80e461383`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Staging Verification
+**Owner:** Infrastructure & Operations Owner; QA & Testing Owner
+**Source:** EPIC-02 agent-mediated DoQ review (Director of Quality role), ST-10, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+**Return note:** ST-35 returned to backlog from `2026-12-10__release-v9.19` (EPIC-05) on 2026-12-14: the read-only staging check (user-approved) found both open positions (BARC.L, LGEN.L) still with NULL `stop_calculated_at` at 2026-12-14T19:41:23Z, so no age could be compared; the staging API timed out. Repeat once a staging position is stamped.
+
+**Problem**
+ST-10's AC 2 asks for the System Status Stop Freshness value to match a recorded manual check. The 2026-10-27 staging check (`qa_evidence_EPIC-02.md`, `DEL-20261017-01`) matched only the empty state: both open staging positions (BARC, LGEN) had a NULL `stop_calculated_at`, so the median and maximum age and the oldest ticker were never compared with the database. The age calculation on real `TIMESTAMPTZ` values from the driver is unchecked on a deployed environment. Staging stamps come only from the on-load path after grace, because `nightly-stop-update.yml` calls `API_URL`, not `STAGING_API_URL`.
+
+**Scope**
+- Once at least one (ideally two or more) open staging position has a non-NULL `stop_calculated_at` (for example after loading Positions for a position past day 10), read the panel and run the read-only query in `metrics_definitions.md` §Stop Freshness → Manual check at about the same time
+- Record both in the QA evidence of the cycle that runs it
+
+**Acceptance Criteria**
+- The panel's median, oldest age and oldest ticker match the query's non-NULL `age_hours` median, maximum and ticker (allowing for the seconds between reads), with date and environment recorded
+- Any mismatch is filed as a defect
+
+---
+
+### BLG-QA-233 — Assert the Post-Trade Debrief button text colour directly
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-59 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `a411973b6`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-233 — Assert the Post-Trade Debrief button text colour directly
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-59 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `a411973b6`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** Director of Quality; QA & Testing Owner
+**Source:** EPIC-04 (v9.13) ST-25 consequence fix in `TradeDebrief.js` (`2f5cc56a`) — 2026-10-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+ST-25 gave the Post-Trade Debrief Generate and Regenerate buttons `text-slate-800 dark:text-slate-300`, fixing a 1.48:1 light-theme contrast failure that axe had missed while the buttons sat off-screen. Today only the section's axe scans (SC-DBF-06a, SC-DBF-10b) cover it, and they depend on the buttons being on screen at 1280px. A layout change that pushes them off-screen again would hide a regression.
+
+**Scope**
+- Add `toHaveCSS('color', …)` assertions for both buttons in `tests/e2e/trade-debrief.spec.js`, in both themes
+
+**Acceptance Criteria**
+- Generate and Regenerate assert slate-800 (`rgb(30, 41, 59)`) in light and slate-300 (`rgb(203, 213, 225)`) in dark, passing in CI
+
+---
+
+### BLG-QA-234 — Stop the frontend route check passing a literal path through a parameter route
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-60 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `494138155`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-234 — Stop the frontend route check passing a literal path through a parameter route
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-60 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `494138155`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Contract Tooling
+**Owner:** Director of Quality; API Contracts & Documentation Owner
+**Source:** PR #2076 (EPIC-04, v9.13) agent-mediated Director of Quality / Product Owner review — 2026-10-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`scripts/check_frontend_api_calls.py` (ST-23) matches a call against openapi paths with each `{param}` treated as "any segment". A literal call with a mistyped segment therefore passes when a parameter route has the same shape: `GET /positions/complainse` passes via `GET /positions/{position_id}`, and `DELETE /trade-plans/bluk` via `DELETE /trade-plans/{id}`. No current call depends on this; it is a latent false negative in the check meant to catch exactly this class of mistake.
+
+**Scope**
+- A call whose resolved path has no `{param}` must match a literal openapi path, or be listed in an allow-list with its reason (e.g. a hard-coded parameter value)
+- A test for each case
+
+**Acceptance Criteria**
+- `GET /positions/complainse` and `DELETE /trade-plans/bluk` fail the check (test)
+- The check still passes on the real `src/` tree
+
+---
+
+### BLG-QA-236 — Keep the state-changing action inventory in step with the code
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-58 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `84f2a8c42`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-236 — Keep the state-changing action inventory in step with the code
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-58 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `84f2a8c42`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Contract Tooling
+**Owner:** Director of Quality; QA & Testing Owner
+**Source:** PR #2076 (EPIC-04, v9.13) agent-mediated Director of Quality / Product Owner review — 2026-10-29
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`docs/testing/state_changing_action_coverage.md` (ST-24) is a point-in-time snapshot. A new POST/PUT/PATCH/DELETE call added to `src/` does not appear in it, so ST-24's "every action is covered or has a dated backlog item" stops being true the first time a feature ships without anyone updating the document.
+
+**Scope**
+- A CI check comparing the state-changing call sites from `check_frontend_api_calls.py`'s extractor with the inventory's call-site column, failing on a call site missing from the document
+
+**Acceptance Criteria**
+- Adding an unlisted state-changing call fails the check (test)
+- The check passes on the current tree and document
+
+---
+
+### BLG-QA-239 — Test that live signal generation gives no entry signals for an unknown market
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-61 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `ba18ebf79`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-239 — Test that live signal generation gives no entry signals for an unknown market
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-61 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `ba18ebf79`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** Sprint execution `2026-10-29__release-v9.14`, ST-03 (BLG-BE-193), EPIC-01 — agent-mediated DoQ review finding 8 — 2026-10-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+ST-03 changed `signal_service.generate_momentum_signals` so a market whose index data is unavailable is unknown (None) and gets no entry signals, as `strategy_rules.md` v1.20 §4.2.1 requires. Before, both indices were assumed risk-on when either was missing. The behaviour has no unit test; only the shared helpers and the pre-entry gate are covered.
+
+**Scope**
+- Add a test with SPY data unavailable and FTSE data available: no US signals, UK signals unaffected, and `market_regime.spy_risk_on` is None in the response
+
+**Acceptance Criteria**
+- The test fails if an unknown market is treated as risk-on again
+
+---
+
+### BLG-QA-242 — Stub the backoff sleep in the retry tests instead of sleeping for real
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-63 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `ba18ebf79`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-242 — Stub the backoff sleep in the retry tests instead of sleeping for real
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-63 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `ba18ebf79`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Backend Engineering Patterns Owner
+**Source:** ST-40 (BLG-OPS-105), EPIC-06, cycle `2026-10-29__release-v9.14` — CI runtime audit `docs/ops/ci_runtime_audit_2026-10-30.md` §5 candidate 3 — 2026-10-30
+**Effort:** XS (<0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+Pytest Phase B's test phase was 79–89s on 3 recent `main` runs, and about 35s of it is real retry backoff: `test_gemini_claude_retry_backoff.py` (12.0s), `test_upstream_call_helper.py` (7.6s), `test_regime_retry_backoff.py` (6.5s), `test_alpaca_paper_sync_close_positions_backoff.py` (4.0s), `test_alpaca_paper_sync_idempotent_retry.py` (2.5s) and `test_retry_backoff.py` (2.0s). Single tests take exactly 1.5s or 3.0s, the configured backoff.
+
+**Scope**
+- Patch the sleep used by `bounded_upstream_call` and the other backoff helpers in these files (or a shared fixture), keeping assertions on the number of attempts and the delays requested
+
+**Acceptance Criteria**
+- The six files' summed Phase B time falls below 5s on a CI run, with the run ID recorded
+- Each test still asserts the attempt count, and at least one asserts the requested backoff delays
+
+---
+
+### BLG-QA-243 — Add pytest --durations output to the CI Pytest Suite
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-64, EPIC-06, PR #2516, merge `c5b373d6`): every acceptance criterion is met (`qa_evidence_EPIC-06.md`).
+
+### BLG-QA-243 — Add pytest --durations output to the CI Pytest Suite
+**✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-64, EPIC-06, PR #2516, merge `c5b373d6`): every acceptance criterion is met (`qa_evidence_EPIC-06.md`).**
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** Director of Quality; Infrastructure & Operations Owner
+**Source:** PR #2133 review (EPIC-06, cycle `2026-10-29__release-v9.14`), ST-40 (CI runtime audit) — 2026-10-30
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+ST-40's AC names pytest `--durations` as the per-test timing source, but no CI workflow runs pytest with `--durations`. The audit (`docs/ops/ci_runtime_audit_2026-10-30.md` §4) therefore estimated per-file time from the gaps between consecutive `-v` result lines. Those gaps put fixture setup and teardown time on the next test, and the audit cross-checked them with one local `--durations` run. The next audit, and any check that BLG-QA-242 saved time, should be able to read the slowest tests straight from CI logs.
+
+**Scope**
+- Add `--durations=25` (or similar) to the CI Pytest Suite's pytest invocations
+- Note the change in `docs/ops/ci_pipeline_baseline.md`
+
+**Acceptance Criteria**
+- A CI Pytest Suite run on `main` prints the slowest 25 tests with their setup, call and teardown times
+- `ci_pipeline_baseline.md` says where to read per-test timing
+
+---
+
+### BLG-QA-244 — Suppress the ⌘K tip toast in Playwright by default
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-65 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `a411973b6`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-244 — Suppress the ⌘K tip toast in Playwright by default
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-65 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `a411973b6`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** Director of Quality
+**Source:** Agent-mediated Director of Quality review of PR #2189 (`2026-11-03__release-v9.15` EPIC-01), user-authorised — 2026-11-04
+**Effort:** XS (<1h plus test)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.16, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+The Layout "Press ⌘K…" tip toast appears 1.2 s after load and can intercept clicks on lower buttons. During EPIC-01 it caused a one-off SC-STP-06 failure and a repeatable SC-TEFX-07 failure on the now-taller Trade Entry page. Specs suppress it one at a time with `addInitScript` (`command-palette-tooltip-seen`), so each new spec rediscovers the flake.
+
+**Scope**
+- Set `command-palette-tooltip-seen` in the shared `tests/e2e/fixtures/api-status-guard` fixture (or a base fixture) for every test
+- Let the command-palette specs that test the tip opt back in
+- Remove the per-spec `addInitScript` copies
+
+**Acceptance Criteria**
+- No spec outside the command-palette tests sets `command-palette-tooltip-seen` itself
+- The tip-toast tests still pass, and the full Playwright suite is green in CI
+
+---
+
+### BLG-QA-245 — Cover the Strategy Benchmark unmapped exit-reason fallback in the Trade Log contrast scan
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-66 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `a411973b6`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-245 — Cover the Strategy Benchmark unmapped exit-reason fallback in the Trade Log contrast scan
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-66 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `a411973b6`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Frontend Specifications & UX Documentation Owner
+**Source:** PR #2190 agent-mediated Director of Quality review (EPIC-03 ST-18, cycle `2026-11-03__release-v9.15`), DoQ pass 1 finding 5 — 2026-11-04
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+ST-18's SC-SB-08a/b axe scans cover the four mapped exit-reason badges on the Strategy Benchmark Trade Log. The unmapped-reason fallback (`text-xs text-slate-600 dark:text-slate-400`) has the same `benchmark-exit-reason` test ID, but no mocked trade has an unmapped reason, so the fallback is never scanned. `strategy_benchmark.md` §7.3 lists it as one of the exit-reason treatments.
+
+**Scope**
+- Add a seeded trade with an unmapped `exit_reason` (e.g. `'Manual Exit'`) to `tests/e2e/strategy-benchmark.spec.js`, updating the SC-SB-04b/c row and badge counts it changes
+- Assert the fallback renders and include it in SC-SB-08a/b
+
+**Acceptance Criteria**
+- SC-SB-08a/b scan five exit-reason elements, including the fallback, with no color-contrast violation in either theme
+
+---
+
+### BLG-QA-289 — Regenerate the state-changing action inventory from a full-suite call log
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-57 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `440df7002`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-289 — Regenerate the state-changing action inventory from a full-suite call log
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-57 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `440df7002`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** Director of Quality; QA & Testing Owner
+**Source:** ST-31 (EPIC-05, `2026-12-17__release-v9.20`). The user ruled in session on 2026-12-22 to refresh the inventory from a targeted call log, because the full local suite (1,889 tests) cannot finish on the 2-CPU execution machine — 2026-12-22; post-ship closure `2026-12-17__release-v9.20` STEP 8 deferred action `LL-v9.20-P3-03` — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`docs/testing/state_changing_action_coverage.md` defines coverage from a full Playwright run with `API_CALL_LOG` set. In v9.20 ST-31 the rows it changed were confirmed from a targeted run of only the specs that send those actions. Two attempts at a full local run did not finish: at 4 workers on 2 CPUs (load average about 13) a run takes about 3 hours, longer than its timeout, and its failures were load timeouts. So the rows ST-31 did not change still rest on the 2026-10-28 run, and any action added since then has not been checked against a full call log.
+
+**Scope**
+- Run the full suite with `API_CALL_LOG` set where it can finish: a CI job that uploads the call log from every shard as an artifact, or a local machine with enough CPU
+- Regenerate every row of the inventory from that log, including call sites added since 2026-10-28 (re-run `scripts/check_frontend_api_calls.py`)
+- Record the run (date, commit, test count) in §How This Was Produced
+
+**Acceptance Criteria**
+- The inventory's run line names a full-suite run (all specs, every shard) dated after 2026-12-22
+- Every state-changing call site that `scripts/check_frontend_api_calls.py` lists has a row
+- Any action the regenerated log shows as uncovered is listed with a tracking item, recorded in the QA evidence log of the cycle that executes this item
+
+---
+
+### BLG-QA-291 — Audit the test suite's health: mocks against the real API, mutation scores on money paths, flakiness and dead tests
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-54, ST-55, ST-56 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `84f2a8c42`, `440df7002`, `440df7002`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+
+### BLG-QA-291 — Audit the test suite's health: mocks against the real API, mutation scores on money paths, flakiness and dead tests
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-54, ST-55, ST-56 (EPIC-06, PR #2516, merge `c5b373d6`, story commit `84f2a8c42`, `440df7002`, `440df7002`). ACs met, recorded in `qa_evidence_EPIC-06.md`.
+**Priority:** P2 (Medium)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Director of Quality
+**Source:** v9.20 sprint-close review of the 28 items filed during sprint `2026-12-17__release-v9.20`, the user in session — 2026-12-22
+**Effort:** L (~3–5 days, time-boxed; Release Planning may split it into stories, mock drift first)
+**Provisional-Target:** v9.21
+**Depends on:** BLG-QA-75 (Playwright flake-rate tracking; folded into the flakiness part of this audit)
+
+**Problem**
+The test suite has grown over many cycles to about 5,400 tests (3,719 pytest tests in 320 files, 1,640 Playwright tests in 202 specs, 25 frontend unit files), and it has never been reviewed as a whole. Most of it checks each side against its own idea of the other. 197 of the 202 Playwright specs stub the API with `page.route`, and the backend tests run against a stubbed database: only 11 test files use a real PostgreSQL. That is how BLG-OPS-235 shipped (a check reading a field `GET /positions` never returns), and how a wrong fixture hid BLG-BE-229 for three releases. Other gaps:
+- The mutation-testing pilot (2026-10) covered only position sizing and the stop ratchet: 208 mutants killed, 275 survived and 412 had no tests.
+- `docs/testing/strategy_rule_test_traceability_matrix.md` was last updated 2026-10-17.
+- 108 fixed `waitForTimeout` calls in 54 specs feed flakiness.
+- The full suite takes about 3 hours locally (BLG-QA-289).
+
+**Scope**
+- Mock drift: build a CI check that validates the API responses returned by the shared Playwright mocks (`tests/e2e/fixtures/api-mocks.js`, and inline `page.route` bodies where practical) against the response schemas in `docs/reference/openapi.yaml`, reporting each mismatch
+- Mutation testing: apply the pilot's method (`docs/testing/mutation_testing_pilot_sizing_and_stop_ratchet.md`) to the P&L, FX and exit code paths, and triage the survivors
+- Traceability: re-check the strategy-rule traceability matrix against every `strategy_rules.md` change since 2026-10-17 (including §8.4 Rebalance Exit and grace-day numbering)
+- Flakiness and speed: list every `waitForTimeout` and replace each with a condition wait or justify it; record the CI duration of each Playwright shard; fold in BLG-QA-75's flake-rate tracking
+- Clean-up: review the 33 pytest skip markers and the 3 Playwright `skip`/`fixme` tests; triage the open BLG-QA items (merge duplicates, close met or obsolete ones)
+- Write the findings to a dated report under `docs/testing/`, and file a backlog item for each finding the story does not fix
+
+**Acceptance Criteria**
+- The mock-vs-OpenAPI check runs in CI on every PR that touches `tests/e2e/` or `docs/reference/openapi.yaml`. It fails on a seeded mismatch and passes on `main`, with every mismatch on `main` fixed or filed. The run ID is recorded in the executing cycle's QA evidence log
+- A mutation score is recorded for the P&L, FX and exit modules, and each surviving mutant is triaged (test added, equivalent, or filed)
+- The traceability matrix carries a dated row for each strategy rule changed since 2026-10-17
+- The `waitForTimeout` count is lower, and each one kept has a comment saying why. The per-shard CI duration is recorded in the report
+- Each pytest skip and Playwright `skip`/`fixme` that is kept has a reason and a tracking item. The open BLG-QA items are triaged, with each outcome listed in the report
+- The findings report is filed and linked from the executing cycle's QA evidence log
+
+---
+
+### BLG-QA-294 — Check the tax-year report against current data before the 5 April 2027 year end
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-18 (EPIC-02, PR #2502, merge `4b56029a`, story commit `80e461383`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+
+### BLG-QA-294 — Check the tax-year report against current data before the 5 April 2027 year end
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-18 (EPIC-02, PR #2502, merge `4b56029a`, story commit `80e461383`). ACs met, recorded in `qa_evidence_EPIC-02.md`.
+**Priority:** P2 (Medium)
+**Type:** QA / Financial records
+**Owner:** Financial Reporting & Records Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — IDEA-financial-reporting-20261222-01 (`IW-20261222-01`) — 2026-12-22
+**Effort:** S (~0.5–1d)
+**Provisional-Target:** v9.22 (must complete by 2027-03-01)
+
+**Problem**
+The 2026/27 UK tax year closes on 2027-04-05. Since the report was last checked end to end, the app gained stock-split handling (`BLG-FE-329` pending for the report), US FX effect columns (`BLG-FE-340`) and the Rebalance Exit reason. None has been run through the tax-year report.
+
+**Scope**
+- Run the tax-year report read-only on staging and production data, reconcile its totals to Trade History, file defects at P2
+
+**Acceptance Criteria**
+- The reconciliation and any defects are recorded, dated before 2027-03-01, in the executing cycle's QA evidence log
+
+---
+
+### BLG-SEC-45 — Drop the unused allow_credentials flag from the API's CORS middleware
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-29, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met, including the production checks (`qa_evidence_EPIC-03.md` §Post-merge production check).
+
+### BLG-SEC-45 — Drop the unused allow_credentials flag from the API's CORS middleware
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-29, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met, including the production checks (`qa_evidence_EPIC-03.md` §Post-merge production check).**
+**Priority:** P3 (Low)
+**Type:** Security / Configuration
+**Owner:** Cybersecurity & Trust Lead; Backend Engineering Patterns Owner
+**Source:** BLG-SEC-44 agent-mediated Cybersecurity & Trust Lead review of the staging CORS defaults (ST-43, EPIC-06, cycle `2026-10-29__release-v9.14`) — 2026-10-30
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`backend/main.py` configures `CORSMiddleware` with `allow_credentials=True`, which lets allowed origins send cookies and HTTP authentication with cross-origin requests. The frontend authenticates with an `X-API-Key` header (`src/api/base44Client.js`) and never sends cookies or uses `credentials: 'include'`, so the flag grants a capability nothing uses. Removing it narrows what an allowed origin can do if a cookie-based mechanism is ever added without a security review.
+
+**Scope**
+- Set `allow_credentials=False` (or remove it) in `backend/main.py`
+- Update `tests/test_cors_allow_list.py`, which currently asserts the credentials header, and `docs/infrastructure/cors_allow_list.md`
+- Confirm the Pages frontend still loads data after deploy
+
+**Acceptance Criteria**
+- A preflight from the Pages origin to production returns `200` with `access-control-allow-origin` and no `access-control-allow-credentials: true`, recorded with the date
+- The Pages frontend loads data after the change, confirmed with the date
+
+---
+
+### BLG-SEC-47 — Send `Cache-Control: no-store` on every API response that carries portfolio data
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-30 (EPIC-03, PR #2505, merge `fde06776`, story commit `4ad2eb63c`). ACs met, recorded in `qa_evidence_EPIC-03.md`.
+
+### BLG-SEC-47 — Send `Cache-Control: no-store` on every API response that carries portfolio data
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-30 (EPIC-03, PR #2505, merge `fde06776`, story commit `4ad2eb63c`). ACs met, recorded in `qa_evidence_EPIC-03.md`.
+**Priority:** P3 (Low)
+**Type:** Security / API contract
+**Owner:** Cybersecurity & Trust Lead; API Contracts & Documentation Owner
+**Source:** Roadmap rebalance `2026-11-18__scheduled` STEP 4 — consolidates IDEA-cybersecurity-20261118-01, IDEA-api-contracts-20261118-01 (`IW-20261118-01`) — 2026-11-18
+**Effort:** S (~0.5 day)
+**Provisional-Target:** TBD
+
+**Problem**
+No backend response sets `Cache-Control` (0 matches in `backend/`). Positions, trade history, cash, journal and AI answers can be kept in the browser's disk cache and by any intermediate cache, and stay readable on a shared machine after the tab is closed. The front end has no sign-in (`BLG-SEC-46`), so the cache is the remaining copy of the owner's financial data outside the database.
+
+**Scope**
+- Add `Cache-Control: no-store` (and `Pragma: no-cache`) to every response from routes returning portfolio, position, trade, cash, journal, plan or AI data, by one middleware with an explicit allow-list for public, cacheable routes (for example `/health`)
+- Declare the header in `docs/reference/openapi.yaml` as a shared response header, and in `docs/specs/api_contracts/` once
+
+**Acceptance Criteria**
+- A backend test asserts the header on a representative route from each group, and its absence on `/health`
+- `openapi.yaml` declares the header; the OpenAPI drift gate passes
+
+---
+
+### BLG-SEC-48 — Put access control in front of the front end and the API
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-26, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).
+
+### BLG-SEC-48 — Put access control in front of the front end and the API
+**✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-26, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).**
+**Priority:** P2 (Medium)
+**Type:** Security / Access control
+**Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
+**Source:** ST-05/EPIC-01 (`2026-11-18__release-v9.18`) re-review decision, `credential_policy.md` §1.1 v1.2 — 2026-11-19
+**Effort:** M (~1–2 days)
+*Remainder estimate 2026-12-22: ~0.5d (owner switch-on per `access_control_runbook.md` §3 Part B and the dated §5 live checks, `DEL-20261218-01`; then `credential_policy.md` §1.1 records the remedy in place). The build shipped in v9.20 ST-09 (EPIC-02, PR #2405, merge `e41d20d5`), post-ship closure `2026-12-17__release-v9.20`. Kept open under STEP 3.1 case (i).*
+**Provisional-Target:** v9.20
+
+**Problem**
+The front end has no sign-in and is served from a public URL named in the public repository, and the API key in its bundle authorises every route. Anyone who finds the URL can read the owner's real positions, cash, P&L and journal, and can call every write. The 2026-11-19 re-review (`credential_policy.md` §1.1) withdrew the acceptance for read access; a narrower key would not help, because reads stay open.
+
+**Scope**
+- Choose and set up an authenticating layer in front of the GitHub Pages site and the Render API (for example Cloudflare Access, or an authenticating proxy), so only the owner can load the app or call the API
+- Keep CI, scheduled workflows and health checks working (service tokens or an allowlist), and document how they authenticate
+- Update `credential_policy.md` §1.1, the threat model and the deploy/runbook docs; end the write-scope acceptance
+
+**Acceptance Criteria**
+- An unauthenticated request to the site URL and to an API route is refused (recorded check, dated)
+- The owner's browser, CI workflows and scheduled jobs still work (each listed with evidence)
+- `credential_policy.md` §1.1 records the remedy as in place and the 2026-10-15 acceptance as ended
+
+---
+
+### BLG-SEC-52 — Encrypt the database backups and keep portfolio data out of workflow logs
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P1
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (PR #2508, merge `aa2fcc3d1`): closed by the owner's decision in session. Checked that day: no unencrypted `db-backup-*` artifact remains; of 1,187 runs since 2026-09-24 in 13 workflows, the portfolio-printing logs are gone, and the 368 surviving backup and stop-health logs hold no tickers or database rows; the workflow privacy tests pass. The surviving backtest, CSV export and staging smoke-test logs were not opened. No record was found of a restore with the owner's private key (backup runbook §3.7) or of the decision on rotating secrets held in the database; the owner was told this before closing the item.
+
+### BLG-SEC-52 — Encrypt the database backups and keep portfolio data out of workflow logs
+**✅ COMPLETE — 2026-12-29 (PR #2508, merge `aa2fcc3d1`): closed by the owner's decision in session. Checked that day: no unencrypted `db-backup-*` artifact remains; of 1,187 runs since 2026-09-24 in 13 workflows, the portfolio-printing logs are gone, and the 368 surviving backup and stop-health logs hold no tickers or database rows; the workflow privacy tests pass. The surviving backtest, CSV export and staging smoke-test logs were not opened. No record was found of a restore with the owner's private key (backup runbook §3.7) or of the decision on rotating secrets held in the database; the owner was told this before closing the item.**
+**Priority:** P1 (High)
+**Type:** Security / Data Protection
+**Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
+**Source:** Code review during EPIC-03 (`2026-12-22__release-v9.21`), PR #2505 — 2026-12-23
+**Effort:** S (half a day)
+**Provisional-Target:** v9.22
+
+**Problem**
+`production-db-backup.yml` uploads an unencrypted dump of the whole production database as a GitHub Actions artifact, kept 90 days. `daily-snapshot.yml` prints the full responses of `/positions/analyze` and `/portfolio/snapshot` (tickers, shares, prices, cash, total value) into its run log. While the repository was public, anyone signed in to GitHub could read both. The owner made it private on 2026-12-23, which closed that access. The repository's visibility is now the only thing protecting this data.
+
+**Scope**
+- Encrypt the dump before upload (public key in the repository, private key held by the owner); the restore dry-run keeps working
+- Discard or summarise response bodies in `daily-snapshot.yml`, and check every other workflow that calls the API or a database; `nightly-stop-update.yml` and `staging-nightly-jobs.yml` print tickers
+- With the owner's approval, delete the unencrypted artifacts once an encrypted backup has restored, and the old run logs
+- Decide whether secrets held in the database, including Supabase's own schemas, need rotating because of past exposure
+- Correct the workflow's header comment, which says artifacts need repository access even on a public repository
+
+**Acceptance Criteria**
+- The newest backup artifact is unreadable without the owner's private key, and a restore from it has succeeded
+- A test fails if a workflow prints the body of a portfolio, position or signal response
+- No unencrypted production dump and no log holding portfolio values remains on GitHub
+- `access_control_runbook.md` states that the repository must not be made public before this ships
+
+---
+
+### BLG-SPEC-207 — check_data_model_drift.py: strip SQL comments only outside quotes, and fix two default-normalisation false positives
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P4
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-68 (EPIC-07, PR #2515, merge `15906c5a`, story commit `42f0cbe5f`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-207 — check_data_model_drift.py: strip SQL comments only outside quotes, and fix two default-normalisation false positives
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-68 (EPIC-07, PR #2515, merge `15906c5a`, story commit `42f0cbe5f`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P4 (Trivial)
+**Type:** Spec Debt / Tooling
+**Owner:** Data Model & Domain Schema Owner
+**Source:** PR #2072 agent-mediated review (Director of Quality role), ST-37 / EPIC-06, sprint execution `2026-10-16__release-v9.13` — 2026-10-17
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`_create_table_columns()` in `scripts/check_data_model_drift.py` (ST-37, BLG-SPEC-184) strips `--` comments from each line before it tracks quotes. A quoted default that contains `--` (for example `DEFAULT '--'`) therefore loses its closing quote, and the rest of the `CREATE TABLE` block is read as one string: later columns go missing and the default comes out as garbage. No current `data_model.md` row triggers this. `normalize_default()` also has two false positives: `'NaN'::numeric` never equals itself, because it becomes a Decimal NaN, and `ARRAY[]::text[]` is reported as different from `'{}'::text[]`.
+
+**Scope**
+- Strip `--` comments only outside single-quoted literals
+- Compare NaN/Infinity numeric defaults as text, and normalise empty-array forms (`ARRAY[]` and `'{}'`) to one form
+- Add tests in `tests/test_check_data_model_drift.py` for each case
+
+**Acceptance Criteria**
+- A fixture with `DEFAULT '--'` followed by another column parses both columns correctly
+- `'NaN'::numeric` vs `'NaN'::numeric` and `ARRAY[]::text[]` vs `'{}'::text[]` do not report a mismatch
+- The existing drift/orphan/dashboard tests still pass
+
+---
+
+### BLG-SPEC-209 — Correct the external API dependency register and credential inventory for Alpaca news and the inactive Stooq and Twelve Data fetchers
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-69 (EPIC-07, PR #2515, merge `15906c5a`, story commit `77b4820c4`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-209 — Correct the external API dependency register and credential inventory for Alpaca news and the inactive Stooq and Twelve Data fetchers
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-69 (EPIC-07, PR #2515, merge `15906c5a`, story commit `77b4820c4`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** PMO Lead; Infrastructure & Operations Owner
+**Source:** ST-33 (BLG-OPS-77), EPIC-05, cycle `2026-10-16__release-v9.13` — `docs/operations/data_provider_risk_assessment.md` §1, §3 QW-5 — 2026-10-27
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`docs/ops/external_api_dependency_register.md` describes the news provider as newsapi.org, but news comes from Alpaca's news endpoint (`news_service.py`). Its MIT-08 says the screener falls back to Stooq and Twelve Data, but `fetch_ohlcv` never calls either fetcher. Anyone relying on the register during an incident would expect failover that does not exist.
+
+**Scope**
+- Rewrite the News API entry for Alpaca news
+- Correct MIT-08 to say Stooq and Twelve Data are not active, and why
+- In `docs/ops/external_api_credential_inventory.md`, retire the `NEWS_API_KEY` (newsapi.org) entry and record the Alpaca entry's cost tier (free while `ALPACA_DATA_FEED` is `iex`)
+- Delete the two unused fetchers from `screener_data_service.py`, or record why they are kept
+
+**Acceptance Criteria**
+- The register and the credential inventory match the code for news and screener fallbacks
+- The two fetchers are either removed with tests still passing, or their retention is documented
+
+---
+
+### BLG-SPEC-210 — Document the unknown-regime response shapes on three endpoints, and drop the unruled branches from two page specs
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-70 (EPIC-07, PR #2515, merge `15906c5a`, story commit `32609b3df`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-210 — Document the unknown-regime response shapes on three endpoints, and drop the unruled branches from two page specs
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-70 (EPIC-07, PR #2515, merge `15906c5a`, story commit `32609b3df`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** API Contracts & Documentation Owner; Frontend Specifications & UX Documentation Owner
+**Source:** Sprint execution `2026-10-29__release-v9.14`, ST-03 (BLG-BE-193), EPIC-01 — agent-mediated DoQ review findings 6 and 9 — 2026-10-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+ST-03 made an unmeasured market regime `unknown` (`strategy_rules.md` v1.20). Three responses changed shape without contract updates: `POST /positions/risk-off-alerts` now returns `us_regime_status`/`uk_regime_status` and nullable `spy_risk_on`/`ftse_risk_on`, and leaves an unknown market's flags unchanged; `GET /positions/analyze`'s `market_regime` now carries `*_regime_status`, `spy_source`/`ftse_source` and null prices; the signals generate response's `market_regime.spy_risk_on`/`ftse_risk_on` can be null. Separately, `dashboard.md` v3.10 §Card 4 and `signals.md` v0.7 §Market Status Bar still describe all three ruling branches; the ruling was (a), and the decision record says the unused branches are deleted at implementation.
+
+**Scope**
+- Update `position_endpoints.md` (§POST /positions/risk-off-alerts, §GET /positions/analyze), `signal_endpoints.md` (generate response) and `openapi.yaml` for the nullable/added fields
+- Remove branches (b) and (c) from `dashboard.md` §Card 4 and `signals.md` §Market Status Bar, keeping the ruling (a) sentence
+
+**Acceptance Criteria**
+- Each of the three contracts documents the unknown case, with `openapi.yaml` matching
+- Neither page spec mentions "last known" or "risk-on with a warning" as a live behaviour
+
+---
+
+### BLG-SPEC-211 — Remove the retired generate-thesis endpoint from live documents
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-71 (EPIC-07, PR #2515, merge `15906c5a`, story commit `85efbf90c`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-211 — Remove the retired generate-thesis endpoint from live documents
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-71 (EPIC-07, PR #2515, merge `15906c5a`, story commit `85efbf90c`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** API Contracts & Documentation Owner; AI Compliance & Governance Officer; Metrics Definitions & Analytics Canonical Owner
+**Source:** Agent-mediated Director of Quality review of EPIC-03 (cycle `2026-10-29__release-v9.14`, ST-22 / BLG-BE-163), finding 4 — 2026-10-30
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+ST-22 retired `POST /trade-plans/{plan_id}/generate-thesis` (404 since v9.14) and fixed the code, OpenAPI, contracts and the key-rotation runbook. Several live documents still describe it as current. `docs/specs/metrics_definitions.md` (~L1057–1067) defines the thesis adoption rate's denominator on this endpoint, so the metric now stops changing. `docs/specs/api_contracts/ai_endpoints.md` (~L502) and `backend/services/ai_endpoint_anomaly_service.py` (~L35) still say "6 AI-invoking endpoints". `docs/governance/ai_feature_touchpoint_register.md` (~L24), `docs/governance/ai_model_version_pinning_policy.md` (~L39) and `docs/ops/external_api_credential_inventory.md` (~L59) still list it as live.
+
+**Scope**
+- Redefine the thesis adoption rate on `POST /trade-plans/generate-plan` (or retire it), as a metrics decision
+- Update the anomaly check's endpoint list and its contract text to the 5 live AI endpoints; keep historical audit rows readable
+- Mark the endpoint retired in the three registers
+
+**Acceptance Criteria**
+- `grep -rn "generate-thesis"` over `docs/specs`, `docs/governance`, `docs/ops` (excluding dated audit, decision and changelog records) and `backend/` finds only historical references
+- The thesis adoption rate has a live denominator or is marked retired
+
+---
+
+### BLG-SPEC-212 — Strategy version comparison contract defines `win_rate` by R, the code by P&L
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-72 (EPIC-07, PR #2515, merge `15906c5a`, story commit `32609b3df`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-212 — Strategy version comparison contract defines `win_rate` by R, the code by P&L
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-72 (EPIC-07, PR #2515, merge `15906c5a`, story commit `32609b3df`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** API Contracts & Documentation Owner; Metrics Definitions & Analytics Canonical Owner
+**Source:** Sprint Execution `2026-10-29__release-v9.14`, EPIC-07 / ST-50 (win rate surface consistency check, `docs/specs/metrics/win_rate_surface_consistency_2026-11-02.md`) — 2026-11-02
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`GET /analytics/strategy-version-comparison`'s contract (`docs/specs/api_contracts/analytics_endpoints.md`) defines `win_rate` as the "proportion of trades that closed positive (R > 0)". The code (`backend/database.py`, the version-window `_fetch`) counts `pnl > 0` over all closed trades, including those with no determinable R, which matches `metrics_definitions.md` §Win Rate. The field is also a 0.0–1.0 proportion, unlike the canonical percentage, which the contract states but `metrics_definitions.md` does not mention.
+
+**Scope**
+- Correct the contract's `win_rate` definition to `pnl > 0` over all closed trades in the window, citing §Win Rate, and keep the 0.0–1.0 scale note
+- Add a one-line note to `metrics_definitions.md` §Win Rate naming this endpoint's proportion scale
+
+**Acceptance Criteria**
+- The contract's `win_rate` definition matches the code and §Win Rate
+- §Win Rate names the endpoint's 0.0–1.0 scale
+
+---
+
+### BLG-SPEC-213 — Effort-weighted PVR weighs every hour-scale estimate at 0.15 days, including `M (~10 hrs)`
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-73 (EPIC-07, PR #2515, merge `15906c5a`, story commit `42f0cbe5f`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-213 — Effort-weighted PVR weighs every hour-scale estimate at 0.15 days, including `M (~10 hrs)`
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-73 (EPIC-07, PR #2515, merge `15906c5a`, story commit `42f0cbe5f`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P3 (Low)
+**Type:** Spec Debt (metric definition)
+**Owner:** Metrics Definitions & Analytics Canonical Owner
+**Source:** PR #2138 agent-mediated review (Director of Quality), EPIC-07 / ST-48 of `2026-10-29__release-v9.14` — 2026-11-02
+**Effort:** XS (<1h)
+**Provisional-Target:** Unscheduled (latent; see Problem)
+
+**Problem**
+ST-48 made `metrics_definitions.md` Appendix F and `scripts/compute_effort_weighted_pvr.py` agree that a band whose parenthetical starts with an hour- or minute-scale quantity weighs 0.15 days, whatever the number. That is right for `XS (<1h)` but not for larger hour estimates: `S (~3 hrs)` (9 uses), `S (~4 hrs)` (12), `S (~5 hrs)` (6) and `M (~10 hrs)` (6) would all weigh 0.15, although 10 hours is more than a day. Every such value is in a v2.1–v6.8 sprint backlog, outside the five backfilled windows and any rolling window STEP 2.4 now reads (recent cycles state effort as numeric days), so no recorded or upcoming reading is affected. The defect is latent: it matters only if a window over those cycles is computed, or if hour-scale estimates return. A minute value written `~30m` is also not recognised (only `min`/`mins`/`minutes`), so it takes the band midpoint.
+
+**Scope**
+- Change the hour-scale row to convert hours to days (e.g. hours ÷ 8, minimum 0.15) and accept `m` as minutes; update the script and table together
+- Update `tests/test_compute_effort_weighted_pvr.py` with `M (~10 hrs)`, `S (~4 hrs)` and `XS (~30m)` cases
+- Appendix D changelog row
+
+**Acceptance Criteria**
+- `M (~10 hrs)` weighs 1.25 days and `XS (<1h)` still weighs 0.15 (tests)
+- Appendix F's table and the script still weight exactly the same values (parity test passes)
+- The five backfilled readings are unchanged on re-run
+
+---
+
+### BLG-SPEC-218 — Open-position unrealised pnl uses a different basis from realised pnl
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-74 (EPIC-07, PR #2515, merge `15906c5a`, story commit `924c2990f`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-218 — Open-position unrealised pnl uses a different basis from realised pnl
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-74 (EPIC-07, PR #2515, merge `15906c5a`, story commit `924c2990f`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P3 (Low)
+**Type:** Spec Debt / Data Model
+**Owner:** Data Model & Domain Schema Owner; Metrics Definitions & Analytics Owner
+**Source:** ST-23/EPIC-03, cycle `2026-11-03__release-v9.15` — Data Model & Domain Schema Owner ruling `ESC-EXEC-20261104-04` (spec follows code), basis difference recorded as a follow-up — 2026-11-04
+**Effort:** S (~0.5d, plus a design pass if the code changes)
+**Provisional-Target:** TBD
+
+**Problem**
+After ST-23, open-position `pnl` is documented as it is computed: native P&L converted at the live GBP/USD rate, not net of `fees_paid`. Realised P&L on a closed trade is `exit_proceeds_gbp − total_cost_gbp`, which is fee-netted and includes currency movement on the principal since entry. A US position closed at today's price and rate would therefore book a realised P&L that differs from the unrealised figure shown a moment before, by the entry fees plus the FX movement on its cost.
+
+**Scope**
+- Decide whether open-position `pnl` should move to the realised basis (`current value in GBP at the live rate − total_cost`)
+- If yes: change `calculate_position_pnl()` and its callers (`get_positions_with_prices()`, `portfolio_service.py`, the nightly stored `pnl`), with a design pass, because displayed P&L changes on Positions, Dashboard and Portfolio
+- If no: record the decision and the reason in `data_model_positions_dictionary.md` §5.2 and `metrics_definitions.md` §Realized / Unrealized P&L Split
+
+**Acceptance Criteria**
+- The decision is recorded with its rationale by the Data Model & Domain Schema Owner
+- Either the two bases agree in code and spec, or the dictionary states why they differ
+
+---
+
+### BLG-SPEC-219 — positions.pnl_pct is the native price change, not pnl / total_cost as the dictionary says
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-75 (EPIC-07, PR #2515, merge `15906c5a`, story commit `924c2990f`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-219 — positions.pnl_pct is the native price change, not pnl / total_cost as the dictionary says
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-75 (EPIC-07, PR #2515, merge `15906c5a`, story commit `924c2990f`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P3 (Low)
+**Type:** Spec Debt / Data Model
+**Owner:** Data Model & Domain Schema Owner; Metrics Definitions & Analytics Owner
+**Source:** ST-23/EPIC-03, cycle `2026-11-03__release-v9.15` — found while aligning §5.2 `pnl` with the code; outside ST-23's AC — 2026-11-04
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`data_model_positions_dictionary.md` §5.3 and the `pnl_pct` row define `pnl_pct = pnl / total_cost × 100`. The live value from `calculate_position_pnl()` (`backend/utils/calculations.py`), returned by `GET /positions` and stored by the on-load and nightly update, is `(current_price − native_entry) / native_entry × 100`: the native price change, ignoring fees and FX. For a US position the two differ by the fee drag and the currency move, so a reader of the dictionary cannot reproduce the displayed percentage.
+
+**Scope**
+- Data Model & Domain Schema Owner decides which is canonical
+- Align the losing side; a code change that alters the displayed percentage needs a design pass
+
+**Acceptance Criteria**
+- §5.3 and the `pnl_pct` row state the same formula as the code that produces the displayed figure, or a code change brings the code to the spec
+- The decision is recorded with its rationale
+
+---
+
+### BLG-SPEC-220 — List "Daily Monitor" as a secondary button in design_system.md
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-76 (EPIC-07, PR #2515, merge `15906c5a`, story commit `32609b3df`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-220 — List "Daily Monitor" as a secondary button in design_system.md
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-76 (EPIC-07, PR #2515, merge `15906c5a`, story commit `32609b3df`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Sprint Execution `2026-11-03__release-v9.15`, EPIC-02 / ST-12 (agent-mediated Head of UX & Design review, non-blocking finding) — 2026-11-04
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.16, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`design_system.md` §Buttons lists "Daily Monitor" under Primary actions, from when it was a Dashboard Quick Actions tile. Since ST-12 (v9.15) it is an outline (secondary) button in the Positions header next to the primary "New Position", so the spec no longer matches the UI.
+
+**Scope**
+- Move "Daily Monitor" to the secondary actions list in `design_system.md` §Buttons, citing `positions.md` v2.24
+
+**Acceptance Criteria**
+- `design_system.md` §Buttons lists "Daily Monitor" as a secondary action and no longer as primary
+
+---
+
+### BLG-SPEC-249 — Correct the SI-02 linked-trade-plan definition: join trade_history.position_id, not trade_history.id
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P2
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-67 (EPIC-07, PR #2515, merge `15906c5a`, story commit `864158a2e`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+
+### BLG-SPEC-249 — Correct the SI-02 linked-trade-plan definition: join trade_history.position_id, not trade_history.id
+✅ COMPLETE — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`), shipped by v9.21 ST-67 (EPIC-07, PR #2515, merge `15906c5a`, story commit `864158a2e`). ACs met, recorded in `qa_evidence_EPIC-07.md`.
+**Priority:** P2 (Medium)
+**Type:** Spec / Metric definition (correctness)
+**Owner:** Metrics Definitions & Analytics Owner; Data Model & Domain Schema Owner
+**Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 2.3 — live production read through the read-only Supabase MCP server (queries shown to the user before running), confirming `docs/specs/data_model.md` §1228's note; committed to v9.21 (DL-091) — 2026-12-22
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.21
+
+**Problem**
+`docs/specs/metrics/si02_drift_score.md` §2.4 defines a linked trade plan as a closed `trade_history` row whose `id` equals `trade_plans.position_id`. `trade_plans.position_id` references `positions.id` (`data_model.md`, which already flags this), so the join compares a trade id with a position id. On production at 2026-12-22 the §2.4 query returns 0, while joining `trade_history.position_id = trade_plans.position_id` returns 5 (26 closed trades; 13 plans, 6 with `position_id`). Every SI-02 gate reading since 2026-07 has used the wrong join. The gate is not met under either (threshold 20).
+
+**Scope**
+- §2.4: replace the definition and query with the `trade_history.position_id = trade_plans.position_id` join (or the two-hop join through `positions`), with a changelog row
+- Check whether `BLG-FEAT-30`'s attribution, `metrics_definitions.md` and any backend count use the same wrong join, and list them
+- Tell the Roadmap Rebalance Engine to replace the query in `current_roadmap.md` §5 (this rebalance records both readings)
+
+**Acceptance Criteria**
+- §2.4 carries the corrected join and a changelog row; a read-only production run of the corrected query is recorded with its date in the executing cycle's QA evidence log
+- Every other place using `th.id = tp.position_id` is listed with its outcome (fixed or filed)
+
+---
+
+### BLG-TECH-25 — Upgrade the anthropic Python SDK from 0.105 to 2.x
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (ST-48, PR #2512, merge `af897206`): every AI feature returned generated content on staging. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.
+
+### BLG-TECH-25 — Upgrade the anthropic Python SDK from 0.105 to 2.x
+**✅ COMPLETE — 2026-12-29 (ST-48, PR #2512, merge `af897206`): every AI feature returned generated content on staging. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
+**Priority:** P3 (Low)
+**Type:** Tech Debt / Dependencies
+**Owner:** Head of Engineering; Backend Engineering Patterns Owner
+**Source:** ST-34 (BLG-TECH-23), EPIC-05, cycle `2026-10-16__release-v9.13` — `docs/security/dependency_major_upgrade_assessment_2026-10-27.md` §anthropic — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+The backend pins `anthropic==0.105.2`. The 0.x line no longer gets fixes and sends API version `2023-06-01`; 2.x sends `2026-10-21`. The assessment found nothing in the four AI services that breaks (no sampling parameters, dict-literal messages, `api_key` only), but 1.0 moved the SDK to `httpx2`, so two tests that build `RateLimitError` from `httpx` objects must change.
+
+**Scope**
+- Bump `anthropic` to the latest 2.x in `backend/requirements.txt`, and confirm it resolves on Python 3.11.0 (BLG-TECH-24)
+- Port `tests/test_upstream_call_helper.py` and `tests/test_gemini_claude_retry_backoff.py` to build errors from `httpx2`
+- Run one live call per AI feature on staging
+
+**Acceptance Criteria**
+- The backend installs and the full pytest suite passes on Python 3.11.0 with anthropic 2.x
+- `utils/upstream_call.py` still retries on the four anthropic error types (tests)
+- Each AI feature returns generated content on staging after the upgrade
+
+---
+
+### BLG-TECH-26 — Remove the unused SQLAlchemy dependency
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (ST-49, PR #2512, merge `af897206`): staging built and started without `sqlalchemy`, and all 4 smoke checks passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.
+
+### BLG-TECH-26 — Remove the unused SQLAlchemy dependency
+**✅ COMPLETE — 2026-12-29 (ST-49, PR #2512, merge `af897206`): staging built and started without `sqlalchemy`, and all 4 smoke checks passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
+**Priority:** P3 (Low)
+**Type:** Tech Debt / Dependencies
+**Owner:** Head of Engineering; Backend Engineering Patterns Owner
+**Source:** ST-34 (BLG-TECH-23), EPIC-05, cycle `2026-10-16__release-v9.13` — `docs/security/dependency_major_upgrade_assessment_2026-10-27.md` §SQLAlchemy — 2026-10-27
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`backend/requirements.txt` pins `sqlalchemy==2.0.52`, but no file in `backend/`, `scripts/` or `tests/` imports it; all database access uses `psycopg2`. It was added in `3579d2ff` (2026-02-16) and never used. Upgrading it to 2.1 would be wasted work; it adds install time and audit surface.
+
+**Scope**
+- Delete the `sqlalchemy` line from `backend/requirements.txt`
+
+**Acceptance Criteria**
+- `grep -ri sqlalchemy backend scripts tests` finds no import
+- The full pytest suite passes and the Render staging backend builds and starts without it
+
+---
+
+### BLG-TECH-27 — Upgrade reportlab from 4.2 to 5.x and test the tax-year PDF build
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (ST-50, PR #2512, merge `af897206`): the staging tax-year PDF check passed with a note (BLG-BE-254, not caused by the upgrade). Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.
+
+### BLG-TECH-27 — Upgrade reportlab from 4.2 to 5.x and test the tax-year PDF build
+**✅ COMPLETE — 2026-12-29 (ST-50, PR #2512, merge `af897206`): the staging tax-year PDF check passed with a note (BLG-BE-254, not caused by the upgrade). Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
+**Priority:** P3 (Low)
+**Type:** Tech Debt / Dependencies
+**Owner:** Head of Engineering; Backend Engineering Patterns Owner
+**Source:** ST-34 (BLG-TECH-23), EPIC-05, cycle `2026-10-16__release-v9.13` — `docs/security/dependency_major_upgrade_assessment_2026-10-27.md` §reportlab — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+`reportlab==4.2.5` builds the tax-year PDF export (`services/reports_service.py::build_tax_year_pdf`). Releases 4.4.8 to 5.0.3 record several security fixes this pin misses. 5.0.4 starts changing the default base font, so the PDF can look different. No test builds a PDF today, so a break would only show in production.
+
+**Scope**
+- Add a pytest that builds a PDF from a fixed report and checks the bytes parse as a PDF with the expected page count
+- Bump `reportlab` to the latest 5.x, confirming it resolves on Python 3.11.0 (BLG-TECH-24)
+- Compare one exported tax-year PDF before and after
+
+**Acceptance Criteria**
+- The new PDF build test passes on 4.2.5 before the bump and on 5.x after it
+- An exported tax-year PDF from staging is checked for layout and fonts after the upgrade, with the result recorded
+
+---
+
+### BLG-TECH-28 — Upgrade uvicorn from 0.24 to 0.54
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (ST-51, PR #2512, merge `af897206`): staging started, with the access log format unchanged. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.
+
+### BLG-TECH-28 — Upgrade uvicorn from 0.24 to 0.54
+**✅ COMPLETE — 2026-12-29 (ST-51, PR #2512, merge `af897206`): staging started, with the access log format unchanged. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
+**Priority:** P3 (Low)
+**Type:** Tech Debt / Dependencies
+**Owner:** Head of Engineering; Infrastructure & Operations Owner
+**Source:** ST-34 (BLG-TECH-23), EPIC-05, cycle `2026-10-16__release-v9.13` — `docs/security/dependency_major_upgrade_assessment_2026-10-27.md` §uvicorn — 2026-10-27
+**Effort:** XS (~0.25d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+The backend server is pinned to `uvicorn[standard]==0.24.0`, 30 minor releases behind on a pre-1.0 package. The assessment found no breaking change for this app: the Render start command uses only `--host` and `--port`, there are no WebSocket routes, and the `uvicorn`, `uvicorn.error` and `uvicorn.access` logger names that `main.py` configures are unchanged.
+
+**Scope**
+- Bump `uvicorn[standard]` to the latest release, confirming it resolves on Python 3.11.0 (BLG-TECH-24)
+
+**Acceptance Criteria**
+- The full pytest suite passes
+- The Render staging backend starts and its access log lines keep their current format
+
+---
+
+### BLG-TECH-29 — Upgrade framer-motion from 12 to 14 with a design check
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (ST-52, PR #2512, merge `af897206`): the user's staging design check of the animations passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.
+
+### BLG-TECH-29 — Upgrade framer-motion from 12 to 14 with a design check
+**✅ COMPLETE — 2026-12-29 (ST-52, PR #2512, merge `af897206`): the user's staging design check of the animations passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
+**Priority:** P3 (Low)
+**Type:** Tech Debt / Dependencies
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** ST-34 (BLG-TECH-23), EPIC-05, cycle `2026-10-16__release-v9.13` — `docs/security/dependency_major_upgrade_assessment_2026-10-27.md` §framer-motion — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+28 files use `motion` and `AnimatePresence` from `framer-motion` 12. The 13.0 and 14.0 breaking changes do not affect this usage, but fixes between 12.43 and 14.7 change `AnimatePresence` exit ordering, first-render values and springs. That can change how an animation looks without failing any test.
+
+**Scope**
+- Bump `framer-motion` to the latest 14.x and update the lockfile
+- Run the Playwright suite
+- Head of UX & Design checks the animated surfaces (modals, panels, page transitions) on staging
+
+**Acceptance Criteria**
+- All Playwright shards pass in CI
+- A recorded staging design check of the animated surfaces finds no unwanted change
+
+---
+
+### BLG-TECH-30 — Upgrade lucide-react from 0.563 to 1.x with a design check
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-29 (ST-53, PR #2512, merge `af897206`): the user's staging design check of the icons passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.
+
+### BLG-TECH-30 — Upgrade lucide-react from 0.563 to 1.x with a design check
+**✅ COMPLETE — 2026-12-29 (ST-53, PR #2512, merge `af897206`): the user's staging design check of the icons passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
+**Priority:** P3 (Low)
+**Type:** Tech Debt / Dependencies
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** ST-34 (BLG-TECH-23), EPIC-05, cycle `2026-10-16__release-v9.13` — `docs/security/dependency_major_upgrade_assessment_2026-10-27.md` §lucide-react — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+127 files import 105 icons from `lucide-react` 0.563. In 1.62.0 all 105 names are still exported (the 18 old names such as `AlertTriangle` and `Loader2` included), the `lucide-<name>` classes the Playwright specs select on remain, and `aria-hidden="true"` is now the default. What can change is icon artwork, which no test catches.
+
+**Scope**
+- Bump `lucide-react` to the latest 1.x and update the lockfile
+- Run the Playwright suite
+- Head of UX & Design checks the most-used icons on staging
+
+**Acceptance Criteria**
+- All Playwright shards pass in CI, including the four specs that select icons by class
+- A recorded staging design check finds no unwanted icon change
+
+---
+
+### BLG-UX-06 — Plain-language guidance when Trade Entry has no valid stop, and no internal references in stop-rule errors
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-07, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Copy verified as already shipped at v9.19 and v9.20; spec lines corrected.
+
+### BLG-UX-06 — Plain-language guidance when Trade Entry has no valid stop, and no internal references in stop-rule errors
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-07, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`). Copy verified as already shipped at v9.19 and v9.20; spec lines corrected.**
+**Priority:** P3 (Low)
+**Type:** UX / Copy
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner; API Contracts & Documentation Owner (400 wording)
+**Source:** PR #2073 agent-mediated reviews (Product Owner and Director of Quality roles), ST-06 and ST-08 / EPIC-02, sprint execution `2026-10-16__release-v9.13` — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+**Progress (2026-12-10, v9.19 ST-04, EPIC-01):** copy part done — the `initial-stop-invalid` caption and the fetched-ATR 400 are plain words with a next step and no rule reference, the 400 is built from `ATR_PERIOD_DAYS` (a test patches it), and `position_form.md` v1.16 / `portfolio_endpoints.md` v2.15.1 / SC-TAP-06 and SC-TAP-08 match. Still open: whether the save-time rejection stays visible on the form (now governed by `design_system.md` v1.30 §Error Messages; see BLG-FE-342) and the Strategy Rules & System Intent Owner confirmation that the reject behaviour is unchanged (status and rule unchanged; wording only).
+
+**Problem**
+ST-06's "No valid stop" caption on Trade Entry explains why there is no stop but cites "§5" and gives no next step (for example, that the instrument is too volatile for the strategy). When the fetched ATR is rejected at save, the trader sees the backend 400 only in a toast that disappears, and it cites "strategy_rules.md §5"; the ST-08 settings 400 similarly cites §11/§12.3, with precedent at `main.py` and `pre_entry_validation.py`. The fetched-ATR 400 in `position_service.add_position` also hard-codes "14-day" instead of `ATR_PERIOD_DAYS`, unlike the caption and the settings 400. The current wording was set by `ESC-EXEC-20261017-02` condition 2, so a change needs a recorded decision.
+
+**Scope**
+- Decide, with a decision record, whether user-facing errors drop document references; revise the `initial-stop-invalid` caption and the fetched-ATR 400 to plain language with a next step, keeping the ATR, its source and the entry figures
+- Build the 400 from `ATR_PERIOD_DAYS`
+- Decide whether the save-time rejection should stay visible on the form rather than only in a toast
+- Update `position_form.md`, `portfolio_endpoints.md` (and `settings_endpoints.md` if its wording changes), SC-TAP-06 and SC-TAP-08
+
+**Acceptance Criteria**
+- No hard-coded ATR period in the message (a test patches the constant)
+- If adopted, the caption and messages contain no document or section references and state a next step; contract text matches the code exactly
+- The Strategy Rules & System Intent Owner confirms the reject behaviour is unchanged
+
+---
+
+### BLG-UX-07 — Mark code-written notes in AI briefing and chat answers as system-added
+
+**Status at retirement:** ✅ Complete
+**Priority at retirement:** P3
+**Retired:** 2026-12-29
+**Shipped in:** v9.21
+**Evidence:** docs/product/changelog.md#v9.21; claude/cycles/2026-12-22__release-v9.21/verification_report.md; banner: ✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-08, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).
+
+### BLG-UX-07 — Mark code-written notes in AI briefing and chat answers as system-added
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-08, EPIC-01, PR #2506, merge `61fd80b1`): every acceptance criterion is met (`qa_evidence_EPIC-01.md`).**
+**Priority:** P3 (Low) — provisional; set from the `[STOP-TIME-MISSING]` miss rate before planning
+**Type:** UX / AI Advisory Presentation
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner; API Contracts & Documentation Owner (response shape)
+**Source:** ST-16 AC 4 / EPIC-03, sprint execution `2026-10-16__release-v9.13` — Head of UX & Design answer (agent-mediated, §5.3) recorded in `ESC-EXEC-20261027-01` — 2026-10-27
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.20 (retargeted 2026-12-17 from v9.15, PMO Lead, user-directed: post-ship closure `2026-12-10__release-v9.19` §6 stale-tag disposition; Release Planning still selects within capacity)
+
+**Problem**
+Code appends deterministic notes to AI text: the stop-time note "(<TICKER> stop last recalculated …)" (ST-04, v9.12; chat focus ticker ST-16, v9.13) and, from ST-17 (v9.13), the briefing caveat for a ticker outside the context. They render exactly like model prose, so the reader cannot tell what the system added from what the model wrote. The Head of UX & Design answered that provenance needs visible "system-added" styling. Because `summary`, `actions[].description` and chat `response` are plain strings, styling needs a structured field or a delimiter, which changes the contract and `openapi.yaml`.
+
+**Scope**
+- Before planning: pull the `[STOP-TIME-MISSING]` miss rate (with the user's permission for the read-only DB query) and set priority from it
+- Choose how the notes are carried (separate field such as `system_notes`, or a delimiter) and record it in `ai_endpoints.md` and `openapi.yaml`
+- Style the notes as system-added in the Daily Briefing card and the AI Trade Advisor widget, covering both note kinds
+
+**Acceptance Criteria**
+- The miss rate and resulting priority are recorded before the item enters a sprint
+- Both note kinds render with a visible system-added treatment that passes AA contrast in both themes (Playwright, including an axe scan)
+- Model text is still never edited; the contract and `openapi.yaml` describe the new shape
 
 ---
 

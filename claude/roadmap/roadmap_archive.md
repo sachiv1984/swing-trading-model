@@ -1,13 +1,88 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-10 (post-ship closure 2026-11-18__release-v9.18, manage roadmap STEP 11 — v9.18 Now-horizon section and the DL-088 programme plan retired; Phase 4 programme plan carried forward); prior — 2026-11-06 (post-ship closure 2026-11-03__release-v9.15, manage roadmap STEP 11 — "v9.15 — Committed items" Now-horizon section retired: all ten DL-088 items shipped; programme plan carried forward in current_roadmap.md §3); prior — 2026-10-29 (post-ship closure 2026-10-16__release-v9.13, manage roadmap STEP 11 — "v9.13 — Committed items" Now-horizon section retired: BLG-FE-226, BLG-FE-227 and BLG-BE-182 shipped v9.13); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (post-ship closure 2026-12-22__release-v9.21, manage roadmap STEP 11 — v9.21 Now-horizon section and the DL-089 Phase 4 programme plan retired); prior — 2026-12-10 (post-ship closure 2026-11-18__release-v9.18, manage roadmap STEP 11 — v9.18 Now-horizon section and the DL-088 programme plan retired; Phase 4 programme plan carried forward); prior — 2026-11-06 (post-ship closure 2026-11-03__release-v9.15, manage roadmap STEP 11 — "v9.15 — Committed items" Now-horizon section retired: all ten DL-088 items shipped; programme plan carried forward in current_roadmap.md §3); prior history retained — see prior entries in version control
 
 # Roadmap Archive — Momentum Trading Assistant
 
 This document is the permanent record of completed and killed roadmap items retired from `claude/roadmap/current_roadmap.md`. Items are listed in retirement order, most recent first.
 
 Entries are append-only. Do not edit existing entries.
+
+---
+
+## v9.21 — Production data correctness and month-end visibility (Now horizon)
+
+**Original roadmap location:** §3 Delivery Plan — Horizon: Now
+**Status at retirement:** ✅ Complete
+**Retired from active roadmap:** 2026-12-29
+**Shipped version:** v9.21
+**Cycle reference:** 2026-12-22__release-v9.21
+**Verification report:** claude/cycles/2026-12-22__release-v9.21/verification_report.md
+**Decision log reference:** DL-091 (roadmap rebalance `2026-12-22__scheduled` — committed 11 items to v9.21; not a kill/defer decision)
+**Retirement confirmed by:** Product Owner (acceptance recorded in `verification_report.md` §9, the user in session, 2026-12-29)
+
+### Original Roadmap Entry
+
+### v9.21 — Production data correctness and month-end visibility (DL-091) — ✅ Complete
+
+*Added by roadmap rebalance `2026-12-22__scheduled` (STEP 8.1 option (a), Product Owner decision, the user in session). Committed items are table rows; `plan release v9.21` seats them (`release_planning_prompt.md` §1.4c step 1c) and fills the rest of the ~24–28-day band. Committed ≈ 8.5–12 days (`BLG-SEC-48` at its full estimate; its switch-on remainder is smaller).*
+
+| Item | Why it is here | Priority | Effort |
+|------|----------------|----------|--------|
+| `BLG-OPS-238` | STEP 8.0 Production Correctness Fast-Track: production has shown no earnings dates, sectors or gap-risk warnings since 2026-12-02 | P1 | M (~1–2d) |
+| `BLG-OPS-239` | Open v9.20 P2, accepted at delivery verification (closure Carry-Forward #1) | P2 | S (~0.5d) |
+| `BLG-OPS-240` | Open v9.20 P2 (closure Carry-Forward #1) | P2 | S (~0.5d) |
+| `BLG-AI-44` | Open v9.20 P2 (closure Carry-Forward #1); `BLG-AI-41` is re-tested after it | P2 | S (~0.5d) |
+| `BLG-OPS-234` | Open v9.20 P2, access-layer follow-up (closure Carry-Forward #1) | P2 | S (~0.5d) |
+| `BLG-OPS-235` | Open v9.20 P2 (closure Carry-Forward #1) | P2 | S (~0.5d) |
+| `BLG-SEC-48` | Switch-on and live checks still open; closes the Phase 4 access-remedy row | P2 | M (~1–2 days; switch-on remainder smaller) |
+| `BLG-FEAT-105` | Build-and-ship U-item: §8.4 month-end ranking on Positions and the Dashboard — meets the STEP 7.1 sustained-failure and STEP 2.4 sustained-Advisory pull-forwards | P2 | M (~2–3 days) |
+| `BLG-FEAT-106` | Build-and-ship U-item: open R on Positions — second item for the STEP 7.1 pull-forward | P2 | M (~1.5–2 days) |
+| `BLG-SPEC-249` | SI-02 gate definition joins the wrong column (found live 2026-12-22) | P2 | S (~0.5d) |
+| `BLG-GOV-429` | Seated so the 2026-11-18 deferred patch does not go OVERDUE at the next rebalance | P3 | XS (<1h) |
+
+<!-- roadmap-annotation-marker: RA:v9.21:2026-12-22__release-v9.21 -->
+
+**Execution notes (added by Release Planning Engine):**
+- Cycle: 2026-12-22__release-v9.21
+- Plan published: 2026-12-22
+- Cycle folder: claude/cycles/2026-12-22__release-v9.21/
+- Backlog slice: claude/cycles/2026-12-22__release-v9.21/stage4_backlog_slice.md
+- Status at annotation: Committed
+- Capacity: doubled for this cycle by user instruction ("double the capacity to help clear backlog"): ~48–56 days, 88 items / 90 stories / 55.95 days across 8 EPICs. Ten committed rows are seated by §1.4c step 1/1c, `BLG-GOV-429` by step 1c; `BLG-OPS-235` is not seated because both its ACs were met at v9.20 ST-21 (commit `ce663565`)
+- Status at closure: ✅ Complete — 86 of 90 stories merged across 8 EPICs (PRs #2502, #2505, #2506, #2507, #2512, #2515, #2516, #2517); all 11 committed items done (`BLG-OPS-235` was met before the cycle; `BLG-OPS-240` keeps one snapshot check, on or after 2027-01-01). Earnings dates and sectors restored on production; month-end ranking and open R on Positions; the access remedy closed (`BLG-SEC-48`). ST-36, ST-37, ST-38 and ST-42 returned to the backlog, carried by `BLG-AI-43`. Post-merge ACs open: `BLG-OPS-240`, `BLG-OPS-212`, `BLG-QA-241`, `BLG-GOV-439`, `BLG-QA-293`, `BLG-GOV-429`, `BLG-GOV-396`. Verified_with_deviations (2 P1s, `BLG-BE-251` and `BLG-OPS-245`, and 11 P2s accepted open). Shipped 2026-12-29 (post-ship closure `2026-12-22__release-v9.21`)
+
+---
+
+## Programme plan — Site Structure & Usability, Phase 4 (DL-089)
+
+**Original roadmap location:** §3 Delivery Plan — Horizon: Now
+**Status at retirement:** ✅ Complete
+**Retired from active roadmap:** 2026-12-29
+**Shipped version:** v9.18 (stages 1–2), v9.19 (stages 3–4), v9.21 (access remedy)
+**Cycle reference:** 2026-11-18__release-v9.18; 2026-12-10__release-v9.19; 2026-12-22__release-v9.21
+**Verification report:** claude/cycles/2026-12-22__release-v9.21/verification_report.md
+**Decision log reference:** DL-089 (roadmap rebalance `2026-11-18__scheduled` — Phase 4 brief adopted; not a kill/defer decision)
+**Retirement confirmed by:** Product Owner (acceptance recorded in `verification_report.md` §9, the user in session, 2026-12-29)
+
+*Retired because its last open row, the access remedy, closed in v9.21 (`BLG-SEC-48`, BLG-GOV-406 rule).*
+
+### Original Roadmap Entry
+
+### Programme plan — Site Structure & Usability, Phase 4 (DL-089)
+
+*Carried forward from the retired v9.18 Now-horizon section by `manage roadmap` (post-ship closure `2026-11-18__release-v9.18`, `roadmap_management_prompt.md` STEP 5.2, BLG-GOV-406). Provisional: later stages are not committed by this subsection; each is seated by its own `plan release`, and a rebalance may revise it. Retire this subsection to `roadmap_archive.md` when its last stage ships.*
+
+| Stage | Provisional release | Items |
+|-------|--------------------|-------|
+| 1 — Correct and safe | ✅ v9.18 — shipped 2026-12-10 (`2026-11-18__release-v9.18`) | `BLG-SEC-46`, `BLG-FE-311`, `BLG-FE-312`, `BLG-FE-318`, `BLG-QA-271` |
+| 2 — Home page and review loop | ✅ v9.18 — shipped 2026-12-10 (`2026-11-18__release-v9.18`) | `BLG-UX-21`, `BLG-UX-11`, `BLG-FE-308`, `BLG-UX-15`, `BLG-UX-12`, `BLG-UX-13`, `BLG-UX-19`, `BLG-FE-320`, `BLG-FE-323`; measured by `BLG-FEAT-103` |
+| 3 — Clarity | ✅ v9.19 — shipped 2026-12-17 (`2026-12-10__release-v9.19`) | `BLG-UX-14`, `BLG-UX-16`, `BLG-UX-18`, `BLG-FE-310`, `BLG-SPEC-240`, `BLG-FE-313`, `BLG-FE-314`, `BLG-QA-269`, `BLG-QA-270`, `BLG-FE-309`, `BLG-FE-321`, `BLG-FE-322` (≈ 7-11 days) |
+| 4 — Speed and polish | ✅ v9.19 — shipped 2026-12-17 (`2026-12-10__release-v9.19`); `BLG-UX-20` shipped as a decision, its build is `BLG-BE-240` | `BLG-FE-315`, `BLG-FE-316`, `BLG-FE-317`, `BLG-OPS-221`, `BLG-FE-319`, `BLG-FEAT-102`, `BLG-UX-20`, `BLG-QA-272` (≈ 5-8 days) |
+| Conditional — access remedy | ✅ v9.21 — built v9.20 (ST-09, PR #2405); switched on and every live check recorded 2026-12-29 (`2026-12-22__release-v9.21`, ST-26, PR #2505) | `BLG-SEC-46` decided (ST-05, `credential_policy.md` §1.1): `BLG-SEC-48` access control in front of the site and API (✅ v9.21); `BLG-SEC-49` `noindex` and robots.txt (✅ v9.19, shipped 2026-12-17); `BLG-OPS-234` (✅ v9.21, ST-27); `BLG-OPS-235` (✅ met at v9.20 ST-21) |
+
+`BLG-UX-17` (chat opened from a trade) waits on the 2027-01-03 AI usage review (`BLG-GOV-382`), which decides whether chat is kept.
 
 ---
 

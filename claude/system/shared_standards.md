@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.44
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-84, BLG-GOV-380 — split into a core and `shared_standards_appendix.md`); prior — 2026-11-17 (AUD-2026-11-17-002, Head of Specs Team ruling, user-directed — §11 cumulative-raise rule: a baseline raise past 5% of seed sets the split item to P2; §16.14 Problem history moved to the changelog); prior — 2026-11-10 (sprint execution `2026-11-06__release-v9.16` ST-25, BLG-QA-22 — new §25 DoQ checks for hand-off, lifecycle and data-gated stories); prior history retained — see prior entries in version control
+**Version:** 3.45
+**Last Updated:** 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8, LL-v9.21-Release-03 — §11 scope names `claude/system/shared/*.md`); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-84, BLG-GOV-380 — split into a core and `shared_standards_appendix.md`); prior — 2026-11-17 (AUD-2026-11-17-002, Head of Specs Team ruling, user-directed — §11 cumulative-raise rule: a baseline raise past 5% of seed sets the split item to P2; §16.14 Problem history moved to the changelog); prior history retained — see prior entries in version control
 
 # Shared Standards — All Governed Routines
 
@@ -375,6 +375,7 @@ Any increment to a governance prompt version **must** be accompanied by an entry
 - `backlog_management_prompt.md`
 - `roadmap_prompt.md`
 - `gh_issue_template.md` (Owner: Head of Specs Team, Class: 6)
+- `shared/*.md` (Head of Specs Team ruling, 2026-12-29)
 
 **Simultaneity rule:** A `prompt_change_log.md` entry must be created in the **same commit** as the prompt version increment it records. An entry created after the fact (in a separate commit) is non-compliant. When applying prompt patches, stage both the modified prompt file and the updated `prompt_change_log.md` in the same `git add` + `git commit` sequence.
 

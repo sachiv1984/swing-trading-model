@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.80
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439; ST-89, BLG-GOV-396 — §1.4c counts only P3-next in the ready pool; §1.3a reads two more scan sections); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — split into a core and `release_planning_prompt_appendix.md`); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — §1.4c step 1d seats items the prior closure names for this release (LL-v9.20-Release-02); not-ready exclusions are re-read each run (LL-v9.20-Release-01)); prior history retained — see prior entries in version control
+**Version:** 2.81
+**Last Updated:** 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §1.4c steps 1c and 1d check that a named item is not already met (LL-v9.21-Release-01)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439; ST-89, BLG-GOV-396 — §1.4c counts only P3-next in the ready pool; §1.3a reads two more scan sections); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — split into a core and `release_planning_prompt_appendix.md`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/release_planning_prompt_appendix.md` — Part A: STEP 5 to 10 (mandatory). Part B: the full wording and rulings behind the rules cited as "Appendix B §…". Where Part B and this file differ, this file governs.
@@ -630,6 +630,8 @@ A **within-sprint date gate** is a gate whose clearing date falls on or after sp
 2. **Category-balanced round-robin:** among the remaining ready items, one item per type category (Backend, QA, Ops/Security, Spec/Documentation, Governance/Process, Frontend/UX/Product and so on) per pass.
 3. **Oldest first within a category:** by `Source`/filing date, not by ID.
 4. **Stop at capacity:** stop when the cumulative days reach the top of the confirmed band or the pool runs out.
+
+**Already-met check (LL-v9.21-Release-01):** before seating an item under step 1c or 1d, read its whole entry for a ✅ COMPLETE banner or a note that its ACs are met. A met item is not seated, whatever the committed table or closure row says: record it with its evidence, and list it for `groom backlog` to archive.
 
 **Not-ready list re-read (LL-v9.20-Release-01):** re-read every item this run excludes as not ready against its current text. A reason copied from a prior `run_manifest.md` is reused only once confirmed.
 

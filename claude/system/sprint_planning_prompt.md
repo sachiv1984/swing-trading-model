@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.25
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — §6.1 production-only ACs table and its §6.2 seal check); prior — 2026-10-29 (`ESC-CLOSE-20261029-02` ruling, option (b) — STEP 3.1 named-file check and §6.2 disclosure cover `strategy_rules.md` by exact section, with Strategy Rules & System Intent Owner confirmation); prior — 2026-10-29 (post-ship closure `2026-10-16__release-v9.13` STEP 8, immediate lessons-learnt action LL-v9.13-P3-03 — §6.2 seal gate: post-merge ACs marked `post-merge` with a named tracking item); prior history retained — see prior entries in version control
+**Version:** 3.26
+**Last Updated:** 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §4.3 checks named pages and quoted figures in ACs before the seal (LL-v9.21-P3-03)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — §6.1 production-only ACs table and its §6.2 seal check); prior — 2026-10-29 (`ESC-CLOSE-20261029-02` ruling, option (b) — STEP 3.1 named-file check and §6.2 disclosure cover `strategy_rules.md` by exact section, with Strategy Rules & System Intent Owner confirmation); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -435,6 +435,7 @@ The Head of Specs Team must confirm:
 For each `include` EPIC, confirm with the Director of Quality that:
 - The QA criteria are sufficient for them to produce `qa_evidence_EPIC-xx.md` at sprint close
 - There are no known test coverage gaps that would block sign-off
+- Each AC that names a page and a field has been checked against that page (it shows the field now, or the story adds it), and each AC that quotes a computed figure has had the figure re-run (LL-v9.21-P3-03). Correct a wrong AC before the seal, with the Product Owner's agreement
 
 If the Director of Quality flags a gap: record it as an outstanding action. In `strict` mode: the EPIC cannot enter the sprint until resolved.
 

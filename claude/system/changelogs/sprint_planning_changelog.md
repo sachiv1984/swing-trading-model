@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 3.26 | 2026-12-29 | LL-v9.21-P3-03: §4.3 checks that each page an AC names shows the field, and re-runs each figure an AC quotes, before the seal. Found when v9.21 ST-12 AC 2 named a page that never showed the field and ST-87 AC 2 quoted two superseded figures. |
 | 3.25 | 2026-12-29 | ST-80 (BLG-QA-293): §6.1 requires a `## Production-only ACs` section in `sprint_backlog.md` (story, AC, read-only check, owner, when), and §6.2 blocks the seal if it or a row is missing. |
 | 3.24 | 2026-10-29 | `ESC-CLOSE-20261029-02` ruling, option (b): Head of Specs Team with the Strategy Rules & System Intent Owner, agent-mediated per §5.3, user-directed, 2026-10-29: STEP 3.1 named-file write check and §6.2 Named-file write disclosure cover `strategy_rules.md` by exact section; each such line needs an explicit Strategy Rules & System Intent Owner confirmation and date before seal. |
 | 3.23 | 2026-10-29 | Post-ship closure `2026-10-16__release-v9.13` STEP 8, immediate lessons-learnt action (LL-v9.13-P3-03): STEP 6.2 seal gate gains a post-merge AC check — every AC that only a run on `main` or production data can meet is marked `post-merge` in `**Staging-only ACs:**` with its tracking backlog item named; an unmarked one blocks the seal. |
