@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 3 new item(s) added: BLG-SPEC-251, BLG-SEC-55, BLG-BE-260); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-259); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-258); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-OPS-248); prior — 2026-12-29 (session — 3 new item(s) added: BLG-SPEC-251, BLG-SEC-55, BLG-BE-260); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-259); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9149,6 +9149,28 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 - A purge that deletes nothing while old rows remain appears in `possible_silent_failure`, in a test
 - The contract, `openapi.yaml`, the retention policy and `data_model.md` describe the scheduled purge
 - It is live in production before 2027-03-24
+
+---
+
+### BLG-OPS-248 — Make the backend coverage report faster: reuse the base figure and cancel superseded runs
+**Priority:** P3 (Low)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner
+**Source:** User question during EPIC-07 PR review (v9.21), filed at the user's request — 2026-12-29
+**Effort:** S (<0.5 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+`.github/workflows/backend-coverage-report.yml` runs the full backend suite twice in sequence on every push to a PR: once on the PR head, once on the base branch, only to show the change in coverage. On 2026-12-29 two runs took about 10 and 13 minutes, of which the base run was 4.5 and 6 minutes. The workflow has no concurrency group, so a new push does not cancel the previous report and several can run at once. The report is advisory and never blocks a merge.
+
+**Scope**
+- Measure coverage when `main` changes, store the result by commit, and have PR runs reuse it; if none is stored, post the head-only report, as today when the base run fails
+- Add a concurrency group per PR that cancels a superseded run
+
+**Acceptance Criteria**
+- A PR run executes the suite once and its comment still shows the change against the base branch
+- A second push to the same PR cancels the report still running for the first
+- With no stored base figure, the report still posts, with the head total only
 
 ---
 
