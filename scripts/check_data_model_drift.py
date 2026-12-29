@@ -188,8 +188,8 @@ def _strip_parens(s: str) -> str:
 def normalize_default(expr):
     """Canonical form of a column default for comparison, or None for no
     default. Drops ::type casts outside quotes, unquotes a bare literal,
-    compares finite numbers numerically (NaN and Infinity as text: a Decimal
-    NaN never equals itself), lower-cases unquoted SQL, treats
+    compares numbers numerically (NaN and Infinity by name, whatever their
+    spelling: a Decimal NaN never equals itself), lower-cases unquoted SQL, treats
     CURRENT_TIMESTAMP as now(), any nextval(...) as one sequence default and
     ARRAY[] as '{}'."""
     if expr is None:
@@ -219,7 +219,7 @@ def normalize_default(expr):
         number = decimal.Decimal(s)
     except decimal.InvalidOperation:
         return (kind, s)
-    return ("num", number) if number.is_finite() else (kind, s)
+    return ("num", number if number.is_finite() else str(number))
 
 
 def default_mismatches(documented: dict, live: dict):

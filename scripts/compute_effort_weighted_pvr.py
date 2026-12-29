@@ -55,10 +55,11 @@ BAND_MIDPOINT = {
 HOURS_PER_DAY = 8
 MIN_BAND_WEIGHT = 0.15  # floor for hour- and minute-scale quantities, and for "<"
 # "~0.5-1 day", "<1h", "~15min", "~30m", "2d" at the start of a band's parenthetical.
-# A quantity counts only with a day/hour/minute unit or a leading "<".
+# A quantity counts only with a day/hour/minute unit or a leading "<". A bare
+# "m" is minutes only in lower case: "2M+1S" counts stories by band.
 LEADING_QUANTITY = re.compile(
     r"^\s*(<)?\s*~?\s*(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*"
-    r"(d|days?|h|hrs?|hours?|m|mins?|minutes?)?\b",
+    r"(d|days?|h|hrs?|hours?|(?-i:m)|mins?|minutes?)?\b",
     re.IGNORECASE,
 )
 

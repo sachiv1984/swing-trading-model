@@ -211,7 +211,9 @@ def test_equivalent_forms_do_not_mismatch():
         ("NULL", None),
         # ST-68 (v9.21, BLG-SPEC-207)
         ("'NaN'::numeric", "'NaN'::numeric"),
-        ("'Infinity'", "'Infinity'::numeric"),
+        ("'nan'", "'NaN'::numeric"),
+        ("'infinity'", "'Infinity'::numeric"),
+        ("'-inf'", "'-Infinity'::numeric"),
         ("ARRAY[]::text[]", "'{}'::text[]"),
         ("'{}'", "ARRAY[]::character varying[]"),
     ]
