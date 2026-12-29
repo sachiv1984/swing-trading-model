@@ -33,11 +33,13 @@ import os
 import hashlib
 import json
 import logging
+import math
 import time
 from typing import Optional
 
 from utils.ai_sampling import sample_ai_output
 from ai_models import CLAUDE_HAIKU_4_5
+from strategy_parameters import INITIAL_ATR_MULTIPLIER
 from utils.upstream_call import anthropic_retryable_exceptions, bounded_upstream_call, get_timeout
 
 CLAUDE_COST_PER_INPUT_TOKEN = 1.00 / 1_000_000
@@ -101,6 +103,8 @@ _FULL_PLAN_SCHEMA = {
     "additionalProperties": False,
 }
 
+_NARRATIVE_FIELDS = ("setup_thesis", "entry_rationale", "confirmation_criteria", "early_exit_conditions")
+
 _FULL_PLAN_USER_TEMPLATE = """Trade parameters:
 Ticker: {ticker}
 Market: {market}
@@ -121,6 +125,28 @@ def _signal_regime(signal_data: Optional[dict]) -> Optional[str]:
     if isinstance(regime, bool):
         return "risk_on" if regime else "risk_off"
     return str(regime).strip() or None if regime is not None else None
+
+
+def _number(value) -> Optional[float]:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _signal_atr(signal_data: Optional[dict], market: str) -> Optional[float]:
+    """The signal's ATR in its own currency, or None. The same rule as the
+    page's getSignalAtr (SignalContextPanel.js): signals store atr_value in
+    GBP for both markets, so it is never used against a USD price."""
+    signal = signal_data or {}
+    price, initial_stop = _number(signal.get("current_price")), _number(signal.get("initial_stop"))
+    if price is not None and initial_stop is not None and price > initial_stop:
+        return (price - initial_stop) / INITIAL_ATR_MULTIPLIER
+    if (market or "").upper() == "UK":
+        atr = _number(signal.get("atr_value"))
+        return atr if atr and atr > 0 else None
+    return None
 
 
 def _build_signal_summary(signal_data: Optional[dict]) -> str:
@@ -191,7 +217,11 @@ def _read_plan_fields(text: str, stop_reason: Optional[str]) -> tuple:
         fields = json.loads(text)
     except ValueError:
         return None, "not_json"
-    return (fields, None) if isinstance(fields, dict) else (None, "not_an_object")
+    if not isinstance(fields, dict):
+        return None, "not_an_object"
+    if not any(str(fields.get(name) or "").strip() for name in _NARRATIVE_FIELDS):
+        return None, "blank"
+    return fields, None
 
 
 def _log_audit(plan_id, input_hash, output_hash, usage, endpoint: str = "", latency_ms: int | None = None,
@@ -264,11 +294,13 @@ def generate_full_plan(
     signal_summary = _build_signal_summary(signal_data)
 
     # Derive stop method description
-    atr = signal_data.get("atr_value") if signal_data else None
-    if planned_entry_price and planned_stop_price and atr:
-        risk = planned_entry_price - planned_stop_price
-        atr_mult = round(risk / atr, 1) if atr > 0 else None
-        stop_method = f"{atr_mult}×ATR below entry" if atr_mult else "ATR-based"
+    atr = _signal_atr(signal_data, market)
+    stop_not_below = bool(planned_entry_price and planned_stop_price
+                          and planned_stop_price >= planned_entry_price)
+    if stop_not_below:
+        stop_method = "not valid, the stop is not below the entry price"
+    elif planned_entry_price and planned_stop_price and atr:
+        stop_method = f"{round((planned_entry_price - planned_stop_price) / atr, 1)}×ATR below entry"
     elif planned_entry_price and planned_stop_price:
         stop_method = "fixed price stop"
     else:
@@ -276,7 +308,7 @@ def generate_full_plan(
 
     risk_per_share = (
         round(planned_entry_price - planned_stop_price, 2)
-        if planned_entry_price and planned_stop_price
+        if planned_entry_price and planned_stop_price and not stop_not_below
         else None
     )
     symbol = "£" if (market or "").upper() == "UK" else "$"

@@ -61,6 +61,7 @@ def test_the_request_carries_the_json_format():
     (dict(text="SECRET", stop_reason="refusal"), "refusal"),
     (dict(content=[], stop_reason="refusal"), "refusal"),
     (dict(content=[]), "empty"),
+    (dict(text=json.dumps({**{k: " " for k in FIELDS}, "regime_context_at_entry": "SECRET"})), "blank"),
 ])
 def test_an_unreadable_reply_is_logged_without_its_text_and_costed(reply, reason, caplog):
     with caplog.at_level(logging.WARNING, logger=svc.logger.name):
@@ -94,6 +95,38 @@ def test_prices_carry_the_plan_currency(market, symbol):
     assert f"Entry price: {symbol}250.0" in prompt
     assert f"Stop price: {symbol}235.0" in prompt
     assert f"Risk per share: {symbol}15.0" in prompt
+
+
+def test_one_blank_section_does_not_lose_the_draft():
+    result, _, _ = _generate(text=json.dumps({**FIELDS, "confirmation_criteria": ""}))
+    assert result["available"] is True
+
+
+# As signal_service.py writes it: native ATR 3.00, initial_stop = price - 5 x ATR,
+# atr_value in GBP (3.00 / 1.27 for the US).
+US_SIGNAL = {"market": "US", "current_price": 250.0, "initial_stop": 235.0, "atr_value": 2.3622}
+
+
+@pytest.mark.parametrize("market, signal, stop, method", [
+    ("US", US_SIGNAL, 235.0, "5.0×ATR below entry"),
+    ("US", US_SIGNAL, 241.0, "3.0×ATR below entry"),
+    ("US", {"atr_value": 2.3622}, 235.0, "fixed price stop"),   # GBP ATR, USD price: not used
+    ("UK", {"atr_value": 3.0}, 235.0, "5.0×ATR below entry"),
+    ("UK", {"atr_value": "n/a"}, 235.0, "fixed price stop"),
+    ("US", None, 235.0, "fixed price stop"),
+])
+def test_the_stop_multiple_uses_the_plan_currency(market, signal, stop, method):
+    prompt = _user_prompt(_generate(
+        market=market, signal_data=signal, planned_entry_price=250.0, planned_stop_price=stop)[1])
+    assert f"Stop method: {method}\n" in prompt
+
+
+@pytest.mark.parametrize("stop", [250.0, 265.0])
+def test_a_stop_not_below_the_entry_sends_no_risk_figure(stop):
+    prompt = _user_prompt(_generate(
+        signal_data=US_SIGNAL, planned_entry_price=250.0, planned_stop_price=stop)[1])
+    assert "Stop method: not valid, the stop is not below the entry price" in prompt
+    assert prompt.endswith("Risk per share: not set")
 
 
 @pytest.mark.parametrize("signal, sent", [

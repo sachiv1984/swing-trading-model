@@ -154,7 +154,9 @@ When the Anthropic API key is configured and the API call succeeds:
 - The request sends the reply's JSON schema in `output_config.format`, so the API enforces the shape.
 - A parameter the request leaves out is sent to the model as "not set" (prices, stop method, shares, R-target, risk per share) or "None" (signal data). The model is told to say so and never to supply a value, and not to call the entry price support, resistance or a breakout level.
 - Prices are sent in the plan's currency: `£` for `UK`, `$` otherwise.
-- **Unreadable reply** (`not_json`, `not_an_object`, `empty`, `cut_off`, `refusal`): the response is `available: false` with `"Claude returned non-JSON response"`. The reason is logged at WARNING without the reply's text, and the call is recorded in `claude_audit_log` with its cost and `compliance_check_result = 'fail_unreadable:<reason>'`.
+- The stop's ATR multiple uses the signal's ATR in the plan's own currency, by the page's rule (`getSignalAtr`): from `current_price` and `initial_stop`, else a UK `atr_value`. `atr_value` is in GBP and is never used against a USD price.
+- A stop that is not below the entry price is described as not valid, and no risk per share is sent.
+- **Unreadable reply** (`not_json`, `not_an_object`, `empty`, `blank` when every text section is empty, `cut_off`, `refusal`): the response is `available: false` with `"Claude returned non-JSON response"`. The reason is logged at WARNING without the reply's text, and the call is recorded in `claude_audit_log` with its cost and `compliance_check_result = 'fail_unreadable:<reason>'`.
 
 ---
 

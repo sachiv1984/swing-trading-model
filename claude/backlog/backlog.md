@@ -9347,9 +9347,11 @@ On staging on 2026-12-29, "Improve with AI" with a ticker and setup type but no 
 - Keep the app's own regime when none was sent to the AI
 - Log why a reply couldn't be read, without its text, and record its cost
 - Send the AI the right currency for UK plans and the right name for the 50-day average
+- *(Added 2026-12-29 from the PR #2514 review, at the user's direction)* Send the right ATR multiple for US plans, send no risk figure when the stop isn't below the entry, and treat a reply with every section blank as unreadable
 
 **Acceptance Criteria**
-- Tests: the request carries the format, and an unreadable or cut-off reply is logged and its cost recorded
+- Tests: the request carries the format, and an unreadable, blank or cut-off reply is logged and its cost recorded
+- Tests: a 5×ATR stop on a US signal is described as 5×ATR, and a stop at or above the entry sends no risk figure
 - On staging, `AAPL` with and without prices fills the form, with no invented prices
 - On staging, a plan without a signal claims no regime, resistance or momentum
 
