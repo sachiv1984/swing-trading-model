@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — BLG-SEC-52 marked complete); prior — 2026-12-29 (session — 2 new item(s) added: BLG-GOV-447, BLG-OPS-250; BLG-OPS-245 and BLG-SEC-52 note the repository is public again); prior — 2026-12-29 (session — 1 new item(s) added: BLG-OPS-249); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior — 2026-12-29 (session — 2 new item(s) added: BLG-GOV-447, BLG-OPS-250; BLG-OPS-245 and BLG-SEC-52 note the repository is public again); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9106,6 +9106,31 @@ No routine reviews how long the CI checks take or whether they are still worth r
 - The closure record of the next release after this ships holds the timing table and a decision for each check
 - A test shows a sustained overrun is reported, and a single slow run is not
 - If timings cannot be read, the step says so and does not report a pass
+
+---
+
+### BLG-GOV-448 — Settle leftover GitHub issues at release close, and report a failed issue close
+**Priority:** P3 (Low)
+**Type:** Governance / Process Improvement
+**Owner:** Head of Specs Team
+**Source:** User question about open issues #1277 (v8.4) and #2446, #2447, #2449, #2451 (v9.21 EPIC-04); filed at the user's request — 2026-12-29
+**Effort:** S (<0.5 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+Issue #1277 (v8.4 ST-14) stayed open for almost five months after its story merged. `governance_sync.yml` ran twice with the story marked done, reported success both times, and did not close it. The logs have expired, so the cause is not proven; the likeliest is that the title search the workflow then used returned nothing, which it treated as already closed.
+
+The workflow now uses the issue number saved in `execution_state.json`, but two gaps remain. If `gh issue close` fails, the step prints a message and still succeeds. And nothing looks for issues still open when a release closes. Stories returned to the backlog are never closed by the workflow, so four EPIC-04 issues also stayed open until the user noticed.
+
+**Scope**
+- `governance_sync.yml`: fail the run when closing an issue fails and the issue is still open; an issue that is already closed is not a failure
+- `post_ship_closure.md`: list the issues still open with the release's label and settle each one: completed for a finished story; not planned, with a comment naming the backlog item, for a returned one
+- Look once for open issues from earlier releases
+
+**Acceptance Criteria**
+- A test shows that a failed close fails the run, and that an already-closed issue does not
+- The next closure record lists the release's open issues and what was done with each, or says there were none
+- If the issue list cannot be read, the step says so and does not report a pass
 
 ---
 
