@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 7 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-FE-379, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-81 — BLG-AI-54 filed); prior — 2026-12-29 (EPIC-06, v9.21 — 7 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-FE-379, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9688,6 +9688,28 @@ On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $2
 **Acceptance Criteria**
 - Tests: both sentences above fail the check, and "Entry is planned at $250.0" and "Exit at the $235.0 stop" pass
 - 10 real AI drafts for Breakout plans with prices and no signal, run on staging, contain neither problem; the results are in the QA evidence log of the cycle that does the work
+
+---
+
+### BLG-AI-54 — Give AI trade-plan generation its own §13 review and decide whether it needs an output check
+**Priority:** P3 (Low)
+**Type:** AI / Strategy boundary
+**Owner:** Strategy Rules & System Intent Owner; AI Compliance & Governance Officer
+**Source:** First §13.5 re-attestation (ST-81, EPIC-08, cycle `2026-12-22__release-v9.21`), ruling `DEL-20261229-04` — 2026-12-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.22
+
+**Problem**
+`POST /trade-plans/generate-plan` is on the `strategy_rules.md` §13.5 roster, but its only §13 record is a compliance note in `ai_thesis_generation.md`. The other AI text features each have a review record and a check that blocks wording suggesting changes to stops, sizing or setups. This one has neither.
+
+**Scope**
+- Review the feature against §13.1 to §13.3 and record the outcome and any conditions in `docs/product/decisions/`
+- Decide whether its reply needs the same wording check as the other AI features; if so, file or build it (related: `BLG-AI-53`)
+- Point the §13.5 roster row at the new record
+
+**Acceptance Criteria**
+- A dated review record exists with a determination and an explicit yes or no on the output check
+- The §13.5 roster row cites it
 
 ---
 
