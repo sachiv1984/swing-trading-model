@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (PR #2514 merged — BLG-FE-287 completed, BLG-BE-256 awaiting its staging check); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-256); prior — 2026-12-29 (PR #2513 merged — BLG-FE-376 completed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-AI-53; BLG-BE-220 progress noted); prior — 2026-12-29 (PR #2514 merged — BLG-FE-287 completed, BLG-BE-256 awaiting its staging check); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-256); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5934,6 +5934,7 @@ ST-05 and ST-06 moved the SI-05 digest's links to `/Journal?section=red-flags` a
 ---
 
 ### BLG-BE-220 — Stop the Research View and the AI thesis reading a US signal's GBP ATR as dollars
+**Progress — 2026-12-29: the AI thesis half is done (hotfix PR #2514, merge `ee1a8098`): `gemini_service.py` uses the signal's native ATR, by the same rule as `getSignalAtr`, and a unit test covers a 5×ATR US stop. Still open: the Research View's "ATR (14d)".**
 **Priority:** P3 (Low)
 **Type:** Backend engineering
 **Owner:** Head of Engineering; AI Compliance & Governance Officer
@@ -9356,5 +9357,27 @@ On staging on 2026-12-29, "Improve with AI" with a ticker and setup type but no 
 - Tests: a 5×ATR stop on a US signal is described as 5×ATR, and a stop at or above the entry sends no risk figure
 - On staging, `AAPL` with and without prices fills the form, with no invented prices
 - On staging, a plan without a signal claims no regime, resistance or momentum
+
+---
+
+### BLG-AI-53 — Stop "Improve with AI" describing the planned entry as a breakout level
+**Priority:** P3 (Low)
+**Type:** AI / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Staging check of BLG-BE-256 (PR #2514); draft approved by the user — 2026-12-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.22
+
+**Problem**
+On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $235 and no signal data said the entry was planned "with the expectation that this level initiates the breakout move". The trader gave a planned price, not a breakout level. Prompt v3.1 already forbids this, and no check on the reply catches it. The same draft said the thesis fails "if price closes below" the stop, a closing-price rule the trader didn't give.
+
+**Scope**
+- Give the prompt clear examples of what not to say about the entry and stop
+- Check the reply for wording that calls the entry a breakout, support or resistance level, or adds a closing-price rule to the stop, and decide what the form does when it finds any
+- Update `ai_thesis_generation.md`
+
+**Acceptance Criteria**
+- Tests: both sentences above fail the check, and "Entry is planned at $250.0" and "Exit at the $235.0 stop" pass
+- 10 real AI drafts for Breakout plans with prices and no signal, run on staging, contain neither problem; the results are in the QA evidence log of the cycle that does the work
 
 ---
