@@ -1,7 +1,7 @@
 Owner: PMO Lead
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-23
+Last Updated: 2026-12-29
 
 # Delegation Log — 2026-12-22__release-v9.21
 
@@ -18,7 +18,7 @@ Last Updated: 2026-12-23
 - **Spec reference:** `docs/operations/data_provider_risk_assessment.md` (YFM-02)
 - **Unblock criteria:** the owner confirms the variable is set on staging; a staging earnings lookup then returns a date. Production is needed for the post-merge ACs (BLG-OPS-238).
 - **Commit format required:** `[EPIC-02][ST-12] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02-r2`
-- **Status:** Cleared 2026-12-23T10:15:58Z. Owner confirmed in session 2026-12-23: the key was created that day, its 6-month calendar CSV downloaded, and it is saved on staging and production. The lookup that proves it needs the merged code, so it is checked after the merge under BLG-OPS-238
+- **Status:** Unblocked. Cleared 2026-12-23T10:15:58Z. Owner confirmed in session 2026-12-23: the key was created that day, its 6-month calendar CSV downloaded, and it is saved on staging and production. The lookup that proves it needs the merged code, so it is checked after the merge under BLG-OPS-238
 
 ## DEL-20261223-02
 
@@ -63,7 +63,7 @@ Last Updated: 2026-12-23
 - **Spec reference:** `docs/security/api_key_security_register.md`
 - **Unblock criteria:** the workspace and owner type are given in session.
 - **Commit format required:** `[EPIC-02][ST-24] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-02-r2`
-- **Status:** Cleared 2026-12-23T10:04:22Z. Owner's console read, given in session 2026-12-23: the linked account is the owner; the Workspaces page lists none and offers to create one, so the key is in the default workspace
+- **Status:** Unblocked. Cleared 2026-12-23T10:04:22Z. Owner's console read, given in session 2026-12-23: the linked account is the owner; the Workspaces page lists none and offers to create one, so the key is in the default workspace
 
 ## DEL-20261223-05
 
@@ -228,7 +228,7 @@ Last Updated: 2026-12-23
 - **Spec reference:** `data_model.md` DS-51
 - **Unblock criteria:** a dated ruling, then the back-fill run by the user (the engine's production access is read-only).
 - **Commit format required:** `[EPIC-05][ST-44] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-05`
-- **Status:** Ruled in session 2026-12-24: prepare one SQL statement, limited to the 6 rows, with an undo, for the user to run. Run by the user in production 2026-12-29; 6 rows confirmed by a read-only count
+- **Status:** Unblocked. Ruled in session 2026-12-24: prepare one SQL statement, limited to the 6 rows, with an undo, for the user to run. Run by the user in production 2026-12-29; 6 rows confirmed by a read-only count
 
 ## DEL-20261229-01
 

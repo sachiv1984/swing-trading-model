@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-23
+Last Updated: 2026-12-29
 
 # QA Evidence — EPIC-03: Access Control and Security
 
@@ -50,12 +50,12 @@ Last Updated: 2026-12-23
 - **ST-29 AC 2: met.** Dashboard and Positions load data in the owner's signed-in browser after the deploy (owner's confirmation). The front end is now the Worker, because GitHub Pages is off.
 - **ST-30, live:** `/positions` sends `Cache-Control: no-store` and `Pragma: no-cache` on a 403; `/health` sends no `Cache-Control`.
 - **BLG-FE-373, live:** the Help page lists Cloudflare and GitHub (owner's confirmation).
-- **ST-26 AC 2: still open** for `si05-weekly-digest.yml`, next run Sunday 2026-12-27 (BLG-SEC-48).
+- **ST-26 AC 2: met, 2026-12-29.** `si05-weekly-digest.yml` ran on schedule after the lock and succeeded: run 52182846244, 2026-12-27T22:42:07Z. It was the last workflow outstanding (BLG-SEC-48, all criteria met; runbook §5.1).
 
 ## Merge Gate Confirmations
 
 - **QA sign-off and Product Owner acceptance:** confirmed by merge — sachiv1984 (the user, holding both roles), 2026-12-23T13:52:48Z, merge commit `fde06776`. No separate written confirmation was given. An agent-mediated review for both roles is on the PR (Approved with Comments); the later fixes `1031db538`, `839abbf95` and `c410f640c` were not re-reviewed.
 - **Merge:** PR #2505, sachiv1984, 2026-12-23T13:52:48Z, merge commit `fde06776`; all 72 checks passed on the head, `c410f640c`.
-- **P1/P2 found defects filed during this EPIC:** BLG-SEC-52 (P1, v9.22), BLG-OPS-245 (P1, v9.22) and BLG-SEC-53 (P2, v9.22), all older than or outside this EPIC's code.
+- **P1/P2 found defects filed during this EPIC:** BLG-SEC-52 (P1, v9.22), BLG-OPS-245 (P1, v9.22) and BLG-SEC-53 (P2, v9.22), all older than or outside this EPIC's code. BLG-SEC-52 is complete (2026-12-29, the owner's decision). BLG-OPS-245 and BLG-SEC-53: accepted by the user as Product Owner and Director of Quality, in session, recorded 2026-12-29T16:15:16Z at sprint close, as known issues to fix in v9.22. Reasons: BLG-OPS-245's limits apply only while the repository is private, and it is public again; for BLG-SEC-53, the local pre-commit and pre-PR scans still run.
 - **CI after the switch to private:** nine workflows lacked a read permission that a private repository needs, and eight of them failed or would have failed. Fixed on this branch, with `tests/test_workflow_permissions.py`. The smaller runners also made timing-based browser tests fail (SC-RAH-01, SC-SS-08b and visual baselines), none on a page this EPIC changes: Playwright now runs 2 workers instead of 4 and the tests wait for the event itself. SC-RAH-01 now also checks Positions and Settings, which sent no requests before. Filed: BLG-QA-296 (P3).
 - **Branch protection:** off since the repository became private on 2026-12-23, so GitHub no longer blocks a merge with failing checks. Whoever merges must confirm the checks are green.

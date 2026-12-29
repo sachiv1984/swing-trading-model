@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — BLG-FE-371 marked complete); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-261); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-81 — BLG-AI-54 filed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (sprint close `2026-12-22__release-v9.21` — 9 met items marked complete, 8 post-merge trackers noted); prior — 2026-12-29 (session — BLG-FE-371 marked complete); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-261); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2944,6 +2944,7 @@ Pre-entry override events are written at plan creation with a null `position_id`
 ---
 
 ### BLG-GOV-394 — Append the role-share history row at post-ship closure
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-88, EPIC-08) shipped the closure step. Still open: its AC, the row for this cycle at post-ship closure.*
 **Priority:** P3 (Low)
 **Type:** Governance Process
 **Owner:** Director of HR; PMO Lead
@@ -3049,6 +3050,7 @@ v9.13 writes one `checklist_skipped` event on every create or update of a plan w
 ---
 
 ### BLG-GOV-396 — Release Planning §1.3a: read the gate scan's "explicitly ungated" and "known non-gate dates" sections
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-89, EPIC-08) shipped AC 1. Still open: AC 2, the next Release Planning run.*
 **Priority:** P3 (Low)
 **Type:** Governance Process / Tooling Integration
 **Owner:** Head of Specs Team; PMO Lead
@@ -3574,6 +3576,7 @@ Since ST-11 (v9.14), an in-grace position priced at or below its trailing stop i
 ---
 
 ### BLG-QA-241 — Rebalance the Playwright shards: shard 1 sets the E2E critical path
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-62, EPIC-06) shipped AC 2. Still open: AC 1, two more `main` Playwright runs; the first (52542996597) was 27% over the mean.*
 **Priority:** P3 (Low)
 **Type:** QA / Test Infrastructure
 **Owner:** QA & Testing Owner; Head of Engineering
@@ -3655,6 +3658,7 @@ The nightly screener batch (`POST /screener/run`) is the largest single compute 
 ---
 
 ### BLG-OPS-210 — Choose an automated path for the monthly CI usage report's pull request
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-20, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).**
 **Priority:** P3 (Low)
 **Type:** Operations / CI
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
@@ -3678,6 +3682,7 @@ After ST-42, `ci-usage-report.yml` commits each month's report to `ci-usage-repo
 ---
 
 ### BLG-QA-243 — Add pytest --durations output to the CI Pytest Suite
+**✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-64, EPIC-06, PR #2516, merge `c5b373d6`): every acceptance criterion is met (`qa_evidence_EPIC-06.md`).**
 **Priority:** P3 (Low)
 **Type:** QA / Test Automation
 **Owner:** Director of Quality; Infrastructure & Operations Owner
@@ -3874,6 +3879,7 @@ ST-48 made `metrics_definitions.md` Appendix F and `scripts/compute_effort_weigh
 ---
 
 ### BLG-OPS-211 — Confirm on main that governance-only PRs skip the five code-test suites
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-21, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).**
 **Priority:** P3 (Low)
 **Type:** Operations / CI
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
@@ -4380,6 +4386,7 @@ ST-42 made SC-TS-* unique and added `scripts/check_e2e_scenario_id_uniqueness.py
 ---
 
 ### BLG-OPS-212 — Record DS-39 momentum_signal_runs Live Confirmation on staging and production
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-22, EPIC-02) shipped the production half. Still open: staging, where no momentum run has created the table yet.*
 **Priority:** P3 (Low)
 **Type:** Operations / Data Model
 **Owner:** Data Model & Domain Schema Owner; Infrastructure & Operations Owner
@@ -6162,6 +6169,7 @@ No backend response sets `Cache-Control` (0 matches in `backend/`). Positions, t
 ---
 
 ### BLG-SEC-48 — Put access control in front of the front end and the API
+**✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-26, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).**
 **Priority:** P2 (Medium)
 **Type:** Security / Access control
 **Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
@@ -6376,6 +6384,7 @@ With `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHAT_ID` unset, Notification Preferences 
 ---
 
 ### BLG-OPS-222 — Poll the GitHub Pages front end as well as the API's /health
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-25, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`). The bundle-marker check was dropped by Product Owner ruling, because the site is behind a login.**
 **Priority:** P3 (Low)
 **Type:** Operations / Monitoring
 **Owner:** Infrastructure & Operations Owner
@@ -6414,6 +6423,7 @@ Each release ends `Verified_with_deviations` with P2 found defects accepted at t
 ---
 
 ### BLG-GOV-429 — Roadmap §7.2: compute the role-share rows read-only, and append them only in the STEP 9 write
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-82, EPIC-08) shipped AC 1. Still open: AC 2, the next rebalance.*
 **Priority:** P3 (Low)
 **Type:** Governance / Prompt patch (deferred)
 **Owner:** Head of Specs Team
@@ -6940,6 +6950,7 @@ In November 2026, `POST /signals/generate` made 12,140 of core CRUD's 13,712 mar
 ---
 
 ### BLG-OPS-232 — Run the nightly position jobs against staging, or say on staging that they do not run
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-16, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).**
 **Priority:** P3 (Low)
 **Type:** Operations / Infrastructure
 **Owner:** Infrastructure & Operations Owner; QA & Testing Owner
@@ -7671,6 +7682,7 @@ The split is not available when the entry exchange rate is missing or ≤ 0, and
 ---
 
 ### BLG-BE-247 — Turn on row-level security for every table the backend creates, and check it in CI
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-28, EPIC-03, PR #2505, merge `fde06776`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).**
 **Priority:** P2 (Medium)
 **Type:** Backend / Security
 **Owner:** Cybersecurity & Trust Lead; Data Model & Domain Schema Owner; Backend Engineering Patterns Owner
@@ -8097,6 +8109,7 @@ CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, published 2026-12-22, GitHub severity medi
 ---
 
 ### BLG-OPS-238 — Restore earnings dates, sectors and gap-risk warnings on production while Yahoo refuses its session token
+**✅ COMPLETE — 2026-12-23 (`2026-12-22__release-v9.21`, ST-12, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`). The sector is shown on the Research page, by Product Owner ruling; the position card is BLG-FE-368.**
 **Priority:** P1 (High)
 **Type:** Operations / Infrastructure
 **Owner:** Infrastructure & Operations Owner
@@ -8121,6 +8134,7 @@ Since 2026-12-02 04:51 UTC Yahoo has refused every session-token ("getcrumb") re
 ---
 
 ### BLG-OPS-239 — Keep the nightly-stop staleness check meaningful when the free instance restarts
+**✅ COMPLETE — 2026-12-29 (`2026-12-22__release-v9.21`, ST-13, EPIC-02, PR #2502, merge `4b56029a`): every acceptance criterion is met (`qa_evidence_EPIC-02.md`).**
 **Priority:** P2 (Medium)
 **Type:** Operations / Infrastructure (Monitoring)
 **Owner:** Infrastructure & Operations Owner; Head of Engineering
@@ -8145,6 +8159,7 @@ Since 2026-12-02 04:51 UTC Yahoo has refused every session-token ("getcrumb") re
 ---
 
 ### BLG-OPS-240 — Review api_call_log retention: 24 MB, 57% of the production database
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-14, EPIC-02) shipped AC 1 (the decision, 2026-12-23). Still open: AC 2, a storage snapshot on or after 2027-01-01.*
 **Priority:** P2 (Medium)
 **Type:** Operations / Data Lifecycle
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
@@ -8731,6 +8746,7 @@ A stored v1.1 production debrief says a manual exit came "before the trailing st
 ---
 
 ### BLG-GOV-439 — Split P3 into P3-next and P3-parked so the ready pool counts only what a release could take
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-79, EPIC-08) shipped AC 1, first part. Still open: the first Release Planning run after it.*
 **Priority:** P2 (Medium)
 **Type:** Governance / Prompt change
 **Owner:** Head of Specs Team; PMO Lead; FinOps & Resource Architect
@@ -8810,6 +8826,7 @@ Once `BLG-SEC-48` is on, portfolio data is private only while the Cloudflare Acc
 ---
 
 ### BLG-QA-293 — Plan production-only acceptance checks at Sprint Planning and run them at Delivery Verification
+*Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-80, EPIC-08) shipped AC 1, first part. Still open: the next cycle's `sprint_backlog.md` table and `verification_report.md` query results.*
 **Priority:** P2 (Medium)
 **Type:** QA / Process
 **Owner:** Director of Quality; QA Lead

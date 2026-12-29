@@ -5,8 +5,8 @@
   "backlog_slice_addendum": "claude/cycles/2026-12-22__release-v9.21/stage4_backlog_slice_addendum.md",
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
-  "status": "Running",
-  "last_updated_utc": "2026-12-29T15:57:51Z",
+  "status": "Sealed",
+  "last_updated_utc": "2026-12-29T16:16:48Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -359,7 +359,9 @@
             "tests/e2e/reports-si02-gate-status.spec.js"
           ]
         }
-      }
+      },
+      "merge_commit": "61fd80b15",
+      "merged_utc": "2026-12-23T17:13:49Z"
     },
     "EPIC-02": {
       "title": "Production Data and Operations",
@@ -716,7 +718,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-23 pass A (recorded after the build, before the commit) — 7 raised (the site is behind Cloudflare Access, so an outside poll gets a 302 and never the app: Product Owner ruling 2026-12-23, check the login redirect, bundle marker dropped); 9 done (dispatch runs needed before done); 3 done (wrong host, 200, 5xx and no answer tested); 24 done (repo variables, no new secret); the rest N/A. Runs on the branch 2026-12-23: 51302436917 (wrong address, one alert) and 51302833707 (real address, none)."
         }
-      }
+      },
+      "merge_commit": "4b56029ac",
+      "merged_utc": "2026-12-23T10:41:49Z"
     },
     "EPIC-03": {
       "title": "Access Control and Security",
@@ -854,7 +858,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-23 pass A — 7 done (no route set Cache-Control before); 17 done (no client reads either header; the Worker forwards them unchanged); 24 done (allow-list is /health only, 401/403/404 covered); others N/A. Recorded at commit time, after the build."
         }
-      }
+      },
+      "merge_commit": "fde067762",
+      "merged_utc": "2026-12-23T13:52:48Z"
     },
     "EPIC-04": {
       "title": "AI Output Correctness",
@@ -1174,7 +1180,9 @@
           "sign_off_record": null,
           "notes": "Reviewed all 8 AI outputs production holds (debriefs), docs/ops/ai_output_boundary_sample_audit_20261223.md; finding BLG-AI-49. The 10-output AC is not met: the sampling table does not exist in production. Remainder post-merge under BLG-GOV-399 once the user enables sampling (agreed 2026-12-23)."
         }
-      }
+      },
+      "merge_commit": "4d5adbd00",
+      "merged_utc": "2026-12-24T08:01:13Z"
     },
     "EPIC-05": {
       "title": "Backend Correctness and Dependency Upgrades",
@@ -1420,7 +1428,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-24 pass A — 7 done (all 120 icon names used in src/ still exported by 1.96.0; the assessment counted 105); 20 done (every icon drawn by both versions: 103 look the same, 17 change shape, accepted by the Head of UX & Design, DEL-20261224-03); 19 done (each old lucide-<name> class the e2e specs select is still on the svg, aria-hidden still true). 1,2,4,6,8,16,17 N/A. CI Pytest Suite success: 51571458186; Playwright E2E 51571457980. Open — Staging design check: BLG-TECH-30."
         }
-      }
+      },
+      "merge_commit": "af8972068",
+      "merged_utc": "2026-12-24T12:05:24Z"
     },
     "EPIC-06": {
       "title": "Test Suite Health",
@@ -1771,7 +1781,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-29 pass A — 18 done (the seeded trade follows strategy_benchmark_endpoints actual_trades: no id, prices in market currency); 6 done (row and badge counts updated); others N/A. First-time-right: 2026-12-29 pass B — 18, 19 done (five reasons scanned in both themes). CI: Pytest 52533333334 and Playwright 52533333202 succeeded on 84f2a8c42, with every other workflow run on it."
         }
-      }
+      },
+      "merge_commit": "c5b373d6b",
+      "merged_utc": "2026-12-29T14:36:45Z"
     },
     "EPIC-07": {
       "title": "Specifications and Data Definitions",
@@ -2033,7 +2045,9 @@
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-29 pass A — 7 done (positions.md v2.24 puts Daily Monitor in the page header as a secondary button); others N/A (documentation). CI: every workflow run on head 32609b3df succeeded (Pytest 52512491410, Playwright 52512491551)."
         }
-      }
+      },
+      "merge_commit": "15906c5aa",
+      "merged_utc": "2026-12-29T12:17:32Z"
     },
     "EPIC-08": {
       "title": "Governance Process and Record Fixes",
@@ -2389,7 +2403,9 @@
           "sign_off_record": null,
           "notes": "AC met; no History row changed."
         }
-      }
+      },
+      "merge_commit": "4871236a2",
+      "merged_utc": "2026-12-29T15:53:33Z"
     }
   },
   "blocked_items": [],
@@ -2508,8 +2524,9 @@
     "2026-12-29T15:27:02Z: EPIC-08 code review: 5 findings, all fixed in e0d6e17c9. Scans of backend/ now skip the leftover backend/mutants/ folder (00e932654), raised by the user in session.",
     "2026-12-29T15:39:00Z: PR #2517 agent-mediated review: 2 gaps (ST-78 document versions, ST-80 missing job rows), both fixed in 8140cce99 at the user's request.",
     "2026-12-29T15:53:50Z: EPIC-08 merged (PR #2517, 4871236a2). Orphaned post-merge commit check: none on the branch. No EPIC is pending, so no sibling sync was needed.",
-    "2026-12-29T15:57:51Z: BLG-BE-251 (P1) accepted by the user as Product Owner and Director of Quality. Carry to sprint close as outstanding: its production check of the 2026-12-31 month-end, from 2027-01-01. The ranking comes from daily-snapshot.yml, which failed on 2026-12-18, 2026-12-23 (GitHub billing or spending limit) and 2026-12-25 (HTTP 429). A ranking completed by the end of 2027-01-04 UTC counts, and the exit check retries until 2027-01-07."
+    "2026-12-29T15:57:51Z: BLG-BE-251 (P1) accepted by the user as Product Owner and Director of Quality. Carry to sprint close as outstanding: its production check of the 2026-12-31 month-end, from 2027-01-01. The ranking comes from daily-snapshot.yml, which failed on 2026-12-18, 2026-12-23 (GitHub billing or spending limit) and 2026-12-25 (HTTP 429). A ranking completed by the end of 2027-01-04 UTC counts, and the exit check retries until 2027-01-07.",
+    "2026-12-29T16:15:16Z: Sprint close. All 8 PRs confirmed MERGED; no orphaned or unpushed commits on any EPIC branch; all 166 spec_references resolve; 90 stories recorded, slice and backlog agree. merge_commit and merged_utc added from gh. Three delegation outcomes (DEL-20261223-01, DEL-20261223-04, DEL-20261224-04) reworded to the terminal status Unblocked. BLG-OPS-245 (P1), BLG-SEC-53 and BLG-FE-366 (P2) had no complete PO and DoQ acceptance; the user gave both."
   ],
-  "sealed": false,
-  "sealed_utc": null
+  "sealed": true,
+  "sealed_utc": "2026-12-29T16:16:48Z"
 }

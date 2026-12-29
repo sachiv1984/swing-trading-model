@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.7
-**Last Updated:** 2026-12-29 (BLG-SEC-52 — §5.1 records that the owner closed it); prior — 2026-12-29 (BLG-SEC-52 — §5.1 records that the repository is public again); prior — 2026-12-23 (BLG-SEC-52 — §5.1 lists what must be done before the repository is public again); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-29 (BLG-SEC-48 — §5.1 records the weekly digest run, the last outstanding workflow); prior — 2026-12-29 (BLG-SEC-52 — §5.1 records that the owner closed it); prior — 2026-12-29 (BLG-SEC-52 — §5.1 records that the repository is public again); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-48 (ST-09, EPIC-02, v9.20); decision RISK-02, 2026-12-17 (`sprint_backlog.md` §Product Owner Sign-Off)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -137,7 +137,7 @@ The lock went on 2026-12-21. All HTTP checks below were made without signing in,
 | `rebalance-exit.yml` | 51232933136 | 2026-12-23 |
 | `risk-off-alerts.yml` | 51228048384 | 2026-12-23 |
 | `screener-refresh.yml` | 51223104708 | 2026-12-23 |
-| `si05-weekly-digest.yml` | **Not yet run since the lock**; next scheduled Sunday 2026-12-27 (`BLG-SEC-48`) | — |
+| `si05-weekly-digest.yml` | 52182846244 | 2026-12-27 |
 | `st08-proxy-ip-verification.yml` | Not run: manual only, and it calls only the open `/health` | — |
 
 Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. Four runs failed after the switch-on for reasons other than access: `alert-evaluation.yml` 50795075976 started at 11:55 UTC while the API key was being rotated, and passed at 11:58; `post-deploy-stop-health.yml` failed twice on a wrong field name (BLG-OPS-235); `backtest.yml` 51000140837 imported its data and then stopped on its own P&L-change alarm.
@@ -155,6 +155,7 @@ Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. F
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.8 | 2026-12-29 | §5.1: the weekly digest ran after the lock (BLG-SEC-48, ST-26, v9.21). |
 | 1.7 | 2026-12-29 | §5.1: BLG-SEC-52 closed by the owner. |
 | 1.6 | 2026-12-29 | §5.1: the repository is public again, by the owner's decision, with BLG-SEC-52 still open. |
 | 1.5 | 2026-12-23 | BLG-SEC-52: §5.1 lists what must be done before the repository is public again. |
