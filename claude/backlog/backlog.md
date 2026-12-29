@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 2 new item(s) added: BLG-GOV-447, BLG-OPS-250; BLG-OPS-245 and BLG-SEC-52 note the repository is public again); prior — 2026-12-29 (session — 1 new item(s) added: BLG-OPS-249); prior — 2026-12-29 (session — 1 new item(s) added: BLG-OPS-248); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — BLG-SEC-52 marked complete); prior — 2026-12-29 (session — 2 new item(s) added: BLG-GOV-447, BLG-OPS-250; BLG-OPS-245 and BLG-SEC-52 note the repository is public again); prior — 2026-12-29 (session — 1 new item(s) added: BLG-OPS-249); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8865,6 +8865,7 @@ Yahoo's token refusal started 2026-12-02 and was found 2026-12-22. The weekly fa
 ---
 
 ### BLG-SEC-52 — Encrypt the database backups and keep portfolio data out of workflow logs
+**✅ COMPLETE — 2026-12-29 (PR #2508, merge `aa2fcc3d1`): closed by the owner's decision in session. Checked that day: no unencrypted `db-backup-*` artifact remains; of 1,187 runs since 2026-09-24 in 13 workflows, the portfolio-printing logs are gone, and the 368 surviving backup and stop-health logs hold no tickers or database rows; the workflow privacy tests pass. The surviving backtest, CSV export and staging smoke-test logs were not opened. No record was found of a restore with the owner's private key (backup runbook §3.7) or of the decision on rotating secrets held in the database; the owner was told this before closing the item.**
 **Priority:** P1 (High)
 **Type:** Security / Data Protection
 **Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
@@ -8873,8 +8874,6 @@ Yahoo's token refusal started 2026-12-02 and was found 2026-12-22. The weekly fa
 **Provisional-Target:** v9.22
 
 **Problem**
-**Update 2026-12-29:** the repository is public again (owner's decision), before this item was closed. Checked that day: the 7 unexpired `db-backup-*` artifacts date from 2026-12-23 22:08 UTC or later, after encryption was added, and all 17 older run logs sampled (`daily-snapshot`, `nightly-stop-update`, `staging-nightly-jobs`) were gone. Not checked: every other log and artifact, or a restore with the owner's key. Finish those checks first.
-
 `production-db-backup.yml` uploads an unencrypted dump of the whole production database as a GitHub Actions artifact, kept 90 days. `daily-snapshot.yml` prints the full responses of `/positions/analyze` and `/portfolio/snapshot` (tickers, shares, prices, cash, total value) into its run log. While the repository was public, anyone signed in to GitHub could read both. The owner made it private on 2026-12-23, which closed that access. The repository's visibility is now the only thing protecting this data.
 
 **Scope**
