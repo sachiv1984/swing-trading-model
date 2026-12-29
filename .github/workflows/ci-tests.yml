@@ -348,13 +348,13 @@ jobs:
             const body   = fs.readFileSync('coverage_report.md', 'utf8');
             const marker = 'Backend Test Coverage Report';
 
-            const { data: comments } = await github.rest.issues.listComments({
+            const comments = await github.paginate(github.rest.issues.listComments, {
               owner:        context.repo.owner,
               repo:         context.repo.repo,
               issue_number: context.issue.number,
             });
 
-            const existing = comments.find(c => c.body.includes(marker));
+            const existing = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body.includes(marker));
 
             if (existing) {
               await github.rest.issues.updateComment({

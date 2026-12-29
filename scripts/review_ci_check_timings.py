@@ -16,7 +16,8 @@ Sustained overrun: at least 3 of the workflow's last 10 successful pull-request
 runs since --since are over its limit. One slow run is not reported as one. Runs
 that had nothing to test are short, so "3 in a row" would hide an overrun.
 
-Exit 0: every workflow was read and none has a sustained overrun.
+Exit 0: every workflow was read and none has a sustained overrun. A workflow with
+        fewer than 3 successful runs is listed as not judged.
 Exit 1: every workflow was read and at least one has a sustained overrun.
 Exit 2: a workflow could not be read, or has no limit. This is not a pass.
 """
@@ -87,7 +88,7 @@ def review(names: list[str], limits: dict[str, int], timings: dict[str, dict]) -
     def median(values):
         return f"{statistics.median(values):.0f}s" if values else "no runs"
 
-    rows, unread, over = [], [], []
+    rows, unread, over, thin = [], [], [], []
     for name in names:
         limit, t = limits.get(name), timings.get(name, {"error": "not read"})
         if limit is None:
@@ -105,6 +106,7 @@ def review(names: list[str], limits: dict[str, int], timings: dict[str, dict]) -
             over.append(f"{name}: {slow} of {len(recent)} runs over {limit}s")
         elif len(recent) < SUSTAINED:
             result = "Too few runs to judge"
+            thin.append(f"{name}: {len(recent)} successful, {t['failed']} failed")
         else:
             result = "Within limit"
         rows.append(f"| `{name}` | {limit or 'none'} | {median(recent)} | {slow} of {len(recent)} | "
@@ -116,8 +118,10 @@ def review(names: list[str], limits: dict[str, int], timings: dict[str, dict]) -
         lines += ["**NOT A PASS: some timings could not be judged.**", *(f"- {u}" for u in unread), ""]
     if over:
         lines += ["**Sustained overruns, one backlog item each:**", *(f"- {o}" for o in over), ""]
+    if thin:
+        lines += [f"**Not judged, fewer than {SUSTAINED} successful runs:**", *(f"- {t}" for t in thin), ""]
     if not unread and not over:
-        lines.append("Every workflow was read; no sustained overrun.")
+        lines.append(f"Every workflow was read; no sustained overrun in the {len(names) - len(thin)} that could be judged.")
     return "\n".join(lines), 2 if unread else 1 if over else 0
 
 

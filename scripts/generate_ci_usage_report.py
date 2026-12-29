@@ -104,6 +104,7 @@ ARTIFACT_NAME_PREFIX_TO_RETENTION_DAYS = {
     "lighthouse-results-": 7,
     "e2e-bundle": 7,
     "e2e-logs-shard": 7,
+    "backend-coverage-part-": 1,
     "gitleaks-results": 90,
     "ci-usage-report-": 90,
 }

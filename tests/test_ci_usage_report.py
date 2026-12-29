@@ -117,9 +117,9 @@ def test_render_markdown_includes_artifact_only_workflow_row():
 
 
 def test_artifact_undercount_caveat_empty_for_recent_window():
-    """A window opened only 2 days ago is within every known artifact
-    type's retention -- no caveat needed."""
-    assert artifact_undercount_caveat(days_since_window_start=2) == ""
+    """A window opened today is within every known artifact type's retention
+    (the shortest is 1 day) -- no caveat needed."""
+    assert artifact_undercount_caveat(days_since_window_start=1) == ""
 
 
 def test_artifact_undercount_caveat_none_when_not_computed():

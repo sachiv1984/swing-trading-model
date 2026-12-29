@@ -45,9 +45,11 @@ def test_unread_timings_or_a_missing_limit_are_never_a_pass(limits, times):
 
 
 def test_a_workflow_with_too_few_runs_says_so():
-    text, code = review.review(["a.yml"], {"a.yml": 100}, {"a.yml": timings([])})
+    text, code = review.review(["a.yml"], {"a.yml": 100}, {"a.yml": timings([], failed=9)})
     assert code == 0
     assert "Too few runs to judge" in text and "no runs" in text
+    assert "a.yml: 0 successful, 9 failed" in text  # the summary must not read as a pass
+    assert "in the 0 that could be judged" in text
 
 
 def test_a_workflow_is_read_from_the_api():
