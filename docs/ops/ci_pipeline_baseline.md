@@ -440,6 +440,9 @@ All five required checks reported success: `verify_governance`, Pytest Phase A, 
 | Run | Phase B test step | Whole workflow |
 |---|---|---|
 | Before: 3 `main` runs, 2026-12-29 | 253s, 269s, 330s | 308s, 348s, 386s |
+| After: 52607252676 (two attempts) and 52608876863, `exec/` branch pushes, 2026-12-29 | slowest part 119s (first run) | 231s, 207s, 209s |
+
+A pull-request run adds the coverage job after the parts, so expect about a minute more.
 
 ## 14. Document History
 
