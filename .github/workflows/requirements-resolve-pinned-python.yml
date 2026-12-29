@@ -7,17 +7,16 @@ name: Requirements Resolve on Pinned Python
 # the pinned Python before merge (scripts/check_requirements_resolve_pinned_python.py;
 # unit-tested by tests/test_requirements_resolve_pinned_python.py).
 #
-# Runs on every PR that changes a requirements file, the pin, the script or this
-# workflow, and on every push to main/develop (a merge can combine two clean changes).
+# Reports on every PR, so it can be a required check on `main` (ST-61, BLG-OPS-230,
+# v9.22): a required check behind a `paths:` filter would wait for ever on a PR it
+# does not run for. The job passes at once when no requirements file, pin, script or
+# workflow changed, and resolves in every other case, including when the change
+# cannot be determined. Every push to main/develop resolves (a merge can combine two
+# clean changes).
 
 on:
   pull_request:
     branches: [main, develop]
-    paths:
-      - 'backend/requirements*.txt'
-      - 'backend/.python-version'
-      - 'scripts/check_requirements_resolve_pinned_python.py'
-      - '.github/workflows/requirements-resolve-pinned-python.yml'
   push:
     branches: [main, develop]
   workflow_dispatch:
@@ -29,15 +28,39 @@ jobs:
   requirements-resolve-pinned-python:
     name: Requirements resolve on pinned Python (ST-37)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # on a PR, HEAD^1 is the base the merge commit is tested against
 
+      # git diff --quiet: 0 = none of these changed, 1 = changed, 128 = could not tell.
+      - name: See whether the requirements could have changed
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          resolve=true
+          if [ "$EVENT" = "pull_request" ] && git diff --quiet HEAD^1 HEAD -- \
+              'backend/requirements*.txt' backend/.python-version \
+              scripts/check_requirements_resolve_pinned_python.py \
+              .github/workflows/requirements-resolve-pinned-python.yml; then
+            resolve=false
+            echo "No requirements file, pin, script or workflow changed: nothing to resolve."
+          fi
+          echo "resolve=$resolve" >> "$GITHUB_OUTPUT"
+
+      # Not python-version-file: the pin is an exact patch (3.11.0), which has no build
+      # for the current runner image. The script reads the pin and tells pip to resolve
+      # for it, so the Python that runs the script does not change the answer.
       - name: Set up Python 3.11
+        if: steps.scope.outputs.resolve != 'false'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Resolve backend requirements for backend/.python-version
+        if: steps.scope.outputs.resolve != 'false'
         run: python3 scripts/check_requirements_resolve_pinned_python.py

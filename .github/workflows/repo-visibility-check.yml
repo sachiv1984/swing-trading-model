@@ -1,0 +1,31 @@
+name: Repository Visibility Check
+
+# ST-57 (BLG-OPS-245, EPIC-04, v9.22): a daily alert if the repository stops being
+# public. Public repositories are not billed for Actions minutes or storage; on the
+# free private plan CI would use up the allowance and stop the scheduled trading
+# jobs. See scripts/check_repo_visibility.py and
+# docs/ops/scheduled_workflows_inventory.md.
+
+on:
+  schedule:
+    - cron: '40 5 * * *'  # 05:40 UTC daily
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  visibility:
+    name: Repository is public
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check the visibility
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 scripts/check_repo_visibility.py

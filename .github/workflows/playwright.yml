@@ -9,7 +9,7 @@ name: Playwright E2E Acceptance Tests
 # and Playwright's own shard balance was already confirmed healthy (§7).
 # With no serial bottleneck left to remove, the remaining lever for reducing
 # the critical path itself is more shards — each shard is an independent
-# runner VM (public repo, no concurrency/cost limit), so doubling shard count
+# runner VM (public repo, minutes not billed; the free plan runs at most 20 jobs at once), so doubling shard count
 # roughly halves the test-execution portion of each shard's wall-clock while
 # its fixed per-shard setup cost (npm ci + browser install, ~70s) stays flat.
 # Before/after evidence: docs/ops/ci_pipeline_baseline.md §10.
@@ -244,7 +244,7 @@ jobs:
           name: e2e-logs-shard-${{ matrix.shardIndex }}
           path: e2e-logs/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
@@ -252,7 +252,7 @@ jobs:
         with:
           name: playwright-report-shard-${{ matrix.shardIndex }}
           path: playwright-report/
-          retention-days: 14
+          retention-days: 7
 
   mock-schema-check:
     # ST-54 (EPIC-06, v9.21, BLG-QA-291): compares every response the shards
@@ -385,7 +385,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
-          retention-days: 30
+          retention-days: 7
 
   playwright-visual-regression:
     needs: build-e2e-bundle
@@ -464,4 +464,4 @@ jobs:
           path: |
             playwright-report/
             test-results/
-          retention-days: 30
+          retention-days: 7

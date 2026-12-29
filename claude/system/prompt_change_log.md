@@ -13,6 +13,8 @@ This file records all changes to governance prompts (Class 6 documents) and rela
 
 | Date | Prompt | Version | Change | Authority |
 |------|--------|---------|--------|-----------|
+| 2026-12-29 | claude/system/post_ship_closure.md | v2.59→v2.60 | New STEP 12.9: CI check review at every closure (BLG-GOV-447). | Head of Specs Team (sprint execution `2026-12-29__release-v9.22`, ST-65) |
+| 2026-12-29 | claude/system/OPERATIONAL_GUIDE.md | v4.292→v4.293 | §10 source prompt line and §14 rows for `post_ship_closure.md` v2.60. | Head of Specs Team (sprint execution `2026-12-29__release-v9.22`, ST-65) |
 | 2026-12-29 | docs/specs/frontend/pages/positions.md | v2.44→v2.45 | v9.22 design gate: stop distance from the API, tier 4 order, warning strip, grace view, trail footnote, fixed 2R, chat breach note. | Frontend Specifications & UX Documentation Owner; Head of Specs Team (design gate `2026-12-29__release-v9.22`) |
 | 2026-12-29 | docs/specs/frontend/pages/risk_dashboard.md | v0.1.18→v0.1.19 | v9.22 design gate: §5.2 next-ends wording and count; §7 heat calculator. | Frontend Specifications & UX Documentation Owner; Head of Specs Team (design gate `2026-12-29__release-v9.22`) |
 | 2026-12-29 | docs/specs/frontend/pages/dashboard.md | v4.22→v4.23 | v9.22 design gate: §1B Stops moved rules; Recent Activity copy; card label colour. | Frontend Specifications & UX Documentation Owner; Head of Specs Team (design gate `2026-12-29__release-v9.22`) |

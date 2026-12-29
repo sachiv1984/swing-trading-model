@@ -1,8 +1,8 @@
 **Owner:** QA Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.8
-**Last Updated:** 2026-12-29 (ST-62, ST-64, EPIC-06, v9.21 — new §12: where to read per-test timing, and duration-balanced Playwright shards); prior — 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21 — governance-only PR check on `main` recorded); prior — 2026-11-24 (ST-36, v9.18 EPIC-06, BLG-OPS-206 — new §10 Build the E2E Bundle Once per Run before/after evidence; Document History renumbered §10→§11); prior history retained — see prior entries in version control
+**Version:** 1.9
+**Last Updated:** 2026-12-29 (ST-57 to ST-62, ST-65, EPIC-04, v9.22 — new §13 pytest in three parts; §8.2 limits for every pull-request workflow); prior — 2026-12-29 (ST-62, ST-64, EPIC-06, v9.21 — new §12: where to read per-test timing, and duration-balanced Playwright shards); prior — 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21 — governance-only PR check on `main` recorded); prior history retained — see prior entries in version control
 **Cycle:** 2026-05-29__release-v4.3 (ST-11 — BLG-QA-38)
 
 ---
@@ -204,11 +204,45 @@ All durations in seconds, sourced the same way as §7 (`gh run view <id> --json 
 |-------|--------|-------------------|-----------|
 | Playwright E2E | Critical-path duration (slowest shard, single run) | **Alert if > 480s (8 min)** sustained across 3 consecutive CI runs | 2× current critical-path mean (210.6s) plus headroom for measurement noise; well short of the 1200s (20 min) hard `timeout-minutes` ceiling so an alert gives time to act before a hard CI failure |
 | Playwright E2E | Per-shard imbalance (peak-to-peak spread within one run, as % of that run's mean) | **Flag if > 25%** sustained across 3 consecutive runs | Roughly double the ~13% spread confirmed healthy in §7; a persistent, growing imbalance would indicate the shard split needs rebalancing before one shard becomes a bottleneck |
-| Backend pytest | Full suite duration (`ci-tests.yml` wall-clock) | **Alert if > 300s (5 min)** sustained across 3 consecutive runs | ~3.5× current mean (86.75s); pytest has no sharding today, so this is the entire-suite ceiling, not a per-shard one |
+| Backend pytest | Full suite duration (`ci-tests.yml` wall-clock) | **Alert if > 300s (5 min)** sustained across 3 consecutive runs | ~3.5× current mean (86.75s); pytest has no sharding today, so this is the entire-suite ceiling, not a per-shard one. *Since v9.22 the suite runs in three parts (§13); the limit still applies to the whole workflow* |
 
 "Sustained across 3 consecutive runs" (not a single reading) is deliberate — matches this document's own existing measurement convention (§3, §7 both sample multiple runs rather than acting on one), and avoids reacting to a single noisy CI run (queue contention, GitHub-hosted runner variance) as if it were a genuine regression.
 
+**Limits for every pull-request workflow** (ST-65, v9.22). These are the limits the closure review applies, to the whole workflow from start to last update. Sustained means at least 3 of the last 10 successful pull-request runs are over the limit: a run with nothing to test is short, so "3 in a row" would hide an overrun. The rows above still apply to their own suite. A new workflow with a `pull_request` trigger adds its row here in the same commit (`tests/test_review_ci_check_timings.py` fails without it).
+
+| Workflow | Limit (s) | Median when set, 2026-12-29 (s) |
+|---|---:|---:|
+| `backlog-item-integrity.yml` | 90 | 36 |
+| `ci-tests.yml` | 300 | 360 |
+| `edge-worker-tests.yml` | 60 | 20 |
+| `endpoint-coverage.yml` | 90 | 25 |
+| `execution-state-schema-check.yml` | 90 | 26 |
+| `frontend-production-build.yml` | 180 | 80 |
+| `frontend-unit-tests.yml` | 120 | 47 |
+| `golden-outputs.yml` | 150 | 66 |
+| `integration-tests.yml` | 150 | 59 |
+| `lighthouse-ci.yml` | 420 | 276 |
+| `non-registry-dependency-check.yml` | 90 | 26 |
+| `openapi-drift.yml` | 120 | 51 |
+| `playwright-skip-only-check.yml` | 90 | 23 |
+| `playwright.yml` | 600 | 376 |
+| `prompt-size-budget.yml` | 90 | 29 |
+| `quality_gate.yml` | 120 | 53 |
+| `requirements-resolve-pinned-python.yml` | 90 | 30 |
+| `secret-scanning.yml` | 120 | 42 |
+| `service-coverage.yml` | 150 | 63 |
+| `smoke-tests.yml` | 300 | 137 |
+| `sprint_close_reminder.yml` | 60 | 14 |
+| `strategy-copy.yml` | 90 | 32 |
+| `ui-copy-boundary-lint.yml` | 90 | 32 |
+| `validate-analytics.yml` | 120 | 54 |
+| `vulnerability-scan.yml` | 150 | 61 |
+
+Each limit is about twice the median of the last 10 runs, and at least 60s. `ci-tests.yml` keeps the 300s set in v9.1: it was over it when this table was written, and the three-part split (§13) brings branch pushes back under it. Pull-request runs are still being measured (§13).
+
 ### 8.3 Reporting Method
+
+**Since v9.22 the review is automatic at each closure** (ST-65): `post_ship_closure.md` STEP 12.9 runs `scripts/review_ci_check_timings.py` and records a decision for every check. The manual procedure below remains for a closer look at one suite.
 
 No dashboard or automated alert is introduced by this story (out of scope for an `S`-effort item) — the reporting mechanism is a **repeatable manual measurement procedure**, to be re-run and appended to this section (as a new dated sub-entry, following the pattern already established by §7) at:
 - The next `groom backlog` or scheduled rebalance cycle where CI runtime is raised as a concern, **or**
@@ -387,10 +421,34 @@ All five required checks reported success: `verify_governance`, Pytest Phase A, 
 
 **Refresh:** when the slowest shard is more than 20% above the mean on recent `main` runs, run `measure <run ids> --write` and commit the updated durations.
 
-## 13. Document History
+## 13. Pytest in Three Parts, Fewer Duplicate Runs
+
+**Recorded:** 2026-12-29 (EPIC-04, v9.22; ST-57 to ST-62).
+
+**Why.** `ci-tests.yml` was over its 300s limit on every pull-request run (median 360s, §8.2), and the same suite ran up to four times for one commit: on the push, on the pull request, and twice more for the coverage comment (head and base).
+
+**Three parts.** Pytest Phase B runs as three jobs, each with its own Postgres. `scripts/pytest_parts.py files <n>/3` gives each part whole test files, longest first, from the times in `tests/part-durations.json`. A file with no recorded time still runs. The job named "Pytest Phase B (integration — real Postgres service)" passes only if all three passed, or if there was nothing to run, so it is the one name to require.
+
+**Order dependence.** A part runs a different set of files from the full suite, so a test that relied on an earlier file can fail. Splitting exposed two, both fixed by patching the names their own module uses (`tests/_real_database.py` explains the rule). If a test fails only in a part, run that part: `pytest $(python3 scripts/pytest_parts.py files <n>/3)`.
+
+**Coverage.** The parts also measure coverage, and a last job combines them. A `main` run stores its figure; a pull request compares with the figure of its base commit, or the newest one stored, and names the commit. With none stored the comment gives the head figure only. `backend-coverage-report.yml` is deleted.
+
+**Duplicate runs.** On a push to an `exec/` branch, four workflows (smoke, golden outputs, service coverage, integration) leave their suites to the pull request's run of the same commit. The push runs in full when there is no such run, including when the pull request has a conflict. `ci-tests.yml` does not do this: a new push to a pull request cancels the pull-request run before it, and each story needs a finished result for its own commit. A push that changed no code reports "Pytest Phase B (this push changed no code)", so it cannot stand in for the pull request's result.
+
+**Refresh:** when the slowest part is more than 20% above the mean, run `python3 scripts/pytest_parts.py measure <run ids> --write` and commit the file.
+
+| Run | Phase B test step | Whole workflow |
+|---|---|---|
+| Before: 52598709645 (`main`), 52595782002 (pull request), 52600808803 (`main`), 2026-12-29 | 253s, 269s, 330s | 308s, 348s, 386s |
+| After: 52607252676 (two attempts) and 52608876863, `exec/` branch pushes, 2026-12-29 | slowest part 137s (first run) | 231s, 207s, 209s |
+
+**Pull requests are not shown to meet 300s yet.** The first one to finish (52611746274, failed on a test from `main`) took 356s without the coverage job; about 2 minutes of that was waiting for a runner. The first green one (52613595859) took 213s, coverage job included. Two more are to be recorded under BLG-OPS-250.
+
+## 14. Document History
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 1.9 | 2026-12-29 | Sprint Execution Engine | ST-57 to ST-62 and ST-65 (EPIC-04, v9.22, BLG-OPS-245, BLG-OPS-248, BLG-OPS-250, BLG-GOV-447) — §8.2: a limit for every pull-request workflow; §8.3: the closure review runs a script; new §13: pytest in three parts, fewer duplicate runs; Document History renumbered §13→§14 |
 | 1.8 | 2026-12-29 | Sprint Execution Engine | ST-62 and ST-64 (EPIC-06, v9.21, BLG-QA-241, BLG-QA-243) — new §12: `--durations=25` on every CI pytest command, duration-balanced Playwright shards and the command that measures them; Document History renumbered §12→§13 |
 | 1.7 | 2026-12-23 | Sprint Execution Engine | ST-21 (EPIC-02, v9.21, BLG-OPS-211) — new §11: PR #2144 confirms that governance-only PRs skip the code-test suites; Document History renumbered §11→§12 |
 | 1.6 | 2026-11-24 | Sprint Execution Engine (agent-mediated, Infrastructure & Operations Owner role — §5.3) | ST-36 (EPIC-06, v9.18, BLG-OPS-206) — new §10: the E2E bundle is built once per Playwright run and served by the 8 shards and both visual jobs. Mean wall time 399s → 306s, runner time 2322s → 1509s (4 before, 2 after runs). Former §10 Document History renumbered to §11. |

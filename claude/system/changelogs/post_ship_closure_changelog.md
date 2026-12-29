@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.60 | 2026-12-29 | ST-65 (BLG-GOV-447, v9.22): new STEP 12.9 runs `review_ci_check_timings.py`, files an item for each sustained overrun and records a keep, change or remove decision for every pull-request check; unread timings are never a pass |
 | 2.59 | 2026-12-29 | EPIC-08 code review fix (v9.21): `claude/escalations/resolved_archive.json` joins the §5 write scope and the STEP 13 staging list, so records moved out of the state file are committed |
 | 2.58 | 2026-12-29 | ST-88 (BLG-GOV-394): new STEP 12.8 runs `compute_role_share_history.py` for the closed cycle and appends its row to `role_share_history.md`; §5 write scope and the STEP 13 `git add` list name the file. |
 | 2.57 | 2026-12-29 | ST-85 (BLG-GOV-381): split into this core and the new `post_ship_closure_appendix.md` v1.0 (full wording of STEP 0 rebalance cadence, §1.2, §5.1, §6 endpoint drift, §8 same-cycle rule and §12.6; every STEP stays in the core), so the core fits a single read (66,652 bytes; cap 68,500). No heading was dropped: each is in the core or reached from a pointer there. Moved text is verbatim. |

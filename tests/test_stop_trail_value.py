@@ -64,6 +64,7 @@ def _stop_trail(*, entry, price, atr, current_stop, initial_stop=None, market="U
          patch.object(database, "get_db", return_value=conn), \
          patch.object(database, "log_trailing_stop_recommendation"), \
          patch.object(main, "get_portfolio", return_value={"id": "portfolio-1"}), \
+         patch.object(main, "apply_split_adjustments", side_effect=lambda cur, rows: rows), \
          patch.object(main, "get_current_price", return_value=price), \
          patch.object(main, "calculate_trailing_stop", new=real_calcs.calculate_trailing_stop):
         response = client.get("/positions/pos-1/stop-trail")

@@ -25,8 +25,10 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      actions: read  # finds the pull request's own run of a pushed commit (ST-57, v9.22)
     outputs:
       code: ${{ steps.detect.outputs.code }}
+      duplicate: ${{ steps.detect.outputs.duplicate }}
     steps:
       - name: Checkout the detector only
         uses: actions/checkout@v4
@@ -41,9 +43,10 @@ jobs:
   portfolio-integration:
     name: Portfolio Integration Tests (ST-05)
     needs: changes
-    # Skipped (reported as success) only when detection says "false"; runs if
+    # Skipped (reported as success) only when detection says no code changed, or
+    # that the pull request's own run covers this push (ST-57, v9.22); runs if
     # detection failed or could not tell (ST-31).
-    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' && needs.changes.outputs.duplicate != 'true' }}
     runs-on: ubuntu-latest
 
     env:

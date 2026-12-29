@@ -11,8 +11,9 @@ module.exports = defineConfig({
   // REC-CI-01 (docs/ops/ci_pipeline_baseline.md): CI previously forced workers to 1,
   // running all specs serially. Tests are independent (page.route() mocking, no shared
   // backend/DB state), so they parallelize safely. 2 matches the vCPU count on
-  // GitHub-hosted ubuntu-latest runners for a private repo (4 for a public one; this
-  // repo became private on 2026-12-23, and 4 workers then made timing-based tests fail).
+  // GitHub-hosted ubuntu-latest runners for a private repo (4 for a public one). The
+  // repo was private from 2026-12-23 to 2026-12-29, when 4 workers made timing-based
+  // tests fail; it is public again and 2 is kept as the safe value for both.
   workers: process.env.CI ? 2 : undefined,
 
   // All spec files under tests/e2e/ are CI-registered — none excluded.

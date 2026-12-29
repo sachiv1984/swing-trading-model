@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §3: retired endpoint marked); prior — 2026-12-23 (ST-19, BLG-OPS-209, EPIC-02, v9.21 — §6: recommendation 3 done); prior — 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior history retained — see prior entries in version control
+**Version:** 1.3
+**Last Updated:** 2026-12-29 (ST-57, EPIC-04, v9.22, BLG-OPS-245 — §2: GitHub Actions line states the visibility and what a private repository would change); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §3: retired endpoint marked); prior — 2026-12-23 (ST-19, BLG-OPS-209, EPIC-02, v9.21 — §6: recommendation 3 done); prior history retained — see prior entries in version control
 **Cycle:** 2026-10-29__release-v9.14 (ST-38)
 
 ---
@@ -31,7 +31,7 @@ This review therefore uses the **v9.13 baseline**, `data_pipeline_cost_baseline.
 | Render production API | Starter tier, one instance, flat; no plan change in the reviewed window. Dollar amount not recorded in the repository | `render_hosting_cost_trend_dashboard_2026-08-21.md` §4; `arc5_hosting_cost_projection.md` §2.1 |
 | Supabase production database | Free plan (confirmed 2026-07-31); 16 MB on 2026-08-08 | `database_backup_disaster_recovery_runbook.md` §2; `cloud_infra_spend_by_epic.md` |
 | Claude API | ~$0.0013 per call (Haiku 4.5); ~$0.05–$0.15 per month last confirmed (v5.6) | `anthropic_api_cost_trend_2026.md` §5.3; `ai_cost_threshold_review_2026-09-08.md` |
-| GitHub Actions (schedulers, CI) | $0: the repository is public and Actions minutes are not billed | `ci_usage_reports/2026-08.md` |
+| GitHub Actions (schedulers, CI) | $0: the repository is public (confirmed 2026-12-29) and Actions minutes are not billed. If it becomes private, the free plan's 2,000 minutes would not cover CI | `ci_usage_reports/2026-08.md`; `scheduled_workflows_inventory.md`, "If the repository becomes private" |
 
 ## 3. Arc 2 Feature Groups
 

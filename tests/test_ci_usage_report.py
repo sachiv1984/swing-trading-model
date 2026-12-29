@@ -117,26 +117,34 @@ def test_render_markdown_includes_artifact_only_workflow_row():
 
 
 def test_artifact_undercount_caveat_empty_for_recent_window():
-    """A window closed only 2 days ago is within every known artifact
-    type's retention -- no caveat needed."""
-    assert artifact_undercount_caveat(days_since_window_end=2) == ""
+    """A window opened today is within every known artifact type's retention
+    (the shortest is 1 day) -- no caveat needed."""
+    assert artifact_undercount_caveat(days_since_window_start=1) == ""
 
 
 def test_artifact_undercount_caveat_none_when_not_computed():
-    assert artifact_undercount_caveat(days_since_window_end=None) == ""
+    assert artifact_undercount_caveat(days_since_window_start=None) == ""
 
 
 def test_artifact_undercount_caveat_flags_only_expired_categories():
-    """21 days since window close: the 7d and 14d retention workflows are
-    stale (expired), the 30d and 90d ones are not -- both must be named
-    correctly, not lumped together."""
-    caveat = artifact_undercount_caveat(days_since_window_end=21)
+    """The scheduled run on the 1st, about 31 days after its month began: every
+    7d category lost its early artifacts, the 90d ones did not (ST-57, v9.22)."""
+    caveat = artifact_undercount_caveat(days_since_window_start=31)
     assert "Update Visual Snapshot Baselines" in caveat  # 7d retention
-    assert "Playwright E2E Acceptance Tests" in caveat  # 14d retention (also covers 30d prefixes)
-    assert "Critical-Path Smoke Tests (Playwright)" in caveat  # 14d retention
+    assert "Playwright E2E Acceptance Tests" in caveat  # 7d retention
+    assert "Critical-Path Smoke Tests (Playwright)" in caveat  # 7d retention
     assert "Production Database Backup" not in caveat  # 90d retention, not yet stale
 
 
 def test_artifact_undercount_caveat_flags_all_categories_when_very_stale():
-    caveat = artifact_undercount_caveat(days_since_window_end=100)
+    caveat = artifact_undercount_caveat(days_since_window_start=100)
     assert "Production Database Backup" in caveat  # even the 90d retention is now stale
+
+
+def test_the_report_states_the_visibility_it_found():
+    """ST-57 (BLG-OPS-245, v9.22): the "not billed" note must not outlive a change
+    to a private repository."""
+    public = render_markdown({}, {}, "2026-08", sample_size=5, visibility="public")
+    private = render_markdown({}, {}, "2026-08", sample_size=5, visibility="private")
+    assert "public when this report was generated" in public and "does not bill" in public
+    assert "private when this report was generated" in private and "does not bill" not in private

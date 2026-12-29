@@ -6,11 +6,13 @@ the pip command it builds, and the exit code for pip's answer (pip itself is fak
 these run offline). The real resolve, against the package index, runs in
 .github/workflows/requirements-resolve-pinned-python.yml.
 """
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
@@ -108,3 +110,65 @@ def test_missing_requirement_file_exit_2(tmp_path, monkeypatch):
 def test_default_files_are_both_backend_requirement_files():
     assert [p.relative_to(REPO_ROOT).as_posix() for p in check.REQUIREMENT_FILES] == [
         "backend/requirements.txt", "backend/requirements-dev.txt"]
+
+
+# --- the check reports on every pull request (ST-61, v9.22, BLG-OPS-230) -------
+
+def _workflow():
+    return yaml.safe_load(
+        (REPO_ROOT / ".github/workflows/requirements-resolve-pinned-python.yml").read_text())
+
+
+def test_no_path_filter_can_leave_the_check_pending():
+    on = _workflow()[True]
+    for event in ("pull_request", "push"):
+        assert not {"paths", "paths-ignore"} & set(on[event])
+
+
+def test_the_runner_python_is_not_an_exact_patch():
+    """setup-python has no 3.11.0 build for the current runner image, so asking for
+    the exact pin would fail every run that has to resolve."""
+    steps = _workflow()["jobs"]["requirements-resolve-pinned-python"]["steps"]
+    setup = next(s for s in steps if "setup-python" in s.get("uses", ""))
+    assert setup["with"] == {"python-version": "3.11"}
+
+
+def _decide(tmp_path, changed, event="pull_request", base=True):
+    """Run the workflow's own decision step in a repository whose last commit
+    changes `changed`."""
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                       cwd=tmp_path, check=True, capture_output=True)
+    git("init")
+    if base:
+        git("commit", "--allow-empty", "-m", "base")
+    path = tmp_path / changed
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x")
+    git("add", "-A")
+    git("commit", "-m", "change")
+    step = next(s for s in _workflow()["jobs"]["requirements-resolve-pinned-python"]["steps"] if s.get("id") == "scope")
+    output = tmp_path / "output"
+    subprocess.run(["bash", "-e", "-c", step["run"]], cwd=tmp_path, check=True, capture_output=True,
+                   env={**os.environ, "EVENT": event, "GITHUB_OUTPUT": str(output)})
+    return output.read_text().strip()
+
+
+@pytest.mark.parametrize("changed, resolve", [
+    ("backend/requirements.txt", "true"),
+    ("backend/requirements-dev.txt", "true"),
+    ("backend/.python-version", "true"),
+    ("scripts/check_requirements_resolve_pinned_python.py", "true"),
+    (".github/workflows/requirements-resolve-pinned-python.yml", "true"),
+    ("backend/main.py", "false"),
+    ("docs/a.md", "false"),
+])
+def test_a_pull_request_resolves_only_when_it_could_change_the_answer(tmp_path, changed, resolve):
+    assert _decide(tmp_path, changed) == f"resolve={resolve}"
+
+
+def test_it_resolves_on_a_push_and_when_the_change_cannot_be_read(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    assert _decide(tmp_path / "a", "docs/a.md", event="push") == "resolve=true"
+    assert _decide(tmp_path / "b", "docs/a.md", base=False) == "resolve=true"

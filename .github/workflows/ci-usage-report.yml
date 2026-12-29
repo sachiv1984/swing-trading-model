@@ -10,9 +10,9 @@ name: CI Usage Report (Monthly)
 # artifact_undercount_caveat() for what happens if this is skipped and the
 # report is generated late.
 #
-# See the script's module docstring for why this tracks wall-clock "run
-# minutes" rather than "billable minutes": this repo is public, and GitHub
-# Actions does not meter/bill minutes on public repos.
+# The report counts wall-clock run minutes and states the repository's
+# visibility when it ran: GitHub bills minutes only on a private repository
+# (see the script's module docstring).
 #
 # ST-42 (BLG-OPS-188, EPIC-06, v9.14): the only scheduled run (2026-10-01,
 # run 36861580190) failed at "Commit report". The step pushed straight to
