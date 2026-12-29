@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (7 met items marked complete for the next `groom backlog`, Product Owner confirmed); prior — 2026-12-29 (Release Planning `2026-12-29__release-v9.22` — `BLG-OPS-243` gate cleared; `BLG-GOV-452` added); prior — 2026-12-29 (`GROOM-20261229-01`, post-ship closure `2026-12-22__release-v9.21` STEP 12 — 96 items archived, P3 tiers set for the first time (133 next, 77 parked), 103 out-of-date targets reset); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 3 new items added: BLG-FE-380, BLG-FE-381, BLG-FE-382; decisions recorded on BLG-FE-274 and BLG-SPEC-246); prior — 2026-12-29 (7 met items marked complete for the next `groom backlog`, Product Owner confirmed); prior — 2026-12-29 (Release Planning `2026-12-29__release-v9.22` — `BLG-OPS-243` gate cleared; `BLG-GOV-452` added); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2988,6 +2988,8 @@ ST-12 removed the legacy widget Dashboard and the components only it rendered, a
 
 **Acceptance Criteria**
 - A dated Product Owner decision is recorded on this item, with follow-up items filed if the views return
+
+**Product Owner decision (the user, in session, 2026-12-29):** the portfolio value view returns: a value line on the Dashboard (`BLG-FE-380`) and a value chart on Performance (`BLG-FE-381`). The allocation chart does not return, because the Risk Dashboard already shows sector concentration.
 
 ---
 
@@ -6528,6 +6530,8 @@ ST-37 added `.github/workflows/requirements-resolve-pinned-python.yml`, which fa
 - `strategy_benchmark.md` and the rendered page agree: either both have the Panel 1 P&L chart or neither mentions it (grep for "PnL bar chart" / "P&L bar chart" in the spec).
 - If built: the chart passes the wcag22 1.1.1 check and has a summary and Show data table asserted in Playwright, recorded in the executing cycle's QA evidence log.
 
+**Product Owner decision (the user, in session, 2026-12-29):** retire §5.2. The chart would repeat the yearly table's figures. The trade list is improved instead (`BLG-FE-382`).
+
 ---
 
 ### BLG-OPS-233 — Rewrite API redirect Location headers in the access-layer Worker
@@ -7674,6 +7678,83 @@ After a position is opened from the watchlist, `TradeEntry.js` sends `DELETE /wa
 
 **Acceptance Criteria**
 - When the delete fails, the message shows and the app still goes to Positions (Playwright)
+
+---
+
+### BLG-FE-380 — Show portfolio value, today's change and cash in one line on the Dashboard
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Product Owner; Head of UX & Design
+**Source:** Product Owner decision (the user, in session) on ST-29 and ST-32, cycle `2026-12-29__release-v9.22`, design gate — 2026-12-29
+**Effort:** M (~1d)
+**Provisional-Target:** TBD
+
+**Problem**
+The Dashboard says what the strategy needs today, but never shows portfolio value, cash or profit. The user has to leave the page to see how they are doing. The 2026-11-17 site review (`docs/ux/site_structure_rereview_2026-11-17.md` §14.3 row 4) already recommended a one-row status strip that includes cash.
+
+**Scope**
+- One line under the Today list: portfolio value, today's change and cash, linking to Performance
+- Design pass: settle what "today's change" is measured from (the last stored daily snapshot is the likely source), and what shows on a weekend, when a snapshot is missing and when cash was paid in or out that day
+- No allocation figure and no advice wording (`strategy_rules.md` §13)
+
+**Acceptance Criteria**
+- The Dashboard shows the three figures, and the value and cash match `GET /portfolio` (Playwright)
+- A deposit or withdrawal is not counted in today's change (test)
+- With no usable earlier snapshot, the change is left out rather than shown as zero (Playwright)
+
+---
+
+### BLG-FE-381 — Add a portfolio value chart to Performance
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Product Owner; Head of UX & Design
+**Source:** Product Owner decision (the user, in session) on ST-29 and ST-32, cycle `2026-12-29__release-v9.22`, design gate — 2026-12-29
+**Effort:** M (~1.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+No screen charts what the portfolio was worth over time. Performance's "Portfolio Growth" chart (`PortfolioGrowthChart.js`) adds up the profit of closed trades only, so open positions and cash are missing and its title promises more than it shows. `GET /portfolio/history` returns the daily total value, cash and positions value, and no screen uses it.
+
+**Scope**
+- A chart of total portfolio value over time in Performance's Summary section, from `GET /portfolio/history`, following the page's period selector
+- Mark deposits and withdrawals on the chart, so they do not look like profit or loss
+- Retitle the existing chart so it says it covers closed trades only
+- Name, one-sentence summary and Show data table, per `design_system.md` §Accessibility
+
+**Acceptance Criteria**
+- The chart's last value matches the latest stored snapshot (Playwright)
+- A deposit in the period is marked and named on the chart and in its data table (Playwright)
+- Days with no snapshot are shown as gaps or joined by a stated rule, never as zero (test)
+- The closed-trades chart's title says it covers closed trades
+
+---
+
+### BLG-FE-382 — Make the Strategy vs backtest trade list filterable, sortable and paged, and name the backtest's open positions
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Product Owner; Head of UX & Design
+**Source:** Product Owner decision (the user, in session) on ST-29 and ST-32, cycle `2026-12-29__release-v9.22`, design gate — 2026-12-29
+**Effort:** M (~1.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+The trade list in Strategy vs backtest is one long table. It follows the section's Year and Market filters but has no ticker, exit reason or win/loss filter, no sorting and no paging, and it starts with the oldest trade. The "Open Positions" table above it holds the backtest's positions, not the user's, and does not say so (`StrategyBenchmark.js` `Panel0`, `Panel3`).
+
+**Scope**
+- Trade list filters: ticker, exit reason, winners or losers
+- Sortable columns with the shared keyboard sorting pattern; newest entry first by default
+- Paging, and the number of trades that match
+- Rename the "Open Positions" table to "Backtest open positions"
+- Update `strategy_benchmark.md` §4.5 and §7
+
+**Acceptance Criteria**
+- Each filter narrows the list in all three modes and combines with Year and Market (Playwright)
+- The list opens with the newest entry first, and every sortable column sorts by keyboard (Playwright)
+- No page of the list renders more than the page size, and the match count is shown (Playwright)
+- The table heading reads "Backtest open positions" (Playwright)
 
 ---
 
