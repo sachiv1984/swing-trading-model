@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-SEC-54; BLG-BE-257 connection clue noted); prior — 2026-12-29 (staging checks — BLG-TECH-26, BLG-TECH-27 and BLG-TECH-28 completed); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-257); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-258); prior — 2026-12-29 (session — 1 new item(s) added: BLG-SEC-54; BLG-BE-257 connection clue noted); prior — 2026-12-29 (staging checks — BLG-TECH-26, BLG-TECH-27 and BLG-TECH-28 completed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9435,5 +9435,33 @@ A clue from the user's endpoint test the same day (`POST /test/endpoints`, stagi
 **Acceptance Criteria**
 - No workflow `run:` block contains a pull request title, body or branch name expression, and the new check proves it
 - Test: titles containing double quotes, `$(...)` and backticks are read as plain text, and valid ones pass the title check
+
+---
+
+### BLG-BE-258 — Make the System Status endpoint test safe to run and its result meaningful
+**Priority:** P2 (Medium)
+**Type:** Backend / QA tooling
+**Owner:** Head of Engineering; Director of Quality
+**Source:** User's staging run of `POST /test/endpoints` — 2026-12-29; draft approved by the user — 2026-12-29
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.22
+
+**Problem**
+The System Status endpoint test makes real changes wherever it runs, and nothing limits it on the live app. In two staging runs on 2026-12-29 it removed AAPL from the ticker list and couldn't add it back. It also sent a real digest and ran the nightly stop update. Each run adds an "AAPL above $1" price alert, and only the test trade plan is cleaned up afterwards.
+
+The result is also misleading: 29 of 133 checks failed, but 26 were correct refusals of made-up IDs, empty lists or duplicates. That hid a real bug: `DELETE /watchlist/{id}` returns a 500 with database error text when the ID isn't valid.
+
+**Scope**
+- Mark each check as read-only or as making changes, and run only the read-only ones on the live app
+- On staging, use a dedicated test ticker, undo every row the test adds or removes, and don't send the digest
+- Give each check its expected status codes, so a correct refusal passes and an unexpected answer fails
+- Return 404 for an invalid watchlist ID, and check other endpoints that take an ID for the same fault
+- Update `health_endpoints.md`, `watchlist_endpoints.md` and the System Status page and spec
+
+**Acceptance Criteria**
+- Test: with the environment set to production, no check that makes changes is called
+- Test: after a run, the watchlist, price alerts, saved filters, trade plans and ticker list are as they were before, and no digest is sent
+- Test: `DELETE /watchlist/test-entry-id` returns 404 with no database text
+- On staging, two runs in a row report no failures while the app is healthy, and the System Status page shows skipped checks separately
 
 ---
