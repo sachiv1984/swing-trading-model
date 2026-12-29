@@ -6,15 +6,21 @@
 # required checks still report (the backlog_archive.md:2167 constraint that
 # rules out a workflow-level paths-ignore).
 #
-# Fails safe: any error reading the file list, a new branch, or a compare
-# truncated at the API's 300-file limit gives code=true (run everything).
+# Fails safe: any error reading the file list, a new branch, or a list at the
+# API's length limit gives code=true (run everything).
 # Callers must checkout scripts/ci_code_changes.py before using this action.
 name: Detect code changes
-description: Output code=false when every changed file is under claude/ or docs/
+description: Say which CI work the changed files make unnecessary
 outputs:
   code:
     description: '"true" if the code-test suites must run, "false" for a governance-only or docs-only change'
     value: ${{ steps.detect.outputs.code }}
+  app:
+    description: '"false" if no changed file can affect the built app or its Lighthouse measurement (ST-60, v9.22)'
+    value: ${{ steps.detect.outputs.app }}
+  duplicate:
+    description: '"true" if a pull-request run of this workflow already covers this push to exec/** (ST-57, v9.22); needs actions: read'
+    value: ${{ steps.detect.outputs.duplicate }}
 runs:
   using: composite
   steps:
@@ -27,23 +33,13 @@ runs:
         PR_NUMBER: ${{ github.event.pull_request.number }}
         BEFORE: ${{ github.event.before }}
         AFTER: ${{ github.sha }}
+        REF_NAME: ${{ github.ref_name }}
+        WORKFLOW_REF: ${{ github.workflow_ref }}
+      # The logic, and each fail-safe path, is in scripts/ci_code_changes.py and
+      # unit-tested (ST-62, v9.22). The fallback covers the script itself failing.
       run: |
-        set -uo pipefail
-        files=""
-        ok=0
-        if [ "$EVENT" = "pull_request" ] && [ -n "$PR_NUMBER" ]; then
-          files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename') && ok=1
-        elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-          count=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files | length') \
-            && [ "$count" -lt 300 ] \
-            && files=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files[].filename') && ok=1
-        fi
-        if [ "$ok" -ne 1 ]; then
-          echo "::notice::Changed-file list unavailable for this $EVENT event; running the code-test suites."
-          code=true
-        else
-          code=$(printf '%s\n' "$files" | python3 scripts/ci_code_changes.py) || code=true
-        fi
-        echo "Changed files:"; printf '%s\n' "$files" | head -50
-        echo "code=$code"
-        echo "code=$code" >> "$GITHUB_OUTPUT"
+        out=$(python3 scripts/ci_code_changes.py --event "$EVENT" --repo "$REPO" \
+          --pr-number "$PR_NUMBER" --before "$BEFORE" --after "$AFTER" \
+          --ref "$REF_NAME" --workflow-ref "$WORKFLOW_REF") || out=$'code=true\napp=true\nduplicate=false'
+        echo "$out"
+        echo "$out" >> "$GITHUB_OUTPUT"

@@ -50,7 +50,7 @@ def _module_rows(data: dict) -> list:
     return rows
 
 
-def generate_report(head_data: dict, base_data: dict = None) -> str:
+def generate_report(head_data: dict, base_data: dict = None, base_commit: str = "") -> str:
     head_totals = head_data["totals"]
     head_pct = round(head_totals["percent_covered"], 1)
 
@@ -61,14 +61,15 @@ def generate_report(head_data: dict, base_data: dict = None) -> str:
     ]
 
     if base_data is not None:
+        at = f", `main` at {base_commit[:8]}" if base_commit else ""
         base_totals = base_data["totals"]
         base_pct = round(base_totals["percent_covered"], 1)
         delta = round(head_pct - base_pct, 1)
         arrow = "📈" if delta > 0 else ("📉" if delta < 0 else "➡️")
         sign = "+" if delta > 0 else ""
-        lines.append(f"**Delta vs base branch:** {sign}{delta}pp {arrow} (base: {base_pct}%)")
+        lines.append(f"**Delta vs base branch:** {sign}{delta}pp {arrow} (base: {base_pct}%{at})")
     else:
-        lines.append("**Delta vs base branch:** not available this run (base coverage could not be computed)")
+        lines.append("**Delta vs base branch:** not available this run (no base figure is stored)")
 
     lines += [
         "",
@@ -82,7 +83,7 @@ def generate_report(head_data: dict, base_data: dict = None) -> str:
         "",
         "> **Advisory only** — this report never blocks merge, same convention as "
         "`endpoint-coverage.yml`'s Endpoint Coverage Report. Generated from "
-        "`pytest --cov` against `tests/` (excluding `tests/e2e/`).",
+        "`pytest --cov` in Pytest Phase B (`ci-tests.yml`), its parts combined.",
     ]
 
     return "\n".join(lines)
@@ -92,13 +93,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--head", required=True, help="Path to the PR head's coverage.json")
     parser.add_argument("--base", default=None, help="Path to the base branch's coverage.json (optional)")
+    parser.add_argument("--base-commit", default="", help="Commit the base figure was measured on")
     parser.add_argument("--out", default="coverage_report.md", help="Output Markdown file path")
     args = parser.parse_args()
 
     head_data = _load(args.head)
     base_data = _load(args.base) if args.base and Path(args.base).exists() else None
 
-    report = generate_report(head_data, base_data)
+    report = generate_report(head_data, base_data, args.base_commit)
     print(report)
     Path(args.out).write_text(report)
     return 0

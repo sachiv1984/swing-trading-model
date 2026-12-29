@@ -48,7 +48,7 @@ class TestGenerateReport:
         report = gen.generate_report(head, base_data=None)
         assert "Backend Test Coverage Report" in report
         assert "50.0%" in report
-        assert "not available this run" in report
+        assert "no base figure is stored" in report
 
     def test_report_with_base_shows_positive_delta(self):
         head = _coverage_data(files={"backend/services/foo.py": _file_entry(15, 20)}, covered_lines=15, num_statements=20)
@@ -75,3 +75,7 @@ class TestGenerateReport:
         report = gen.generate_report(head, base_data=None)
         assert "backend/services" in report
         assert "backend/models" in report
+
+    def test_report_names_the_commit_the_base_was_measured_on(self):
+        data = _coverage_data(files={"backend/services/foo.py": _file_entry(10, 20)}, covered_lines=10, num_statements=20)
+        assert "(base: 50.0%, `main` at abcdef12)" in gen.generate_report(data, data, "abcdef1234567890")

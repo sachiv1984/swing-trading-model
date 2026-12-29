@@ -8,20 +8,16 @@ artifact storage. Cost visibility already covers AI and hosting spend
 but not CI minutes, which grew with the Playwright shard increase 4->8
 (v9.3) with nothing tracking it.
 
-"Billable minutes", not billable here (public-repo finding, confirmed
-live 2026-09-22): this repository is public (`"private": false`), and
-GitHub Actions does not meter or bill minutes on public repositories --
-confirmed by inspecting GET /repos/{owner}/{repo}/actions/runs/{run_id}/timing
-directly: `billable.UBUNTU.total_ms` is `0` for every run sampled, while
-the same response's own `run_duration_ms` field (wall-clock run time,
-unaffected by billing status) is populated normally. This script therefore
-tracks `run_duration_ms` -- labelled "run minutes" throughout, deliberately
-not "billable minutes" -- as the closest available proxy for CI resource
-consumption and capacity trend. It has no dollar-cost meaning for this
-repo today, but is the correct metric to watch if the repo ever goes
-private (Actions minutes are metered per the private-repo plan's included
-quota from that point on) and is still a real signal of shard-count/
-schedule-frequency growth either way.
+"Run minutes", not billed minutes: GitHub does not bill Actions minutes or
+artifact storage on a public repository, so `billable.*.total_ms` is 0 there
+while `run_duration_ms` (wall-clock run time) is always filled in. This script
+tracks `run_duration_ms`. The repository is public (it was private from
+2026-12-23 to 2026-12-29). The report states the visibility it finds when it runs
+(ST-57, v9.22). If it is private, minutes and storage come out of the plan's
+allowance (2,000 minutes and 500 MB on the free plan), and GitHub counts each
+job rounded up to a whole minute, so the billed figure is higher than run
+minutes: see "If the repository becomes private" in
+docs/ops/scheduled_workflows_inventory.md.
 
 Access note: the repo-scoped `gh` CLI token separately cannot read the
 account-level GitHub Actions billing API (GET /users/{user}/settings/
@@ -86,6 +82,11 @@ ARTIFACT_NAME_PREFIX_TO_WORKFLOW = {
     "db-backup-": "Production Database Backup",
     "updated-visual-snapshots": "Update Visual Snapshot Baselines",
     "lighthouse-results-": "Lighthouse CI and Bundle Size",
+    "e2e-bundle": "Playwright E2E Acceptance Tests",
+    "e2e-logs-shard": "Playwright E2E Acceptance Tests",
+    "backend-coverage-part-": "CI Pytest Suite",
+    "gitleaks-results": "Secret Scanning",
+    "ci-usage-report-": "CI Usage Report (Monthly)",
 }
 
 # Each prefix's own `retention-days:` (.github/workflows/*.yml), used only to
@@ -94,13 +95,17 @@ ARTIFACT_NAME_PREFIX_TO_WORKFLOW = {
 # API entirely, not merely hidden, so a window closed longer ago than the
 # shortest of these is silently missing some of its artifacts.
 ARTIFACT_NAME_PREFIX_TO_RETENTION_DAYS = {
-    "playwright-report-shard": 14,
-    "visual-snapshot-report": 30,
-    "visual-regression-report": 30,
-    "smoke-test-report": 14,
+    "playwright-report-shard": 7,
+    "visual-snapshot-report": 7,
+    "visual-regression-report": 7,
+    "smoke-test-report": 7,
     "db-backup-": 90,
     "updated-visual-snapshots": 7,
-    "lighthouse-results-": 14,
+    "lighthouse-results-": 7,
+    "e2e-bundle": 7,
+    "e2e-logs-shard": 7,
+    "gitleaks-results": 90,
+    "ci-usage-report-": 90,
 }
 
 
@@ -169,8 +174,8 @@ def fetch_workflow_run_count_and_sample(workflow_id, start_date, end_date, sampl
 
 def fetch_run_duration_ms(run_id):
     """Wall-clock run duration, not billable time -- see module docstring's
-    "Billable minutes, not billable here" note. `billable.*.total_ms` is
-    always 0 on this public repo; `run_duration_ms` is the populated field."""
+    "Run minutes" note. `billable.*.total_ms` is
+    always 0 on a public repo; `run_duration_ms` is the populated field."""
     data = _gh_api(f"repos/{REPO}/actions/runs/{run_id}/timing")
     return data.get("run_duration_ms", 0)
 
@@ -231,32 +236,53 @@ def aggregate_artifact_storage(artifacts):
     return by_workflow
 
 
-def artifact_undercount_caveat(days_since_window_end):
+def artifact_undercount_caveat(days_since_window_start):
     """Pure. Returns a caveat string (possibly empty) about which known
     artifact categories have very likely already expired past their own
     retention-days by the time this window's artifacts were fetched --
     an artifact past retention is deleted by GitHub, not merely hidden, so
     it cannot be recovered by this or any other script once gone."""
-    if days_since_window_end is None:
+    if days_since_window_start is None:
         return ""
     stale = sorted({
         f"{workflow} ({retention}d retention)"
         for prefix, retention in ARTIFACT_NAME_PREFIX_TO_RETENTION_DAYS.items()
-        if days_since_window_end > retention
+        if days_since_window_start > retention
         for workflow in [ARTIFACT_NAME_PREFIX_TO_WORKFLOW[prefix]]
     })
     if not stale:
         return ""
     return (
-        f"⚠️ **Artifact undercount risk:** this window closed {days_since_window_end} day(s) before this report was "
+        f"⚠️ **Artifact undercount risk:** this window opened {days_since_window_start} day(s) before this report was "
         "generated. GitHub deletes an artifact outright once its own `retention-days` elapses — it is not recoverable "
         "by this or any other script — so the artifact-storage figures below for these workflows are very likely "
-        f"undercounted (some or all of the window's artifacts have already expired): {', '.join(stale)}. Run this "
-        "report promptly after each month closes (the scheduled `ci-usage-report.yml` workflow does) to avoid this."
+        f"undercounted (some or all of the window's artifacts have already expired): {', '.join(stale)}. Storage held "
+        "at one moment is still right: retention, not the month, sets how much is kept."
     )
 
 
-def render_markdown(report, artifact_by_workflow, year_month_label, sample_size, days_since_window_end=None):
+def fetch_visibility():
+    return _gh_api(f"repos/{REPO}")["visibility"]
+
+
+def visibility_note(visibility):
+    """Pure. What the figures mean for the repository's visibility at report time."""
+    if visibility == "public":
+        return (
+            "**Run minutes, not billed minutes:** the repository was public when this report was generated, and GitHub "
+            "does not bill Actions minutes or storage on public repositories. The figures are wall-clock "
+            "`run_duration_ms`: they show how much CI runs, not a cost."
+        )
+    return (
+        f"⚠️ **The repository was {visibility} when this report was generated**, so minutes and storage count against "
+        "the plan's allowance (2,000 minutes and 500 MB on the free plan). The figures are wall-clock "
+        "`run_duration_ms`; GitHub bills each job rounded up to a whole minute, so the billed figure is higher. See "
+        "\"If the repository becomes private\" in `docs/ops/scheduled_workflows_inventory.md`."
+    )
+
+
+def render_markdown(report, artifact_by_workflow, year_month_label, sample_size, days_since_window_start=None,
+                    visibility="public"):
     total_runs = sum(e["run_count"] for e in report.values())
     total_minutes = sum(e["estimated_minutes"] for e in report.values())
     total_artifact_mb = sum(artifact_by_workflow.values())
@@ -269,10 +295,7 @@ def render_markdown(report, artifact_by_workflow, year_month_label, sample_size,
         "",
         f"**Totals:** {total_runs} runs, ~{total_minutes:.1f} estimated run minutes, {total_artifact_mb:.1f} MB artifact storage (subject to the undercount caveat below, if present).",
         "",
-        "**\"Run minutes\", not \"billable minutes\":** this repository is public, and GitHub Actions does not meter or "
-        "bill minutes on public repositories (confirmed live: `billable.*.total_ms` is `0` for every run on this repo). "
-        "The figures below are wall-clock `run_duration_ms` instead — a real signal of CI resource consumption and "
-        "capacity trend, with no dollar-cost meaning today, but the metric to watch if this repo ever goes private.",
+        visibility_note(visibility),
         "",
         "**Methodology (disclosed, not a full census):** `run_count` is exact (one count-only API call per workflow). "
         f"`estimated_minutes` is `avg_minutes_per_run * run_count`, where the average is taken from up to {sample_size} "
@@ -281,7 +304,7 @@ def render_markdown(report, artifact_by_workflow, year_month_label, sample_size,
         "reflects only artifacts still live at report-generation time (bounded by each upload's own retention-days, "
         "not run volume), mapped to a workflow by its artifact-name prefix.",
     ]
-    caveat = artifact_undercount_caveat(days_since_window_end)
+    caveat = artifact_undercount_caveat(days_since_window_start)
     if caveat:
         lines += ["", caveat]
     lines += [
@@ -338,10 +361,11 @@ def main():
     artifacts = fetch_artifacts_in_window(start_date, end_date)
     artifact_by_workflow = aggregate_artifact_storage(artifacts)
 
-    end_dt = datetime.fromisoformat(end_date).replace(tzinfo=timezone.utc)
-    days_since_window_end = (datetime.now(timezone.utc) - end_dt).days
+    start_dt = datetime.fromisoformat(start_date).replace(tzinfo=timezone.utc)
+    days_since_window_start = (datetime.now(timezone.utc) - start_dt).days
 
-    markdown = render_markdown(report, artifact_by_workflow, label, args.sample_size, days_since_window_end)
+    markdown = render_markdown(report, artifact_by_workflow, label, args.sample_size, days_since_window_start,
+                               fetch_visibility())
 
     out_path = Path(args.out) if args.out else Path(f"docs/ops/ci_usage_reports/{label}.md")
     out_path.parent.mkdir(parents=True, exist_ok=True)

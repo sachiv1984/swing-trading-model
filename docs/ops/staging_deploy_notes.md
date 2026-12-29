@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-11-11 (ST-15, EPIC-04, v9.16, BLG-OPS-199 — §4: a missing `render_service_id` now fails the smoke host check; expected ID read from `STAGING_SERVICES`); prior — 2026-10-28 (BLG-OPS-196 — §4: retired `RENDER_STAGING_DEPLOY_HOOK` deleted after the first green two-service run on `main`); prior — 2026-10-27 (ST-29, EPIC-05, v9.13, BLG-OPS-189 — §4: two deploy hooks, one per staging service, each checked and waited on; smoke test confirms the `STAGING_API_URL` host); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-29 (ST-57, EPIC-04, v9.22, BLG-OPS-245 — §3: the free-tier conclusion states the visibility and what CI as a whole uses); prior — 2026-11-11 (ST-15, EPIC-04, v9.16, BLG-OPS-199 — §4: a missing `render_service_id` now fails the smoke host check; expected ID read from `STAGING_SERVICES`); prior — 2026-10-28 (BLG-OPS-196 — §4: retired `RENDER_STAGING_DEPLOY_HOOK` deleted after the first green two-service run on `main`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -50,7 +50,7 @@ This ensures governance-only commits (sprint artefacts, changelogs, audit record
 | GitHub free tier (private repos) | 2,000 minutes/month |
 | Projected monthly utilisation | ~8–13% of free-tier quota |
 
-**Conclusion:** Impact remains well within free-tier budget even with both additions. `deploy-staging`'s smoke test only runs on real deploy-triggering pushes (same path-filter as before, §2); `staging-smoke-test.yml`'s cadence (every 6 hours) was chosen to catch a between-deploys regression within a reasonable window without approaching a meaningful fraction of the quota — if usage patterns ever warrant tightening it, the cron expression is the only thing that needs to change. The deploy-status poll's 8-minute timeout is a worst-case ceiling, not a typical runtime — it only consumes that much if the build genuinely takes that long or gets stuck, in which case the job correctly fails fast rather than running the smoke test against an unconfirmed deploy (see `staging-deploy.yml`'s own comments).
+**Conclusion (2026-12-29, ST-57, v9.22):** the repository is public, so these minutes are not billed. If it becomes private they fit 2,000 minutes on their own, but CI as a whole uses about 18,700 a month: see "If the repository becomes private" in `scheduled_workflows_inventory.md`. `deploy-staging`'s smoke test only runs on real deploy-triggering pushes (same path-filter as before, §2); `staging-smoke-test.yml`'s cadence (every 6 hours) was chosen to catch a between-deploys regression within a reasonable window without approaching a meaningful fraction of the quota — if usage patterns ever warrant tightening it, the cron expression is the only thing that needs to change. The deploy-status poll's 8-minute timeout is a worst-case ceiling, not a typical runtime — it only consumes that much if the build genuinely takes that long or gets stuck, in which case the job correctly fails fast rather than running the smoke test against an unconfirmed deploy (see `staging-deploy.yml`'s own comments).
 
 ---
 

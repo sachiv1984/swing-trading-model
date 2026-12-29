@@ -234,7 +234,9 @@ class TestFailOpenLogging:
         assert result["concentration_reason"] is None
 
         # But the failure is now diagnosable, not silent.
-        assert len(caplog.records) == 1
-        assert caplog.records[0].levelname == "WARNING"
+        # Only this service's records: the shares lookup may log from
+        # utils.pricing too, depending on which test ran first (BLG-QA-256).
+        records = [r for r in caplog.records if r.name == "services.sizing_service"]
+        assert [r.levelname for r in records] == ["WARNING"]
         assert "MSFT" in caplog.text
         assert "boom" in caplog.text

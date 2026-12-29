@@ -9,8 +9,16 @@ name: CI Pytest Suite
 #         test_api_contracts.py, test_service_coverage.py (must run last —
 #         its importlib stub for services must not precede test_api_contracts)
 #
-# Phase B (all tests including integration) — requires DATABASE_URL secret.
-# Enabled once test collection errors are fixed (ST-04) and secrets are wired.
+# Phase B (all tests, real Postgres) — ST-58 (BLG-OPS-250, v9.22): three parallel
+# parts, each with its own database. scripts/pytest_parts.py gives every test file
+# to exactly one part. The final "Pytest Phase B" job passes only if every part
+# passed; it is the check to require on `main`. Unlike the four other code-test
+# workflows, a push here never leaves its suite to the pull request's run: a newer
+# push can cancel that run, and a story needs a finished result for its own commit.
+#
+# The parts also measure coverage, so the suite runs once (ST-59, BLG-OPS-248):
+# the coverage job combines them, stores the figure for each `main` commit and
+# comments on the pull request with the change against `main`. Advisory only.
 #
 # Deliberate-failure gate: a formula break in position_manager.py must cause
 # this workflow to fail (verified in phase A — test_stop_reconciliation.py
@@ -37,6 +45,12 @@ on:
       - 'exec/**'
       - main
       - develop
+
+# A new push to a pull request cancels the run of the previous one (ST-59).
+# Every other run has its own group and is never cancelled.
+concurrency:
+  group: ci-tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   changes:
@@ -137,13 +151,18 @@ jobs:
         run: |
           python -m pytest tests/test_api_mock_harness.py -v --tb=short --durations=25
 
-  pytest-phase-b:
-    name: Pytest Phase B (integration — real Postgres service)
+  pytest-phase-b-part:
+    name: Pytest Phase B part ${{ matrix.part }} of 3
     needs: changes
-    # Skipped (reported as success) only when detection says "false"; runs if
-    # detection failed or could not tell (ST-31).
+    # Skipped only when detection says no code changed; runs if detection failed
+    # or could not tell (ST-31).
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
 
     services:
       postgres:
@@ -192,6 +211,164 @@ jobs:
       - name: Add backend/.venv to PATH
         run: echo "$GITHUB_WORKSPACE/backend/.venv/bin" >> "$GITHUB_PATH"
 
-      - name: Run Phase B tests (full suite against real Postgres)
+      - name: Run this part of the full suite against real Postgres
+        env:
+          COVERAGE_FILE: ${{ github.workspace }}/.coverage.part-${{ matrix.part }}
         run: |
-          python -m pytest tests/ -v --tb=short --durations=25
+          files=$(python scripts/pytest_parts.py files ${{ matrix.part }}/3)
+          python -m pytest $files -v --tb=short --durations=25 \
+            --cov=services --cov=routers --cov=utils --cov=models --cov=database --cov=main --cov-report=
+
+      - name: Keep this part's coverage data for the coverage job
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-part-${{ matrix.part }}
+          path: .coverage.part-${{ matrix.part }}
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true  # a re-run of one part replaces its data
+          retention-days: 1
+
+  pytest-phase-b:
+    # Another name for a push with no code of its own: its commit can still hold
+    # earlier untested code, so this pass must not stand in for the pull request's.
+    name: ${{ github.event_name == 'push' && needs.changes.outputs.code == 'false' && 'Pytest Phase B (this push changed no code)' || 'Pytest Phase B (integration — real Postgres service)' }}
+    needs: [changes, pytest-phase-b-part]
+    # always(), not !cancelled(): a skipped job counts as passed, so a cancelled
+    # run must end in a failure here.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pass only if every part passed, or had nothing to run
+        env:
+          DETECTION: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          PARTS: ${{ needs.pytest-phase-b-part.result }}
+        run: |
+          echo "detection=$DETECTION code=$CODE parts=$PARTS"
+          if [ "$PARTS" = "success" ]; then exit 0; fi
+          if [ "$PARTS" = "skipped" ] && [ "$DETECTION" = "success" ] && [ "$CODE" = "false" ]; then exit 0; fi
+          echo "::error::Pytest Phase B did not pass: its parts ended as '$PARTS'."
+          exit 1
+
+  backend-coverage:
+    name: Backend Test Coverage Report (ST-22)
+    continue-on-error: true  # advisory: it must not fail a run whose tests passed
+    needs: pytest-phase-b-part
+    # On a pull request: comment. On `main`: store the figure for later pull requests.
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # the pull request's merge commit and its base parent
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache backend/.venv (ST-22, BLG-OPS-122)
+        id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: backend/.venv
+          key: ${{ runner.os }}-py3.11-backend-venv-${{ hashFiles('backend/requirements.txt', 'backend/requirements-dev.txt') }}
+
+      - name: Create or verify venv (self-heals a missing OR broken/stale cache)
+        working-directory: backend
+        run: |
+          if [ ! -x .venv/bin/python ] || ! .venv/bin/python -m pytest --version > /dev/null 2>&1; then
+            echo "::warning::backend/.venv is missing or its cached restore is broken (pytest not importable) -- (re)installing fresh. See BLG-OPS gotcha: a restored venv cache can silently lose its interpreter symlink target."
+            rm -rf .venv
+            python -m venv .venv
+            .venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+          fi
+
+      - name: Add backend/.venv to PATH
+        run: echo "$GITHUB_WORKSPACE/backend/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Download each part's coverage data
+        uses: actions/download-artifact@v4
+        with:
+          pattern: backend-coverage-part-*
+          merge-multiple: true
+
+      - name: Combine the parts
+        run: |
+          python -m coverage combine
+          python -m coverage json -o coverage_head.json
+
+      - name: Name the coverage file for the store
+        if: github.ref == 'refs/heads/main'
+        run: mv coverage_head.json coverage_base.json
+
+      - name: Store the figure for this `main` commit
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: coverage_base.json
+          key: backend-coverage-${{ github.sha }}
+
+      - name: Find the base commit this pull request was tested on
+        if: github.event_name == 'pull_request'
+        id: base
+        run: echo "sha=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore that commit's figure, or the newest one stored
+        if: github.event_name == 'pull_request'
+        id: stored
+        uses: actions/cache/restore@v4
+        with:
+          path: coverage_base.json
+          key: backend-coverage-${{ steps.base.outputs.sha }}
+          restore-keys: backend-coverage-
+
+      - name: Generate coverage report
+        if: github.event_name == 'pull_request'
+        env:
+          STORED_KEY: ${{ steps.stored.outputs.cache-matched-key }}
+        run: |
+          python3 scripts/generate_backend_coverage_report.py --head coverage_head.json \
+            --base coverage_base.json --base-commit "${STORED_KEY#backend-coverage-}"
+
+      - name: Post PR comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs     = require('fs');
+            const body   = fs.readFileSync('coverage_report.md', 'utf8');
+            const marker = 'Backend Test Coverage Report';
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner:        context.repo.owner,
+              repo:         context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const existing = comments.find(c => c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner:      context.repo.owner,
+                repo:       context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner:        context.repo.owner,
+                repo:         context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+

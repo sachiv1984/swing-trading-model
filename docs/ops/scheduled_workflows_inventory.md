@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.9
-**Last Updated:** 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178` — `ai-output-sampling-reminder.yml` added); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `us-earnings-calendar-refresh.yml` added); prior — 2026-12-23 (ST-25, BLG-OPS-222, EPIC-02, v9.21 — `health-check-alert.yml` also polls the front end); prior history retained — see prior entries in version control
+**Version:** 1.10
+**Last Updated:** 2026-12-29 (ST-57, EPIC-04, v9.22, BLG-OPS-245 — private-plan forecast, visibility checklist, `repo-visibility-check.yml` added); prior — 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178` — `ai-output-sampling-reminder.yml` added); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `us-earnings-calendar-refresh.yml` added); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -42,6 +42,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | `production-db-backup.yml` | Infrastructure & Operations Owner | `0 3 * * *` | GitHub Actions artifact (encrypted `pg_dump` of production); no database writes | 30 | 1.58 | 47.4 |
 | `provider-outage-check.yml` | Infrastructure & Operations Owner | `5 0 * * 2-6` | None (reads `api_call_log` and `us_earnings_calendar` on production via `PROD_DATABASE_URL`, read-only session); Telegram | 0 # | 0.5 # | 10.9 # |
 | `rebalance-exit.yml` | Infrastructure & Operations Owner | `45 22 * * 1-5` | `signals` (`exit_rebalance`) | 18 § | 0.39 | 7.0 |
+| `repo-visibility-check.yml` | Infrastructure & Operations Owner | `40 5 * * *` | None (reads the repository's visibility from GitHub); Telegram while it is not public | 0 ⁂ | 0.3 ⁂ | 9.1 ⁂ |
 | `risk-off-alerts.yml` | Infrastructure & Operations Owner | `15 22 * * 1-5` | `positions` (`risk_off_exit` alert) | 22 | 0.91 | 20.0 |
 | `screener-refresh.yml` | Infrastructure & Operations Owner | `0 22 * * 1-5` | `screener_runs`, `screener_results`, `api_call_log` | 22 | 0.47 | 10.3 |
 | `si05-digest-staleness-check.yml` | Infrastructure & Operations Owner | `0 8 * * *` | None (reads `si05_digest_log`); Telegram | 30 | 0.25 | 7.5 |
@@ -65,6 +66,39 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 \# Added 2026-12-23 (ST-12, ST-15 and ST-16, v9.21), after this inventory's 30-day window, so they have no scheduled runs yet and are not in the total. Avg min/run is an estimate; minutes/month is that × 21.7 runs, or × 60.8 for `us-earnings-calendar-refresh.yml`, which runs twice every day. It and `provider-outage-check.yml` use the database directly, not the API, so the wake-up rule below does not apply to them. `staging-nightly-jobs.yml` wakes staging first.
 
 \*\* Added 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178`), after this inventory's 30-day window, so it has no runs yet and is not in the total. Avg min/run is an estimate. It calls no API.
+
+⁂ Added 2026-12-29 (ST-57, BLG-OPS-245, v9.22), after this inventory's 30-day window, so it has no runs yet and is not in the total. Avg min/run is an estimate. It calls no API.
+
+## If the repository becomes private
+
+**The repository is public** (checked 2026-12-29; the Product Owner decided on 2026-12-29 that it stays public, with no paid plan). GitHub does not bill Actions minutes or artifact storage on a public repository, so CI fits its allowance today. It was private from 2026-12-23 to 2026-12-29, and the daily snapshot run of 2026-12-23 failed on a billing or spending limit.
+
+**Forecast against the free private-plan limits** (December 2026, 1st to 28th, scaled to 30.4 days):
+
+| Measure | Forecast | Free private plan | Fits? |
+|---|---:|---:|---|
+| Billed minutes, all workflows | about 18,700 a month | 2,000 a month | No, about 9 times over |
+| Billed minutes, scheduled jobs alone | about 1,150 a month | 2,000 a month | Yes, only if CI uses under 850 |
+| Artifacts held on 2026-12-29 | about 890 MB (83 MB is database backups) | 500 MB | No |
+
+*Calculation:* run count per workflow (6,545 runs in 28 days) × the mean billed minutes of up to 5 sampled runs, each job rounded up to a whole minute as GitHub bills it: 17,190 minutes ÷ 28 × 30.4. The largest are Playwright E2E (5,840), CI Pytest (1,527) and the coverage report (980). It is a sample, not a census, and predates the savings below. The billing page itself has not been read: it needs the owner's sign-in.
+
+**Savings made in v9.22:** CI test reports are kept 7 days instead of 14 or 30; the coverage report reuses the main test run instead of running the suite twice more; four test workflows no longer run twice for one push to a branch with an open pull request; Lighthouse skips pull requests that cannot change the app. These free the 20 jobs GitHub runs at once on the free plan, so scheduled jobs queue less. They do not bring CI under 2,000 minutes.
+
+**The 8 Playwright shards (reviewed 2026-12-29): kept.** Each shard repeats about 70 seconds of set-up, so 4 shards would use about 5 fewer minutes a run, but each would test for about 6 minutes instead of 3. While minutes are not billed, the shorter run is worth more. If the repository becomes private, 4 shards is the first cut to make.
+
+**What changes when it is private:** minutes and storage are limited, and when either runs out GitHub stops every workflow, including the stop update, the alerts and the only database backup; runners have 2 CPUs instead of 4; branch protection on `main` stops applying on the free plan; GitHub Pages switches off.
+
+**The alert:** `repo-visibility-check.yml` checks every day at 05:40 UTC and sends a Telegram message on each run while the repository is not public.
+
+**Before changing visibility, in either direction:**
+1. Agree the allowance first: a paid plan, a spending limit, a self-hosted runner, or CI cut to fit. Without one, do not make the repository private.
+2. To private: take a database backup by hand, and disable the pull-request workflows until the allowance is settled, so the scheduled trading jobs keep running.
+3. To private: check that every workflow job states the read access it needs (`tests/test_workflow_permissions.py`), and expect timing-based browser tests to be slower.
+4. To public: check that no artifact, log or commit holds portfolio data or a credential (`access_control_runbook.md` §5.1).
+5. After either change: read `main`'s branch protection back and confirm the required checks (`gh api repos/<repo>/branches/main/protection`), run `nightly-stop-update-staleness-check.yml` and `production-db-backup.yml` by hand and confirm both pass, and update this section.
+
+**Branch protection, confirmed 2026-12-29:** `main` requires five checks (`verify_governance`, Pytest Phase A, Endpoint Coverage Report, OpenAPI Drift Detection, Non-Registry Dependency Check). No approving review is required and administrators can bypass, by the owner's decision of 2026-12-24.
 
 ## Wake-up rule for jobs that call the API
 
@@ -94,7 +128,7 @@ If GitHub cannot be read or the message cannot be sent, the run fails, so GitHub
 - **Writes:** traced from the endpoint or script each workflow calls through to the SQL `INSERT`, `UPDATE` and `DELETE` statements it reaches in `backend/` (an AST call-graph walk from the route handler), plus GitHub side effects read from each workflow's `permissions:` block and steps.
 - **Runs (30d):** scheduled-event runs created 2026-09-15 to 2026-10-14 (`gh api repos/<repo>/actions/workflows/<file>/runs?event=schedule&created=...`). Deploy-triggered and manual runs are excluded.
 - **Avg min/run:** mean wall-clock time (`updatedAt − startedAt`) of up to the 20 most recent scheduled runs.
-- **Minutes/month:** runs × average. These are run minutes, not billable minutes: the repository is public and GitHub does not bill Actions minutes for it (see `docs/ops/ci_usage_reports/2026-08.md`).
+- **Minutes/month:** runs × average. These are run minutes, not billed minutes: GitHub does not bill a public repository (see "If the repository becomes private").
 
 ## Observations
 
