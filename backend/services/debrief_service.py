@@ -49,6 +49,7 @@ from database import (
     get_trade_debrief_by_trade_id,
     create_claude_audit_entry,
 )
+from utils.ai_text_marks import without_marks
 from utils.formatting import decimal_to_float
 from utils.ai_sampling import sample_ai_output
 from ai_models import CLAUDE_HAIKU_4_5
@@ -117,7 +118,7 @@ def scan_prescriptive(text: str) -> bool:
     """Condition 1/9: True if prescriptive phrasing is found (a violation)."""
     if not text:
         return False
-    return bool(_PRESCRIPTIVE_RE.search(text))
+    return bool(_PRESCRIPTIVE_RE.search(without_marks(text)))
 
 
 # ─── §13.2: a sentence that blames the stop for the loss (ST-35) ─────────
@@ -168,7 +169,7 @@ _NEGATED_ADVERB_RE = re.compile(r"(\bnot|n't|\bnever)\s+\w+ly\s+", re.IGNORECASE
 
 def stop_blame_found(text: str) -> bool:
     """True if a sentence says the stop allowed or caused the loss."""
-    t = re.sub(r"\bstop[- ]loss(?:es)?\b", "stop", (text or "").replace("\u2019", "'"), flags=re.IGNORECASE)
+    t = re.sub(r"\bstop[- ]loss(?:es)?\b", "stop", without_marks(text or "").replace("\u2019", "'"), flags=re.IGNORECASE)
     t = _NEGATED_ADVERB_RE.sub(r"\1 ", t)
     t = _BEYOND_STOP_RE.sub(" ", t)
     t = _NOT_THE_STOP_RE.sub(" ", t)

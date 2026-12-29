@@ -363,6 +363,21 @@ test('SC-DBF-08a: after a successful regenerate, the generated timestamp updates
   await expect(page.getByTestId('debrief-regenerate-error')).toHaveCount(0);
 });
 
+test('SC-DBF-11a: bold and italic marks in the focus area show as formatting (BLG-FE-376)', async ({ page }) => {
+  const marked = {
+    status: 'ok',
+    data: { ...DEBRIEF_OK.data, focus_area_text: 'Your **exit** matched the *plan* on this trade.' },
+  };
+  await mockExistingDebrief(page, { postStatus: 200, postBody: marked });
+  await gotoAndExpand(page);
+  await page.getByTestId('regenerate-debrief-btn').click();
+
+  const sentence = page.getByTestId('debrief-content').locator('p', { hasText: 'matched the' });
+  await expect(sentence).toHaveText('Your exit matched the plan on this trade.', { timeout: 8000 });
+  await expect(sentence.locator('strong')).toHaveText('exit');
+  await expect(sentence.locator('em')).toHaveText('plan');
+});
+
 // ─── SC-DBF-09 — A 200 with no data leaves the card populated ─────────────
 // ST-20 (EPIC-03, v9.13, BLG-FE-211).
 

@@ -51,6 +51,7 @@ from services.reports_service import get_monthly_pnl_report
 from ai_models import CLAUDE_HAIKU_4_5
 # The same verified checks as the post-trade debrief, the nearest §13 precedent.
 from services.debrief_service import numeric_cross_check, scan_prescriptive
+from utils.ai_text_marks import without_marks
 from utils.upstream_call import anthropic_retryable_exceptions, bounded_upstream_call, get_timeout
 
 # Pinned directly (ai_models.py, EPIC-01 ST-09) so a change to the debrief's
@@ -178,6 +179,7 @@ _TAX_RE = re.compile("|".join(_TAX_PATTERNS), re.IGNORECASE)
 def scan_language(text: str) -> list:
     """Condition 4: the list of violated categories ([] means compliant)."""
     found = []
+    text = without_marks(text or "")
     if scan_prescriptive(text):
         found.append("prescriptive")
     if text and _FORWARD_RE.search(text):

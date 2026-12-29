@@ -2,7 +2,7 @@
 **Class:** Class 2
 **Status:** Canonical
 **Version:** 1.60.0
-**Last Updated:** 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior — 2026-12-24 (EPIC-05, v9.21 — v9.21.0 entry: signal_endpoints.md v1.16, position_endpoints.md v2.31.0, red_flag_journal.md v1.3.0, trade_endpoints.md v2.14.0, reports_endpoints.md v0.24); prior — 2026-12-24 (BLG-FE-375 — v9.21.0 entry: ai_endpoints.md v1.48); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior — 2026-12-29 (BLG-FE-376 — v9.21.0 entry: ai_endpoints.md v1.49); prior — 2026-12-24 (EPIC-05, v9.21 — v9.21.0 entry: signal_endpoints.md v1.16, position_endpoints.md v2.31.0, red_flag_journal.md v1.3.0, trade_endpoints.md v2.14.0, reports_endpoints.md v0.24); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -93,6 +93,15 @@ Rules:
 | Change | Details |
 |--------|---------|
 | Updated endpoint: POST /reports/monthly-pnl/narrative | `503` with no model call while restatement status is unknown; `GET` returns a null summary (BLG-BE-191). |
+
+### ai_endpoints.md — v1.49 (UPDATED)
+
+**EPIC:** none (hotfix after EPIC-05)
+**ST:** none (BLG-FE-376)
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary, POST /trades/{trade_id}/debrief, POST /reports/monthly-pnl/narrative | Every §13.2 language check ignores bold, italic, code, heading and quote marks, so a mark can't hide advice (BLG-FE-376). |
 
 ### ai_endpoints.md — v1.48 (UPDATED)
 

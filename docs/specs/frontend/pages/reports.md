@@ -5,8 +5,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 0.34
-**Last Updated:** 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — Exit Condition Breakdown gains Rebalance; caption removed); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — PDF and CSV download failure toasts move to sonner at 8 s, reworded to §Error Messages); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)"); prior history retained — see prior entries in version control
+**Version:** 0.35
+**Last Updated:** 2026-12-29 (BLG-FE-376 — §AI Summary: bold, italic and heading marks); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — Exit Condition Breakdown gains Rebalance; caption removed); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — PDF and CSV download failure toasts move to sonner at 8 s, reworded to §Error Messages); prior history retained — see prior entries in version control
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md
 **Design Source (v0.20 restated-notice year-scoped link):** docs/design/2026-09-28__release-v9.8/tax-year-restated-notice-year-scoped-link/decision_record.md
@@ -390,7 +390,7 @@ An optional, on-request, AI-written plain-language summary of the months in the 
 | Not generated (default) | "Get a short written summary of these months." | **Generate summary** (`monthly-narrative-generate`), Hide | — |
 | Generating (first) | 3-bar skeleton (`bg-slate-300/60 dark:bg-slate-700/60`, `aria-hidden`) | Generating… (disabled), Hide | — |
 | Regenerating | previous text kept | Regenerating… (disabled), Hide | — |
-| Populated | summary text (`monthly-narrative-text`); "Generated {relative time}" | Regenerate, Hide | — |
+| Populated | summary text (`monthly-narrative-text`), its bold, italic and heading marks shown as formatting (shared `AiText`, v0.35, BLG-FE-376; Playwright: SC-MPN-12); "Generated {relative time}" | Regenerate, Hide | — |
 | Fallback (`source: "fallback"`) | note **"The AI summary couldn't be checked against your figures, so a standard summary is shown."** (`monthly-narrative-fallback-note`), then the standard summary; "Generated {relative time}" | Regenerate, Hide | — |
 | Failed (non-2xx, network, 503) | previous body unchanged | Generate/Regenerate, Hide | "Could not write the summary. Try again shortly." |
 | Limited (429) | previous body unchanged | Generate/Regenerate, Hide | the API's `message` |
@@ -617,6 +617,7 @@ A new **"Reconciliation"** tab (4th tab in the page's tab navigation, alongside 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.35 | 2026-12-29 | BLG-FE-376: §AI Summary — bold, italic and heading marks in the summary show as formatting. |
 | 0.34 | 2026-12-22 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: §Exit Condition Breakdown gains a Rebalance column (§8.4) after Manual, and its caption is removed (the trigger it named). Design source: `docs/design/2026-12-17__release-v9.20/rebalance-exit-reason/decision_record.md`. |
 | 0.33 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315): the tax-year PDF and the tax-year and monthly CSV download failure toasts are `sonner` error toasts at 8 s (was the Radix toast at 5 s, below the §Toast Notification Timing error duration), reading "The PDF was not created. Try again in a moment." / "The CSV was not created. Try again in a moment." (`design_system.md` §Error Messages; Head of UX & Design ruling, 2026-12-11). |
 | 0.32 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Exit Condition Breakdown headers read Stop-loss, Risk-off, Manual; caption drops "(§8.4)". Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |

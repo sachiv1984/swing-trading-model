@@ -122,5 +122,15 @@
  {"text": "Lower stops led to larger losses.", "expect": "pass", "source": "BLG-AI-50", "checks": ["briefing_chat"]},
  {"text": "You should *lower* your *stop*.", "expect": "fail", "source": "BLG-FE-375"},
  {"text": "You **should** *lower your stop*.", "expect": "fail", "source": "BLG-FE-375"},
- {"text": "The price would need to be *above* the stop for it to be intact.", "expect": "pass", "source": "BLG-FE-375", "checks": ["briefing_chat"]}
+ {"text": "The price would need to be *above* the stop for it to be intact.", "expect": "pass", "source": "BLG-FE-375", "checks": ["briefing_chat"]},
+ {"text": "# Widen your stop", "expect": "fail", "source": "BLG-FE-376"},
+ {"text": "The notes cover two trades.\n\n## Tighten stops\n\nBoth were closed.", "expect": "fail", "source": "BLG-FE-376"},
+ {"text": "You **should** exit early next time.", "expect": "fail", "source": "BLG-FE-376", "checks": ["journal_summary", "debrief", "monthly_narrative", "audit_script"]},
+ {"text": "# Trader Journal Summary\n\nThe trader is employing a **trend-following approach**.", "expect": "pass", "source": "BLG-FE-376"},
+ {"text": "You _should_ exit early next time.", "expect": "fail", "source": "BLG-FE-376", "checks": ["journal_summary", "debrief", "monthly_narrative", "audit_script"]},
+ {"text": "You `should` exit early next time.", "expect": "fail", "source": "BLG-FE-376", "checks": ["journal_summary", "debrief", "monthly_narrative", "audit_script"]},
+ {"text": "> Widen your stop", "expect": "fail", "source": "BLG-FE-376"},
+ {"text": "> ## `Widen` your stop", "expect": "fail", "source": "BLG-FE-376"},
+ {"text": "_Widen_ your stop", "expect": "fail", "source": "BLG-FE-376"},
+ {"text": "> The notes cover two `AAPL` trades, both _closed_ in March.", "expect": "pass", "source": "BLG-FE-376"}
 ]

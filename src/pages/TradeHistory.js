@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import { localDateString } from "../lib/localDate";
 import { RULES_OPTIONS, effectiveRules, matchesRules, parseRulesParam, rulesCounts, rulesToRestore } from "../lib/rulesFilter";
 import { AiDataNote } from "../components/shared/AiDisclaimer";
+import AiText from "../components/ai/AiText";
 import { FOCUS_RING } from "../lib/focusRing";
 
 // ST-04 (BLG-FE-118, EPIC-04, v7.5): ephemeral, device-local active-filter
@@ -669,7 +670,7 @@ export default function TradeHistory() {
                       <Loader2 className="w-5 h-5 animate-spin text-app-muted" />
                     </div>
                   ) : aiSummary ? (
-                    <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-wrap" data-testid="ai-journal-summary-content">{aiSummary}</p>
+                    <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed whitespace-pre-wrap" data-testid="ai-journal-summary-content"><AiText text={aiSummary} /></p>
                   ) : aiGenerated ? (
                     <p className="text-slate-600 dark:text-slate-400 text-sm" data-testid="ai-journal-summary-error">{aiMessage || "Summary unavailable. Please try again later."}</p>
                   ) : (

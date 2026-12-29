@@ -40,6 +40,7 @@ from typing import Optional
 from fastapi import HTTPException
 
 from strategy_parameters import GRACE_PERIOD_DAYS
+from utils.ai_text_marks import without_marks
 from utils.calculations import live_holding_days
 from utils.ai_sampling import sample_ai_output
 from ai_models import CLAUDE_HAIKU_4_5, CLAUDE_SONNET_4_6
@@ -795,7 +796,7 @@ def journal_summary_language_failures(text: Optional[str]) -> list:
     # declined. Any other one beside it may carry the advice ("Your stop
     # should not be widened. Tightening it would help."), so it is withheld,
     # as before the exemption.
-    text = _without_bold_marks(text)
+    text = without_marks(text)
     if not change and _trading_change_found(text) and _change_word_left(text):
         change = ["trading_change"]
     return found + change
@@ -929,14 +930,6 @@ def _sentence_suggests_change(sentence: str) -> bool:
     return _trading_change_found(_NEGATED_CHANGE_RE.sub(" ", sentence))
 
 
-def _without_bold_marks(text: str) -> str:
-    """The text as the reader sees it: "lower your **stop**" is checked as
-    "lower your stop" (BLG-AI-50), and so is "*lower* your stop". The app
-    shows ** as bold and * as italic (BLG-FE-374, BLG-FE-375)."""
-    text = re.sub(r"\*\*|__", "", text)
-    return re.sub(r"(?<![\w*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?![\w*])", r"\1", text)
-
-
 def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optional[str] = None) -> list:
     """The failed §13.2 categories for one AI-written text ([] passes).
     Checked per sentence (";" ends a clause, as in _TC_GAP); a sentence that
@@ -946,7 +939,7 @@ def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optio
     requires (ESC-EXEC-20261120-01, 2026-11-20)."""
     if not isinstance(text, str) or not text:
         return []
-    text = _without_bold_marks(text)
+    text = without_marks(text)
     failed = False
     # A‴ (3): split where _trading_change_found ends a sentence.
     cuts = [0, *_sentence_ends(text), len(text)]
