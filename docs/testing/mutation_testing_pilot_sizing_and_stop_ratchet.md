@@ -1,7 +1,7 @@
 **Owner:** QA Lead; Director of Quality
 **Class:** Operational Record (Class 3)
 **Status:** Complete
-**Last Updated:** 2026-10-09 (ST-39, BLG-QA-199, EPIC-06, v9.11 — US-market and batch-sizing cases added, rerun score recorded, nested-mutants timeout trap fixed); prior — 2026-09-29 (ST-15, BLG-QA-184, EPIC-03, v9.8 — BLG-QA-198 resolved, real mutation score recorded); prior — 2026-09-29 (initial investigation, blocked on BLG-QA-198); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (ST-55, BLG-QA-291, EPIC-06, v9.21 — P&L, FX and exit functions added, survivors triaged); prior — 2026-10-09 (ST-39, BLG-QA-199, EPIC-06, v9.11 — US-market and batch-sizing cases added, rerun score recorded, nested-mutants timeout trap fixed); prior — 2026-09-29 (ST-15, BLG-QA-184, EPIC-03, v9.8 — BLG-QA-198 resolved, real mutation score recorded); prior history retained — see prior entries in version control
 **Source:** ST-15 (BLG-QA-184, EPIC-03, v9.8 sprint execution)
 
 ---
@@ -79,6 +79,31 @@ Confirmed via a real coverage run rather than assumed: `python3 -m coverage run 
 - **Remaining survivors are test-strength gaps, not defects:** response key names the tests don't assert (`"concentration_adjusted"` → `"CONCENTRATION_ADJUSTED"`), default literals overridden by every case (`uk_commission` default 9.95), boundaries no case sits on (`portfolio_value <= 0` → `< 0`; `whole_shares > 0` → `> 1`), and rounding precision (`round(…, 2)` → `round(…, 3)`). None of these changes a value that `strategy_rules.md` §4.1 constrains in a way the pilot's inputs reach. They are left as the next increment if this pilot is extended.
 
 **Timeout trap found and fixed (ST-39):** mutmut copies everything under `source_paths = .` into `backend/mutants/`, including a `mutants/` left by an earlier run, so each run nested another copy (five levels and 1.9 GB here). The pilot conftest's AST scan for `from database import` then parsed every nested mutated `sizing_service.py` (about 3s each), each test process approached mutmut's CPU limit, and killed mutants were recorded as timeouts at random. Even `calculate_trailing_stop` showed 33 of 33 timeouts. Fixes: the conftest skips any `mutants/` path and parses only files containing `from database import` (pilot run 26s → 4s); `backend/mutants/` is git-ignored. **Delete `backend/mutants/` before every run** (step added below).
+
+## Update: P&L, FX and exit functions (ST-55, BLG-QA-291, v9.21)
+
+**Scope:** the P&L and exit-fee functions in `utils/calculations.py`, `trade_service._compute_net_r`, all of `utils/fx_split.py`, the FX functions in `utils/pricing.py`, and `position_service.exit_position`.
+
+**Method:** run on 2026-12-29 in a scratch copy, on the fast tests that touch these functions (no Postgres tests, so the "before" scores understate the full suite). The small functions used mutmut 3.8.0. `exit_position` is one function of about 370 lines, for which mutmut writes a 34 MB module, so a small script planted the same kinds of error one at a time (changed operators, constants, strings and conditions; a removed call, `raise` or assignment) and ran the tests in a forked process.
+
+| Module | Mutants | Killed before | Killed after |
+|---|---|---|---|
+| P&L and exit fees | 175 | 103 (59%) | 168 (96%) |
+| FX | 405 | 308 (76%) | 384 (95%) |
+| `exit_position` | 216 | 108 (50%) | 207 (96%) |
+
+**Tests added:** `tests/test_pnl_fx_mutation_gaps.py` (53 cases) and `tests/test_exit_position_values.py` (20 cases, every written and returned value worked out by hand). They killed 138 P&L and FX survivors and the 3 mutants no test had reached there, and 99 more for `exit_position`. No product defect was found.
+
+**What survives, all triaged:**
+
+| Survivors | Outcome |
+|---|---|
+| 16 in the FX functions: wording of log and print lines | Not tested on purpose |
+| 5 in `get_live_fx_rate` and `get_fx_rate_info`: a missing source label, and the `as_of` read in the "cached rate" branch | Equivalent: a later branch gives the same answer, or the condition cannot be true there |
+| 1 in `calculate_exit_proceeds`: the UK fee function's unused first argument | Equivalent |
+| 5 in `_compute_net_r`: `<=` against `<` where an earlier or later check catches the same value, and `fx > 0` after `or 1.0` | Equivalent |
+| 1 in `_compute_net_r`: the 1.0 used when the US entry rate is missing | Known defect BLG-BE-209, held by an expected-failure test |
+| 9 in `exit_position`: which console line prints (2), a default that another check makes unreachable (5), rounding a value already at 2 decimals (2) | Equivalent |
 
 ## Reproducing this pilot
 

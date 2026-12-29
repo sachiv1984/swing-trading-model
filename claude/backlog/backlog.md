@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 4 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-QA-297, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 6 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9069,6 +9069,47 @@ The first full run of `scripts/check_e2e_mock_schemas.py` found 264 distinct mis
 - No entry in `mock-schema-known-mismatches.json` carries this ID
 - The mock check passes in CI
 - Each page defect found on the way is fixed or filed
+
+---
+
+### BLG-QA-298 — Run the 11 pytest tests that skip in every CI run, and fail CI when a test skips unexpectedly
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner; Infrastructure & Operations Owner
+**Source:** ST-56/EPIC-06 (`2026-12-22__release-v9.21`), `docs/testing/test_health_report_2026-12-29.md` — 2026-12-29
+**Effort:** S (~0.5 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+17 tests skipped in Phase B of CI run 52528111757. Six (`test_gitleaks_uuid_allowlist.py`) run in the Secret Scan workflow instead. The other 11 run in no workflow, because the runner lacks what they need: gitleaks (3, `test_secrets_scanning_hook.py`), `age` and a scratch database (4, `test_workflow_private_data.py`) and full git history (4: two backtest parity tests in `test_strategy_engine_consolidation.py`, one each in `test_check_backlog_item_integrity.py` and `test_staging_smoke_test.py`). The parity, backlog integrity and hook tests pass locally (2026-12-29). A skip looks the same as a pass, so a break in any of them, or a Postgres test that starts skipping, would go unnoticed.
+
+**Scope**
+- Give Phase B full git history, gitleaks (`scripts/install_gitleaks.sh`), `age` and `BACKUP_TEST_DATABASE_URL`, or run these tests in a separate job
+- The parity tests compare with the strategy engine as of v9.0: decide whether they stay once the engine's rules change
+- Fail Phase B when a test skips that is not on a short list with reasons
+
+**Acceptance Criteria**
+- The 11 tests run and pass in CI, with the run ID recorded
+- A seeded unexpected skip fails CI
+
+---
+
+### BLG-QA-299 — Stop the dark Positions table accessibility test failing on its first try
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** ST-56/EPIC-06 (`2026-12-22__release-v9.21`), `docs/testing/test_health_report_2026-12-29.md` — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`wcag22-journeys.spec.js` "Daily review: Positions (table) (dark)" was the only flaky test in 14 finished CI runs. It failed and passed on retry in 2 of them (51571444064 and 51573105984). Both times, at 320 px, the "How this stop was set" pop-up covered the VOD.L "Show details" button during the Tab walk (WCAG 2.4.11). Either the pop-up closes late and the check runs too early, or it can stay open over the next focused control, which would be a page defect.
+
+**Scope**
+- Find out which of the two it is. If the pop-up can stay open once focus has moved on, fix the page; otherwise wait for it to close before the check
+
+**Acceptance Criteria**
+- 20 repeats of the test pass with no retry
 
 ---
 

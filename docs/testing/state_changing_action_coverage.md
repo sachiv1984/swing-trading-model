@@ -17,7 +17,7 @@ Every frontend action that sends a POST, PUT, PATCH or DELETE to the app's API, 
 2. **UI action.** Each call site was traced to the control that triggers it. A client method in `src/api/base44Client.js` was traced through its callers.
 3. **Coverage.** The full Playwright suite runs in CI against a production build with `API_CALL_LOG=<file>`, across all 8 shards. The guard fixture then records every state-changing request the app sends to the API origin, mocked or not, with the spec and test that sent it. An action counts as **covered** when at least one test sent its request from that action's control. A route reached from several controls was attributed per control from the test titles. A `{param}` route does not count a request to a literal sibling route (e.g. `DELETE /watchlist/bulk` is not `DELETE /watchlist/{id}`).
 
-Run: 2026-12-29, CI run 52528111441, branch `exec/2026-12-22__release-v9.21/EPIC-06`, commit `a411973b6`, 1,934 tests across 8 shards. One test failed (SC-REP-02a, a mistake in the test, since fixed); it sends no state-changing call. Row 55's test was added after that run.
+Run: 2026-12-29, CI run 52533333202, branch `exec/2026-12-22__release-v9.21/EPIC-06`, commit `84f2a8c42`, 1,935 tests across 8 shards, all passed.
 
 To regenerate: take the `e2e-logs-shard-*` artifacts of a full `playwright.yml` run (`gh run download <run id> -p 'e2e-logs-shard-*'`; kept 14 days). Every run writes `state-changing-calls.jsonl` in each. Then repeat steps 2 and 3. No local full run is needed.
 
