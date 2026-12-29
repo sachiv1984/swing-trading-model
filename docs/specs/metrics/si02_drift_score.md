@@ -1,8 +1,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner; Head of Specs Team
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-10-05 (ST-31, EPIC-05, v9.9, BLG-SPEC-166 — §2.4's deferred cross-reference note replaced: `current_roadmap.md`'s SI-02 block now cross-references this section; definition unchanged, no version bump); prior — 2026-09-24 (ST-23, EPIC-06, v9.7, BLG-SPEC-147 — new §2.4 formal canonical definition of "linked trade plan" counting for the SI-02 gate; current_roadmap.md cross-reference deferred, outside Sprint Execution's write scope); prior — 2026-09-07 (ST-38, EPIC-05, v9.1, BLG-SPEC-127 — §2.1 gains exact window-boundary and timezone semantics); prior history retained — see prior entries in version control.
+**Version:** 1.4
+**Last Updated:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — §2.4: the linked-plan count joins on `position_id`; the old join on `trade_history.id` always returned 0); prior — 2026-10-05 (ST-31, EPIC-05, v9.9, BLG-SPEC-166 — §2.4's deferred cross-reference note replaced: `current_roadmap.md`'s SI-02 block now cross-references this section; definition unchanged, no version bump); prior — 2026-09-24 (ST-23, EPIC-06, v9.7, BLG-SPEC-147 — new §2.4 formal canonical definition of "linked trade plan" counting for the SI-02 gate; current_roadmap.md cross-reference deferred, outside Sprint Execution's write scope); prior history retained — see prior entries in version control
 **Cycle:** 2026-05-30__release-v4.5 (EPIC-03, ST-07, BLG-SPEC-41)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **§13 gate:** PASS — `docs/product/decisions/decisions--2026-05-30__release-v4.5--SI-02-section13-review.md`
@@ -71,18 +71,19 @@ For `gte` metrics (higher is better), a positive deviation_pct is favourable; a 
 
 **Purpose:** the SI-02 sprint-planning gate's condition (1) — "≥20 closed trades with linked trade_plans in production database" — has been well-specified as a query in `claude/roadmap/current_roadmap.md` (§SI-02 gate confirmation status) since 2026-07-08, but had no formal canonical definition document of its own, unlike this file's own drift-score threshold definitions above. This section is that formal definition, for gate purposes specifically (distinct from — and narrower than — the drift metrics §3 below, which consume trade/plan data for a different purpose and do not themselves require the *linked* relationship).
 
-**Canonical definition:** a "linked trade plan" is a `trade_history` row whose `id` appears as `trade_plans.position_id` for some `trade_plans` row, and whose `pnl` is non-NULL (i.e. the trade has closed). The count for gate purposes is:
+**Canonical definition:** a closed trade "has a linked trade plan" when its `trade_history.position_id` equals the `position_id` of some `trade_plans` row, and its `pnl` is non-NULL (i.e. the trade has closed). Both columns hold a `positions.id` (`data_model.md`), so the two rows meet through the position they share. The count for gate purposes is:
 
 ```sql
 SELECT COUNT(*) FROM trade_history th
-JOIN trade_plans tp ON th.id = tp.position_id
+JOIN trade_plans tp ON tp.position_id = th.position_id
 WHERE th.pnl IS NOT NULL
 ```
 
 **Notes:**
-- The join direction is `trade_history.id = trade_plans.position_id` — a `trade_plans` row that links forward to the position/trade it produced, not a `trade_history` row linking backward to its originating plan. A `trade_plans` row with a NULL `position_id` (never converted into an actual trade) does not contribute to this count, by construction of the `JOIN`.
+- Never join on `trade_history.id`. Version 1.3 of this document did (`th.id = tp.position_id`); that compares a trade's id with a position's id, so it always counts 0, whatever the data. A `trade_plans` row with a NULL `position_id` (never converted into an actual trade) does not contribute to this count, by construction of the `JOIN`.
 - `WHERE th.pnl IS NOT NULL` is the closed-trade filter — an open position with a linked plan does not count toward the gate's "closed trades" requirement.
-- This count is intentionally **not** deduplicated further: if more than one `trade_plans` row somehow points at the same `trade_history.id` (not expected under normal use, since a position is opened from at most one plan), each would count separately under a bare `COUNT(*)`. No live case of this has been observed; flagged here rather than silently assumed impossible.
+- The count is one per exit, because `trade_history` holds one row per exit: two partial exits of one planned position count as 2.
+- This count is intentionally **not** deduplicated further: if two `trade_plans` rows point at the same position (not expected under normal use, since a position is opened from at most one plan), each of its exits counts twice. On 2026-12-29 production had no such case: the count, the distinct trades and the distinct positions were the same number.
 - Historical readings of this count are recorded inline in `current_roadmap.md`'s SI-02 gate confirmation status field (not duplicated here) — this section defines *what* is counted, not the running history of readings.
 
 **Cross-reference:** `current_roadmap.md`'s SI-02 gate confirmation status block cross-references this section ("Canonical "linked trade plan" definition" line) — added ST-31, EPIC-05, v9.9 (BLG-SPEC-166), under Head of Specs Team write-scope ruling ESC-EXEC-20261001-05, completing ST-23's originally-scoped acceptance criteria.
@@ -369,3 +370,5 @@ All thresholds are deterministic and documented. No configurable thresholds in S
 **v1.1 addendum (2026-08-04, ST-05, EPIC-01, v8.2, BLG-FEAT-86):** §3.5 Insufficient-Data Streak added — a data-availability indicator (not a 5th drift metric), computed only when `status == "insufficient_data"`. Metrics Definitions & Analytics Canonical Owner sign-off: formula is deterministic (backward-walk recount against the same §2.1 window/threshold definitions already governing the 4 metrics above), bounded (180-day cap), and §13-compliant (display-only, no inference). Approved — 2026-08-04.
 
 **v1.2 addendum (2026-09-07, ST-38, EPIC-05, v9.1, BLG-SPEC-127):** §2.1 gains two previously-unspecified details, both verified directly against `backend/services/behavioural_drift_service.py`: (1) the exact window boundary — `[as_of - 89 days, as_of]` inclusive at both ends (90 calendar days total including `as_of`, not 90 days *before* `as_of`); (2) timezone handling — `as_of` defaults to UTC calendar date (`datetime.now(timezone.utc).date()`), and since `entry_date` is itself stored as a date (not a timestamp) no intra-day timezone conversion applies to boundary trades. Metrics Definitions & Analytics Canonical Owner sign-off: both details are read directly from the implementing service's own code, not inferred or assumed — no behavioural change, documentation-only. Approved — 2026-09-07.
+
+**v1.4 addendum (2026-12-29, ST-67, EPIC-07, v9.21, BLG-SPEC-249):** §2.4 corrected. v1.3 (2026-09-24) joined `trade_history.id` to `trade_plans.position_id`, which hold ids of different tables, so the gate count was always 0. The join is now on `position_id` in both tables, as `data_model.md` and the backend already have it. The note on one row per exit is new. What the gate asks for (20 closed trades with a linked plan) is unchanged. `current_roadmap.md` still carries the old query until the next roadmap rebalance.

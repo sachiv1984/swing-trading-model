@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.87
-**Last Updated:** 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed; no schema change); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: only a run with the §8.4 settings writes a marker; no schema change); prior — 2026-12-23 (ST-28, EPIC-03, v9.21, BLG-BE-247 — DS-46 live reads on production and staging; no schema change); prior history retained — see prior entries in version control
+**Version:** 2.88
+**Last Updated:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation: §2.4 of the SI-02 definition is corrected, the roadmap copy is not yet; no schema change); prior — 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed; no schema change); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: only a run with the §8.4 settings writes a marker; no schema change); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -1225,7 +1225,9 @@ Two approaches exist for handling `trade_plans.position_id` nullability against 
 
 ### Known deviation — roadmap gate query
 
-`current_roadmap.md`'s SI-02 gate condition (1) documents the linked-trade-plan check as `SELECT COUNT(*) FROM trade_history th JOIN trade_plans tp ON th.id = tp.position_id WHERE th.pnl IS NOT NULL`. Per the relationship above, `trade_plans.position_id` references `positions.id`, not `trade_history.id` — the correct join is a two-hop join through `positions` (`trade_history.position_id = positions.id AND trade_plans.position_id = positions.id`), not a direct `trade_history.id = trade_plans.position_id` comparison. This is a pre-existing inaccuracy in the roadmap note's ad hoc SQL, not a schema issue introduced here. Correcting `current_roadmap.md` is outside this routine's write scope (`claude/roadmap/*` — execution_prompt.md §7); flagged here for the Roadmap Rebalance Engine or Head of Specs Team to correct at the next roadmap touch, citing this section as the canonical reference.
+`current_roadmap.md`'s SI-02 gate condition (1) still counts linked trade plans with `JOIN trade_plans tp ON th.id = tp.position_id`. Per the relationship above, `trade_plans.position_id` holds a `positions.id`, so that query compares unrelated ids and always returns 0. The correct join is `tp.position_id = th.position_id`; joining through `positions` gives the same count.
+
+`docs/specs/metrics/si02_drift_score.md` §2.4 is the canonical definition and carries the corrected query since its v1.4 (2026-12-29). `current_roadmap.md` is outside Sprint Execution's write scope, so the next roadmap rebalance replaces the query there.
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: Accepted — 2026-07-27 (agent-mediated; documentation-only, no schema change, behaviour verified against `backend/services/position_service.py` and `tests/test_position_trade_plan_link.py`)
@@ -4443,6 +4445,6 @@ WHERE context->>'backfilled' = 'DEL-20261224-04';
 
 ---
 
-**Document Version:** 2.87
+**Document Version:** 2.88
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed (v2.87))
+**Last Review:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation updated (v2.88))
