@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.57
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-85, BLG-GOV-381 — split into a core and `post_ship_closure_appendix.md`); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-77, BLG-GOV-424 — §5 state-pointer sync: open and deferred escalations only; resolved ones are archived); prior — 2026-12-22 (AUD-2026-12-22-001, Head of Specs Team ruling, user-directed — STEP 9 §6: one 3rd-closure age limit for §6, Carry-Forward and Outstanding deferred patches rows; event targets name a backlog item); prior history retained — see prior entries in version control
+**Version:** 2.58
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-88, BLG-GOV-394 — new STEP 12.8 appends the closed cycle's role-share row); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-85, BLG-GOV-381 — split into a core and `post_ship_closure_appendix.md`); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-77, BLG-GOV-424 — §5 state-pointer sync: open and deferred escalations only; resolved ones are archived); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/post_ship_closure_appendix.md` — the full wording of the parts cited as "appendix §…". §5.1 and §6 are mandatory reading when their condition is met; the rest is background. Where the two differ, this file governs.
@@ -118,6 +118,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 - `claude/cycles/<cycle_id>/closure_state.json` (create at STEP 0; update at batch checkpoints)
 - `.claude_current_state.json` (status update only)
 - `docs/governance/ai_output_review.md` (Register rows only — STEP 12.7)
+- `claude/roadmap/role_share_history.md` (the closed cycle's row, breakdown and rolling-aggregate line only — STEP 12.8)
 
 Sealed files — must not modify: `claude/cycles/<cycle_id>/verification_report.md`, `claude/cycles/<cycle_id>/sprint_close.md`, `claude/cycles/<cycle_id>/execution_state.json`, `claude/cycles/<cycle_id>/stage4_backlog_slice.md`, `claude/cycles/<cycle_id>/amendments/*/amended_backlog_slice.md`, `claude/cycles/<cycle_id>/sprint_backlog.md`, `claude/cycles/<cycle_id>/lessons_learnt.md`, `claude/cycles/<cycle_id>/lessons_learnt_cycle.md`, `claude/strategy/strategy_rules.md`, any governance document not listed above.
 
@@ -752,6 +753,12 @@ On completion: record outcome (matches found, artefact-exists check, backlog ite
 
 ---
 
+## STEP 12.8 — Role-Share History Row (Mandatory, ST-88, BLG-GOV-394)
+
+Run `python3 scripts/compute_role_share_history.py claude/cycles/<cycle_id>/sprint_backlog.md` for the cycle being closed. Append its History row and Full Per-Role Breakdown section to `claude/roadmap/role_share_history.md`, in the file's own formats, and update the rolling 3-cycle aggregate line. If the cycle already has a row, verify it and do not append. If the script fails or prints a `WARNING`, record it in `closure_record.md` and resolve it before appending. `roadmap_prompt.md` §7.2 step 1 stays as the backstop for a missing row.
+
+---
+
 ## STEP 13 — Commit
 
 **Push-before-pull rule (required):** Do NOT perform a `git pull` or `git merge` from the remote branch before pushing. Push local governance commits first. If the push is rejected due to divergent history, investigate the cause — do not run `git pull` automatically, as a remote merge commit may overwrite or reorder governance commits. Resolve divergence manually with PMO Lead approval before retrying the push.
@@ -769,6 +776,7 @@ git add docs/operations/validation_system.md (if modified)
 git add docs/specs/Specs_Index.md            (if modified)
 git add <any template or prompt files updated by lessons learnt actions>
 git add claude/ideas/ideas_register.md
+git add claude/roadmap/role_share_history.md
 git add claude/ideas/ideas_register_archive.md   (if modified or created)
 git add claude/cycles/<cycle_id>/lessons_learnt_closure.md
 git add claude/cycles/<cycle_id>/closure_record.md

@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.286
-**Last Updated:** 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-85 (BLG-GOV-381) — `post_ship_closure.md` v2.56→v2.57: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-86 (BLG-GOV-383) — `release_planning_prompt.md` v2.78→v2.79: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-84 (BLG-GOV-380) — `shared_standards.md` v3.43→v3.44: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
+**Version:** 4.287
+**Last Updated:** 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-88 (BLG-GOV-394) — `post_ship_closure.md` v2.57→v2.58: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-85 (BLG-GOV-381) — `post_ship_closure.md` v2.56→v2.57: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-86 (BLG-GOV-383) — `release_planning_prompt.md` v2.78→v2.79: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -1068,7 +1068,7 @@ If test scenario gaps are found (scenarios that exist in `docs/testing/` but wer
 
 ## 10. Post-Ship Closure
 
-**Source prompt:** `claude/system/post_ship_closure.md` (v2.57) + `claude/system/post_ship_closure_appendix.md` (full wording of the parts the core cites)
+**Source prompt:** `claude/system/post_ship_closure.md` (v2.58) + `claude/system/post_ship_closure_appendix.md` (full wording of the parts the core cites)
 **Process document:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); `claude/system/post_ship_closure.md` is the sole authority.
 **Owner:** PMO Lead
 **Trigger:** Phase 4 complete — `.claude_current_state.json` status = `Verified` or `Verified_with_deviations`
@@ -1393,7 +1393,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.286 |
+| Version | 4.287 |
 | Last Updated | 2026-12-29 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1418,7 +1418,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.21 |
 | Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.22 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
-| Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.57 (+ `post_ship_closure_appendix.md`) |
+| Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.58 (+ `post_ship_closure_appendix.md`) |
 | Post-Ship Closure Engine Appendix | `claude/system/post_ship_closure_appendix.md` v1.0 |
 | Shared Standards | `claude/system/shared_standards.md` v3.44 (+ `shared_standards_appendix.md`) |
 | Shared Standards Appendix | `claude/system/shared_standards_appendix.md` v1.0 |
@@ -1539,6 +1539,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.287 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-88 (BLG-GOV-394) — 1 governance file(s) bumped.** `post_ship_closure.md` v2.57→v2.58. Source-prompt lines and §14 rows updated; §14 self-row and header 4.286→4.287. Authority: Head of Specs Team with the Director of HR, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.286 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-85 (BLG-GOV-381) — 1 governance file(s) bumped.** `post_ship_closure.md` v2.56→v2.57. New `post_ship_closure_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.285→4.286. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.285 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-86 (BLG-GOV-383) — 1 governance file(s) bumped.** `release_planning_prompt.md` v2.78→v2.79. New `release_planning_prompt_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.284→4.285. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.284 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-84 (BLG-GOV-380) — 1 governance file(s) bumped.** `shared_standards.md` v3.43→v3.44. New `shared_standards_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.283→4.284. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
