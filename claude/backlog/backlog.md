@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-258); prior — 2026-12-29 (session — 1 new item(s) added: BLG-SEC-54; BLG-BE-257 connection clue noted); prior — 2026-12-29 (staging checks — BLG-TECH-26, BLG-TECH-27 and BLG-TECH-28 completed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-259); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-258); prior — 2026-12-29 (session — 1 new item(s) added: BLG-SEC-54; BLG-BE-257 connection clue noted); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9463,5 +9463,33 @@ The result is also misleading: 29 of 133 checks failed, but 26 were correct refu
 - Test: after a run, the watchlist, price alerts, saved filters, trade plans and ticker list are as they were before, and no digest is sent
 - Test: `DELETE /watchlist/test-entry-id` returns 404 with no database text
 - On staging, two runs in a row report no failures while the app is healthy, and the System Status page shows skipped checks separately
+
+---
+
+### BLG-BE-259 — Fill in sector and industry when adding a ticker, and stop Yahoo refusals blocking it
+**Priority:** P3 (Low)
+**Type:** Backend / Frontend
+**Owner:** Head of Engineering
+**Source:** User's staging check and request; draft approved by the user — 2026-12-29
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.22
+
+**Problem**
+Sector and industry must be typed by hand when adding a ticker, though the app can already look them up. Leaving them blank on an existing ticker clears its saved values. Also, when Yahoo refuses the server, a valid ticker is reported as "not found or not tradeable", so a switched-off ticker can't be reactivated, and the Reactivate button shows no error.
+
+**Scope**
+- When sector or industry is blank, keep the saved value, or look it up with `get_sector_and_industry` if there is none; a typed value always wins
+- Use one set of sector names, and correct existing rows that differ
+- Skip the Yahoo check for tickers already in the list; for new ones, fall back to Yahoo's search
+- Give "Yahoo is unavailable" its own message and status code, and show errors when Reactivate fails
+- Update the API contract, `openapi.yaml` and page spec
+
+**Acceptance Criteria**
+- Test: adding a US and a UK ticker with both fields blank saves the sector and industry Yahoo returns
+- Test: typed values are kept, and blank fields never clear saved ones
+- Test: if no sector is found, the ticker is still added with the fields empty
+- Test: two banks, one from the starter list and one looked up, get the same sector name
+- Test: a switched-off ticker can be reactivated while Yahoo is refusing requests, and a refusal is never reported as "not found"
+- Playwright: a failed Reactivate shows an error message
 
 ---
