@@ -1947,7 +1947,7 @@ def create_trade_plan(portfolio_id: str, data: dict) -> dict:
                     data.get("strategy_version_at_entry"),
                     # ST-12 (BLG-BE-70, EPIC-03, v8.4): frontend-passed, nullable -- present only
                     # when setup_thesis/entry_rationale etc. were populated from the
-                    # generate-plan/generate-thesis AI response and saved as-is (not user-edited).
+                    # generate-plan AI response and saved as-is (not user-edited).
                     data.get("thesis_model_version"),
                     data.get("thesis_prompt_version"),
                     data.get("invalidation_condition"),
@@ -2485,7 +2485,8 @@ def ensure_thesis_feedback_column():
     """Add thesis_feedback VARCHAR(20) to trade_plans table (idempotent).
 
     ST-07 (EPIC-03, v6.5, BLG-FE-46) — Claude thesis generation feedback mechanism.
-    Nullable; 'useful' | 'not_useful'. Feeds ST-08's thesis_adoption_rate metric.
+    Nullable; 'useful' | 'not_useful'. No metric reads it (thesis adoption rate
+    retired 2026-12-29).
     """
     with get_db() as conn:
         with conn.cursor() as cur:

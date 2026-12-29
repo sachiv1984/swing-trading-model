@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.47.0
-**Last Updated:** 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — §Rules Followed: when plan events gain a position, one `checklist_skipped` event per plan; no formula change); prior — 2026-12-23 (ST-02 and ST-05, EPIC-01, v9.21, BLG-FEAT-106 and BLG-FEAT-100 — new §Open R; §Stop Freshness records why it has no threshold); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-FEAT-105 — §Core Loop Metrics: the Month-end rebalance row also records `due_today_action`); prior history retained — see prior entries in version control
+**Version:** 1.50.1
+**Last Updated:** 2026-12-29 (ST-72, EPIC-07, v9.21, BLG-SPEC-212 — §Win Rate names the endpoint that returns a proportion); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §Thesis Adoption Rate retired: no live denominator); prior — 2026-12-29 (ST-73, EPIC-07, v9.21, BLG-SPEC-213 — Appendix F: hour-scale effort converts at 8 hours a day, minimum 0.15); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -562,6 +562,8 @@ Percentage of closed trades with positive P&L.
 ```text
 win_rate = (count(pnl > 0) / total_trades) × 100
 ```
+
+**Scale exception:** `GET /analytics/strategy-version-comparison` returns the same measure as a proportion from 0.0 to 1.0, not a percentage, and `null` when there are no trades (`strategy_version_comparison_contract.md`).
 
 ### Validation
 Tolerance: ±0.5 (percentage points).
@@ -1332,11 +1334,17 @@ Deterministic arithmetic on the user's own closed trades: no score and no advice
 
 ---
 
-## Thesis Adoption Rate
+## Thesis Adoption Rate (Retired)
 
-**Added:** v1.12.0 — ST-08 (EPIC-03, v6.5, BLG-FEAT-41)
+**Added:** v1.12.0 — ST-08 (EPIC-03, v6.5, BLG-FEAT-41). **Retired:** 2026-12-29, v1.50.0.
 
-Thesis adoption rate measures whether Claude-generated trade theses (`POST /trade-plans/{plan_id}/generate-thesis`, shipped v4.0) are actually kept and used at entry, versus discarded. It is an early signal of feature value and cost-per-use justification, complementing the ST-07 feedback mechanism (BLG-FE-46).
+**Retired (Metrics Definitions & Analytics Canonical Owner, 2026-12-29; `DEL-20261229-01`).** Do not compute this metric. The definition below is kept as history. Reasons:
+
+- Its denominator counts plans on which `POST /trade-plans/{plan_id}/generate-thesis` was called. That endpoint was removed in v9.14.
+- Its replacement, `POST /trade-plans/generate-plan`, runs before the plan is saved, so its audit rows never hold a `plan_id`. No live data can supply the denominator.
+- No endpoint or page ever showed the figure.
+
+The Useful / Not useful answers on AI drafts are still saved in `trade_plans.thesis_feedback`. No metric reads them.
 
 ### Definition
 
@@ -1664,10 +1672,18 @@ Formalises the realized-vs-unrealized P&L split shipped in v7.0 (EPIC-03 ST-14, 
 ### Ownership Decision (stored vs. computed-on-read)
 
 - **Realized:** stored. `trade_history.pnl` is written once, at exit time (`exit_position()`, `backend/services/position_service.py`), and never recomputed afterward. Reports sum this stored, immutable value — a closed trade's realized P&L cannot drift after the fact.
-- **Unrealized:** **not** uniformly computed-on-read across the app — this is the one genuine ownership ambiguity this hardening pass surfaced (see reports.md `DEV-REPORTS-ST06-01`, `BLG-SPEC-87`):
-  - The Positions page (`GET /positions` → `get_positions_with_prices()`) computes `pnl` **live**, against the current market price, on every request.
-  - The Reports page's `estimated_unrealised_pnl` (`get_estimated_unrealised_pnl()`, `backend/services/reports_service.py`) sums the **stored** `positions.pnl` column, which is refreshed only once per night by the automatic trailing-stop ratchet (`run_nightly_trailing_stop_update()`) — a snapshot, not a live read, despite reading from the same underlying column name.
-  - **This document's canonical position:** the Reports figure is a nightly snapshot by current implementation, not by documented design intent — `BLG-SPEC-87` tracks resolving this (either make it live, or explicitly label it as a snapshot). Until resolved, do not assume the two pages' unrealized figures agree at any given moment.
+- **Unrealized:** computed live on every request, on the Positions page (`GET /positions` → `get_positions_with_prices()`) and in the reports: `estimated_unrealised_pnl` (`get_estimated_unrealised_pnl()`, `backend/services/reports_service.py`) sums the same live `pnl`, so the two pages agree at the same moment. A position whose live price fetch fails is valued at its stored price. Before v9.18 the reports summed the stored `positions.pnl`, refreshed once a night (`reports.md` `DEV-REPORTS-ST06-01`, resolved).
+
+### Basis: Why Realized and Unrealized Differ
+
+**Decision (Data Model & Domain Schema Owner, 2026-12-29):** the two figures keep different bases.
+
+| Figure | Basis |
+|--------|-------|
+| Unrealized `pnl` and `pnl_pct` | The native price move since entry; a US amount is converted at today's rate. No fees, no currency movement on the principal |
+| Realized `pnl` and `pnl_pct` | Net proceeds less total cost in GBP, each at its own day's rate, fees included |
+
+An open position shows how its price has moved, which matches §Open R and the profitable or losing status. A closed trade shows what was made. The accepted drawback is that a US position's P&L can jump when it closes. Full rationale and a worked example: `data_model_positions_dictionary.md` §5.2 and §5.3.
 
 ### Currency & Rounding Rules (Base44 frontend prompt)
 
@@ -1687,7 +1703,7 @@ Formalises the realized-vs-unrealized P&L split shipped in v7.0 (EPIC-03 ST-14, 
 
 ### Reconciliation Rule
 
-`realised_pnl_gbp` (summed over a period, or lifetime) plus `estimated_unrealised_pnl` (current snapshot) is an **approximate**, not exact, tie-back to the portfolio-level `total_pnl` field (`GET /portfolio`, balance-sheet method: `total_value − net_cash_flow`) — the two are independently derived and can diverge by the live-vs-snapshot valuation gap described above, plus minor FX-timing and rounding effects. See `docs/specs/frontend/pages/reports.md` §Combined Total Line for the full reconciliation rule text and a verified production example (2026-07-14: realised £1,100.46 + unrealised −£126.25 = £974.21 vs `total_pnl` £988.19, diff £13.98/≈1.4%).
+`realised_pnl_gbp` (summed over a period, or lifetime) plus `estimated_unrealised_pnl` (current snapshot) is an **approximate**, not exact, tie-back to the portfolio-level `total_pnl` field (`GET /portfolio`, balance-sheet method: `total_value − net_cash_flow`) — the two are independently derived. They diverge because open positions' `pnl` leaves out entry fees and currency movement on the principal (see Basis above), plus minor FX-timing and rounding effects. See `docs/specs/frontend/pages/reports.md` §Combined Total Line for the full reconciliation rule text and a verified production example (2026-07-14: realised £1,100.46 + unrealised −£126.25 = £974.21 vs `total_pnl` £988.19, diff £13.98/≈1.4%).
 
 ### Visual Treatment
 
@@ -1865,6 +1881,10 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-29 | 1.50.1 | ST-72 (EPIC-07, v9.21, `BLG-SPEC-212`): §Win Rate names the one endpoint that returns a 0.0–1.0 proportion. No formula change. | Metrics Definitions & Analytics Canonical Owner (agent-mediated) |
+| 2026-12-29 | 1.50.0 | ST-71 (EPIC-07, v9.21, `BLG-SPEC-211`): §Thesis Adoption Rate retired; its definition stays as history. Its endpoint was removed in v9.14 and the replacement records no plan id. | Metrics Definitions & Analytics Canonical Owner (the user, in session; `DEL-20261229-01`) |
+| 2026-12-29 | 1.49.0 | ST-73 (EPIC-07, v9.21, `BLG-SPEC-213`): Appendix F effort normalisation — an hour- or minute-scale estimate is converted at 8 hours a day with a 0.15 minimum (was a flat 0.15), and `m` is read as minutes. The five backfilled readings are unchanged. | Metrics Definitions & Analytics Canonical Owner |
+| 2026-12-29 | 1.48.0 | ST-74 and ST-75 (EPIC-07, v9.21, `BLG-SPEC-218`, `BLG-SPEC-219`): §Realized / Unrealized P&L Split gains a Basis subsection with the decision to keep the two bases different. Its ownership text now says the reports' unrealized figure is live (true since v9.18, `BLG-SPEC-203`). No formula change. | Data Model & Domain Schema Owner (the user, in session; `DEL-20261229-02`, `DEL-20261229-03`) |
 | 2026-12-24 | 1.47.0 | ST-44 and ST-46 (EPIC-05, v9.21, `BLG-BE-186`, `BLG-BE-189`): §Rules Followed — linking a plan puts the position on its overrides, unless the trader withdrew the acknowledgement before entry; at most one `checklist_skipped` event per plan. No formula change. | Sprint Execution Engine (ST-44, ST-46) |
 | 2026-12-23 | 1.46.0 | ST-02 (EPIC-01, v9.21, `BLG-FEAT-106`): new §Open R (Visualisation-Only), native price basis, the same formula as Trade History's R (Product Owner decision 2026-12-22). ST-05 (EPIC-01, v9.21, `BLG-FEAT-100`): §Stop Freshness "Threshold: none" gives the decision and its reason. | Sprint Execution Engine (ST-02, ST-05) |
 | 2026-12-23 | 1.45.0 | ST-01 (EPIC-01, v9.21, `BLG-FEAT-105`): §Core Loop Metrics — the Today list's Month-end rebalance row joins the links that record `due_today_action` (`dashboard.md` TL-39). No formula change. | Sprint Execution Engine (ST-01) |
@@ -2127,12 +2147,13 @@ When any required input field is unavailable from the API (e.g. null `override_r
 | Bare numeric, no unit | `0.1`, `0.75`, `0.5` | The number itself (unit-less entries are always days in this field, confirmed by cross-checking against adjacent dated entries) |
 | Band with a day range at the start of its parenthetical | `S (~0.5-1d)`, `M (~1–2 days)`, `S (~0.5–1d, pending root cause)` | Midpoint of the stated range |
 | Band with a single day quantity at the start of its parenthetical | `S (~0.5d)`, `S (~1 day)`, `M (~2 days, 3 small sub-items)` | That quantity |
-| Band with an hour- or minute-scale quantity, or `<`, at the start of its parenthetical | `XS (<1h)`, `XS (<1 hour)`, `XS (~0.5 hr)`, `S (~4 hrs)`, `XS (~15min)` | 0.15 (sub-day, hour-scale) |
+| Band with `<` at the start of its parenthetical | `XS (<1h)`, `XS (<1 hour)` | 0.15 |
+| Band with an hour- or minute-scale quantity at the start of its parenthetical (`h`, `hr`, `hour`, lower-case `m`, `min`, `minute`) | `M (~10 hrs)` = 1.25, `S (~4 hrs)` = 0.5, `XS (~0.5 hr)` = 0.15, `XS (~30m)` = 0.15 | Converted to days at 8 hours a day (a range uses its midpoint), never below 0.15 |
 | Band whose parenthetical does not start with a quantity that has a day/hour/minute unit or `<` | `M (Product Owner-confirmed scope, 2026-08-14 — see below)`, `XS (confirmation only, …)`, `M (2026-08-14 PO-confirmed)`, `S (3 sub-items)` | The fixed band midpoint (next row). Numbers later in the note (dates, counts) are never read as effort |
 | Band alone, no annotation | `S`, `M` | A fixed band midpoint: XS=0.4, S=0.75, M=1.75, L/VL=3.5, VH=12.0 (used only when no cycle-specific range is stated) |
 | Anything else | `S–M (~1–2d)` (a band range), `VS` (no defined band) | Not weighted. The story is excluded from the weighted sum and reported as a missing effort lookup in the Coverage column |
 
-**Table–script parity (ST-48, BLG-SPEC-191):** `scripts/compute_effort_weighted_pvr.py` `parse_effort_weight()` implements exactly the rows above, in order, and `tests/test_compute_effort_weighted_pvr.py` pins one example per row. A change to either must change both. Before v9.14 the script also matched a `VS` band with no midpoint, and read any number in a band's parenthetical, so `XS (~15min)` weighed 15 days and a dated note could weigh 1,017; the two affected readings below are corrected.
+**Table–script parity (ST-48, BLG-SPEC-191):** `scripts/compute_effort_weighted_pvr.py` `parse_effort_weight()` implements exactly the rows above, in order, and `tests/test_compute_effort_weighted_pvr.py` pins one example per row. A change to either must change both. Before v9.14 the script also matched a `VS` band with no midpoint, and read any number in a band's parenthetical, so `XS (~15min)` weighed 15 days and a dated note could weigh 1,017; the two affected readings below are corrected. Before v9.21 every hour-scale quantity weighed 0.15, so `M (~10 hrs)` counted as about an hour (ST-73, `BLG-SPEC-213`). The five readings below do not change: re-run 2026-12-29.
 
 **Cross-validation method:** for each window, the same `**Source:**`-tag parse used by `roadmap_prompt.md` STEP 2.4 (via `docs/product/changelog.md`'s `### Tech backlog items shipped` list) was independently re-run and checked against `product_value_ratio_history.md`'s already-recorded U/G/D/P/Total counts for that window before trusting the effort-weighted figure — see `scripts/compute_effort_weighted_pvr.py`.
 

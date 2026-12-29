@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.71.1
+  version: 3.71.2
+  # v3.71.2 (2026-12-29, ST-70, EPIC-07, v9.21, BLG-SPEC-210): the unknown market regime is documented on
+  # POST /positions/risk-off-alerts, GET /positions/analyze and POST /signals/generate. No new path; no behaviour change.
   # v3.71.1 (2026-12-29, BLG-BE-256, v9.21): POST /trade-plans/generate-plan regime_context_at_entry is nullable. No new path.
   # v3.71.0 (2026-12-23, ST-01/ST-02, EPIC-01, v9.21, BLG-BE-207): GET /positions gains stop_distance_r and stop_is_stored; POST /signals/generate
   # with non-default settings does not set the month-end ranking. No new path.
@@ -2052,6 +2054,7 @@ paths:
         Nightly job: checks SPY vs MA200 (US positions) and FTSE vs MA200 (UK positions).
         Sets risk_off_exit=true on positions in risk-off markets; clears when recovered.
         Market isolation: US risk-off does not affect UK positions and vice versa.
+        A market whose index could not be measured is unknown: its positions keep their flag.
         Result accessible via GET /positions as risk_off_exit boolean field.
       responses:
         "200":
@@ -2066,10 +2069,19 @@ paths:
                     type: object
                     properties:
                       run_date: { type: string }
-                      us_risk_off: { type: boolean }
-                      uk_risk_off: { type: boolean }
+                      market_regime:
+                        type: object
+                        properties:
+                          spy_risk_on: { type: boolean, nullable: true, description: Null when the US regime is unknown }
+                          ftse_risk_on: { type: boolean, nullable: true, description: Null when the UK regime is unknown }
+                      us_risk_off: { type: boolean, description: True only when measured risk-off; false when unknown }
+                      uk_risk_off: { type: boolean, description: True only when measured risk-off; false when unknown }
+                      us_regime_status: { type: string, enum: [risk_on, risk_off, unknown] }
+                      uk_regime_status: { type: string, enum: [risk_on, risk_off, unknown] }
                       us_positions_flagged: { type: integer }
+                      us_positions_cleared: { type: integer }
                       uk_positions_flagged: { type: integer }
+                      uk_positions_cleared: { type: integer }
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -7624,6 +7636,22 @@ components:
       description: |
         Intentionally broad to avoid drift. Canonical nested field definitions live in:
         docs/specs/api_contracts/position_endpoints.md (GET /positions/analyze)
+      properties:
+        market_regime:
+          type: object
+          description: A market no source could measure is unknown; its flag, price, MA200 and source are null.
+          properties:
+            spy_risk_on: { type: boolean, nullable: true }
+            ftse_risk_on: { type: boolean, nullable: true }
+            spy_regime_status: { type: string, enum: [risk_on, risk_off, unknown] }
+            ftse_regime_status: { type: string, enum: [risk_on, risk_off, unknown] }
+            spy_price: { type: number, nullable: true }
+            spy_ma200: { type: number, nullable: true }
+            ftse_price: { type: number, nullable: true }
+            ftse_ma200: { type: number, nullable: true }
+            spy_source: { type: string, nullable: true, enum: [yahoo_finance, alpaca, null] }
+            ftse_source: { type: string, nullable: true, enum: [yahoo_finance, null] }
+            date: { type: string }
       additionalProperties: true
 
     SignalsGenerateResult:
@@ -7631,6 +7659,13 @@ components:
       description: |
         Intentionally broad to avoid drift. Canonical nested field definitions live in:
         docs/specs/api_contracts/signal_endpoints.md (POST /signals/generate)
+      properties:
+        market_regime:
+          type: object
+          description: Null flag when that market's regime is unknown; it then gets no entry signals.
+          properties:
+            spy_risk_on: { type: boolean, nullable: true }
+            ftse_risk_on: { type: boolean, nullable: true }
       additionalProperties: true
 
     ReplayRunRequest:

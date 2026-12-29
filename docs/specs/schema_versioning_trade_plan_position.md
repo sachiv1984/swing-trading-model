@@ -2,7 +2,7 @@
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
 **Version:** 1.0
-**Last Updated:** 2026-08-07
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — DS-09 row: the metric it fed is retired); prior — 2026-08-07
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # Schema Versioning — `trade_plan` and `position` Tables
@@ -22,7 +22,7 @@ Source of truth for the base schema and every change below: `docs/specs/data_mod
 | DS-04 | v2.5 | 2026-04-30 | Table created. `id`, `portfolio_id`, `position_id`, `ticker`, `market`, `created_at`, `updated_at`, `setup_thesis`, `entry_rationale`, `regime_context_at_entry`, `r_target`, `early_exit_conditions`, `confirmation_criteria`, `checklist_completed`, `checklist_items`, `status` (`draft`/`active`/`closed`). |
 | DS-06 | v2.7 | 2026-05-10 | Added `abandonment_reason` (VARCHAR, nullable). `status` CHECK extended to include `abandoned`. Enforced non-null at the API layer when `status = 'abandoned'`, not at the DB layer. |
 | v2.11→v2.12 | v2.12 | 2026-07-13 | Added `last_reviewed_at`-equivalent review-cadence support (see `data_model.md` for the exact column; shared migration slot with the `positions` v2.11→v2.12 entry below — both tables changed in the same migration). |
-| DS-09 | v2.10 | 2026-07-03 | Added `thesis_feedback` (nullable). Persists the Claude thesis-generation feedback control; feeds `metrics_definitions.md#Thesis Adoption Rate`. |
+| DS-09 | v2.10 | 2026-07-03 | Added `thesis_feedback` (nullable). Persists the Claude thesis-generation feedback control; it fed the Thesis Adoption Rate metric, retired 2026-12-29. |
 | v2.13→v2.14 | v2.14 | 2026-07-17 | No `trade_plans` column change — entry included here because it renumbers around DS-09/DS-10 in the shared migration sequence; `trade_plans` itself unaffected. |
 | DS-10 | v2.11 | 2026-07-03 | **Documentation backfill, no live migration.** `planned_stop_price` had already shipped to production on 2026-05-15 (v3.5) but was undocumented in the canonical file until this entry. |
 | DS-11 | v2.20 | 2026-07-30 | Added `strategy_version_at_entry` (VARCHAR(10), nullable). Forward-only — rows created before this migration remain `NULL`; no backfill attempted. Populated at `POST /trade-plans` creation via `get_current_strategy_version()`. |

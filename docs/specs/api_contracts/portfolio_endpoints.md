@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.16.0
-**Last Updated:** 2026-12-23 (ST-02 (EPIC-01, v9.21): a position with no stored trailing stop is judged on its initial stop); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — fetched-ATR no-stop 400: plain words, next step, period from ATR_PERIOD_DAYS); prior — 2026-11-04 (ST-01/ST-05, EPIC-01, v9.15, BLG-FE-244/BLG-FE-222 — POST /portfolio/position gains optional `pre_entry_override_acknowledged`; request ticker trimmed and upper-cased); prior history retained — see prior entries in version control
+**Version:** 2.16.1
+**Last Updated:** 2026-12-29 (ST-75, EPIC-07, v9.21, BLG-SPEC-219 — `pnl_pct` is the native price change; wording only); prior — 2026-12-23 (ST-02 (EPIC-01, v9.21): a position with no stored trailing stop is judged on its initial stop); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — fetched-ATR no-stop 400: plain words, next step, period from ATR_PERIOD_DAYS); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -139,7 +139,7 @@ The position objects returned here are a **summary shape**. Key omissions versus
 | `entry_note`, `exit_note` | `GET /positions` |
 | `tags` | `GET /positions` |
 
-**`pnl_pct`** is the percentage P&L field in this position summary object — the percentage return relative to entry price, expressed as a signed percentage. In trade history responses (`GET /trades`), the same value appears as both `pnl_pct` and `pnl_percent` for backward compatibility; in position objects only `pnl_pct` is returned.
+**`pnl_pct`** is the percentage P&L field in this position summary object — the percentage return relative to entry price, expressed as a signed percentage. It is the native price change, before fees and exchange rates (`data_model_positions_dictionary.md` §5.3). In position objects here only `pnl_pct` is returned. `GET /trades` returns `pnl_pct` and `pnl_percent` for closed trades, on a different basis: over the cost, with fees and exchange rates.
 
 **`current_price`** is always expressed in GBP, regardless of the instrument's native currency. For US positions, the live USD price is converted to GBP using `live_fx_rate` at time of call. If the live price fetch fails, `current_price` is the last stored native price (`positions.current_price`, or the native entry price when none is stored) converted at `live_fx_rate`, and `price_is_stale` is `true`. There is no FX estimate: the previous fallback, which multiplied a US stored price below 500 by a hard-coded 1.38, was removed in v9.11 (ST-10, BLG-BE-154).
 
@@ -684,6 +684,7 @@ Errors use the standard error envelope from **conventions.md**.
 | 2.14.1 | 2026-10-30 | ST-09 (EPIC-02, v9.14, BLG-BE-190): `POST /portfolio/size` examples recomputed. `strategy_rules.md` v1.21 §4.1.3 states the US share formula `RiskAmount × FX / StopDistance` (FX is USD per £1); the old examples' 17.8571 shares matched no formula. The three examples now show 2.4360 shares (1.2180 after the 50% concentration reduction, and `max_affordable_shares` 1.6025 against £1,000 cash), with fees and heat impact computed by `size_position()`. No shape change. |
 | 2.15.0 | 2026-11-04 | ST-01/ST-05 (EPIC-01, v9.15, BLG-FE-244/BLG-FE-222): `POST /portfolio/position` gains the optional `pre_entry_override_acknowledged` boolean. When `true`, one `pre_entry_override` red-flag event is written with `context.source: "trade_entry"`. The request `ticker` is trimmed and upper-cased before use. Response unchanged. |
 | 2.16.0 | 2026-12-23 | ST-02 (EPIC-01, v9.21): a position with no stored trailing stop is judged on its initial stop. |
+| 2.16.1 | 2026-12-29 | ST-75 (EPIC-07, v9.21, BLG-SPEC-219): `pnl_pct` described as the native price change; `GET /trades` uses a different basis, not the same value. Wording only. |
 | 2.15.1 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14; BLG-UX-06 copy part): `POST /portfolio/position` fetched-ATR no-stop `400` drops "strategy_rules.md §5 gives no stop", ends with a next step and names the ATR period from `ATR_PERIOD_DAYS`. Wording only; the reject rule is unchanged. |
 
 ---

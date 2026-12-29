@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.87
-**Last Updated:** 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed; no schema change); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: only a run with the §8.4 settings writes a marker; no schema change); prior — 2026-12-23 (ST-28, EPIC-03, v9.21, BLG-BE-247 — DS-46 live reads on production and staging; no schema change); prior history retained — see prior entries in version control
+**Version:** 2.90
+**Last Updated:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation tracked by BLG-SPEC-251); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — DS-09 and the provenance columns no longer cite the retired metric and endpoint; no schema change); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation: §2.4 of the SI-02 definition is corrected, the roadmap copy is not yet; no schema change); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -131,7 +131,7 @@ CREATE INDEX idx_positions_tags ON positions USING GIN(tags);
 | atr | DECIMAL(10,4) | YES | user-entered | ATR value. **User-entered or derived**: typed at entry (`atr_source = 'user'`), fetched from market data (`fetched`) or the 2%-of-entry fallback (`fallback`); `atr_source` says which |
 | holding_days | INTEGER | YES | system-stamped | Calendar days held, written by the stop recompute paths. Can lag a day or more: `GET /portfolio` and the alert, compliance and AI readers compute it live from `entry_date` instead (v9.11, ST-12) |
 | pnl | DECIMAL(12,2) | YES | derived | Unrealised (open) or realised (closed) P&L in GBP |
-| pnl_pct | DECIMAL(10,2) | YES | derived | P&L as percentage of entry cost. Also returned as `pnl_percent` by the API |
+| pnl_pct | DECIMAL(10,2) | YES | derived | Native price change since entry, as a percentage (`data_model_positions_dictionary.md` §5.3). Also returned as `pnl_percent` by the API |
 | status | VARCHAR(20) | YES | system-stamped | `'open'` or `'closed'`; set to `'closed'` by the exit flow |
 | exit_date | DATE | YES | user-entered | Exit date (null while open); user-entered at exit, defaulting to today |
 | exit_price | DECIMAL(10,4) | YES | user-entered | Exit price in native currency (null while open) |
@@ -1225,7 +1225,9 @@ Two approaches exist for handling `trade_plans.position_id` nullability against 
 
 ### Known deviation — roadmap gate query
 
-`current_roadmap.md`'s SI-02 gate condition (1) documents the linked-trade-plan check as `SELECT COUNT(*) FROM trade_history th JOIN trade_plans tp ON th.id = tp.position_id WHERE th.pnl IS NOT NULL`. Per the relationship above, `trade_plans.position_id` references `positions.id`, not `trade_history.id` — the correct join is a two-hop join through `positions` (`trade_history.position_id = positions.id AND trade_plans.position_id = positions.id`), not a direct `trade_history.id = trade_plans.position_id` comparison. This is a pre-existing inaccuracy in the roadmap note's ad hoc SQL, not a schema issue introduced here. Correcting `current_roadmap.md` is outside this routine's write scope (`claude/roadmap/*` — execution_prompt.md §7); flagged here for the Roadmap Rebalance Engine or Head of Specs Team to correct at the next roadmap touch, citing this section as the canonical reference.
+`current_roadmap.md`'s SI-02 gate condition (1) still counts linked trade plans with `JOIN trade_plans tp ON th.id = tp.position_id`. Per the relationship above, `trade_plans.position_id` holds a `positions.id`, so that query compares unrelated ids and always returns 0. The correct join is `tp.position_id = th.position_id`; joining through `positions` gives the same count.
+
+`docs/specs/metrics/si02_drift_score.md` §2.4 is the canonical definition and carries the corrected query since its v1.4 (2026-12-29). `current_roadmap.md` is outside Sprint Execution's write scope, so `BLG-SPEC-251` tracks replacing the query there.
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: Accepted — 2026-07-27 (agent-mediated; documentation-only, no schema change, behaviour verified against `backend/services/position_service.py` and `tests/test_position_trade_plan_link.py`)
@@ -1451,7 +1453,7 @@ where `initial_risk_gbp = (entry_price - stop_price_at_entry) × shares / fx_rat
 
 **Story:** ST-07 (EPIC-03, v6.5) — BLG-FE-46
 
-Adds one nullable column to `trade_plans` to persist the Claude thesis generation feedback control (`docs/design/2026-07-02__release-v6.5/thesis-feedback-mechanism/ux_spec.md`). Feeds ST-08's `thesis_adoption_rate` metric (`docs/specs/metrics_definitions.md#Thesis Adoption Rate`).
+Adds one nullable column to `trade_plans` to persist the Claude thesis generation feedback control (`docs/design/2026-07-02__release-v6.5/thesis-feedback-mechanism/ux_spec.md`). It fed the Thesis Adoption Rate metric, retired 2026-12-29; no metric reads it now.
 
 ### Up Migration (v2.9 → v2.10)
 
@@ -2065,10 +2067,10 @@ COMMIT;
 
 | Field | Type | Nullable | Description |
 |-------|------|----------|--------------|
-| `thesis_model_version` | VARCHAR(50) | YES | AI model identifier (e.g. `"claude-haiku-4-5"`) that produced this plan's narrative fields, if saved as-received from a generate-plan/generate-thesis response. Null when written/edited manually. Forward-only — no backfill. |
+| `thesis_model_version` | VARCHAR(50) | YES | AI model identifier (e.g. `"claude-haiku-4-5"`) that produced this plan's narrative fields, if saved as-received from a `generate-plan` response. Null when written/edited manually. Forward-only — no backfill. |
 | `thesis_prompt_version` | VARCHAR(20) | YES | Companion prompt-template version (e.g. `"v3.0"`), saved the same way. |
 
-**Population points:** `backend/routers/trade_plans.py`'s `TradePlanCreate`/`TradePlanUpdate` request models (frontend-passed, persisted without validation — same pattern as `signal_id`/`risk_percent_used`, SI-02 DS-07). Backend does not itself infer AI-origin; the frontend is expected to populate these two fields from the generate-plan/generate-thesis response's own `model_version`/`prompt_version` fields when saving unedited AI output. **Known residual gap:** this cycle (v8.4) delivers the backend storage capability only — actual end-to-end population depends on a frontend change (out of this backend-only story's scope) to pass these values through on save; filed as a follow-up backlog item (see `qa_evidence_EPIC-03.md`).
+**Population points:** `backend/routers/trade_plans.py`'s `TradePlanCreate`/`TradePlanUpdate` request models (frontend-passed, persisted without validation — same pattern as `signal_id`/`risk_percent_used`, SI-02 DS-07). Backend does not itself infer AI-origin; the frontend is expected to populate these two fields from the `generate-plan` response's own `model_version`/`prompt_version` fields when saving unedited AI output. **Known residual gap:** this cycle (v8.4) delivers the backend storage capability only — actual end-to-end population depends on a frontend change (out of this backend-only story's scope) to pass these values through on save; filed as a follow-up backlog item (see `qa_evidence_EPIC-03.md`).
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: Accepted — 2026-08-07 (agent-mediated; two nullable columns, no existing schema touched, no backfill attempted — forward-only by design)
@@ -4443,6 +4445,6 @@ WHERE context->>'backfilled' = 'DEL-20261224-04';
 
 ---
 
-**Document Version:** 2.87
+**Document Version:** 2.90
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed (v2.87))
+**Last Review:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation updated (v2.88); ST-71, BLG-SPEC-211 — retired thesis endpoint and metric (v2.89); ST-67 — deviation tracked by BLG-SPEC-251 (v2.90))

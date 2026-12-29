@@ -52,11 +52,14 @@ RECORDED = {
 BAND_MIDPOINT = {
     "XS": 0.4, "S": 0.75, "M": 1.75, "L": 3.5, "VL": 3.5, "VH": 12.0,
 }
-# "~0.5-1 day", "<1h", "~15min", "2d" at the start of a band's parenthetical.
-# A quantity counts only with a day/hour/minute unit or a leading "<".
+HOURS_PER_DAY = 8
+MIN_BAND_WEIGHT = 0.15  # floor for hour- and minute-scale quantities, and for "<"
+# "~0.5-1 day", "<1h", "~15min", "~30m", "2d" at the start of a band's parenthetical.
+# A quantity counts only with a day/hour/minute unit or a leading "<". A bare
+# "m" is minutes only in lower case: "2M+1S" counts stories by band.
 LEADING_QUANTITY = re.compile(
     r"^\s*(<)?\s*~?\s*(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*"
-    r"(d|days?|h|hrs?|hours?|mins?|minutes?)?\b",
+    r"(d|days?|h|hrs?|hours?|(?-i:m)|mins?|minutes?)?\b",
     re.IGNORECASE,
 )
 
@@ -95,8 +98,9 @@ def parse_effort_weight(effort_text: str):
     # Band with a parenthetical (Appendix F table, rows 4-6; ST-48, BLG-SPEC-191):
     # only a quantity at the *start* of the parenthetical is read, so dates or
     # counts later in the note ("M (PO-confirmed, 2026-08-14)", "M (~2 days, 3
-    # sub-items)") are never taken as effort. A range gives its midpoint; an
-    # hour- or minute-unit quantity, or "<", is sub-day and weighs 0.15.
+    # sub-items)") are never taken as effort. A range gives its midpoint. Hours
+    # and minutes become days at 8 hours a day, never below 0.15; "<" weighs
+    # 0.15 (ST-73, v9.21, BLG-SPEC-213: every hour-scale value weighed 0.15).
     band_m = re.match(r"^(XS|S|M|L|VL|VH)\b\s*\(([^)]*)\)", effort_text)
     if band_m:
         band, paren = band_m.group(1), band_m.group(2)
@@ -107,9 +111,14 @@ def parse_effort_weight(effort_text: str):
         if not lt and not unit:
             # A unitless leading number is a date or a count, not an effort.
             return BAND_MIDPOINT[band]
-        if lt or unit.startswith(("h", "m")):
-            return 0.15  # sub-day, hour-scale
-        return (lo + float(hi)) / 2 if hi else lo
+        if lt:
+            return MIN_BAND_WEIGHT
+        quantity = (lo + float(hi)) / 2 if hi else lo
+        if unit.startswith("h"):
+            return max(quantity / HOURS_PER_DAY, MIN_BAND_WEIGHT)
+        if unit.startswith("m"):
+            return max(quantity / 60 / HOURS_PER_DAY, MIN_BAND_WEIGHT)
+        return quantity
     # Bare band, no parenthetical
     band_m2 = re.match(r"^(XS|S|M|L|VL|VH)\b\s*$", effort_text)
     if band_m2:

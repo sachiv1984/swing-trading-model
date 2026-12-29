@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; created 2026-12-23); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — Anthropic key purpose lists the live AI features); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — News API key retired; Alpaca entry: cost tier added, variable names corrected); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -24,10 +24,11 @@ This document is the authoritative inventory of all external API credentials use
 | Field | Value |
 |-------|-------|
 | Service | Alpaca Markets |
-| Purpose | Live and paper trading operations; real-time market data (prices, bars) |
+| Purpose | Live and paper trading operations; market data (prices, bars); US news headlines |
 | Credential type | API Key + Secret pair |
 | Scope | Paper Trading or Live Trading (whichever is active) — read positions, place/cancel orders, stream prices |
-| Storage location | Render environment variables: `ALPACA_API_KEY` (key ID) and `ALPACA_API_SECRET` (secret) |
+| Cost tier | Free, while `ALPACA_DATA_FEED` is unset or `iex` (`alpaca_service.py`). `sip` needs a paid Alpaca data plan |
+| Storage location | Render environment variables: `APCA_API_KEY_ID` (key ID) and `APCA_API_SECRET_KEY` (secret) |
 | Rotation policy | `docs/ops/alpaca_key_rotation_policy.md` — every 90 days or on suspected compromise |
 | Last rotated | Unknown (pre-inventory baseline) |
 | Rotation due | 90 days from last rotation |
@@ -35,19 +36,9 @@ This document is the authoritative inventory of all external API credentials use
 
 ---
 
-### 2. News API Key
+### 2. News API Key (retired)
 
-| Field | Value |
-|-------|-------|
-| Service | News API (newsapi.org or equivalent) |
-| Purpose | Fetching financial news articles for ticker-specific news feed (`GET /news/{ticker}`) |
-| Credential type | API Key |
-| Scope | Read-only — fetch news articles by query/ticker |
-| Storage location | Render environment variable: `NEWS_API_KEY` |
-| Rotation policy | Rotate every 90 days or on suspected compromise. Follow the same step-by-step structure as `alpaca_key_rotation_policy.md` (Steps 1–5, adapted for the news API provider's dashboard) |
-| Last rotated | Unknown (pre-inventory baseline) |
-| Rotation due | 90 days from last rotation |
-| Notes | Free tier rate limits apply. Key is provider-specific — check provider dashboard for rotation procedure. |
+Retired 2026-12-29. `NEWS_API_KEY` (newsapi.org) is not read by any code: headlines come from Alpaca with the key in entry 1. If the variable is still set on Render staging or production, delete it there and revoke the key at the provider.
 
 ---
 
@@ -56,11 +47,11 @@ This document is the authoritative inventory of all external API credentials use
 | Field | Value |
 |-------|-------|
 | Service | Anthropic (Claude API) |
-| Purpose | AI thesis generation for trade plans (`POST /trade-plans/{plan_id}/generate-thesis`); calls `claude-haiku-4-5` via Anthropic SDK |
+| Purpose | Every AI feature: trade plan drafts (`POST /trade-plans/generate-plan`), daily briefing, chat, journal summary, trade debrief and monthly P&L summary. Models: `backend/ai_models.py` |
 | Credential type | API Key |
 | Scope | Personal key, linked to the account owner and named "Trading model" (owner's console read, 2026-12-23). Workspace: the default workspace, worked out, because the console does not show one (`docs/security/anthropic_api_key_scope_review.md` §3.4). A key can be limited to one workspace, but not to particular models or endpoints, so application-level controls still apply |
 | Storage location | Render environment variables: `ANTHROPIC_API_KEY` |
-| Rotation policy | Rotate annually (12 months, per `docs/ops/api_key_rotation_policy.md`) or on suspected compromise. Step-by-step: (1) generate new key in Anthropic Console → Settings → API Keys; (2) update `ANTHROPIC_API_KEY` in Render staging env; (3) verify thesis generation on staging; (4) update production env; (5) revoke old key in Anthropic Console; (6) update `last_rotated` in this file |
+| Rotation policy | Rotate annually (12 months, per `docs/ops/api_key_rotation_policy.md`) or on suspected compromise. Step-by-step: (1) generate new key in Anthropic Console → Settings → API Keys; (2) update `ANTHROPIC_API_KEY` in Render staging env; (3) verify `POST /trade-plans/generate-plan` on staging; (4) update production env; (5) revoke old key in Anthropic Console; (6) update `last_rotated` in this file |
 | Last rotated | 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214, DEL-20261111-01): new key created and set on Render staging then production, "Improve with AI" checked on both, 2026-05-25 key revoked. The new key expires 2027-11-11 (console expiry set at creation) |
 | Rotation due | 2027-10-28: annual cadence, brought forward two weeks so the rotation lands before the key's 2027-11-11 expiry takes AI features down. The next key should be a service account key limited to one workspace, so it does not depend on one person's access (ST-24, v9.21) |
 | Notes | Legacy service file `backend/services/gemini_service.py` uses this key (filename retained for backward compatibility). Cost audit logging active via `gemini_audit_log` table. Monthly threshold: $5.00 (`docs/ops/gemini_cost_tracking.md`). |

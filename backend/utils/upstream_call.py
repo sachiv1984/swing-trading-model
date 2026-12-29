@@ -39,10 +39,9 @@ follow-ups" instruction):
 
 Follow-up resolution (ST-07, EPIC-02, v9.8, BLG-BE-128) — disposition of
 every call site listed above:
-  - screener_data_service.py's Stooq/Twelve Data timeouts: config-only
-    migration (new "stooq"/"twelve_data" provider entries below); retry
-    behaviour deliberately left untouched, per the rate-limit-interaction
-    risk noted above — no `bounded_upstream_call` wrap added
+  - screener_data_service.py's Stooq/Twelve Data fetchers: timeouts were
+    migrated; the fetchers and their entries here were deleted in v9.21
+    (ST-69, BLG-SPEC-209) because nothing called them
   - live_trading_assistant.py (get_live_fx_rate, download_ticker_data),
     database.py (download_ticker_data), routers/research.py
     (_get_price_data): direct Yahoo Finance chart-API calls at the same
@@ -98,8 +97,6 @@ UPSTREAM_TIMEOUTS: Dict[str, float] = {
     # Config-only migrations (ST-07, BLG-BE-128) — no retry budget added for
     # these; see the "Follow-up resolution" note above for why each is
     # timeout-only.
-    "stooq": 5,
-    "twelve_data": 15,
     "telegram": 10,
     # One daily CSV of about 130 KB (ST-12, BLG-OPS-238, v9.21).
     "alpha_vantage": 20,

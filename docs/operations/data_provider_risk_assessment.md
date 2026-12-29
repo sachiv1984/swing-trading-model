@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — YFM-02 reassessed after the session-token refusal; Alpha Vantage added as a provider); prior — 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — §4 corrected: production runs on Render's free plan, not Starter); prior — 2026-10-27 (agent-mediated review findings applied: false-healthy Yahoo check, cost basis for §4, Alpaca feed condition); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — QW-5 done: unused Stooq and Twelve Data fetchers deleted, registers corrected); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — YFM-02 reassessed after the session-token refusal; Alpha Vantage added as a provider); prior — 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — §4 corrected: production runs on Render's free plan, not Starter); prior history retained — see prior entries in version control
 **Source:** ST-33 (`BLG-OPS-77`), EPIC-05, cycle `2026-10-16__release-v9.13`
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -31,10 +31,10 @@ Findings are from the code at `exec/2026-10-16__release-v9.13/EPIC-05`, read on 
 | Yahoo Finance search (`query1.finance.yahoo.com/v1/finance/search`) | Undocumented REST, no key and no session token | None | Sector and industry, when `Ticker.info` fails |
 | Alpha Vantage earnings calendar | REST, key | Free tier, 25 calls a day | US earnings dates, once the owner has created the key (BLG-OPS-238) |
 
-**Present in the code but not active:**
+**Not runtime providers:**
 
-- **Stooq** and **Twelve Data:** `screener_data_service.py` has fetchers for both (`_stooq_fetch_ohlcv`, `_twelve_data_fetch_ohlcv`), but nothing calls them. `fetch_ohlcv` notes that Stooq times out from Render's IP range and that Twelve Data needs a paid plan for LSE symbols (`screener_data_service.py:545-548`). The Stooq claim rests on that code comment only; the Twelve Data claim was confirmed against the vendor's site on 2026-10-27 (§4). `external_api_dependency_register.md` MIT-08 still lists them as screener fallback tiers; that is out of date (§6).
-- **newsapi.org:** the register's "News API" entry describes newsapi.org, but news comes from Alpaca's news endpoint (`news_service.py`). No newsapi.org call exists.
+- **Stooq** and **Twelve Data:** removed in v9.21. `screener_data_service.py` had a fetcher for each that nothing called. Stooq timed out from Render's IP range (this rests on a code comment only), and Twelve Data needs a paid plan for LSE symbols (confirmed against the vendor's site on 2026-10-27, §4).
+- **newsapi.org:** never called. News comes from Alpaca's news endpoint (`news_service.py`), and the register says so since v9.21.
 - **Wikipedia:** `backend/generate_ticker_lists.py` reads the S&P 500 and FTSE 100 lists. It is a manual script, not a runtime dependency.
 
 ---
@@ -110,7 +110,7 @@ Each item is small, uses only providers already in place, and needs no new accou
 | QW-3 | Keep the last good FX rate (with its timestamp) in the database and use it before the 1.27 constant; show its age when it is older than a trading day. | Frozen FX | S |
 | QW-4 | Mark a position's price as stale on the positions view when the live fetch fails and the stored price is shown. | Silent stale UK prices | S |
 | QW-6 | Make the System Status Yahoo Finance check fail when the FX fetch falls back to the constant (or the regime fetch fails), so an outage is visible. | False-healthy monitoring | XS |
-| QW-5 | Correct `external_api_dependency_register.md` and `external_api_credential_inventory.md`: news comes from Alpaca, and Stooq and Twelve Data are not active fallbacks. Then either delete the two unused fetchers or document why they are kept. | Out-of-date failover record | XS |
+| QW-5 | **Done, v9.21** (`BLG-SPEC-209`; the fetchers were deleted). Correct `external_api_dependency_register.md` and `external_api_credential_inventory.md`: news comes from Alpaca, and Stooq and Twelve Data are not active fallbacks. Then either delete the two unused fetchers or document why they are kept. | Out-of-date failover record | XS |
 
 No quick win exists for UK prices or UK bars: Alpaca has no LSE data, Stooq times out from Render, and Twelve Data needs a paid plan for LSE. A second UK source is a cost decision (§5).
 

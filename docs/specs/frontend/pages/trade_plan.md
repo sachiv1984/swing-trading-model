@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.40
-**Last Updated:** 2026-12-29 (BLG-FE-287, BLG-BE-256, v9.21 — §5b: message when no draft comes back; the app's regime is kept); prior — 2026-12-22 (BLG-FE-361, PR #2408 review, v9.20 — §5e: "Update Plan" after a first save on the create page follows the edit rules); prior — 2026-12-22 (EPIC-05 QA review, v9.20 — §5e: the null-when-no-result sentence scoped to create, matching the v1.37 edit rules); prior history retained — see prior entries in version control
+**Version:** 1.41
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §5b.1: where feedback is saved; no metric reads it); prior — 2026-12-29 (BLG-FE-287, BLG-BE-256, v9.21 — §5b: message when no draft comes back; the app's regime is kept); prior — 2026-12-22 (BLG-FE-361, PR #2408 review, v9.20 — §5e: "Update Plan" after a first save on the create page follows the edit rules); prior history retained — see prior entries in version control
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -265,7 +265,7 @@ When an AI draft is present (`isAiDraft = true`, Claude-generated — see spec c
 
 **Spec correction:** `isAiDraft` was previously set by both the local template button and the Claude-backed button, conflating the two. The feedback control must only ever appear for genuine Claude output — implementation distinguishes this via a Claude-specific draft flag, not the shared `isAiDraft` flag alone. See the design source for full rationale.
 
-Feedback is persisted per generation (recommended: `thesis_feedback` field on the corresponding `claude_audit_log` row, via `POST /trade-plans/{plan_id}/thesis-feedback`) and feeds the `thesis_adoption_rate` metric (`docs/specs/metrics/metrics_definitions.md`, BLG-FEAT-41, ST-08).
+Feedback is saved with the plan, in `trade_plans.thesis_feedback` (`data_model.md` DS-09), through `POST /trade-plans` or `PUT /trade-plans/{id}`. No metric reads it: Thesis Adoption Rate was retired on 2026-12-29 (`metrics_definitions.md`).
 
 ### 5b.2 States
 
@@ -823,6 +823,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.41 | 2026-12-29 | ST-71 (EPIC-07, v9.21, BLG-SPEC-211): §5b.1 says where feedback is really saved, and that no metric reads it. No UI change. |
 | 1.40 | 2026-12-29 | BLG-FE-287 and BLG-BE-256 (hotfix, v9.21): §5b.2 gains the "no draft came back" message, and the draft no longer replaces the app's regime. |
 | 1.39 | 2026-12-22 | BLG-FE-361 (PR #2408 review, EPIC-05, v9.20): §5e says that "Update Plan" after a first save on the create page follows the edit rules (a `PUT`), as the form now does. No rule change. |
 | 1.38 | 2026-12-22 | ST-29 QA review (EPIC-05, v9.20): §5e's opening sentence scoped to create; on edit the rules after it apply (null only when Planned Shares is empty; omitted while loading or failed). Wording only, no rule change. |

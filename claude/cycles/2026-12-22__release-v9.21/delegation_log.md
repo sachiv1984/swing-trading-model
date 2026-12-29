@@ -229,3 +229,48 @@ Last Updated: 2026-12-23
 - **Unblock criteria:** a dated ruling, then the back-fill run by the user (the engine's production access is read-only).
 - **Commit format required:** `[EPIC-05][ST-44] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-05`
 - **Status:** Ruled in session 2026-12-24: prepare one SQL statement, limited to the 6 rows, with an undo, for the user to run. Run by the user in production 2026-12-29; 6 rows confirmed by a read-only count
+
+## DEL-20261229-01
+
+- **ST Item:** ST-71 — Remove the retired generate-thesis endpoint from live documents
+- **EPIC:** EPIC-07
+- **Classification:** delegated_decision
+- **Assigned to:** Metrics Definitions & Analytics Canonical Owner (the user)
+- **GitHub Issue:** #2480
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-07
+- **Delegated at:** 2026-12-29T11:13:53Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Redefine the thesis adoption rate on `POST /trade-plans/generate-plan`, or retire it.
+- **Spec reference:** `metrics_definitions.md` §Thesis Adoption Rate
+- **Unblock criteria:** a dated ruling, recorded before the documents change.
+- **Commit format required:** `[EPIC-07][ST-71] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-07`
+- **Status:** Unblocked. Ruled in session 2026-12-29: retire the metric. The live endpoint records no plan id, so the rate has no denominator, and nothing ever displayed it
+
+## DEL-20261229-02
+
+- **ST Item:** ST-74 — Open-position unrealised pnl uses a different basis from realised pnl
+- **EPIC:** EPIC-07
+- **Classification:** delegated_decision
+- **Assigned to:** Data Model & Domain Schema Owner (the user)
+- **GitHub Issue:** #2485
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-07
+- **Delegated at:** 2026-12-29T11:13:53Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Whether open-position `pnl` moves to the realised basis.
+- **Spec reference:** `data_model_positions_dictionary.md` §5.2; `metrics_definitions.md` §Realized / Unrealized P&L Split
+- **Unblock criteria:** a dated ruling, recorded before the documents change.
+- **Commit format required:** `[EPIC-07][ST-74] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-07`
+- **Status:** Unblocked. Ruled in session 2026-12-29: keep both bases; documentation only, no code change
+
+## DEL-20261229-03
+
+- **ST Item:** ST-75 — positions.pnl_pct is the native price change, not pnl / total_cost as the dictionary says
+- **EPIC:** EPIC-07
+- **Classification:** delegated_decision
+- **Assigned to:** Data Model & Domain Schema Owner (the user)
+- **GitHub Issue:** #2484
+- **Branch:** exec/2026-12-22__release-v9.21/EPIC-07
+- **Delegated at:** 2026-12-29T11:13:53Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** Whether the code or the dictionary is canonical.
+- **Spec reference:** `data_model_positions_dictionary.md` §5.3
+- **Unblock criteria:** a dated ruling, recorded before the documents change.
+- **Commit format required:** `[EPIC-07][ST-75] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-07`
+- **Status:** Unblocked. Ruled in session 2026-12-29, with ST-74: the code is canonical; the dictionary changes to the native price change

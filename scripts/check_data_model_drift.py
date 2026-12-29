@@ -78,6 +78,9 @@ COLUMN_DEFAULT_RE = re.compile(
     re.I | re.S,
 )
 QUOTED_RE = re.compile(r"'(?:[^']|'')*'")
+# Group 1 is a quoted literal; otherwise the match is a comment.
+QUOTED_OR_COMMENT_RE = re.compile(r"('(?:[^']|'')*')|--[^\n]*")
+EMPTY_ARRAY_RE = re.compile(r"array\s*\[\s*\]", re.I)
 CAST_RE = re.compile(
     r"::\s*\"?[A-Za-z_]\w*\"?"
     r"(?:\s+(?:varying|precision|with(?:out)?\s+time\s+zone))*"
@@ -114,10 +117,17 @@ def parse_table_sections(text: str):
     return tables
 
 
+def _strip_sql_comments(sql: str) -> str:
+    """Drop `--` comments, leaving a `--` inside a quoted literal alone
+    (ST-68, v9.21). A quoted literal is matched first, so an apostrophe
+    inside a comment never opens one."""
+    return QUOTED_OR_COMMENT_RE.sub(lambda m: m.group(1) or "", sql)
+
+
 def _create_table_columns(block: str, open_paren: int):
     """Split the CREATE TABLE column list starting at block[open_paren] into
     top-level definitions (commas inside parentheses or quotes do not split)."""
-    body = "\n".join(line.split("--", 1)[0] for line in block[open_paren + 1:].split("\n"))
+    body = _strip_sql_comments(block[open_paren + 1:])
     parts, depth, current, quoted = [], 0, [], False
     for ch in body:
         if ch == "'":
@@ -178,8 +188,10 @@ def _strip_parens(s: str) -> str:
 def normalize_default(expr):
     """Canonical form of a column default for comparison, or None for no
     default. Drops ::type casts outside quotes, unquotes a bare literal,
-    compares numbers numerically, lower-cases unquoted SQL, treats
-    CURRENT_TIMESTAMP as now() and any nextval(...) as one sequence default."""
+    compares numbers numerically (NaN and Infinity by name, whatever their
+    spelling: a Decimal NaN never equals itself), lower-cases unquoted SQL, treats
+    CURRENT_TIMESTAMP as now(), any nextval(...) as one sequence default and
+    ARRAY[] as '{}'."""
     if expr is None:
         return None
     s = _strip_parens(expr.strip())
@@ -196,15 +208,18 @@ def normalize_default(expr):
         return ("expr", "nextval()")
     if s == "current_timestamp":
         s = "now()"
+    if EMPTY_ARRAY_RE.fullmatch(s):
+        s = "'{}'"
     if QUOTED_RE.fullmatch(s):
         s = s[1:-1].replace("''", "'")
         kind = "str"
     else:
         kind = "expr"
     try:
-        return ("num", decimal.Decimal(s))
+        number = decimal.Decimal(s)
     except decimal.InvalidOperation:
         return (kind, s)
+    return ("num", number if number.is_finite() else str(number))
 
 
 def default_mismatches(documented: dict, live: dict):

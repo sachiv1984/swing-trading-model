@@ -1,8 +1,8 @@
 **Owner:** AI Compliance & Governance Officer; Head of Specs Team
 **Class:** Governance Document (Class 1)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-09-23 (v9.6 ST-31, EPIC-07, BLG-GOV-90 — new §9 Deprecation Monitoring Procedure (Consolidated), folding the standalone ai_model_deprecation_check_v52.md pattern into the existing BLG-GOV-63/74 quarterly review); prior — 2026-06-09 (v5.3 ST-14, BLG-GOV-108 — §7 Model Pin Update Process added)
+**Version:** 1.3
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §3: thesis endpoint retired; table lists the six live features and their pinned IDs); prior — 2026-09-23 (v9.6 ST-31, EPIC-07, BLG-GOV-90 — new §9 Deprecation Monitoring Procedure (Consolidated), folding the standalone ai_model_deprecation_check_v52.md pattern into the existing BLG-GOV-63/74 quarterly review); prior — 2026-06-09 (v5.3 ST-14, BLG-GOV-108 — §7 Model Pin Update Process added); prior history retained — see prior entries in version control
 **Cycle:** 2026-05-27__release-v4.2 (ST-02, BLG-GOV-64)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -24,25 +24,27 @@ This policy governs how Claude (Anthropic) model versions are selected and manag
 
 | Requirement | Rule |
 |-------------|------|
-| Model identifier format | Must be the full versioned model ID (e.g. `claude-haiku-4-5`, `claude-haiku-4-5-20251001`) |
+| Model identifier format | Must be the full versioned model ID (e.g. `claude-haiku-4-5-20251001`). `claude-haiku-4-5` is a floating alias and is not allowed |
 | "Latest" alias | Prohibited in production — aliases resolve to different models over time without a deliberate decision |
 | Runtime env-var override | Prohibited — `os.getenv("AI_MODEL", default)` or similar patterns bypass governance and are not permitted |
-| Model ID location | Defined as a `MODEL_VERSION` named constant in the service module |
-| Code review gate | Any change to a `MODEL_VERSION` constant requires AI Compliance Officer sign-off before merge |
+| Model ID location | Defined as a named constant in `backend/ai_models.py`; service modules import it |
+| Code review gate | Any change to a constant in `backend/ai_models.py`, or to which one a feature uses, requires AI Compliance Officer sign-off before merge |
 
 ---
 
 ## 3. Current Implementation Status
 
-| Feature | Endpoint | Current Model ID | Service Module | Constant Name | Status |
-|---------|----------|-----------------|----------------|---------------|--------|
-| Trade plan thesis generation | `POST /trade-plans/{plan_id}/generate-thesis` | `claude-haiku-4-5` | `backend/services/gemini_service.py:21` | `MODEL_VERSION` | ✅ Pinned |
-| Full plan generation | `POST /trade-plans/generate-plan` | `claude-haiku-4-5` | `backend/services/gemini_service.py:21` | `MODEL_VERSION` | ✅ Pinned |
-| Journal summary | `POST /ai/journal-summary` | `claude-haiku-4-5-20251001` | `backend/services/ai_service.py` | `MODEL_VERSION` | ✅ Pinned (v4.2 ST-02 — removed prior `AI_MODEL` env-var override) |
+| Feature | Endpoint | Pinned model ID | Constant in `backend/ai_models.py` |
+|---------|----------|-----------------|-----------------------------------|
+| Full plan generation | `POST /trade-plans/generate-plan` | `claude-haiku-4-5-20251001` | `CLAUDE_HAIKU_4_5` |
+| Journal summary | `POST /ai/journal-summary` | `claude-haiku-4-5-20251001` | `CLAUDE_HAIKU_4_5` |
+| Trade debrief | `POST /trades/{trade_id}/debrief` | `claude-haiku-4-5-20251001` | `CLAUDE_HAIKU_4_5` |
+| Monthly P&L narrative | `POST /reports/monthly-pnl/narrative` | `claude-haiku-4-5-20251001` | `CLAUDE_HAIKU_4_5` |
+| Daily briefing | `POST /ai/daily-briefing` | `claude-sonnet-4-6` | `CLAUDE_SONNET_4_6` |
+| Chat | `POST /ai/chat` | `claude-sonnet-4-6` | `CLAUDE_SONNET_4_6` |
+| Trade plan thesis generation | `POST /trade-plans/{plan_id}/generate-thesis` | none | Retired in v9.14 |
 
-**Verification:** Both service modules declare a `MODEL_VERSION` constant and pass it directly to `client.messages.create(model=MODEL_VERSION, ...)`. No alias or runtime env-var override is used as of v4.2.
-
-**Note on model IDs:** `gemini_service.py` uses `claude-haiku-4-5` and `ai_service.py` uses `claude-haiku-4-5-20251001`. These are distinct versioned identifiers from Anthropic. Both are valid pinned IDs. Any future alignment to a single canonical ID requires this policy's change management procedure (§4).
+**Verification:** since v9.11 every call site imports its model from `backend/ai_models.py`, and `tests/test_ai_model_ids_pinned.py` fails if a model ID appears anywhere else in `backend/` or a constant is a floating alias. `claude-sonnet-4-6` is a complete ID; models from that generation on have no dated form.
 
 ---
 
@@ -66,7 +68,7 @@ A model version update may only be initiated when one or more of the following c
 | 1 | File a backlog item describing the proposed model version change with rationale | AI Compliance & Governance Officer |
 | 2 | Conduct QA re-test of all Claude-backed features against the new model version | Director of Quality |
 | 3 | AI Compliance Officer sign-off: approve the change | AI Compliance & Governance Officer |
-| 4 | Update `MODEL_VERSION` constant(s) in the relevant service file(s) | Head of Engineering |
+| 4 | Update the constant in `backend/ai_models.py` | Head of Engineering |
 | 5 | Update this document's §3 table with the new model ID and effective date | Head of Specs Team |
 | 6 | Update `docs/ops/gemini_cost_tracking.md` (legacy filename for Claude cost tracking) with new model pricing | FinOps & Resource Architect |
 | 7 | Merge via standard PR with `[EPIC-xx][ST-xx]` commit format | Product Owner + Director of Quality |
@@ -121,7 +123,7 @@ A model pin update is required when either of the following occurs:
 | 2 | Run full test suite against new model ID in staging (verify output quality and cost) | Head of Engineering |
 | 3 | Document cost/quality trade-off assessment (token cost delta, output quality regression or improvement) in `docs/ai/` | Head of Engineering |
 | 4 | Review assessment; confirm compliance with §13 constraints (display-only, no automated trading signals) | AI Compliance & Governance Officer |
-| 5 | Update model ID in `backend/services/ai_service.py` (or equivalent pinning location) | Head of Engineering |
+| 5 | Update the constant in `backend/ai_models.py` | Head of Engineering |
 | 6 | Commit with `[GOVERNANCE] Update Claude model pin: <old_id> → <new_id>` | Head of Engineering |
 | 7 | Sign off in this policy changelog | AI Compliance & Governance Officer + Head of Engineering |
 
@@ -141,6 +143,7 @@ Both of the following must sign off before the model pin update is merged:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.3 | 2026-12-29 | ST-71, EPIC-07, v9.21, BLG-SPEC-211: §3 lists the six live AI features and the pinned IDs in `backend/ai_models.py`; the retired thesis endpoint is marked. §2, §4.2 and §7.2 name `backend/ai_models.py`, where IDs have been pinned since v9.11, and no longer give an alias as a valid ID. |
 | 1.2 | 2026-09-23 | v9.6 ST-31 (BLG-GOV-90, EPIC-07): §9 Deprecation Monitoring Procedure (Consolidated) added — folds the standalone, one-off `ai_model_deprecation_check_v52.md` pattern into the existing BLG-GOV-63/BLG-GOV-74 quarterly AI feature usage review as a standing checklist item, rather than a separate ad hoc check with no wired-in recurrence. |
 | 1.1 | 2026-06-09 | v5.3 ST-14 (BLG-GOV-108, EPIC-03): §7 Model Pin Update Process added — trigger conditions, 6-step update process, required sign-offs, timeline enforcement (30-day deprecation SLA). AI Compliance & Governance Officer and Head of Engineering sign-off. |
 | 1.0 | 2026-05-28 | Initial version (BLG-GOV-64, v4.2 ST-02). |

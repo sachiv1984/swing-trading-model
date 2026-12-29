@@ -1,8 +1,8 @@
 **Owner:** Data Model Domain & Schema Owner
 **Class:** Class 1 Canonical Specification
 **Status:** Active
-**Version:** 0.9
-**Last Updated:** 2026-11-12 (ST-09, EPIC-04, v9.17, BLG-BE-205 — `stop_last_moved_date` and `previous_stop` rows added, DS-40); prior — 2026-11-10 (ST-22, EPIC-05, v9.16, BLG-SPEC-200 — the 11 missing columns added, every §2 column now listed with matching type and Nullable; exit_note kept as a marked historical row; coverage note replaced); prior — 2026-11-04 (ST-23, EPIC-03, v9.15, BLG-SPEC-198 — §5.2 and the pnl row state the live basis: live GBP/USD rate, not net of fees_paid; decision and difference from realised P&L recorded. Data Model & Domain Schema Owner ruling ESC-EXEC-20261104-04); prior history retained — see prior entries in version control
+**Version:** 0.10
+**Last Updated:** 2026-12-29 (ST-74 and ST-75, EPIC-07, v9.21, BLG-SPEC-218 and BLG-SPEC-219 — §5.2: open and closed P&L keep different bases, with the reason; §5.3: `pnl_pct` is the native price change); prior — 2026-11-12 (ST-09, EPIC-04, v9.17, BLG-BE-205 — `stop_last_moved_date` and `previous_stop` rows added, DS-40); prior — 2026-11-10 (ST-22, EPIC-05, v9.16, BLG-SPEC-200 — the 11 missing columns added, every §2 column now listed with matching type and Nullable; exit_note kept as a marked historical row; coverage note replaced); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -90,7 +90,7 @@ The `positions` table serves **both open and closed positions** within a single 
 | `current_price` | DECIMAL(10,4) | YES | Most recently recorded price in native currency. Updated by the daily price refresh process. NULL before first price update or after position closure. |
 | `holding_days` | INTEGER | YES | Calendar days held, measured from `entry_date` to the current date (open positions) or `exit_date` (closed positions). Updated daily for open positions. Default `0`. Nullable `YES` from v0.5: the column has a `DEFAULT` but no `NOT NULL`, matching `data_model.md` v2.60 and the live schema. |
 | `pnl` | DECIMAL(12,2) | YES | **Unrealised** P&L in GBP for an open position: `(current_price − native_entry) × shares ÷ live GBP/USD rate` for US, `(current_price − entry_price) × shares` for UK, **not net of `fees_paid`** (§5.2). The native entry is `fill_price` for US and `entry_price` for UK. Written by the on-load and nightly stop update; `GET /positions` computes the same figure live. Not rewritten at exit: a closed trade's realised P&L is `trade_history.pnl` (§5.2). Default `0`. *(v0.7, ST-23, BLG-SPEC-198: this row said entry-time `fx_rate` and `− fees_paid`; Data Model & Domain Schema Owner ruling `ESC-EXEC-20261104-04`, spec follows code.)* Nullable `YES` from v0.5: the column has a `DEFAULT` but no `NOT NULL`, matching `data_model.md` v2.60 and the live schema. |
-| `pnl_pct` | DECIMAL(10,2) | YES | P&L as a percentage of `total_cost`. Formula: `pnl / total_cost × 100`. Also returned as `pnl_percent` by the API layer (alias). Default `0`. Nullable `YES` from v0.5: the column has a `DEFAULT` but no `NOT NULL`, matching `data_model.md` v2.60 and the live schema. |
+| `pnl_pct` | DECIMAL(10,2) | YES | Unrealised price change since entry, as a percentage: `(current_price − native_entry) / native_entry × 100`, both in the native currency, so fees and exchange rates do not affect it (§5.3). It is **not** `pnl / total_cost`. Also returned as `pnl_percent` by the API layer (alias). Default `0`. Nullable `YES` from v0.5: the column has a `DEFAULT` but no `NOT NULL`, matching `data_model.md` v2.60 and the live schema. |
 
 ---
 
@@ -152,7 +152,7 @@ US position:  total_cost = (fill_price × shares / fx_rate) + fees_paid
 
 Worked US example: `fill_price` $100, 10 shares, $1.50 FX fee, `fx_rate` 1.25. `position_service.py` computes `(1000 + 1.50) / 1.25` = £801.20; `entry_price` = £80, `fees_paid` = £1.20; `1000 / 1.25 + 1.20` = £801.20. (The pre-v0.4 formula `entry_price × shares / fx_rate` divided by the rate twice: £641.20.) Partial exits reduce `total_cost` and `fees_paid` proportionally, so the identity holds at entry, not necessarily after a partial exit.
 
-`total_cost` is the GBP book cost. It is the denominator for `pnl_pct`.
+`total_cost` is the GBP book cost. It is the denominator for a **closed** trade's `trade_history.pnl_pct` (in proportion to the shares sold), not for `positions.pnl_pct` (§5.3).
 
 ### 5.2 `pnl` (GBP)
 
@@ -165,15 +165,36 @@ Open position (US):   pnl = (current_price − fill_price) × shares / live_fx_r
 
 **Rationale:** the dictionary (entry-time rate, fees deducted) described a figure no surface displays. Changing the code instead would change displayed P&L on Positions, Dashboard and Portfolio, which needs a design pass. Documenting the live figure makes it reproducible from this dictionary.
 
-**Difference from realised P&L:** a closed trade's realised P&L is `trade_history.pnl = net_proceeds_gbp − total_cost`, written once by `exit_position()` (`metrics_definitions.md` §Realized / Unrealized P&L Split). It is net of entry and exit fees, and its cost leg is at the entry-time rate and its proceeds leg at the exit rate, so it includes currency movement on the principal. Unrealised `pnl` converts only the price move, at today's rate, gross of fees. The two can therefore differ for the same position at the moment of exit. Whether to align them is tracked as `BLG-SPEC-218`.
+**Difference from realised P&L:** a closed trade's realised P&L is `trade_history.pnl = net_proceeds_gbp − total_cost`, written once by `exit_position()` (`metrics_definitions.md` §Realized / Unrealized P&L Split). It is net of entry and exit fees, and its cost leg is at the entry-time rate and its proceeds leg at the exit rate, so it includes currency movement on the principal. Unrealised `pnl` converts only the price move, at today's rate, gross of fees. The two can therefore differ for the same position at the moment of exit.
+
+**Decision: the two bases stay different (Data Model & Domain Schema Owner, 2026-12-29; `DEL-20261229-02`).** An open position answers "how has the price moved since I bought?"; a closed trade answers "what did I make?". Reasons:
+
+- Open R uses native prices for the same reason (Product Owner, 2026-12-22; `metrics_definitions.md` §Open R), so P&L and R on a position agree in sign.
+- `position_state` (`PROFITABLE` or `LOSING`) compares native prices, so P&L and the status badge agree too.
+- It continues the 2026-11-04 ruling above, and no displayed figure changes.
+
+Accepted drawback: a US position's P&L can jump when it closes. Worked example: 10 US shares bought at $100 with the rate at 1.25 and a £1.50 fee (`total_cost` £801.50), now $110 with the rate at 1.35:
+
+| Basis | P&L | Percentage |
+|-------|-----|------------|
+| Open position | (110 − 100) × 10 / 1.35 = +£74.07 | +10.0% |
+| Closed trade, before exit fees | 1,100 / 1.35 − 801.50 = +£13.31 | +1.7% |
+
+The £60.76 gap is the pound's rise on the $1,000 principal (£59.26) and the entry fee (£1.50).
 
 **Closed positions:** `positions.pnl` is not rewritten when a position closes; it keeps the last unrealised value. Use `trade_history.pnl` for realised P&L.
 
 ### 5.3 `pnl_pct`
 
 ```
-pnl_pct = pnl / total_cost × 100
+pnl_pct = (current_price − native_entry) / native_entry × 100
 ```
+
+`native_entry` is `fill_price` for US (`entry_price × fx_rate` when `fill_price` is NULL) and `entry_price` for UK. `calculate_position_pnl()` returns it, and every page that shows an open position's percentage uses it.
+
+**Decision: the code is canonical (Data Model & Domain Schema Owner, 2026-12-29; `DEL-20261229-03`).** Before v0.10 this section said `pnl / total_cost × 100`, which no code computes for an open position. The percentage follows the `pnl` decision in §5.2, for the same reasons.
+
+**Closed trades differ:** `trade_history.pnl_pct` is the realised P&L over the cost of the shares sold, fees and exchange rates included. Do not compare it with this field.
 
 The API returns this field as both `pnl_pct` (DB column name) and `pnl_percent` (API alias). Both values are identical.
 
@@ -229,3 +250,4 @@ Closed trades are attributed to the UK tax year containing their `exit_date`. Th
 | 0.6 | 2026-10-30 | ST-13 (EPIC-02, v9.14, BLG-SPEC-190): `user_fill_price` row added to §3.3 (native broker fill, the request's optional `fill_price`, stored unchanged by `add_position()`; slippage only). Checked every price field (`entry_price`, `fill_price`, `user_fill_price`) and the `total_cost` and `pnl` derivations against `add_position()` and `data_model.md` §2: they agree. Coverage note now lists 10 columns not yet in this dictionary. `metrics_definitions.md` §Position Risk Data Sources no longer calls `positions.entry_price` native currency (v1.33.1). |
 | 0.8 | 2026-11-10 | ST-22 (EPIC-05, v9.16, BLG-SPEC-200): rows added for the 11 `positions` columns `data_model.md` §2 documents but this dictionary did not, each with §2's SQL type and Nullable value: `strategy_version_at_entry` (§3.3); `atr_source`, `atr_calculated_at`, `stop_calculated_at`, `stop_calculation_source`, `active_atr_multiplier`, `stop_frozen_reason` (§3.4); `position_state`, `state_entered_at`, `state_history` (§3.6); `last_reviewed_at` (§3.7). `exit_note` kept as an explicitly marked historical row (decision: traceability, BLG-SPEC-149). The v0.6 coverage note is replaced by a statement of full coverage; `tests/test_positions_dictionary_coverage.py` pins it. |
 | 0.9 | 2026-11-12 | ST-09 (EPIC-04, v9.17, BLG-BE-205): rows added to §3.4 for `stop_last_moved_date` (DATE) and `previous_stop` (DECIMAL(10,4)), both nullable, written by either recompute path when it raises a stop (`data_model.md` DS-40, v2.69). |
+| 0.10 | 2026-12-29 | ST-74 and ST-75 (EPIC-07, v9.21, BLG-SPEC-218, BLG-SPEC-219): §5.2 records the decision to keep the open-position and closed-trade P&L bases different, with a worked example. §5.3, the `pnl_pct` row and §5.1 corrected: `positions.pnl_pct` is the native price change, not `pnl / total_cost`. No code or displayed figure changes. Data Model & Domain Schema Owner rulings `DEL-20261229-02` and `DEL-20261229-03`. |

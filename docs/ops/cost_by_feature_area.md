@@ -1,8 +1,8 @@
 **Owner:** FinOps & Resource Architect; Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-12-14 (ST-31, BLG-OPS-201, EPIC-04, v9.19 — November 2026 figures recorded (§6); production is on Render's free plan, so the dyno charge is $0 (§3, §4); §5 command uses the backend virtualenv); prior — 2026-10-30 (ST-39, BLG-OPS-85, EPIC-06, v9.14 — created: method, allocation rule and generator; monthly figures pending, BLG-OPS-201); prior history retained — see prior entries in version control
+**Version:** 1.2
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §2: retired endpoint listed as historical rows only); prior — 2026-12-14 (ST-31, BLG-OPS-201, EPIC-04, v9.19 — November 2026 figures recorded (§6); production is on Render's free plan, so the dyno charge is $0 (§3, §4); §5 command uses the backend virtualenv); prior — 2026-10-30 (ST-39, BLG-OPS-85, EPIC-06, v9.14 — created: method, allocation rule and generator; monthly figures pending, BLG-OPS-201); prior history retained — see prior entries in version control
 **Cycle:** 2026-10-29__release-v9.14 (ST-39)
 
 ---
@@ -21,7 +21,7 @@ No view partitioned the system's cost by feature area (BLG-OPS-85). This report 
 
 | Area | Routes | Notes |
 |------|--------|-------|
-| AI endpoints | `/ai/*`; `POST /trade-plans/generate-plan`; `POST /trade-plans/{plan_id}/generate-thesis`; `/reports/monthly-pnl/narrative`; `POST /trades/{trade_id}/debrief` | Every `claude_audit_log` row is in this area. Market-data calls these routes make (e.g. the daily briefing's prices) count here too. |
+| AI endpoints | `/ai/*`; `POST /trade-plans/generate-plan`; `/reports/monthly-pnl/narrative`; `POST /trades/{trade_id}/debrief` | Every `claude_audit_log` row is in this area, including older rows from `generate-thesis`, retired in v9.14. Market-data calls these routes make (e.g. the daily briefing's prices) count here too. |
 | Screener | `/screener/*`; `/ticker-universe/*` | Mostly the weeknight `POST /screener/run` batch. |
 | Core CRUD | Every other route | Positions, portfolio, signals, trade plans, reports, settings, market, research, ops. |
 | Unattributed | `feature = 'unattributed'` | Calls made outside a request (start-up, threads that did not copy the request context). Shown separately rather than guessed. |

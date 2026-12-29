@@ -1,8 +1,8 @@
 **Owner:** FinOps & Resource Architect
 **Class:** Operations Document (Class 3)
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-09-10 (ST-13, BLG-OPS-94, v9.3 — retention policy now actually enforced via daily-snapshot.yml; see docs/ops/ai_audit_log_retention_policy.md); prior — 2026-05-27
+**Version:** 1.4
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — call pattern: the endpoint measured has been retired); prior — 2026-09-10 (ST-13, BLG-OPS-94, v9.3 — retention policy now actually enforced via daily-snapshot.yml; see docs/ops/ai_audit_log_retention_policy.md); prior — 2026-05-27; prior history retained — see prior entries in version control
 **Source:** ST-08 (BLG-OPS-26, v4.0 EPIC-03); ST-15 (BLG-OPS-30, v4.1 EPIC-04)
 
 # Claude API Cost Tracking
@@ -119,7 +119,7 @@ WHERE generated_at >= '2026-05-22'::date
 **Model call pattern:**
 
 - Model version in use: `claude-haiku-4-5` (confirmed in `backend/services/gemini_service.py:20` and `backend/services/ai_service.py`)
-- Endpoint triggering calls: `POST /trade-plans/{plan_id}/generate-thesis`
+- Endpoint triggering calls: `POST /trade-plans/{plan_id}/generate-thesis` at the time of this query; retired in v9.14, and `POST /trade-plans/generate-plan` has replaced it
 - Input token profile: ~200–500 tokens per call (ticker context + trade plan fields)
 - Output token profile: ~300–800 tokens per call (thesis narrative)
 - Estimated cost per call at current rates: ~$0.0005–$0.0025 (at $1.00/1M input + $5.00/1M output)

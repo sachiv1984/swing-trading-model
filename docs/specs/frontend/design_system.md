@@ -3,10 +3,12 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.39
-**Last Updated:** 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Error Messages 5: Exit dialog, Trade Plan and Trade Entry removed; shared `ErrorSummary` named); prior — 2026-12-17 (ST-03, EPIC-01, v9.20, BLG-FE-350 — §Accessibility: chart text alternatives rule, approved by the Head of UX & Design 2026-12-17); prior — 2026-12-14 (ST-34, EPIC-05, v9.19, BLG-QA-281 — new `app-card` token replaces the dark card gradient; Head of UX & Design ruling 2026-12-14); prior history retained — see prior entries in version control
+**Version:** 1.40
+**Last Updated:** 2026-12-29 (ST-76, EPIC-07, v9.21, BLG-SPEC-220 — §Buttons: "Daily Monitor" is a secondary action); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Error Messages 5: Exit dialog, Trade Plan and Trade Entry removed; shared `ErrorSummary` named); prior — 2026-12-17 (ST-03, EPIC-01, v9.20, BLG-FE-350 — §Accessibility: chart text alternatives rule, approved by the Head of UX & Design 2026-12-17); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
 **v1.36 (ST-15, EPIC-02, v9.19, BLG-FE-317):** §Accessibility motion-vs-contrast guideline: `PageHeader` has no entrance animation (plain `div`, title at full opacity on first paint); the fades below the header are unchanged. Design source: `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §4.
+**v1.40 (ST-76, EPIC-07, v9.21, BLG-SPEC-220):** §Buttons lists "Daily Monitor" as a secondary action.
+
 **v1.39 (ST-05, EPIC-01, v9.20, BLG-FE-342):** §Error Messages 5 drops the Exit dialog, Trade Plan and Trade Entry, which now meet §1–§4 with the shared `ErrorSummary` component.
 **v1.38 (ST-03, EPIC-01, v9.20, BLG-FE-350):** §Accessibility gains the chart text alternatives rule: every chart has a name (`title`), a one-sentence summary (`desc`, from `src/lib/chartSummary.js`) and a "Show data" table (`ChartDataToggle`). Head of UX & Design approval 2026-12-17.
 
@@ -276,10 +278,10 @@ Consistent spacing ensures readability and clarity between sections.
 Buttons follow consistent conventions across pages:
 
 - **Primary actions:**  
-  “Enter New Position”, “Confirm Exit”, “Save”, “Daily Monitor”
+  “Enter New Position”, “Confirm Exit”, “Save”
 
 - **Secondary actions:**  
-  “Edit Note”, “Edit Tags”, “Go to Positions”
+  “Edit Note”, “Edit Tags”, “Go to Positions”, “Daily Monitor” (Positions page header, `positions.md` v2.24)
 
 - **Critical/destructive actions:**  
   Exit flows trigger modals with clear confirmation steps
