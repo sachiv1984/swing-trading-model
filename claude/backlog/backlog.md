@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-OPS-249); prior — 2026-12-29 (session — 1 new item(s) added: BLG-OPS-248); prior — 2026-12-29 (session — 3 new item(s) added: BLG-SPEC-251, BLG-SEC-55, BLG-BE-260); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 2 new item(s) added: BLG-GOV-447, BLG-OPS-250; BLG-OPS-245 and BLG-SEC-52 note the repository is public again); prior — 2026-12-29 (session — 1 new item(s) added: BLG-OPS-249); prior — 2026-12-29 (session — 1 new item(s) added: BLG-OPS-248); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8873,6 +8873,8 @@ Yahoo's token refusal started 2026-12-02 and was found 2026-12-22. The weekly fa
 **Provisional-Target:** v9.22
 
 **Problem**
+**Update 2026-12-29:** the repository is public again (owner's decision), before this item was closed. Checked that day: the 7 unexpired `db-backup-*` artifacts date from 2026-12-23 22:08 UTC or later, after encryption was added, and all 17 older run logs sampled (`daily-snapshot`, `nightly-stop-update`, `staging-nightly-jobs`) were gone. Not checked: every other log and artifact, or a restore with the owner's key. Finish those checks first.
+
 `production-db-backup.yml` uploads an unencrypted dump of the whole production database as a GitHub Actions artifact, kept 90 days. `daily-snapshot.yml` prints the full responses of `/positions/analyze` and `/portfolio/snapshot` (tickers, shares, prices, cash, total value) into its run log. While the repository was public, anyone signed in to GitHub could read both. The owner made it private on 2026-12-23, which closed that access. The repository's visibility is now the only thing protecting this data.
 
 **Scope**
@@ -8920,6 +8922,8 @@ Yahoo's token refusal started 2026-12-02 and was found 2026-12-22. The weekly fa
 **Provisional-Target:** v9.22
 
 **Problem**
+**Update 2026-12-29:** GitHub shows the repository as public again. The owner confirmed this was deliberate, because time had run out (read as the CI minutes allowance). The limits below apply only while it is private, so re-scope this item before starting it.
+
 GitHub Actions minutes were free while the repository was public. A private repository on the free plan has a monthly allowance (2,000 minutes, per `staging_deploy_notes.md`). August 2026 used about 9,756 run-minutes (`ci_usage_reports/2026-08.md`). When the allowance runs out, GitHub stops every workflow, including the nightly stop update, the daily snapshot, the alerts and the only database backup. The free plan also has no branch protection on a private repository, so nothing now blocks a merge with failing or missing checks.
 
 Artifact storage is limited too. On 2026-12-23 the repository held 2,475 unexpired artifacts, about 1,382 MB, of which the 89 database backups are 143 MB. If that is over the plan's storage allowance (about 500 MB on the free plan, to be confirmed on the billing page), uploads fail, and the database backup is an upload.
@@ -9082,6 +9086,30 @@ E2E specs build one-off fixtures, and staging's positions do not cover every sta
 
 ---
 
+### BLG-GOV-447 — Review the speed and value of every CI check at post-ship closure
+**Priority:** P2 (Medium)
+**Type:** Governance / Process Improvement
+**Owner:** Head of Specs Team
+**Source:** User question after EPIC-07 (v9.21): who reviews whether slow checks are valid and improves them; filed at the user's request — 2026-12-29
+**Effort:** M (~1 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+No routine reviews how long the CI checks take or whether they are still worth running. `post_ship_closure.md` has no such step. `docs/ops/ci_pipeline_baseline.md` §8.2 sets limits (backend pytest: 300s, sustained across 3 consecutive runs), but §8.3 relies on someone measuring by hand. The backend suite averaged about 87s when §8.2 was written. On 2026-12-29, 9 of 10 successful `ci-tests.yml` pull-request runs took over 300s, and no item had been filed. The October 2026 runtime audit was a one-off, and the monthly usage reports count minutes without judging them.
+
+**Scope**
+- A read-only script that compares each workflow's recent run times with its limit and with the previous release
+- A mandatory post-ship step that runs it and files a backlog item for each sustained overrun
+- For each check, record what it caught this release, whether another check repeats it, and a decision: keep, change or remove. Removing or weakening a check needs the Director of Quality's agreement
+- Give every pull-request workflow a limit in `ci_pipeline_baseline.md` §8.2, which today covers only Playwright and pytest
+
+**Acceptance Criteria**
+- The closure record of the next release after this ships holds the timing table and a decision for each check
+- A test shows a sustained overrun is reported, and a single slow run is not
+- If timings cannot be read, the step says so and does not report a pass
+
+---
+
 ### BLG-BE-251 — Run the month-end exit check for the right day when the job starts late
 **Priority:** P1 (High)
 **Type:** Backend / Strategy Correctness
@@ -9194,6 +9222,34 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 **Acceptance Criteria**
 - A PR that changes only listed paths skips the measurement; one that also changes any unlisted file runs it
 - The Director of Quality's agreement is recorded with its date
+
+---
+
+### BLG-OPS-250 — Run the full backend test suite in parallel jobs, once per pull-request push
+**Priority:** P2 (Medium)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner; QA & Testing Owner
+**Source:** User question after EPIC-07 (v9.21), filed at the user's request — 2026-12-29
+**Effort:** M (~1 day)
+**Provisional-Target:** v9.22
+
+**Problem**
+Pytest Phase B (`ci-tests.yml`) runs about 6,000 tests one at a time against a real Postgres database. The test step took 379s in run 52512491410, over the 300s limit in `ci_pipeline_baseline.md` §8.2. The time is spread widely: the slowest file takes about 20s, so tuning single tests gives little. The coverage report runs the full suite twice more on each pull-request push (BLG-OPS-248).
+
+Phase B is also not a required check on `main`, so a pull request can merge while the full suite fails.
+
+**Scope**
+- Trial a split into 3 parallel jobs, each with its own database, and fix any test that depends on order (`test_service_coverage.py` is documented as having to run last)
+- Keep one final job under the current check name that passes only if every part passes, and still reports success when the suite is skipped for a docs-only change
+- Collect coverage in the same run, together with BLG-OPS-248; figures may shift slightly because this run uses a real database
+- Make the Phase B result a required check on `main`
+- Take account of ST-63 and ST-64 (EPIC-06, v9.21), which shorten the retry tests and print the slowest tests
+
+**Acceptance Criteria**
+- The parts together run the same tests as the single job did, shown by comparing the collected test lists
+- Phase B's wall-clock time is under 300s across 3 consecutive runs, with the before and after figures recorded
+- A deliberate failure in any one part fails the final check and blocks the merge
+- A docs-only pull request can still merge
 
 ---
 

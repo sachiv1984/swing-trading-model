@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.5
-**Last Updated:** 2026-12-23 (BLG-SEC-52 — §5.1 lists what must be done before the repository is public again); prior — 2026-12-23 (EPIC-03, v9.21 — the repository is private, so GitHub Pages is off); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §5.1 records the live checks; the access layer is in place); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-29 (BLG-SEC-52 — §5.1 records that the repository is public again); prior — 2026-12-23 (BLG-SEC-52 — §5.1 lists what must be done before the repository is public again); prior — 2026-12-23 (EPIC-03, v9.21 — the repository is private, so GitHub Pages is off); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-48 (ST-09, EPIC-02, v9.20); decision RISK-02, 2026-12-17 (`sprint_backlog.md` §Product Owner Sign-Off)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -144,6 +144,8 @@ Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. F
 
 **Later the same day:** the owner made the GitHub repository private, because database backups and one workflow's log held portfolio data that signed-in GitHub users could read. GitHub Pages switched off with it, so the old address now answers 404 instead of redirecting. **Do not make the repository public again before `BLG-SEC-52` is complete:** the change merged, the owner's key tested on an encrypted backup, and the older plain dumps and run logs deleted. Merging the change alone is not enough. `BLG-OPS-245` covers the CI minutes limit and the lost branch protection.
 
+**2026-12-29:** the repository is public again, by the owner's decision, although `BLG-SEC-52` is still open. That item records what was checked and what is left. GitHub Pages is still off (the old address answers 404).
+
 ## 6. Rollback
 
 - **API refuses legitimate calls:** remove `EDGE_SHARED_SECRET` from Render and redeploy. The API is then open to `X-API-Key` alone, as before v9.20.
@@ -153,6 +155,7 @@ Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. F
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.6 | 2026-12-29 | §5.1: the repository is public again, by the owner's decision, with BLG-SEC-52 still open. |
 | 1.5 | 2026-12-23 | BLG-SEC-52: §5.1 lists what must be done before the repository is public again. |
 | 1.4 | 2026-12-23 | The repository became private (owner's decision): §2, §5.1 and §6 say GitHub Pages is off, and §5.1 says what must ship before it is public again (BLG-SEC-52). |
 | 1.3 | 2026-12-23 | ST-26 (BLG-SEC-48, EPIC-03, v9.21): §5.1 records the live checks; §4 gains the v9.21 workflows and the site check. |
