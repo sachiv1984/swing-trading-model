@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.9
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §4: the scheduled calendar refresh is not in `api_call_log`); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §4: expected Alpha Vantage row); prior — 2026-12-23 (ST-15, EPIC-02, v9.21, BLG-OPS-244 — §5: daily alert for a provider feature with failures and no success, and for a stale Alpha Vantage calendar); prior history retained — see prior entries in version control
+**Version:** 1.10
+**Last Updated:** 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — §2: the unused Stooq and Twelve Data fetchers are gone); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §4: the scheduled calendar refresh is not in `api_call_log`); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §4: expected Alpha Vantage row); prior history retained — see prior entries in version control
 **Source:** ST-30 (`BLG-OPS-18`), EPIC-05, cycle `2026-10-16__release-v9.13`
 
 # Data Pipeline Cost Baseline
@@ -22,7 +22,7 @@ The gate for this item, Alpaca call instrumentation (`BLG-OPS-17`), shipped in v
 | Alpaca Paper Trading API | `alpaca_paper` | Free | $0 | — |
 | Yahoo Finance (chart API and `yfinance`) | `yahoo` | No account, no key | $0 | Unpublished; throttles or blocks at high volume |
 
-There is no newsapi.org account: news comes from Alpaca (`news_service.py`; `docs/operations/data_provider_risk_assessment.md` §1). Stooq and Twelve Data fetchers exist in the code but are not called.
+There is no newsapi.org account: news comes from Alpaca (`news_service.py`; `docs/operations/data_provider_risk_assessment.md` §1). The Stooq and Twelve Data fetchers, which nothing called, were deleted in v9.21.
 
 **The combined weekly cost baseline is therefore $0.00.** Every source is free at current usage, so dollars cannot show a change. The baseline that can is **call volume**. Volume is what free tiers limit and what Yahoo blocks on, and it is what any future per-call price would multiply.
 

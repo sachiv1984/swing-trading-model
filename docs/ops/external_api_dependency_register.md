@@ -1,8 +1,8 @@
 **Owner:** PMO Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §7: refusals from Render and the scheduled refresh); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage added; Yahoo session-token refusal added as YFM-04); prior — 2026-10-01 (ST-33, EPIC-05, v9.9, BLG-SPEC-168 — CFM-03's citation corrected from `BLG-BE-128` to the correct `BLG-BE-129`; documentation only); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — §2 describes Alpaca news, not newsapi.org; MIT-08: Stooq and Twelve Data are not fallbacks); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — §7: refusals from Render and the scheduled refresh); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage added; Yahoo session-token refusal added as YFM-04); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -53,37 +53,40 @@ This register documents all external API dependencies of the Momentum Trading As
 
 ---
 
-### 2. News API
+### 2. Alpaca News API
 
 | Field | Value |
 |-------|-------|
-| Service | News API (newsapi.org or equivalent) |
-| Type | Financial news aggregation API |
-| Usage | Fetching ticker-specific news for `GET /news/{ticker}` |
-| Auth | API key (see `external_api_credential_inventory.md`) |
-| SLA/uptime | No formal SLA; free tier enforces 100 requests/day cap |
+| Service | Alpaca Markets news (part of the Alpaca Market Data API) |
+| Type | Financial news headlines |
+| Usage | Up to 10 headlines per US ticker for `GET /news/{ticker}` and `GET /research/{ticker}` (`backend/services/news_service.py`). Display only: no rule reads them |
+| Endpoint(s) | `https://data.alpaca.markets/v1beta1/news` |
+| Auth | The same Alpaca key and secret as §1; there is no separate news key |
+| SLA/uptime | No formal SLA. Free with the Alpaca data plan, within its shared limit of 200 requests a minute |
 
 #### Known Failure Modes
 
 | ID | Mode | Description | Introduced |
 |----|------|-------------|------------|
-| NFM-01 | Rate limit exhaustion | Free tier cap of 100 requests/day. Under active use, limit can be reached during the trading day. | Operational observation |
-| NFM-02 | Ticker with no news | Some tickers return no articles; API returns empty `articles` array rather than an error. | Operational observation |
-| NFM-03 | API key expiry / plan downgrade | If the news API key is revoked or the account plan is downgraded, all news requests return 401. | Operational risk |
+| NFM-01 | Rate limit exhaustion | Headlines share the 200 requests a minute with prices and bars, so a screener run can use up the allowance. | Operational observation |
+| NFM-02 | No headlines | Alpaca has none for some US tickers, and none for any UK ticker. The service does not call Alpaca for UK tickers. | Operational observation |
+| NFM-03 | Alpaca key missing, revoked or refused | No headlines for any ticker. US prices and bars lose Alpaca at the same time (§1). | Operational risk |
 
 #### Mitigations in Place
 
 | ID | Mode Addressed | Mitigation |
 |----|---------------|------------|
-| MIT-04 | NFM-01 | `GET /news/{ticker}` endpoint handles 429 gracefully — returns empty array with a `source_note` field explaining rate limit. Frontend displays "News temporarily unavailable" rather than an error state. |
-| MIT-05 | NFM-02 | Empty `articles` array is handled by the frontend — shows "No recent news" state rather than a spinner or error. |
-| MIT-06 | NFM-03 | Credential inventory tracks key status. Rotation policy in `external_api_credential_inventory.md` covers provider key renewal. |
+| MIT-04 | NFM-01 | Up to 3 attempts with a growing wait on HTTP 429, then an empty list. |
+| MIT-05 | NFM-02 | An empty list shows "No recent news available" rather than an error. |
+| MIT-06 | NFM-03 | The service returns an empty list, so pages show the same "No recent news available" message. There is no other news source. |
+
+A failure and a ticker with no news look the same on the page; only the logs tell them apart.
 
 #### Monitoring Approach
 
-- News API failures are logged at WARNING level in Render logs
-- The `/health/detailed` endpoint does not currently probe the news API (non-critical path)
-- Manual monitoring: check Render logs if users report missing news
+- Failed news calls are logged at WARNING level in Render logs (a 403 at ERROR)
+- Every call is counted under `alpaca_news` in `GET /ops/api-call-attribution`
+- `/health/detailed` does not probe the news endpoint (non-critical path)
 
 ---
 
@@ -112,13 +115,13 @@ This register documents all external API dependencies of the Momentum Trading As
 | ID | Mode Addressed | Mitigation |
 |----|---------------|------------|
 | MIT-07 | YFM-03 | `backend/utils/upstream_call.py` configures a distinct, longer timeout (`yfinance_history`, 15s) for history-shaped calls, separate from the standard `yfinance` timeout (10s), plus bounded retry via `retry_with_backoff` (BLG-BE-71, BLG-BE-122). |
-| MIT-08 | YFM-01, YFM-02 | `screener_data_service.py` falls back to Stooq and Twelve Data as secondary/tertiary tiers when a yfinance call fails or returns empty data — not a fix for the root cause, but bounds its blast radius on the screener path. |
+| MIT-08 | YFM-01, YFM-02 | None for UK tickers: Yahoo is the only UK source, so a failed call leaves the ticker out of that screener run. For US tickers Yahoo is itself the fallback, after Alpaca (`fetch_ohlcv` in `screener_data_service.py`). Stooq and Twelve Data are not fallbacks: nothing called their fetchers, which were deleted in v9.21, because Stooq timed out from Render and Twelve Data needs a paid plan for London prices. |
 | MIT-18 | YFM-04 | When `Ticker.info` fails, sectors come from Yahoo's search endpoint, which needs no token. US earnings dates come from Alpha Vantage (§7). `provider-outage-check.yml` sends a Telegram message while the refusal lasts. |
 
 #### Monitoring Approach
 
-- yfinance call failures are logged at WARNING level; the fallback-tier activation (Stooq/Twelve Data) is itself a signal that yfinance degraded
-- No dedicated `/health` probe for yfinance specifically — failures surface indirectly via screener data staleness or fallback-tier usage in logs
+- yfinance call failures are logged at WARNING level
+- No dedicated `/health` probe for yfinance specifically — failures surface indirectly via screener data staleness; `provider-outage-check.yml` alerts on a provider with no successful calls
 
 ---
 
@@ -215,7 +218,7 @@ This register documents all external API dependencies of the Momentum Trading As
 |----|---------------|------------|
 | MIT-15 | RFM-01 | `docs/ops/synthetic_uptime_monitor_confirmation_2026-09-16.md`'s synthetic-monitor workflow (`health-check-alert.yml`) periodically probes `GET /health` and alerts via Telegram on failure, surfacing a cold-start-induced slow/failed response the same way it would a genuine outage. |
 | MIT-16 | RFM-02 | CI (`ci-tests.yml` and sibling workflows) runs the full test suite against the same `requirements.txt` before merge, catching most dependency-resolution failures before they reach a Render deploy. |
-| MIT-17 | RFM-03 | Not directly mitigated at the Render layer — addressed indirectly via yfinance's own fallback tiers (MIT-08 above). |
+| MIT-17 | RFM-03 | Not mitigated at the Render layer. US prices and bars use Alpaca first. UK prices and bars, GBP/USD and the FTSE regime depend on Yahoo alone (MIT-08 above). |
 
 #### Monitoring Approach
 

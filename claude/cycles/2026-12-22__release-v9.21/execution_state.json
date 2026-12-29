@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T11:20:02Z",
+  "last_updated_utc": "2026-12-29T11:20:48Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1762,7 +1762,7 @@
         "ST-69": {
           "title": "Correct the external API dependency register and credential inventory for Alpaca news and the inactive Stooq and Twelve Data fetchers",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2478,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1778,7 +1778,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (grep: nothing calls either fetcher except two timeout tests; no code reads NEWS_API_KEY; news_service.py uses the Alpaca key and data.alpaca.markets); 17 done (api_attribution.py keeps the stooq and twelve_data host names, because the ops contract lists them and stored call rows may carry them); 1 done (cost tier read from ALPACA_DATA_FEED default iex); others N/A (dead code removal and documentation)."
         },
         "ST-70": {
           "title": "Document the unknown-regime response shapes on three endpoints, and drop the unruled branches from two page specs",

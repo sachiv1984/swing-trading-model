@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; created 2026-12-23); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — News API key retired; Alpaca entry: cost tier added, variable names corrected); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -24,10 +24,11 @@ This document is the authoritative inventory of all external API credentials use
 | Field | Value |
 |-------|-------|
 | Service | Alpaca Markets |
-| Purpose | Live and paper trading operations; real-time market data (prices, bars) |
+| Purpose | Live and paper trading operations; market data (prices, bars); US news headlines |
 | Credential type | API Key + Secret pair |
 | Scope | Paper Trading or Live Trading (whichever is active) — read positions, place/cancel orders, stream prices |
-| Storage location | Render environment variables: `ALPACA_API_KEY` (key ID) and `ALPACA_API_SECRET` (secret) |
+| Cost tier | Free, while `ALPACA_DATA_FEED` is unset or `iex` (`alpaca_service.py`). `sip` needs a paid Alpaca data plan |
+| Storage location | Render environment variables: `APCA_API_KEY_ID` (key ID) and `APCA_API_SECRET_KEY` (secret) |
 | Rotation policy | `docs/ops/alpaca_key_rotation_policy.md` — every 90 days or on suspected compromise |
 | Last rotated | Unknown (pre-inventory baseline) |
 | Rotation due | 90 days from last rotation |
@@ -35,19 +36,9 @@ This document is the authoritative inventory of all external API credentials use
 
 ---
 
-### 2. News API Key
+### 2. News API Key (retired)
 
-| Field | Value |
-|-------|-------|
-| Service | News API (newsapi.org or equivalent) |
-| Purpose | Fetching financial news articles for ticker-specific news feed (`GET /news/{ticker}`) |
-| Credential type | API Key |
-| Scope | Read-only — fetch news articles by query/ticker |
-| Storage location | Render environment variable: `NEWS_API_KEY` |
-| Rotation policy | Rotate every 90 days or on suspected compromise. Follow the same step-by-step structure as `alpaca_key_rotation_policy.md` (Steps 1–5, adapted for the news API provider's dashboard) |
-| Last rotated | Unknown (pre-inventory baseline) |
-| Rotation due | 90 days from last rotation |
-| Notes | Free tier rate limits apply. Key is provider-specific — check provider dashboard for rotation procedure. |
+Retired 2026-12-29. `NEWS_API_KEY` (newsapi.org) is not read by any code: headlines come from Alpaca with the key in entry 1. If the variable is still set on Render staging or production, delete it there and revoke the key at the provider.
 
 ---
 

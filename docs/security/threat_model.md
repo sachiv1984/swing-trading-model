@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
 **Class:** Class 2 (Reference Document / Security Policy)
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-23 (BLG-SEC-52 — CI/CD row: new dumps are encrypted and logs no longer hold portfolio values); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — the access layer is live; database dumps and run logs on GitHub added to the CI/CD row); prior — 2026-12-18 (ST-09/ST-11, EPIC-02, v9.20 — access layer (BLG-SEC-48) and Supabase REST/RLS (BLG-BE-247) attack-surface rows; mitigation line); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — news comes from Alpaca; `NEWS_API_KEY` retired); prior — 2026-12-23 (BLG-SEC-52 — CI/CD row: new dumps are encrypted and logs no longer hold portfolio values); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — the access layer is live; database dumps and run logs on GitHub added to the CI/CD row); prior history retained — see prior entries in version control
 **Story:** ST-17 (BLG-OPS-71, EPIC-03, v6.8)
 
 ---
@@ -35,10 +35,10 @@ FastAPI backend (Render) + React SPA frontend (Cloudflare Worker behind Cloudfla
 | Alpaca API | Trading data + order placement (paper and, per credential scope, potentially live) | `APCA_API_KEY_ID`/`APCA_API_SECRET_KEY`, Render env vars. |
 | Anthropic Claude API | AI briefing/chat/thesis generation | `ANTHROPIC_API_KEY`, Render env var; cannot be scope-restricted at the Anthropic platform level (confirmed in `docs/security/anthropic_api_key_scope_review.md`) — app-level cost audit logging (`claude_audit_log`) is the primary compensating control. |
 | Yahoo Finance (yfinance) | Historical OHLCV / price data | No credential — public data source; risk is availability/data-integrity, not confidentiality. |
-| News API | Ticker news headlines | `NEWS_API_KEY`, read-only scope. |
+| Alpaca News API | Ticker news headlines (US) | The Alpaca key above; no separate news credential (`NEWS_API_KEY` retired 2026-12-29, read by no code). |
 | Telegram Bot API | Outbound-only alert/digest delivery | `TELEGRAM_BOT_TOKEN` + fixed `TELEGRAM_CHAT_ID`; no inbound webhook configured — confirmed no read/admin Telegram calls exist in `si05_digest_service.py`. |
 | CI/CD (GitHub Actions) | Deploys to Render, runs secret-scanning, dependency audits. Also holds daily production database dumps (90 days), encrypted to the owner's key from BLG-SEC-52 on, and run logs, which no longer print portfolio values. | GitHub-native auth; secrets stored as GitHub Actions secrets, not in the repo. Dumps and logs from before the change are unencrypted. They were readable by signed-in GitHub users until the repository became private on 2026-12-23, and its visibility is their only protection until they are deleted. |
-| Render environment variables | Holds all 7 inventoried credentials (see `docs/security/api_key_security_register.md`, updated to add the Telegram entry as part of this review) | Render account access is the single point of credential exposure if compromised. |
+| Render environment variables | Holds the inventoried credentials (see `docs/security/api_key_security_register.md`, updated to add the Telegram entry as part of this review) | Render account access is the single point of credential exposure if compromised. |
 
 ---
 
@@ -46,7 +46,7 @@ FastAPI backend (Render) + React SPA frontend (Cloudflare Worker behind Cloudfla
 
 | Data | Sensitivity | Notes |
 |---|---|---|
-| API keys / secrets (`API_KEY`, `APCA_*`, `ANTHROPIC_API_KEY`, `DATABASE_URL`, `NEWS_API_KEY`, `TELEGRAM_BOT_TOKEN`) | **CRITICAL** | Direct financial/billing exposure if leaked (Alpaca = real trading capability if a live key is ever used; Anthropic/News = billing exposure). Inventoried in `api_key_security_register.md`. |
+| API keys / secrets (`API_KEY`, `APCA_*`, `ANTHROPIC_API_KEY`, `DATABASE_URL`, `TELEGRAM_BOT_TOKEN`) | **CRITICAL** | Direct financial/billing exposure if leaked (Alpaca = real trading capability if a live key is ever used; Anthropic = billing exposure). Inventoried in `api_key_security_register.md`. |
 | Position data, stop levels, P&L, cash balances | **HIGH** | Financial data; no PII attached (confirmed no name/email/IP columns exist anywhere in the schema per `red_flag_journal_security_review.md` §2), but reveals real trading capital and strategy performance. |
 | Trade plan private fields (`setup_thesis`, `entry_rationale`, `stop_level`, `r_target`, `early_exit_conditions`) | **HIGH** | Classified as proprietary strategy IP in `docs/specs/security/trade_plan_data_sensitivity.md`, which is the canonical tiering document for this data (Public/Internal/Private) — this threat model defers to it rather than duplicating its tiers. |
 | Signals, screener results, market regime data | **MEDIUM** | Derived from public market data; sensitive mainly as a signal of what the system is watching, not independently exploitable. |

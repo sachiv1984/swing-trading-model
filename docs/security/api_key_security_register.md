@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.14
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key entry added; created 2026-12-23); prior history retained — see prior entries in version control
+**Version:** 1.15
+**Last Updated:** 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — entry 4: News API key retired, no code reads it); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01: entry #4 updated)
 
 ---
@@ -72,20 +72,9 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 
 ---
 
-### 4. News API Key
+### 4. News API Key (retired)
 
-| Field | Value |
-|-------|-------|
-| Key name | News API Key |
-| Env var | `NEWS_API_KEY` |
-| Purpose | Fetching financial news articles for ticker-specific news feed (`GET /news/{ticker}`) |
-| Scope | Read-only — fetch news articles by query/ticker |
-| Storage location | Render environment variables (staging and production services) |
-| Rotation cadence | Annual minimum (12 months) |
-| Rotation procedure | Follow general procedure in `docs/ops/api_key_rotation_policy.md`; adapt Steps 1–5 for the news API provider's dashboard |
-| Last rotation date | 2026-09-14 (ST-27, EPIC-05, v9.3, DEL-20260910-01 — rotation drill) |
-| Next rotation due | 2027-09-14 |
-| Notes | Free tier rate limits apply. Provider-specific dashboard for rotation. Rotation drill performed 2026-09-14 confirming the General Procedure works as written for this credential — see `docs/ops/api_key_rotation_policy.md` §Rotation Drill History. |
+Retired 2026-12-29. No code reads `NEWS_API_KEY`: headlines come from Alpaca with its own key. It has no rotation due. If the variable is still set on Render staging or production, delete it there and revoke the key at the provider. Its last rotation was the drill of 2026-09-14 (`docs/ops/api_key_rotation_policy.md` §Rotation Drill History).
 
 ---
 

@@ -293,38 +293,16 @@ class TestAiChatRetryAndTimeout:
 # ---------------------------------------------------------------------------
 
 class TestST07NewProviderConfig:
-    @pytest.mark.parametrize("provider,expected", [("stooq", 5), ("twelve_data", 15), ("telegram", 10)])
+    @pytest.mark.parametrize("provider,expected", [("telegram", 10)])
     def test_get_timeout_new_provider(self, provider, expected):
         assert get_timeout(provider) == expected == UPSTREAM_TIMEOUTS[provider]
 
-    @pytest.mark.parametrize("provider", ["stooq", "twelve_data", "telegram"])
+    @pytest.mark.parametrize("provider", ["telegram"])
     def test_new_providers_have_no_retry_budget(self, provider):
         """Config-only migration (AC bullet 2: no behaviour change to
         already-working fallback/rate-limit logic) — deliberately no
         retry budget added for these providers."""
         assert provider not in UPSTREAM_RETRY_BUDGETS
-
-
-class TestST07ScreenerFallbackTiersUseConfiguredTimeout:
-    def test_twelve_data_uses_configured_timeout(self):
-        import services.screener_data_service as svc
-
-        svc._TWELVE_DATA_API_KEY = "test-key"
-        mock_resp = MagicMock(status_code=500, text="error")
-        with patch.object(svc.requests, "get", return_value=mock_resp) as mock_get, \
-             patch.object(svc, "_twelve_data_rate_wait", lambda: None):
-            svc._twelve_data_fetch_ohlcv("AAPL", 30)
-
-        assert mock_get.call_args.kwargs["timeout"] == get_timeout("twelve_data")
-
-    def test_stooq_uses_configured_timeout(self):
-        import services.screener_data_service as svc
-
-        mock_resp = MagicMock(status_code=500, text="error")
-        with patch.object(svc.requests, "get", return_value=mock_resp) as mock_get:
-            svc._stooq_fetch_ohlcv("AZN.L", 30)
-
-        assert mock_get.call_args.kwargs["timeout"] == get_timeout("stooq")
 
 
 class TestST07DirectYahooCallSitesUseConfiguredTimeout:
