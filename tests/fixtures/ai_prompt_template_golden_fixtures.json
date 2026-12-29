@@ -19,8 +19,8 @@
     "generate-plan system (POST /trade-plans/generate-plan)": {
       "file": "backend/services/gemini_service.py",
       "constant": "_FULL_PLAN_SYSTEM",
-      "prompt_version": "v3.0",
-      "sha256": "d2a13f9ef993e24067e0dffe1fd548bbbdef6356b5b1312be66fb99adffb0145"
+      "prompt_version": "v3.1",
+      "sha256": "9bf4c7d3519749621cd00883283b6b21937e6cb5a4aaf01bb1f5d2ddde51cfc7"
     },
     "debrief focus_area system (POST /trades/{id}/debrief)": {
       "file": "backend/services/debrief_service.py",

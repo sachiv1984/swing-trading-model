@@ -77,7 +77,7 @@ class TestCallClaudeRetryBackoff:
         # retry_with_backoff never sleeps; no need to patch time.sleep.
         mock_client = _mock_anthropic_client([_usage_response("hello")])
         with patch.object(anthropic, "Anthropic", return_value=mock_client):
-            text, usage = gemini_service._call_claude("prompt")
+            text, _usage, _stop = gemini_service._call_claude("prompt")
         assert text == "hello"
         assert mock_client.messages.create.call_count == 1
 
@@ -85,7 +85,7 @@ class TestCallClaudeRetryBackoff:
         mock_client = _mock_anthropic_client([_timeout_error(), _usage_response("hello")])
         with patch.object(anthropic, "Anthropic", return_value=mock_client), \
              patch("utils.retry.time.sleep", lambda *_: None):
-            text, usage = gemini_service._call_claude("prompt")
+            text, _usage, _stop = gemini_service._call_claude("prompt")
         assert text == "hello"
         assert mock_client.messages.create.call_count == 2
 
@@ -93,7 +93,7 @@ class TestCallClaudeRetryBackoff:
         mock_client = _mock_anthropic_client([_rate_limit_error(), _usage_response("hello")])
         with patch.object(anthropic, "Anthropic", return_value=mock_client), \
              patch("utils.retry.time.sleep", lambda *_: None):
-            text, usage = gemini_service._call_claude("prompt")
+            text, _usage, _stop = gemini_service._call_claude("prompt")
         assert text == "hello"
         assert mock_client.messages.create.call_count == 2
 
@@ -101,7 +101,7 @@ class TestCallClaudeRetryBackoff:
         mock_client = _mock_anthropic_client([_server_error(), _server_error(), _usage_response("hello")])
         with patch.object(anthropic, "Anthropic", return_value=mock_client), \
              patch("utils.retry.time.sleep", lambda *_: None):
-            text, usage = gemini_service._call_claude("prompt")
+            text, _usage, _stop = gemini_service._call_claude("prompt")
         assert text == "hello"
         assert mock_client.messages.create.call_count == 3  # max_attempts=3, succeeds on the last
 
@@ -109,7 +109,7 @@ class TestCallClaudeRetryBackoff:
         mock_client = _mock_anthropic_client([_connection_error(), _usage_response("hello")])
         with patch.object(anthropic, "Anthropic", return_value=mock_client), \
              patch("utils.retry.time.sleep", lambda *_: None):
-            text, usage = gemini_service._call_claude("prompt")
+            text, _usage, _stop = gemini_service._call_claude("prompt")
         assert text == "hello"
         assert mock_client.messages.create.call_count == 2
 

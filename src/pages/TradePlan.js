@@ -403,6 +403,8 @@ export default function TradePlan() {
   const [feedbackJustGiven, setFeedbackJustGiven] = useState(false);
   const hasUnsavedAiChanges = useRef(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
+  // BLG-FE-287: "Improve with AI" got no draft back; shown until the next attempt.
+  const [aiDraftFailed, setAiDraftFailed] = useState(false);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const [abandonReason, setAbandonReason] = useState("");
   const [abandonReasonTouched, setAbandonReasonTouched] = useState(false);
@@ -1282,7 +1284,8 @@ export default function TradePlan() {
               </button>
               {/* ST-12 (BLG-OPS-213, v9.16): no client-side key check. The
                   backend holds ANTHROPIC_API_KEY; POST /trade-plans/generate-plan
-                  answers available:false without it, and nothing changes. */}
+                  answers available:false without it, and the message below
+                  shows (BLG-FE-287). */}
               {form.ticker && (
                 <button
                   type="button"
@@ -1291,6 +1294,8 @@ export default function TradePlan() {
                   className="flex items-center gap-1 text-xs text-cyan-700 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={async () => {
                     setIsAiLoading(true);
+                    setAiDraftFailed(false);
+                    let drafted = false;
                     try {
                       const res = await apiFetch(`${API_BASE}/trade-plans/generate-plan`, {
                         method: "POST",
@@ -1338,8 +1343,12 @@ export default function TradePlan() {
                         setIsClaudeDraft(true);
                         setFeedbackJustGiven(false);
                         hasUnsavedAiChanges.current = true;
+                        drafted = true;
                       }
-                    } catch (_) {}
+                    } catch (_) {
+                      // Shown by the message below.
+                    }
+                    setAiDraftFailed(!drafted);
                     setIsAiLoading(false);
                   }}
                 >
@@ -1349,6 +1358,11 @@ export default function TradePlan() {
               )}
             </div>
           </div>
+          {aiDraftFailed && (
+            <p role="alert" data-testid="ai-draft-error" className="text-sm text-rose-700 dark:text-rose-400">
+              AI drafting is unavailable right now. The form was not changed.
+            </p>
+          )}
           {isClaudeDraft && (
             <div className="flex items-center gap-3" data-testid="thesis-feedback-control">
               {form.thesis_feedback && feedbackJustGiven ? (
