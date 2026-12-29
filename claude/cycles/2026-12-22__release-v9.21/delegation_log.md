@@ -228,4 +228,4 @@ Last Updated: 2026-12-23
 - **Spec reference:** `data_model.md` DS-51
 - **Unblock criteria:** a dated ruling, then the back-fill run by the user (the engine's production access is read-only).
 - **Commit format required:** `[EPIC-05][ST-44] <description>` pushed to `exec/2026-12-22__release-v9.21/EPIC-05`
-- **Status:** Ruled in session 2026-12-24: prepare one SQL statement, limited to the 6 rows, with an undo, for the user to run. Not run yet
+- **Status:** Ruled in session 2026-12-24: prepare one SQL statement, limited to the 6 rows, with an undo, for the user to run. Run by the user in production 2026-12-29; 6 rows confirmed by a read-only count

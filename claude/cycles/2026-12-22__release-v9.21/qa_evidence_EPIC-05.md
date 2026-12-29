@@ -58,4 +58,5 @@ Last Updated: 2026-12-29
     - The staging deploy of `ee1a8098b` timed out (workflow run 52493666948), and the old backend code answered the first two re-runs, although Render listed the new commit as live. Those results were discarded. The redeploy (run 52497341570) succeeded and passed all 4 smoke checks.
   - **BLG-TECH-29 (ST-52): Pass** (2026-12-29). Staging design check of the animations by the user, as Head of UX & Design. The user noted that pages with data load slowly.
   - **BLG-TECH-30 (ST-53): Pass** (2026-12-29). Staging design check of the icons in light and dark mode by the user, as Head of UX & Design.
-  - **Still open:** the ST-44 back-fill.
+  - **ST-44 back-fill: done** (2026-12-29). The user ran it in production; a read-only count then returned 6 (`data_model.md` DS-51).
+  - **Still open:** none.

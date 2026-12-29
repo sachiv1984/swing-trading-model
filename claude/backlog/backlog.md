@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (staging checks — BLG-TECH-25, BLG-TECH-29, BLG-TECH-30 and BLG-BE-256 completed; BLG-BE-255 raised to P2); prior — 2026-12-29 (session — 1 new item(s) added: BLG-AI-53; BLG-BE-220 progress noted); prior — 2026-12-29 (PR #2514 merged — BLG-FE-287 completed, BLG-BE-256 awaiting its staging check); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-257); prior — 2026-12-29 (staging checks — BLG-TECH-25, BLG-TECH-29, BLG-TECH-30 and BLG-BE-256 completed; BLG-BE-255 raised to P2); prior — 2026-12-29 (session — 1 new item(s) added: BLG-AI-53; BLG-BE-220 progress noted); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9385,5 +9385,29 @@ On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $2
 **Acceptance Criteria**
 - Tests: both sentences above fail the check, and "Entry is planned at $250.0" and "Exit at the $235.0 stop" pass
 - 10 real AI drafts for Breakout plans with prices and no signal, run on staging, contain neither problem; the results are in the QA evidence log of the cycle that does the work
+
+---
+
+### BLG-BE-257 — Find and fix the slow data loading on staging and the live app
+**Priority:** P2 (Medium)
+**Type:** Backend / Performance
+**Owner:** Head of Engineering; Infrastructure & Operations Owner
+**Source:** User report during the BLG-TECH-29 staging check; draft approved by the user — 2026-12-29
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.22
+
+**Problem**
+Pages with data load slowly. On staging on 2026-12-29, with the backend awake, the main pages took 4.5s to over 18s to finish loading. Single reads are slow on their own (`GET /positions` 6.0s, `GET /portfolio` 4.2s). `GET /health` took about 2.4s, against a p50 of 233ms on 2026-04-16 (`api_performance_baseline.md` §10); production took about 0.5s. The cause is not confirmed. `get_db()` opens a new connection per call, and `GET /positions` fetches live prices one position at a time.
+
+**Scope**
+- Time each step of the slowest reads (connecting, queries, live prices) on staging and production, and find what changed since April
+- Check that staging still uses the Supabase connection pooler
+- Fix the largest cause; consider sharing one connection per request and fetching prices in parallel
+- Leave out the free plan's sleep after 15 idle minutes, which was accepted on 2026-12-22
+
+**Acceptance Criteria**
+- The cause is recorded in `api_performance_baseline.md`, with timings for each step on staging and production
+- On staging, awake, the p50 of 7 samples is under 1s for `GET /health` and under 2s for `GET /positions` and `GET /portfolio`
+- On staging, awake, Dashboard, Positions and Performance finish loading within 5s in 3 loads out of 3
 
 ---

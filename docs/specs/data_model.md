@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.85
-**Last Updated:** 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: only a run with the §8.4 settings writes a marker; no schema change); prior — 2026-12-23 (ST-28, EPIC-03, v9.21, BLG-BE-247 — DS-46 live reads on production and staging; no schema change); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — DS-50: the scheduled refresh is a second writer; no schema change); prior history retained — see prior entries in version control
+**Version:** 2.87
+**Last Updated:** 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed; no schema change); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: only a run with the §8.4 settings writes a marker; no schema change); prior — 2026-12-23 (ST-28, EPIC-03, v9.21, BLG-BE-247 — DS-46 live reads on production and staging; no schema change); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -4418,7 +4418,7 @@ FROM us_earnings_calendar;
 
 - **Finding a trade's events:** match `position_id`, or `context.plan_id` against the plans linked to the position (an override only while that plan's `pre_entry_override_acknowledged` is true). Never match by ticker alone.
 - **`checklist_skipped` is not set by linking** because `metrics_definitions.md` §Rules Followed reads a linked plan's saved checklist, and counts a position-linked event only once no plan is left.
-- **Overrides written before v9.21 have no `plan_id`**, so linking cannot reach them. Production, read 2026-12-24: 14 rows, all `trade_plan` overrides from 2026-05-26 to 2026-08-07, all with a `NULL` position. 6 of them were written within a second of saving a plan that is now linked to a position. The back-fill of those 6 is approved (`DEL-20261224-04`) and not run yet; the owner runs the SQL below.
+- **Overrides written before v9.21 have no `plan_id`**, so linking cannot reach them. Production, read 2026-12-24: 14 rows, all `trade_plan` overrides from 2026-05-26 to 2026-08-07, all with a `NULL` position. 6 of them were written within a second of saving a plan that is now linked to a position. The back-fill of those 6 is approved (`DEL-20261224-04`); the owner ran it on 2026-12-29 (Live Confirmation below).
 
 ```sql
 -- Back-fill: matches an override to the plan saved within one second of it. Expect UPDATE 6.
@@ -4439,8 +4439,10 @@ UPDATE red_flag_events SET position_id = NULL, context = context - 'plan_id' - '
 WHERE context->>'backfilled' = 'DEL-20261224-04';
 ```
 
+- **Live Confirmation — production, applied 2026-12-29 by the owner.** The same `UPDATE` was run inside a `DO` block that raises an error, and so changes nothing, unless exactly 6 rows match. It returned "Success. No rows returned". A read-only count of rows with `context->>'backfilled' = 'DEL-20261224-04'` then returned 6. Do not run it again: it now matches 0 rows.
+
 ---
 
-**Document Version:** 2.86
+**Document Version:** 2.87
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — DS-51: red_flag_events.position_id lifecycle (v2.86))
+**Last Review:** 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed (v2.87))
