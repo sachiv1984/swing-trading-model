@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.60.0
-**Last Updated:** 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior — 2026-12-29 (BLG-FE-376 — v9.21.0 entry: ai_endpoints.md v1.49); prior — 2026-12-24 (EPIC-05, v9.21 — v9.21.0 entry: signal_endpoints.md v1.16, position_endpoints.md v2.31.0, red_flag_journal.md v1.3.0, trade_endpoints.md v2.14.0, reports_endpoints.md v0.24); prior history retained — see prior entries in version control
+**Version:** 1.61.0
+**Last Updated:** 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior — 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior — 2026-12-29 (BLG-FE-376 — v9.21.0 entry: ai_endpoints.md v1.49); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,70 @@ Rules:
 ---
 
 ## v9.21.0 (2026-12-22 — Release v9.21)
+
+### position_endpoints.md — v2.31.2 (UPDATED)
+
+**EPIC:** EPIC-07
+**ST:** ST-70
+
+| Change | Details |
+|--------|---------|
+| Documentation: POST /positions/risk-off-alerts | `us_regime_status`, `uk_regime_status`, the null flags and the unknown-regime rule are documented. No behaviour change (BLG-SPEC-210). |
+| Documentation: GET /positions/analyze | Every `market_regime` field is listed, with the unknown case. No behaviour change. |
+
+### signal_endpoints.md — v1.17 (UPDATED)
+
+**EPIC:** EPIC-07
+**ST:** ST-70
+
+| Change | Details |
+|--------|---------|
+| Documentation: POST /signals/generate | `market_regime` flags can be `null`; an unknown market gets no entry signals. No behaviour change (BLG-SPEC-210). |
+
+### strategy_version_comparison_contract.md — v0.2.2 (UPDATED)
+
+**EPIC:** EPIC-07
+**ST:** ST-72
+
+| Change | Details |
+|--------|---------|
+| Documentation: GET /analytics/strategy-version-comparison | `win_rate` is defined by `pnl > 0`, as the code computes it. No behaviour change (BLG-SPEC-212). |
+
+### ai_endpoints.md — v1.50 (UPDATED)
+
+**EPIC:** EPIC-07
+**ST:** ST-71
+
+| Change | Details |
+|--------|---------|
+| Documentation: AI endpoint lists | The retired `generate-thesis` endpoint is out of the live lists; the monthly P&L narrative is in. No behaviour change (BLG-SPEC-211). |
+
+### trade_plan_endpoints.md — v0.25 (UPDATED)
+
+**EPIC:** EPIC-07
+**ST:** ST-71
+
+| Change | Details |
+|--------|---------|
+| Documentation: POST /trade-plans, PUT /trade-plans/{id} | The provenance fields name only `generate-plan`. No behaviour change (BLG-SPEC-211). |
+
+### position_endpoints.md — v2.31.1 (UPDATED)
+
+**EPIC:** EPIC-07
+**ST:** ST-75
+
+| Change | Details |
+|--------|---------|
+| Documentation: GET /positions | `pnl_percent` is the native price change since entry, before fees and exchange rates. No behaviour change (BLG-SPEC-219). |
+
+### portfolio_endpoints.md — v2.16.1 (UPDATED)
+
+**EPIC:** EPIC-07
+**ST:** ST-75
+
+| Change | Details |
+|--------|---------|
+| Documentation: GET /portfolio | `pnl_pct` is the native price change; `GET /trades` uses a different basis. No behaviour change (BLG-SPEC-219). |
 
 ### ai_thesis_generation.md — v2.3.0 (UPDATED)
 

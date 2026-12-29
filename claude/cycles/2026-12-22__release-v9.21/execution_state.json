@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T11:33:20Z",
+  "last_updated_utc": "2026-12-29T11:36:12Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1783,7 +1783,7 @@
         "ST-70": {
           "title": "Document the unknown-regime response shapes on three endpoints, and drop the unruled branches from two page specs",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2481,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1799,7 +1799,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (check_market_regime, the risk-off job and the signal service all return null flags for an unknown market; the job leaves its positions' flags unchanged); 8 done (Card 4 was removed in v9.15 and is now marked as history; its unknown text is still live on the Today list and Signals page); others N/A (documentation)."
         },
         "ST-71": {
           "title": "Remove the retired generate-thesis endpoint from live documents",
@@ -1825,7 +1825,7 @@
         "ST-72": {
           "title": "Strategy version comparison contract defines `win_rate` by R, the code by P&L",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2482,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1841,7 +1841,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (get_version_trade_metrics counts pnl > 0 over all closed trades in the window, 4 decimal places, None when there are none); others N/A (documentation)."
         },
         "ST-73": {
           "title": "Effort-weighted PVR weighs every hour-scale estimate at 0.15 days, including `M (~10 hrs)`",
@@ -1909,7 +1909,7 @@
         "ST-76": {
           "title": "List \"Daily Monitor\" as a secondary button in design_system.md",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2486,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1925,7 +1925,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (positions.md v2.24 puts Daily Monitor in the page header as a secondary button); others N/A (documentation)."
         }
       }
     },

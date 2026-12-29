@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.16
-**Last Updated:** 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — `POST /signals/rebalance-exit` finds the month-end from each market's exchange calendar); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — a non-default POST /signals/generate run no longer sets the month-end ranking); prior — 2026-12-23 (hotfix, BLG-BE-251 — `POST /signals/rebalance-exit` evaluates the month-end when its job starts late, catches up a missed one for 7 days and evaluates each once); prior history retained — see prior entries in version control
+**Version:** 1.17
+**Last Updated:** 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — `market_regime` flags can be null on `POST /signals/generate`); prior — 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — `POST /signals/rebalance-exit` finds the month-end from each market's exchange calendar); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — a non-default POST /signals/generate run no longer sets the month-end ranking); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -107,6 +107,7 @@ Response uses the standard success envelope from **conventions.md**.
 
 | Field | Notes |
 |-------|-------|
+| `market_regime.spy_risk_on`, `market_regime.ftse_risk_on` | `boolean` \| `null`. `null` when that market's index could not be measured. A market that is unknown gets no new entry signals, the same as risk-off (`strategy_rules.md` §4.2.1). |
 | `suggested_shares` | Always an integer (whole shares). Fractional share sizing is not supported in signal generation. Actual position entry via `POST /portfolio/position` supports fractional shares. For a new signal it is the largest whole number of shares whose `total_cost` (fees included) is within `allocation_gbp`: `floor(allocation_gbp / price_gbp)`, less one share at a time until the fees fit. Because the weights sum to 1.0, the batch's summed `total_cost` never exceeds the available cash (v1.12, BLG-BE-178). |
 | `current_price` | Native currency price at signal generation time. Point-in-time — will diverge from live price as time passes. Do not use as a live price |
 | `price_gbp` | GBP equivalent at signal generation time. Point-in-time |
@@ -378,6 +379,7 @@ Errors use the standard error envelope from **conventions.md**.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.17 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): `POST /signals/generate` — the `market_regime` flags can be `null`; an unknown market gets no entry signals. No behaviour change. |
 | 1.16 | 2026-12-24 | ST-45 (EPIC-05, v9.21, BLG-BE-187): `POST /signals/rebalance-exit` uses the NYSE and London Stock Exchange calendars, holidays included, to find each market's last trading day of the month; it skipped weekends only. No schema change |
 | 1.15 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-BE-207): `POST /signals/generate` writes the completion marker only for a run with the default `lookback_days` and `top_n`. |
 | 1.14 | 2026-12-23 | Hotfix (BLG-BE-251): `POST /signals/rebalance-exit` evaluates the latest month-end whose 22:45 UTC job time has passed, up to 7 days ago, once (`already_evaluated: true` afterwards), and skips positions opened after it. `POST /signals/generate` leaves an `exit_rebalance` row of the same date unchanged while the ticker is held, and replaces it once it is not. API Contracts & Documentation Owner. |

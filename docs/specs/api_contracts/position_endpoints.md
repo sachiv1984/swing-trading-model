@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.31.1
-**Last Updated:** 2026-12-29 (ST-75, EPIC-07, v9.21, BLG-SPEC-219 — `pnl_percent` is the native price change since entry; wording only); prior — 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — `next_rebalance_date` and `trading_days_to_rebalance` follow exchange holidays); prior — 2026-12-23 (ST-02, EPIC-01, v9.21 — GET /positions gains stop_distance_r; a null trailing stop no longer fails the request); prior history retained — see prior entries in version control
+**Version:** 2.31.2
+**Last Updated:** 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — unknown market regime documented on risk-off-alerts and analyze); prior — 2026-12-29 (ST-75, EPIC-07, v9.21, BLG-SPEC-219 — `pnl_percent` is the native price change since entry; wording only); prior — 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — `next_rebalance_date` and `trading_days_to_rebalance` follow exchange holidays); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,7 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.31.2 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): the unknown-regime case is documented on `POST /positions/risk-off-alerts` (`us_regime_status`, `uk_regime_status`, null flags, unchanged positions) and `GET /positions/analyze` (all `market_regime` fields). No behaviour change. |
 | 2.31.1 | 2026-12-29 | ST-75 (EPIC-07, v9.21, BLG-SPEC-219): `pnl_percent` described as the code computes it, the native price change since entry. Wording only. |
 | 2.31.0 | 2026-12-24 | ST-45 (EPIC-05, v9.21, BLG-BE-187): `GET /positions` `next_rebalance_date` and `trading_days_to_rebalance` use the row's market's exchange calendar, so holidays are not counted as trading days. No schema change |
 | 2.30.0 | 2026-12-23 | ST-02 (EPIC-01, v9.21): `GET /positions` gains `stop_distance_r`, the distance to the trailing stop in R from unrounded native prices, and `stop_is_stored`. Additive. A position with no stored trailing stop no longer fails the request; every stop field falls back to its initial stop. |
@@ -347,6 +348,8 @@ Runs the nightly market-regime check and sets or clears the `risk_off_exit` flag
 - `SPY < MA200` → set `risk_off_exit = true` for all open US positions
 - `FTSE < MA200` → set `risk_off_exit = true` for all open UK positions
 - Index recovers → clear `risk_off_exit = false` for the relevant market
+- **Unknown regime (`strategy_rules.md` §8.2):** when no source could measure a market's index, its positions keep the flag they have. They count as neither flagged nor cleared.
+- **Unconfirmed split:** a position with a detected split still to confirm is cleared, not flagged, in a risk-off market (`strategy_rules.md` §9.1). In an unknown market its flag is left as it is.
 - **Market isolation:** US risk-off does not affect UK positions and vice versa.
 
 ### Request
@@ -363,6 +366,8 @@ No body required.
     "market_regime": { "spy_risk_on": true, "ftse_risk_on": false },
     "us_risk_off": false,
     "uk_risk_off": true,
+    "us_regime_status": "risk_on",
+    "uk_regime_status": "risk_off",
     "us_positions_flagged": 0,
     "us_positions_cleared": 2,
     "uk_positions_flagged": 1,
@@ -370,6 +375,13 @@ No body required.
   }
 }
 ```
+
+| Field | Notes |
+|-------|-------|
+| `market_regime.spy_risk_on`, `market_regime.ftse_risk_on` | `boolean` \| `null`. `null` when that market's regime is unknown. |
+| `us_regime_status`, `uk_regime_status` | `"risk_on"`, `"risk_off"` or `"unknown"`. |
+| `us_risk_off`, `uk_risk_off` | `true` only when the index was measured below its MA200. `false` covers both risk-on and unknown, so read `*_regime_status` to tell them apart. |
+| `*_positions_flagged`, `*_positions_cleared` | Both are 0 for an unknown market. |
 
 ### Errors
 
@@ -406,11 +418,16 @@ Response uses the standard success envelope from **conventions.md**.
   "analysis_date": "2026-02-17",
   "market_regime": {
     "spy_risk_on": true,
-    "ftse_risk_on": true,
+    "ftse_risk_on": null,
+    "spy_regime_status": "risk_on",
+    "ftse_regime_status": "unknown",
     "spy_price": 580.00,
     "spy_ma200": 550.00,
-    "ftse_price": 8200.00,
-    "ftse_ma200": 8000.00
+    "ftse_price": null,
+    "ftse_ma200": null,
+    "spy_source": "yahoo_finance",
+    "ftse_source": null,
+    "date": "2026-02-17T16:00:00"
   },
   "live_fx_rate": 1.3650,
   "summary": {
@@ -451,6 +468,18 @@ Response uses the standard success envelope from **conventions.md**.
   ]
 }
 ```
+
+#### Market regime fields
+
+| Field | Notes |
+|-------|-------|
+| `spy_risk_on`, `ftse_risk_on` | `boolean` \| `null`. `null` when no source could measure the index. |
+| `spy_regime_status`, `ftse_regime_status` | `"risk_on"`, `"risk_off"` or `"unknown"`. |
+| `spy_price`, `spy_ma200`, `ftse_price`, `ftse_ma200` | `number` \| `null`. `null` when the regime is unknown. |
+| `spy_source`, `ftse_source` | `string` \| `null`. `"yahoo_finance"` or, for SPY only, `"alpaca"`. `null` when the regime is unknown. |
+| `date` | When the regime was measured. A result up to 5 minutes old can be returned. |
+
+An unknown regime never triggers the risk-off exit (`strategy_rules.md` §8.2). The stop rules still apply.
 
 #### Action fields
 

@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.50.0
-**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §Thesis Adoption Rate retired: no live denominator); prior — 2026-12-29 (ST-73, EPIC-07, v9.21, BLG-SPEC-213 — Appendix F: hour-scale effort converts at 8 hours a day, minimum 0.15); prior — 2026-12-29 (ST-74 and ST-75, EPIC-07, v9.21, BLG-SPEC-218 and BLG-SPEC-219 — §Realized / Unrealized P&L Split: why the two bases differ; reports' unrealized figure is live); prior history retained — see prior entries in version control
+**Version:** 1.50.1
+**Last Updated:** 2026-12-29 (ST-72, EPIC-07, v9.21, BLG-SPEC-212 — §Win Rate names the endpoint that returns a proportion); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §Thesis Adoption Rate retired: no live denominator); prior — 2026-12-29 (ST-73, EPIC-07, v9.21, BLG-SPEC-213 — Appendix F: hour-scale effort converts at 8 hours a day, minimum 0.15); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -562,6 +562,8 @@ Percentage of closed trades with positive P&L.
 ```text
 win_rate = (count(pnl > 0) / total_trades) × 100
 ```
+
+**Scale exception:** `GET /analytics/strategy-version-comparison` returns the same measure as a proportion from 0.0 to 1.0, not a percentage, and `null` when there are no trades (`strategy_version_comparison_contract.md`).
 
 ### Validation
 Tolerance: ±0.5 (percentage points).
@@ -1879,6 +1881,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-29 | 1.50.1 | ST-72 (EPIC-07, v9.21, `BLG-SPEC-212`): §Win Rate names the one endpoint that returns a 0.0–1.0 proportion. No formula change. | Metrics Definitions & Analytics Canonical Owner (agent-mediated) |
 | 2026-12-29 | 1.50.0 | ST-71 (EPIC-07, v9.21, `BLG-SPEC-211`): §Thesis Adoption Rate retired; its definition stays as history. Its endpoint was removed in v9.14 and the replacement records no plan id. | Metrics Definitions & Analytics Canonical Owner (the user, in session; `DEL-20261229-01`) |
 | 2026-12-29 | 1.49.0 | ST-73 (EPIC-07, v9.21, `BLG-SPEC-213`): Appendix F effort normalisation — an hour- or minute-scale estimate is converted at 8 hours a day with a 0.15 minimum (was a flat 0.15), and `m` is read as minutes. The five backfilled readings are unchanged. | Metrics Definitions & Analytics Canonical Owner |
 | 2026-12-29 | 1.48.0 | ST-74 and ST-75 (EPIC-07, v9.21, `BLG-SPEC-218`, `BLG-SPEC-219`): §Realized / Unrealized P&L Split gains a Basis subsection with the decision to keep the two bases different. Its ownership text now says the reports' unrealized figure is live (true since v9.18, `BLG-SPEC-203`). No formula change. | Data Model & Domain Schema Owner (the user, in session; `DEL-20261229-02`, `DEL-20261229-03`) |

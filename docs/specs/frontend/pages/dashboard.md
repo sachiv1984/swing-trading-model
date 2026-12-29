@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.21
-**Last Updated:** 2026-12-29 (BLG-FE-376 — §5: heading lines); prior — 2026-12-24 (BLG-FE-375 — §5: italic marks); prior — 2026-12-24 (BLG-FE-374 — §5: bold marks in the briefing and its chat answer); prior history retained — see prior entries in version control
+**Version:** 4.22
+**Last Updated:** 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Card 4: removed in v9.15; unknown-regime text states the ruling in force); prior — 2026-12-29 (BLG-FE-376 — §5: heading lines); prior — 2026-12-24 (BLG-FE-375 — §5: italic marks); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -383,12 +383,12 @@ Below the Today list, an element whose data has loaded and is empty **folds**: i
 
 ### Card 4 — Signal Status
 
-**v4.0:** removed when `BLG-FE-254` ships. Its regime rows become the Today list's Market regime group and its signal count the New signals group count (§1B). The specification below stands until then.
+**Removed in v9.15 (`BLG-FE-254`).** Its regime rows became the Today list's Market regime group and its signal count the New signals group count (§1B). Only the unknown-regime wording below is still live: the Today list and the Signals page (`signals.md` §Market Status Bar) use it. The rest is history.
 
 - **Market regime per market:**
   - SPY: RISK-ON ✓, RISK-OFF ✗ or UNKNOWN ?
   - FTSE: RISK-ON ✓, RISK-OFF ✗ or UNKNOWN ?
-- **Unknown regime (v3.10 — ST-03, BLG-BE-193):** when `GET /market/status` reports a market's `regime_status` as `unknown` (`is_risk_on: null`), the badge reads "UNKNOWN ?" in neutral slate (`bg-slate-200 text-slate-800 dark:bg-slate-500/20 dark:text-slate-300`), `data-testid="regime-unknown-{SPY|FTSE}"`. It never falls back to RISK-OFF or RISK-ON. The badge's accessible description and hover/focus tooltip: "{US|UK} market regime could not be measured: index data is unavailable." plus the sentence for the Strategy Rules & System Intent Owner's ruling. If the ruling keeps the last known regime, a muted second line reads "last known: {RISK-ON|RISK-OFF}". Branches: `docs/design/2026-10-29__release-v9.14/market-regime-unknown/decision_record.md` §2.3; the unused branches are deleted at implementation.
+- **Unknown regime (v3.10 — ST-03, BLG-BE-193):** when `GET /market/status` reports a market's `regime_status` as `unknown` (`is_risk_on: null`), the badge reads "UNKNOWN ?" in neutral slate (`bg-slate-200 text-slate-800 dark:bg-slate-500/20 dark:text-slate-300`), `data-testid="regime-unknown-{SPY|FTSE}"`. It never falls back to RISK-OFF or RISK-ON. The badge's accessible description and hover/focus tooltip: "{US|UK} market regime could not be measured: index data is unavailable." plus "New entries in this market are blocked until it is measured." (`strategy_rules.md` §4.2.1; `src/lib/regime.js`).
 - **Signals today:** count of signals generated today (“N new signals today”)
 - **Source:** `GET /market/status` (regime), `GET /signals` (today filter)
 - **Click target:** navigates to `/signals`
@@ -693,6 +693,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.22 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): §Card 4 marked as removed in v9.15. Its unknown-regime text states the ruling in force; the branches not chosen are gone. No UI change. |
 | 4.21 | 2026-12-29 | BLG-FE-376 (user report): §5 — a `# ` heading line in the same texts shows as bold without its marks. |
 | 4.20 | 2026-12-24 | BLG-FE-375 (user report): §5 — `*word*` in the same texts shows as italic. |
 | 4.19 | 2026-12-24 | BLG-FE-374 (user request): §5 — `**word**` in the summary, action descriptions and Ask the AI answer shows as bold. |

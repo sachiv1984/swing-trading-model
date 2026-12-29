@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical — Implemented v7.7 EPIC-01 ST-01
-**Version:** 0.2.1
-**Last Updated:** 2026-10-06 (ST-05, EPIC-01, v9.10, BLG-BE-137 — Implementation Note 2 states the behaviour-only registry coverage rule); prior — 2026-07-23
+**Version:** 0.2.2
+**Last Updated:** 2026-12-29 (ST-72, EPIC-07, v9.21, BLG-SPEC-212 — `win_rate` defined by `pnl > 0`, as the code computes it); prior — 2026-10-06 (ST-05, EPIC-01, v9.10, BLG-BE-137 — Implementation Note 2 states the behaviour-only registry coverage rule); prior — 2026-07-23; prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Cycle:** 2026-06-01__release-v4.8 (ST-07 — BLG-SPEC-43); implemented 2026-07-21__release-v7.7 (ST-01, EPIC-01, BLG-FEAT-75)
 **SI Initiative:** SI-04 — Strategy Version Performance Comparison
@@ -87,7 +87,7 @@ GET /analytics/strategy-version-comparison
 | Field | Description |
 |-------|-------------|
 | `trade_count` | Number of closed trades tagged to this strategy version |
-| `win_rate` | Proportion of trades that closed positive (R > 0) |
+| `win_rate` | Proportion of closed trades in the version's window with `pnl > 0`, from 0.0 to 1.0 (0.55 = 55%), rounded to 4 decimal places. Every closed trade counts, including one with no R-multiple. Same definition as `metrics_definitions.md` §Win Rate, which gives a percentage. `null` when there are no trades |
 | `avg_R` | Average R-multiple across all closed trades for this version |
 | `performance_delta` | Change in avg_R vs the `version_from` baseline; null for version_from itself |
 | `compliance_rate` | Arc 5 compliance composite score (`metrics_definitions.md` "Arc 5 Compliance Composite Score"), computed over the version's date window rather than the endpoint's usual rolling 7/30-day window. Sourcing decision: Strategy Rules & System Intent Owner, 2026-07-23 (v7.7 ST-01) — see Implementation Notes 4. Null only if the underlying compliance tables are unavailable (schema not yet migrated). |
@@ -163,6 +163,7 @@ None. Implementation matches this contract (v0.2.0) at v7.7 ST-01.
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 0.2.2 | 2026-12-29 | Sprint Execution Engine | ST-72 (BLG-SPEC-212, EPIC-07, v9.21): `win_rate` defined by `pnl > 0`, as the code computes it, not by R. No behaviour change. |
 | 0.2.1 | 2026-10-06 | Sprint Execution Engine | ST-05 (BLG-BE-137, EPIC-01, v9.10): Implementation Note 2 records the behaviour-only coverage rule (Strategy Rules & System Intent Owner ruling, 2026-10-06). Documentation only; no response-shape or attribution change, since 1.5–1.14 were never registered. |
 | 0.2.0 | 2026-07-23 | Sprint Execution Engine | Implemented (v7.7, ST-01, EPIC-01, BLG-FEAT-75). Added `compliance_rate` field to `version_from_metrics`/`version_to_metrics` (Strategy Rules & System Intent Owner sourcing decision — Arc 5 composite score, generalised to an arbitrary date range). Resolved the strategy-version-attribution dependency via date-range windows sourced from `strategy_rules.md`'s Change Log (`backend/strategy_version_registry.py`), not a new `strategy_version` column. `comparison_summary.assessment` rule made explicit (Improved when `avg_R_delta >= 0`, else Degraded). Status: Draft — Pre-Sprint → Canonical. |
 | 0.1.0 | 2026-06-01 | Sprint Execution Engine | Initial pre-sprint contract draft. Response schema, query parameters, error cases, §13 binding conditions. SI-04 strategy version comparison endpoint. |
