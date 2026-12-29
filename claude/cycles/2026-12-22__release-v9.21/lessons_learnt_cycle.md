@@ -56,3 +56,38 @@ Items: 4
 | 2 | 13 found P1/P2s are open and accepted (`sprint_close.md`, Deviations) | Seat them in v9.22 ahead of P3 work, or record a dated Product Owner reason for each one left out | Release Planning |
 | 3 | Eight post-merge criteria are still open (`sprint_close.md`, Items Delegated and Outstanding) | Record and banner each when met; do not re-grade the stories | Post-Ship Closure; Release Planning |
 | 4 | `BLG-SEC-48` is met, and many merged stories' source items have no banner yet | Close the DL-089 access-control row and banner the source items at STEP 3.1 | Post-Ship Closure |
+
+---
+
+## Phase 4
+
+**Phase:** Delivery Verification
+**Cycle:** 2026-12-22__release-v9.21
+**Section anchor:** `## Phase 4` (stable — cycle_id in field above, not in header)
+**Filed:** 2026-12-29
+**Reviewed by:** PMO Lead
+**Invocation context:** invoking_routine `delivery_verification_prompt.md` (STEP 8.5); cycle_id `2026-12-22__release-v9.21`; phase Phase 4; prior_cycle_id `2026-12-17__release-v9.20`.
+**Prior cycle checked:** 2026-12-17__release-v9.20 (`lessons_learnt_cycle.md` `## Phase 4`). It filed 2 friction items; each was searched by patch ID in `prompt_change_log.md` and its target text was read:
+1. **`LL-v9.20-P4-01`: a scenario file not cited as run.** **Applied** (`templates/qa_evidence_template.md` v1.21, line 34). It did not hold for two of eight logs: see friction item 1.
+2. **`LL-v9.20-P4-02`: a met carried check never bannered.** **Applied** (`execution_prompt.md` v3.104, now `execution_prompt_appendix.md` §5.3). It held: `sprint_close.md` lists each carried row with its outcome, and the open trackers name this cycle. Resolved.
+
+| friction_item | phase | type | classification | action | owner | target_date |
+|---------------|-------|------|----------------|--------|-------|-------------|
+| **Two QA logs still cite scenarios with a shortcut.** `qa_evidence_EPIC-01.md` names 9 of its 25 scenario files and `qa_evidence_EPIC-04.md` 2 of 10. Both say "every path in `test_scenarios`" for the rest, which the template has ruled out since 2026-12-22. Nothing checks it. **Blast radius:** no coverage was missing, because full CI suites ran; a file that did not run would look the same. Recovery cost low (about 5 minutes). **Recurrence:** Recurrence (scope gap of `LL-v9.20-P4-01`): the rule was applied without its optional check. | Phase 4 | A | defer | **Deferred patch.** File: `scripts/check_execution_state_consistency.py`. Section: a new QA evidence check. Change: fail a merged EPIC's log when a `test_scenarios` basename is missing and "Scenarios run" names no full-suite CI run ID. Patch ID `LL-v9.21-P4-01`. | QA & Testing Owner; Head of Specs Team | v9.22 |
+| **A criterion met differently after the merge was missing from the deviation list.** ST-12 AC 2 names the Positions page but was accepted on the Research page by Product Owner ruling. The ruling is in the QA log and the net-outcome text of `sprint_close.md`, but not in its Deviations section or the System Status Report, and the ST-12 row still says "None". ST-34 AC 3 was in the close record but not the status report. **Blast radius:** two status report rows corrected and two register rows added by this run. Recovery cost low (about 10 minutes). Propagation path: a reader of the summary tables would think both criteria were met as written. **Recurrence:** Recurrence (scope gap of `LL-v9.20-P4-02`): sprint close STEP 5 has been patched for reconciliation in v9.18 to v9.20. | Phase 4 | A | decision | **Escalated.** Proposal: review sprint close reconciliation as one mechanism (`execution_prompt_appendix.md` STEP 5 and the QA log's post-merge section) instead of another narrow patch. It should also carry every criterion not met as written, with its ruling, into the Deviations section and the status report. Patch ID `LL-v9.21-P4-02`. | Head of Specs Team | Post-ship closure `2026-12-22__release-v9.21` |
+
+**What worked well:**
+- Every preflight gate passed first time, and every open P1/P2 already had its Product Owner and Director of Quality acceptance.
+- The first run of the production read checks (STEP 6.5) took three queries, all passed, and needed no interpretation.
+- All trackers and returned items were already linked to this cycle, so this run filed nothing.
+
+**Recurrence Notes:**
+- Both v9.20 Phase 4 rows are dispositioned **Applied** above. None was carried.
+- Items 1 and 2 are both scope gaps of v9.20 patches. Item 2 is escalated below because its mechanism has been patched repeatedly.
+- Severity calls were not contested. The user gave both §9 sign-offs in one step, before the report was sealed.
+
+**Recurrence Escalations (Phase 4):**
+
+| Friction item | First appeared | Prior outstanding action | Escalated to |
+|---------------|----------------|--------------------------|--------------|
+| Sprint close reconciliation leaves facts out of its summary records | v9.18 to v9.20 STEP 5 patches (AUD-2026-12-22-002); latest `LL-v9.20-P4-02` | Applied, with a gap for criteria met differently after the merge | Head of Specs Team, at post-ship closure `2026-12-22__release-v9.21` |
