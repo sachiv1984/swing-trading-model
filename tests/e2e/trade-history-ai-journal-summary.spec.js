@@ -7,7 +7,8 @@
  * condition unmet; see verification_report.md §6, cycle 2026-06-26__release-v6.3,
  * TSG-v63-01) and had no prior Playwright coverage.
  *
- * Covers: SC-TH-AI-01, SC-TH-AI-02, SC-TH-AI-03, SC-TH-AI-04 (v9.19 ST-03: the AI data note)
+ * Covers: SC-TH-AI-01, SC-TH-AI-02, SC-TH-AI-03, SC-TH-AI-04 (v9.19 ST-03: the AI data note),
+ *   SC-TH-AI-05 (BLG-FE-376: heading, bold and italic marks)
  *
  * Component: src/pages/TradeHistory.js — "AI Journal Summary" section
  * (data-testid="ai-journal-summary-section" and children, added in this story).
@@ -161,5 +162,27 @@ test.describe('SC-TH-AI-04 — AI data note (v9.19 ST-03)', () => {
     release();
     await expect(page.getByTestId('ai-journal-summary-content')).toBeVisible({ timeout: 8000 });
     await expect(panel.getByTestId('ai-data-note')).toBeVisible();
+  });
+});
+
+test.describe('SC-TH-AI-05 — bold, italic and heading marks (BLG-FE-376)', () => {
+  test('SC-TH-AI-05a: marks show as formatting, paragraphs are kept and "#1" stays as written', async ({ page }) => {
+    await mockBaseEndpoints(page);
+    await page.route(/\/ai\/journal-summary$/, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ summary: '# Trader Journal Summary\n\nThe trader uses a **trend-following approach**, *anchored* to levels.\n\nAAPL was ranked #1.' }),
+      })
+    );
+    await openAiJournalSummary(page);
+    await page.getByTestId('ai-journal-summary-generate-btn').click();
+    const content = page.getByTestId('ai-journal-summary-content');
+    await expect(content).toBeVisible({ timeout: 8000 });
+    await expect(content.locator('strong')).toHaveText(['Trader Journal Summary', 'trend-following approach']);
+    await expect(content.locator('strong').first()).toHaveCSS('font-weight', '600');
+    await expect(content.locator('em')).toHaveText('anchored');
+    await expect(content.locator('em')).toHaveCSS('font-style', 'italic');
+    expect(await content.innerText()).toBe('Trader Journal Summary\n\nThe trader uses a trend-following approach, anchored to levels.\n\nAAPL was ranked #1.');
   });
 });

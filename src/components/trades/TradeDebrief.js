@@ -36,6 +36,7 @@ import { apiFetch } from "../../api/base44Client";
 import { Button } from "../ui/button";
 import { formatRelativeTime } from "../../lib/format";
 import { AiDataNote } from "../shared/AiDisclaimer";
+import AiText from "../ai/AiText";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -148,7 +149,7 @@ export default function TradeDebrief({ tradeId }) {
             {debrief.focus_area_text && (
               <div className="pt-2 border-t border-slate-200 dark:border-slate-700/30">
                 <span className="text-[10px] uppercase tracking-wider text-violet-700 dark:text-violet-400 font-semibold">Focus area</span>
-                <p className="text-sm text-slate-800 dark:text-slate-300 leading-relaxed italic mt-1">{debrief.focus_area_text}</p>
+                <p className="text-sm text-slate-800 dark:text-slate-300 leading-relaxed italic mt-1"><AiText text={debrief.focus_area_text} /></p>
               </div>
             )}
 

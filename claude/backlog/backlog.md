@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-255); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-254); prior — 2026-12-24 (PR #2511 merged — BLG-FE-375 completed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-AI-52); prior — 2026-12-29 (session — 1 new item(s) added: BLG-FE-376); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-255); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9277,5 +9277,54 @@ BLG-FE-374 shows `**word**` as bold, but the AI also writes `*word*` for italic,
 **Acceptance Criteria**
 - Tests show the stored P&L matches the stored price after the nightly job, for UK and US positions, during and after grace
 - On staging, after a nightly run, the briefing's P&L matches the Positions page at the same price
+
+---
+
+### BLG-FE-376 — Show the AI's bold, italic and heading marks properly in the journal summary
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** User report during the BLG-TECH-25 post-merge check — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.21
+
+**Problem**
+BLG-FE-374 and BLG-FE-375 covered the chat and the daily briefing only. The AI Journal Summary still shows `**word**` with its asterisks, and a `# Title` line shows its `#` wherever AI text appears. Found while fixing it: a heading mark also hides advice from the advice check ("# Widen your stop" passed in the chat, briefing and journal summary), and so do bold marks in the journal summary's second scan ("You **should** exit").
+
+**Scope**
+- Use the chat's text display (`AiText`) in the journal summary, and show a heading line as bold without its marks
+- Ignore heading marks in the §13.2 trading-change check, and all marks in the journal summary's prescriptive scan
+- Update the page specs and `ai_endpoints.md`
+- *(Added 2026-12-29 from the PR #2513 review, at the user's direction)* Use one shared mark-stripping function in every §13.2 language check, so the debrief, the monthly summary and the audit script read marked text the same way; cover quote marks, backticks and `_italic_` too
+- *(Added 2026-12-29, same review)* Use `AiText` for the debrief's focus area and the monthly summary
+
+**Acceptance Criteria**
+- Bold, italic and heading marks show as formatting in the journal summary, with paragraphs kept (Playwright SC-TH-AI-05)
+- A `#` that isn't a heading, such as "ranked #1", stays as written (unit test)
+- "# Widen your stop" fails every §13.2 check, and "You **should** exit early next time." fails the journal summary's (shared sentence set)
+- That sentence also fails the debrief's, monthly summary's and audit script's checks, and "> Widen your stop" and "`Widen` your stop" fail every §13.2 check (shared sentence set)
+- Bold and italic marks show as formatting in the debrief's focus area and the monthly summary (Playwright SC-DBF-11a, SC-MPN-12)
+
+---
+
+### BLG-AI-52 — Stop the monthly summary describing a finished tax year as "to date"
+**Priority:** P3 (Low)
+**Type:** AI / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Post-merge check of BLG-TECH-25 (ST-48, EPIC-05, cycle `2026-12-22__release-v9.21`); draft approved by the user — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+On staging on 2026-12-29 the monthly P&L summary for 2025/26, which ended on 5 April 2026, said "to date". The prompt in `backend/services/monthly_pnl_narrative_service.py` covers only a year in progress, and no check catches the mistake. Separately, a summary saved during a tax year can still say "so far" after the year ends, because the saved text is reused while the figures stay the same.
+
+**Scope**
+- Tell the AI how to describe a finished year
+- Reject "to date" or "so far" for a finished year
+- Stop reusing in-progress text once the year ends
+
+**Acceptance Criteria**
+- Tests: "to date" and "so far" fail for a finished year and pass for the current one
+- Test: a summary saved during the year isn't shown after 5 April
 
 ---

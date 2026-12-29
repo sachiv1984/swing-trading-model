@@ -24,6 +24,16 @@ describe("splitEmphasis", () => {
     ["footnote stars", "5* and 4* ratings", [plain("5* and 4* ratings")]],
     ["one star with no partner", "Price *delayed", [plain("Price *delayed")]],
     ["across a line break", "**a\nb**", [plain("**a\nb**")]],
+    ["heading", "# Journal Summary\n\nBody", [bold("Journal Summary"), plain("\n\nBody")]],
+    ["heading after text", "Body\n\n### Risk\nMore", [plain("Body\n\n"), bold("Risk"), plain("\nMore")]],
+    ["heading with marks inside", "## **Risk** and *gaps*", [bold("Risk and gaps")]],
+    ["heading with closing marks", "## Risk ##", [bold("Risk")]],
+    ["heading then bold text", "# A\n**b** c", [bold("A"), plain("\n"), bold("b"), plain(" c")]],
+    ["heading ending in a sharp", "# Notes on C#", [bold("Notes on C#")]],
+    ["rank, not a heading", "#1 LGEN.L is ranked #1", [plain("#1 LGEN.L is ranked #1")]],
+    ["hash inside a line", "Ranked # 1 today", [plain("Ranked # 1 today")]],
+    ["seven hashes", "####### Risk", [plain("####### Risk")]],
+    ["hash with no title", "# \nBody", [plain("# \nBody")]],
     ["HTML stays text", "**<b>x</b>**", [bold("<b>x</b>")]],
   ])("%s", (_name, input, expected) => {
     expect(splitEmphasis(input)).toEqual(expected);
