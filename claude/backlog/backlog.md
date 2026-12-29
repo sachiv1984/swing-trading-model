@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (staging checks — BLG-TECH-26, BLG-TECH-27 and BLG-TECH-28 completed); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-257); prior — 2026-12-29 (staging checks — BLG-TECH-25, BLG-TECH-29, BLG-TECH-30 and BLG-BE-256 completed; BLG-BE-255 raised to P2); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-SEC-54; BLG-BE-257 connection clue noted); prior — 2026-12-29 (staging checks — BLG-TECH-26, BLG-TECH-27 and BLG-TECH-28 completed); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-257); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9402,6 +9402,8 @@ On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $2
 **Problem**
 Pages with data load slowly. On staging on 2026-12-29, with the backend awake, the main pages took 4.5s to over 18s to finish loading. Single reads are slow on their own (`GET /positions` 6.0s, `GET /portfolio` 4.2s). `GET /health` took about 2.4s, against a p50 of 233ms on 2026-04-16 (`api_performance_baseline.md` §10); production took about 0.5s. The cause is not confirmed. `get_db()` opens a new connection per call, and `GET /positions` fetches live prices one position at a time.
 
+A clue from the user's endpoint test the same day (`POST /test/endpoints`, staging, 10:44 to 10:48 UTC): reads that skip the database took 0.03s to 0.06s, and many simple database reads took almost exactly 1.1s or 2.2s. That fits each new connection costing about 1.1s on staging, which is still to be confirmed.
+
 **Scope**
 - Time each step of the slowest reads (connecting, queries, live prices) on staging and production, and find what changed since April
 - Check that staging still uses the Supabase connection pooler
@@ -9412,5 +9414,26 @@ Pages with data load slowly. On staging on 2026-12-29, with the backend awake, t
 - The cause is recorded in `api_performance_baseline.md`, with timings for each step on staging and production
 - On staging, awake, the p50 of 7 samples is under 1s for `GET /health` and under 2s for `GET /positions` and `GET /portfolio`
 - On staging, awake, Dashboard, Positions and Performance finish loading within 5s in 3 loads out of 3
+
+---
+
+### BLG-SEC-54 — Stop two workflows running a pull request's title as part of a command
+**Priority:** P3 (Low)
+**Type:** Security / CI
+**Owner:** Infrastructure & Operations Owner; Head of Engineering
+**Source:** PR #2514's failed `verify_governance` check; draft approved by the user — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`quality_gate.yml` (lines 16, 17 and 27) and `sprint_close_reminder.yml` (lines 29 and 30) paste the pull request's title, and in the second its branch name, straight into a shell script. A crafted title could run commands in the check, and the repo is public. An ordinary title with double quotes also breaks the check, as on PR #2514.
+
+**Scope**
+- Pass the title and branch name in through `env:` and read them as quoted variables
+- Add a check that fails when a workflow's `run:` block uses this kind of text directly
+
+**Acceptance Criteria**
+- No workflow `run:` block contains a pull request title, body or branch name expression, and the new check proves it
+- Test: titles containing double quotes, `$(...)` and backticks are read as plain text, and valid ones pass the title check
 
 ---
