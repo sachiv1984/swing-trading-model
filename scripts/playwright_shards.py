@@ -31,13 +31,11 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 E2E_DIR = REPO_ROOT / "tests" / "e2e"
 DURATIONS_PATH = E2E_DIR / "shard-durations.json"
-# Not in the default Playwright run (playwright.config.js testIgnore).
-EXCLUDED = {"visual-regression-baselines.spec.js"}
 UNITS = {"ms": 0.001, "s": 1, "m": 60}
 
 
 def spec_files(e2e_dir: Path = E2E_DIR) -> list[str]:
-    return sorted(p.relative_to(e2e_dir).as_posix() for p in e2e_dir.rglob("*.spec.js") if p.name not in EXCLUDED)
+    return sorted(p.relative_to(e2e_dir).as_posix() for p in e2e_dir.rglob("*.spec.js"))
 
 
 def assign(files: list[str], durations: dict[str, float], total: int) -> list[list[str]]:

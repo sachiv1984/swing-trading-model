@@ -196,6 +196,7 @@
  "trailing-stop-explainer-tooltip.spec.js": 4.7,
  "us-fx-split.spec.js": 13.9,
  "v7.2-dashboard-tradeplan-ux-hardening.spec.js": 13.4,
+ "visual-regression-baselines.spec.js": 23.1,
  "visual-snapshots.spec.js": 14.2,
  "watchlist-staleness-review.spec.js": 3.6,
  "watchlist.spec.js": 4.6,

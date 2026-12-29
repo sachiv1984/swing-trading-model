@@ -1443,7 +1443,8 @@
         "tests/e2e/trade-debrief.spec.js",
         "tests/test_momentum_signal_run_marker.py",
         "tests/test_upstream_call_helper.py",
-        "tests/e2e/strategy-benchmark.spec.js"
+        "tests/e2e/strategy-benchmark.spec.js",
+        "tests/test_playwright_shards.py"
       ],
       "stories": {
         "ST-54": {
@@ -1665,14 +1666,15 @@
             "scripts/playwright_shards.py",
             "tests/e2e/shard-durations.json",
             "docs/ops/ci_pipeline_baseline.md",
-            ".github/workflows/playwright.yml"
+            ".github/workflows/playwright.yml",
+            "tests/test_playwright_shards.py"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-29 pass A — 3 done (every spec on exactly one shard for 1, 3 and 8 shards; an unmeasured spec still runs); 24 done (an empty file list would run the whole suite, so the assignment is a separate failing command); others N/A. First-time-right: 2026-12-29 pass B — 24 done. Test list 1,944 on main, 1,947 here; none lost. Slowest shard over mean on this branch: +16% and +24%; durations refreshed since. AC 1 is post-merge (3 main runs): BLG-QA-241. CI: Pytest 52533333334 and Playwright 52533333202 succeeded on 84f2a8c42, with every other workflow run on it."
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (every spec on exactly one shard for 1, 3 and 8 shards; an unmeasured spec still runs); 24 done (an empty file list would run the whole suite, so the assignment is a separate failing command); others N/A. First-time-right: 2026-12-29 pass B — 24 done. Tests run by the shards: 1,944 on main, 1,947 here, after the PR review found 12 pixel-baseline tests left out and they were restored. Slowest shard over mean on this branch: +16% and +24%; durations refreshed since. AC 1 is post-merge (3 main runs): BLG-QA-241. CI: Pytest 52533333334 and Playwright 52533333202 succeeded on 84f2a8c42, with every other workflow run on it."
         },
         "ST-63": {
           "title": "Stub the backoff sleep in the retry tests instead of sleeping for real",

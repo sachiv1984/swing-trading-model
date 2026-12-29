@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 6 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 7 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-FE-379, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9597,6 +9597,25 @@ Two more faults sit behind it. The panel never sends `market`, and the API then 
 - A US ticker's request carries `market=US`; a Playwright test asserts it
 - A `valid: false` answer shows its reason
 - The `GET /portfolio/prospective-heat` entries are gone from `mock-schema-known-mismatches.json`
+
+---
+
+### BLG-FE-379 — Tell the user when a watchlist entry could not be removed after its position is opened
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** PR #2516 review, EPIC-06 (`2026-12-22__release-v9.21`, ST-57) — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+After a position is opened from the watchlist, `TradeEntry.js` sends `DELETE /watchlist/{id}` and ignores the answer. If the server refuses or cannot be reached, the entry stays on the watchlist and nothing says so. This hid a real fault until v9.21: the request had no API key.
+
+**Scope**
+- Check the response and, on failure, say that the position was added but the watchlist entry was not removed. The Head of UX & Design settles the wording
+
+**Acceptance Criteria**
+- When the delete fails, the message shows and the app still goes to Positions (Playwright)
 
 ---
 

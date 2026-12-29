@@ -49,3 +49,11 @@ def test_parse_log_reads_phase_files_retries_and_flaky_tests():
     assert parsed["files"] == {"a.spec.js": 1.5, "b.spec.js": pytest.approx(1.2)}
     assert parsed["tests"] == 2  # a retry is not another test
     assert parsed["flaky"] == ["[chromium] › tests/e2e/b.spec.js:5:1 › second ────"]
+
+
+def test_no_spec_file_is_left_out():
+    # The pixel baselines run in the blocking shards: the chromium project's own
+    # testIgnore replaces the top-level one. BLG-QA-296 decides whether they stay.
+    on_disk = {p.relative_to(ps.E2E_DIR).as_posix() for p in ps.E2E_DIR.rglob("*.spec.js")}
+    assert set(ps.spec_files()) == on_disk
+    assert "visual-regression-baselines.spec.js" in on_disk
