@@ -125,6 +125,14 @@ def test_no_path_filter_can_leave_the_check_pending():
         assert not {"paths", "paths-ignore"} & set(on[event])
 
 
+def test_the_runner_python_is_not_an_exact_patch():
+    """setup-python has no 3.11.0 build for the current runner image, so asking for
+    the exact pin would fail every run that has to resolve."""
+    steps = _workflow()["jobs"]["requirements-resolve-pinned-python"]["steps"]
+    setup = next(s for s in steps if "setup-python" in s.get("uses", ""))
+    assert setup["with"] == {"python-version": "3.11"}
+
+
 def _decide(tmp_path, changed, event="pull_request", base=True):
     """Run the workflow's own decision step in a repository whose last commit
     changes `changed`."""

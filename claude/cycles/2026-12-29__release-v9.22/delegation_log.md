@@ -18,3 +18,17 @@ Last Updated: 2026-12-29
 - **Spec reference:** `docs/ops/scheduled_workflows_inventory.md`, "If the repository becomes private"
 - **Unblock criteria:** the figures recorded in that section. Non-blocking: the repository is public, so minutes and storage are not billed.
 - **Status:** Open. The owner answered "Later" in session on 2026-12-29
+
+## DEL-20261229-02
+
+- **ST Item:** ST-58 and ST-61 — make their checks required on `main`
+- **EPIC:** EPIC-04
+- **Classification:** delegated_backend (owner repository setting)
+- **Assigned to:** Infrastructure & Operations Owner (the user)
+- **GitHub Issues:** #2576, #2579
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-04
+- **Delegated at:** 2026-12-29T20:48:29Z
+- **What is needed:** after EPIC-04 merges and both checks have passed on a pull request, add these two names to `main`'s required status checks: `Pytest Phase B (integration — real Postgres service)` and `Requirements resolve on pinned Python (ST-37)`. Open pull requests branched before the merge must take in `main` first, or they wait for a check they do not have.
+- **Spec reference:** `docs/ops/ci_pipeline_baseline.md` §13
+- **Unblock criteria:** both names are read back from GitHub's branch protection. Post-merge (BLG-OPS-250, BLG-OPS-230); it does not block the merge.
+- **Status:** Open

@@ -52,11 +52,14 @@ jobs:
           fi
           echo "resolve=$resolve" >> "$GITHUB_OUTPUT"
 
-      - name: Set up the pinned Python
+      # Not python-version-file: the pin is an exact patch (3.11.0), which has no build
+      # for the current runner image. The script reads the pin and tells pip to resolve
+      # for it, so the Python that runs the script does not change the answer.
+      - name: Set up Python 3.11
         if: steps.scope.outputs.resolve != 'false'
         uses: actions/setup-python@v5
         with:
-          python-version-file: backend/.python-version
+          python-version: '3.11'
 
       - name: Resolve backend requirements for backend/.python-version
         if: steps.scope.outputs.resolve != 'false'
