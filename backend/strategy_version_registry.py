@@ -45,8 +45,8 @@ tests/test_strategy_version_registry.py). The rule is date-granular: a trade
 entered on the deploy date before the deploy finished carries the previous
 stamp. Documentation-only versions are unaffected (not registered).
 Applied to 1.15 (ruled 9 October 2026, PR #1970 merged 12 October 2026).
-1.17 and 1.20 reached `main` a day after their Change Log dates and are
-tracked separately (BLG-BE-203).
+Applied to 1.17 and 1.20 by ST-50 (BLG-BE-203, v9.22): they reached `main` on
+17 and 30 October 2026 (2bca2001, 48eab523), a day after they were ruled.
 
 Attribution rule (Strategy Rules & System Intent Owner decision, 2026-07-23,
 v7.7 ST-01 sprint execution): each version's window is
@@ -54,7 +54,8 @@ v7.7 ST-01 sprint execution): each version's window is
 versions sharing the same effective date (1.1 and 1.2, both 18 Feb 2026) are
 NOT a data-entry error — 1.1 was superseded same-day, so its window is
 zero-width and it will correctly report zero attributable trades /
-insufficient_data if ever queried directly.
+insufficient_data if ever queried directly. The same holds for 1.20, deployed
+an hour before 1.21 on 30 October 2026.
 """
 
 from datetime import date
@@ -74,11 +75,11 @@ STRATEGY_VERSION_REGISTRY = [
     # ST-05 (BLG-GOV-391, EPIC-01, v9.13): §8.4 month-end rebalance exit.
     # Behavioural (live rebalance signals gain §8.1/§8.2 precedence, a
     # status-independent ranking and a same-day-run precondition), so registered.
-    {"version": "1.17", "effective_date": date(2026, 10, 16)},
+    {"version": "1.17", "effective_date": date(2026, 10, 17)},
     # ST-03 (BLG-BE-193, EPIC-01, v9.14): §4.2.1/§8.2 unknown regime. Behavioural
     # (an unmeasured market fails the entry gate and gets no entry signals, and
     # never triggers the risk-off exit), so registered.
-    {"version": "1.20", "effective_date": date(2026, 10, 29)},
+    {"version": "1.20", "effective_date": date(2026, 10, 30)},
     # ST-09 (BLG-BE-190, EPIC-02, v9.14): §4.1.3 US share formula divides the
     # stop distance by FX. Behavioural (US suggested shares rise by FX²), so
     # registered.
@@ -118,6 +119,7 @@ DOCUMENTATION_ONLY_VERSIONS = frozenset({
     "1.27",  # §4.2.1 Known deviation (v1.26) resolved (ST-05, EPIC-02, v9.16, BLG-FE-271)
     "1.29",  # §4.2.3 names the earnings sources (ST-12, EPIC-02, v9.21, BLG-OPS-238)
     "1.30",  # §8.4 Known deviation (v1.17) removed: exchange holidays modelled (ST-45, EPIC-05, v9.21, BLG-BE-187)
+    "1.31",  # Change Log rows 1.17 and 1.20 dated to their deploy dates (ST-50, EPIC-03, v9.22, BLG-BE-203)
 })
 
 
