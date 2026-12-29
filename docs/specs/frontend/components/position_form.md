@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.18
-**Last Updated:** 2026-12-23 (ST-07, EPIC-01, v9.21, BLG-UX-06 — three "submit is disabled" lines corrected to v1.17's rule; the ATR period comes from its constant); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Validation Errors: error summary and per-field messages; Create Position stays enabled; save failure in the form, not a toast); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — system stop captions drop "(§5)"; the no-valid-stop caption ends with a next step); prior history retained — see prior entries in version control
+**Version:** 1.19
+**Last Updated:** 2026-12-29 (v9.22 design gate — §Pre-Entry Checks: re-run when the numbers differ from the plan by more than 5%; tick reset and open panel); prior — 2026-12-23 (ST-07, EPIC-01, v9.21, BLG-UX-06 — three "submit is disabled" lines corrected to v1.17's rule; the ATR period comes from its constant); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Validation Errors: error summary and per-field messages; Create Position stays enabled; save failure in the form, not a toast); prior history retained — see prior entries in version control
+**Design Source (v1.19 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md
 **Design Source (v1.17):** docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md §2, §3.3
 **Design Source (v1.14):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md
 **Design Source (v1.12):** docs/design/2026-11-03__release-v9.15/trade-entry-pre-entry-checks/decision_record.md, docs/design/2026-11-03__release-v9.15/trade-entry-fx-rate/decision_record.md
@@ -220,6 +221,7 @@ Shown during the debounce window and while awaiting the API response.
 |-------------|---------------------|
 | `INVALID_STOP_DISTANCE` | Stop price must be below entry price |
 | `INVALID_ENTRY_PRICE` | Enter a valid entry price above zero |
+| `INVALID_FX_RATE` *(v1.19, ST-46, BLG-BE-199)* | Enter an exchange rate above zero |
 | `INVALID_STOP_PRICE` | Enter a valid stop price above zero |
 | `INVALID_RISK_PERCENT` | Risk % must be greater than zero |
 
@@ -269,11 +271,17 @@ The `strategy_rules.md` §4.2 pre-entry checks, shown on Trade Entry for every r
 | No plan linked | Shown |
 | Plan linked, no stored snapshot (or no `captured_at`) | Shown |
 | Plan linked, snapshot **stale**: `captured_at` more than 24 hours before the plan was linked | Shown, with reason line "The linked plan's checks are more than a day old, so they have been run again." |
+| *(v1.19, ST-19)* Plan linked, snapshot fresh, but Shares, Entry Price or the Initial Stop **differs from the plan's by more than 5%** | Shown, with reason line "Your {fields} differ from the linked plan by more than 5%, so the checks have been run again." |
 | Plan linked, fresh snapshot, `advisory_status: pass` | Not shown. In its place, a muted line (`data-testid="pre-entry-checks-on-plan"`): "Pre-entry checks were run on the linked plan." |
 | Plan linked, fresh snapshot, `warn`/`fail`, plan `pre_entry_override_acknowledged: true` | Not shown. On-plan line: "Pre-entry checks were run on the linked plan, and their warnings were acknowledged there." |
 | Plan linked, fresh snapshot, `warn`/`fail`, plan acknowledgement not `true` | Shown, with reason line "The linked plan's checks had warnings that were not acknowledged." |
 
 "Linked" means linked by prefill or by "Link to trade plan". The 24-hour age was set by the Product Owner on 2026-11-06. The reason line sits above the panel header (`data-testid="pre-entry-rerun-reason"`, `text-xs text-slate-600 dark:text-slate-400`) and shows only when the plan is why the panel is shown. A panel shown for a plan works exactly as on the no-plan route: checks run on Trade Entry's own inputs, and the acknowledgement rules below apply in full.
+
+**Different numbers from the plan (v1.19, ST-19, BLG-SPEC-228; ruled by the user, in session, 2026-12-29).** Each value is compared with the snapshot's `inputs` (`quantity`, `entry_price`, `stop_price`), both in the native currency: `|entered − planned| ÷ planned × 100`, unrounded. More than 5 counts as different, in either direction; exactly 5 does not. `{fields}` names the ones that differ, in the order "shares", "entry price", "stop" ("Your shares and entry price differ from…"; one field: "Your shares differ from…", "Your entry price differs from…", "Your stop differs from…").
+- A value that is empty or not yet known here, or `null` in the snapshot, is not compared.
+- Compared 300 ms after typing stops (`INPUT_DEBOUNCE_MS`), so a half-typed number does not flash the panel.
+- Rows are tested in this order: no snapshot, more than a day old, different numbers, then the pass and acknowledgement rows. Going back within 5% restores the plan's row.
 
 The panel appears at most once, and never together with the on-plan line. Linking or unlinking a plan switches rows without losing form state.
 
@@ -286,6 +294,8 @@ The panel appears at most once, and never together with the on-plan line. Linkin
 **Acknowledgement — acknowledge to proceed (v1.13; Branch A ruled 2026-11-04, `ESC-EXEC-20261104-01`, `strategy_rules.md` §4.2.6 and §4.2.1 v1.23).** The checkbox "I acknowledge the advisory warnings" shows when any check is WARN or FAIL. While a WARN/FAIL is unacknowledged, **the save is blocked with a message** (v1.17, §Validation Errors), and a helper line shows under Submit (`data-testid="pre-entry-ack-required"`, `text-xs text-amber-700 dark:text-amber-400`): "Tick the acknowledgement in Pre-Entry Checks to save." Submit's `aria-describedby` points to it. Under §4.2.6 v1.23 a one-click, user-passable acknowledgement is not a hard submission gate. The Branch B (advisory only) row is deleted. The Trade Plan form keeps its advisory-only checkbox.
 
 An endpoint failure, or a check still loading, never disables Submit.
+
+**Acknowledgement reset and open panel (v1.19, ST-18, BLG-FE-269).** As `pages/trade_plan.md` §5e: when the result key (`advisory_status` and the `{rule, status}` pairs) changes to a new `warn` or `fail`, the box is unticked, and if that cleared a tick the note reads "The check results changed, so your tick was cleared. Review them and tick again to acknowledge." (`acknowledgement-reset-note`, `data-reason="changed"`). The save is then blocked with the §Validation Errors message again; Create Position itself stays enabled. A result that changes only its detail text keeps the tick. While an acknowledgement is needed the panel is open and shows no collapse toggle.
 
 **Override recording:** saving with the box ticked sends `pre_entry_override_acknowledged: true` on `POST /portfolio/position`. The backend writes one `red_flag_events` row (`event_type: "pre_entry_override"`, `context.source: "trade_entry"`), so the Red Flag Journal and the SI-05 digest count it like a plan-path override. A failed event write does not fail the save.
 

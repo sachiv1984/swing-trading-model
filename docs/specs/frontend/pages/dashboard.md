@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.22
-**Last Updated:** 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Card 4: removed in v9.15; unknown-regime text states the ruling in force); prior — 2026-12-29 (BLG-FE-376 — §5: heading lines); prior — 2026-12-24 (BLG-FE-375 — §5: italic marks); prior history retained — see prior entries in version control
+**Version:** 4.23
+**Last Updated:** 2026-12-29 (v9.22 design gate — §1B Stops moved rules and TL-09 match how moves are recorded; Recent Activity empty copy); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Card 4: removed in v9.15; unknown-regime text states the ruling in force); prior — 2026-12-29 (BLG-FE-376 — §5: heading lines); prior history retained — see prior entries in version control
+**Design Source (v4.23 additions):** docs/design/2026-12-29__release-v9.22/today-list-copy/decision_record.md, docs/design/2026-12-29__release-v9.22/colour-and-labels/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
 **EPIC:** EPIC-03
@@ -65,7 +66,7 @@ The list has seven groups, always in this order *(v4.9: Split to confirm added a
 | 3 | **Exits due** | `GET /positions`, filtered by the shared `getExitCondition` predicate (`positions.md` §Exit Dialog Pre-Selection and Deep Link): a post-grace stop breach or `risk_off_exit` | Ticker · reason pill ("RISK OFF" `#1E40AF` or "STOP REACHED" `#EA580C`, existing pills) · "Review exit" link | Risk-off first, then stop reached (the predicate's own precedence); A–Z by ticker within each | "Review exit" → `/Positions?exit={position_id}`, `aria-label="Review exit for {TICKER}"` |
 | 4 | **Month-end rebalance** *(v4.16)* | `GET /positions`: open positions for which `isOutsideRanking` holds (`positions.md` §Month-End Ranking) with `trading_days_to_rebalance ≤ 2` and a non-null ranking | One row: "Month-end rebalance on {d MMM}: {N} holding{s} outside the ranking". When the counted holdings' `next_rebalance_date` values differ: "on {d MMM} (UK) and {d MMM} (US)". When `ranking_run_date` is before the previous trading day, " (ranking from {d MMM})" is added | One row | Row links to `/Positions`; its accessible name is its visible text *(v4.17)*, `data-testid="today-item-rebalance"` |
 | 5 | **Grace ends today** | `GET /positions`: open positions in grace with `grace_days_remaining = 1` (Day 10 of 10, `positions.md` §Grace Period Alert Zone day convention) | Ticker · "Grace ends today — the trailing stop applies from the next session" | A–Z by ticker | Row links to `/Positions?position={position_id}` |
-| 6 | **Stops moved** | `GET /positions` field `stop_last_moved_date` and `previous_stop` (new, read-only; see Data dependency) | Ticker · "Stop moved from {previous} to {current}" in the position's native currency | A–Z by ticker | Row links to `/Positions?position={position_id}` |
+| 6 | **Stops moved** | `GET /positions` field `stop_last_moved_date` and `previous_stop` (read-only). Listed when the date (UTC) is today or the previous weekday, `previous_stop` is set and the current stop is above it *(v4.23, ST-12)* | Ticker · "Stop moved from {previous} to {current}" in the position's native currency | A–Z by ticker | Row links to `/Positions?position={position_id}` |
 | 7 | **New signals** | `GET /signals`, today's rows by the same filter Card 4 uses today: `signal_date` equals the user's local date, or `created_date` starts with it (`SignalStatusCard.js`). Every status counts, as in Card 4's count | Ticker · market · "Research" link · "Plan this" link (v4.4, `new` and `watchlisted` only) | The order the screener produced them (`signal_date DESC, rank ASC`, the API's order). The rank number is not shown | "Research" → `/research/{ticker}`, `aria-label="Research {TICKER}"`. "Plan this" → `/TradePlan?ticker={ticker}&market={market}&entry_price={current_price}&signal_id={id}` (`entry_price` omitted when null), `aria-label="Plan this: {TICKER}"`, `data-testid="today-plan-{ticker}"` — the `signals.md` §"Plan this" Action route |
 
 - **Caps:** groups 2, 3 and 5–7 show at most 5 items (group 4 has one row). Overflow shows a "+N more" link: Split to confirm, Exits due, Grace ends today and Stops moved → `/Positions`; New signals → `/Signals`.
@@ -74,8 +75,8 @@ The list has seven groups, always in this order *(v4.9: Split to confirm added a
 - **Links are router-relative:** routes in this section omit the HashRouter `/#` prefix (`/Positions?exit={id}` is `/#/Positions?exit={id}` in the address bar), as in §8.
 - **Group headers:** the group name and its count, e.g. "Exits due · 2". The Market regime header shows its name only, "Market regime", with no count: its rows are the two markets, not items due. *(v4.16)* The Month-end rebalance header is also its name only: its one row carries the count. A group with no items is not shown, except Market regime, which always shows.
 - **"Stop changes due" in the brief (clarification, Product Owner ruling 2026-11-04):** the app has no manual stop change (`positions.md` §Trail Stop Action, ruling `ESC-EXEC-20261013-06`), so the brief's "stop changes due" is met by two display-only groups: **Grace ends today** (a stop starts being enforced at the next session; existing data) and **Stops moved** (stops the nightly job raised; needs `BLG-BE-205`). Neither offers a stop action.
-- **Stops moved, why it is here:** stops are moved only by the nightly trailing-stop job (`strategy_rules.md` §7.1, per the clarification above). The group shows which stops the job moved since the last run; it offers no stop action.
-- **Data dependency (Stops moved):** `GET /positions` does not record when a stop last moved (`compliance_service.py` notes the missing column). The group needs a read-only `stop_last_moved_date` and `previous_stop` per open position, written by the nightly job, tracked as `BLG-BE-205`. Until those fields exist, the Stops moved group is not rendered and its ACs (TL-09, TL-10) are not testable; the other groups ship without it.
+- **Stops moved, why it is here** *(v4.23, ST-12, BLG-SPEC-238)*: the strategy raises stops automatically (`strategy_rules.md` §7.1). A raise is recorded by either recompute path: `GET /positions/analyze` (page loads and the 16:00 UTC daily snapshot) or the nightly job (22:30 UTC, Monday to Friday). The group shows recent raises; it offers no stop action.
+- **Window (Stops moved)** *(v4.23, ST-12)*: `GET /positions` returns `stop_last_moved_date` (UTC) and `previous_stop`, and no run date. A row shows when the date is today or the previous weekday, so the window always covers the last run: on a Saturday, Sunday or Monday it still includes Friday. When one UTC day has several raises, `previous_stop` is the stop before that day's first one. On a weekday afternoon the group can hold both the previous weekday's and today's moves.
 
 ### Quiet day
 
@@ -132,7 +133,7 @@ The five Morning Briefing cards, the AI Daily Briefing, Cards 1, 2, 3 and 5, Gat
 | TL-06 | Exits due order: risk-off before stop reached, A–Z within each | Playwright with two of each |
 | TL-07 | "Review exit" goes to `/Positions?exit={id}` and opens that position's exit dialog; accessible name "Review exit for {TICKER}" | Playwright |
 | TL-08 | More than 5 exits: 5 rows and "+N more" → `/Positions` | Playwright with 7 |
-| TL-09 | Stops moved lists positions whose `stop_last_moved_date` is the latest nightly run date, "Stop moved from {previous} to {current}" in native currency | Playwright (after `BLG-BE-205`) |
+| TL-09 | *(v4.23, ST-12)* Stops moved lists positions whose `stop_last_moved_date` (UTC) is today or the previous weekday, with a `previous_stop` below the current stop, "Stop moved from {previous} to {current}" in native currency | Playwright |
 | TL-10 | A Stops moved row links to `/Positions?position={id}` | Playwright (after `BLG-BE-205`) |
 | TL-11 | New signals lists today's signals in API order with no rank or score text | Playwright: three signals in a given order render in that order; no digit-only rank cell |
 | TL-12 | "Research" links to `/research/{ticker}` | Playwright |
@@ -175,7 +176,7 @@ The five Morning Briefing cards, the AI Daily Briefing, Cards 1, 2, 3 and 5, Gat
 - **Target resolution release:** next release that seats `BLG-SPEC-238`.
 - **Owner:** Frontend Specifications & UX Documentation Owner; Head of UX & Design.
 - **Backlog reference:** `BLG-SPEC-238` (reword §1B and TL-09 to the window rule, or replace it with an API run date).
-- **Status:** Open.
+- **Status:** Resolved by v4.23 (2026-12-29, v9.22 design gate, ST-12, BLG-SPEC-238): §1B and TL-09 now state the shipped rule.
 ---
 
 ## 1A. Morning Briefing Section
@@ -335,6 +336,8 @@ Below the Today list, an element whose data has loaded and is empty **folds**: i
 
 ### Heading Outline
 
+**Card label colour (v4.23, ST-33, BLG-UX-10; Head of UX & Design, 2026-12-29).** The `DashboardCard` label uses `text-app-muted`, so the figure under it reads first. Design source: `docs/design/2026-12-29__release-v9.22/colour-and-labels/decision_record.md` §3.
+
 *Added v4.11 (ST-07, EPIC-01, v9.19, BLG-FE-313).* Every visible section title is a heading, so screen-reader users can move between sections by heading (WCAG 2.2 1.3.1). Styles are unchanged (Tailwind's preflight resets heading size, weight and margin, so each element keeps the classes it had as a `<p>` or `<span>`).
 
 | Level | Titles |
@@ -400,8 +403,8 @@ Below the Today list, an element whose data has loaded and is empty **folds**: i
 - **Content:** last 3–5 trade events in reverse chronological order
 - **Each entry:** ticker + event type + brief value + relative date
   - Closed: “{ticker} closed (+{R}R)” or “{ticker} closed ({P&L})”
-  - Opened: “{ticker} opened”
-  - Stop updated: “Stop updated on {ticker}”
+  - Opened: “{ticker} opened” *(v4.23: not reachable today, because `GET /trades` returns closed trades only)*
+  - *(v4.23, ST-12)* No “Stop updated” entry: stop moves show in the Today list's Stops moved group (§1B)
 - **Source:** `GET /trades` (last N, or activity endpoint — engineering to confirm)
 - **Click target:** navigates to `/trades`
 - **Icon badge colour (v3.6 — ST-35, BLG-FE-192):** the entry icon's background/foreground colour is three-way, matching the adjacent P&L value text — emerald for `pnl > 0`, rose for `pnl < 0`, neutral slate for `pnl === 0` — per `design_system.md` §Consistency Rules → Number and Currency Formatting (zero renders in the neutral tone). Previously used two-way (`>= 0`) logic, which incorrectly rendered zero-P&L entries in the emerald (win) colour.
@@ -453,7 +456,7 @@ Applied with `compact` to the following cards' own content (inside `DashboardCar
 |------|-----------------|------|---------|------|-----|
 | Open Positions | 0 open positions | `Inbox` | "No open positions" | "Positions you open will appear here." | None |
 | In Grace Today | 0 positions in grace | `ShieldCheck` | "No positions in grace" | "You'll be notified as positions approach review." | None |
-| Recent Activity | 0 recent trade events | `Activity` | "No recent activity" | "Trade opens, closes, and stop updates will show up here." | None |
+| Recent Activity | 0 recent trade events | `Activity` | "No recent activity" | "Trades you close will appear here." *(v4.23, ST-12: `GET /trades` returns closed trades only; stop moves are in the Today list)* | None |
 
 No CTA on any of the three — the existing whole-card click-through (§8 Navigation Targets) already provides the next step; a second CTA would compete with it.
 
@@ -693,6 +696,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.23 | 2026-12-29 | v9.22 design gate. (ST-12) §1B Stops moved: both recompute paths and the today-or-previous-weekday window; TL-09 to match; DEV-EPIC04-ST10-01 resolved. §4 Card 5 and §4A: no stop entries; empty copy "Trades you close will appear here." (ST-33) Card labels are secondary text |
 | 4.22 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): §Card 4 marked as removed in v9.15. Its unknown-regime text states the ruling in force; the branches not chosen are gone. No UI change. |
 | 4.21 | 2026-12-29 | BLG-FE-376 (user report): §5 — a `# ` heading line in the same texts shows as bold without its marks. |
 | 4.20 | 2026-12-24 | BLG-FE-375 (user report): §5 — `*word*` in the same texts shows as italic. |

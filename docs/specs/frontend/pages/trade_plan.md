@@ -1,8 +1,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.41
-**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §5b.1: where feedback is saved; no metric reads it); prior — 2026-12-29 (BLG-FE-287, BLG-BE-256, v9.21 — §5b: message when no draft comes back; the app's regime is kept); prior — 2026-12-22 (BLG-FE-361, PR #2408 review, v9.20 — §5e: "Update Plan" after a first save on the create page follows the edit rules); prior history retained — see prior entries in version control
+**Version:** 1.42
+**Last Updated:** 2026-12-29 (v9.22 design gate — §5b.2 withheld draft sections; §5e panel open while an acknowledgement is needed; §10.1 Start Trade from Plan after a new save); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §5b.1: where feedback is saved; no metric reads it); prior — 2026-12-29 (BLG-FE-287, BLG-BE-256, v9.21 — §5b: message when no draft comes back; the app's regime is kept); prior history retained — see prior entries in version control
+**Design Source (v1.42 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md, docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
 **Design Source (v1.15 clone as new plan):** docs/design/2026-09-21__release-v9.6/trade-plan-clone/decision_record.md
@@ -269,6 +270,8 @@ Feedback is saved with the plan, in `trade_plans.thesis_feedback` (`data_model.m
 
 ### 5b.2 States
 
+*(v1.42, ST-81, BLG-AI-53)* **A section that fails the draft check.** The server checks each drafted section for wording that calls the planned entry a breakout, support or resistance level, or that adds a closing-price rule to the stop. If any fails, it asks the AI once more. A section that still fails comes back `null` and is named in `withheld_fields`; the form keeps what that field held. Below the field label row (`role="status"`, `text-xs text-app-warning`, `data-testid="ai-draft-withheld"`): "The AI's text for {sections} didn't pass its check, so that part of the form was not changed." Sections by their form labels, in form order, joined with commas and "and". The message clears on the next click of the button. If every section fails, the answer is `available: false` and the existing message shows. Design source: `docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md` §3.
+
 | State | Behaviour |
 |-------|-----------|
 | No AI draft | Feedback control not rendered |
@@ -353,7 +356,8 @@ The Trade Plan acknowledgement stays advisory. It does not disable Save.
 - On edit, the stored acknowledgement shows only if the first result's key equals the stored snapshot's key; otherwise the box starts unticked, with the "changed" note if the plan was stored ticked.
 - On edit, a plan saved without a snapshot never matches its first result. If it was stored ticked, the box starts unticked with: "This plan was saved before check results were kept, so your tick was cleared. Review the results and tick again to acknowledge." (`data-reason="no-snapshot"`). If not, the box starts unticked with no note.
 - Storage (v1.26): `pre_entry_override_acknowledged` is set `false` whenever the key changes (clear on change; RISK-05 option (a), Strategy Rules & System Intent Owner, 2026-11-12). The snapshot carries no acknowledgement of its own, and Trade Entry's read path is unchanged (`components/position_form.md` v1.14 §Pre-Entry Checks).
-- Scope (v1.26): the reset is in the Trade Plan form (`TradePlan.js`). The shared `PreEntryValidationPanel` only renders the note when the form asks for it; Trade Entry does not reset its own tick on a change (`BLG-FE-269`).
+- Scope *(v1.42, ST-18, BLG-FE-269)*: the same reset, result key and "changed" note apply on Trade Entry (`components/position_form.md` v1.19 §Pre-Entry Checks). `data-reason="no-snapshot"` stays on this form only.
+- **Open while needed** *(v1.42, ST-18)*: while a WARN or FAIL result is not acknowledged, the panel is open and shows no collapse toggle. Once the box is ticked or the result passes, the toggle returns and the panel stays as it is. The acknowledgement stays advisory here: it never blocks Save.
 
 ## 5f. Suggested Size Before Shares
 
@@ -615,10 +619,11 @@ All badges: filled pill, white text. Contrast ≥ 4.5:1 (WCAG AA) for all combin
 
 ### 10.1 Entry Points
 
-A **"Start Trade"** action is added:
+A **"Start Trade from Plan"** action is offered *(v1.42, ST-22, BLG-FE-284: the shipped label and `Rocket` icon; the spec said "Start Trade" and `TrendingUp`)*:
 
-- **Detail view:** primary button in the `PageHeader` actions row (left of "Abandon Plan"/"Edit"/"Back"), icon `TrendingUp`, label "Start Trade".
-- **List view:** ghost icon button in the Actions column (`h-7 w-7`, matches existing Edit/Delete icon-button pattern), icon `TrendingUp`, positioned first.
+- **Detail view:** outline button in the `PageHeader` actions row (left of "Abandon Plan"/"Edit"/"Back"), icon `Rocket`, label "Start Trade from Plan", `data-testid="start-trade-from-plan-btn"`.
+- **Right after a new plan is saved** *(v1.42, ST-22)*: the same button shows on the create page once the save succeeds. The page loads the saved plan (`GET /trade-plans/{id}`) and uses the edit page's rules for it, so the button needs an eligible status and hands over the **saved** values, not unsaved edits. While that load runs there is no button; if it fails, there is no button and the plan is still saved.
+- **List view:** ghost icon button in the Actions column (`h-7 w-7`, matches existing Edit/Delete icon-button pattern), icon `Rocket`, positioned first.
 
 **Visibility:** shown only when `status` is `draft`, `research_pending`, `research_complete`, or `entry_conditions_set`. Hidden when `status` is `active` (a position already exists for this plan), `closed`, or `abandoned` — extends the same logic already used to hide the "Abandon" action (§8.1).
 
@@ -709,7 +714,7 @@ Idempotent per the contract's own definition — safe to call repeatedly on ever
 1. **Valid, cash-insufficient (grey):** `"Max affordable: {N} shares"` (`max_affordable_shares` from the response).
 2. **Valid, cash-sufficient, Shares already filled, not yet adopted this response (button):** "Use suggested shares" button — clicking it fills Shares with `suggested_shares` and marks the suggestion as adopted (resets on the next debounced response).
 3. **Valid, cash-sufficient, Shares empty or already adopted (none):** no status line — the auto-fill above already covers this case, or there is nothing actionable to surface.
-4. **Invalid, user-input reason** (`INVALID_RISK_PERCENT`, `INVALID_ENTRY_PRICE`, `INVALID_STOP_PRICE` — amber): the specific `AMBER_MESSAGES` text for that reason, e.g. `"Risk % must be greater than 0"`.
+4. **Invalid, user-input reason** (`INVALID_RISK_PERCENT`, `INVALID_ENTRY_PRICE`, `INVALID_STOP_PRICE`, and from v1.42 `INVALID_FX_RATE`, "Enter an exchange rate above zero" — amber): the specific `AMBER_MESSAGES` text for that reason, e.g. `"Risk % must be greater than 0"`.
 5. **Invalid, system reason** (`INVALID_STOP_DISTANCE`, `NO_PORTFOLIO_VALUE_SNAPSHOT` — grey): the specific `SYSTEM_MESSAGES` text for that reason, e.g. `"Stop price must be below entry price"`.
 6. **No response yet, or an unrecognised `reason` value:** nothing rendered.
 
@@ -823,6 +828,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.42 | 2026-12-29 | v9.22 design gate. (ST-18) §5e: reset shared with Trade Entry; panel stays open while unacknowledged. (ST-22) §10.1: action offered right after a new plan is saved; shipped label and icon. (ST-81) §5b.2: a drafted section that fails its check leaves its field unchanged, with a message |
 | 1.41 | 2026-12-29 | ST-71 (EPIC-07, v9.21, BLG-SPEC-211): §5b.1 says where feedback is really saved, and that no metric reads it. No UI change. |
 | 1.40 | 2026-12-29 | BLG-FE-287 and BLG-BE-256 (hotfix, v9.21): §5b.2 gains the "no draft came back" message, and the draft no longer replaces the app's regime. |
 | 1.39 | 2026-12-22 | BLG-FE-361 (PR #2408 review, EPIC-05, v9.20): §5e says that "Update Plan" after a first save on the create page follows the edit rules (a `PUT`), as the form now does. No rule change. |

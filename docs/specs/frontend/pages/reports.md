@@ -5,8 +5,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 0.35
-**Last Updated:** 2026-12-29 (BLG-FE-376 — §AI Summary: bold, italic and heading marks); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — Exit Condition Breakdown gains Rebalance; caption removed); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — PDF and CSV download failure toasts move to sonner at 8 s, reworded to §Error Messages); prior history retained — see prior entries in version control
+**Version:** 0.36
+**Last Updated:** 2026-12-29 (v9.22 design gate — share-matching statement on the tax-year page, PDF and CSV; a failed Regenerate keeps the AI summary); prior — 2026-12-29 (BLG-FE-376 — §AI Summary: bold, italic and heading marks); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — Exit Condition Breakdown gains Rebalance; caption removed); prior history retained — see prior entries in version control
+**Design Source (v0.36 additions):** docs/design/2026-12-29__release-v9.22/tax-share-matching/decision_record.md, docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md
 **Design Source (v0.20 restated-notice year-scoped link):** docs/design/2026-09-28__release-v9.8/tax-year-restated-notice-year-scoped-link/decision_record.md
@@ -79,6 +80,12 @@ Valid for empty years (zero closed trades) — same rule as PDF. Button always e
 ### Disclaimer Banner
 
 A prominent banner at the top of the page displays the disclaimer above verbatim. The banner must be visible without scrolling.
+
+**Share-matching statement (v0.36, ST-02, BLG-FE-366).** Directly under the disclaimer, inside the same banner, for every tax year including one with no trades (`data-testid="tax-share-matching-note"`):
+
+> "Each trade's profit is worked out on its own. HMRC's same-day, 30-day and share-pooling rules are not applied, so your gains for Capital Gains Tax may differ. This does not matter for shares held in an ISA."
+
+The same words appear in the PDF, as a second paragraph under the disclaimer in its style, and in the CSV, as a sixth metadata row: key "Share Matching", value the statement. The CSV's blank row and headings each move down by one row (`reports_endpoints.md` changes in the same commit). One constant in `reports_service.py` supplies the PDF and CSV, and a test checks that the page's text is identical.
 
 ---
 
@@ -392,6 +399,7 @@ An optional, on-request, AI-written plain-language summary of the months in the 
 | Regenerating | previous text kept | Regenerating… (disabled), Hide | — |
 | Populated | summary text (`monthly-narrative-text`), its bold, italic and heading marks shown as formatting (shared `AiText`, v0.35, BLG-FE-376; Playwright: SC-MPN-12); "Generated {relative time}" | Regenerate, Hide | — |
 | Fallback (`source: "fallback"`) | note **"The AI summary couldn't be checked against your figures, so a standard summary is shown."** (`monthly-narrative-fallback-note`), then the standard summary; "Generated {relative time}" | Regenerate, Hide | — |
+| Previous summary kept *(v0.36, ST-28)* | note **"A new summary couldn't be checked against your figures, so your previous one is still shown."** (`monthly-narrative-kept-note`, `role="status"`), then the previous AI summary with its own "Generated {relative time}" | Regenerate, Hide | — |
 | Failed (non-2xx, network, 503) | previous body unchanged | Generate/Regenerate, Hide | "Could not write the summary. Try again shortly." |
 | Limited (429) | previous body unchanged | Generate/Regenerate, Hide | the API's `message` |
 | Hidden | — | **Show AI summary** (`monthly-narrative-show`) | — |
@@ -402,6 +410,7 @@ An optional, on-request, AI-written plain-language summary of the months in the 
 **Behaviour**
 - **Load:** on page load and on every tax-year change, the page calls `GET /reports/monthly-pnl/narrative?year=YYYY`. A stored summary for the current figures renders at once with no `POST`.
 - **Generation:** generation happens only on Generate or Regenerate (`POST`). There is no automatic, scheduled or background generation and no notification.
+- **A failed Regenerate keeps the AI summary (v0.36, ST-28, BLG-FE-272; Product Owner, 2026-12-29).** When a Regenerate ends in the standard summary (the text failed its checks twice, or failed once and the second call could not be made), and a stored `source: "ai"` summary exists for the same figures and passes today's checks, that summary is kept and returned with `kept_previous: true`; nothing is overwritten. Otherwise the standard summary replaces it, as before. Reason: a checked summary of unchanged figures is worth more to the reader than the standard one. Each model call is still recorded as today. The note shows for that answer only, not after a reload.
 - **Stale responses:** responses echo `year`. A response whose `year` differs from the selected tax year is discarded.
 - **Hiding:** Hide/Show is remembered per browser in `localStorage` (`reports.monthlyNarrative.hidden`). If storage is blocked or throws, the card is visible. Hiding deletes nothing.
 - **Month names:** every month is named with its year. A tax year can contain two Aprils.
@@ -617,6 +626,7 @@ A new **"Reconciliation"** tab (4th tab in the page's tab navigation, alongside 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.36 | 2026-12-29 | v9.22 design gate. (ST-02) §Disclaimer Banner: share-matching statement, also in the PDF and CSV. (ST-28) §AI Summary: a failed Regenerate keeps the stored AI summary, with a note |
 | 0.35 | 2026-12-29 | BLG-FE-376: §AI Summary — bold, italic and heading marks in the summary show as formatting. |
 | 0.34 | 2026-12-22 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: §Exit Condition Breakdown gains a Rebalance column (§8.4) after Manual, and its caption is removed (the trigger it named). Design source: `docs/design/2026-12-17__release-v9.20/rebalance-exit-reason/decision_record.md`. |
 | 0.33 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315): the tax-year PDF and the tax-year and monthly CSV download failure toasts are `sonner` error toasts at 8 s (was the Radix toast at 5 s, below the §Toast Notification Timing error duration), reading "The PDF was not created. Try again in a moment." / "The CSV was not created. Try again in a moment." (`design_system.md` §Error Messages; Head of UX & Design ruling, 2026-12-11). |

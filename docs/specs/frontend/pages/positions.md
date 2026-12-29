@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.44
-**Last Updated:** 2026-12-29 (BLG-FE-376 — §Ask the AI Widget: heading lines); prior — 2026-12-24 (BLG-FE-375 — §Ask the AI Widget: italic marks); prior — 2026-12-24 (BLG-FE-374 — §Ask the AI Widget: bold marks and line breaks in answers); prior history retained — see prior entries in version control
+**Version:** 2.45
+**Last Updated:** 2026-12-29 (v9.22 design gate — stop distance basis, tier 4 order, warning strip, grace view, trail footnote, Exit Zone threshold, chat breach note); prior — 2026-12-29 (BLG-FE-376 — §Ask the AI Widget: heading lines); prior — 2026-12-24 (BLG-FE-375 — §Ask the AI Widget: italic marks); prior history retained — see prior entries in version control
+**Design Source (v2.45 additions):** docs/design/2026-12-29__release-v9.22/positions-stop-cells/decision_record.md, docs/design/2026-12-29__release-v9.22/grace-and-warning-strip/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
 **Design Source (v9.13 additions):** docs/design/2026-10-16__release-v9.13/monitor-exit-queue/decision_record.md, docs/design/2026-10-16__release-v9.13/chat-answer-rating/decision_record.md
@@ -30,6 +31,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.45 | 2026-12-29 | v9.22 design gate. (ST-06) §Stop Distance: `stop_distance_pct` on the native basis, as the Risk Dashboard; the breach test is unchanged. (ST-07) §Urgency Order: in-grace positions at or below their stop come first in tier 4, with their own Action needed text. (ST-08, ST-09) §Grace Period View: lists only in-grace positions; one day convention; row ID per position; the last-day sentence. (ST-10, ST-11) §Warning Strip: only stale data is a warning; failed drawdown and concentration checks say so with Retry. (ST-14) Trail footnote covers a loss. (ST-16) Exit Zone stays a fixed 2R. (ST-79) §App-Written Notes: breach note |
 | 2.44 | 2026-12-29 | BLG-FE-376 (user report): §Ask the AI Widget — a `# ` heading line in an answer shows as bold without its marks. |
 | 2.43 | 2026-12-24 | BLG-FE-375 (user report): §Ask the AI Widget — `*word*` in an answer shows as italic. |
 | 2.42 | 2026-12-24 | BLG-FE-374 (user request): §Ask the AI Widget — `**word**` in an answer shows as bold and its line breaks are kept. |
@@ -133,7 +135,9 @@ One shared module, `src/lib/positionUrgency.js` (`getUrgencyTier`, `compareByUrg
 | 3 | Near stop | Post-grace, not tier 1–2, stop distance ≤ 5.0% (the `risk_dashboard.md` §6 rose band) |
 | 4 | Other | Everything else, including every in-grace position |
 
-Within a tier: stop distance % ascending, then ticker A–Z; a null distance sorts last in its tier. A deep link does not change the order. Headers are not sortable. A muted caption above the table reads "Sorted by what needs attention first" (`data-testid="urgency-caption"`).
+**In-grace positions at or below their stop come first in tier 4** *(v2.45, ST-07, BLG-SPEC-233; Head of UX & Design, 2026-12-29)*: in tier 4, an in-grace position whose price is at or below its trailing stop (the breach test's comparison, without its grace condition) sorts first, by `grace_days_remaining` ascending, then ticker A–Z. Its Action needed cell reads "In grace: stop not enforced" (`text-xs text-app-warning`, the Monitor's wording), or "Grace ends today: price at or below stop" on its last day. The stop is not enforced in grace (`strategy_rules.md` §6), so this is order and wording only: no exit is suggested.
+
+Otherwise, within a tier: stop distance % ascending, then ticker A–Z; a null distance sorts last in its tier. A deep link does not change the order. Headers are not sortable. A muted caption above the table reads "Sorted by what needs attention first" (`data-testid="urgency-caption"`).
 
 ### Split Detected State (v2.30 — ST-27, BLG-BE-223)
 
@@ -178,7 +182,7 @@ Within a tier: stop distance % ascending, then ticker A–Z; a null distance sor
 
 ### Stop Distance
 
-- **%:** `(current_price − current_trailing_stop) ÷ current_price × 100` on the GBP basis of the breach test, 1 decimal place.
+- **%:** `stop_distance_pct` on the `GET /positions` row *(v2.45, ST-06, BLG-SPEC-232)*: `(current price − trailing stop) ÷ current price × 100` in the position's native currency, from unrounded prices, rounded to 2 dp by the server and shown to 1 dp. It is the same basis and rounding as `risk_dashboard.md` §6.2, so both pages show the same figure. The near-stop tier and the colour bands below test the 2 dp value. `null` shows "—"; a pending split shows no distance, as before. The breach test (`isPostGraceStopBreach`, GBP values rounded to the penny) is unchanged, so within about a penny of the stop a row can read "Stop reached" beside "0.0%". Was: worked out in the browser from the penny-rounded GBP values.
 - **R:** `(price − trailing stop) ÷ (entry − initial stop)`, all native, 1 decimal place. *(v2.41)* It is `stop_distance_r` on the `GET /positions` row, from unrounded prices like §Open R; "—" when it is null (no usable initial stop). A position with no stored trailing stop uses its initial stop in every stop field.
 - **Cell:** "{x.x}R · {y.y}%", `data-testid="stop-distance"`. ≤ 5% `text-app-negative`, ≤ 15% `text-app-warning`, otherwise `text-app-fg`.
 - **In grace:** "Not enforced (grace)", `text-xs text-app-muted`, no colour band (as `risk_dashboard.md` §6.2a).
@@ -187,7 +191,7 @@ Within a tier: stop distance % ascending, then ticker A–Z; a null distance sor
 
 Expand chevron · **Ticker** (with market pill; *v2.37:* the "Outside ranking" marker under it, §Month-End Ranking) · **Price** (with stale marker) · **Stop** (trailing stop, breach badge, frozen indicator; in grace "Not enforced (grace)") · **To stop** · **P&L %** · **Open R** (*v2.37*, §Open R) · **Action needed** · Actions (unchanged icon buttons).
 
-**Action needed** (`data-testid="action-needed"`): tier 0 "Split detected — confirm adjustment" (§Split Detected State); tier 1 the existing "RISK OFF" pill; tier 2 the existing "STOP REACHED" pill; tier 3 "Near stop" (`text-xs font-medium text-app-negative`); in grace with `grace_days_remaining = 1` "Grace ends today" (`text-xs text-app-warning`); otherwise "—".
+**Action needed** (`data-testid="action-needed"`): tier 0 "Split detected — confirm adjustment" (§Split Detected State); tier 1 the existing "RISK OFF" pill; tier 2 the existing "STOP REACHED" pill; tier 3 "Near stop" (`text-xs font-medium text-app-negative`); in grace with `grace_days_remaining = 1` "Grace ends today" (`text-xs text-app-warning`); in grace with the price at or below the stop, the §Urgency Order text *(v2.45)*; otherwise "—".
 
 ### Expanded Row
 
@@ -241,9 +245,22 @@ One `PositionsWarningStrip` (`data-testid="positions-warning-strip"`, `role="reg
 | 1 | `warning-entry-drawdown` | "Drawdown review: {current}% against a {threshold}% threshold" | `DrawdownReviewPrompt` content, unchanged |
 | 2 | `warning-entry-concentration` | "Concentration limit exceeded: {n} breach(es)" | `ConcentrationLimitsWarning` content, unchanged |
 | 3 | `warning-entry-grace` | "{n} position(s) in grace · next ends {dd MMM}" | §Grace Period View (before ST-04: the §Grace Period Alert Zone content) |
-| 4 | `warning-entry-staleness` | The indicator's current one-line text | `MetricsStalenessIndicator` detail, unchanged |
+| 4 | `warning-entry-staleness` | The indicator's one-line text, only when the data is 4 hours old or more *(v2.45)* | `MetricsStalenessIndicator` detail, unchanged |
 
 Each entry: icon in the warning's existing accent colour, summary line, and a "Show details" / "Hide details" button (`aria-expanded`, `aria-controls`). All start collapsed, except that `?grace=open` opens the grace entry. Surface `bg-app-raised border border-app-line rounded-xl`, entries divided by `border-app-line`. The per-warning `role="alert"` live regions are removed. No animation. No new API call.
+
+**Only real warnings (v2.45, ST-10, BLG-SPEC-236; Product Owner, 2026-12-29).** The staleness entry is active only when `isMetricsStale` holds (last sync 4 hours old or more). Data under 4 hours old shows nothing on this page. With fresh data and no other entry, the strip does not render.
+
+**When a check cannot run (v2.45, ST-11, BLG-SPEC-244; Product Owner, 2026-12-29).** A failed source must not look like "no warning". Failed means the request failed after its retries, the response was not 2xx, or it had no `data` object.
+
+| Entry | While loading | When its source fails |
+|-------|---------------|-----------------------|
+| Drawdown | Nothing | "Couldn't check the drawdown limit." with a "Retry" text button |
+| Concentration | Nothing | "Couldn't check the concentration limits." with a "Retry" text button |
+| Grace | Nothing | `GET /positions` failed: §Grace Period View, stand-in rows. `GET /positions/grace-period-alerts` failed: rows show without their trade plan line, as before |
+| Staleness | Nothing | Nothing: with no last-sync time there is no age to state |
+
+A failed entry keeps its place in the order and has no Show details button: a muted `AlertCircle` icon and `text-sm text-app-muted` text, `data-testid="warning-entry-{kind}-failed"`. Retry refetches that source only and is named "Retry drawdown check" or "Retry concentration check".
 
 ---
 
@@ -253,8 +270,14 @@ Each entry: icon in the warning's existing accent colour, summary line, and a "S
 
 `GracePeriodView` (`data-testid="grace-period-view"`) is the only component in the app that renders per-position grace detail. It is the expanded content of the §Warning Strip grace entry.
 
-- **Lists every open position in grace** (`grace_period === true` from `GET /positions`), joined to `GET /positions/grace-period-alerts` for the trade plan summary. Order: `grace_days_remaining` ascending, then ticker.
-- **Row** (`data-testid="grace-row-{ticker}"`): ticker linking to `/Positions?position={id}` · "Day {min(11 − grace_days_remaining, 10)} of 10" · the §Grace Period Alert Zone body sentence (including the `grace_days_remaining = 0` sentence) · the trade plan block (Thesis, Stop, R-target) or "No trade plan linked." · "View Trade Plan" link when linked.
+- **Lists exactly the open positions in grace** *(v2.45, ST-09, BLG-SPEC-235)*: those for which `isInGrace` holds (`grace_period === true` from `GET /positions`), joined to `GET /positions/grace-period-alerts` for the trade plan summary. Order: `grace_days_remaining` ascending, then ticker. A position whose grace has ended is not listed, even if its stored state is still GRACE. The strip's count is the number of rows, and equals the Risk Dashboard panel's and Dashboard Card 3's count for the same data. **Stand-in rows:** only while `GET /positions` is loading or has failed, the alerts with `grace_days_remaining` of 1 or more supply the rows.
+- **Row** (`data-testid="grace-row-{position_id}"`, v2.45, ST-08, BLG-SPEC-234; was the ticker, which two positions can share): ticker linking to `/Positions?position={id}` · "Day {min(11 − grace_days_remaining, 10)} of 10" · the sentence below · the trade plan block (Thesis, Stop, R-target) or "No trade plan linked." · "View Trade Plan" link when linked.
+- **Sentence (v2.45, ST-08 and ST-09):** n = `grace_days_remaining`, and n = 1 is the last day, so a value n ends in n − 1 days, as `risk_dashboard.md` §5.2 counts it.
+  - n = 1: "Your grace period ends today. The trailing stop applies from the next session."
+  - n = 2: "Your grace period ends in 1 day. Review your original thesis before the window closes."
+  - n ≥ 3: "Your grace period ends in {n − 1} days. Review your original thesis before the window closes."
+  - n is null: "Your grace period is ending. Review your original thesis before the window closes."
+  - The "Grace period has ended…" sentence is removed: no such row is listed.
 - Rows with `grace_days_remaining ≤ 2` keep the amber accent (left border, `text-app-warning` day label).
 - **No dismiss.** The `grace_alert_dismissed_*` keys are no longer read.
 - **Deep link:** `/Positions?grace=open` opens the grace entry and scrolls it into view (instant).
@@ -326,6 +349,8 @@ Displays each open position as a row with:
 
 **Exit Zone tooltips state no number (v2.27, ST-19, BLG-SPEC-202).** `strategy_rules.md` defines no R-multiple rule; the 2R test exists only in `backend/services/position_lifecycle_service.py`. The Strategy Rules & System Intent Owner chose option (b) of the design record §7 on 2026-11-12 (RISK-05): reword without a number, with no `strategy_rules.md` §11 entry and no `src/constants/strategy.js` constant. Design source: `docs/design/2026-11-11__release-v9.17/positions-decision-first/decision_record.md` §7.
 
+**The Exit Zone threshold is a fixed 2R (v2.45, ST-16, BLG-SPEC-239; the user, in session, 2026-12-29).** The badge does not follow the linked trade plan's R target. `strategy_rules.md` sets no profit target, so the badge is a display marker that means the same on every position. The threshold is a named constant in `backend/services/position_lifecycle_service.py`, not a bare literal. Nothing shown changes.
+
 **Null handling:** If `position_state` is null (pre-Arc 3 position pending back-fill), display UNKNOWN badge. Never display a dash or empty cell.
 
 **§13 constraint:** Display-only. No automated recommendation generated from state display.
@@ -354,15 +379,15 @@ Displays each open position as a row with:
 **Data source:** `grace_days_remaining` from `GET /positions` (`position_endpoints.md` v1.8.3).
 
 **Display when in grace period** (`grace_days_remaining` is an integer):
-Display the string `"Day {holding_days + 1} of 10"`.
+Display the string `"Day {min(11 − grace_days_remaining, 10)} of 10"` *(v2.45, ST-08: the one day convention on this page; it gives the same number as the former `holding_days + 1` throughout grace)*.
 
 Examples:
-| `holding_days` | Display |
+| `grace_days_remaining` | Display |
 |----------------|---------|
-| 0 | Day 1 of 10 |
-| 1 | Day 2 of 10 |
+| 10 | Day 1 of 10 |
+| 9 | Day 2 of 10 |
 | 5 | Day 6 of 10 |
-| 9 | Day 10 of 10 |
+| 1 | Day 10 of 10 |
 
 **Display when not in grace period** (`grace_days_remaining` is null):
 Display a dash (`—`) or leave the cell visually empty. Do not display `"Day 0 of 10"`, `"0"`, or `"null"`.
@@ -482,7 +507,7 @@ Opened by clicking the enabled button. Data source: `GET /positions/{id}/stop-tr
 | Difference vs current stop (v2.22, ST-17; was "Raise by") | `trail_difference` | "+£X.XX" (positive) or "−£X.XX" (negative, `text-amber-700 dark:text-amber-400`) |
 | Trail in R | `trail_r_terms` | "+X.XR" |
 
-**Footnote (static, v2.22, ST-06, BLG-BE-173):** "ATR trail stop = current price − (profit multiplier × 14-day ATR), never below your entry price. This is the strategy's stop for a profitable position." No literal multiplier. The former footnote stated a fixed "ATR × 2.0" with no breakeven floor. `atr_trail_stop` is the value `calculate_trailing_stop` produces from the same inputs, floor included, so when the floor binds the row shows the entry price.
+**Footnote (static, v2.45, ST-14, BLG-FE-270):** "ATR trail stop = current price − (ATR multiplier × 14-day ATR). The multiplier depends on whether the position is in profit or at a loss. In profit, the stop is never below your entry price." No literal multiplier. The view opens only for PROFITABLE and EXIT ZONE positions, but the price can fall below entry after the state was stored, so the text covers both. `atr_trail_stop` is the value `calculate_trailing_stop` produces from the same inputs, floor included, so when the floor binds the row shows the entry price.
 
 **Behaviour:**
 - No label or control may propose a lower stop. The former "Lower stop to {value}" and "Update stop to {value}" labels are removed (§7.3).
@@ -960,7 +985,13 @@ The rating is stored server-side against the answer and feeds the Response Accep
 
 *Added v2.37 (v9.21 design gate). Design source: `docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md` §3–§4.*
 
-`POST /ai/chat` returns `response` (model text only) and `response_notes` (`[{kind, text}]`, kind `stop_time` or `withheld`). Under the answer bubble's model text, each note is its own line (`data-testid="ai-app-note"`, `data-kind`): an `Info` icon (`aria-hidden`), "**Added by the app:**", then the text, `text-xs text-app-muted`. A withheld answer has an empty `response` and shows only its note. The withheld wording is ruled by the AI Compliance & Governance Officer (design record §5). The same `AppNote` component is used on the Dashboard briefing card (`dashboard.md` §5).
+`POST /ai/chat` returns `response` (model text only) and `response_notes` (`[{kind, text}]`, kind `stop_time`, `stop_breach` or `withheld`). Under the answer bubble's model text, each note is its own line (`data-testid="ai-app-note"`, `data-kind`): an `Info` icon (`aria-hidden`), "**Added by the app:**", then the text, `text-xs text-app-muted`. A withheld answer has an empty `response` and shows only its note. The withheld wording is ruled by the AI Compliance & Governance Officer (design record §5). The same `AppNote` component is used on the Dashboard briefing card (`dashboard.md` §5).
+
+**Breach note (v2.45, ST-79, BLG-AI-51).** A third kind, `stop_breach`, shows when an answer names a position whose stored price is at or below its stop and the answer does not say so:
+- After grace: "{TICKER}'s price is at or below its stop."
+- In grace: "{TICKER}'s price is at or below its stop. Stops are not enforced during the grace period."
+
+One note per position, before any stop-time note. None on a withheld answer. The AI Compliance & Governance Officer confirms the wording in-story. Design source: `docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md` §2.
 
 ### Stateless per request
 

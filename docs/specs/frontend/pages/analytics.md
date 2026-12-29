@@ -5,8 +5,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 2.5
-**Last Updated:** 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — §4 heatmap tile fills darkened so their white text meets 4.5:1 in both themes); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-259 — superseded by `performance.md` for route, placement and layout); prior — 2026-11-06 (v9.16 design gate — ST-04/BLG-FE-253: new §19.1 Section Link, `?section=strategy-compliance` scrolls to Arc 5 Signal Compliance); prior history retained — see prior entries in version control
+**Version:** 2.6
+**Last Updated:** 2026-12-29 (v9.22 design gate — §19.1 Section Link rewritten for the Performance page's section index); prior — 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — §4 heatmap tile fills darkened so their white text meets 4.5:1 in both themes); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-259 — superseded by `performance.md` for route, placement and layout); prior history retained — see prior entries in version control
+**Design Source (v2.6 additions):** docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v2.3 section link):** docs/design/2026-11-06__release-v9.16/digest-section-link/decision_record.md
 **Design Source (v2.1 additions):** docs/design/2026-08-11__release-v8.6/trade-plan-completion-rate-metric/decision_record.md
 **Design Source (v2.0 additions):** docs/design/2026-07-08__release-v6.8/trade-tagging/ux_spec.md
@@ -681,13 +682,14 @@ Metric definitions are canonical per `metrics_definitions.md`.
 
 **Design source:** `docs/design/2026-11-06__release-v9.16/digest-section-link/decision_record.md`
 
-`/PerformanceAnalytics?section=strategy-compliance` opens Analytics scrolled to this section. The SI-05 weekly digest's third footer link, "Strategy Compliance", uses it.
+*Rewritten v2.6 (v9.22 design gate, ST-30, BLG-FE-275): Analytics moved into Performance at v9.18, and `useSectionScroll()` no longer exists. Design source for this rule: `docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md` §4.*
 
-- **Anchor:** the section wrapper has `id="strategy-compliance"` and `data-testid="analytics-section-strategy-compliance"`. Its heading has `tabIndex={-1}`.
-- **When it scrolls:** once, after the section first renders with data, an error state or an empty state. It does not scroll while the section shows a skeleton, or if the user has already scrolled.
-- **How it scrolls:** `scrollIntoView({ block: "start" })`. Smooth unless `prefers-reduced-motion` is set, in which case it jumps. Focus then moves to the section heading, with no visible focus ring and no highlight animation.
-- **Unknown or missing `section`:** the page loads at the top, with no error.
-- **Mechanism:** a shared hook (`useSectionScroll()`), so other pages can add section ids later. Only this id exists at v2.3.
+`/PerformanceAnalytics?section=strategy-compliance`, the digest's "Strategy Compliance" link, redirects to `/Performance?section=compliance` (`performance.md` §7). The shared `SectionIndex` then jumps to the Compliance section.
+
+- **When it jumps:** once, when nothing on the page is still loading: the metrics have loaded, no query is running, and the Strategy vs backtest section has settled. Idle must hold for 150 ms, so a query that starts right after another ends is waited for. A failed section counts as settled.
+- **How:** an instant jump with no smooth scroll, so reduced motion needs no separate case. Focus moves to the section's `<h2>`.
+- **If the user scrolls first** (wheel, touch or a scrolling key) while the page loads, it does not jump.
+- **Unknown or missing `section`:** the page stays at the top, with no error.
 
 ---
 
@@ -809,6 +811,7 @@ All component props are null-safe with safe defaults. If the API returns partial
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.6 | 2026-12-29 | v9.22 design gate. (ST-30) §19.1: the link redirects to Performance's Compliance section and jumps once the page has been idle for 150 ms |
 | 2.5 | 2026-11-17 | ST-08 (EPIC-03, v9.17, BLG-FE-265), semantic colour token sweep: §4 Monthly heatmap tile fills Emerald-500/400 and Rose-400/500 → Emerald-800/700 and Rose-700/800. The tiles carry white text, which measured 1.8–3.8:1 on the old fills in both themes; the new fills are the §Coloured Button Fills shades (5.48–7.68:1). Tile text is solid white (was 90% and 70%). |
 | 2.4 | 2026-11-16 | ST-06 (EPIC-02, v9.17, BLG-FE-259), per `performance.md` §2 and brief §4: "Superseded by `performance.md`" header for route, placement and layout. The Analytics page is the Performance page's Analytics and Compliance sections (`/Performance?section=analytics` and `?section=compliance`). Period-level KPIs are read from `GET /analytics/metrics` (the browser recomputation is removed); Profit Factor and Expectancy cards and Key Insights move to Summary; §17, §19 and §21 move to Compliance. This file stays canonical for each component's content and states. |
 | 2.3 | 2026-11-06 | v9.16 design gate — new §19.1 Section Link (ST-04, EPIC-01, BLG-FE-253): `?section=strategy-compliance` scrolls once to Arc 5 Signal Compliance (smooth unless reduced motion), then focuses its heading. An unknown id loads the page at the top. The SI-05 digest gains a "Strategy Compliance" link to it. The Risk Dashboard has no rule-breach section, so the anchor is here (Product Owner, 2026-11-06). Design source: `docs/design/2026-11-06__release-v9.16/digest-section-link/decision_record.md`. |

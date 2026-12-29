@@ -1,8 +1,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.14
-**Last Updated:** 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: description says what the section shows); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: becomes Performance's Strategy vs backtest section; §3a retired); prior history retained — see prior entries in version control
+**Version:** 0.15
+**Last Updated:** 2026-12-29 (v9.22 design gate — §5.2 retired: the yearly profit chart was never built); prior — 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior — 2026-12-10 (v9.19 design gate — ST-05/BLG-FE-310: description says what the section shows); prior history retained — see prior entries in version control
+**Design Source (v0.15 additions):** docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v7.7
 **EPIC:** EPIC-01
@@ -137,7 +138,7 @@ This state replaces all three panels. Filter bar is hidden when no data.
 
 ### Realized Metric Isolation (Hard Rule)
 
-Unrealized positions must never enter Panel 1 stat cards, Panel 1 PnL bar chart, or Panel 2 yearly breakdown aggregates. No combined figure anywhere on the page mixes realized and unrealized values.
+Unrealized positions must never enter Panel 1 stat cards or Panel 2 yearly breakdown aggregates. No combined figure anywhere on the page mixes realized and unrealized values.
 
 ### States
 
@@ -174,22 +175,6 @@ Each column contains 4 stat cards:
 | Trade Count | "Backtest Trades" | "Actual Trades" | `0` |
 
 **Hard rule:** Actual stat cards show `—` (not `0`) when no live trades exist for the selected period — except Trade Count which shows `0`. Do not imply zero revenue with a `0` value.
-
-### 5.2 PnL Bar Chart
-
-Grouped bar chart. One group per year; two bars per group (backtest | actual).
-
-| Element | Spec |
-|---------|------|
-| Backtest bar | `#6B7280` (slate grey) |
-| Actual bar — profit | `#22C55E` (green) |
-| Actual bar — loss | `#EF4444` (red) |
-| X-axis | Year labels; 45° rotation on mobile |
-| Y-axis | GBP, auto-scaled |
-| Legend | Below chart: ▪ Backtest ▪ Actual |
-| Hover tooltip | "Year: [Y] / Backtest: £X / Actual: £X or N/A" |
-| No data | "No data for selected period" — centred placeholder |
-| Single-year filter | Chart collapses to 2-bar comparison (Backtest vs Actual only) |
 
 ---
 
@@ -388,7 +373,7 @@ All endpoints must be documented in `docs/reference/openapi.yaml` and `docs/spec
 
 **Design source:** `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md` §3 (approved 2026-12-17). Rule recorded in `design_system.md` §Accessibility in-story.
 
-Charts on this page: the R-multiple distribution in the Backtest Rule Change results (§7.6), the only chart the page renders. It has no visible title, so its name, "R-multiple distribution, candidate vs live", is passed as the chart's `title`; its summary gives each rule set's fullest range; its table has one row per R range with Candidate and Live columns. (The Panel 1 P&L bar chart in §5.2 is not built; this line named it until ST-03 corrected it. Build or retire: BLG-SPEC-246.)
+Charts on this page: the R-multiple distribution in the Backtest Rule Change results (§7.6), the only chart the page renders. It has no visible title, so its name, "R-multiple distribution, candidate vs live", is passed as the chart's `title`; its summary gives each rule set's fullest range; its table has one row per R range with Candidate and Live columns.
 
 - **Name:** each chart's accessible name is its visible card title (`title`, or `aria-labelledby` on the wrapper).
 - **Summary:** one sentence, "{What} from {start} to {end}: {headline}.", computed from the data the chart draws, formatted as the tooltip formats it. No description while the chart is loading, empty or in error; the existing state text is the alternative.
@@ -401,6 +386,7 @@ Charts on this page: the R-multiple distribution in the Backtest Rule Change res
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.15 | 2026-12-29 | v9.22 design gate. (ST-32, BLG-SPEC-246) §5.2 retired by Product Owner decision, 2026-12-29: the yearly chart was never built, and the yearly table shows the same figures. Its mentions in §4.5 and §Chart Text Alternatives are removed |
 | 0.14 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.13 | 2026-12-10 | v9.19 design gate (ST-05, BLG-FE-310): description "How your live trades compare with the backtest of the same rules" (was "Compare live trading vs backtest"). Design source: `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 9 |
 | 0.12 | 2026-11-18 | v9.18 design gate (ST-08, BLG-FE-323): the page becomes Performance's "Strategy vs backtest" section. §2 header replaced by the section heading and intro; §3 filter bar not sticky; §3a section index retired; content otherwise unchanged. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |

@@ -1,8 +1,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.5
-**Last Updated:** 2026-11-11 (v9.17 design gate — ST-13/BLG-FE-281: §4.7 "Create Trade Plan" names the live route and carries `market`); prior — 2026-08-16; prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-29 (v9.22 design gate — §4.7 link carries the entry price and signal; the heat request sends the market); prior — 2026-11-11 (v9.17 design gate — ST-13/BLG-FE-281: §4.7 "Create Trade Plan" names the live route and carries `market`); prior — 2026-08-16; prior history retained — see prior entries in version control
+**Design Source (v1.6 additions):** docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md, docs/design/2026-12-29__release-v9.22/heat-calculator/decision_record.md
 **Story:** ST-09 (EPIC-03, v3.3) — BLG-SPEC-24
 **§13 Compliance:** Confirmed — display-only. No automated recommendation generated. See §8.
 **API contract:** docs/specs/api_contracts/research_endpoint.md
@@ -52,7 +53,7 @@ Users should be able to:
 |----------|---------|
 | `GET /research/{ticker}` | Aggregated research data |
 | `GET /trade-plans?ticker={ticker}` | Active trade plan for the ticker (if any) |
-| `GET /portfolio/prospective-heat?ticker={ticker}&...` | Prospective portfolio heat for sizing context |
+| `GET /portfolio/prospective-heat?ticker={ticker}&...` | Prospective portfolio heat for sizing context. The request always sends `market` *(v1.6 — ST-01, BLG-FE-378: without it a US ticker's dollar prices were read as pounds)* |
 
 Canonical API contract: `docs/specs/api_contracts/research_endpoint.md`
 
@@ -129,7 +130,7 @@ When `data.earnings` is null: display "No upcoming earnings data".
 
 - Fetched via `GET /trade-plans?ticker={ticker}`
 - When active plan exists: shows plan status, stop level, R/R notes, and read-only pre-entry checklist
-- When no plan: CTA button "Create Trade Plan" → navigates to `/TradePlan?ticker={ticker}&market={market}`, `market` from the research response *(v1.5 — ST-13, BLG-FE-281; was `/trade-plans/new?ticker={ticker}`, a pre-v8 route, and the shipped link omitted `market`, so `TradePlan.js` defaulted to US)*. "View full plan" on an existing plan → `/TradePlan?edit={id}&ticker={ticker}`; edit mode loads the plan's stored market
+- When no plan: CTA button "Create Trade Plan" → navigates to `/TradePlan?ticker={ticker}&market={market}`, `market` from the research response *(v1.5 — ST-13, BLG-FE-281; was `/trade-plans/new?ticker={ticker}`, a pre-v8 route, and the shipped link omitted `market`, so `TradePlan.js` defaulted to US)*. "View full plan" on an existing plan → `/TradePlan?edit={id}&ticker={ticker}`; edit mode loads the plan's stored market. *(v1.6 — ST-21, BLG-FE-283)* When the response's `signal` has status `new` or `watchlisted`, the link is built with the shared `planThisUrl` and also carries `entry_price` (left out when null) and `signal_id`, so the plan opens with the entry price filled in and Signal Context shown. For any other signal status, or no signal, it carries ticker and market only
 - **Status badge source (v1.3 — ST-14, BLG-FE-162):** the plan status badge renders via the shared `TradePlanStatusBadge`/`STATUS_CONFIG` exported from `TradePlans.js` — the single canonical source for all 6 statuses (plus `abandoned`) app-wide. This page must not maintain its own local status→label/colour map. Design source: `docs/design/2026-08-14__release-v8.8/research-status-badge-single-source/decision_record.md`.
 - **Plan selection precedence (v1.3 — ST-14, BLG-FE-162):** when `GET /trade-plans?ticker={ticker}` returns more than one plan for the ticker, exactly one is shown. Precedence (first match wins): `active` → `entry_conditions_set` → `research_complete` → `research_pending` → `draft` → `closed`, i.e. most-currently-relevant-in-the-plan-lifecycle first. Prior to this story the selection only checked `active`/`entry_conditions_set`/`draft`, so a ticker whose only plan was `research_pending`, `research_complete`, or `closed` silently fell through to the no-plan CTA — found and fixed via this story's own Playwright coverage (`tests/e2e/research-trade-plan-status-badge.spec.js`), not a pre-existing design-time AC.
 
@@ -193,6 +194,7 @@ None.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.6 | 2026-12-29 | v9.22 design gate. (ST-21) §4.7: "Create Trade Plan" carries the entry price and signal for a new or watchlisted signal. (ST-01) the prospective heat request sends `market` |
 | 1.5 | 2026-11-11 | v9.17 design gate. (ST-13, BLG-FE-281) §4.7: "Create Trade Plan" navigates to `/TradePlan?ticker={ticker}&market={market}` (from the research response's `market`), so a UK plan is not created as US; the pre-v8 `/trade-plans/new` route is corrected. "View full plan" (`/TradePlan?edit={id}&ticker={ticker}`) loads the stored market. Design source: `docs/design/2026-11-11__release-v9.17/trade-plan-found-defects/decision_record.md` §3. Approved: Head of UX & Design and Product Owner, 2026-11-11. |
 | 1.4 | 2026-08-16 | Sprint execution `2026-08-14__release-v8.8` EPIC-03/ST-14: §4.7 gains a documented plan-selection precedence rule (`active → entry_conditions_set → research_complete → research_pending → draft → closed`). Root cause found via this story's own new Playwright coverage: `Research.js`'s `activePlan` derivation only matched 3 of 6 statuses (`active`/`entry_conditions_set`/`draft`), so a ticker whose only plan was `research_pending`/`research_complete`/`closed` silently fell through to the no-plan CTA instead of showing the (now-correct) badge — fixed in the same commit as the badge-source change. Authority: Sprint Execution Engine (ST-14, 2026-08-16). |
 | 1.3 | 2026-08-14 | v8.8 design gate (ST-14, BLG-FE-162): §4.7 Trade Plan Panel — documented that the status badge must render via the shared `TradePlanStatusBadge`/`STATUS_CONFIG` (`TradePlans.js`), not a page-local map; closes the 3-of-6-statuses-fall-back-to-raw-snake_case defect. No new colours or component. Design source: `docs/design/2026-08-14__release-v8.8/research-status-badge-single-source/decision_record.md`. Head of UX & Design confirmed 2026-08-14. |
