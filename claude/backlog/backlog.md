@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-256); prior — 2026-12-29 (PR #2513 merged — BLG-FE-376 completed); prior — 2026-12-29 (session — 1 new item(s) added: BLG-AI-52); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (PR #2514 merged — BLG-FE-287 completed, BLG-BE-256 awaiting its staging check); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-256); prior — 2026-12-29 (PR #2513 merged — BLG-FE-376 completed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5126,6 +5126,7 @@ axe on Trade Entry finds `label` (the Risk % number input and the entry date inp
 ---
 
 ### BLG-FE-287 — Tell the user when "Improve with AI" cannot generate, instead of doing nothing
+**✅ COMPLETE — 2026-12-29 (hotfix PR #2514, merge `ee1a8098`): both acceptance criteria are met (Playwright SC-TP-33). QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `5f81e82c`.**
 **Priority:** P3 (Low)
 **Type:** Frontend / UX
 **Owner:** Head of Engineering; Head of UX & Design
@@ -9331,6 +9332,7 @@ On staging on 2026-12-29 the monthly P&L summary for 2025/26, which ended on 5 A
 ---
 
 ### BLG-BE-256 — Make "Improve with AI" always return a readable plan
+**Progress — 2026-12-29: merged (hotfix PR #2514, merge `ee1a8098`), with QA sign-off and Product Owner acceptance given by the user in session; all 45 checks passed on the head, `5f81e82c`. The two staging criteria are still to be checked.**
 **Priority:** P2 (Medium)
 **Type:** Backend / AI
 **Owner:** Backend Engineering Patterns Owner; AI Compliance & Governance Officer
