@@ -238,7 +238,7 @@ All durations in seconds, sourced the same way as §7 (`gh run view <id> --json 
 | `validate-analytics.yml` | 120 | 54 |
 | `vulnerability-scan.yml` | 150 | 61 |
 
-Each limit is about twice the median of the last 10 runs, and at least 60s. `ci-tests.yml` keeps the 300s set in v9.1: it was over it when this table was written, and the three-part split (§13) brings branch pushes back under it. Pull-request runs are still to be measured (§13).
+Each limit is about twice the median of the last 10 runs, and at least 60s. `ci-tests.yml` keeps the 300s set in v9.1: it was over it when this table was written, and the three-part split (§13) brings branch pushes back under it. Pull-request runs are still being measured (§13).
 
 ### 8.3 Reporting Method
 
@@ -442,7 +442,7 @@ All five required checks reported success: `verify_governance`, Pytest Phase A, 
 | Before: 52598709645 (`main`), 52595782002 (pull request), 52600808803 (`main`), 2026-12-29 | 253s, 269s, 330s | 308s, 348s, 386s |
 | After: 52607252676 (two attempts) and 52608876863, `exec/` branch pushes, 2026-12-29 | slowest part 137s (first run) | 231s, 207s, 209s |
 
-**Pull requests are not shown to meet 300s yet.** The first one to finish (52611746274, failed on a test from `main`) took 356s without the coverage job; about 2 minutes of that was waiting for a runner. Three green pull-request runs are to be recorded under BLG-OPS-250.
+**Pull requests are not shown to meet 300s yet.** The first one to finish (52611746274, failed on a test from `main`) took 356s without the coverage job; about 2 minutes of that was waiting for a runner. The first green one (52613595859) took 213s, coverage job included. Two more are to be recorded under BLG-OPS-250.
 
 ## 14. Document History
 
