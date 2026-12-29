@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-24 (PR #2511 merged — BLG-FE-375 completed); prior — 2026-12-24 (session — 1 new item(s) added: BLG-FE-375); prior — 2026-12-24 (session — 2 new item(s) added: BLG-BE-253, BLG-AI-51); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-254); prior — 2026-12-24 (PR #2511 merged — BLG-FE-375 completed); prior — 2026-12-24 (session — 1 new item(s) added: BLG-FE-375); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9236,5 +9236,26 @@ BLG-FE-374 shows `**word**` as bold, but the AI also writes `*word*` for italic,
 **Acceptance Criteria**
 - `*word*` shows as italic with no asterisks (Playwright SC-AC-08); list stars, "2*3*4" and unpaired stars stay as written (unit tests)
 - "You should *lower* your *stop*." fails every §13.2 check
+
+---
+
+### BLG-BE-254 — Wrap long tags in the tax-year PDF
+**Priority:** P3 (Low)
+**Type:** Backend / Reports
+**Owner:** Backend Engineering Lead
+**Source:** Post-merge check of BLG-TECH-27 (ST-50, EPIC-05, cycle `2026-12-22__release-v9.21`); draft approved by the user — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`build_tax_year_pdf` draws a trade's tags on one line in a 21 mm column. "breakout, momentum" needs 23.3 mm, so in the staging PDF of 2026-12-27 it overlaps the CCY column and crosses the table's edge. More or longer tags would overlap further. The reportlab upgrade did not cause it: 4.2.5 draws the same.
+
+**Scope**
+- Wrap the tags inside their cell in `build_tax_year_pdf` (`backend/services/reports_service.py`)
+- Add a test with several tags to `tests/test_tax_year_pdf.py`
+
+**Acceptance Criteria**
+- A trade with three tags stays inside the Tags column, checked by a test
+- Rows with one tag or none look the same as now
 
 ---
