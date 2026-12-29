@@ -1424,7 +1424,7 @@
     },
     "EPIC-06": {
       "title": "Test Suite Health",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
       "pr_number": null,
       "pr_status": "none",
@@ -1451,7 +1451,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (each mismatch kind has a must-fail sample; correct, nullable, placeholder and map-valued bodies must pass; first bad samples came from a real local log); 7 done (every spec takes test from api-status-guard, enforced by a test, so the fixture sees every page.route mock; no spec uses browser.newContext); 18 done (samples follow the real envelope); 24 done (CI and local use the same script; both paths in the AC trigger the workflow); others N/A (test tooling only)."
         },
         "ST-55": {
           "title": "Mutation-test the P&L, FX and exit paths and refresh the strategy-rule traceability matrix",
@@ -1472,7 +1472,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (scores come from the tests CI runs, not a new pilot suite); 7 done (16 rules changed since 2026-10-17 mapped by reading the Change Log, and each cited test name checked to exist); others N/A (tests and docs)."
         },
         "ST-56": {
           "title": "Cut fixed waits, record shard durations, triage skips and open QA items, and file the test-health report",
@@ -1493,7 +1493,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (each fixed wait sorted by what follows it: an event to wait for, or proof that nothing happens); 7 done (3 Playwright tests found skipping in every CI run read; 2 now run, 1 exposed BLG-FE-377); 24 done; others N/A (tests and docs)."
         },
         "ST-57": {
           "title": "Regenerate the state-changing action inventory from a full-suite call log",
@@ -1514,7 +1514,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (the call log is taken in the guard fixture that every spec uses); 24 done (the log comes from the CI run on the committed SHA); others N/A (docs)."
         },
         "ST-58": {
           "title": "Keep the state-changing action inventory in step with the code",
@@ -1535,7 +1535,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (an unlisted call must fail; the current tree must pass); 7 done (compares against the extractor's own output); others N/A (test only)."
         },
         "ST-59": {
           "title": "Assert the Post-Trade Debrief button text colour directly",
@@ -1556,7 +1556,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 4 done (Generate and Regenerate both rendered, both themes); 19 done (Generate, then Regenerate after the POST); others N/A (test only)."
         },
         "ST-60": {
           "title": "Stop the frontend route check passing a literal path through a parameter route",
@@ -1577,7 +1577,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (typo, real parameter call and hard-coded value cases); 7 done (the exact template match still passes on the real src tree); others N/A (script only)."
         },
         "ST-61": {
           "title": "Test that live signal generation gives no entry signals for an unknown market",
@@ -1598,7 +1598,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (the known-market control run gives both signals); 18 done (fixture reuses the run-marker frames); 11 N/A. Mutation check: the test fails when spy_risk_on starts as True."
         },
         "ST-62": {
           "title": "Rebalance the Playwright shards: shard 1 sets the E2E critical path",
@@ -1619,7 +1619,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (every spec on exactly one shard for 1, 3 and 8 shards; an unmeasured spec still runs); 24 done (an empty file list would run the whole suite, so the assignment is a separate failing command); others N/A."
         },
         "ST-63": {
           "title": "Stub the backoff sleep in the retry tests instead of sleeping for real",
@@ -1640,7 +1640,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (cause found: retry_with_backoff bound time.sleep at decoration, so the existing patches never applied); 15 done (3 direct callers and bounded_upstream_call pass no sleep_fn, so production still calls time.sleep); others N/A."
         },
         "ST-64": {
           "title": "Add pytest --durations output to the CI Pytest Suite",
@@ -1661,7 +1661,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 24 done (all four pytest commands in ci-tests.yml changed); others N/A (CI output only)."
         },
         "ST-65": {
           "title": "Suppress the ⌘K tip toast in Playwright by default",
@@ -1682,7 +1682,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (only wcag22-journeys tests the tip; it opts back in); 6 done (every per-spec copy removed, enforced by a test); 24 done; others N/A."
         },
         "ST-66": {
           "title": "Cover the Strategy Benchmark unmapped exit-reason fallback in the Trade Log contrast scan",
@@ -1703,7 +1703,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 18 done (the seeded trade follows strategy_benchmark_endpoints actual_trades: no id, prices in market currency); 6 done (row and badge counts updated); others N/A."
         }
       }
     },

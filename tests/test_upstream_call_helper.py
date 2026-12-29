@@ -92,9 +92,13 @@ class TestBoundedUpstreamCallDecorator:
                 raise ValueError("transient")
             return "ok"
 
-        with patch("utils.retry.time.sleep", lambda *_: None):
+        delays = []
+        with patch("utils.retry.time.sleep", delays.append):
             assert fn() == "ok"
         assert calls["n"] == 3  # yfinance budget: max_attempts=3
+        # base_delay 0.5s, doubled per attempt. Empty if the decorator binds
+        # time.sleep before the test patches it (BLG-QA-242: real waits in CI).
+        assert delays == [0.5, 1.0]
 
     def test_exhausts_retry_budget_and_reraises(self):
         calls = {"n": 0}

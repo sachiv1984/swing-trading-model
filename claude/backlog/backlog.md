@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior — 2026-12-29 (session — 2 new item(s) added: BLG-GOV-447, BLG-OPS-250; BLG-OPS-245 and BLG-SEC-52 note the repository is public again); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (EPIC-06, v9.21 — 1 new item(s) added: BLG-FE-377); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior — 2026-12-29 (session — BLG-SEC-52 marked complete); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9463,6 +9463,28 @@ BLG-FE-374 and BLG-FE-375 covered the chat and the daily briefing only. The AI J
 - "# Widen your stop" fails every §13.2 check, and "You **should** exit early next time." fails the journal summary's (shared sentence set)
 - That sentence also fails the debrief's, monthly summary's and audit script's checks, and "> Widen your stop" and "`Widen` your stop" fail every §13.2 check (shared sentence set)
 - Bold and italic marks show as formatting in the debrief's focus area and the monthly summary (Playwright SC-DBF-11a, SC-MPN-12)
+
+---
+
+### BLG-FE-377 — Show the Screener's skeleton rows while results load
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Frontend Specifications & UX Documentation Owner
+**Source:** ST-56/EPIC-06 (`2026-12-22__release-v9.21`), found when VS-09, which had skipped itself in every CI run read, was made to run — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`screener_results.md` §10 says the Screener shows the column headers and 8 skeleton rows while `GET /screener/results` loads. It shows a centred spinner instead. `Screener.js` passes `loading={loading}` to `DataState`, which returns its spinner and does not render its children, so the `SkeletonRow` branch inside the table is never reached. The two tests meant to cover this did not catch it: VS-09 skipped itself when it saw no skeleton, and SC-SCR-09 only checks that results appear in the end.
+
+**Scope**
+- Show the header row and skeleton rows while loading, or, if the spinner is preferred, correct §10 and delete `SkeletonRow`
+- Make SC-SCR-09 check the loading state while the response is held back
+
+**Acceptance Criteria**
+- With the results response held back, the Screener shows what §10 says
+- VS-09 passes without its `test.fail` line
+- SC-SCR-09 fails if the loading state is not shown
 
 ---
 

@@ -25,7 +25,7 @@ def retry_with_backoff(
     max_delay: float = 30.0,
     backoff_factor: float = 2.0,
     retryable_exceptions=(Exception,),
-    sleep_fn=time.sleep,
+    sleep_fn=None,
 ):
     """
     Decorator: retries the wrapped function on the given exception type(s)
@@ -44,8 +44,9 @@ def retry_with_backoff(
             Exceptions not matching this filter propagate immediately (no retry) —
             e.g. a data-validation error should not be retried, only transient
             network/rate-limit errors should be.
-        sleep_fn: injected sleep function (defaults to `time.sleep`); tests pass
-            a no-op stand-in to avoid real wall-clock delay.
+        sleep_fn: injected sleep function. None (the default) calls `time.sleep`,
+            looked up when the delay happens and not when the function is
+            decorated, so a test that patches `time.sleep` really skips the wait.
     """
 
     def decorator(func):
@@ -65,7 +66,7 @@ def retry_with_backoff(
                         "%s attempt %d/%d failed (%s), retrying in %.1fs",
                         func.__name__, attempt, max_attempts, exc, delay,
                     )
-                    sleep_fn(delay)
+                    (sleep_fn or time.sleep)(delay)
                     delay = min(delay * backoff_factor, max_delay)
 
         return wrapper

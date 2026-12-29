@@ -38,10 +38,16 @@ def _frame(start, step, n=600):
     return pd.DataFrame({"close": close, "high": close * 1.01, "low": close * 0.99, "volume": 1_000_000})
 
 
-def _run(prices_by_ticker, index_frame, **settings):
+_SAME = object()
+
+
+def _run(prices_by_ticker, index_frame, spy_frame=_SAME, **settings):
     """Run generate_momentum_signals with every external read patched. Returns
-    (result, record mock, create_signal mock)."""
+    (result, record mock, create_signal mock). spy_frame replaces the S&P 500
+    data only; None means it is unavailable."""
     def download(ticker, start, end):
+        if ticker == "SPY" and spy_frame is not _SAME:
+            return spy_frame
         if ticker in ("SPY", "^FTSE"):
             return index_frame
         return prices_by_ticker.get(ticker)
@@ -85,6 +91,19 @@ def _run_with(prices_by_ticker, record):
          patch("services.signal_service.datetime") as mock_dt:
         mock_dt.now.return_value = RUN_DAY
         return signal_service.generate_momentum_signals()
+
+
+def test_unknown_us_market_gives_no_us_signals_and_leaves_uk_alone():
+    """ST-61 (BLG-QA-239), strategy_rules.md §4.2.1: with SPY data unavailable the
+    US regime is unknown, not risk-on, so a rising US stock gets no signal."""
+    prices = {"AAPL": _frame(100, 0.5), "VOD.L": _frame(100, 0.4)}
+    known, _, _ = _run(prices, _frame(100, 0.1))
+    assert {s["ticker"] for s in known["signals"]} == {"AAPL", "VOD.L"}
+
+    unknown, _, create = _run(prices, _frame(100, 0.1), spy_frame=None)
+    assert [s["ticker"] for s in unknown["signals"]] == ["VOD.L"]
+    assert unknown["market_regime"] == {"spy_risk_on": None, "ftse_risk_on": True}
+    assert [call.args[1]["ticker"] for call in create.call_args_list] == ["VOD.L"]
 
 
 def test_zero_qualifier_run_records_an_empty_marker():
