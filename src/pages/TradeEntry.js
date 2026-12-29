@@ -773,7 +773,7 @@ export default function TradeEntry() {
             entryPrice={formData.entry_price === "" ? null : parseFloat(formData.entry_price)}
             stopPrice={costs.systemStop}
             market={formData.market}
-            fxRate={parseFloat(formData.fx_rate) || null}
+            fxRate={Number.isNaN(parseFloat(formData.fx_rate)) ? null : parseFloat(formData.fx_rate)}
             shares={formData.shares}
             onSharesChange={(val) => handleChange("shares", val)}
             defaultRiskPercent={defaultRiskPercent}

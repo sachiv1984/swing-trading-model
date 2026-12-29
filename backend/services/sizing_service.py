@@ -49,6 +49,7 @@ INVALID_RISK_PERCENT = "INVALID_RISK_PERCENT"
 INVALID_ENTRY_PRICE = "INVALID_ENTRY_PRICE"
 INVALID_STOP_PRICE = "INVALID_STOP_PRICE"
 INVALID_STOP_DISTANCE = "INVALID_STOP_DISTANCE"
+INVALID_FX_RATE = "INVALID_FX_RATE"
 NO_PORTFOLIO_VALUE_SNAPSHOT = "NO_PORTFOLIO_VALUE_SNAPSHOT"
 
 REASON_DETAILS = {
@@ -56,6 +57,7 @@ REASON_DETAILS = {
     INVALID_ENTRY_PRICE: "entry_price must be greater than 0",
     INVALID_STOP_PRICE: "stop_price must be greater than 0",
     INVALID_STOP_DISTANCE: "Stop price must be below entry price",
+    INVALID_FX_RATE: "fx_rate must be greater than 0",
     NO_PORTFOLIO_VALUE_SNAPSHOT: "No portfolio value snapshot found — run POST /portfolio/snapshot first",
 }
 
@@ -285,6 +287,10 @@ def size_position(
 
     if stop_price >= entry_price:
         return _invalid_response(INVALID_STOP_DISTANCE)
+
+    # ST-46 (BLG-BE-199, v9.22): only the user's own rate; UK sizing ignores fx_rate.
+    if market == "US" and fx_rate is not None and fx_rate <= 0:
+        return _invalid_response(INVALID_FX_RATE)
 
     # ------------------------------------------------------------------
     # Fetch portfolio data

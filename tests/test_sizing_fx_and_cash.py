@@ -22,6 +22,8 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
 
 import services.sizing_service as sizing_service  # noqa: E402
@@ -94,6 +96,20 @@ class TestFxHandling:
         assert result["suggested_shares"] == 20.0
 
 
+    @pytest.mark.parametrize("fx_rate", [0, 0.0, -1.25])
+    def test_non_positive_us_override_is_invalid(self, fx_rate):
+        """C4.1.4-01, ST-46 (BLG-BE-199): 0 divided by zero, a negative gave negative shares."""
+        result, live = _size(market="US", fx_rate=fx_rate)
+        assert result == {
+            "valid": False, "reason": "INVALID_FX_RATE", "reason_detail": "fx_rate must be greater than 0",
+        }
+        live.assert_not_called()
+
+    @pytest.mark.parametrize("fx_rate", [0, -1.25])
+    def test_uk_ignores_a_non_positive_override(self, fx_rate):
+        assert _size(market="UK", fx_rate=fx_rate)[0] == _size(market="UK")[0]
+
+
 class TestCashConstraint:
     def test_cost_above_cash_is_insufficient(self):
         """C4.1.6-01: estimated cost (£2,000 + fees) above £500 cash -> cash_sufficient false."""
@@ -125,3 +141,13 @@ class TestCashConstraint:
         result, _ = _size(market="UK", cash=5000.0)
         assert result["cash_sufficient"] is True
         assert "max_affordable_shares" not in result
+
+
+@pytest.mark.parametrize("market", ["US", "UK"])
+@pytest.mark.parametrize("rate", [0, -1.3])
+def test_the_request_model_leaves_the_rate_to_the_service(market, rate):
+    """ST-46: a 422 here would hide INVALID_FX_RATE from the form, and refuse a UK
+    request whose rate is ignored."""
+    from models.requests import SizePositionRequest
+    request = SizePositionRequest(entry_price=100, stop_price=90, risk_percent=1, market=market, fx_rate=rate)
+    assert request.fx_rate == rate

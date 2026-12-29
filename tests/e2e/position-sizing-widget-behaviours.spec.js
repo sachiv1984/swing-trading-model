@@ -14,6 +14,7 @@
  *   SC-PSW-06  C4.1.7-06  Insufficient cash: no auto-fill; max affordable shares shown as information
  *   SC-PSW-07  C4.1.7-07  Invalid result: no auto-fill; inline plain-language message
  *   SC-PSW-08  C4.1.7-08  Invalid or cash-constrained results do not block submission
+ *   SC-PSW-09  C4.1.4     A typed US exchange rate of 0 or below is sent, and its message shown (ST-46, v9.22)
  *
  * POST /portfolio/size is mocked with the canonical response shape (openapi.yaml OkPositionSize).
  * The stop is the system stop, entry − 5× ATR (position_form.md §Initial Stop); typing an ATR
@@ -215,5 +216,23 @@ for (const [label, result] of [
     await submit(page).click();
     await expect.poll(() => posted).not.toBeNull();
     expect(posted.shares).toBe(3);
+  });
+}
+
+for (const typed of ['0', '-1.3']) {
+  test(`SC-PSW-09 (C4.1.4): a US exchange rate of ${typed} shows "Enter an exchange rate above zero"`, async ({ page }) => {
+    await mockCommon(page);
+    // As the backend: only a supplied rate of zero or less is refused.
+    const calls = await mockSize(page, (body) =>
+      body.fx_rate != null && body.fx_rate <= 0
+        ? { valid: false, reason: 'INVALID_FX_RATE', reason_detail: 'fx_rate must be greater than 0' }
+        : { ...VALID, fx_rate_used: 1.3 });
+    await gotoTradeEntry(page);
+    await fillSizingInputs(page);
+    await ticker(page).fill('GOOGL'); // 5 letters: Trade Entry detects US
+    await page.getByTestId('trade-entry-fx-input').fill(typed);
+
+    await expect(page.getByText('Enter an exchange rate above zero')).toBeVisible();
+    expect(calls[calls.length - 1].body.fx_rate).toBe(Number(typed));
   });
 }

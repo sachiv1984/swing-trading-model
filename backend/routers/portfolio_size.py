@@ -8,8 +8,8 @@ Calculation rules: docs/specs/strategy_rules.md §4.1
 
 This router is thin. All business logic lives in sizing_service.py.
 HTTP 400 is returned for malformed requests (missing required fields,
-invalid market, invalid fx_rate). Business rule failures (invalid stop
-distance, missing snapshot, etc.) return HTTP 200 with valid: false — this
+invalid market). Business rule failures (invalid stop distance, a US
+fx_rate of zero or less, missing snapshot, etc.) return HTTP 200 with valid: false — this
 is intentional per the API contract.
 """
 
