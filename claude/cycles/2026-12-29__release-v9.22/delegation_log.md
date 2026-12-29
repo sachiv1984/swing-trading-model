@@ -17,7 +17,7 @@ Last Updated: 2026-12-29
 - **What is needed:** Read GitHub's billing page (Settings, Billing and plans, Usage) for the plan's included minutes and storage and December's used figures. The engine cannot sign in.
 - **Spec reference:** `docs/ops/scheduled_workflows_inventory.md`, "If the repository becomes private"
 - **Unblock criteria:** the figures recorded in that section. Non-blocking: the repository is public, so minutes and storage are not billed.
-- **Status:** Open. The owner answered "Later" in session on 2026-12-29
+- **Status:** Unblocked. Cleared 2026-12-29T21:42:41Z: the owner read the page in session on 2026-12-29 (free plan; $162.69 in November and $131.49 in December before discounts, $0 billed)
 
 ## DEL-20261229-02
 

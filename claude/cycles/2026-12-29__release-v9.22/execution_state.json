@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T20:54:15Z",
+  "last_updated_utc": "2026-12-29T21:42:41Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -1222,10 +1222,10 @@
     },
     "EPIC-04": {
       "title": "CI Capacity and Speed",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
       "pr_number": 2639,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-04.md",
       "test_scenarios": [
@@ -1242,7 +1242,7 @@
         "ST-57": {
           "title": "Keep the scheduled trading jobs running within the private repository's CI allowance",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2575,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -1267,7 +1267,7 @@
         "ST-58": {
           "title": "Run the full backend test suite in parallel jobs, once per pull-request push",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2576,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -1291,7 +1291,7 @@
         "ST-59": {
           "title": "Make the backend coverage report faster: reuse the base figure and cancel superseded runs",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2577,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -1314,7 +1314,7 @@
         "ST-60": {
           "title": "Skip the Lighthouse check on pull requests that cannot change the app",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2578,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -1342,7 +1342,7 @@
         "ST-61": {
           "title": "Make the pinned-Python requirements check block merges",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2579,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -1363,7 +1363,7 @@
         "ST-62": {
           "title": "Unit-test the detect-code-changes action's fail-safe paths",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2580,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -1386,7 +1386,7 @@
         "ST-63": {
           "title": "Select tests that reach runtime readers of docs/ in the docs-coupled subset",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2581,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -1407,7 +1407,7 @@
         "ST-64": {
           "title": "Make the visual-baseline workflow survive a modified tracked file and report the real cause",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2582,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -1428,7 +1428,7 @@
         "ST-65": {
           "title": "Review the speed and value of every CI check at post-ship closure",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2583,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-04",
@@ -2670,12 +2670,13 @@
   ],
   "open_escalations": {},
   "merge_gate": {
-    "epics_merged": [],
+    "epics_merged": [
+      "EPIC-04"
+    ],
     "epics_pending": [
       "EPIC-01",
       "EPIC-02",
       "EPIC-03",
-      "EPIC-04",
       "EPIC-05",
       "EPIC-06",
       "EPIC-07",
@@ -2684,7 +2685,8 @@
     "all_merged": false
   },
   "process_notes": [
-    "2026-12-29T20:00:45Z: STEP 0 initialised for all 8 EPICs; this invocation is scoped to EPIC-04 (--epic). spec_references for other EPICs are populated when each EPIC starts."
+    "2026-12-29T20:00:45Z: STEP 0 initialised for all 8 EPICs; this invocation is scoped to EPIC-04 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
+    "EPIC-04: orphaned post-merge commit check run 2026-12-29 after PR #2639 merged; none found."
   ],
   "sealed": false,
   "sealed_utc": null

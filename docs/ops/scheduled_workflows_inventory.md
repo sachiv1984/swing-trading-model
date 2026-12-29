@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.10
-**Last Updated:** 2026-12-29 (ST-57, EPIC-04, v9.22, BLG-OPS-245 — private-plan forecast, visibility checklist, `repo-visibility-check.yml` added); prior — 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178` — `ai-output-sampling-reminder.yml` added); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `us-earnings-calendar-refresh.yml` added); prior history retained — see prior entries in version control
+**Version:** 1.11
+**Last Updated:** 2026-12-29 (ST-57, EPIC-04, v9.22 — billing-page figures recorded); prior — 2026-12-29 (ST-57, EPIC-04, v9.22, BLG-OPS-245 — private-plan forecast, visibility checklist, `repo-visibility-check.yml` added); prior — 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178` — `ai-output-sampling-reminder.yml` added); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -81,7 +81,9 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | Billed minutes, scheduled jobs alone | about 1,150 a month | 2,000 a month | Yes, only if CI uses under 850 |
 | Artifacts held on 2026-12-29 | about 890 MB (83 MB is database backups) | 500 MB | No |
 
-*Calculation:* run count per workflow (6,545 runs in 28 days) × the mean billed minutes of up to 5 sampled runs, each job rounded up to a whole minute as GitHub bills it: 17,190 minutes ÷ 28 × 30.4. The largest are Playwright E2E (5,840), CI Pytest (1,527) and the coverage report (980). It is a sample, not a census, and predates the savings below. The billing page itself has not been read: it needs the owner's sign-in.
+*Calculation:* run count per workflow (6,545 runs in 28 days) × the mean billed minutes of up to 5 sampled runs, each job rounded up to a whole minute as GitHub bills it: 17,190 minutes ÷ 28 × 30.4. The largest are Playwright E2E (5,840), CI Pytest (1,527) and the coverage report (980). It is a sample, not a census, and predates the savings below.
+
+*Billing page, read by the owner on 2026-12-29:* the account is on the free plan. Actions usage was worth $162.69 in November and $131.49 in December to the 29th, before discounts; $0 was billed. Made private, the repository would cost about $120 to $150 a month at that level, after the included minutes (estimated from those two figures, before the savings below).
 
 **Savings made in v9.22:** CI test reports are kept 7 days instead of 14 or 30; the coverage report reuses the main test run instead of running the suite twice more; four test workflows no longer run twice for one push to a branch with an open pull request; Lighthouse skips pull requests that cannot change the app. These free the 20 jobs GitHub runs at once on the free plan, so scheduled jobs queue less. They do not bring CI under 2,000 minutes.
 
