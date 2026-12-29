@@ -1,0 +1,64 @@
+Owner: Director of Quality
+Class: Planning Document (Class 4)
+Status: Active
+Last Updated: 2026-12-29
+
+# QA Evidence — EPIC-03: Backend Speed and Data Correctness
+
+**EPIC:** EPIC-03 — Backend Speed and Data Correctness · **Cycle:** 2026-12-29__release-v9.22 · **Sprint goal:** `sprint_goal.md`
+**Test scenarios used:** `tests/e2e/position-sizing-widget-behaviours.spec.js`, `tests/e2e/system-status.spec.js`, `tests/e2e/trade-plan-lifecycle.spec.js`, `tests/test_ai_audit_uuid_and_cost_postgres.py`, `tests/test_alerts_service.py`, `tests/test_api_call_attribution.py`, `tests/test_api_contracts.py`, `tests/test_behavioural_drift_service.py`, `tests/test_chat_answer_rating.py`, `tests/test_compliance_recheck.py`, `tests/test_cost_monitoring.py`, `tests/test_db_pool.py`, `tests/test_display_status_native_basis.py`, `tests/test_endpoint_checker.py`, `tests/test_ensure_ddl_once_and_report_connections.py`, `tests/test_exit_idempotency_key.py`, `tests/test_exit_position_errors.py`, `tests/test_exit_position_values.py`, `tests/test_exit_reason_values.py`, `tests/test_fx_market_matrix.py`, `tests/test_gap_risk.py`, `tests/test_health_extensions.py`, `tests/test_lifecycle_transitions.py`, `tests/test_momentum_evaluated_postgres.py`, `tests/test_momentum_signal_run_marker.py`, `tests/test_month_end_late_start.py`, `tests/test_monthly_pnl_narrative.py`, `tests/test_monthly_pnl_snapshot_failure_endpoint.py`, `tests/test_nightly_computations.py`, `tests/test_nightly_stored_pnl.py`, `tests/test_null_fee_trade_audit.py`, `tests/test_position_trade_plan_link.py`, `tests/test_positions_month_end_ranking.py`, `tests/test_reflection_reminder.py`, `tests/test_reflection_reminder_postgres.py`, `tests/test_router_error_envelope_conformance.py`, `tests/test_settings_change_log.py`, `tests/test_settings_fixed_strategy_fields_rejected.py`, `tests/test_sizing_fx_and_cash.py`, `tests/test_split_to_confirm_notice.py`, `tests/test_split_to_confirm_notice_postgres.py`, `tests/test_stock_split_adjustment.py`, `tests/test_stop_trail_value.py`, `tests/test_strategy_version_registry.py`, `tests/test_trade_plan_close_on_exit.py`, `tests/test_trade_plan_setup_type_default.py`
+**Rules:** `claude/system/templates/qa_evidence_template.md` Part 2 (result values, AC coverage, gates, sign-off formats).
+
+Commits: ST-38 `8a0245932` and `c035f8aa0` (findings); ST-50 `a01b787ef`; ST-56 `6bf019e02`; ST-46 `d73b68d97`; every other story `c035f8aa0`.
+
+| ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
+|---------|----------------|----------------|---------------------|--------|------------|
+| ST-38 | `docs/ops/api_performance_baseline.md` §56 | Reused connections, endpoints off the event loop, shared price lookups, `Server-Timing` | AC 1: cause and timings in §56; production's connection and round trip are not split out, because production has no `Server-Timing` until the merge (§56.2 says so). AC 2: staging p50 of 7: `/health` 0.48 s, `/positions` 1.06 s, `/portfolio` 1.08 s. AC 3: Dashboard, Positions and Performance under 5 s in 3 of 3 loads, second round; 3 of 9 loads straight after the deploy were 5.5 to 6.4 s | Pass with notes | None |
+| ST-39 | `position_endpoints.md` 2.31.5 | The nightly job stores P&L with its price | AC 1: `test_stored_pnl_matches_the_stored_price_and_the_positions_page` (UK and US, in and after grace). AC 2, AC 3: post-merge, after a nightly run (BLG-BE-255) | Pass | None |
+| ST-40 | `health_endpoints.md` 1.14, `digest_endpoints.md` 0.10, `conventions.md` §3, `docs/specs/frontend/pages/system_status.md` | The endpoint test skips changing checks on the live app and removes its own rows; a malformed ID gets 404 | AC 1: `test_the_live_app_gets_no_call_that_changes_data`. AC 2: `test_two_real_runs_leave_every_list_as_it_was` (real Postgres); the digest check is a dry run. AC 3: `DELETE /watchlist/test-entry-id` expects 404, the general body has no database text. AC 4: two runs in a row from the System Status page on staging at `c035f8aa0`, 2026-12-29 23:43 UTC, each 133 of 133 passed. Staging may change data, so none were skipped there; skipped checks shown separately: SC-SS-11a to 11d | Pass | None |
+| ST-41 | `signal_endpoints.md`, `data_model.md` DS-39 | A run records the markets it measured; each market's month-end is evaluated alone | AC 1, AC 2: `test_an_unmeasured_market_gets_no_exits_alerts_and_is_tried_again` (each market in turn), `test_a_run_counts_only_for_the_markets_it_measured`. AC 3: `test_a_measured_market_with_an_empty_ranking_exits_every_holding` | Pass | None |
+| ST-42 | `ops_endpoints.md` | Provider calls are logged after the response and on shutdown | AC 1: `test_the_response_does_not_wait_for_the_insert`. AC 2: `test_shutdown_writes_buffered_rows_before_the_connections_close`. AC 3: existing tests in `tests/test_api_call_attribution.py` pass | Pass | None |
+| ST-43 | `ops_endpoints.md`, `docs/ops/ai_audit_log_retention_policy.md` | One row per Alpaca request | AC 1, AC 2: `test_one_bar_call_writes_exactly_one_row` and the report tests in `tests/test_cost_monitoring.py` | Pass | None |
+| ST-44 | `docs/specs/metrics/si02_drift_score.md` v1.5 §3.4 | An unknown regime counts as a violation (ruling 2026-12-29) | AC 1: §3.4. AC 2: `test_regime_context_unknown_as_violation` | Pass | None |
+| ST-45 | `alerts_endpoints.md` | Each market's regime baseline is kept on its own | AC 1: `test_measured_market_fires_while_the_other_is_unknown`. AC 2: `test_unknown_reading_keeps_that_markets_baseline` | Pass | None |
+| ST-46 | `strategy_rules.md` v1.33 §4.1.4; `portfolio_endpoints.md` 2.17.0 | `INVALID_FX_RATE` and its message | AC 1: `test_non_positive_us_override_is_invalid`; form: SC-PSW-09. AC 2: `test_uk_ignores_a_non_positive_override` | Pass | None |
+| ST-47 | `docs/ops/ensure_ddl_insert_call_sites.md` | The last three sites run once per process | AC 1, AC 2: `test_ddl_runs_once_and_a_rolled_back_run_is_tried_again`. AC 3: every site is listed as once per process; the listing has 35 sites, not the 34 the AC names | Pass with notes | None |
+| ST-48 | `ai_endpoints.md` monthly narrative fallback | Typographic minus in the fallback summary | AC 1: asserted in `tests/test_monthly_pnl_narrative.py`. AC 2: `test_fallback_itself_passes_the_value_and_direction_checks` | Pass | None |
+| ST-49 | `reports_endpoints.md` | One connection for the report's reads | AC 1: `test_the_monthly_report_opens_at_most_two_connections`. AC 2: both queries use `_monthly_pnl_window` (code review); the breakdown tests pass | Pass | None |
+| ST-50 | `strategy_rules.md` v1.31 Change Log | v1.17 and v1.20 dated to their deploys | AC 1: `test_v1_17_and_v1_20_windows_agree_with_the_stamps`; named-file write confirmed 2026-12-29. AC 2: production read, 2026-12-29: no position entered on 9, 10, 11, 16, 17, 29 or 30 October 2026, so nothing disagrees | Pass | None |
+| ST-51 | `ai_endpoints.md` 1.51 | `trade_ids` is a list | AC 1, AC 2: `tests/test_ai_audit_uuid_and_cost_postgres.py` (real Postgres) | Pass | None |
+| ST-52 | `trade_endpoints.md` 2.14.1 | Net R uses the exit rate, or is empty, when a US entry rate is missing | AC 1: `test_us_with_no_rate_is_unknown_not_computed_at_1`, `test_us_with_no_entry_rate_uses_the_exit_rate`. AC 2: `test_a_stored_entry_rate_wins_over_the_exit_rate` and existing tests | Pass | None |
+| ST-53 | `data_model.md` v2.91 | The window is documented as a known issue | AC 1: ruling 2026-12-29; production read found no US transition in the window in either store, so nothing to correct | Pass | None |
+| ST-54 | `trade_endpoints.md` 2.14.2; `data_model.md` | The exit stores the linked plan's planned entry, in post-split units | AC 1, AC 3: `test_the_planned_entry_is_the_linked_plans`, `test_the_planned_entry_follows_a_confirmed_split`, SC-TPL-01 to 05. AC 2: field text in `data_model.md` | Pass | BLG-BE-262 (older, same mismatch in the debrief) |
+| ST-55 | `data_model.md` v2.92 DS-52 | SQL for the documented defaults | AC 1: post-merge, after the owner runs DS-52 (BLG-SPEC-247, `DEL-20261229-03`). The SQL and its verification query ran correctly on a scratch table | Pass | None |
+| ST-56 | `strategy_rules.md` v1.32 §8.3 | §8.3 names the split exception | AC 1: wording matches §9.1 and the 409 the live system returns; ruling 2026-12-29 in the Change Log | Pass | None |
+
+**Notes for the reviewer**
+
+- **Rulings by the user, 2026-12-29:** ST-44, ST-53, ST-54 and ST-55, recorded in `execution_state.json`. The three `strategy_rules.md` writes were confirmed by the Strategy Rules & System Intent Owner on 2026-12-29 (`sprint_backlog.md`, Named-file writes).
+- **One commit holds 16 stories** (`c035f8aa0`) because they share `database.py`, `position_service.py` and the shared contracts. The strategy stories have one commit each, as planned.
+- **Found by the code review and fixed:** the planned entry was stored in pre-split units after a confirmed split (ST-54). The same older mismatch in the trade debrief and in R achieved is filed as BLG-BE-262 (P3).
+- **Found by the full suite and fixed before the push:** the new ID check answered 404 where the chat rating contract said 422. The contract now says 404, as `conventions.md` §3 does for every endpoint.
+- **Not checked:** whether staging's `DATABASE_URL` uses the Supabase pooler. Only the owner can see it; they will look later (BLG-BE-257).
+
+**Checks:** AC coverage: all 19 stories, every AC named in its row · Frontend testing gate: ST-40 SC-SS-11a to 11d; ST-46 SC-PSW-09; ST-54 SC-TPL-01 to 05 · Testing-gap consistency: none filed · Governance self-consistency: N/A, `OPERATIONAL_GUIDE.md` not changed · AI evidence: N/A, no prompt or model call changed
+
+**QA test coverage:** Scenarios run: full suite, CI Pytest run 52636824900 at `c035f8aa0` (6,368 passed across its three parts, with the real-Postgres tests), Playwright runs 52636825029 and 52636824968, and the files above · Regression areas: portfolio and positions reads, the nightly and month-end jobs, exits, sizing, alerts, reports, provider call logging, the endpoint test · Known deviations: none found, all deviation checks completed
+
+## DoQ Sign-Off
+
+- [ ] All acceptance criteria verified against canonical spec
+- [ ] No unresolved P0 or P1 deviations
+- [ ] Regression areas checked
+- [ ] Direct URL construction (not via api.*) exposes its URL-base variable: N/A, none added
+- [ ] Strategy values checked: ST-46 §4.1.4, ST-50 Change Log dates, ST-56 §8.3 and §9.1
+- Signed off by:
+- Date:
+- Comments:
+
+## Merge Gate Confirmations
+
+- **QA sign-off:** pending
+- **Product Owner acceptance:** pending
+- **Merge:** pending
+- **P1/P2 found defects filed during this EPIC:** none
