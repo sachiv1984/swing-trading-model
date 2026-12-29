@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-261); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-81 — BLG-AI-54 filed); prior — 2026-12-29 (EPIC-06, v9.21 — 7 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-FE-379, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — BLG-FE-371 marked complete); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-261); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-81 — BLG-AI-54 filed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8531,6 +8531,7 @@ Ticker Universe moved under Settings in v9.18 (`navigation.md` v2.5, BLG-FE-323)
 ---
 
 ### BLG-FE-371 — Stop Settings rebuilding its cards on every change
+**✅ COMPLETE — 2026-12-29 (hotfix PR #2504, merge `10799941e`, 2026-12-23): both acceptance criteria are met. Typing: `tests/e2e/settings-typing-keeps-focus.spec.js`. Appearance: the light and dark Settings baselines of 2026-11-24 still match (Playwright run 52542996597 on `main`). QA sign-off and Product Owner acceptance, including the "Enter a number." wording, given by the user in session on 2026-12-29, after the merge.**
 **Priority:** P2 (Medium)
 **Type:** Frontend / Bug
 **Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
