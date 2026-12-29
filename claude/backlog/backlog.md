@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-FE-376); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-255); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-254); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-AI-52); prior — 2026-12-29 (session — 1 new item(s) added: BLG-FE-376); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-255); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9300,5 +9300,27 @@ BLG-FE-374 and BLG-FE-375 covered the chat and the daily briefing only. The AI J
 - Bold, italic and heading marks show as formatting in the journal summary, with paragraphs kept (Playwright SC-TH-AI-05)
 - A `#` that isn't a heading, such as "ranked #1", stays as written (unit test)
 - "# Widen your stop" fails every §13.2 check, and "You **should** exit early next time." fails the journal summary's (shared sentence set)
+
+---
+
+### BLG-AI-52 — Stop the monthly summary describing a finished tax year as "to date"
+**Priority:** P3 (Low)
+**Type:** AI / Correctness
+**Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
+**Source:** Post-merge check of BLG-TECH-25 (ST-48, EPIC-05, cycle `2026-12-22__release-v9.21`); draft approved by the user — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+On staging on 2026-12-29 the monthly P&L summary for 2025/26, which ended on 5 April 2026, said "to date". The prompt in `backend/services/monthly_pnl_narrative_service.py` covers only a year in progress, and no check catches the mistake. Separately, a summary saved during a tax year can still say "so far" after the year ends, because the saved text is reused while the figures stay the same.
+
+**Scope**
+- Tell the AI how to describe a finished year
+- Reject "to date" or "so far" for a finished year
+- Stop reusing in-progress text once the year ends
+
+**Acceptance Criteria**
+- Tests: "to date" and "so far" fail for a finished year and pass for the current one
+- Test: a summary saved during the year isn't shown after 5 April
 
 ---
