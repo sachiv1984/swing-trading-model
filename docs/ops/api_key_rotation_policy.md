@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.7
-**Last Updated:** 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — News API key removed from the scope and schedule: retired, no code reads it); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: next key type and scope note; Alpha Vantage key added); prior — 2026-11-11 (ST-11, EPIC-04, v9.16, BLG-OPS-214 — Anthropic routine-rotation row: last rotated 2026-11-11, next due 2027-10-28); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — Anthropic key check uses `generate-plan`; the old endpoint returns 404); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — News API key removed from the scope and schedule: retired, no code reads it); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: next key type and scope note; Alpha Vantage key added); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01)
 
 ---
@@ -65,7 +65,7 @@ This policy covers all external API credentials listed in `docs/security/api_key
 
 1. **Generate a new credential** in the provider's console (Alpaca / Anthropic / news provider / Supabase dashboard).
 2. **Update Render staging env first** — update the relevant `env var` in Render → staging service → Environment tab. Save changes (triggers redeploy).
-3. **Verify on staging** — confirm the relevant endpoint responds correctly after redeploy (e.g. `GET /health/detailed` for Alpaca, `POST /trade-plans/{plan_id}/generate-thesis` for Anthropic).
+3. **Verify on staging** — confirm the relevant endpoint responds correctly after redeploy (e.g. `GET /health/detailed` for Alpaca, `POST /trade-plans/generate-plan` for Anthropic).
 4. **Update Render production env** — repeat Step 2 for the production service.
 5. **Verify on production** — spot-check the same endpoint in production.
 6. **Revoke the old credential** in the provider's console.

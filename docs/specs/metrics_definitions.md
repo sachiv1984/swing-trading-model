@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.49.0
-**Last Updated:** 2026-12-29 (ST-73, EPIC-07, v9.21, BLG-SPEC-213 — Appendix F: hour-scale effort converts at 8 hours a day, minimum 0.15); prior — 2026-12-29 (ST-74 and ST-75, EPIC-07, v9.21, BLG-SPEC-218 and BLG-SPEC-219 — §Realized / Unrealized P&L Split: why the two bases differ; reports' unrealized figure is live); prior — 2026-12-24 (ST-44/ST-46, EPIC-05, v9.21, BLG-BE-186/BLG-BE-189 — §Rules Followed: when plan events gain a position, one `checklist_skipped` event per plan; no formula change); prior history retained — see prior entries in version control
+**Version:** 1.50.0
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §Thesis Adoption Rate retired: no live denominator); prior — 2026-12-29 (ST-73, EPIC-07, v9.21, BLG-SPEC-213 — Appendix F: hour-scale effort converts at 8 hours a day, minimum 0.15); prior — 2026-12-29 (ST-74 and ST-75, EPIC-07, v9.21, BLG-SPEC-218 and BLG-SPEC-219 — §Realized / Unrealized P&L Split: why the two bases differ; reports' unrealized figure is live); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -1332,11 +1332,17 @@ Deterministic arithmetic on the user's own closed trades: no score and no advice
 
 ---
 
-## Thesis Adoption Rate
+## Thesis Adoption Rate (Retired)
 
-**Added:** v1.12.0 — ST-08 (EPIC-03, v6.5, BLG-FEAT-41)
+**Added:** v1.12.0 — ST-08 (EPIC-03, v6.5, BLG-FEAT-41). **Retired:** 2026-12-29, v1.50.0.
 
-Thesis adoption rate measures whether Claude-generated trade theses (`POST /trade-plans/{plan_id}/generate-thesis`, shipped v4.0) are actually kept and used at entry, versus discarded. It is an early signal of feature value and cost-per-use justification, complementing the ST-07 feedback mechanism (BLG-FE-46).
+**Retired (Metrics Definitions & Analytics Canonical Owner, 2026-12-29; `DEL-20261229-01`).** Do not compute this metric. The definition below is kept as history. Reasons:
+
+- Its denominator counts plans on which `POST /trade-plans/{plan_id}/generate-thesis` was called. That endpoint was removed in v9.14.
+- Its replacement, `POST /trade-plans/generate-plan`, runs before the plan is saved, so its audit rows never hold a `plan_id`. No live data can supply the denominator.
+- No endpoint or page ever showed the figure.
+
+The Useful / Not useful answers on AI drafts are still saved in `trade_plans.thesis_feedback`. No metric reads them.
 
 ### Definition
 
@@ -1873,6 +1879,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2026-12-29 | 1.50.0 | ST-71 (EPIC-07, v9.21, `BLG-SPEC-211`): §Thesis Adoption Rate retired; its definition stays as history. Its endpoint was removed in v9.14 and the replacement records no plan id. | Metrics Definitions & Analytics Canonical Owner (the user, in session; `DEL-20261229-01`) |
 | 2026-12-29 | 1.49.0 | ST-73 (EPIC-07, v9.21, `BLG-SPEC-213`): Appendix F effort normalisation — an hour- or minute-scale estimate is converted at 8 hours a day with a 0.15 minimum (was a flat 0.15), and `m` is read as minutes. The five backfilled readings are unchanged. | Metrics Definitions & Analytics Canonical Owner |
 | 2026-12-29 | 1.48.0 | ST-74 and ST-75 (EPIC-07, v9.21, `BLG-SPEC-218`, `BLG-SPEC-219`): §Realized / Unrealized P&L Split gains a Basis subsection with the decision to keep the two bases different. Its ownership text now says the reports' unrealized figure is live (true since v9.18, `BLG-SPEC-203`). No formula change. | Data Model & Domain Schema Owner (the user, in session; `DEL-20261229-02`, `DEL-20261229-03`) |
 | 2026-12-24 | 1.47.0 | ST-44 and ST-46 (EPIC-05, v9.21, `BLG-BE-186`, `BLG-BE-189`): §Rules Followed — linking a plan puts the position on its overrides, unless the trader withdrew the acknowledgement before entry; at most one `checklist_skipped` event per plan. No formula change. | Sprint Execution Engine (ST-44, ST-46) |

@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.49
-**Last Updated:** 2026-12-29 (BLG-FE-376 — every §13.2 language check ignores bold, italic, code, heading and quote marks); prior — 2026-12-24 (BLG-FE-375 — the §13.2 checks also ignore italic marks); prior — 2026-12-24 (BLG-AI-50, hotfix after EPIC-04, v9.21 — advice given directly to the reader fails every §13.2 check; bold marks are ignored by the checks); prior history retained — see prior entries in version control
+**Version:** 1.50
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — retired generate-thesis endpoint removed from live lists; monthly P&L narrative listed); prior — 2026-12-29 (BLG-FE-376 — every §13.2 language check ignores bold, italic, code, heading and quote marks); prior — 2026-12-24 (BLG-FE-375 — the §13.2 checks also ignore italic marks); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -536,7 +536,7 @@ When `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHAT_ID` is absent, no alert is sent even
 
 ## POST /ai/check-endpoint-anomalies
 
-Runs the per-endpoint cost/latency anomaly check across the 6 AI-invoking endpoints (`POST /ai/journal-summary`, `POST /ai/daily-briefing`, `POST /ai/chat`, `POST /trade-plans/generate-plan`, `POST /trade-plans/{plan_id}/generate-thesis`, `POST /trades/{trade_id}/debrief`). Sends a Telegram alert if any endpoint's cost or latency fires. Intended to be called by a daily scheduler (GitHub Actions cron — `.github/workflows/ai-endpoint-anomaly-check.yml`).
+Runs the per-endpoint cost/latency anomaly check across the 6 AI-invoking endpoints (`POST /ai/journal-summary`, `POST /ai/daily-briefing`, `POST /ai/chat`, `POST /trade-plans/generate-plan`, `POST /trades/{trade_id}/debrief`, `POST /reports/monthly-pnl/narrative`). It checks every endpoint with rows in `claude_audit_log`, so a new one is covered without a change here. Sends a Telegram alert if any endpoint's cost or latency fires. Intended to be called by a daily scheduler (GitHub Actions cron — `.github/workflows/ai-endpoint-anomaly-check.yml`).
 
 **§13 Status:** N/A — operational monitoring endpoint. No AI output generated; no display surface.
 
@@ -803,7 +803,7 @@ Added for ST-14 (BLG-OPS-96, EPIC-03, v9.3). Read-only, sourced from the same `c
 | `POST /ai/chat` | AI trade advisor chat | `backend/services/ai_service.py` |
 | `POST /trades/{trade_id}/debrief` | Post-trade debrief | `backend/services/debrief_service.py` |
 | `POST /trade-plans/generate-plan` | Trade plan generation | `backend/services/gemini_service.py` |
-| `POST /trade-plans/{plan_id}/generate-thesis` | Thesis generation | `backend/services/gemini_service.py` |
+| `POST /trade-plans/{plan_id}/generate-thesis` | Thesis generation: retired in v9.14, historical rows only | none |
 | `POST /ai/journal-summary` | AI journal summary (from v9.12, ST-06) | `backend/services/ai_service.py` |
 | `POST /reports/monthly-pnl/narrative` | Monthly P&L AI summary (from v9.11, ST-25) | `backend/services/monthly_pnl_narrative_service.py` |
 
@@ -823,7 +823,7 @@ No parameters.
   "data": {
     "features": [
       {"endpoint": "POST /ai/daily-briefing", "total_cost_usd": 0.0041, "request_count": 4},
-      {"endpoint": "POST /trade-plans/{plan_id}/generate-thesis", "total_cost_usd": 0.0022, "request_count": 2}
+      {"endpoint": "POST /trade-plans/generate-plan", "total_cost_usd": 0.0022, "request_count": 2}
     ]
   }
 }
@@ -975,7 +975,7 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 
 **Purpose:** lets `scripts/run_ai_output_boundary_sample_audit.py` draw a genuine, non-illustrative sample of real AI-generated output text for §13.2 boundary-language auditing (`claude/strategy/strategy_rules.md`), rather than the hand-authored illustrative examples used for the Q3 2026 audit (`BLG-GOV-178`, `docs/ops/ai_output_boundary_sample_audit_20260910.md`).
 
-**Mechanism:** `backend/services/ai_output_sampling_service.py::maybe_sample_output(feature, output_text, model_version)` is reached, through the fail-safe wrapper `backend/utils/ai_sampling.py::sample_ai_output()` (v9.11), immediately after every successful generation call across all 5 real call sites this contract governs plus the two trade-plan generation endpoints (`gemini_service.py`):
+**Mechanism:** `backend/services/ai_output_sampling_service.py::maybe_sample_output(feature, output_text, model_version)` is reached immediately after every successful generation call across all 6 AI endpoints. Five go through the fail-safe wrapper `backend/utils/ai_sampling.py::sample_ai_output()` (v9.11); the monthly P&L narrative does not (see Failure isolation):
 
 | Feature | Call site |
 |---------|-----------|
@@ -984,9 +984,9 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 | `POST /ai/chat` | `ai_service.py::ai_chat()` |
 | `POST /trades/{id}/debrief` (`focus_area_text` only — `summary_text` is template-built, not AI-generated) | `debrief_service.py::generate_trade_debrief()` |
 | `POST /trade-plans/generate-plan` (`setup_thesis`/`entry_rationale`/`early_exit_conditions`) | `gemini_service.py::generate_full_plan()` |
-| `POST /trade-plans/{plan_id}/generate-thesis` (legacy) | `gemini_service.py::generate_setup_thesis()` |
+| `POST /reports/monthly-pnl/narrative` (calls `maybe_sample_output()` directly) | `monthly_pnl_narrative_service.py` |
 
-**Failure isolation (ST-03, BLG-BE-151, v9.11):** sampling must never change an AI endpoint's response. Call sites do not import the sampling service themselves; `sample_ai_output()` imports it inside its own guard, and any failure (at import or inside the hook) is logged at WARNING with `exc_info` and returns `False`. Before v9.11 the import sat inside each endpoint's own `try`, so the PR #1921 import defect replaced good generated responses with the endpoint's generic fallback message, with nothing logged. `POST /ai/daily-briefing` and `POST /ai/chat` now also log the underlying exception (ERROR, `exc_info`) whenever they return their fallback message. Asserted per endpoint by `tests/test_ai_sampling_failsafe.py`.
+**Failure isolation (ST-03, BLG-BE-151, v9.11):** sampling must never change an AI endpoint's response. **Exception:** `POST /reports/monthly-pnl/narrative` imports and calls `maybe_sample_output()` itself, before the summary is stored, so a failed import would fail that request. The other five call sites do not import the sampling service themselves; `sample_ai_output()` imports it inside its own guard, and any failure (at import or inside the hook) is logged at WARNING with `exc_info` and returns `False`. Before v9.11 the import sat inside each endpoint's own `try`, so the PR #1921 import defect replaced good generated responses with the endpoint's generic fallback message, with nothing logged. `POST /ai/daily-briefing` and `POST /ai/chat` now also log the underlying exception (ERROR, `exc_info`) whenever they return their fallback message. Asserted for those five endpoints by `tests/test_ai_sampling_failsafe.py`.
 
 **Gating (AC 1–2):** default **off** — sampling only happens when `AI_OUTPUT_SAMPLING_ENABLED` is explicitly truthy. Even when enabled, only a bounded fraction (`AI_OUTPUT_SAMPLING_RATE`, default `0.1` = 10%, clamped to `[0, 1]`) of calls are actually written — this is not full-content logging of every response.
 
@@ -1015,6 +1015,7 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.50 | 2026-12-29 | ST-71 (EPIC-07, v9.21, BLG-SPEC-211): the retired `generate-thesis` endpoint is out of the anomaly check, the cost example and the sampling table; the monthly P&L narrative, live since v9.11, is listed in its place. Wording only: the check already reads whatever endpoints the audit log holds. |
 | 1.49 | 2026-12-29 | BLG-FE-376: every §13.2 language check (briefing, chat, journal summary, debrief, monthly narrative and the sample audit script) reads the text without its bold, italic, code, heading and quote marks, through one function (`backend/utils/ai_text_marks.py`). "# Widen your stop", "> Widen your stop" and "You **should** exit" now fail as the plain words do. No schema, prompt or `openapi.yaml` change. |
 | 1.48 | 2026-12-24 | BLG-FE-375: italic marks are ignored by every §13.2 check, as bold marks are; the app shows `*word*` as italic. No schema, prompt or `openapi.yaml` change. |
 | 1.47 | 2026-12-24 | BLG-AI-50 (AI Compliance & Governance Officer ruling 2026-12-24): direct advice ("You should lower your stop.", "I'd suggest lowering …", "Lower your stop …") fails every §13.2 check; bold marks are ignored by the checks. BLG-FE-374: the app shows `**word**` in briefing and chat text as bold; the response text itself is unchanged. No schema, prompt or `openapi.yaml` change. |

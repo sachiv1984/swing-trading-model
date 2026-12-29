@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T11:20:48Z",
+  "last_updated_utc": "2026-12-29T11:33:20Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1804,7 +1804,7 @@
         "ST-71": {
           "title": "Remove the retired generate-thesis endpoint from live documents",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "human",
           "github_issue": 2480,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1820,7 +1820,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 raised and settled (premise false: the story says 5 live AI endpoints, but there are 6, because POST /reports/monthly-pnl/narrative has written to claude_audit_log since v9.11; the lists name the real six); 1 done (generate_full_plan passes no plan_id, so gemini_audit_log.plan_id is always NULL for it); decision raised to the metrics owner and ruled 2026-12-29: retire; 17 done (thesis_feedback is written and read by the Trade Plan page only; scripts/cost_by_feature_area.py keeps mapping old rows); 24 done (grep re-run after the edits, every remaining hit classified); others N/A (documentation and comments)."
         },
         "ST-72": {
           "title": "Strategy version comparison contract defines `win_rate` by R, the code by P&L",

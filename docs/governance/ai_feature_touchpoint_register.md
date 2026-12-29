@@ -1,8 +1,8 @@
 **Owner:** AI Compliance & Governance Officer
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-09-07 (created — v9.1 ST-30, BLG-GOV-266)
+**Version:** 1.1
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — thesis endpoint retired; monthly P&L narrative added); prior — 2026-09-07 (created — v9.1 ST-30, BLG-GOV-266); prior history retained — see prior entries in version control
 
 ---
 
@@ -16,16 +16,17 @@ BLG-GOV-266: build a canonical register of every currently-shipped AI (Claude AP
 
 Direct code audit of every call site invoking the Claude API, verified via `grep` against `backend/services/*.py` and `backend/routers/ai.py` — not derived from documentation alone (documentation has been found stale relative to code more than once this session; this register is grounded in the actual call graph). Each touchpoint's audit-logging destination was also traced, since 3 distinct tables exist (`claude_audit_log`, `gemini_audit_log`, `ai_audit_log`) and a touchpoint search scoped to only one of them undercounts — this happened in this same cycle's `ai_feature_usage_quarterly_review_2026-09-07.md` (ST-23), which found only 5 of the 6 touchpoints below because it searched only `create_claude_audit_entry` (→ `claude_audit_log`) call sites and missed `POST /journal-summary`, which logs to the separate `ai_audit_log` table via `ai_audit_service.py`. That review has been corrected in the same commit as this register — see its own Changelog entry.
 
-## Register — All 6 Currently-Shipped AI Touchpoints
+## Register — The 6 Live AI Touchpoints
 
 | # | Endpoint | Service module | Model | Audit table | §13 Classification |
 |---|----------|-----------------|-------|--------------|----------------------|
 | 1 | `POST /trade-plans/generate-plan` | `gemini_service.py` (`generate_full_plan`) | `claude-haiku-4-5` | `claude_audit_log` + `gemini_audit_log` (dual-write) | **Display-only.** Populates Setup Thesis, Entry Rationale, Confirmation Criteria, Early Exit Conditions, Regime Context, R-Target as editable draft text (`isAiDraft: true`, "AI draft" badge). User must review/edit/submit — no automated position action. Confirmed via `docs/specs/api_contracts/ai_advisory_contract_checklist.md`. |
-| 2 | `POST /trade-plans/{plan_id}/generate-thesis` | `gemini_service.py` (`generate_setup_thesis`) | `claude-haiku-4-5` | `claude_audit_log` + `gemini_audit_log` (dual-write) | **Display-only.** Same draft-population pattern as #1, scoped to Setup Thesis alone. |
-| 3 | `POST /trades/{trade_id}/debrief` | `debrief_service.py` | `claude-haiku-4-5` | `claude_audit_log` | **Display-only, with an explicit output-side compliance check.** Post-trade debrief narrative; `compliance_check_result` column (added ST-06, EPIC-02, v8.9, §13 review Condition 9) records a prescriptive-language/numeric cross-check outcome specifically so a compliance failure remains auditable — the only touchpoint in this register with a dedicated compliance-check column. |
+| 2 | `POST /trade-plans/{plan_id}/generate-thesis` | none | none | historical rows only | **Retired in v9.14** (2026-10-30): the route returns 404. `generate-plan` (#1) drafts the thesis. |
+| 3 | `POST /trades/{trade_id}/debrief` | `debrief_service.py` | `claude-haiku-4-5` | `claude_audit_log` | **Display-only, with an explicit output-side compliance check.** Post-trade debrief narrative; `compliance_check_result` column (added ST-06, EPIC-02, v8.9, §13 review Condition 9) records a prescriptive-language/numeric cross-check outcome specifically so a compliance failure remains auditable. It was the first touchpoint to record one. |
 | 4 | `POST /ai/daily-briefing` | `ai_service.py` | `claude-sonnet-4-6` | `claude_audit_log` | **Display-only, advisory.** `DailyBriefingResponse.advisory: bool` field present in the response model itself — the API contract structurally marks this as non-authoritative. Renders as a dashboard summary card. |
 | 5 | `POST /ai/chat` | `ai_service.py` | `claude-sonnet-4-6` | `claude_audit_log` | **Display-only, conversational.** Free-form chat response; no structured action payload in `ChatResponse` — nothing for the frontend to auto-execute even if it wanted to. |
 | 6 | `POST /journal-summary` | `ai_service.py` (`summarise_journal_notes`) + `ai_audit_service.py` (`log_ai_summary_run`) | `claude-haiku-4-5-20251001` | `ai_audit_log` (a 3rd, distinct table — not `claude_audit_log`) | **Display-only** (per the endpoint's own docstring: "AI output is display-only — not used in any calculation"). Summarises entry/exit journal notes from closed trades. **Newly found by this register** — missed by `ai_feature_usage_quarterly_review_2026-09-07.md`'s narrower search; corrected there in the same commit. |
+| 7 | `POST /reports/monthly-pnl/narrative` | `monthly_pnl_narrative_service.py` | `claude-haiku-4-5-20251001` | `claude_audit_log` | **Display-only, with output checks.** Describes the month's own P&L figures. §13 determination: CONDITIONAL, 12 binding conditions (`docs/product/decisions/decisions--2026-10-08__release-v9.11--ST-25-monthly-pnl-narrative-section13-review.md`). Numbers, direction and language are checked before it is shown. |
 
 ## Cross-Check: `check_and_alert_daily_cost` (excluded, correctly)
 
@@ -33,7 +34,7 @@ Direct code audit of every call site invoking the Claude API, verified via `grep
 
 ## §13 Compliance Summary
 
-All 6 touchpoints are classified **display-only** — none takes an automated action, and none is documented as generating a recommendation the system itself acts on. Touchpoint #3 (`/trades/{trade_id}/debrief`) is the only one with a dedicated output-side compliance-check column; the others rely on the display-only classification itself (advisory framing, editable-draft framing, or free-form conversational framing) as their §13 boundary, per each one's own spec/contract cited above. No anomaly found in this classification pass — this register does not itself re-verify each classification's correctness in the running system (out of this story's own scope; each classification cites its own supporting spec/contract document, which is where a fuller re-verification would need to happen).
+All 6 live touchpoints (#1 and #3 to #7) are classified **display-only** — none takes an automated action, and none is documented as generating a recommendation the system itself acts on. Output checks now cover more than #3: #3 to #7 check the generated text and record the outcome in `claude_audit_log.compliance_check_result`. #1 records there only a reply that could not be read; its boundary is the editable-draft framing. No anomaly found in this classification pass — this register does not itself re-verify each classification's correctness in the running system (out of this story's own scope; each classification cites its own supporting spec/contract document, which is where a fuller re-verification would need to happen).
 
 ## Keeping this register current
 
@@ -51,4 +52,5 @@ Whenever a new endpoint is added under `backend/routers/ai.py`, or a new call si
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.1 | 2026-12-29 | ST-71, EPIC-07, v9.21, BLG-SPEC-211: #2 marked retired (v9.14); #7, the monthly P&L narrative, added (live since v9.11, missed until now). |
 | 1.0 | 2026-09-07 | Initial creation — v9.1 ST-30, BLG-GOV-266. |

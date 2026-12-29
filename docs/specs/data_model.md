@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.88
-**Last Updated:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation: §2.4 of the SI-02 definition is corrected, the roadmap copy is not yet; no schema change); prior — 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed; no schema change); prior — 2026-12-23 (ST-01, EPIC-01, v9.21, BLG-BE-207 — DS-39: only a run with the §8.4 settings writes a marker; no schema change); prior history retained — see prior entries in version control
+**Version:** 2.89
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — DS-09 and the provenance columns no longer cite the retired metric and endpoint; no schema change); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation: §2.4 of the SI-02 definition is corrected, the roadmap copy is not yet; no schema change); prior — 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed; no schema change); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -1453,7 +1453,7 @@ where `initial_risk_gbp = (entry_price - stop_price_at_entry) × shares / fx_rat
 
 **Story:** ST-07 (EPIC-03, v6.5) — BLG-FE-46
 
-Adds one nullable column to `trade_plans` to persist the Claude thesis generation feedback control (`docs/design/2026-07-02__release-v6.5/thesis-feedback-mechanism/ux_spec.md`). Feeds ST-08's `thesis_adoption_rate` metric (`docs/specs/metrics_definitions.md#Thesis Adoption Rate`).
+Adds one nullable column to `trade_plans` to persist the Claude thesis generation feedback control (`docs/design/2026-07-02__release-v6.5/thesis-feedback-mechanism/ux_spec.md`). It fed the Thesis Adoption Rate metric, retired 2026-12-29; no metric reads it now.
 
 ### Up Migration (v2.9 → v2.10)
 
@@ -2067,10 +2067,10 @@ COMMIT;
 
 | Field | Type | Nullable | Description |
 |-------|------|----------|--------------|
-| `thesis_model_version` | VARCHAR(50) | YES | AI model identifier (e.g. `"claude-haiku-4-5"`) that produced this plan's narrative fields, if saved as-received from a generate-plan/generate-thesis response. Null when written/edited manually. Forward-only — no backfill. |
+| `thesis_model_version` | VARCHAR(50) | YES | AI model identifier (e.g. `"claude-haiku-4-5"`) that produced this plan's narrative fields, if saved as-received from a `generate-plan` response. Null when written/edited manually. Forward-only — no backfill. |
 | `thesis_prompt_version` | VARCHAR(20) | YES | Companion prompt-template version (e.g. `"v3.0"`), saved the same way. |
 
-**Population points:** `backend/routers/trade_plans.py`'s `TradePlanCreate`/`TradePlanUpdate` request models (frontend-passed, persisted without validation — same pattern as `signal_id`/`risk_percent_used`, SI-02 DS-07). Backend does not itself infer AI-origin; the frontend is expected to populate these two fields from the generate-plan/generate-thesis response's own `model_version`/`prompt_version` fields when saving unedited AI output. **Known residual gap:** this cycle (v8.4) delivers the backend storage capability only — actual end-to-end population depends on a frontend change (out of this backend-only story's scope) to pass these values through on save; filed as a follow-up backlog item (see `qa_evidence_EPIC-03.md`).
+**Population points:** `backend/routers/trade_plans.py`'s `TradePlanCreate`/`TradePlanUpdate` request models (frontend-passed, persisted without validation — same pattern as `signal_id`/`risk_percent_used`, SI-02 DS-07). Backend does not itself infer AI-origin; the frontend is expected to populate these two fields from the `generate-plan` response's own `model_version`/`prompt_version` fields when saving unedited AI output. **Known residual gap:** this cycle (v8.4) delivers the backend storage capability only — actual end-to-end population depends on a frontend change (out of this backend-only story's scope) to pass these values through on save; filed as a follow-up backlog item (see `qa_evidence_EPIC-03.md`).
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: Accepted — 2026-08-07 (agent-mediated; two nullable columns, no existing schema touched, no backfill attempted — forward-only by design)
@@ -4445,6 +4445,6 @@ WHERE context->>'backfilled' = 'DEL-20261224-04';
 
 ---
 
-**Document Version:** 2.88
+**Document Version:** 2.89
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation updated (v2.88))
+**Last Review:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation updated (v2.88); ST-71, BLG-SPEC-211 — retired thesis endpoint and metric (v2.89))

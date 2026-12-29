@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-12-23 (ST-19, BLG-OPS-209, EPIC-02, v9.21 — §6: recommendation 3 done); prior — 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior — 2026-10-30 (ST-38, BLG-OPS-21, EPIC-06, v9.14 — created)
+**Version:** 1.2
+**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §3: retired endpoint marked); prior — 2026-12-23 (ST-19, BLG-OPS-209, EPIC-02, v9.21 — §6: recommendation 3 done); prior — 2026-12-22 (ST-21, BLG-OPS-227, v9.20 — superseded note: production is on Render's free plan, not Starter); prior history retained — see prior entries in version control
 **Cycle:** 2026-10-29__release-v9.14 (ST-38)
 
 ---
@@ -39,7 +39,7 @@ This review therefore uses the **v9.13 baseline**, `data_pipeline_cost_baseline.
 |---------------|-----------|---------------------------|---------------|
 | Screener batch | `POST /screener/run`, weeknights 22:00 UTC (`screener-refresh.yml`); fetches bars for each active ticker (Alpaca for US, Yahoo for UK and as US fallback) | Render dyno, one batch per weeknight; Supabase writes of results | Market-data calls: $0, but the largest call volume (`data_pipeline_cost_baseline.md` §4 expected shape) |
 | Research endpoints | `GET /research/{ticker}`: one on-demand aggregation (signal, correlation, regime, sector, earnings, news, heat) | Render dyno, on demand | Market-data calls per view: $0 |
-| AI-assisted plan features | `POST /trade-plans/generate-plan`, `POST /trade-plans/{plan_id}/generate-thesis` | Anthropic (Claude Haiku 4.5); the dyno waits on the call | Claude tokens, ~$0.0013 per call; logged per call in `claude_audit_log` |
+| AI-assisted plan features | `POST /trade-plans/generate-plan` (`generate-thesis` was retired in v9.14) | Anthropic (Claude Haiku 4.5); the dyno waits on the call | Claude tokens, ~$0.0013 per call; logged per call in `claude_audit_log` |
 
 ## 4. Comparison Against the Baseline
 

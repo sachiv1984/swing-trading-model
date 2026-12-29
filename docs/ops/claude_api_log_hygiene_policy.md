@@ -1,8 +1,8 @@
 Owner: Infrastructure & Operations Owner
 Class: Operational Policy (Class 2)
 Status: Active
-Version: 1.2
-Last Updated: 2026-10-08 (ST-06, EPIC-01, v9.11, BLG-AI-08 — claude_audit_log now stores prompt_hash and response_length and logs failed model calls; §2.4, §3.2, §3.3 and §4.2 amended); prior — 2026-09-15 (ST-23, EPIC-05, v9.4, BLG-AI-06 — added §2.4 Sampling-Store Exception, disclosing ai_output_boundary_samples' deliberate full-text storage); prior — 2026-05-28 (initial version)
+Version: 1.3
+Last Updated: 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §1: retired endpoint removed, four live ones added); prior — 2026-10-08 (ST-06, EPIC-01, v9.11, BLG-AI-08 — claude_audit_log now stores prompt_hash and response_length and logs failed model calls; §2.4, §3.2, §3.3 and §4.2 amended); prior — 2026-09-15 (ST-23, EPIC-05, v9.4, BLG-AI-06 — added §2.4 Sampling-Store Exception, disclosing ai_output_boundary_samples' deliberate full-text storage); prior history retained — see prior entries in version control
 Lifecycle Guide: claude/charter/document_lifecycle_guide.md
 
 ---
@@ -19,9 +19,12 @@ This policy covers log hygiene for all Claude API calls made by this project:
 
 | Endpoint / Function | File | Purpose |
 |--------------------|------|---------|
-| `POST /trade-plans/{plan_id}/generate-thesis` | `backend/services/gemini_service.py` — `generate_setup_thesis()` | Generate a pre-trade thesis (legacy single-field) |
 | `POST /trade-plans/generate-plan` | `backend/services/gemini_service.py` — `generate_full_plan()` | Generate all trade plan fields in one call |
 | `POST /ai/journal-summary` | `backend/services/ai_service.py` — `summarise_journal_notes()` | Summarise trade journal notes |
+| `POST /ai/daily-briefing` | `backend/services/ai_service.py` — `generate_daily_briefing()` | Daily briefing |
+| `POST /ai/chat` | `backend/services/ai_service.py` — `ai_chat()` | Chat |
+| `POST /trades/{trade_id}/debrief` | `backend/services/debrief_service.py` — `generate_trade_debrief()` | Trade debrief focus area |
+| `POST /reports/monthly-pnl/narrative` | `backend/services/monthly_pnl_narrative_service.py` | Monthly P&L summary |
 | `POST /ai/check-daily-cost` | `backend/services/gemini_service.py` — `check_and_alert_daily_cost()` | Check daily Claude API spend and send Telegram alert if threshold exceeded |
 | `GET /ai/claude-audit-log` | `backend/routers/ai.py` | Query the immutable Claude API call audit trail (read-only, no API call made) |
 
@@ -37,7 +40,7 @@ The following data items are permitted to appear in platform logs at INFO level:
 
 | Item | Permitted | Example |
 |------|-----------|---------|
-| Endpoint called | Yes | `POST /trade-plans/{plan_id}/generate-thesis` |
+| Endpoint called | Yes | `POST /trade-plans/generate-plan` |
 | Model version | Yes | `claude-haiku-4-5` |
 | Prompt version | Yes | `v3.0` |
 | Input token count | Yes | `prompt_tokens=142` |

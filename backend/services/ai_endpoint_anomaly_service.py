@@ -26,14 +26,13 @@ sources latency from there by default -- `simulated_latency_feed` remains
 supported (e.g. for tests or a deliberate dry-run) and takes priority when
 explicitly passed, but is no longer the only source.
 
-Covers all 6 current AI-invoking endpoints (per the same inventory used in
-docs/ops/ai_feature_cost_trend_2026_q3.md):
+Covers every endpoint with rows in claude_audit_log, today:
   - POST /ai/journal-summary
   - POST /ai/daily-briefing
   - POST /ai/chat
   - POST /trade-plans/generate-plan
-  - POST /trade-plans/{plan_id}/generate-thesis
   - POST /trades/{trade_id}/debrief
+  - POST /reports/monthly-pnl/narrative
 This module is endpoint-agnostic (it operates on cost/latency numbers, not
 endpoint-specific logic), so no per-endpoint branching is required to cover
 all 6 -- the caller supplies which endpoint's numbers it's checking.
