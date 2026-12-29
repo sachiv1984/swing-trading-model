@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-254); prior — 2026-12-24 (PR #2511 merged — BLG-FE-375 completed); prior — 2026-12-24 (session — 1 new item(s) added: BLG-FE-375); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-255); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-254); prior — 2026-12-24 (PR #2511 merged — BLG-FE-375 completed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9257,5 +9257,25 @@ BLG-FE-374 shows `**word**` as bold, but the AI also writes `*word*` for italic,
 **Acceptance Criteria**
 - A trade with three tags stays inside the Tags column, checked by a test
 - Rows with one tag or none look the same as now
+
+---
+
+### BLG-BE-255 — Keep stored P&L in step with the price in the nightly job
+**Priority:** P3 (Low)
+**Type:** Backend / Data correctness
+**Owner:** Backend Engineering Lead
+**Source:** Post-merge check of BLG-TECH-25 (ST-48, EPIC-05, cycle `2026-12-22__release-v9.21`); draft approved by the user — 2026-12-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.22
+
+**Problem**
+`run_nightly_trailing_stop_update` (`backend/services/position_service.py`) writes `current_price` without `pnl` or `pnl_pct`. The daily briefing reads the stored `pnl_pct` and the chat the stored `pnl`, so either can give a P&L that doesn't match the price beside it. On staging on 2026-12-29 the briefing gave the seeded +2.8% and +3.8% where the entry and current prices give about +24.5% and +95%. In production the weekday 16:00 UTC job (`GET /positions/analyze`) refreshes the P&L, so from the code the gap should be a few hours; production data was not checked.
+
+**Scope**
+- Write `pnl` and `pnl_pct` whenever the nightly job writes a price, including during the grace period, using the same calculation as the Positions page
+
+**Acceptance Criteria**
+- Tests show the stored P&L matches the stored price after the nightly job, for UK and US positions, during and after grace
+- On staging, after a nightly run, the briefing's P&L matches the Positions page at the same price
 
 ---
