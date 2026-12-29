@@ -71,7 +71,7 @@ class TestAddPositionTradePlanAutoLink:
 
     def test_links_matching_unlinked_draft_plan(self):
         self._install_common_mocks()
-        unlinked_plan = {"id": "plan-1", "ticker": "AAPL", "market": "US", "status": "draft"}
+        unlinked_plan = {"id": "00000000-0000-4000-8000-000000000005", "ticker": "AAPL", "market": "US", "status": "draft"}
         mock_lookup = self._patch("get_unlinked_trade_plan_for_entry", return_value=unlinked_plan)
         mock_update = self._patch("update_trade_plan", return_value=None)
 
@@ -83,13 +83,13 @@ class TestAddPositionTradePlanAutoLink:
         assert result["position_id"] == "new-position-id"
         mock_lookup.assert_called_once_with("portfolio-1", "AAPL", "US")
         mock_update.assert_called_once_with(
-            "plan-1", "portfolio-1",
+            "00000000-0000-4000-8000-000000000005", "portfolio-1",
             {"position_id": "new-position-id", "status": "active"},
         )
         # ST-03 (BLG-BE-91, EPIC-02, v8.6): the linkage outcome must be
         # surfaced in the response, not just a server-side print().
         assert result["trade_plan_linked"] is True
-        assert result["trade_plan_id"] == "plan-1"
+        assert result["trade_plan_id"] == "00000000-0000-4000-8000-000000000005"
 
     def test_no_matching_plan_skips_update(self):
         self._install_common_mocks()
@@ -206,7 +206,7 @@ class TestAddPositionExplicitTradePlanLink:
         result = position_service.add_position(
             ticker="AAPL", market="US", entry_date="2026-07-16",
             shares=10, entry_price=100.0, fx_rate=1.27,
-            trade_plan_id="plan-missing",
+            trade_plan_id="00000000-0000-4000-8000-000000000006",
         )
 
         assert result["position_id"] == "new-position-id"
@@ -274,11 +274,11 @@ class TestUpdatePlanActiveStatusRequiresPosition:
         self._patch("routers.trade_plans.get_portfolio", return_value={"id": "portfolio-1"})
         self._patch(
             "routers.trade_plans.get_trade_plan_by_id",
-            return_value={"id": "plan-1", "position_id": None, "status": "draft"},
+            return_value={"id": "00000000-0000-4000-8000-000000000005", "position_id": None, "status": "draft"},
         )
         mock_update = self._patch("routers.trade_plans.update_trade_plan")
 
-        resp = self.client.put("/trade-plans/plan-1", json={"status": "active"})
+        resp = self.client.put("/trade-plans/00000000-0000-4000-8000-000000000005", json={"status": "active"})
 
         assert resp.status_code == 400
         assert "position_id" in resp.json()["message"]
@@ -289,16 +289,16 @@ class TestUpdatePlanActiveStatusRequiresPosition:
         self._patch("routers.trade_plans.get_portfolio", return_value={"id": "portfolio-1"})
         self._patch(
             "routers.trade_plans.get_trade_plan_by_id",
-            return_value={"id": "plan-1", "position_id": None, "status": "draft"},
+            return_value={"id": "00000000-0000-4000-8000-000000000005", "position_id": None, "status": "draft"},
         )
         self._patch(
             "routers.trade_plans.update_trade_plan",
-            return_value={"id": "plan-1", "position_id": "pos-1", "status": "active"},
+            return_value={"id": "00000000-0000-4000-8000-000000000005", "position_id": "00000000-0000-4000-8000-000000000001", "status": "active"},
         )
 
         resp = self.client.put(
-            "/trade-plans/plan-1",
-            json={"status": "active", "position_id": "pos-1"},
+            "/trade-plans/00000000-0000-4000-8000-000000000005",
+            json={"status": "active", "position_id": "00000000-0000-4000-8000-000000000001"},
         )
 
         assert resp.status_code == 200
@@ -308,14 +308,14 @@ class TestUpdatePlanActiveStatusRequiresPosition:
         self._patch("routers.trade_plans.get_portfolio", return_value={"id": "portfolio-1"})
         self._patch(
             "routers.trade_plans.get_trade_plan_by_id",
-            return_value={"id": "plan-1", "position_id": "pos-existing", "status": "research_complete"},
+            return_value={"id": "00000000-0000-4000-8000-000000000005", "position_id": "pos-existing", "status": "research_complete"},
         )
         self._patch(
             "routers.trade_plans.update_trade_plan",
-            return_value={"id": "plan-1", "position_id": "pos-existing", "status": "active"},
+            return_value={"id": "00000000-0000-4000-8000-000000000005", "position_id": "pos-existing", "status": "active"},
         )
 
-        resp = self.client.put("/trade-plans/plan-1", json={"status": "active"})
+        resp = self.client.put("/trade-plans/00000000-0000-4000-8000-000000000005", json={"status": "active"})
 
         assert resp.status_code == 200
 
@@ -325,7 +325,7 @@ class TestUpdatePlanActiveStatusRequiresPosition:
         self._patch("routers.trade_plans.get_trade_plan_by_id", return_value=None)
         mock_update = self._patch("routers.trade_plans.update_trade_plan")
 
-        resp = self.client.put("/trade-plans/plan-missing", json={"status": "active"})
+        resp = self.client.put("/trade-plans/00000000-0000-4000-8000-000000000006", json={"status": "active"})
 
         assert resp.status_code == 404
         mock_update.assert_not_called()
@@ -337,14 +337,14 @@ class TestUpdatePlanActiveStatusRequiresPosition:
         self._patch("routers.trade_plans.get_portfolio", return_value={"id": "portfolio-1"})
         self._patch(
             "routers.trade_plans.get_trade_plan_by_id",
-            return_value={"id": "plan-1", "position_id": None, "status": "draft"},
+            return_value={"id": "00000000-0000-4000-8000-000000000005", "position_id": None, "status": "draft"},
         )
         self._patch(
             "routers.trade_plans.update_trade_plan",
-            return_value={"id": "plan-1", "position_id": None, "status": "draft", "setup_thesis": "updated"},
+            return_value={"id": "00000000-0000-4000-8000-000000000005", "position_id": None, "status": "draft", "setup_thesis": "updated"},
         )
 
-        resp = self.client.put("/trade-plans/plan-1", json={"setup_thesis": "updated"})
+        resp = self.client.put("/trade-plans/00000000-0000-4000-8000-000000000005", json={"setup_thesis": "updated"})
 
         assert resp.status_code == 200
 
@@ -396,12 +396,12 @@ class TestCreatePlanActiveStatusRequiresPosition:
         self._install_common_mocks()
         self._patch(
             "routers.trade_plans.create_trade_plan",
-            return_value={"id": "plan-new", "status": "active", "position_id": "pos-1", "ticker": "AAPL", "market": "US"},
+            return_value={"id": "plan-new", "status": "active", "position_id": "00000000-0000-4000-8000-000000000001", "ticker": "AAPL", "market": "US"},
         )
 
         resp = self.client.post(
             "/trade-plans",
-            json={"ticker": "AAPL", "market": "US", "status": "active", "position_id": "pos-1"},
+            json={"ticker": "AAPL", "market": "US", "status": "active", "position_id": "00000000-0000-4000-8000-000000000001"},
         )
 
         assert resp.status_code == 201

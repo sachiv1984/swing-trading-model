@@ -16,6 +16,7 @@ requests.adapters.HTTPAdapter.send; database writes are patched.
 import contextvars
 import json
 import sys
+import threading
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -178,6 +179,7 @@ class TestFlush:
         with patch("database.log_api_calls") as log:
             for _ in range(api_attribution.FLUSH_THRESHOLD):
                 api_attribution.record_call(YAHOO, True)
+            api_attribution.flush()  # returns once the background write is done
         assert log.call_count == 1
         assert len(log.call_args[0][0]) == api_attribution.FLUSH_THRESHOLD
         assert _buffered() == []
@@ -202,9 +204,36 @@ class TestMiddleware:
              patch("requests.adapters.HTTPAdapter.send", return_value=_response(200, news)), \
              patch("database.log_api_calls") as log:
             resp = CLIENT.get("/news/AAPL")
+            api_attribution.flush()
         assert resp.status_code == 200
         rows = [r for call in log.call_args_list for r in call[0][0]]
         assert [(r[0], r[1], r[2]) for r in rows] == [("alpaca_news", "/v1beta1/news", "GET /news/{ticker}")]
+
+    def test_the_response_does_not_wait_for_the_insert(self):
+        """ST-42 (BLG-BE-195): the insert is held until after the response is back."""
+        responded, written = threading.Event(), threading.Event()
+        batches = []
+
+        def slow_insert(rows):
+            assert responded.wait(5), "the response waited for the insert"
+            batches.append(rows)
+            written.set()
+
+        with patch("services.news_service._credentials_configured", return_value=True), \
+             patch("requests.adapters.HTTPAdapter.send", return_value=_response(200, {"news": []})), \
+             patch("database.log_api_calls", side_effect=slow_insert):
+            assert CLIENT.get("/news/AAPL").status_code == 200
+            responded.set()
+            assert written.wait(5)
+        assert [r[0] for r in batches[0]] == ["alpaca_news"]
+
+    def test_shutdown_writes_buffered_rows_before_the_connections_close(self):
+        import main
+        order = MagicMock()
+        api_attribution.record_call(YAHOO, True)
+        with patch("database.log_api_calls", order.write), patch.object(main.db_pool, "close_all", order.close):
+            main.on_shutdown()
+        assert [c[0] for c in order.mock_calls] == ["write", "close"]
 
     def test_request_without_provider_calls_writes_nothing(self):
         with patch("database.get_api_call_attribution", return_value=[]), \

@@ -28,7 +28,7 @@ REAL_DB = load_real_database("database_real_for_test_settings_change_log")
 ROOT = Path(__file__).parent.parent
 
 STORED_ROW = {
-    "id": "settings-1", "min_hold_days": 10, "atr_period": 14,
+    "id": "00000000-0000-4000-8000-000000000007", "min_hold_days": 10, "atr_period": 14,
     "atr_multiplier_initial": Decimal("5.00"), "atr_multiplier_trailing": Decimal("2.00"),
     "default_currency": "GBP", "theme": "dark", "uk_commission": Decimal("9.95"),
     "us_commission": Decimal("0.00"), "stamp_duty_rate": Decimal("0.00500"),
@@ -64,7 +64,7 @@ class _RecordingDb:
 def _patch(body, headers=None, row=STORED_ROW):
     db = _RecordingDb(row)
     with patch.object(main, "update_settings", REAL_DB.update_settings), patch.object(REAL_DB, "get_db", db):
-        response = CLIENT.patch("/settings/settings-1", json=body, headers=headers or {})
+        response = CLIENT.patch("/settings/00000000-0000-4000-8000-000000000007", json=body, headers=headers or {})
     return response, db
 
 
@@ -86,7 +86,7 @@ class TestUpdateWritesLogRows:
             ("default_risk_percent", "1", "1.5", "settings_page"),
             ("uk_commission", "9.95", "7.5", "settings_page"),
         ]
-        assert all(r[0] == "settings-1" for r in rows)
+        assert all(r[0] == "00000000-0000-4000-8000-000000000007" for r in rows)
 
     def test_one_save_shares_one_batch_id(self):
         _, db = _patch({"default_risk_percent": 1.5, "theme": "light"})
@@ -178,13 +178,13 @@ class TestLastChange:
     def test_get_settings_returns_last_change_on_the_settings_object(self):
         last = {"field": "theme", "old_value": "dark", "new_value": "light", "changed_at": "2026-10-15T08:30:00+00:00",
                 "request_source": "api", "changes": [{"field": "theme", "old_value": "dark", "new_value": "light"}]}
-        with patch.object(main, "get_settings", return_value=[{"id": "settings-1", "theme": "light"}]), \
+        with patch.object(main, "get_settings", return_value=[{"id": "00000000-0000-4000-8000-000000000007", "theme": "light"}]), \
              patch.object(main, "get_last_settings_change", return_value=last):
             body = CLIENT.get("/settings").json()
         assert body["data"][0]["last_change"] == last
 
     def test_get_settings_last_change_null_when_nothing_logged(self):
-        with patch.object(main, "get_settings", return_value=[{"id": "settings-1"}]), \
+        with patch.object(main, "get_settings", return_value=[{"id": "00000000-0000-4000-8000-000000000007"}]), \
              patch.object(main, "get_last_settings_change", return_value=None):
             body = CLIENT.get("/settings").json()
         assert body["data"][0]["last_change"] is None
@@ -192,13 +192,13 @@ class TestLastChange:
     def test_get_settings_survives_a_failed_change_log_read(self, caplog):
         # ST-29 (BLG-BE-181, v9.18): the settings payload is unaffected.
         caplog.set_level(logging.WARNING, logger="main")
-        with patch.object(main, "get_settings", return_value=[{"id": "settings-1", "theme": "light"}]), \
+        with patch.object(main, "get_settings", return_value=[{"id": "00000000-0000-4000-8000-000000000007", "theme": "light"}]), \
              patch.object(main, "get_last_settings_change", side_effect=RuntimeError("relation does not exist")):
             response = CLIENT.get("/settings")
         assert response.status_code == 200
         body = response.json()
         assert body["status"] == "ok"
-        assert body["data"][0]["id"] == "settings-1" and body["data"][0]["theme"] == "light"
+        assert body["data"][0]["id"] == "00000000-0000-4000-8000-000000000007" and body["data"][0]["theme"] == "light"
         assert body["data"][0]["last_change"] is None
         warnings = [r for r in caplog.records if r.levelno >= logging.WARNING and "change-log read failed" in r.getMessage()]
         assert warnings, "the failed change-log read must be logged at warning level or above"

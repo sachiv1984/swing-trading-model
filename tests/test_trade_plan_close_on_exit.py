@@ -13,6 +13,7 @@ Two parts:
   row per plan, and a second run changes nothing. Runs against a real Postgres
   in a scratch schema (CI Phase B; skipped where none is reachable).
 """
+from contextlib import nullcontext
 import os
 import sys
 import uuid
@@ -67,9 +68,9 @@ def _exit(plans, shares=None, update_side_effect=None):
          patch.object(position_service, "update_portfolio_cash"), \
          patch.object(position_service, "create_trade_history"), \
          patch.object(position_service, "update_position") as update_position, \
-         patch.object(position_service, "get_signals", return_value=[]), \
          patch.object(position_service, "get_trade_plans_by_position", return_value=plans), \
          patch.object(position_service, "update_trade_plan", side_effect=_update), \
+         patch.object(position_service, "exit_transaction", side_effect=lambda *args: nullcontext()), \
          patch.object(position_service, "ensure_planned_entry_price_column", return_value=None):
         result = position_service.exit_position(
             position_id="pos-1", exit_price=1.30, shares=shares, exit_date="2026-11-13",

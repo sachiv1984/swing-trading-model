@@ -9,12 +9,15 @@ from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from decimal import Decimal
+
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
 sys.path.insert(0, str(Path(__file__).parent))
 
 import services.position_service as ps  # noqa: E402
+from utils.split_adjustments import adjust_position_for_splits  # noqa: E402
 
 POSITION = {
     "id": "pos-1", "ticker": "Aapl", "market": "US", "status": "open", "shares": 10,
@@ -38,7 +41,7 @@ def db(monkeypatch):
     m.get_settings.return_value = [SETTINGS]
     m.get_trade_plans_by_position.return_value = []
     m.exit_transaction.side_effect = lambda *a: nullcontext()
-    for name in ("get_portfolio", "get_settings", "get_positions", "get_trade_plans_by_position", "get_signals",
+    for name in ("get_portfolio", "get_settings", "get_positions", "get_trade_plans_by_position",
                  "exit_transaction", "update_position", "update_portfolio_cash", "create_trade_history",
                  "find_recorded_exit", "ensure_trade_history_idempotency_key_column",
                  "ensure_planned_entry_price_column", "_close_linked_trade_plans"):
@@ -101,14 +104,17 @@ def test_the_lock_compares_the_stored_units_after_a_confirmed_split(db):
         "shares": 5, "total_cost": 802.0, "fees_paid": 2.0, "split_confirmed": 1, "split_pending": 0}
 
 
-@pytest.mark.parametrize("signals, expected", [
-    ([{"ticker": None}, {"ticker": "MSFT", "current_price": 9}, {"ticker": "aapl", "current_price": "99.5"}], 99.5),
-    ([{"ticker": "AAPL", "current_price": None}], None),
-    ([{"ticker": "MSFT", "current_price": 9}], None),
+@pytest.mark.parametrize("plans, expected", [
+    ([{"id": "plan-1", "status": "active", "planned_entry_price": Decimal("99.5")}], 99.5),
+    # The plan traded, not a newer draft: the plan Plan vs Reality compares with.
+    ([{"id": "plan-2", "status": "draft", "planned_entry_price": 120},
+      {"id": "plan-1", "status": "active", "planned_entry_price": 99.5}], 99.5),
+    ([{"id": "plan-1", "status": "active", "planned_entry_price": None}], None),
+    ([], None),   # only a signal for the ticker
 ])
-def test_a_planned_trade_keeps_the_signal_price(db, signals, expected):
-    db.get_trade_plans_by_position.return_value = [{"id": "plan-1"}]
-    db.get_signals.return_value = signals
+def test_the_planned_entry_is_the_linked_plans(db, plans, expected):
+    """ST-54 (BLG-BE-212): never the signal's price at exit."""
+    db.get_trade_plans_by_position.return_value = plans
     ps.exit_position(**EXIT)
     assert db.create_trade_history.call_args.args[1]["planned_entry_price"] == expected
     db.get_trade_plans_by_position.assert_called_once_with("pos-1", "p-1")
@@ -170,3 +176,17 @@ class TestIdempotencyKey:
             ps.exit_position(**{**EXIT, "shares": 5}, idempotency_key="key-1")
         assert str(error.value) == ps.EXIT_KEY_REUSED_ERROR
         db.create_trade_history.assert_not_called()
+
+
+def test_the_planned_entry_follows_a_confirmed_split(db):
+    """ST-54: the plan was written before the split and the exit's entry price is
+    after it, so both must be in the same units or an on-plan entry reads as -50%."""
+    stored = {**POSITION, "entry_price": 200.0, "fill_price": 200.0, "user_fill_price": 200.0, "shares": 5}
+    split = {"ratio": 2, "effective_date": "2026-10-20", "confirmed_at": "2026-10-21",
+             "shares_before": 5, "shares_after": 10}
+    db.get_positions.return_value = [adjust_position_for_splits(stored, [split])]
+    db.get_trade_plans_by_position.return_value = [
+        {"id": "plan-1", "status": "active", "planned_entry_price": Decimal("200")}]
+    ps.exit_position(**EXIT)
+    trade = db.create_trade_history.call_args.args[1]
+    assert (trade["entry_price"], trade["planned_entry_price"]) == (100.0, 100.0)

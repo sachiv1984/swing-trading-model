@@ -1,8 +1,8 @@
 """
 Database connection reuse (ST-38, BLG-BE-257, EPIC-03, v9.22).
 
-Opening a connection costs about eight network round trips (TCP, TLS, login).
-Between the staging service and its database that is about 1.1 s, against under
+Opening a connection costs several network round trips (TCP, TLS, login).
+Between the staging service and its database that is about 0.75 s, against under
 1 ms for a typical query, and get_db() used to pay it on every call. See
 docs/ops/api_performance_baseline.md §56.
 

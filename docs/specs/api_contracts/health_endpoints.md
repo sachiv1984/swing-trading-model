@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.13
-**Last Updated:** 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /health` reports `ai_journal` figures again); prior — 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — `GET /health/scheduler` reports stored runs, which survive a restart, and gains `status_source`); prior — 2026-12-22 (ST-27, EPIC-05, v9.20, BLG-BE-185 — `GET /health` gains `red_flag_write_failures`, the count of failed red-flag event writes since process start); prior history retained — see prior entries in version control
+**Version:** 1.14
+**Last Updated:** 2026-12-29 (ST-40, EPIC-03, v9.22, BLG-BE-258 — `POST /test/endpoints` skips checks that change data on the live app); prior — 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /health` reports `ai_journal` figures again); prior — 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — `GET /health/scheduler` reports stored runs, which survive a restart, and gains `status_source`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -294,7 +294,7 @@ Used primarily for:
 
 **Idempotency**
 
-- Read-only with respect to business data, but triggers test execution.
+- On the live app, read-only: checks that change data are not run. On staging they run, and each row a check adds is removed again.
 
 ### Request
 
@@ -309,10 +309,11 @@ Not wrapped in the standard `data` envelope: `summary`, `results` and `timestamp
   "status": "ok",
   "timestamp": "2026-02-17T10:30:00Z",
   "summary": {
-    "total": 17,
+    "total": 18,
     "passed": 17,
     "failed": 0,
     "errors": 0,
+    "skipped": 1,
     "success_rate": 100.0
   },
   "results": [
@@ -336,6 +337,14 @@ Not wrapped in the standard `data` envelope: `summary`, `results` and `timestamp
       "status": "pass",
       "status_code": 200,
       "response_time_ms": 28.0
+    },
+    {
+      "endpoint": "POST /watchlist",
+      "critical": false,
+      "status": "skipped",
+      "skip_reason": "changes_data",
+      "status_code": null,
+      "response_time_ms": null
     }
   ]
 }
@@ -344,12 +353,16 @@ Not wrapped in the standard `data` envelope: `summary`, `results` and `timestamp
 #### Field notes
 
 - `critical` indicates whether a failure on this endpoint is considered a system-level issue.
-- `total` reflects all endpoints under test, including analytics and validation endpoints added in v1.5.0.
+- `total` counts every check, skipped ones included.
+- `status`: `pass`, `fail`, `error` (no answer) or `skipped`. A check passes when the status code is one it expects: any 2xx, or for a call the endpoint must refuse, the refusal (for example `404` for an ID that does not exist). A check also fails if the row it added could not be removed.
+- `skipped`: checks that change data and were not run. They carry `skip_reason: "changes_data"`. Checks that change data run only on staging, or where `DEPLOY_ENV` is `development`; an environment that cannot be told is treated as the live app.
+- `success_rate`: `passed ÷ (total − skipped)` as a percentage, 1 decimal place; `null` when every check was skipped.
 
 ### Notes
 
 - Failures indicate contract or environment issues.
 - This endpoint must never mutate production data.
+- On staging the rows added use a made-up ticker (`ZZTEST` and four characters) and are deleted straight after. The nightly jobs, the cost checks, the audit-log purge and the AI calls also run there; what they write is what their schedule or a user would, and it stays. The weekly digest is checked with `dry_run`, so it is never sent.
 - Can take 10–30 seconds to complete (live price fetches for position/portfolio endpoints).
 
 ---
@@ -562,6 +575,7 @@ None — all known deviations resolved as of v1.1 (BLG-SPEC-D14, 2026-03-25).
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.14 | 2026-12-29 | ST-40 (BLG-BE-258, EPIC-03, v9.22): `POST /test/endpoints` does not run checks that change data on the live app: `summary.skipped`, result status `skipped` and `skip_reason`. Each check has expected status codes; `success_rate` leaves out skipped checks and can be `null`. |
 | 1.13 | 2026-12-29 | ST-38 (BLG-BE-257, EPIC-03, v9.22): `GET /health` `ai_journal` returns its three metric fields when there is AI journal activity; a fault made it always `unavailable`. No field changed. |
 | 1.12 | 2026-12-23 | ST-13 (BLG-OPS-239, EPIC-02, v9.21): `GET /health/scheduler` reports each job's stored last run (`nightly_job_runs`, DS-48), so it survives a restart. New `status_source`. `last_status` `degraded` documented (already returned). Authority: Infrastructure & Operations Owner; Head of Engineering. |
 | 1.11 | 2026-12-22 | ST-27 (BLG-BE-185, EPIC-05, v9.20): `GET /health` gains `red_flag_write_failures` (integer, since process start). A failed red-flag event write was discarded by `except Exception: pass`; it is now logged at WARNING with event type and ticker and counted. Non-blocking, as before. `openapi.yaml` v3.61.0. Authority: API Contracts & Documentation Owner. |

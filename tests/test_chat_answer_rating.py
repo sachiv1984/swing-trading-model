@@ -60,9 +60,9 @@ class TestRatingRoute:
         assert resp.status_code == 422
         svc.assert_not_called()
 
-    def test_non_uuid_answer_422(self):
+    def test_non_uuid_answer_404(self):
         resp, svc = _rate({"rating": "useful"}, None, answer="not-a-uuid")
-        assert resp.status_code == 422
+        assert resp.status_code == 404
         svc.assert_not_called()
 
 

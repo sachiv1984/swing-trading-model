@@ -30,7 +30,7 @@ MOCK_PORTFOLIO = {"id": "test-portfolio-001", "cash": 5000.0}
 NO_EARNINGS = {"next_earnings_date": None, "days_until_earnings": None}
 
 OPEN_POSITION = {
-    "id": "pos-001",
+    "id": "00000000-0000-4000-8000-000000000002",
     "ticker": "AAPL",
     "market": "US",
     "status": "open",
@@ -57,21 +57,21 @@ def _common_patches(position=OPEN_POSITION, regime=MOCK_REGIME_ON, portfolio=MOC
 
 def test_404_when_position_not_found():
     with patch("database.get_position_by_id", return_value=None):
-        resp = CLIENT.get("/positions/does-not-exist/compliance-recheck")
+        resp = CLIENT.get("/positions/00000000-0000-4000-8000-000000000099/compliance-recheck")
     assert resp.status_code == 404
 
 
 def test_404_when_position_not_open():
     closed = {**OPEN_POSITION, "status": "closed"}
     with patch("database.get_position_by_id", return_value=closed):
-        resp = CLIENT.get("/positions/pos-001/compliance-recheck")
+        resp = CLIENT.get("/positions/00000000-0000-4000-8000-000000000002/compliance-recheck")
     assert resp.status_code == 404
 
 
 def test_returns_all_5_rule_keys():
     patches = _common_patches()
     with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6], patches[7]:
-        resp = CLIENT.get("/positions/pos-001/compliance-recheck")
+        resp = CLIENT.get("/positions/00000000-0000-4000-8000-000000000002/compliance-recheck")
     assert resp.status_code == 200
     data = resp.json()["data"]
     rule_keys = {c["rule_key"] for c in data["checks"]}
@@ -89,7 +89,7 @@ def test_returns_all_5_rule_keys():
 def test_overall_status_fail_when_regime_off():
     patches = _common_patches(regime=MOCK_REGIME_OFF)
     with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6], patches[7]:
-        resp = CLIENT.get("/positions/pos-001/compliance-recheck")
+        resp = CLIENT.get("/positions/00000000-0000-4000-8000-000000000002/compliance-recheck")
     data = resp.json()["data"]
     assert data["overall_status"] == "fail"
     regime_check = next(c for c in data["checks"] if c["rule_key"] == "regime_gate")
@@ -115,7 +115,7 @@ def test_sector_concentration_excludes_self_from_baseline():
         patch("utils.pricing.get_live_fx_rate", return_value=1.27),
         patch("services.compliance_recheck_service._get_ticker_sector", return_value="Technology"),
     ):
-        sector_check = _check_sector_concentration_recheck("pos-001", "AAPL", "US", 10)
+        sector_check = _check_sector_concentration_recheck("00000000-0000-4000-8000-000000000002", "AAPL", "US", 10)
     assert sector_check["status"] == "pass"
     # Only self-position value (10 * 195 / 1.27 ≈ £1,535) vs £100k+ total → well under 30%
     assert sector_check["projected_sector_pct"] < 5.0
@@ -127,7 +127,7 @@ def test_uses_current_stop_not_entry_time_stop_for_sizing():
     position = {**OPEN_POSITION, "current_stop": 190.0, "initial_stop": 150.0}
     patches = _common_patches(position=position)
     with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6], patches[7]:
-        resp = CLIENT.get("/positions/pos-001/compliance-recheck")
+        resp = CLIENT.get("/positions/00000000-0000-4000-8000-000000000002/compliance-recheck")
     data = resp.json()["data"]
     sizing_check = next(c for c in data["checks"] if c["rule_key"] == "sizing_validity")
     assert sizing_check["status"] == "pass"

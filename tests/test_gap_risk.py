@@ -32,7 +32,7 @@ from services.gap_risk_service import get_gap_risk, MIN_HISTORICAL_EVENTS, _days
 CLIENT = TestClient(app, raise_server_exceptions=False)
 
 OPEN_POSITION = {
-    "id": "pos-001",
+    "id": "00000000-0000-4000-8000-000000000002",
     "ticker": "AAPL",
     "market": "US",
     "status": "open",
@@ -225,7 +225,7 @@ def test_endpoint_returns_gap_risk_object():
             "insufficient_history": False,
         }) as m_gap,
     ):
-        resp = CLIENT.get("/positions/pos-001/gap-risk")
+        resp = CLIENT.get("/positions/00000000-0000-4000-8000-000000000002/gap-risk")
     assert resp.status_code == 200
     data = resp.json()["data"]
     assert data["flagged"] is True
@@ -484,6 +484,6 @@ def test_endpoint_passes_data_status_through():
             "insufficient_history": False, "data_status": "unavailable",
         }),
     ):
-        resp = CLIENT.get("/positions/pos-001/gap-risk")
+        resp = CLIENT.get("/positions/00000000-0000-4000-8000-000000000002/gap-risk")
     assert resp.status_code == 200
     assert resp.json()["data"]["data_status"] == "unavailable"

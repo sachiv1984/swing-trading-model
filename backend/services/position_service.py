@@ -16,6 +16,7 @@ from decimal import Decimal
 from services.grace_service import compute_grace_days_remaining
 from services.sector_service import get_sector_and_industry
 from services.split_service import ensure_splits_detected, is_split_pending, split_preview
+from services.trade_r_basis import choose_trade_plan
 from utils.position_lifecycle_states import GRACE, PROFITABLE, LOSING
 
 
@@ -39,7 +40,6 @@ from database import (
     get_unlinked_trade_plan_for_entry,
     get_trade_plan_by_id,
     update_trade_plan,
-    get_signals,
     ensure_planned_entry_price_column,
     mark_position_reviewed as db_mark_position_reviewed,
     create_position_audit_log_entry,
@@ -848,6 +848,17 @@ def run_nightly_trailing_stop_update() -> Dict:
         holding_days = calculate_holding_days(str(pos['entry_date']))
         now_utc = datetime.now(timezone.utc)
 
+        # ST-39 (BLG-BE-255, v9.22): P&L goes with every price written, calculated
+        # as GET /positions does. The briefing and chat read the stored figures.
+        pnl_native, pnl_gbp, pnl_pct = calculate_position_pnl(
+            entry_price, live_price, pos['shares'], pos['market'], live_fx_rate
+        )
+        price_updates = {
+            'current_price': round(live_price, 4),
+            'pnl': round(pnl_gbp, 2),
+            'pnl_pct': round(pnl_pct, 2),
+        }
+
         # ST-16 (BLG-BE-143, EPIC-03, v9.11; strategy_rules.md §6.3 v1.15):
         # during grace the stored stop is the §5 initial stop and is neither
         # recalculated nor ratcheted -- the same grace test as the on-load
@@ -855,7 +866,7 @@ def run_nightly_trailing_stop_update() -> Dict:
         # before this rule is kept (§7.3).
         if holding_days < GRACE_PERIOD_DAYS:
             grace_updates = {
-                'current_price': round(live_price, 4),
+                **price_updates,
                 'atr': round(atr_value, 4),
                 'holding_days': holding_days,
             }
@@ -865,11 +876,6 @@ def run_nightly_trailing_stop_update() -> Dict:
             update_position(position_id, grace_updates)
             results.append({"ticker": pos['ticker'], "market": pos['market'], "status": "skipped", "reason": "grace period"})
             continue
-
-        if pos['market'] == 'US':
-            pnl_native = (live_price - entry_price) * pos['shares']
-        else:
-            pnl_native = (live_price - entry_price) * pos['shares']
 
         new_stop_native, stop_reason, atr_mult = calculate_trailing_stop(
             current_price=live_price,
@@ -881,8 +887,8 @@ def run_nightly_trailing_stop_update() -> Dict:
         )
 
         nightly_updates = {
+            **price_updates,
             'current_stop': stop_to_store(new_stop_native, current_stop_native),
-            'current_price': round(live_price, 4),
             'atr': round(atr_value, 4),
             'holding_days': holding_days,
             # ST-01 (BLG-BE-135, EPIC-01, v9.9): the nightly job always
@@ -1595,20 +1601,19 @@ def exit_position(
     # Get exit reason
     reason = exit_reason if exit_reason else 'Manual Exit'
 
-    # Snapshot planned_entry_price from linked signal when a trade plan exists (Arc 4 PO-01).
+    # Snapshot the linked plan's planned entry, for Plan vs Reality's entry delta. No plan,
+    # or a plan without one, stores NULL (ST-54, BLG-BE-212; ruling 2026-12-29: no fallback).
     planned_entry_price = None
     try:
         ensure_planned_entry_price_column()
         plans = get_trade_plans_by_position(position_id, portfolio_id)
         if plans:
-            signals = get_signals(portfolio_id)
-            ticker_upper = position['ticker'].upper()
-            signal = next(
-                (s for s in signals if (s.get('ticker') or '').upper() == ticker_upper),
-                None,
-            )
-            if signal:
-                planned_entry_price = float(signal['current_price']) if signal.get('current_price') else None
+            planned = choose_trade_plan(plans).get('planned_entry_price')
+            if planned:
+                # entry_price is already divided by a confirmed split's ratio (§9.1);
+                # the plan was written before it, so divide it the same way.
+                factor = (position.get('split_factors') or {}).get('price_factor', 1.0)
+                planned_entry_price = float(planned) / factor
     except Exception:
         pass  # best-effort; null is acceptable for pre-arc4 trades
 

@@ -471,6 +471,36 @@ def get_trade_history_pnl_sum_by_tax_year(portfolio_id: str, year_start, year_en
             return row
 
 
+def _monthly_pnl_window(tax_year_start=None, tax_year_end=None) -> tuple:
+    """(SQL condition, parameters) for the trades a monthly P&L report covers: the
+    given tax year, else the current and prior calendar year. The month rows and
+    their exit-reason groups both use it, so the groups always sum to the month."""
+    if tax_year_start is not None and tax_year_end is not None:
+        return "exit_date BETWEEN %s AND %s", (tax_year_start, tax_year_end)
+    return "exit_date >= date_trunc('year', (NOW() AT TIME ZONE 'UTC')::date - INTERVAL '1 year')", ()
+
+
+def _monthly_pnl_rows(portfolio_id: str, window: tuple) -> List[Dict]:
+    window_sql, window_params = window
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"""SELECT
+                   EXTRACT(YEAR FROM exit_date)::int AS year,
+                   EXTRACT(MONTH FROM exit_date)::int AS month,
+                   COALESCE(SUM(pnl), 0)::float AS realised_pnl_gbp,
+                   COUNT(*)::int AS trade_count,
+                   COUNT(*) FILTER (WHERE entry_fees IS NULL OR exit_fees IS NULL)::int AS null_fee_trade_count
+                   FROM trade_history
+                   WHERE portfolio_id = %s
+                   AND {window_sql}
+                   GROUP BY year, month
+                   ORDER BY year DESC, month DESC""",
+                (portfolio_id, *window_params)
+            )
+            return cur.fetchall()
+
+
 def get_monthly_pnl(portfolio_id: str) -> List[Dict]:
     """Aggregate realised P&L by calendar month for the current and prior year.
 
@@ -493,23 +523,7 @@ def get_monthly_pnl(portfolio_id: str) -> List[Dict]:
     explicit UTC clock source here keeps the two in agreement regardless of
     the session/server timezone setting.
     """
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                """SELECT
-                   EXTRACT(YEAR FROM exit_date)::int AS year,
-                   EXTRACT(MONTH FROM exit_date)::int AS month,
-                   COALESCE(SUM(pnl), 0)::float AS realised_pnl_gbp,
-                   COUNT(*)::int AS trade_count,
-                   COUNT(*) FILTER (WHERE entry_fees IS NULL OR exit_fees IS NULL)::int AS null_fee_trade_count
-                   FROM trade_history
-                   WHERE portfolio_id = %s
-                   AND exit_date >= date_trunc('year', (NOW() AT TIME ZONE 'UTC')::date - INTERVAL '1 year')
-                   GROUP BY year, month
-                   ORDER BY year DESC, month DESC""",
-                (portfolio_id,)
-            )
-            return cur.fetchall()
+    return _monthly_pnl_rows(portfolio_id, _monthly_pnl_window())
 
 
 def get_monthly_pnl_by_tax_year(portfolio_id: str, tax_year_start, tax_year_end) -> List[Dict]:
@@ -522,23 +536,7 @@ def get_monthly_pnl_by_tax_year(portfolio_id: str, tax_year_start, tax_year_end)
     for any tax year, not just the current rolling window.
     Spec: docs/specs/api_contracts/reports_endpoints.md §GET /reports/monthly-pnl
     """
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                """SELECT
-                   EXTRACT(YEAR FROM exit_date)::int AS year,
-                   EXTRACT(MONTH FROM exit_date)::int AS month,
-                   COALESCE(SUM(pnl), 0)::float AS realised_pnl_gbp,
-                   COUNT(*)::int AS trade_count,
-                   COUNT(*) FILTER (WHERE entry_fees IS NULL OR exit_fees IS NULL)::int AS null_fee_trade_count
-                   FROM trade_history
-                   WHERE portfolio_id = %s
-                   AND exit_date BETWEEN %s AND %s
-                   GROUP BY year, month
-                   ORDER BY year DESC, month DESC""",
-                (portfolio_id, tax_year_start, tax_year_end)
-            )
-            return cur.fetchall()
+    return _monthly_pnl_rows(portfolio_id, _monthly_pnl_window(tax_year_start, tax_year_end))
 
 
 def get_monthly_pnl_by_exit_reason(portfolio_id: str, tax_year_start=None, tax_year_end=None) -> List[Dict]:
@@ -553,12 +551,7 @@ def get_monthly_pnl_by_exit_reason(portfolio_id: str, tax_year_start=None, tax_y
     Used by GET /reports/monthly-pnl's by_exit_condition.
     Spec: docs/specs/api_contracts/reports_endpoints.md §GET /reports/monthly-pnl
     """
-    if tax_year_start is not None and tax_year_end is not None:
-        window_sql = "AND exit_date BETWEEN %s AND %s"
-        params = (portfolio_id, tax_year_start, tax_year_end)
-    else:
-        window_sql = "AND exit_date >= date_trunc('year', (NOW() AT TIME ZONE 'UTC')::date - INTERVAL '1 year')"
-        params = (portfolio_id,)
+    window_sql, window_params = _monthly_pnl_window(tax_year_start, tax_year_end)
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -570,9 +563,9 @@ def get_monthly_pnl_by_exit_reason(portfolio_id: str, tax_year_start=None, tax_y
                    COUNT(*)::int AS trade_count
                    FROM trade_history
                    WHERE portfolio_id = %s
-                   {window_sql}
+                   AND {window_sql}
                    GROUP BY year, month, exit_reason""",
-                params
+                (portfolio_id, *window_params)
             )
             return cur.fetchall()
 
@@ -603,19 +596,16 @@ def get_daily_pnl(portfolio_id: str, year: int, month: int) -> List[Dict]:
             return cur.fetchall()
 
 
-def ensure_monthly_pnl_snapshots_table(conn=None) -> None:
+@ensure_once
+def ensure_monthly_pnl_snapshots_table() -> None:
     """Create monthly_pnl_snapshots table if it does not exist (idempotent).
 
     One row per closed calendar month per portfolio; never updated once
-    inserted (ST-08, EPIC-02, v9.6, BLG-FR-05).
+    inserted (ST-08, EPIC-02, v9.6, BLG-FR-05). Runs in its own transaction,
+    once per process after it has committed (ST-47, BLG-BE-200, v9.22).
     Spec: docs/specs/data_model.md#DS-20
-
-    Connection reuse (ST-12, EPIC-03, v9.7, BLG-BE-126): pass an existing
-    `conn` (e.g. from get_db()) to run this on it instead of opening a new
-    connection; the caller is then responsible for committing. With no
-    `conn`, behaves as before (opens and commits its own connection).
     """
-    if conn is not None:
+    with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS monthly_pnl_snapshots (
@@ -630,9 +620,6 @@ def ensure_monthly_pnl_snapshots_table(conn=None) -> None:
                 )
             """)
             enable_rls(cur, "monthly_pnl_snapshots")
-        return
-    with get_db() as conn:
-        ensure_monthly_pnl_snapshots_table(conn)
         conn.commit()
 
 
@@ -642,7 +629,7 @@ def get_monthly_pnl_snapshot(portfolio_id: str, year: int, month: int, conn=None
 
     Connection reuse (ST-12, EPIC-03, v9.7, BLG-BE-126): pass an existing
     `conn` to run this on it (and skip the table-ensure, which the caller
-    must already have run once on that same connection) instead of opening
+    must already have run) instead of opening
     a new connection per call -- callers evaluating multiple closed months
     in one request (e.g. get_monthly_pnl_report) would otherwise open one
     connection per month via this function alone.
@@ -4658,15 +4645,23 @@ def ensure_momentum_signal_runs_table() -> None:
                 )
             """)
             # BLG-BE-251: the month-end this run's ranking was used to evaluate.
-            # The unique index allows one evaluation per month-end.
             cur.execute("""
                 ALTER TABLE momentum_signal_runs
                 ADD COLUMN IF NOT EXISTS evaluated_month_end DATE
             """)
+            # ST-41 (BLG-BE-261, v9.22): the markets whose regime the run measured
+            # (NULL on older rows: both), and the market evaluated_month_end was
+            # evaluated for (NULL on older rows: all), one evaluation for each.
             cur.execute("""
-                CREATE UNIQUE INDEX IF NOT EXISTS uq_momentum_signal_runs_month_end
-                ON momentum_signal_runs (portfolio_id, evaluated_month_end)
+                ALTER TABLE momentum_signal_runs
+                ADD COLUMN IF NOT EXISTS markets_measured TEXT[],
+                ADD COLUMN IF NOT EXISTS evaluated_market VARCHAR(10)
             """)
+            cur.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS uq_momentum_signal_runs_month_end_market
+                ON momentum_signal_runs (portfolio_id, evaluated_month_end, (COALESCE(evaluated_market, '')))
+            """)
+            cur.execute("DROP INDEX IF EXISTS uq_momentum_signal_runs_month_end")
             enable_rls(cur, "momentum_signal_runs")
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS idx_momentum_signal_runs_portfolio_date
@@ -4675,54 +4670,61 @@ def ensure_momentum_signal_runs_table() -> None:
         conn.commit()
 
 
-def record_momentum_signal_run(portfolio_id: str, run_date: str, tickers_ranked: List[str]) -> None:
+def record_momentum_signal_run(portfolio_id: str, run_date: str, tickers_ranked: List[str],
+                               markets_measured: List[str]) -> None:
     """Record that a momentum signal run for `run_date` completed, with the
-    tickers it ranked. An empty list is a completed run that found none."""
+    tickers it ranked and the markets whose regime it measured. No tickers is a
+    valid ranking for a measured market and says nothing about the others."""
     import json as _json
     ensure_momentum_signal_runs_table()
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
                 INSERT INTO momentum_signal_runs
-                    (portfolio_id, run_date, tickers_ranked, ranked_count)
-                VALUES (%s, %s, %s, %s)
-            """, (portfolio_id, run_date, _json.dumps(list(tickers_ranked)), len(tickers_ranked)))
+                    (portfolio_id, run_date, tickers_ranked, ranked_count, markets_measured)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (portfolio_id, run_date, _json.dumps(list(tickers_ranked)), len(tickers_ranked),
+                  list(markets_measured)))
         conn.commit()
 
 
-def is_month_end_evaluated(portfolio_id: str, month_end: str) -> bool:
-    """True once the month-end job has evaluated `month_end` (BLG-BE-251)."""
+def is_month_end_evaluated(portfolio_id: str, month_end: str, market: str) -> bool:
+    """True once the month-end job has evaluated `month_end` for `market`
+    (BLG-BE-251, BLG-BE-261)."""
     ensure_momentum_signal_runs_table()
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
                 SELECT 1 FROM momentum_signal_runs
                 WHERE portfolio_id = %s AND evaluated_month_end = %s
-            """, (portfolio_id, month_end))
+                  AND (evaluated_market IS NULL OR evaluated_market = %s)
+            """, (portfolio_id, month_end, market))
             return cur.fetchone() is not None
 
 
 def save_month_end_evaluation(portfolio_id: str, run_id: int, month_end: str,
-                              signals: List[Dict]) -> List[Dict]:
-    """Write the month-end's exit_rebalance signals and record it as evaluated,
-    in one transaction (BLG-BE-251): a failure leaves neither, so the next run
+                              market: str, signals: List[Dict]) -> List[Dict]:
+    """Write one market's month-end exit_rebalance signals and record it as
+    evaluated, in one transaction (BLG-BE-251): a failure leaves neither, so the next run
     starts clean and cannot restore a signal the user has dismissed. A run that
-    already supplied the other market's month-end (ST-45, v9.21) gets a second
-    row, because a row holds one month-end."""
+    already supplied the other market gets a second row, because a row holds
+    one market's month-end."""
     ensure_momentum_signal_runs_table()
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
-                UPDATE momentum_signal_runs SET evaluated_month_end = %s
+                UPDATE momentum_signal_runs SET evaluated_month_end = %s, evaluated_market = %s
                 WHERE id = %s AND portfolio_id = %s AND evaluated_month_end IS NULL
-            """, (month_end, run_id, portfolio_id))
+            """, (month_end, market, run_id, portfolio_id))
             if cur.rowcount == 0:
                 cur.execute("""
                     INSERT INTO momentum_signal_runs
-                        (portfolio_id, run_date, completed_at, tickers_ranked, ranked_count, evaluated_month_end)
-                    SELECT portfolio_id, run_date, completed_at, tickers_ranked, ranked_count, %s
+                        (portfolio_id, run_date, completed_at, tickers_ranked, ranked_count, markets_measured,
+                         evaluated_month_end, evaluated_market)
+                    SELECT portfolio_id, run_date, completed_at, tickers_ranked, ranked_count, markets_measured,
+                           %s, %s
                     FROM momentum_signal_runs WHERE id = %s AND portfolio_id = %s
-                """, (month_end, run_id, portfolio_id))
+                """, (month_end, market, run_id, portfolio_id))
             created = [
                 create_rebalance_exit_signal(portfolio_id=portfolio_id, cur=cur, **signal)
                 for signal in signals
@@ -4731,9 +4733,9 @@ def save_month_end_evaluation(portfolio_id: str, run_id: int, month_end: str,
     return [row for row in created if row]
 
 
-def get_momentum_signal_run(portfolio_id: str, completed_from, completed_before) -> Optional[Dict]:
+def get_momentum_signal_run(portfolio_id: str, completed_from, completed_before, market: str) -> Optional[Dict]:
     """The latest momentum signal run completed in [completed_from,
-    completed_before), as {"id", "run_date", "completed_at", "tickers_ranked",
+    completed_before) that measured `market`'s regime, as {"id", "run_date", "completed_at", "tickers_ranked",
     "ranked_count", "latest_run_date"}, or None. latest_run_date is the newest
     date of any run, inside the window or not. A run with non-default settings
     writes no marker (BLG-BE-207), so its date comes from the signals it saved."""
@@ -4750,9 +4752,10 @@ def get_momentum_signal_run(portfolio_id: str, completed_from, completed_before)
                        ) AS latest_run_date
                 FROM momentum_signal_runs r
                 WHERE portfolio_id = %s AND completed_at >= %s AND completed_at < %s
+                  AND (markets_measured IS NULL OR %s = ANY(markets_measured))
                 ORDER BY completed_at DESC
                 LIMIT 1
-            """, (portfolio_id, completed_from, completed_before))
+            """, (portfolio_id, completed_from, completed_before, market))
             row = cur.fetchone()
     if not row:
         return None
@@ -4770,9 +4773,9 @@ def get_momentum_signal_run(portfolio_id: str, completed_from, completed_before)
     }
 
 
-def get_latest_momentum_signal_run(portfolio_id: str) -> Optional[Dict]:
-    """The newest completed momentum signal run, as {"run_date",
-    "tickers_ranked"} (tickers in rank order), or None if no run has completed.
+def get_latest_momentum_signal_run(portfolio_id: str, market: str) -> Optional[Dict]:
+    """The newest completed momentum signal run that measured `market`'s regime,
+    as {"run_date", "tickers_ranked"} (tickers in rank order), or None.
     For display (ST-01, BLG-FEAT-105); the month-end job uses
     get_momentum_signal_run's window."""
     ensure_momentum_signal_runs_table()
@@ -4781,9 +4784,10 @@ def get_latest_momentum_signal_run(portfolio_id: str) -> Optional[Dict]:
             cur.execute("""
                 SELECT run_date, tickers_ranked FROM momentum_signal_runs
                 WHERE portfolio_id = %s
+                  AND (markets_measured IS NULL OR %s = ANY(markets_measured))
                 ORDER BY run_date DESC, completed_at DESC
                 LIMIT 1
-            """, (portfolio_id,))
+            """, (portfolio_id, market))
             row = cur.fetchone()
     if not row:
         return None

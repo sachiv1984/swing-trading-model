@@ -227,6 +227,17 @@ def test_regime_context_risk_off_as_violation():
     assert result["status"] == "approaching"
 
 
+def test_regime_context_unknown_as_violation():
+    """ST-44 (BLG-BE-196): §4.2.1 blocks entries while the regime is unknown."""
+    trades = (
+        [_make_trade(regime_context_at_entry="risk_on")] * 9
+        + [_make_trade(regime_context_at_entry="unknown")]
+    )
+    result = _compute_regime_context(trades)
+    assert result["measured_value"] == pytest.approx(90.0)
+    assert result["status"] == "approaching"
+
+
 def test_regime_context_breached():
     trades = (
         [_make_trade(regime_context_at_entry="risk_on")] * 8

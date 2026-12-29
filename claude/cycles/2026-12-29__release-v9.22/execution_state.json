@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T21:42:41Z",
+  "last_updated_utc": "2026-12-29T23:16:35Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -811,7 +811,7 @@
     },
     "EPIC-03": {
       "title": "Backend Speed and Data Correctness",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
       "pr_number": null,
       "pr_status": "none",
@@ -822,11 +822,11 @@
         "ST-38": {
           "title": "Find and fix the slow data loading on staging and the live app",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2556,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
-          "commit_sha": null,
+          "commit_sha": "8a0245932",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
@@ -838,7 +838,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Owner approved deploying the EPIC-03 branch to staging before merge, 2026-12-29. | First-time-right: 2026-12-29 pass A — 7 done (premise 'slower since April' is false: the April re-run timed failed connections, ?pgbouncer=true rejected by libpq until ac74fb6f0); 14 done (causes told apart: connect cost, blocking async endpoints; per-request table creation checked and ruled out, already once per process); 15 done (get_db callers: pooled connection keeps commit/rollback/close semantics; exit_transaction keeps its own connection); 25 done (pool failure falls back to a new connection); 26 done (shared reads are autocommit and used on read endpoints only); 5 high review; 1-4,6,8,11,17-21,23,24 N/A (no value, unit or copy changes). | Staging timed 2026-12-29: p50 of 7 /health 0.48s, /positions 1.06s, /portfolio 1.08s; three pages under 5s in 3 of 3 loads (second round). Pooler host not yet checked: owner will look in Render later (BLG-BE-257)."
         },
         "ST-39": {
           "title": "Keep stored P&L in step with the price in the nightly job",
@@ -859,7 +859,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (writers of positions.pnl grepped: on-load recompute, exit, nightly job); 15 done (calculate_position_pnl is the function GET /positions uses; UK, US, in and after grace examples in tests); 17 done (readers: briefing and chat); 18 done; 26 done (one UPDATE writes price and P&L together). Recorded before the commit."
         },
         "ST-40": {
           "title": "Make the System Status endpoint test safe to run and its result meaningful",
@@ -880,7 +880,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (what each of 133 checks writes was read from the code); 15 done (path-ID rule applies to every *_id route; 13 test files used made-up IDs); 19 and 20 done (skipped count, all-skipped rate); 24 done (checker run twice against a real database); 5 high review. Recorded before the commit. | Owner approved deploying EPIC-03 to staging before merge and running the System Status test there twice, 2026-12-29."
         },
         "ST-41": {
           "title": "Stop a failed index download from counting as a valid momentum ranking",
@@ -901,7 +901,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 2 done (measured risk-off, one market unknown, both unknown); 7 done; 8 done (catch-up window, late start, two month-ends); 17 done (readers: rebalance-exit, GET /positions ranking; NULL on old rows means both); 25 done (a failed ALTER is retried and reported by the job); 26 done (unique index per market); 5 high review. Recorded before the commit."
         },
         "ST-42": {
           "title": "Write attributed provider calls off the response path and on shutdown",
@@ -922,7 +922,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (writers of api_call_log); 25 done (a failed insert keeps the response unaffected); 26 done (buffer swapped under its lock). Recorded before the commit."
         },
         "ST-43": {
           "title": "Retire the per-call-site Alpaca call logging now that every Alpaca call is attributed",
@@ -943,7 +943,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (readers of service = alpaca); 11 N/A; 17 done (rows from v9.13 cover both windows, so no gap); 15 done (row now means one HTTP request, documented). Recorded before the commit."
         },
         "ST-44": {
           "title": "Decide how Regime Adherence counts a trade plan saved while the regime was unknown",
@@ -964,7 +964,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Ruling (Strategy Rules & System Intent Owner, the user, 2026-12-29): an unknown regime counts as a violation (§4.2.1). | First-time-right: 2026-12-29 pass A — 2 done (unknown, null, neutral, risk_on, risk_off); 7 done (4.2.1 blocks entry); 16 done (production: 0 plans stored as unknown). Recorded before the commit."
         },
         "ST-45": {
           "title": "Fire the risk-off regime alert for a measured market while the other market is unknown",
@@ -985,7 +985,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 2 done (each market known or unknown, on or off); 8 done (first reading after a start); 7 done; 20 done (alert text still true for one market). Recorded before the commit."
         },
         "ST-46": {
           "title": "Reject a non-positive FX override in POST /portfolio/size",
@@ -1006,7 +1006,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 1 done; 2 done (0, negative, empty, UK); 15 done (three sizing surfaces send the rate); 19 done; 20 done (message read on each surface). Recorded before the commit."
         },
         "ST-47": {
           "title": "Run the remaining ensure_* DDL calls once per process",
@@ -1027,7 +1027,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (all callers of the three sites); 25 done (a rolled-back run is tried again). Recorded before the commit."
         },
         "ST-48": {
           "title": "Use the typographic minus in the monthly P&L summary fallback",
@@ -1048,7 +1048,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 2 done (negative, zero, positive); 15 done (value check and language scan accept U+2212). Recorded before the commit."
         },
         "ST-49": {
           "title": "Reuse one connection for the monthly P&L exit-condition breakdown",
@@ -1069,7 +1069,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 15 done (callers of the month and exit-reason queries); 26 done (snapshot write keeps its own transaction). Recorded before the commit."
         },
         "ST-50": {
           "title": "Move strategy v1.17 and v1.20 effective dates to their deploy dates",
@@ -1090,7 +1090,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (deploy dates read from git history); 8 done (1.20 and 1.21 on the same day); 16 done (production: 0 positions entered on the listed dates). Recorded before the commit."
         },
         "ST-51": {
           "title": "Return journal-summary history trade_ids as an array of UUID strings",
@@ -1111,7 +1111,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 1 done (contract shape against the returned value); 15 done (callers of query_audit_log). Recorded before the commit."
         },
         "ST-52": {
           "title": "Net R-multiple must not treat a US trade's USD risk as GBP when entry_fx_rate is NULL",
@@ -1132,7 +1132,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 1 done (units: native risk over a USD per GBP rate); 2 done (null, zero, negative rate); 15 done (caller passes the exit rate). Recorded before the commit."
         },
         "ST-53": {
           "title": "Record or correct US lifecycle-state history written from v9.12 to v9.16",
@@ -1153,7 +1153,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Ruling (Data Model & Domain Schema Owner, the user, 2026-12-29): document the window; production read found 0 transitions in it in both stores, so nothing to correct. | First-time-right: 2026-12-29 pass A — 16 done (production read in both stores: 0 rows in the window); 8 done (window from the two merge times). Recorded before the commit."
         },
         "ST-54": {
           "title": "Snapshot Plan vs Reality's planned entry from the linked plan, not the signal's price at exit",
@@ -1174,7 +1174,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Ruling (Data Model & Domain Schema Owner, the user, 2026-12-29): plan's planned entry only; no signal fallback. | First-time-right: 2026-12-29 pass A — 1 done (planned entry is native currency); 7 done; 15 done (choose_trade_plan picks the plan the R basis uses); 17 done (readers: plan vs reality; older rows keep the signal price, documented). Recorded before the commit."
         },
         "ST-55": {
           "title": "Align the settings table's live defaults for the fixed strategy columns",
@@ -1195,7 +1195,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "Ruling (Data Model & Domain Schema Owner, the user, 2026-12-29): set the documented defaults; owner runs the SQL. | First-time-right: 2026-12-29 pass A — 7 done (no stop path reads the columns); 16 done (production defaults read); 25 N/A (owner-run DDL). Recorded before the commit."
         },
         "ST-56": {
           "title": "Cross-reference §9.1's exit refusal from §8.3 manual exit",
@@ -1216,7 +1216,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 7 done (exit is refused in code while a split is unconfirmed). Recorded before the commit."
         }
       }
     },

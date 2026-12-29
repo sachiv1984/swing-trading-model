@@ -50,7 +50,8 @@ api_attribution.install()
 
 import db_pool
 from utils.request_timing import track_request
-from fastapi import FastAPI, HTTPException, Request, Header
+from utils.path_ids import UnknownIdError, require_valid_path_ids, unknown_id_response
+from fastapi import Depends, FastAPI, HTTPException, Request, Header
 from starlette.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -232,7 +233,8 @@ from services import (
     get_arc5_compliance_summary,
     get_reconciliation_report,
 )
-app = FastAPI(title=API_TITLE)
+app = FastAPI(title=API_TITLE, dependencies=[Depends(require_valid_path_ids)])
+app.add_exception_handler(UnknownIdError, unknown_id_response)
 
 app.add_middleware(
     CORSMiddleware,
@@ -256,7 +258,8 @@ def _route_feature(request: Request) -> str:
 @app.middleware("http")
 async def api_attribution_middleware(request: Request, call_next):
     """ST-31 (EPIC-05, v9.13, BLG-OPS-19): attribute market-data calls made
-    while handling this request to its route, then write them in one batch.
+    while handling this request to its route, then have them written in one
+    batch without holding the response (ST-42, BLG-BE-195).
     Background tasks inherit the feature; calls they make after the response
     is sent are written by the next flush (screener runs flush themselves)."""
     token = api_attribution.set_feature(lambda: _route_feature(request))
@@ -265,7 +268,7 @@ async def api_attribution_middleware(request: Request, call_next):
     finally:
         api_attribution.reset_feature(token)
         if api_attribution.pending_count():
-            await run_in_threadpool(api_attribution.flush)
+            api_attribution.flush_soon()
 
 
 @app.middleware("http")
@@ -397,6 +400,7 @@ app.include_router(cost_monitoring_router.router)
 
 @app.on_event("shutdown")
 def on_shutdown():
+    api_attribution.flush()
     db_pool.close_all()
 
 

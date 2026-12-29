@@ -1,7 +1,7 @@
 **Owner:** Backend Engineering Patterns Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Last Updated:** 2026-10-30 (ST-21, EPIC-03, v9.14, BLG-BE-166 — first listing; 35 call sites: 29 fixed, 3 already once per process, 3 filed; the DoQ review added the backtest import site and made the lock re-entrant)
+**Last Updated:** 2026-12-29 (ST-47, EPIC-03, v9.22, BLG-BE-200 — rows 27 and 28 now run once per process); prior — 2026-10-30 (ST-21, EPIC-03, v9.14, BLG-BE-166 — first listing; 35 call sites: 29 fixed, 3 already once per process, 3 filed; the DoQ review added the backtest import site and made the lock re-entrant)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # ensure_* DDL Before Writes: Call-Site Listing
@@ -49,12 +49,13 @@ An AST scan of `backend/` (excluding `.venv`) for every function, other than an 
 | 25 | `services/position_service.exit_position` | `ensure_planned_entry_price_column` | Fixed (`ensure_once`) |
 | 26 | `utils/idempotency.replay_or_create` | `ensure_idempotency_keys_table` | Fixed (`ensure_once`) |
 | 26a | `routers/strategy_benchmark` (import and its other three handlers) | `ensure_backtest_tables` | Fixed (`ensure_once`; found by the agent-mediated DoQ review's re-scan) |
-| 27 | `database.insert_monthly_pnl_snapshot_if_absent`, `services/reports_service.get_monthly_pnl_report` | `ensure_monthly_pnl_snapshots_table(conn)` | Filed (BLG-BE-200): runs in the caller's connection and transaction, so recording success when the function returns could record a DDL that later rolls back |
-| 28 | `services/alerts_service.evaluate_alerts` | `ensure_alerts_tables` (defined in `alerts_service`, not `database`) | Filed (BLG-BE-200): a scheduled job, not a per-request path; `ensure_once` lives in `database`, which tests replace with a stub at import |
+| 27 | `database.insert_monthly_pnl_snapshot_if_absent`, `services/reports_service.get_monthly_pnl_report` | `ensure_monthly_pnl_snapshots_table` | Fixed (`ensure_once`; ST-47, v9.22). It no longer takes the caller's connection: it runs and commits its own transaction, so a rolled-back caller cannot undo a run already recorded |
+| 28 | `services/alerts_service.evaluate_alerts` | `ensure_alerts_tables` (defined in `alerts_service`, not `database`) | Fixed (own once flag, set after the commit; ST-47, v9.22) |
 
-**Count:** 35 call sites. 29 fixed by `ensure_once` (rows 1–6, 9–20, 22–26a); 3 already ran once per process (rows 7, 8, 21); 3 filed as BLG-BE-200 (row 27's two sites and row 28).
+**Count:** 35 call sites, all once per process. 31 through `ensure_once` (rows 1–6, 9–20, 22–27), 4 through their own flag (rows 7, 8, 21, 28).
 
 ## Verification
 
 - `tests/test_claude_audit_ensure_once.py`: a second audit insert in the same process runs no DDL; the first insert still adds the missing columns; a failed ensure is retried on the next insert.
+- `tests/test_ensure_ddl_once_and_report_connections.py` (ST-47): for rows 27 and 28, a second call runs no DDL and a rolled-back first call is tried again.
 - Full backend suite passes (`backend/.venv/bin/python3 -m pytest tests`).

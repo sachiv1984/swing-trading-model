@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.9
-**Last Updated:** 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — `alerts_dismissed_7d` stated as alerts raised in the last 7 days that are now read); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — `GET /digest/weekly` gains `loop`; new `POST /digest/events`; `alerts_fired_7d`/`alerts_dismissed_7d` null on a failed query); prior — 2026-11-27 (ST-16, EPIC-03, v9.18, BLG-UX-12 — `GET /digest/weekly` gains `red_flags_7d`); prior history retained — see prior entries in version control
+**Version:** 0.10
+**Last Updated:** 2026-12-29 (ST-40, EPIC-03, v9.22, BLG-BE-258 — `POST /digest/si05/send` accepts `dry_run`); prior — 2026-12-14 (ST-36, EPIC-05, v9.19, BLG-SPEC-205 — `alerts_dismissed_7d` stated as alerts raised in the last 7 days that are now read); prior — 2026-11-27 (ST-17, EPIC-03, v9.18, BLG-FEAT-103 — `GET /digest/weekly` gains `loop`; new `POST /digest/events`; `alerts_fired_7d`/`alerts_dismissed_7d` null on a failed query); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Sprint:** 2026-03-31__release-v2.4 — ST-08 (BLG-FEAT-14 BE component)
 **Signed off by:** Head of Specs Team
@@ -192,7 +192,11 @@ Intended for weekly cron/scheduled invocation. Safe to retry — message content
 
 **Request**
 
-No body required. No query parameters.
+No body required. No query parameters. Optional body:
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `dry_run` | boolean | `false` | `true` checks the key and returns `status: "ok"`, `sent: false` without reading data or sending anything. Used by `POST /test/endpoints`. |
 
 **Response (200 — sent)**
 
@@ -261,6 +265,7 @@ This endpoint is intended for internal cron/scheduled invocation only. The sched
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.10 | 2026-12-29 | ST-40 (BLG-BE-258, EPIC-03, v9.22): `POST /digest/si05/send` accepts an optional `dry_run`, so System Status can check it without sending a digest. |
 | 0.9 | 2026-12-14 | v9.19 ST-36 (EPIC-05, BLG-SPEC-205): `alerts_dismissed_7d` is stated as the alerts raised in the last 7 days that are now read, as computed; the router docstring said "marked read in the last 7 days". Definition in `metrics_definitions.md` §Weekly Digest Alert Counts (Metrics Definitions & Analytics Owner ruling 2026-12-14). No response or computation change. |
 | 0.8 | 2026-11-27 | v9.18 ST-17 (EPIC-03, BLG-FEAT-103): `GET /digest/weekly` adds `loop` (this ISO week's five core-loop counts, per `metrics_definitions.md` §Core Loop Metrics, approved by the Metrics Definitions & Analytics Owner 2026-11-27, `ESC-EXEC-20261127-01`). New `POST /digest/events` records `weekly_digest_opened` and `due_today_action` in `loop_events` (DS-43); `dry_run` for the endpoint test. `alerts_fired_7d`/`alerts_dismissed_7d` are `null` (were 0) when their query fails. |
 | 0.7 | 2026-11-27 | v9.18 ST-16 (EPIC-03, BLG-UX-12): `GET /digest/weekly` adds `red_flags_7d` (`red_flag_events` created in the last 7 × 24h; null on a failed query), per the Product Owner decision of 2026-11-18. |

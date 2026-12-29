@@ -176,10 +176,10 @@ class TestNetRMultiple:
     """Net R = (P&L - costs) / initial risk in GBP. US risk is native, so it
     must be converted at the entry rate; with no entry rate it is unknown."""
 
-    def _net_r(self, market, entry_fx_rate):
+    def _net_r(self, market, entry_fx_rate, exit_fx_rate=None):
         return _compute_net_r(pnl=100.0, commission_gbp=5.0, spread_cost_gbp=5.0,
                               entry_price=100.0, stop_price_at_entry=90.0, shares=SHARES,
-                              market=market, entry_fx_rate=entry_fx_rate)
+                              market=market, entry_fx_rate=entry_fx_rate, exit_fx_rate=exit_fx_rate)
 
     def test_uk_risk_is_already_gbp(self):
         assert self._net_r("UK", None) == pytest.approx(90.0 / 100.0, abs=0.001)
@@ -187,10 +187,18 @@ class TestNetRMultiple:
     def test_us_risk_is_converted_at_the_entry_rate(self):
         assert self._net_r("US", 1.25) == pytest.approx(90.0 / (100.0 / 1.25), abs=0.001)
 
-    @pytest.mark.xfail(strict=True, reason="BLG-BE-209: _compute_net_r treats a NULL US entry_fx_rate as 1.0")
-    def test_us_with_no_entry_rate_is_unknown_not_computed_at_1(self):
+    @pytest.mark.parametrize("entry_fx_rate", [None, 0.0, -1.25])
+    def test_us_with_no_rate_is_unknown_not_computed_at_1(self, entry_fx_rate):
         # replay_service and reports_service already treat a NULL rate as unavailable.
-        assert self._net_r("US", None) is None
+        assert self._net_r("US", entry_fx_rate) is None
+        assert self._net_r("US", entry_fx_rate, exit_fx_rate=0.0) is None
+
+    @pytest.mark.parametrize("entry_fx_rate", [None, 0.0])
+    def test_us_with_no_entry_rate_uses_the_exit_rate(self, entry_fx_rate):
+        assert self._net_r("US", entry_fx_rate, exit_fx_rate=1.25) == pytest.approx(90.0 / 80.0, abs=0.001)
+
+    def test_a_stored_entry_rate_wins_over_the_exit_rate(self):
+        assert self._net_r("US", 1.25, exit_fx_rate=1.5) == self._net_r("US", 1.25)
 
 
 class TestPriceCurrencySplit:

@@ -144,8 +144,15 @@ def post_loop_event(body: LoopEventRequest):
         return JSONResponse(status_code=500, content={"status": "error", "message": "Failed to record event"})
 
 
+class Si05SendRequest(BaseModel):
+    dry_run: bool = False
+
+
 @router.post("/si05/send")
-def send_si05_digest_endpoint(authorized: bool = Depends(_verify_api_key)):
+def send_si05_digest_endpoint(
+    request: Si05SendRequest = Si05SendRequest(),
+    authorized: bool = Depends(_verify_api_key),
+):
     """
     POST /digest/si05/send
 
@@ -161,6 +168,9 @@ def send_si05_digest_endpoint(authorized: bool = Depends(_verify_api_key)):
     """
     if not authorized:
         return JSONResponse(status_code=401, content={"status": "error", "message": "Unauthorized"})
+    # ST-40 (BLG-BE-258): System Status checks this endpoint without sending.
+    if request.dry_run:
+        return {"status": "ok", "sent": False, "message_length": 0, "error": None}
     result = send_si05_digest()
     if result["sent"]:
         return {"status": "ok", **result}

@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.71.3
+  version: 3.72.0
+  # v3.72.0 (2026-12-29, ST-40, EPIC-03, v9.22, BLG-BE-258): POST /test/endpoints gains summary.skipped, result status
+  # "skipped" and skip_reason, and success_rate can be null; POST /digest/si05/send accepts dry_run. No new path.
   # v3.71.3 (2026-12-29, ST-54, EPIC-06, v9.21, BLG-QA-291): components/responses/Unauthorized defined (13 operations already
   # referenced it); GET /reports/monthly-pnl documents its text/csv response. No new path; no behaviour change.
   # v3.71.2 (2026-12-29, ST-70, EPIC-07, v9.21, BLG-SPEC-210): the unknown market regime is documented on
@@ -4532,7 +4534,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
-          description: No rateable chat answer has this id (unknown, not a chat answer, or a failed call).
+          description: No rateable chat answer has this id (unknown, not a UUID, not a chat answer, or a failed call).
         "409":
           description: The answer was already rated; the stored rating is returned in data.
           content:
@@ -4540,7 +4542,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChatAnswerRatingEnvelope"
         "422":
-          description: answer_id is not a UUID, or rating is not useful / not_useful.
+          description: rating is not useful / not_useful.
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -4739,6 +4741,12 @@ paths:
         ST-01 (SI-05 Phase 1, EPIC-01, v5.1)
       requestBody:
         required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dry_run: { type: boolean, default: false, description: "true returns sent: false without sending anything" }
       responses:
         "200":
           description: Digest send result
@@ -8293,11 +8301,26 @@ components:
         summary:
           type: object
           additionalProperties: true
+          properties:
+            total: { type: integer }
+            passed: { type: integer }
+            failed: { type: integer }
+            errors: { type: integer }
+            skipped: { type: integer, description: Checks that change data and were not run (live app) }
+            success_rate: { type: number, nullable: true, description: "passed / (total - skipped) as a percentage; null when every check was skipped" }
         results:
           type: array
           items:
             type: object
             additionalProperties: true
+            properties:
+              endpoint: { type: string }
+              critical: { type: boolean }
+              status: { type: string, enum: [pass, fail, error, skipped] }
+              skip_reason: { type: string, enum: [changes_data], description: Present only when status is skipped }
+              status_code: { type: integer, nullable: true }
+              response_time_ms: { type: number, nullable: true }
+              error: { type: string, nullable: true }
         timestamp:
           type: string
           format: date-time

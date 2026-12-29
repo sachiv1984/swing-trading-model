@@ -148,7 +148,7 @@ def test_insert_and_history_filter_with_trade_uuids(schema):
 
     with _connect() as conn, conn.cursor() as cur:
         # Read element-wise: psycopg2 has no uuid[] adapter registered, so the
-        # column itself comes back as the text "{...}" (BLG-BE-206).
+        # column itself comes back as the text "{...}".
         cur.execute("SELECT unnest(trade_ids)::text AS t FROM ai_audit_log WHERE run_id = %s", (run_a,))
         stored = [r["t"] for r in cur.fetchall()]
     assert sorted(stored) == sorted([t1, t2])
@@ -160,6 +160,9 @@ def test_insert_and_history_filter_with_trade_uuids(schema):
     assert ids(ai_audit_service.query_audit_log(trade_id=t2)) == {run_a, run_b}
     assert ai_audit_service.query_audit_log(trade_id=t3) == []
     assert ids(ai_audit_service.query_audit_log()) == {run_a, run_b, run_c}
+    # ST-51 (BLG-BE-206): a list of UUID strings, or null for a date-range run.
+    shapes = {str(r["run_id"]): r["trade_ids"] for r in ai_audit_service.query_audit_log()}
+    assert shapes == {run_a: [t1, t2], run_b: [t2], run_c: None}
     # A uuid.UUID is accepted as well as its string form.
     assert ids(ai_audit_service.query_audit_log(trade_id=uuid.UUID(t1))) == {run_a}
 

@@ -72,6 +72,6 @@ def test_get_monthly_pnl_sql_filters_on_either_fee_leg_null():
     """Mutation check on the SQL: the FILTER clause must use OR, not AND --
     a trade missing only one of entry_fees/exit_fees still has an unrecorded
     fee leg and must be counted (RISK-02: do not under-count)."""
-    source = inspect.getsource(_real_database.get_monthly_pnl)
+    source = inspect.getsource(_real_database._monthly_pnl_rows)
     assert "null_fee_trade_count" in source
     assert "entry_fees IS NULL OR exit_fees IS NULL" in source

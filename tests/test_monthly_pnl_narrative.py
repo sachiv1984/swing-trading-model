@@ -133,6 +133,10 @@ class TestDirectionCheck:
     def test_loss_with_minus_sign_passes(self):
         assert direction_check("June 2025 closed at -£120.40.", SIGNED)
 
+    def test_model_text_with_the_typographic_minus_passes_every_check(self):
+        assert check_output("June 2025 closed at −£120.40.", YEAR, INPUTS) == []
+        assert not direction_check("May 2025 closed at −£300.25.", SIGNED)
+
     def test_loss_described_as_gain_fails(self):
         assert not direction_check("June 2025 was a gain of £120.40.", SIGNED)
 
@@ -196,7 +200,7 @@ class TestFallback:
     def test_matches_the_spec_template(self):
         assert build_fallback_text(INPUTS) == (
             "2025/26: realised P&L of £259.85 across 9 closed trades in 3 months. "
-            "Highest month: May 2025, £300.25. Lowest month: June 2025, -£120.40. "
+            "Highest month: May 2025, £300.25. Lowest month: June 2025, −£120.40. "
             "2 months ended above zero and 1 below. "
             "1 closed trade has no fees recorded, so these figures may not reflect its costs."
         )
@@ -221,6 +225,10 @@ class TestFallback:
 
     def test_fallback_itself_passes_the_language_scan(self):
         assert scan_language(build_fallback_text(INPUTS)) == []
+
+    def test_fallback_itself_passes_the_value_and_direction_checks(self):
+        # ST-48 (BLG-BE-201): U+2212 is read as a minus sign.
+        assert check_output(build_fallback_text(INPUTS), YEAR, INPUTS) == []
 
 
 # ─── generate_narrative flow ──────────────────────────────────────────────

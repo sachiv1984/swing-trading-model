@@ -37,13 +37,13 @@ SETTINGS_PAGE_BODY = {
 
 
 def _post(body):
-    with patch.object(main, "create_settings", return_value={"id": "s-1"}) as mock_write:
+    with patch.object(main, "create_settings", return_value={"id": "00000000-0000-4000-8000-000000000008"}) as mock_write:
         return CLIENT.post("/settings", json=body), mock_write
 
 
 def _patch(body):
-    with patch.object(main, "update_settings", return_value={"id": "s-1"}) as mock_write:
-        return CLIENT.patch("/settings/s-1", json=body), mock_write
+    with patch.object(main, "update_settings", return_value={"id": "00000000-0000-4000-8000-000000000008"}) as mock_write:
+        return CLIENT.patch("/settings/00000000-0000-4000-8000-000000000008", json=body), mock_write
 
 
 @pytest.mark.parametrize("send", [_post, _patch], ids=["POST", "PATCH"])

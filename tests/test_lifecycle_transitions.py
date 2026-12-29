@@ -15,6 +15,7 @@ fixes it; when the fix lands the XPASS failure says to remove the marker.
 
 No database or network: every collaborator is patched.
 """
+from contextlib import nullcontext
 import re
 from datetime import date, timedelta
 from pathlib import Path
@@ -104,7 +105,7 @@ class _RouterTest:
             "routers.trade_plans.update_trade_plan",
             side_effect=lambda pid, pf, data: {**existing, **data},
         )
-        return self.client.put("/trade-plans/plan-1", json=body), update
+        return self.client.put("/trade-plans/00000000-0000-4000-8000-000000000005", json=body), update
 
 
 class TestTradePlanTransitions(_RouterTest):
@@ -128,7 +129,7 @@ class TestTradePlanTransitions(_RouterTest):
         ("research_complete", "entry_conditions_set"),
     ])
     def test_research_workflow_steps(self, before, after):
-        resp, update = self._put({"id": "plan-1", "status": before, "position_id": None},
+        resp, update = self._put({"id": "00000000-0000-4000-8000-000000000005", "status": before, "position_id": None},
                                  {"status": after})
         assert resp.status_code == 200, resp.text
         assert update.call_args[0][2]["status"] == after
@@ -136,14 +137,14 @@ class TestTradePlanTransitions(_RouterTest):
     @covers(PLAN, *[(s, "abandoned") for s in PRE_ACTIVE])
     @pytest.mark.parametrize("before", PRE_ACTIVE)
     def test_pre_active_plan_can_be_abandoned_with_a_reason(self, before):
-        resp, update = self._put({"id": "plan-1", "status": before, "position_id": None},
+        resp, update = self._put({"id": "00000000-0000-4000-8000-000000000005", "status": before, "position_id": None},
                                  {"status": "abandoned", "abandonment_reason": "setup failed"})
         assert resp.status_code == 200, resp.text
         assert update.call_args[0][2]["status"] == "abandoned"
 
     @pytest.mark.parametrize("before", PRE_ACTIVE)
     def test_abandoning_without_a_reason_is_rejected(self, before):
-        resp, update = self._put({"id": "plan-1", "status": before, "position_id": None},
+        resp, update = self._put({"id": "00000000-0000-4000-8000-000000000005", "status": before, "position_id": None},
                                  {"status": "abandoned"})
         assert resp.status_code == 400
         update.assert_not_called()
@@ -153,7 +154,7 @@ class TestTradePlanTransitions(_RouterTest):
     @pytest.mark.parametrize("terminal", ["abandoned", "closed"])
     @pytest.mark.parametrize("target", ["draft", "entry_conditions_set"])
     def test_terminal_plan_status_cannot_change(self, terminal, target):
-        existing = {"id": "plan-1", "status": terminal, "position_id": "pos-1",
+        existing = {"id": "00000000-0000-4000-8000-000000000005", "status": terminal, "position_id": "00000000-0000-4000-8000-000000000001",
                     "abandonment_reason": "x" if terminal == "abandoned" else None}
         resp, update = self._put(existing, {"status": target})
         assert resp.status_code == 400
@@ -184,15 +185,15 @@ class TestTradePlanActivation:
     @covers(PLAN, *[(s, "active") for s in PRE_ACTIVE])
     @pytest.mark.parametrize("before", PRE_ACTIVE)
     def test_entering_a_position_activates_the_pre_active_plan(self, before):
-        plan = {"id": "plan-1", "ticker": "AAPL", "market": "US", "status": before, "position_id": None}
+        plan = {"id": "00000000-0000-4000-8000-000000000005", "ticker": "AAPL", "market": "US", "status": before, "position_id": None}
         _, update = _add_position("get_unlinked_trade_plan_for_entry", plan)
         update.assert_called_once_with(
-            "plan-1", "portfolio-1", {"position_id": "new-position-id", "status": "active"})
+            "00000000-0000-4000-8000-000000000005", "portfolio-1", {"position_id": "new-position-id", "status": "active"})
 
     @pytest.mark.xfail(strict=True, reason="BLG-BE-214: add_position links an explicit trade_plan_id without checking it is not abandoned")
     def test_an_abandoned_plan_is_not_activated_by_an_explicit_trade_plan_id(self):
-        plan = {"id": "plan-1", "ticker": "AAPL", "market": "US", "status": "abandoned", "position_id": None}
-        _, update = _add_position("get_trade_plan_by_id", plan, trade_plan_id="plan-1")
+        plan = {"id": "00000000-0000-4000-8000-000000000005", "ticker": "AAPL", "market": "US", "status": "abandoned", "position_id": None}
+        _, update = _add_position("get_trade_plan_by_id", plan, trade_plan_id="00000000-0000-4000-8000-000000000005")
         update.assert_not_called()
 
 
@@ -202,7 +203,7 @@ class TestTradePlanActivation:
 
 def _exit_open_position(linked_plans):
     position = {
-        "id": "pos-1", "ticker": "VOD.L", "market": "UK", "status": "open", "shares": 10,
+        "id": "00000000-0000-4000-8000-000000000001", "ticker": "VOD.L", "market": "UK", "status": "open", "shares": 10,
         "total_cost": 1000.0, "fees_paid": 0.0, "entry_price": 100.0, "fx_rate": 1.0,
         "fill_price": None, "entry_date": "2026-10-01", "atr": None, "active_atr_multiplier": None,
     }
@@ -215,10 +216,10 @@ def _exit_open_position(linked_plans):
                       side_effect=lambda pid, td: trade_rows.append(td)), \
          patch.object(position_service, "update_position") as update_position, \
          patch.object(position_service, "get_trade_plans_by_position", return_value=linked_plans), \
-         patch.object(position_service, "get_signals", return_value=[]), \
+         patch.object(position_service, "exit_transaction", side_effect=lambda *args: nullcontext()), \
          patch.object(position_service, "ensure_planned_entry_price_column", return_value=None), \
          patch.object(position_service, "update_trade_plan", return_value=None) as update_plan:
-        position_service.exit_position(position_id="pos-1", exit_price=110.0,
+        position_service.exit_position(position_id="00000000-0000-4000-8000-000000000001", exit_price=110.0,
                                        exit_date="2026-11-10", exit_fx_rate=1.0)
     return trade_rows, update_position, update_plan
 
@@ -239,7 +240,7 @@ class TestPositionOpenAndClose:
 
     @covers(PLAN, ("active", "closed"))
     def test_full_exit_closes_the_linked_active_plan(self):
-        plan = {"id": "plan-1", "status": "active", "position_id": "pos-1"}
+        plan = {"id": "00000000-0000-4000-8000-000000000005", "status": "active", "position_id": "00000000-0000-4000-8000-000000000001"}
         _, _, update_plan = _exit_open_position([plan])
         statuses = [c[0][2].get("status") for c in update_plan.call_args_list]
         assert "closed" in statuses

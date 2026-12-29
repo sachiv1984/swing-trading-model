@@ -2,7 +2,7 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 2.48
+**Version:** 2.49
 **Date:** 2026-11-27
 **Story:** ST-11 (BLG-OPS-05) — initial baseline; ST-06 (v2.5 EPIC-02) — outlier investigation; ST-01 (v2.7 EPIC-01) — Supavisor baseline re-run; ST-05 (v6.1 EPIC-02) — PATCH /trades/{id}/costs registration; ST-11 (v6.4 EPIC-03, BLG-OPS-82) — v6.3 endpoint registration; ST-04 (v6.5 EPIC-02, BLG-OPS-83) — v6.4 endpoint registration; ST-01 (v6.9 EPIC-01, BLG-FEAT-64) — GET /positions/{id}/compliance-recheck registration; ST-02 (v6.9 EPIC-02, BLG-FEAT-65) — GET /positions/{id}/gap-risk registration; ST-15 (v7.0 EPIC-03, BLG-FEAT-68) — PATCH /positions/{id}/mark-reviewed registration; ST-02 (v7.5 EPIC-02, BLG-FE-116) — GET/POST /price-alerts, DELETE /price-alerts/{id} registration; ST-03 (v7.5 EPIC-03, BLG-FE-117) — bulk actions toolbar endpoint registration; ST-04 (v7.5 EPIC-04, BLG-FE-118) — saved filters & daily P&L endpoint registration; ST-09 (v9.4 EPIC-03, BLG-OPS-151) — POST /ai/check-endpoint-anomalies registration; ST-09/ST-06 (v9.5 EPIC-02, BLG-OPS-156/BLG-OPS-153) — GET /positions/{id}, GET /ai/spend-trend-by-feature registration; ST-01b (v9.7 EPIC-01, BLG-FEAT-74) — POST /replay/run registration; ST-17 (v9.12 EPIC-03, BLG-BE-146) — GET /market/atr/{ticker} registration
 **Cycle:** 2026-03-31__release-v2.4 (baseline); 2026-04-05__release-v2.5 (ST-06 update); 2026-04-13__release-v2.7 (Supavisor re-run)
@@ -323,6 +323,8 @@ Signed: [x] Head of Engineering — 2026-04-10
 **Environment:** Staging — `https://trading-assistant-api-staging.onrender.com`
 **Change applied:** `DATABASE_URL` updated to Supavisor Transaction Pooler (port 6543, `?pgbouncer=true&sslmode=require`) on both staging and production Render services.
 **Method:** 7 samples per endpoint, 1 warm-up call, sequential timing via Python `requests`.
+
+> **Not a usable baseline (2026-12-29, §56.4):** these samples most likely timed failed database connections.
 
 ### Results
 
@@ -2397,10 +2399,58 @@ Registered by: Sprint Execution Engine — 2026-11-27. Infrastructure & Operatio
 
 ---
 
+## 56. Slow Page Loads on Staging and Production — Cause and Fix (ST-38, v9.22, BLG-BE-257)
+
+**Date:** 2026-12-29 · **Fix:** `8a0245932`, deployed to staging from the EPIC-03 branch (run 52627601447) with the owner's agreement. Production gets it when EPIC-03 merges.
+**Method:** service awake; `curl` for `/health`; headless Chromium for page loads, timed from navigation to the last API response. `/positions` and `/portfolio` need the app's login, so they are timed inside Positions page loads, where about 10 requests run together: an upper bound on a single call. Steps come from the `Server-Timing` response header, which this story added.
+
+### 56.1 Cause
+
+1. **A new database connection for every read.** `get_db()` opened and closed one each time. The queries themselves average under 1 ms on the production server (`pg_stat_statements`).
+2. **Endpoints that blocked each other.** 13 `async` endpoints ran database work on the event loop, so on Performance every other request waited for them (`GET /settings` took 20.8 s in one load).
+3. **Prices fetched one at a time**, and again by each request on the page.
+
+### 56.2 Time per step
+
+| Step | Staging | Production |
+|------|---------|------------|
+| Service with no database work (`/` or a refused call) | 0.23 s | 0.08 s |
+| Open one connection | 0.75 s (measured: `connect`, one connection) | Not measured separately before the fix; about 0.2 s for the connection and its read, from `/health` (0.48 s, 2 reads) |
+| One round trip to the database | about 120 ms (`db`: 240 ms for 2 queries) | Not measured separately |
+| One read before the fix (open, `BEGIN`, query, `COMMIT`) | about 1.1 s | about 0.2 s |
+| Query, on the server | under 1 ms on production; not read on staging | under 1 ms |
+| Live prices, when not cached | 1.75 s for 2 calls, in one `/portfolio` sample | Not measured |
+
+Production's own `Server-Timing` figures can be read once the fix is there.
+
+### 56.3 Before and after, on staging
+
+| Measure | Target | Before | After |
+|---------|--------|--------|-------|
+| `GET /health` p50 of 7 | under 1 s | 2.44 s (5 samples) | **0.48 s** (0.48–1.06) |
+| `GET /positions` p50 of 7 | under 2 s | 6.2 s and 10.4 s (single page loads) | **1.06 s** (1.02–2.42) |
+| `GET /portfolio` p50 of 7 | under 2 s | 4.8 s to 9.3 s (page loads) | **1.08 s** (1.01–2.31) |
+| Dashboard, 3 loads | under 5 s | 12.5 s | **3.9, 3.4, 2.4 s** |
+| Positions, 3 loads | under 5 s | 8.9 s | **3.2, 3.1, 4.1 s** (7 later loads: 3.2–4.6 s) |
+| Performance, 3 loads | under 5 s | 28.7, 22.6, 29.2 s | **3.4, 3.6, 3.5 s** |
+
+The table shows the second round. In the first, straight after the deploy, 3 of 9 loads missed 5 s: Dashboard 5.5 s, Performance 6.4 s and 5.7 s. Production `GET /health`, not yet fixed: p50 of 7 is 0.49 s.
+
+### 56.4 What changed since April
+
+Nothing slowed down. §10's figures (226–244 ms) match a request that does no database work (0.23 s today). `psycopg2` refuses the `?pgbouncer=true` setting that was in use on 2026-04-16, and that was only corrected on 2026-04-21 (`ac74fb6f0`), so §10 most likely timed failed connections. **Do not use §10 as a baseline.**
+
+### 56.5 What remains
+
+Each staging round trip still costs about 120 ms, so a page read needs about 0.6 s of database time for 5 queries. That is distance between the service and its database, which code cannot remove. Whether staging uses the Supabase connection pooler is set in Render's `DATABASE_URL`, which only the owner can read: **not yet checked** (asked 2026-12-29, the owner will check later; BLG-BE-257). The targets are met either way.
+
+---
+
 ## 9. Document History
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 2.49 | 2026-12-29 | Sprint Execution Engine | ST-38, BLG-BE-257, v9.22: §56 added — cause of the slow page loads, time per step, and staging figures before and after the fix; §10 marked as not usable. |
 | 2.48 | 2026-12-29 | Sprint Execution Engine | ST-71, BLG-SPEC-211, v9.21: retired endpoint note added under the header; no measurement changed. |
 | 2.47 | 2026-12-22 | Sprint Execution Engine | ST-21, BLG-OPS-227, v9.20: hosting plan note added under the header — the "Render starter tier" staging labels are kept as recorded; staging and production both run on Render's free plan. |
 | 2.46 | 2026-11-27 | Sprint Execution Engine | ST-17 (v9.18 EPIC-03, BLG-FEAT-103): §55 added — POST /digest/events registered pending live measurement (estimate p50 20–60ms, p95 60–150ms). |

@@ -197,9 +197,9 @@ def _rebind_service_db(database_stub):
     # Fan the one-transaction save out to the per-signal stub the RX tests assert on.
     # No backend module imports this name, so the conftest stub does not have it.
     database_stub.create_rebalance_exit_signal = MagicMock()
-    _ss.save_month_end_evaluation = lambda portfolio_id, run_id, month_end, signals: [
+    _ss.save_month_end_evaluation = lambda portfolio_id, run_id, month_end, market, signals: [
         database_stub.create_rebalance_exit_signal(portfolio_id=portfolio_id, **s) for s in signals]
-    _ss.is_month_end_evaluated = lambda portfolio_id, month_end: False
+    _ss.is_month_end_evaluated = lambda portfolio_id, month_end, market: False
     _sz.get_settings = database_stub.get_settings
     _ss.get_momentum_signal_run = database_stub.get_momentum_signal_run
     _ss.record_momentum_signal_run = database_stub.record_momentum_signal_run
@@ -406,8 +406,9 @@ def test_RX06_ranking_ignores_signal_status(database_stub):
     assert set(result["top5_tickers"]) == set(tickers)
     database_stub.create_rebalance_exit_signal.assert_not_called()
     utc = timezone.utc
-    database_stub.get_momentum_signal_run.assert_called_once_with(
-        "portfolio-001", datetime(2026, 6, 30, 16, tzinfo=utc), datetime(2026, 7, 2, tzinfo=utc))
+    assert [c.args for c in database_stub.get_momentum_signal_run.call_args_list] == [
+        ("portfolio-001", datetime(2026, 6, 30, 16, tzinfo=utc), datetime(2026, 7, 2, tzinfo=utc), market)
+        for market in ("US", "UK")]
 
 
 def test_RX07_risk_off_position_is_left_to_section_8_2(database_stub):

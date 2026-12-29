@@ -371,7 +371,7 @@ class TestEnsureTablesMigration(unittest.TestCase):
         ctx = MagicMock()
         ctx.__enter__.return_value = conn
         with patch.object(alerts_service, "get_db", return_value=ctx):
-            alerts_service.ensure_alerts_tables()
+            alerts_service._create_alerts_tables()
         return [c.args[0] for c in cur.execute.call_args_list]
 
     def test_old_four_type_preferences_check_is_replaced_even_if_named_differently(self):

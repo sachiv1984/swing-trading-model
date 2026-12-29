@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.14.0
-**Last Updated:** 2026-12-24 (ST-44, EPIC-05, v9.21, BLG-BE-186 — the debrief's journal context holds only the trade's own red flags, inside its window); prior — 2026-12-23 (ST-32/ST-34/ST-35/ST-39, EPIC-04, v9.21 — debrief `prompt_version` v1.4; the output check reads number words and applies the §13.2 stop, sizing and setup check); prior — 2026-12-21 (ST-16, EPIC-03, v9.20, BLG-BE-245 — `GET /trades/{trade_id}/plan-vs-reality` measures R on the debrief's plan choice and basis and returns `r_basis`/`r_stop`); prior history retained — see prior entries in version control
+**Version:** 2.14.2
+**Last Updated:** 2026-12-29 (ST-54, EPIC-03, v9.22, BLG-BE-212 — Plan vs Reality `entry_delta_pct` is measured from the linked plan's planned entry); prior — 2026-12-29 (ST-52, EPIC-03, v9.22, BLG-BE-209 — `net_r_multiple` of a US trade with no entry exchange rate); prior — 2026-12-24 (ST-44, EPIC-05, v9.21, BLG-BE-186 — the debrief's journal context holds only the trade's own red flags, inside its window); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -109,7 +109,7 @@ Response uses the standard success envelope from **conventions.md**.
 | `fee_drag_pct` | Per-trade fee drag as a percentage: `exit_fees / gross_proceeds * 100`. Always non-negative. `null` when `gross_proceeds` is null or zero. Rounded to 2 decimal places |
 | `commission_gbp` | Commission paid at entry and exit (GBP). `null` until recorded via `PATCH /trades/{id}/costs` |
 | `spread_cost_gbp` | Bid-ask spread cost estimate (GBP). `null` until recorded via `PATCH /trades/{id}/costs` |
-| `net_r_multiple` | Net-of-costs R-multiple: `(pnl − commission_gbp − spread_cost_gbp) / initial_risk_gbp`. `null` when `commission_gbp` or `spread_cost_gbp` is absent, or when `stop_price_at_entry` is unavailable. Rounded to 3 decimal places |
+| `net_r_multiple` | Net-of-costs R-multiple: `(pnl − commission_gbp − spread_cost_gbp) / initial_risk_gbp`. `null` when `commission_gbp` or `spread_cost_gbp` is absent, or when `stop_price_at_entry` is unavailable. A US trade's risk is converted at `entry_fx_rate`, or at `exit_fx_rate` when no entry rate is stored; `null` when neither is *(v2.14.1)*. Rounded to 3 decimal places |
 | `rules_followed` | *(v2.7.0, ST-13, BLG-FE-320)* `true` \| `false` \| `null`, server-computed per `metrics_definitions.md` §Rules Followed (per closed trade): `null` when the trade has no `position_id` or there is no evidence the pre-entry checks ran; `false` when a `red_flag_events` row (other than `checklist_skipped`) has the trade's `position_id` or names (`context.plan_id`) a plan linked to the position, a linked plan acknowledged a pre-entry override, or a linked plan's saved checklist has an unticked judgement item (`checklist_skipped`); `true` otherwise when a linked plan holds a `pre_entry_validation_snapshot` or the position row was created (`positions.created_at`) on or after 2026-11-04. The exit reason never counts. If the evidence query fails, every trade returns `null` and the list still loads |
 | `rules_broken` | *(v2.7.0)* `string[]`: the distinct reason codes, sorted (`pre_entry_override`, `checklist_skipped`, `stop_prompt_dismissed`, `drawdown_prompt_dismissed`). `[]` unless `rules_followed` is `false` |
 | `price_effect_gbp`, `fx_effect_gbp` | *(v2.8.0, ST-18, BLG-FEAT-102)* number \| `null`, GBP, signed, 2 dp, server-computed per `metrics_definitions.md` §Price and Currency Effect (US Trades). Price effect = `shares × exit_price ÷ fₑ − (total_cost − entry_fees)`, where fₑ is the linked position's `fx_rate` (6 dp), else `entry_fx_rate`; currency effect = `pnl + entry_fees + exit_fees − price_effect_gbp`, so price effect + currency effect − both fees = `pnl` exactly. `null` for UK trades, and for a US trade whose `entry_fx_rate` is null or ≤ 0 or with any input column null |
@@ -340,7 +340,7 @@ Returns the plan vs reality comparison for a closed trade that has a linked trad
 
 **Stored figures:** nothing is stored. The endpoint computes on every read; `trade_history.plan_vs_reality` (added by `ensure_plan_vs_reality_columns()`) has no writer or reader, and production held no non-null value on 2026-12-21 (26 rows, read-only check). Existing trades show the new basis with no recompute.
 
-**`entry_delta_pct`** is null until `planned_entry_price` is snapshotted to `trade_plans` (deferred to Arc 4 proper per `arc4_data_requirements.md §3.1`).
+**`entry_delta_pct`** (v2.14.2, ST-54, BLG-BE-212) compares the entry with `trade_history.planned_entry_price`, which the exit copies from the linked plan's `planned_entry_price`, divided by the ratio of any confirmed stock split, as `entry_price` is. It is null when no plan was linked at exit or the plan had no planned entry. Trades closed before v9.22 keep what was stored then: the ticker's signal price at exit.
 
 ### Response (200) — position still open
 
@@ -359,7 +359,7 @@ Returns the plan vs reality comparison for a closed trade that has a linked trad
 | r_stop | float \| null | *(v2.12.0)* That stop, in the trade's native currency. Null when `r_achieved` is null |
 | r_target | float \| null | Planned R target from trade_plans.r_target |
 | r_delta | float \| null | r_achieved − r_target |
-| entry_delta_pct | float \| null | Entry timing accuracy (% deviation from planned entry). null pending Arc 4 snapshot. |
+| entry_delta_pct | float \| null | Entry timing accuracy: % deviation from the linked plan's planned entry (above). |
 | stop_discipline | string | "on_plan" / "minor_deviation" / "deviation" / "not_captured". *(v2.12.0)* A plan stop of 0 or below is "not_captured" (before, it divided by zero and the endpoint returned 500) |
 | exit_reason_actual | string \| null | trade_history.exit_reason |
 | exit_reason_planned | string \| null | trade_plans.early_exit_conditions |
@@ -521,6 +521,8 @@ Same shape as `GET /trades/{trade_id}/debrief` above.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.14.2 | 2026-12-29 | ST-54 (EPIC-03, v9.22, BLG-BE-212): `entry_delta_pct` on `GET /trades/{trade_id}/plan-vs-reality` is measured from the linked plan's planned entry for trades closed from this version, not the ticker's signal price at exit. No fallback. No field change. |
+| 2.14.1 | 2026-12-29 | ST-52 (EPIC-03, v9.22, BLG-BE-209): `GET /trades` `net_r_multiple` for a US trade with no stored `entry_fx_rate` uses `exit_fx_rate`, or is `null` when neither is stored. It was computed at a rate of 1.0. No field changed. |
 | 2.14.0 | 2026-12-24 | ST-44 (EPIC-05, v9.21, BLG-BE-186): `POST /trades/{trade_id}/debrief` gives the model only red flags belonging to the trade and dated inside its window, not the ticker's latest five. No request, response or `prompt_version` change |
 | 2.13.0 | 2026-12-23 | ST-32, ST-34, ST-35, ST-39 (EPIC-04, v9.21; BLG-AI-41, BLG-AI-44, BLG-AI-45, BLG-AI-36, BLG-AI-49, BLG-AI-37): `POST /trades/{trade_id}/debrief` `prompt_version` v1.3 → v1.4 (note dates and numbers, stop history, gap below the stop, a non-stop exit's position against the stop). The output check also reads number words and fails `trading_change` and `stop_blamed_for_loss` text; both can appear in the stored omission reason and in `compliance_check_result`. Response schema unchanged; no `openapi.yaml` change. |
 | 2.12.0 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245): `GET /trades/{trade_id}/plan-vs-reality` measures `r_achieved` (and `r_delta`) on the debrief's plan choice and R basis through one shared helper, and gains `r_basis` and `r_stop`; a plan stop of 0 or below gives `stop_discipline: "not_captured"` instead of a 500. `trade_history.plan_vs_reality` is not written or recomputed (no writer; computed on read). `openapi.yaml` updated. |

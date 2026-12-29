@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 3 new items added: BLG-FE-380, BLG-FE-381, BLG-FE-382; decisions recorded on BLG-FE-274 and BLG-SPEC-246); prior — 2026-12-29 (7 met items marked complete for the next `groom backlog`, Product Owner confirmed); prior — 2026-12-29 (Release Planning `2026-12-29__release-v9.22` — `BLG-OPS-243` gate cleared; `BLG-GOV-452` added); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-29__release-v9.22` EPIC-03 — 1 new item added: BLG-BE-262); prior — 2026-12-29 (session — 3 new items added: BLG-FE-380, BLG-FE-381, BLG-FE-382; decisions recorded on BLG-FE-274 and BLG-SPEC-246); prior — 2026-12-29 (7 met items marked complete for the next `groom backlog`, Product Owner confirmed); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7996,6 +7996,29 @@ When SPY or FTSE data can't be downloaded, `generate_momentum_signals` (`backend
 - pytest: SPY data unavailable at month-end creates no exit signal for US holdings, and the job reports the failure
 - pytest: FTSE data unavailable and SPY available evaluates US holdings and leaves UK holdings for a later run
 - pytest: a measured risk-off market with an empty ranking behaves as before
+
+---
+
+### BLG-BE-262 — Put a plan's prices in post-split units when a closed trade had a stock split
+**Priority:** P3 (Low)
+**Type:** Backend / Data Correctness
+**Owner:** Backend Engineering Patterns Owner; Metrics Definitions & Analytics Owner
+**Source:** Found in the ST-54 (EPIC-03) code review, sprint execution `2026-12-29__release-v9.22` — 2026-12-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+After a confirmed stock split, a trade's entry price is divided by the split ratio, but the linked plan keeps the prices written before it. ST-54 corrected the planned entry stored at exit. The trade debrief still reads the plan directly (`backend/services/debrief_service.py`), so a trade entered on plan shows a large entry slippage. R achieved in the debrief and in Plan vs Reality compares the entry with the plan's pre-split stop (`backend/services/trade_r_basis.py`): a stop above the adjusted entry is ignored for the original stop, and one still below it gives a wrong R. Only a planned trade with a confirmed split is affected.
+
+**Scope**
+- Divide the plan's planned entry and planned stop by the position's confirmed split ratio before the debrief and R basis use them
+- Do it in one shared place, so the debrief and Plan vs Reality cannot differ
+- Update `trade_endpoints.md` and `metrics_definitions.md` §Debrief R Achieved Against the Plan Target
+
+**Acceptance Criteria**
+- pytest: a planned trade entered on plan, then split 2:1 and closed, has an entry slippage of 0% in the debrief
+- pytest: the same trade gives the same R as an identical trade with no split, in the debrief and in Plan vs Reality
+- pytest: a trade with no split is unchanged
 
 ---
 

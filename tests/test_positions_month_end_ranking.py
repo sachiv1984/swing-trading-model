@@ -41,7 +41,7 @@ def test_ranked_and_outside_holdings():
     latest = _add(rows)
     assert [_ranking(r) for r in rows] == [
         (True, 1, "2026-12-22"), (True, 3, "2026-12-22"), (False, None, "2026-12-22")]
-    latest.assert_called_once_with("p-1")  # one read, whatever the number of rows
+    latest.assert_called_once_with("p-1", "US")  # one read per market, whatever the number of rows
 
 
 def test_uk_ticker_matches_only_the_suffixed_ranking_entry():
@@ -49,6 +49,17 @@ def test_uk_ticker_matches_only_the_suffixed_ranking_entry():
     rows = _rows(("GSK", "UK"), ("GSK", "US"), ("NVDA", "UK"))
     _add(rows)
     assert [r["in_top_ranking"] for r in rows] == [True, False, False]
+
+
+def test_a_market_no_run_has_measured_shows_no_ranking():
+    """ST-41 (BLG-BE-261): not "outside the ranking"."""
+    rows = _rows(("MSFT", "US"), ("GSK", "UK"))
+    by_market = {"US": None, "UK": RUN}
+    with patch.object(ss, "get_portfolio", return_value={"id": "p-1"}), \
+         patch.object(ss, "get_latest_momentum_signal_run", side_effect=lambda _p, market: by_market[market]), \
+         patch.object(ss, "is_month_end_evaluated", return_value=True):
+        ss.add_month_end_ranking_fields(rows)
+    assert [_ranking(r) for r in rows] == [(None, None, None), (True, 2, "2026-12-22")]
 
 
 def test_empty_ranking_is_not_a_missing_run():
@@ -131,8 +142,8 @@ def test_latest_run_query_result_shape():
     with patch.object(database, "get_db", return_value=conn), \
          patch.object(database, "ensure_momentum_signal_runs_table"):
         cur.fetchone.return_value = None
-        assert database.get_latest_momentum_signal_run("p-1") is None
+        assert database.get_latest_momentum_signal_run("p-1", "US") is None
         cur.fetchone.return_value = {"run_date": datetime(2026, 12, 22).date(), "tickers_ranked": '["NVDA"]'}
-        assert database.get_latest_momentum_signal_run("p-1") == {
+        assert database.get_latest_momentum_signal_run("p-1", "US") == {
             "run_date": "2026-12-22", "tickers_ranked": ["NVDA"]}
     assert "ORDER BY run_date DESC, completed_at DESC" in " ".join(cur.execute.call_args[0][0].split())

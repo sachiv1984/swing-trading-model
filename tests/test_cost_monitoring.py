@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
 
 # conftest.py's database stub lacks the real implementations under test here —
@@ -213,54 +215,28 @@ def test_get_monthly_claude_cost_by_feature_db_failure_returns_empty_list():
 # alpaca_service.py instrumentation (ST-11)
 # ---------------------------------------------------------------------------
 
-def test_get_ohlcv_bars_logs_success_on_200():
+@pytest.mark.parametrize("status,success", [(200, True), (403, False)])
+def test_one_bar_call_writes_exactly_one_row(status, success):
+    """ST-43 (BLG-TECH-32): the row comes from utils/api_attribution.py alone."""
+    import requests
     from services import alpaca_service
+    from utils import api_attribution
 
-    mock_resp = MagicMock(status_code=200)
-    mock_resp.json.return_value = {"bars": [{"t": "2026-01-01", "o": 1, "h": 2, "l": 0.5, "c": 1.5, "v": 100}]}
-
-    with patch.object(alpaca_service, "_credentials_configured", return_value=True):
-        with patch.object(alpaca_service.requests, "get", return_value=mock_resp):
-            with patch.object(alpaca_service, "_log_alpaca_call") as mock_log:
-                bars = alpaca_service.get_ohlcv_bars("AAPL")
-
-    assert bars is not None
-    mock_log.assert_called_once_with(success=True)
-
-
-def test_get_ohlcv_bars_logs_failure_on_403():
-    from services import alpaca_service
-
-    mock_resp = MagicMock(status_code=403)
-
-    with patch.object(alpaca_service, "_credentials_configured", return_value=True):
-        with patch.object(alpaca_service.requests, "get", return_value=mock_resp):
-            with patch.object(alpaca_service, "_log_alpaca_call") as mock_log:
-                bars = alpaca_service.get_ohlcv_bars("AAPL")
-
-    assert bars is None
-    mock_log.assert_called_once_with(success=False)
-
-
-def test_get_ohlcv_bars_no_credentials_does_not_log():
-    """No call was actually attempted — nothing to log."""
-    from services import alpaca_service
-
-    with patch.object(alpaca_service, "_credentials_configured", return_value=False):
-        with patch.object(alpaca_service, "_log_alpaca_call") as mock_log:
-            bars = alpaca_service.get_ohlcv_bars("AAPL")
-
-    assert bars is None
-    mock_log.assert_not_called()
-
-
-def test_log_alpaca_call_swallows_import_failure():
-    """_log_alpaca_call itself must never raise, even if database import fails."""
-    from services import alpaca_service
-
-    with patch("builtins.__import__", side_effect=ImportError("boom")):
-        # Must not raise.
-        alpaca_service._log_alpaca_call(success=True)
+    response = requests.Response()
+    response.status_code = status
+    response._content = b'{"bars": [{"t": "2026-01-01", "o": 1, "h": 2, "l": 0.5, "c": 1.5, "v": 100}]}'
+    api_attribution.install()
+    with patch("database.log_api_calls"):
+        api_attribution.flush()
+    with patch.object(alpaca_service, "_credentials_configured", return_value=True), \
+         patch("requests.adapters.HTTPAdapter.send", return_value=response), \
+         patch("database.log_api_call") as per_call, patch("database.log_api_calls") as batch:
+        bars = alpaca_service.get_ohlcv_bars("AAPL")
+        api_attribution.flush()
+    assert (bars is not None) is success
+    per_call.assert_not_called()
+    rows = [r for call in batch.call_args_list for r in call.args[0]]
+    assert [(r[0], r[1], r[3]) for r in rows] == [("alpaca_data", "/v2/stocks/AAPL/bars", success)]
 
 
 # ---------------------------------------------------------------------------
@@ -273,13 +249,14 @@ def test_alpaca_call_report_endpoint_returns_ok():
 
     client = TestClient(app, raise_server_exceptions=False)
     with patch("database.get_api_call_report", return_value={
-        "service": "alpaca", "window": "daily", "total_calls": 5, "success_count": 5, "failure_count": 0,
-    }):
+        "service": "alpaca_data", "window": "daily", "total_calls": 5, "success_count": 5, "failure_count": 0,
+    }) as report:
         r = client.get("/ops/alpaca-call-report")
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok"
-    assert body["data"]["total_calls"] == 5
+    report.assert_called_once_with("alpaca_data", "daily")
+    assert body["data"] == {"service": "alpaca", "window": "daily", "total_calls": 5, "success_count": 5, "failure_count": 0}
 
 
 def test_alpaca_call_report_endpoint_rejects_invalid_window():
