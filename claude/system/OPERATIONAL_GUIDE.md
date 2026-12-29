@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.287
-**Last Updated:** 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-88 (BLG-GOV-394) — `post_ship_closure.md` v2.57→v2.58: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-85 (BLG-GOV-381) — `post_ship_closure.md` v2.56→v2.57: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-86 (BLG-GOV-383) — `release_planning_prompt.md` v2.78→v2.79: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
+**Version:** 4.288
+**Last Updated:** 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-79 and ST-89 (BLG-GOV-439, BLG-GOV-396) — `release_planning_prompt.md` v2.79→v2.80, `backlog_management_prompt.md` v1.19→v1.20, `roadmap_prompt.md` v9.41→v9.42: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-88 (BLG-GOV-394) — `post_ship_closure.md` v2.57→v2.58: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-85 (BLG-GOV-381) — `post_ship_closure.md` v2.56→v2.57: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -398,7 +398,7 @@ The idea template includes a "What Would You Stop?" field as a thinking prompt �
 
 ## 6. Phase 1 — Roadmap Rebalance (Optional)
 
-**Source prompt:** `claude/system/roadmap_prompt.md` (v9.41) + `claude/system/roadmap_prompt_appendix.md` (STEP 9 onward, plus detailed rationale for the core's compacted rules)
+**Source prompt:** `claude/system/roadmap_prompt.md` (v9.42) + `claude/system/roadmap_prompt_appendix.md` (STEP 9 onward, plus detailed rationale for the core's compacted rules)
 **Invoke when:** A roadmap item completes and a priority reassessment is warranted before proceeding to release planning, or on a scheduled review cadence without a completion event.
 
 ### 6.1 Invocation
@@ -477,7 +477,7 @@ Any other input is treated as conversational — the Engine will not run.
 
 ## 6M. Phase 1M — Document Management (Optional)
 
-**Source prompts:** `claude/system/roadmap_management_prompt.md` (v1.7), `claude/system/backlog_management_prompt.md` (v1.19), `claude/system/ideas_housekeeping_prompt.md` (v1.2)  
+**Source prompts:** `claude/system/roadmap_management_prompt.md` (v1.7), `claude/system/backlog_management_prompt.md` (v1.20), `claude/system/ideas_housekeeping_prompt.md` (v1.2)  
 **Owner:** PMO Lead / Product Owner  
 **Trigger:** Optional — strongly recommended at either of the following windows:
 
@@ -622,7 +622,7 @@ If the gate is bypassed (Sprint Planning run without a passing design gate), thi
 
 ## 6B. Phase 1B — Release Planning
 
-**Source prompt:** `claude/system/release_planning_prompt.md` (v2.79) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
+**Source prompt:** `claude/system/release_planning_prompt.md` (v2.80) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
 **Purpose:** Translate an already-approved roadmap release into an execution-ready plan: sequencing, dependencies, acceptance gates, backlog slice, optional GitHub issues.
 
 > **This routine does NOT rebalance the roadmap.** It may not add, replace, defer, or kill initiatives. Those remain reserved for Phase 1.
@@ -1393,13 +1393,13 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.287 |
+| Version | 4.288 |
 | Last Updated | 2026-12-29 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
 | Idea Template | `claude/system/idea_template.md` |
 | Roadmap Management Engine | `claude/system/roadmap_management_prompt.md` v1.7 |
-| Backlog Management Engine | `claude/system/backlog_management_prompt.md` v1.19 |
+| Backlog Management Engine | `claude/system/backlog_management_prompt.md` v1.20 |
 | Design Gate Engine | `claude/system/design_gate_prompt.md` v1.13 |
 | Governance Preamble | `claude/system/shared/governance_preamble.md` v1.0 |
 | Shared Escalation Subroutine | `claude/system/shared/escalation_subroutine.md` v1.0 |
@@ -1407,9 +1407,9 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Shared Lock Recovery Procedure | `claude/system/shared/lock_recovery_procedure.md` v1.0 |
 | Shared Preflight Common Checks | `claude/system/shared/preflight_common.md` v1.1 |
 | Shared Publish Gate | `claude/system/shared/publish_gate.md` v1.1 |
-| Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.41 (+ `roadmap_prompt_appendix.md`) |
+| Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.42 (+ `roadmap_prompt_appendix.md`) |
 | Roadmap Engine Appendix | `claude/system/roadmap_prompt_appendix.md` v1.4 |
-| Release Engine Source | `claude/system/release_planning_prompt.md` v2.79 (+ `release_planning_prompt_appendix.md`) |
+| Release Engine Source | `claude/system/release_planning_prompt.md` v2.80 (+ `release_planning_prompt_appendix.md`) |
 | Release Engine Appendix | `claude/system/release_planning_prompt_appendix.md` v1.0 |
 | Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.25 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
@@ -1539,6 +1539,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.288 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-79 and ST-89 (BLG-GOV-439, BLG-GOV-396) — 3 governance file(s) bumped.** `release_planning_prompt.md` v2.79→v2.80; `backlog_management_prompt.md` v1.19→v1.20; `roadmap_prompt.md` v9.41→v9.42. Source-prompt lines and §14 rows updated; §14 self-row and header 4.287→4.288. Authority: Head of Specs Team with the PMO Lead and FinOps & Resource Architect, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.287 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-88 (BLG-GOV-394) — 1 governance file(s) bumped.** `post_ship_closure.md` v2.57→v2.58. Source-prompt lines and §14 rows updated; §14 self-row and header 4.286→4.287. Authority: Head of Specs Team with the Director of HR, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.286 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-85 (BLG-GOV-381) — 1 governance file(s) bumped.** `post_ship_closure.md` v2.56→v2.57. New `post_ship_closure_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.285→4.286. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.285 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-86 (BLG-GOV-383) — 1 governance file(s) bumped.** `release_planning_prompt.md` v2.78→v2.79. New `release_planning_prompt_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.284→4.285. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |

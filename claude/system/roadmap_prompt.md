@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 9.41
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — history rows are computed read-only and appended at STEP 9; the effort-weighted script takes `--window`); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-34, BLG-GOV-200 — STEP 7.1 takes the Skill-Silo reading and trend from `scripts/skill_silo_trend.py` and its per-rebalance record); prior — 2026-12-14 (sprint execution `2026-12-10__release-v9.19` ST-40, BLG-GOV-433 — STEP 8.1 option (a): the release section lists committed items as table rows, which Release Planning §1.4c step 1c seats); prior history retained — see prior entries in version control
+**Version:** 9.42
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — §7.3 reports P3-parked beside the ready-pool gap); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — history rows are computed read-only and appended at STEP 9; the effort-weighted script takes `--window`); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-34, BLG-GOV-200 — STEP 7.1 takes the Skill-Silo reading and trend from `scripts/skill_silo_trend.py` and its per-rebalance record); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -604,7 +604,7 @@ Distinct from §7.1/§7.2 (story shape and role concentration): tracks whether t
 
 **Method:**
 1. Read `claude/roadmap/ready_pool_history.md` (BLG-GOV-374, v9.35). Release Planning §1.4c appends one row per release. **Missing row:** if the newest release with a Release Planning `run_manifest.md` has no row, read that manifest's Scope Construction `**Result:**` line, append the row in the file's own format, and record the fallback in `run_manifest.md`. Never record "not re-measured".
-2. The gap is ready-pool days minus the capacity band's upper bound (the file's `Gap` column). A positive gap that grows release-over-release means the pool is outpacing what any single release can select.
+2. The gap is ready-pool days minus the capacity band's upper bound (the file's `Gap` column). A positive gap that grows release-over-release means the pool is outpacing what any single release can select. From the first P3-split row (ST-79, BLG-GOV-439) the pool excludes P3-parked items, so also report that row's `P3-parked` items and days and their change; growth there is backlog growth that the gap no longer shows.
 3. **Mandatory review trigger:** if the gap has increased release-over-release for **3 or more consecutive releases**, the Product Owner and Head of Specs Team must jointly decide at this rebalance between (a) raising the confirmed capacity band, (b) a secondary prioritisation pass within the P3 tier (sub-tiering), or (c) an explicit documented decision that the gap is acceptable. Record the decision and rationale in `decision_log.md`.
 4. Below that threshold: advisory only. Note the gap and trend in `## STEP 8`.
 

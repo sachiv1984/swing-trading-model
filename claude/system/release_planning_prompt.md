@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.79
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — split into a core and `release_planning_prompt_appendix.md`); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — §1.4c step 1d seats items the prior closure names for this release (LL-v9.20-Release-02); not-ready exclusions are re-read each run (LL-v9.20-Release-01)); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — §-1.2 stops for Product Owner confirmation when the prior closure asked for a rebalance first and none has run (LL-v9.19-Release-01)); prior history retained — see prior entries in version control
+**Version:** 2.80
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439; ST-89, BLG-GOV-396 — §1.4c counts only P3-next in the ready pool; §1.3a reads two more scan sections); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — split into a core and `release_planning_prompt_appendix.md`); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — §1.4c step 1d seats items the prior closure names for this release (LL-v9.20-Release-02); not-ready exclusions are re-read each run (LL-v9.20-Release-01)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/release_planning_prompt_appendix.md` — Part A: STEP 5 to 10 (mandatory). Part B: the full wording and rulings behind the rules cited as "Appendix B §…". Where Part B and this file differ, this file governs.
@@ -570,7 +570,9 @@ Use its output instead of reading each item's fields by eye. It always exits 0: 
 
 **Read Appendix B §1.3a before the first gate edit of a run,** and whenever a list item does not fit the table: it has the full bounds, the rulings and worked examples.
 
-`BLG-GOV-373`'s known-false-positive allow-list for the script stays a complementary, optional fix. It is not a precondition for these edits.
+**Explicitly ungated and known non-gate dates (ST-89, BLG-GOV-396).** Read both of these scan sections in the same pass:
+- **"explicitly ungated":** items whose gate field reads `None` or `N/A`. They are not gated, so count them in the ready pool like any other item. Record the count in `run_manifest.md`.
+- **"known non-gate date(s)"** (`BLG-GOV-373`'s allow-list, in `scripts/scan_backlog_gate_conditions.py`): review each entry flagged `REVIEW DUE`, or `not in the item's current gate`. Either keep it with a new review date or raise its removal. This engine cannot write `scripts/`, so file either outcome as a backlog item (STEP 4) and record it in `run_manifest.md`; write "none due" if no entry is flagged.
 
 ### 1.4a Perennial-Return Check (Advisory — triggers PO active disposition)
 
@@ -613,6 +615,11 @@ A **within-sprint date gate** is a gate whose clearing date falls on or after sp
 
 **When this applies:** the ready pool (ungated items per §1.3a) totals more estimated days than the upper bound of this cycle's confirmed capacity band.
 
+**P3 split (ST-79, BLG-GOV-439).** Ready P3 items carry a `**P3-tier:**` field, set only by `groom backlog` (`backlog_management_prompt.md` STEP 3.6): `next` (P3-next, capped at 2 × the standing capacity band's upper bound, in days) or `parked` (P3-parked). A P3 with no field, and any P4, counts as parked.
+- **Ready pool = ready P1 + ready P2 + P3-next**, plus any other item seated by steps 1a–1d. Report P3-parked separately, in items and days; never add it to the pool, the leftover or the gap.
+- Steps 0–1d ignore the tier: a parked item that they name is seated as usual. Step 2 draws from P3-next only. If P3-next runs out before capacity is filled, continue step 2 from P3-parked and record it.
+- If no P3 carries the field (no `groom backlog` has run since the split), count every ready P3 as before and record that the split was not yet in use.
+
 **Selection method (canonical).** Within every step, select in ascending backlog-ID order while capacity remains, unless it says otherwise. Steps 1a–1d never seat a gated or not-ready item, and each seat is recorded in `run_manifest.md` with its step. The Product Owner may leave one of their items out with a dated reason there, as a §1.4c override.
 0. **Programme-phase hold:** first read every `### Programme plan — <name> (DL-xxx)` subsection under `current_roadmap.md` §3. Hold out every P2 or P3 item listed in a phase whose provisional release is later than this one. A held item is seated early only with a dated Product Owner reason. P1 items are never held. The hold applies to every later step. Record the held items and phases.
 1. **P1, then P2:** all ready P1 items, then all ready P2 items, before any P3.
@@ -626,9 +633,9 @@ A **within-sprint date gate** is a gate whose clearing date falls on or after sp
 
 **Not-ready list re-read (LL-v9.20-Release-01):** re-read every item this run excludes as not ready against its current text. A reason copied from a prior `run_manifest.md` is reused only once confirmed.
 
-**Record in `run_manifest.md`:** the ready-pool size (items/days), the capacity band used, and a one-line statement that this method was applied (e.g. "category-balanced, oldest-first, P2-first selection from a 74-item/~65.05-day ready pool").
+**Record in `run_manifest.md`:** the ready-pool size (items/days), the P3-parked items and days excluded from it, the capacity band used, and a one-line statement that this method was applied (e.g. "category-balanced, oldest-first, P2-first selection from a 74-item/~65.05-day ready pool").
 
-**Append the ready-pool history row (BLG-GOV-374, v2.65).** In the same run, append one row for this release to `claude/roadmap/ready_pool_history.md`, in that file's format, whether or not the pool exceeds the band: pool, selected and leftover (items and days, as on the `**Result:**` line), the capacity ceiling, the gap, Δ leftover, rolling Δ and runway. Do not edit earlier rows. If a row for this release exists (a resumed run), do not append: confirm it matches this run's `**Result:**` line and record any mismatch in `run_manifest.md`.
+**Append the ready-pool history row (BLG-GOV-374, v2.65).** In the same run, append one row for this release to `claude/roadmap/ready_pool_history.md`, in that file's format, whether or not the pool exceeds the band: pool, selected and leftover (items and days, as on the `**Result:**` line), the capacity ceiling, the gap, Δ leftover, rolling Δ and runway, with `P3-parked: <items> / <days>` opening the Source cell. Do not edit earlier rows. If a row for this release exists (a resumed run), do not append: confirm it matches this run's `**Result:**` line and record any mismatch in `run_manifest.md`.
 
 **Not a hard gate:** the Product Owner may override the method for a cycle. Record the override and its reason in `run_manifest.md`.
 

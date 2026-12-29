@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.19
-**Last Updated:** 2026-11-03 (post-ship closure `2026-10-29__release-v9.14` STEP 8, immediate lessons-learnt action LL-v9.14-Release-04 — STEP 0 loads the latest Release Planning `run_manifest.md`'s archive-at-groom list; STEP 1 classifies each listed item explicitly); prior — 2026-09-19 (post-ship closure `2026-09-15__release-v9.5` follow-up, Head of Specs Team direct action — STEP 1.5 Type 4 now also matches idea-intake `## Idea Intake <window> — Promoted-Backlog Disposition` staging sections; STEP 6.2 gains a section-heading-preservation check); prior — 2026-09-09 (post-ship closure 2026-09-07__release-v9.2 outstanding-actions resolution, Head of Specs Team direct action — §1.2 gains a Gate-Inheritance Field-Completeness Scan, LL-v9.2-Closure-01, closing the BLG-FEAT-92 4-cycle manual-reconciliation friction item); prior history retained — see prior entries in version control
+**Version:** 1.20
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — new STEP 3.6 sets the P3 tier); prior — 2026-11-03 (post-ship closure `2026-10-29__release-v9.14` STEP 8, immediate lessons-learnt action LL-v9.14-Release-04 — STEP 0 loads the latest Release Planning `run_manifest.md`'s archive-at-groom list; STEP 1 classifies each listed item explicitly); prior — 2026-09-19 (post-ship closure `2026-09-15__release-v9.5` follow-up, Head of Specs Team direct action — STEP 1.5 Type 4 now also matches idea-intake `## Idea Intake <window> — Promoted-Backlog Disposition` staging sections; STEP 6.2 gains a section-heading-preservation check); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -275,6 +275,21 @@ A named re-deferral resets the consecutive deferral count. If no re-deferral is 
 
 ---
 
+## STEP 3.6 — P3 Tier Review (ST-79, BLG-GOV-439)
+
+Ready P3 items are split so the ready pool counts only what a release could take. The tier is a `**P3-tier:** next` or `**P3-tier:** parked` line directly under the item's `**Priority:**` line. Only this step sets it. P1, P2 and P4 items, and gated or not-ready P3 items, carry no tier.
+
+1. **Cap:** P3-next holds at most 2 × the upper bound of the standing capacity band, in calibrated days (`claude/roadmap/workforce_capacity.md`; 2 × 28 = 56 days at v9.21). A one-cycle capacity change does not move the cap.
+2. **Ready P3 list:** run `python3 scripts/scan_backlog_gate_conditions.py`, and take the P3 items that are not gated or already resolved.
+3. **Leave P3-next:** remove the line from an item that shipped, was killed, became gated or changed priority. If the cap fell, move the newest-filed items to parked until the tier fits.
+4. **Enter P3-next:** fill the free days from parked and untagged ready P3 items in Release Planning §1.4c's order: round-robin across type categories, oldest-filed first. Skip an item that does not fit and try the next. Tag every remaining ready P3 `parked`. An item already in P3-next keeps its place until step 3 applies.
+5. **Product Owner swaps:** the Product Owner may move any item either way with a dated reason on the tier line. The cap still holds.
+6. **Report:** items and days in each tier, and the items moved, in the health summary (STEP 5) and the health report (§6.3).
+
+Parked is not killed: a parked item is still seated when Release Planning §1.4c steps 1a–1d name it, and STEP 3.5's deferral check still covers it.
+
+---
+
 ## STEP 4 — Promotion Shortlist
 
 For each item classified as **Promote Candidate**:
@@ -332,6 +347,7 @@ Blocked — stale blocker flagged: <n>
 Spec debt items — resolved: <n>
 Spec debt items — still open: <n>
 Priority misalignments flagged: <n>
+P3-next: <items> / <days> (cap <days>); P3-parked: <items> / <days>; moved: <n>
 Promotion candidates: <n>
 Ambiguous items resolved: <n>
 ```
@@ -343,6 +359,7 @@ Produce change plan:
 | `backlog.md` | Move to Closed section | BLG-xx | Complete — archive |
 | `backlog.md` | Add orphan flag | BLG-xx | No roadmap home or cycle activity |
 | `backlog.md` | Add stale blocker note | BLG-xx | Blocker not updated in 2+ cycles |
+| `backlog.md` | Set `P3-tier` | BLG-xx | STEP 3.6 — enters or leaves P3-next |
 | `backlog_archive.md` | Append | BLG-xx | Archiving completed item |
 
 If `--dry-run`: output health summary and change plan. Halt. Do not write.
@@ -394,7 +411,8 @@ For each Complete — Archive and Killed — Archive item, append:
 - Add orphan flags: `> ⚠️ **Orphan Notice:** No roadmap home or cycle activity detected. Review at next Roadmap Rebalance.`
 - Add stale blocker notes: `> ⚠️ **Stale Blocker:** Blocker status not updated in 2+ cycles. Owner review required.`
 - Update `**Last Updated:**` header field
-- Do not change item definitions, priorities, or descriptions — status and flags only
+- Set or remove `**P3-tier:**` lines per STEP 3.6
+- Do not change item definitions, priorities, or descriptions — status, flags and the P3 tier only
 
 **Section-heading preservation (v1.18):** an item block's boundary is the next `### ` heading, but a `## ` section heading (and its intro paragraph) can sit between two item blocks and belong to neither. When removing or relocating item blocks by splitting on `### `, that heading is swallowed as trailing text of the block before it. Before finishing, run `git diff claude/backlog/backlog.md | grep '^-## '` and confirm every removed `## ` heading was removed on purpose (an ephemeral section per STEP 1.5). Found live at `2026-09-15__release-v9.5` closure: archiving `BLG-FE-176` silently deleted the `## Idea Intake IW-20260914-01` heading that followed it; caught and restored the same session.
 
@@ -428,6 +446,13 @@ Note: This list is advisory only. No items are added to the roadmap by this engi
 ## Priority Alignment Notes
 
 <List of items with priority/roadmap misalignment, or "No misalignments found">
+
+## P3 Tiers
+
+| Tier | Items | Days | Moved in | Moved out |
+|------|-------|------|----------|-----------|
+| P3-next (cap <days>) | <n> | <days> | <IDs> | <IDs> |
+| P3-parked | <n> | <days> | <IDs> | <IDs> |
 
 ## Orphans Flagged
 
