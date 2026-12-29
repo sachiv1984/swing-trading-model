@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 3.107 | 2026-12-29 | ST-83 (BLG-GOV-379): split into this core and the new `execution_prompt_appendix.md` v1.0 (Part A: STEP 3.2 and STEP 4 to 8; Part B: full wording of the rules the core cites), so the core fits a single read (67,063 bytes; cap 68,500). No heading was dropped: each is in the core or reached from a pointer there. Past incidents and replaced longer wording moved to the end of the changelog, verbatim. |
 | 3.106 | 2026-12-29 | Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-78 (BLG-GOV-437): STEP 4 names `scripts/check_p1p2_acceptance.py`, run by `.githooks/pre-commit` and `backlog-item-integrity.yml` (PRs and pushes to `main`). It fails a new P0–P2 backlog item for the active cycle that no Merge Gate Confirmations section names, while the cycle is `Executing`; a dated `**Merge Gate row pending:**` line overrides it. No size baseline raised. |
 | 3.105 | 2026-12-29 | Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-77 (BLG-GOV-424): STEP -1.2A reads open and deferred records only, and the Global state mirror runs `scripts/archive_resolved_escalations.py` when an escalation resolves. Origin notes moved here, no size baseline raised. STEP -1.2A: "**Origin:** Post-ship closure `2026-09-14__release-v9.4` STEP 8 (`LL-v9.4-Release-Carry-02`, resolving the deferred patch first recorded at `2026-09-09__release-v9.3`'s own closure Phase 3 friction item). `shared_standards.md §16.4`'s SLA Breach Tracking halt applies once an escalation has been open 72h+ — but that check only runs *within* an active Sprint Execution invocation, and a non-blocking escalation (`blocks_execution: false`) correctly does not gate anything even after its own SLA breaches, so nothing surfaces the breach to a human until whatever session happens to touch the escalation next. `ESC-EXEC-20260910-01` sat ~26h past its own SLA due-by, crossing an entire Delivery Verification and Post-Ship Closure unhalted, before this gap was found." Global state mirror: "Origin: at `2026-10-08__release-v9.11`, `ESC-EXEC-20261008-01/02/03` were written only to the cycle files, and `-03` breached its SLA by about 5h with nothing surfacing it." |
 | 3.104 | 2026-12-22 | Post-ship closure `2026-12-17__release-v9.20` STEP 8, immediate lessons-learnt action (LL-v9.20-P4-02): §5.3 "Items Delegated and outstanding" lists each sealed `sprint_backlog.md` carry-forward row with its outcome, banners a carried item whose check was met, and gives each seal-named post-merge tracker a line naming the cycle and the ACs shipped (v9.20: `BLG-GOV-430` met but not bannered; `BLG-GOV-200` unlinked). Size budget headroom (shared_standards.md §11): precedent moved here verbatim from §5.3 "Met post-merge trackers bannered before the seal": "At `2026-11-06__release-v9.16`, `BLG-OPS-215`, `BLG-OPS-218`, `BLG-OPS-197` and `BLG-OPS-198` were all met in-cycle but stayed open until post-ship closure." The v9.20 instance behind this patch: `BLG-GOV-430` was met at sprint start but not bannered, and `BLG-GOV-200` had no link to this cycle. |
@@ -90,3 +91,234 @@ The prompt itself contains only the current version — full history is here.
 | 1.7 | 2026-03-10 | IMP-47/56: STEP -1.7 — temp file renamed to `.write_test`; STEP 0 — cleanup obligation added. IMP-44: §9.1 schema — `last_completed_substep` field added to ST item; §10.2 Sub-Item Resume rule added. IMP-20: STEP 5.0 added — delegation log outcome check (all delegation entries must have terminal status) required before Sprint_Complete is written. IMP-33: §13 Governance Invariants — "Ambiguity" definition block added. |
 | 1.5 | 2026-03-07 | **Pre-condition status check corrected (STEP -1.2).** Was checking for Release Planning states (`Committed`, `Validated`, `Published`) — corrected to `Sprint_Planning_Complete` (fresh run) or `Executing` (resume); `sprint_sealed = true` added as required condition. **Sprint backlog sealed check added (STEP -1.3).** Verifies `sprint_backlog.md` status = `Sealed` and no `[AWAITING SIGN-OFF]` fields remain — was absent in prior version. **`amended_backlog_slice_path` handling added.** §4 backlog slice source-of-truth rule added. STEP -1.1 extended: checks `amended_backlog_slice_path`; if present, uses that file as the authoritative scope; records the authoritative path for use throughout the run. STEP 0 updated: parses the authoritative slice (not hardcoded `stage4_backlog_slice.md`); records `backlog_slice_source` in `execution_state.json`. §7 write scope: amended backlog slice added to must-not-modify list. §9.1 schema: `backlog_slice_source` field added. §13 invariant added. **`Executing` status documented.** STEP 0 note: `Executing` is a valid intermediate status between `Sprint_Planning_Complete` and `Sprint_Complete`; Phase 4 may not be invoked while `Executing`. Guide updated separately (§4 lifecycle table, §12 cycle trigger table, §13 artefact register). **STEP numbering adjusted:** -1.1 now includes backlog slice source check; -1.2 status check; -1.3 sprint backlog sealed (new); former -1.3/-1.4/-1.5/-1.6 renumbered to -1.4/-1.5/-1.6/-1.7. |
 | 1.4 | 2026-03-06 | Prior version. |
+
+---
+
+## Text moved out of `execution_prompt.md` at v3.107 (2026-12-29, ST-83, BLG-GOV-379)
+
+Past incidents behind the rules, and longer wording that a shorter rule replaced. Verbatim. For reference only: the prompt and its appendix govern.
+
+### STEP 4 merge gate
+
+At `2026-11-11__release-v9.17`, EPIC-02's three stories were left `done` at its merge and had to be normalised at sprint close.
+
+Committing to that branch after its own PR has merged produces an orphaned commit that never reaches `main` via the merge diff — this was LL-v6.8-P3-01's root cause (all three EPIC branches in the v6.8 cycle received post-merge commits stranded on the now-inert branch, one of which required manual reconciliation at the next `run sprint` resume). The "Orphaned post-merge commit check (LL-v6.8-P3-01)" note above remains active as a secondary safety net (e.g. for commits made outside this flow), but this fix removes the routine cause of it firing.
+
+This mirrors the fix already applied to step 10a's `deviations_filed` write (LL-v9.0-P3-01) for the same underlying failure mode: a plain narrative instruction ("commit NOW") with no mechanical self-check is memory-dependent and can silently fail to fire. Found live at `2026-09-07__release-v9.2`: the mandatory persist commit for EPIC-04's merge was not made in the session that merged it — `execution_state.json` was left recording `pr_status: open` for an EPIC whose PR (#1599) had, in fact, already merged. The staleness was not caught by that session's own halt output; it was only caught at the *next* EPIC's session start, via the unrelated LL-v9.1-P3-01 PR-already-merged precondition check reading the same stale field for a different purpose — a downstream, differently-scoped check catching it instead of the primary control designed to prevent it. This read-back converts step 3a from memory-dependent to mechanically-checkable: if
+
+This step exists because a per-branch resolve deferred to each branch's own merge gate compounds: the conflict recurred 2 consecutive cycles with cost scaling up each time (10/11 branches at v7.7, 11/12 at v7.8) rather than down, because the prior cycle's identical deferred fix (v7.7 lessons learnt) was never applied. Resolving the shared-file drift incrementally, right after each merge, keeps each individual resolve small instead of letting it compound into a full-cycle scramble across every remaining branch at once.
+
+At `2026-10-29__release-v9.14`, these confirmations were recorded three different ways across 7 EPICs, and for EPIC-04 and EPIC-05 the human merge was the only record.
+
+(Root cause: v5.3 + v5.4 + v5.5 + v6.0 recurrence of stash-at-branch-switch pattern — AUD-2026-06-22-002.)
+
+This check exists because STEP 4's post-merge hard-gate halt does not itself prevent a session from continuing to commit governance-file changes (e.g. mid-session backlog filings) to an EPIC branch after that branch's PR has already merged — any such commit is stranded unless explicitly reconciled.
+
+### STEP 5 sprint close
+
+At `2026-10-29__release-v9.14`, ST-51 was deferred at planning as already met but never initialised, so the sealed record had no entry and Delivery Verification STEP 1 found the gap.
+
+Found at `2026-10-06__release-v9.10` ST-01: `backend/utils/strategy_parameters.py` moved to `backend/strategy_parameters.py` in `a352fc54` (PR #1915), but the old path was sealed into `execution_state.json` and `sprint_close.md` and was caught only at delivery verification.
+
+At `2026-11-03__release-v9.15`, ST-33 was returned on 2026-11-05 but `BLG-OPS-197` got its note only at sprint close a day later.
+
+At `2026-11-11__release-v9.17`, three of the 7 hand-summarised cells (EPIC-05, EPIC-02, EPIC-03) differed from the recorded `spec_references` and were corrected at Delivery Verification STEP 6.
+
+### 5.1 Delegation classification
+
+This sub-pattern was missing at `2026-07-30__release-v8.0`, causing 6 of 19 stories (32% of scope) to be initially recorded as stale `autonomous` at STEP 0, requiring mid-execution correction.
+
+This pattern was validated in v3.5 ST-01 (IT-06 Arc 3 integration — §13 gate cleared before Arc 3 backend implementation).
+
+### 5.1 — Mid-sprint reclassification (superseded longer wording)
+
+**Mid-sprint reclassification (LL-v2.3-EX-02):** If a story's classification changes after a delegation record has already been created (e.g., `delegated_frontend` → `autonomous` because the frontend delivery model changed, or `delegated_backend` → `autonomous` because spec ambiguity was resolved), update the delegation log entry **immediately**:
+- Set the entry's `Status` to `Cancelled` with a note stating the reclassification reason and new classification (e.g., "Reclassified to autonomous — frontend delivery model switched to engine per Product Owner authority 2026-03-26").
+- Update `execution_state.json` classification for the item.
+- Do **not** wait until STEP 5.0 to record this — in-flight updates prevent bulk rework at sprint close (same principle as LL-v2.2-EX-01).
+- If a new delegation record is created for the same item under the new classification, cross-reference the cancelled entry.
+
+### 5.3 Agent-mediated sign-off
+
+Confirmed live at `2026-08-11__release-v8.6`: 3 separate stories (ST-03/EPIC-02, ST-11+ST-12/EPIC-04, ST-24/EPIC-06) each had a first-pass "already verified"-class claim that was factually wrong, caught only by a second, independently-requested review pass — the ST-12 case shipped a real, unbounded cost-basis-drift bug into the PR because the first pass's "independently re-verified, conservative" claim was itself unsubstantiated.
+
+This codifies, as a standing rule, the ad hoc labeling convention already used successfully in the v7.8 cycle (agent-mediated, blank sign-off fields left for human completion) rather than leaving it a per-cycle judgment call carried unruled between cycles.
+
+This catches the mismatch at Sprint Execution time rather than surfacing it as a Tier 2 structural finding requiring an interactive counter-sign at the next Delivery Verification run (found live at `2026-09-09__release-v9.3`, `qa_evidence_EPIC-05.md`).
+
+### 5.3 — Quantitative claims in a sign-off (superseded longer wording)
+
+**Quantitative/"already verified" claim second-pass requirement (LL-v8.6-P3-01):** When an agent-mediated sign-off's own comments assert an independent quantitative re-verification (e.g. "re-verified the bound and found it conservative," "independently confirmed the count," "re-checked and it is correct") rather than a plain pass/fail against a documented criterion, that assertion must itself be evidenced in the sign-off comments — cite the actual calculation, count, or check performed, not just the conclusion. If it cannot be evidenced inline, do not rely on the first-pass sign-off alone: a second, differently-scoped review pass must confirm the specific quantitative claim before the item is marked cleared.
+
+### 7 Write scope
+
+This exception formalises a practice already in continuous use across `v8.1`–`v8.3` (see `prompt_change_log.md` this entry) — it does not expand what may be *decided*, only where a *finding* may be recorded.
+
+Retroactively ratifies ST-37/ST-38 at `2026-09-15__release-v9.5` (both writes traced to the sealed plan's "Within-EPIC only: workforce_capacity.md" note); the ruling extends to no other roadmap file.
+
+Replaces the per-cycle ruling used at v9.9 (ST-20) and v9.13 (RISK-02).
+
+Confirmed live at PR #1600 (`2026-09-08__release-v9.2`, EPIC-05): a duplicate "Appendix D" heading collision in `metrics_definitions.md` (found while executing ST-48) and a stale `execution_state.json` field from an unrelated, already-merged EPIC were both disclosed only via commit message with no documented rule on when that was sufficient — both would qualify under this threshold's commit-message-sufficient path.
+
+### 9.2 State update rule
+
+BLG-GOV-309 already required this for `completed_utc` and `blocked_since_utc`. At `2026-11-11__release-v9.17`, three EPIC-03 notes carried estimated times later than the PR merge they came before.
+
+### 10 Resumability
+
+Found at `2026-09-30__release-v9.9`: ST-33/ST-34 were still `not_started` with their `[EPIC-05]` commits already on `main`, so the unpatched resume rule would have re-executed both.
+
+### STEP -1 preflight
+
+A session that starts significantly behind origin risks re-deriving `execution_state.json` state and GitHub issues that already exist upstream (duplicate STEP 0 re-initialisation, duplicate issue creation) — this check must run before the "First action" read below, not only at STEP 4's merge-gate resume-sync, which fires too late to prevent the duplication.
+
+### 3.1.A step 2 — `spec_references` cases (superseded longer wording)
+
+2. **Spec_references policy (SC-03):** Populate `spec_references` in `execution_state.json` using this 4-case lookup:
+
+   | Case | Story type | Rule |
+   |------|-----------|------|
+   | A — Path verify | Any story | Verify each path exists on disk (file read or ls) before recording. Non-existent paths cause false traceability — record only resolving paths. (LL-v3.7-EX-03) |
+   | B — Documentation-creation | Primary deliverable IS a new/updated spec or doc artefact (API contract, metrics definition, schema spec) | Set `spec_references` to the created/updated artefact path — the artefact IS the governing spec. Also record path in `delivery_note` field. `spec_references = []` is non-compliant. (LL-v4.5-EX-02) |
+   | C — Test-authoring | Sole deliverable is a new test file; no prior canonical spec governs the work | Set `spec_references` to the created test file path. Do not leave empty with `notes: "no prior spec applicable"` — the file IS a traceable artefact. (OA-02) |
+   | D — CI/infrastructure | Sole deliverable is a CI/pipeline/tooling config change (e.g. `playwright.config.js`, workflow YAML) with no prior canonical spec | Set `spec_references` to the primary file changed — it is the de facto spec reference. (FI-P4-01 / DF-10) |
+   | E — No governing spec exists | Bug/correctness fix (backend or otherwise) with no prior canonical spec to cite and no new artefact created that would itself serve as one — e.g. a data-integrity or security fix verified only against its own stated acceptance criteria and a regression test | Set `spec_references: []`, `spec_reference_not_applicable: true`, and `spec_reference_not_applicable_reason` to a one-line rationale (e.g. `"bug fix, no prior canonical spec — verified via tests/test_x.py"`). This structured pair is the required signal — do not rely on freeform `notes` text alone. (Added v3.55, lessons_learnt_closure.md v6.8 Phase 4 friction item — replaces the undocumented `notes: "no prior spec applicable"` convention with a field Delivery Verification can check directly instead of re-deriving rationale from prose each time.) |
+
+   If none of the above cases apply and a governing spec exists: set `spec_references` to that spec path. `spec_references = []` should not occur for any story type covered by Cases A–E above.
+
+### 3.1.A step 3 commit rules
+
+This is distinct from LL-v6.8-P3-02 (which covers the engine's *own* STEP 4 merge causing a stray commit) — this precondition catches a *human*-initiated merge racing a live follow-up commit the engine doesn't yet know has been overtaken, found twice in one cycle at `2026-09-03__release-v9.1` (EPIC-02 PR #1536, EPIC-05 PR #1539) and reconciled after the fact both times via the LL-v6.8-P3-01 orphaned-post-merge-commit safety net. Checking here prevents the stranded commit rather than merely recovering from it.
+
+### 3.1.A step 3 — Never amend a pushed commit (superseded longer wording)
+
+> **Never amend a pushed commit (LL-v9.1-P3-02, extended v3.74 LL-v9.2-P3-02):** Once a commit has been pushed to the remote `exec/<cycle_id>/EPIC-xx` branch, a follow-up fix must be a **new** commit — never `git commit --amend` a commit already on `origin`. If `--amend` is used by mistake, git's non-fast-forward push rejection is a safety net, not a green light: resolve with `git reset --soft <original-sha>` + a fresh commit, never a force-push. Found twice in immediate succession at `2026-09-03__release-v9.1` (EPIC-01's `8be831f5`, EPIC-02's `15db3691`) — both caught by push rejection before any public history was rewritten, but the mistake itself is preventable rather than merely recoverable. **A second, distinct trigger path (found `2026-09-07__release-v9.2`): a failed intermediate `git commit`** (e.g. rejected by the commit-msg hook) leaves no new commit to amend — reaching for `--amend` in that state instead rewrites the message of, and can fold unrelated staged changes into, the most recent commit already on `origin`, even though the amend command gives no warning that its target predates the failed attempt. This guardrail applies identically regardless of *why* `--amend` was reached for: after a failed `git commit` attempt, the correct recovery is to fix the failure (e.g. the commit message format) and issue a **fresh** `git commit`, never `--amend` — there is no scenario in this workflow where amending a commit already on `origin` is the correct next step. If it happens anyway: the same recovery applies — `git reset --soft <original-sha>` + a fresh, correctly-scoped commit, never a force-push. (Confirmed live at `2026-09-07__release-v9.2`, EPIC-02's `2ca7b178`: caught before push via `git log`/`git show --stat`, recovered cleanly with no origin history rewritten.)
+
+### 3.1.A step 3 commit rules
+
+**Note (v6.9 post-ship closure correction):** this is enforced by a hard CI gate — "API Performance Baseline Drift Detection (ST-12)" in `.github/workflows/quality_gate.yml` — not merely an advisory; omission blocks the PR outright rather than being caught at post-ship STEP 6.
+
+This class of constant produced an undetected `git merge` collision in two consecutive cycles (v7.7, and v7.8 EPIC-01/EPIC-06 — identical shape) because two independently-cut branches each hardcoded the same wrong value against different baselines: the literal text matched, so `git merge` saw no conflict even though the value was wrong on both branches relative to the post-merge state. A stale-but-matching literal is invisible to `git merge`; only re-derivation catches it.
+
+### 3.1.A step 4 records
+
+At `2026-11-06__release-v9.16`, the ST-05 state commit `2d26da87` also committed two ST-06 deletions staged with `git rm`, which broke the production build and Playwright at that commit.
+
+Found at `2026-10-12__release-v9.12` ST-28: a `numpy` bump requiring Python ≥ 3.12 passed Playwright and installed locally under Python 3.14, but broke `ci-tests.yml` and the Render staging build on the pinned 3.11 from `2909e67e`. It surfaced only when the staging build failed during a delegated staging check (`BLG-TECH-24`).
+
+### 3.1.A step 10a
+
+This converts the "do not defer this write" instruction from memory-dependent to mechanically-checkable — mirroring the structural append-verification pattern already used elsewhere (`shared_standards.md §7.1`). Added after 12 of 27 stories at `2026-08-21__release-v9.0` reached STEP 5.1 still carrying `deviations_filed: false` despite the underlying deviation check having genuinely been completed — a pure write-timing miss caught only by STEP 5.1's own batch backstop, not by this step itself.
+
+Confirmed 3 times across 4 cross-cycle deviation consolidation reviews (`docs/governance/deviation_consolidation_review_*.md`) that a deviation resolved via a later, different story's own evidence does not automatically propagate back to its own tracking fields, because no prior step re-visited a pre-existing deviation's fields when a later story closes its root cause.
+
+### 3.1.A step 12 — `test_scenarios` roll-up (superseded longer wording)
+
+- **Roll-up backstop (LL-v8.4-P4-01):** Before sealing the EPIC (STEP 3.2.A), cross-check the EPIC-level `test_scenarios` array against the union of all its stories' own `spec_references` entries that are test files (`tests/` or `tests/e2e/` paths). If any such file is present in a story's `spec_references` but absent from the EPIC-level `test_scenarios` array, add it — do not leave `test_scenarios: []` at the EPIC level when a story's own `spec_references` already lists real, run test files. This catches the case where step 12 above was skipped for an individual story but the file was still correctly recorded at story level (found `2026-08-07__release-v8.4`, EPIC-01 — real Playwright/pytest coverage existed and was cited in `qa_evidence_EPIC-01.md`, but the EPIC-level rollup was never populated).
+      - **Re-trigger on post-seal edits (LL-v8.4-P4-01a, applied v8.6 after 1 cycle carried):** If a story's `spec_references` is edited *after* this roll-up check has already run once (e.g. during in-EPIC DoQ remediation, after the initial EPIC seal), re-run the cross-check before the EPIC's own DoQ sign-off completes — do not rely on the single initial-seal pass alone. Confirmed gap: `2026-08-11__release-v8.6` EPIC-03's `test_scenarios` array omitted `tests/e2e/saved-filters-calendar-view.spec.js`, added to ST-05's own `spec_references` only during a mid-EPIC remediation pass that ran after the initial roll-up check.
+      - **qa_evidence cross-check extension (LL-v9.0-P4-02):** The roll-up backstop above only cross-checks stories' own `spec_references`. This misses test files that were genuinely authored and run for an EPIC's stories but never entered into any story's `spec_references` (e.g. ops/infra-class stories that use `spec_reference_not_applicable` or list only supporting-doc references). Before EPIC seal, also cross-check the EPIC-level `test_scenarios` array against the "Test scenarios used" / "Scenarios run" line in that EPIC's own `qa_evidence_EPIC-xx.md` — if a real test file is named there but absent from `execution_state.json`'s `test_scenarios` array, add it. Confirmed gap: `2026-08-21__release-v9.0` EPIC-03's `test_scenarios` field was left as `[]` despite `qa_evidence_EPIC-03.md` itself listing 3 real, run test files (`tests/test_deploy_path_filter_drift_check.py`, `tests/test_staging_smoke_test.py`, `tests/test_wait_for_staging_deploy_live.py`) — a metadata-completeness gap, not a coverage gap, but one requiring cross-referencing two documents to catch at verification time instead of being visible from `execution_state.json` alone.
+
+### 3.1.A step 13 — Cross-spec selector check (superseded longer wording)
+
+13. **Cross-spec selector check (LL-v3.2-P3-02, SC-06):** Skip this check for governance-only and backend-only stories — no DOM changes are possible. For stories that **do** modify, replace, remove, or rename a DOM element (e.g. changes a component, removes a checkbox, renames a form field): scan all existing Playwright spec files in `tests/e2e/` for selectors targeting that element (by ID, data-testid, role, or class name). If stale selectors are found, update them in the same commit before pushing. Frontend EPICs retain the full scan requirement with no exceptions. **New always-visible text (LL-v9.16-P3-01, applied v9.16 post-ship closure):** when the story makes new text or interactive elements visible on every page (the app shell, sidebar or header), also grep `tests/e2e/` for unscoped `getByText` and `getByRole` locators that match that text, and scope them (for example to `main` or a test ID) in the same commit before pushing. The renamed-selector scan above does not find these. **Hidden, collapsed or moved text (LL-v9.17-P3-01, applied v9.17 post-ship closure):** apply the same grep to existing visible text that the story hides, collapses into a closed element, or moves to another part of the page. Update any spec that asserts that text where it used to be visible, in the same commit before pushing. **Scripted (ST-21, BLG-QA-268, v9.18):** run `python3 scripts/check_e2e_locator_collisions.py` on the staged diff (`commit-check` Check 13); it lists unscoped locators matching text the diff adds, removes or moves, and attributes it adds. Scope or explain each match; its docstring lists what it cannot see.
+
+### 3.1.A — Pre-met path (superseded longer wording)
+
+**Pre-met path (LL-v2.4-P4-02):** If an item's acceptance criteria were satisfied by work completed in a prior sprint (item classified `pre-met` or notes field records `AC pre-met on main`):
+- Verify by code review / prompt review that all AC items are still met on `main`.
+- Mark `status = done`, `acceptance_verified = true`, note the prior commit SHA where the work was done.
+- **A `qa_evidence_EPIC-xx.md` entry is still required.** Create or append an entry recording: what the pre-met item covers, how verification was conducted (code review / prompt review), and DoQ sign-off. Pre-met does not mean unverified — the QA evidence log must document the pre-met verification explicitly.
+- Deviation check applies: if the prior implementation diverges from the current sprint's spec, file a deviation.
+
+### 3.1.A — Reclassification backfill (superseded longer wording)
+
+**Reclassification backfill (CF-01):** If a story is reclassified from `delegated_frontend` to `autonomous` mid-sprint (per LL-v2.3-EX-02), the accepting engine must backfill `test_scenarios` in `execution_state.json` at the time of reclassification. `test_scenarios` must be populated with the test file paths (or set to `"pending — QA & Testing Owner to author before next sprint on this domain"` if no test files exist yet) before the story's QA evidence log entry is written. Do not proceed to STEP 3.2.A for the parent EPIC until `test_scenarios` is populated for all reclassified stories in that EPIC.
+
+### 3.1.B delegated work
+
+Found at `2026-10-06__release-v9.10` ST-18: `staging-smoke-test.yml` had failed its env check on all 126 prior runs because the `STAGING_API_URL` secret was never set. DEL-20261006-03 was raised without that check, which blocked the story for about 18h and needed an out-of-sprint P1 ops fix (`BLG-OPS-180`).
+
+### 3.1.B step 2a — Workflow viability (superseded longer wording)
+
+2a. **Workflow-viability pre-check for live-fire delegations (LL-v9.10-P3-01, applied v9.10 post-ship closure):** This applies whenever the delegated action is a live fire, a workflow dispatch or any other step that depends on a GitHub Actions workflow actually running, whatever the delegation class (including a Human-Delegation recorded under §3.1.D). Before raising the delegation record, run `gh run list --workflow <file> --limit 10 --json conclusion,createdAt` and record the workflow's most recent successful run (date and run ID), or "no success in last 10 runs", in the delegation record. If there is no recent success, find out why before handing the action to a human. If the cause is a missing secret, broken config or similar prerequisite, raise the prerequisite fix as part of the same delegation (or as a linked backlog item), not as a surprise after the first live attempt fails.
+
+### 3.1.B delegated work
+
+Unlike `completed_utc` (step 4b below, derived from a commit's own authored timestamp), there is no commit to anchor to at blocking time — this field's correctness depends on reading the actual current time at the moment of the write, not estimating it.
+
+This sub-path's own step list ends at "re-run Unblock detection"; it does not itself repeat the SHA-write rule, which made it easy to complete the in-session unblock and mark the item `done` without the SHA ever being recorded (found `2026-08-07__release-v8.4`, 3 items: ST-20/ST-21/ST-23 — all corrected same-session, see `lessons_learnt_cycle.md` Phase 3).
+
+### 3.2.A QA evidence
+
+The `Pass_with_deviation` grade has existed in `qa_evidence_template.md` since v1.13. This check makes sure it is applied before review, not after. Found at `2026-10-06__release-v9.10` EPIC-04: ST-18 (AC 1 narrowed) and ST-20 (AC 2 partly met) were graded `Pass`, and the agent-mediated DoQ pass returned Blocked on that basis, costing one extra review round.
+
+Found at `2026-10-16__release-v9.13`: ST-29 to ST-32 had ACs that only a run on `main` or production data could meet, and all four ended `Pass_with_deviation` with carried delegations.
+
+### 3.2.A — `Pass_with_deviation` self-check (superseded longer wording)
+
+**`Pass_with_deviation` self-check before requesting DoQ sign-off (LL-v9.10-P3-02, applied v9.10 post-ship closure):** Before requesting DoQ sign-off, scan every ST row of the consolidation block. Any row whose AC column, notes or evidence records a narrowed, partly-met or not-met acceptance criterion must be graded `Pass_with_deviation` (or `Fail`), never `Pass`. Its `Deviations` cell must name the tracking backlog ID, or the Owner ruling record when the ruling leaves no remainder (see `delivery_verification_prompt.md` STEP 2.3). **Exception, seal-marked post-merge ACs (LL-v9.13-P3-03, applied v9.13 post-ship closure):** an AC marked `post-merge` in the sealed sprint backlog, with its tracking backlog item named (`sprint_planning_prompt.md` STEP 6.2), is not narrowed by being unmet before merge. Grade the story on its in-sprint ACs. Record the post-merge part in `sprint_close.md` under "Items Delegated and outstanding" as planned, naming the tracking item. An unmet AC that was not marked at seal is still graded `Pass_with_deviation`.
+
+### 3.2.A QA evidence
+
+At `2026-11-03__release-v9.15`, `BLG-BE-204`, `BLG-FE-273` and `BLG-QA-251` were fixed on their EPIC branches but stayed open until post-ship closure, so the next Release Planning could have seated already-fixed P2 items.
+
+This closes the gap between "a check exists" (the skill) and "the check is mandatorily run at the moment it matters" — deferred at `2026-08-08__release-v8.5` Phase 3 lessons learnt, carried forward without a `prompt_change_log.md` entry for 2 consecutive cycles, applied now per `lessons_learnt_prompt.md` §3.7's recurrence-escalation rule rather than deferred a 3rd time.
+
+### 3.2.A — Same-EPIC testing-gap consistency (superseded longer wording)
+
+**Same-EPIC cross-story testing-gap consistency check (confirmed, AUD-2026-09-28-002 ruling — Head of Specs Team, resolves `ESC-CLOSE-20260928-01`):** Before completing DoQ sign-off for the EPIC, check whether any story in this EPIC filed a testing-gap backlog item for a given AC shape (e.g. "no test asserts the introduced prop's actual values/timing"). If so, confirm every other story in the same EPIC sharing that same AC shape either has equivalent test coverage or has its own equivalent backlog item filed — do not let a sibling story's identical gap go unfiled just because no independent review pass happened to catch it.
+
+### 3.2.A — Focus and timing ACs need a real CI run (superseded longer wording)
+
+**Environment-parity sub-clause for focus/interaction-timing ACs (LL-v8.3-P3-02):** A sandboxed or local pre-merge review pass is not a fully reliable predictor of real-CI Playwright outcomes for focus-restoration, focus-trap, and other interaction-timing behaviour specifically — confirmed at `2026-08-05__release-v8.3` ST-11, where a `Dialog.Content` focus-restoration assumption (Radix does not fall back to restoring `document.activeElement` without an explicit `onCloseAutoFocus` handler) passed sandboxed review but failed real GitHub Actions CI. For any AC in this sub-class (focus moves on open/close, keyboard-trap boundaries, debounce/throttle-gated interactions, animation-completion-gated state changes): step 1's "Check Playwright coverage" is not satisfied by a locally-authored-and-reviewed test alone — record in the DoQ sign-off comments that the specific scenario was **observed passing in a real GitHub Actions CI run** (not merely "coverage exists"), citing the run URL or commit SHA. If the PR has not yet had a real CI run at sign-off time, note this explicitly as a pending confirmation and re-check before merge — do not treat sandboxed-pass as sufficient for this AC sub-class specifically.
+
+### 3.2.A QA evidence
+
+Found live at `2026-09-15__release-v9.5` EPIC-04/ST-22 (`qa_evidence_EPIC-04.md` self-disclosed the ambiguity and resolved it in its own favour); that EPIC's autonomous-class sign-off should be treated as unconfirmed pending an actual Director of Quality's review.
+
+### 3.2.A — Autonomous DoQ sign-off class (superseded longer wording)
+
+**Autonomous DoQ sign-off class (BLG-GOV-19):**
+
+When all four of the following qualifying criteria are met, the engine may apply an autonomous DoQ sign-off without Director of Quality review. This class is defined to avoid unnecessary delegation blocks on pure governance or spec documentation EPICs where no behavioural verification is possible.
+
+**Qualifying criteria:**
+1. All stories in the EPIC have `delegation_class: autonomous`. **Verification-class sub-criterion (LL-v4.5-EX-01 — pre-planning sprint pattern):** Criterion 1 may be satisfied when all stories' VERIFICATION is by document inspection only (regardless of EXECUTION class), provided criteria 2–4 are also met. Applies when: the EPIC's primary deliverable is a governance or spec document; no observable UI behaviour, staging run, or live system interaction is required. Does not apply to EPICs with `delegated_backend` execution where the deliverable is a running system component.
+   **Live-interaction bar applies to the method actually used (BLG-GOV-335, v3.79; Head of Specs Team ruling, agent-mediated per §5.3, 2026-09-19):** "no ... live system interaction is required" is judged against the verification method the story *actually used*, not merely whether its AC permits a documentation-only fallback. If verification involved live system interaction (queries against a staging/production database, a live API call, a deployed-environment check) — even where the AC's own wording offered a no-live-access alternative — Criterion 1 is unmet and the EPIC takes the standard Director of Quality sign-off block. The engine may not resolve a borderline eligibility call in its own favour: where it cannot tell, treat Criterion 1 as unmet. A story that wants to stay autonomous-eligible takes the AC's no-live-access fallback path and decides that *before* verifying, not after.
+2. All AC is verifiable by code review alone — no observable UI behaviour, no staging run required, and no live system interaction
+3. No frontend-visible change is introduced by this EPIC — **detection rule (BLG-GOV-135):** if any story in this EPIC creates or modifies a file under `src/components/**` or `src/pages/**`, this criterion is automatically unmet and the autonomous class path is unavailable, regardless of Playwright test coverage
+4. Engine signer field is populated as "Sprint Execution Engine (autonomous class)"
+
+When all criteria are met, populate the sign-off block using the **BLG-GOV-19 template in `claude/system/templates/qa_evidence_template.md`**.
+
+If any criterion is not met, the autonomous class does not apply — the sign-off block must be completed by the Director of Quality. An EPIC signed off under the autonomous class is still subject to the STEP 4 merge gate; the Director of Quality may review and override at any time before merge.
+
+### 3.2.A — Reclassification counter-sign (superseded longer wording)
+
+**Reclassification counter-sign rule (BLG-GOV-14 / LL-v2.3-EX-02):** When a story was originally classified `delegated_frontend` and has been reclassified to `autonomous` per LL-v2.3-EX-02, but the EPIC as a whole introduces frontend-visible changes (UI rendering, interaction behaviour, or page routing), the autonomous class sign-off is insufficient for that EPIC. Director of Quality counter-sign is required at STEP 5 sprint close, in addition to the engine sign-off. Record the counter-sign as a second sign-off block in `qa_evidence_EPIC-xx.md` and confirm in `sprint_close.md`.
+
+### 3.2.B open PR
+
+Do not run an ad hoc `grep` instead of the script — the prose-advisory form of this check (a per-path manual grep) failed to prevent the same class of miss twice (v7.6/EPIC-07, v7.8/EPIC-06) because it relied on the agent remembering to run it correctly on every new path under multi-file endpoint-addition load; the script removes that judgment call by checking every `openapi.yaml` endpoint in one deterministic pass with a hard exit code.
+
+Found live at `2026-09-30__release-v9.9`: EPIC-02's branch was cut on top of the EPIC-04/EPIC-05 linear history, so merging PR #1886 also put 19 other-EPIC commits on `main` without their own merge gate.
+
+Found at `2026-10-12__release-v9.12`: three merge-gate confirmation commits (`aab25c49` on EPIC-02, `f1c0adb7` and `370b73d3` on EPIC-03) landed on branches whose PRs had already merged, and were recovered only by the STEP 4 orphaned post-merge commit check.
+
+### 9.1 — Schema (superseded longer wording)
+
+Schema: `claude/system/schemas/execution_state_schema.json` — read this file when creating `execution_state.json`. `backlog_slice_source` records the exact authoritative backlog slice path used; set at STEP 0 (used by Delivery Verification to confirm scope provenance). `spec_references` exemption: when `spec_reference_not_applicable: true` (with `spec_reference_not_applicable_reason` populated — see STEP 3.1.A Case E), `spec_references: []` must NOT be flagged as a traceability gap by completion condition checks or delivery verification. Legacy records written before this field existed may instead carry `notes` containing exactly `"no prior spec applicable"` — Delivery Verification honours both forms.
+
+### 3.1.A steps 4c and 4d — CI conclusions (superseded longer wording)
+
+4c. **Playwright CI conclusion before `done` (LL-v9.10-P3-03, applied v9.10 post-ship closure):** If this story adds or changes a Playwright spec under `tests/e2e/`, record the branch's Playwright workflow conclusion for this story's commit before setting `status: done`. Run `gh run list --branch exec/<cycle_id>/EPIC-xx --workflow playwright.yml --limit 1 --json headSha,conclusion,databaseId` and confirm `headSha` matches the SHA from 4a. If the conclusion is `success`, record the run ID in the story's `notes`. If it is `failure`, the story is not `done`. Fix it first. If the run is still pending, set `done` with a `ci_pending: <run id>` note, which STEP 3.2.A must clear before DoQ sign-off is requested. Playwright runs only in CI, so a locally reviewed spec is not evidence that it passes.
+
+4d. **Every CI workflow's conclusion for the story's SHA, not only Playwright (LL-v9.12-P3-01, applied v9.12 post-ship closure):** Step 4c covers `playwright.yml` only. Before setting `status: done`, also list every workflow run for this story's pushed SHA: `gh run list --branch exec/<cycle_id>/EPIC-xx --commit <sha> --json workflowName,conclusion,databaseId`. Whenever the commit touches `backend/**` or `requirements*.txt`, `ci-tests.yml` (the CI Pytest Suite) must have concluded `success` before `done`. Apply 4c's handling: `failure` means the story is not `done`; pending means `done` with a `ci_pending: <run id>` note that STEP 3.2.A must clear before DoQ sign-off. Record any other failed workflow in the story's `notes` and resolve it the same way. A local venv is not evidence: it may run a different Python from the pinned runtime.
+
+### 3.1.A step 3 — Derived constants (superseded longer wording)
+
+> **AST-derivable hardcoded constant re-derivation check (structural fix, OA-5 post-ship closure 2026-07-24__release-v7.8):** If this commit hardcodes a literal count/total/constant that mirrors a value also mechanically derivable from a script or AST scan of the codebase (e.g. `src/pages/SystemStatus.js`'s `Tests {totalTests || 'N'} endpoints` fallback count per CLAUDE.md §2, or any similar count-of-X literal kept in sync with a source of truth it summarises), do not assume the value carried over from this branch's cut-from-main baseline is still correct — re-derive it fresh (re-run the script/count against the current codebase) immediately before this commit, and again immediately before opening the PR if `main` has moved since. `git merge` cannot see a stale literal that matches on both branches.
+
+### 10 — Pushed-commit reconciliation (superseded longer wording)
+
+3a. **Pushed-commit reconciliation (ESC-CLOSE-20260930-02):** before resuming any `not_started` or `in_progress` item, run `git log --all --since <invoked_utc> --grep '\[ST-xx\]' --format='%H %aI %s'` for it (the `--since` filter excludes earlier cycles' reuse of the same ST number). If a matching commit exists, do not re-execute: verify its acceptance criteria against the pushed work, then write `status`, `commit_sha` and `completed_utc` per STEP 3.1.A steps 4a/4b and apply the §9.2 read-back. If the commit carries this story's ID under a different EPIC tag or reached `main` via another EPIC's PR, also record the CLAUDE.md §2 branch-matching deviation in `process_notes`.

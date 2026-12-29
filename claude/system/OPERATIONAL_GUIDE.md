@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.282
-**Last Updated:** 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-80 (BLG-QA-293) — `sprint_planning_prompt.md` v3.24→v3.25, `delivery_verification_prompt.md` v3.20→v3.21: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-82 and ST-87 (BLG-GOV-429, BLG-GOV-384) — `roadmap_prompt.md` v9.40→v9.41, `roadmap_prompt_appendix.md` v1.3→v1.4: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-78 (BLG-GOV-437) — `execution_prompt.md` v3.105→v3.106: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
+**Version:** 4.283
+**Last Updated:** 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-83 (BLG-GOV-379) — `execution_prompt.md` v3.106→v3.107, `delivery_verification_prompt.md` v3.21→v3.22: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-80 (BLG-QA-293) — `sprint_planning_prompt.md` v3.24→v3.25, `delivery_verification_prompt.md` v3.20→v3.21: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-82 and ST-87 (BLG-GOV-429, BLG-GOV-384) — `roadmap_prompt.md` v9.40→v9.41, `roadmap_prompt_appendix.md` v1.3→v1.4: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -888,7 +888,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.106)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.107) + `claude/system/execution_prompt_appendix.md` (STEP 3.2 and STEP 4 onward, plus the full wording of the rules the core cites)
 
 ### 8.1 Invocation
 
@@ -982,7 +982,7 @@ A PR may only be merged when all of the following are true:
 
 ## 9. Phase 4 — Delivery Verification
 
-**Source prompt:** `claude/system/delivery_verification_prompt.md` (v3.21)
+**Source prompt:** `claude/system/delivery_verification_prompt.md` (v3.22)
 
 Phase 4 is a **mandatory gate** between sprint close and the next planning cycle. It verifies that what was built matches what was scoped, specified, and accepted.
 
@@ -1296,6 +1296,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` | 6 | Head of Specs Team | Governance |
 | Sprint Planning Prompt | `claude/system/sprint_planning_prompt.md` | 6 | Head of Specs Team | Governance |
 | Sprint Execution Prompt | `claude/system/execution_prompt.md` | 6 | Head of Specs Team | Governance |
+| Sprint Execution Prompt Appendix | `claude/system/execution_prompt_appendix.md` | 6 | Head of Specs Team | Governance |
 | Post-Ship Closure Prompt | `claude/system/post_ship_closure.md` | 6 | Head of Specs Team | Governance |
 | Design Gate Prompt | `claude/system/design_gate_prompt.md` | 6 | Head of Specs Team | Governance |
 | Roadmap Management Prompt | `claude/system/roadmap_management_prompt.md` | 6 | Head of Specs Team | Governance |
@@ -1389,7 +1390,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.282 |
+| Version | 4.283 |
 | Last Updated | 2026-12-29 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1408,9 +1409,10 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Release Engine Source | `claude/system/release_planning_prompt.md` v2.78 |
 | Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.25 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.106 |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.107 (+ `execution_prompt_appendix.md`) |
+| Execution Engine Appendix | `claude/system/execution_prompt_appendix.md` v1.0 |
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.21 |
-| Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.21 |
+| Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.22 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
 | Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.56 |
 | Shared Standards | `claude/system/shared_standards.md` v3.43 |
@@ -1531,6 +1533,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.283 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-83 (BLG-GOV-379) — 2 governance file(s) bumped.** `execution_prompt.md` v3.106→v3.107; `delivery_verification_prompt.md` v3.21→v3.22. New `execution_prompt_appendix.md` v1.0 (§13 and §14 rows added). Source-prompt lines and §14 rows updated; §14 self-row and header 4.282→4.283. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.282 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-80 (BLG-QA-293) — 2 governance file(s) bumped.** `sprint_planning_prompt.md` v3.24→v3.25; `delivery_verification_prompt.md` v3.20→v3.21. Source-prompt lines and §14 rows updated; §14 self-row and header 4.281→4.282. Authority: Director of Quality with the Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.281 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-82 and ST-87 (BLG-GOV-429, BLG-GOV-384) — 2 governance file(s) bumped.** `roadmap_prompt.md` v9.40→v9.41; `roadmap_prompt_appendix.md` v1.3→v1.4. Source-prompt lines and §14 rows updated; §14 self-row and header 4.280→4.281. Authority: Head of Specs Team, agent-mediated per execution_prompt.md §5.3 (sprint execution). |
 | 4.280 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-78 (BLG-GOV-437) — 1 governance file(s) bumped.** `execution_prompt.md` v3.105→v3.106. Source-prompt lines and §14 rows updated; §14 self-row and header 4.279→4.280. Authority: Head of Specs Team (Sprint Execution Engine, ST-78 sealed AC). |

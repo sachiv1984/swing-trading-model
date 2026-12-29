@@ -36,7 +36,7 @@ These prompts are **not** always-on context. They are loaded by Claude Code when
 | `sync gh` | *(inline — see §4)* | Sync backlog slice to GitHub Issues |
 | `run audit` | `claude/audit.py` | Governance — lifecycle audit (every 3 cycles; output filed as `claude/cycles/<cycle_id>/audit_report_AUD-<date>.md` Class 3) |
 
-When a command is issued, **read the prompt file first**, then begin execution. Do not rely on memory of the prompt's contents from a previous session.
+When a command is issued, **read the prompt file first**, then begin execution. Do not rely on memory of the prompt's contents from a previous session. Where a prompt has a companion `*_appendix.md`, its Part A holds the later steps of the same routine: read those when the prompt's pointers say so. They are mandatory, not background.
 
 ---
 

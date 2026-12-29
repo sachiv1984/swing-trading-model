@@ -7,7 +7,8 @@ item. 16 of 21 bumps between AUD-2026-10-08 and AUD-2026-11-03 did not, and
 execution_prompt.md and release_planning_prompt.md kept growing. This script
 makes the budget a CI check instead:
 
-  - a prompt under the 68,500-byte single-read cap fails if it crosses it
+  - a prompt (or its `*_appendix.md`) under the 68,500-byte single-read cap
+    fails if it crosses it
   - a prompt already over the cap fails if it grows past its entry in
     scripts/prompt_size_baseline.json
 
@@ -35,6 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE = os.path.join(ROOT, "scripts", "prompt_size_baseline.json")
 PATTERNS = [
     "claude/system/*_prompt.md",
+    "claude/system/*_appendix.md",
     "claude/system/post_ship_closure.md",
     "claude/system/shared_standards.md",
 ]
