@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T14:25:48Z",
+  "last_updated_utc": "2026-12-29T14:36:56Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1424,10 +1424,10 @@
     },
     "EPIC-06": {
       "title": "Test Suite Health",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
       "pr_number": 2516,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-22__release-v9.21/qa_evidence_EPIC-06.md",
       "test_scenarios": [
@@ -1450,7 +1450,7 @@
         "ST-54": {
           "title": "Validate the shared Playwright mocks against the OpenAPI response schemas in CI",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2464,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1477,7 +1477,7 @@
         "ST-55": {
           "title": "Mutation-test the P&L, FX and exit paths and refresh the strategy-rule traceability matrix",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2466,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1503,7 +1503,7 @@
         "ST-56": {
           "title": "Cut fixed waits, record shard durations, triage skips and open QA items, and file the test-health report",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2467,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1529,7 +1529,7 @@
         "ST-57": {
           "title": "Regenerate the state-changing action inventory from a full-suite call log",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2465,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1554,7 +1554,7 @@
         "ST-58": {
           "title": "Keep the state-changing action inventory in step with the code",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2470,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1580,7 +1580,7 @@
         "ST-59": {
           "title": "Assert the Post-Trade Debrief button text colour directly",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2468,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1603,7 +1603,7 @@
         "ST-60": {
           "title": "Stop the frontend route check passing a literal path through a parameter route",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2469,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1627,7 +1627,7 @@
         "ST-61": {
           "title": "Test that live signal generation gives no entry signals for an unknown market",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2472,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1652,7 +1652,7 @@
         "ST-62": {
           "title": "Rebalance the Playwright shards: shard 1 sets the E2E critical path",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2473,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1679,7 +1679,7 @@
         "ST-63": {
           "title": "Stub the backoff sleep in the retry tests instead of sleeping for real",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2471,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1704,7 +1704,7 @@
         "ST-64": {
           "title": "Add pytest --durations output to the CI Pytest Suite",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2474,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1728,7 +1728,7 @@
         "ST-65": {
           "title": "Suppress the ⌘K tip toast in Playwright by default",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2475,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -1751,7 +1751,7 @@
         "ST-66": {
           "title": "Cover the Strategy Benchmark unmapped exit-reason fallback in the Trade Log contrast scan",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2476,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-06",
@@ -2426,10 +2426,10 @@
       "EPIC-01",
       "EPIC-04",
       "EPIC-05",
-      "EPIC-07"
+      "EPIC-07",
+      "EPIC-06"
     ],
     "epics_pending": [
-      "EPIC-06",
       "EPIC-08"
     ],
     "all_merged": false

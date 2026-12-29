@@ -43,5 +43,5 @@ Last Updated: 2026-12-29
 ## Merge Gate Confirmations
 
 - **QA sign-off and Product Owner acceptance:** given by the user, holding both roles, in session 2026-12-29, for PR #2516 at `5f982f02c`, with the instruction to merge. The agent-mediated reviews are PR comments 8188192008 and 8188644664 (both Approved with Comments after fixes)
-- **Merge:** pending
+- **Merge:** PR #2516, 2026-12-29T14:36:45Z, merge commit `c5b373d6b`, run by the engine under the user's GitHub account (sachiv1984) at the user's request. Every check had passed on the merged head `b596fb0bb`
 - **P1/P2 found defects filed during this EPIC:** BLG-FE-378 (P2) — the Prospective Heat Calculator never shows a result; it has been so since March 2026. The user was told before the merge that it stays open and is not fixed here, and then gave acceptance
