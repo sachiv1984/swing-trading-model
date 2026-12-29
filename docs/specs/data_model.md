@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.89
-**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — DS-09 and the provenance columns no longer cite the retired metric and endpoint; no schema change); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation: §2.4 of the SI-02 definition is corrected, the roadmap copy is not yet; no schema change); prior — 2026-12-29 (ST-44, EPIC-05, v9.21, BLG-BE-186 — DS-51: production back-fill confirmed; no schema change); prior history retained — see prior entries in version control
+**Version:** 2.90
+**Last Updated:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation tracked by BLG-SPEC-251); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — DS-09 and the provenance columns no longer cite the retired metric and endpoint; no schema change); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation: §2.4 of the SI-02 definition is corrected, the roadmap copy is not yet; no schema change); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -1227,7 +1227,7 @@ Two approaches exist for handling `trade_plans.position_id` nullability against 
 
 `current_roadmap.md`'s SI-02 gate condition (1) still counts linked trade plans with `JOIN trade_plans tp ON th.id = tp.position_id`. Per the relationship above, `trade_plans.position_id` holds a `positions.id`, so that query compares unrelated ids and always returns 0. The correct join is `tp.position_id = th.position_id`; joining through `positions` gives the same count.
 
-`docs/specs/metrics/si02_drift_score.md` §2.4 is the canonical definition and carries the corrected query since its v1.4 (2026-12-29). `current_roadmap.md` is outside Sprint Execution's write scope, so the next roadmap rebalance replaces the query there.
+`docs/specs/metrics/si02_drift_score.md` §2.4 is the canonical definition and carries the corrected query since its v1.4 (2026-12-29). `current_roadmap.md` is outside Sprint Execution's write scope, so `BLG-SPEC-251` tracks replacing the query there.
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: Accepted — 2026-07-27 (agent-mediated; documentation-only, no schema change, behaviour verified against `backend/services/position_service.py` and `tests/test_position_trade_plan_link.py`)
@@ -4445,6 +4445,6 @@ WHERE context->>'backfilled' = 'DEL-20261224-04';
 
 ---
 
-**Document Version:** 2.89
+**Document Version:** 2.90
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation updated (v2.88); ST-71, BLG-SPEC-211 — retired thesis endpoint and metric (v2.89))
+**Last Review:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation updated (v2.88); ST-71, BLG-SPEC-211 — retired thesis endpoint and metric (v2.89); ST-67 — deviation tracked by BLG-SPEC-251 (v2.90))

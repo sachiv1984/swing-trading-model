@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-259); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-258); prior — 2026-12-29 (session — 1 new item(s) added: BLG-SEC-54; BLG-BE-257 connection clue noted); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 3 new item(s) added: BLG-SPEC-251, BLG-SEC-55, BLG-BE-260); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-259); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-258); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8685,6 +8685,28 @@ A stored v1.1 production debrief says a manual exit came "before the trailing st
 
 ---
 
+### BLG-SPEC-251 — Replace the SI-02 gate query in the roadmap with the corrected join
+**Priority:** P2 (Medium)
+**Type:** Spec Debt (correctness)
+**Owner:** Product Owner
+**Source:** ST-67 (EPIC-07, v9.21, `BLG-SPEC-249`); filed with the user's approval — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`current_roadmap.md` §5's SI-02 gate condition (1) still counts linked trade plans with `th.id = tp.position_id`. That compares a trade id with a position id, so it always returns 0. ST-67 corrected the canonical query in `docs/specs/metrics/si02_drift_score.md` §2.4, but Sprint Execution may not edit the roadmap. The gate is not met either way: the corrected count was 5 on production on 2026-12-29, against a threshold of 20.
+
+**Scope**
+- Replace the query in the SI-02 gate text with the one in `si02_drift_score.md` §2.4, or point to it
+- Mark readings taken with the old query as wrong-join readings; do not rewrite them
+- Remove the "Known deviation — roadmap gate query" note from `docs/specs/data_model.md`, or mark it resolved
+
+**Acceptance Criteria**
+- No live gate text in `current_roadmap.md` tells the reader to join on `th.id = tp.position_id`
+- The next SI-02 reading uses the corrected query
+
+---
+
 ### BLG-GOV-439 — Split P3 into P3-next and P3-parked so the ready pool counts only what a release could take
 **Priority:** P2 (Medium)
 **Type:** Governance / Prompt change
@@ -9438,6 +9460,27 @@ A clue from the user's endpoint test the same day (`POST /test/endpoints`, stagi
 
 ---
 
+### BLG-SEC-55 — Correct the Alpaca key names in the rotation steps and settle the rotation interval
+**Priority:** P2 (Medium)
+**Type:** Security / Documentation
+**Owner:** Cybersecurity & Trust Lead
+**Source:** ST-69 (EPIC-07, v9.21) code review; filed with the user's approval — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`docs/ops/alpaca_key_rotation_policy.md` and `docs/specs/api_contracts/alpaca_integration_contract.md` tell the operator to set `ALPACA_API_KEY` and `ALPACA_API_SECRET`. The backend reads `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY`. Someone following the steps would update variables nothing reads, then revoke the key in use, and market data and news would stop. The documents also disagree on the interval: 90 days (`alpaca_key_rotation_policy.md`, `external_api_credential_inventory.md`) or 12 months (`api_key_rotation_policy.md`, `api_key_security_register.md`, `api_key_rotation_and_audit_schedule.md`).
+
+**Scope**
+- Use the real variable names in both documents
+- Cybersecurity & Trust Lead decides the interval; every document listed above states it
+
+**Acceptance Criteria**
+- A grep of `docs/ops`, `docs/security` and `docs/specs/api_contracts` for `ALPACA_API_KEY` or `ALPACA_API_SECRET` finds no instruction to set them
+- All five documents give the same rotation interval, with the decision dated
+
+---
+
 ### BLG-BE-258 — Make the System Status endpoint test safe to run and its result meaningful
 **Priority:** P2 (Medium)
 **Type:** Backend / QA tooling
@@ -9491,5 +9534,26 @@ Sector and industry must be typed by hand when adding a ticker, though the app c
 - Test: two banks, one from the starter list and one looked up, get the same sector name
 - Test: a switched-off ticker can be reactivated while Yahoo is refusing requests, and a refusal is never reported as "not found"
 - Playwright: a failed Reactivate shows an error message
+
+---
+
+### BLG-BE-260 — Send the monthly P&L summary through the fail-safe sampling wrapper
+**Priority:** P3 (Low)
+**Type:** Backend / Reliability
+**Owner:** Head of Engineering
+**Source:** ST-71 (EPIC-07, v9.21) code review; filed with the user's approval — 2026-12-29
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.22
+
+**Problem**
+`monthly_pnl_narrative_service.py` imports and calls `maybe_sample_output()` directly, after the paid model call and before the summary is stored. If that import failed, the request would fail and the summary would be lost. The other five AI features use `backend/utils/ai_sampling.py::sample_ai_output()`, which logs such a failure and carries on (`BLG-BE-151`, v9.11).
+
+**Scope**
+- Call `sample_ai_output()` instead
+- Add the feature to `tests/test_ai_sampling_failsafe.py`
+- Remove the exception from `ai_endpoints.md` §AI Output Boundary-Language Sampling Hook
+
+**Acceptance Criteria**
+- A test shows a failing sampling import leaves the monthly summary returned and stored
 
 ---
