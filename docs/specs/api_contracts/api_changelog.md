@@ -92,7 +92,7 @@ Rules:
 
 | Change | Details |
 |--------|---------|
-| Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary | Heading marks (`# `) are ignored by the §13.2 check, and bold, italic and heading marks by the journal summary's prescriptive scan (BLG-FE-376). |
+| Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary, POST /trades/{trade_id}/debrief, POST /reports/monthly-pnl/narrative | Every §13.2 language check ignores bold, italic, code, heading and quote marks, so a mark can't hide advice (BLG-FE-376). |
 
 ### ai_endpoints.md — v1.48 (UPDATED)
 

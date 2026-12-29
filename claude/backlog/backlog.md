@@ -9295,11 +9295,15 @@ BLG-FE-374 and BLG-FE-375 covered the chat and the daily briefing only. The AI J
 - Use the chat's text display (`AiText`) in the journal summary, and show a heading line as bold without its marks
 - Ignore heading marks in the §13.2 trading-change check, and all marks in the journal summary's prescriptive scan
 - Update the page specs and `ai_endpoints.md`
+- *(Added 2026-12-29 from the PR #2513 review, at the user's direction)* Use one shared mark-stripping function in every §13.2 language check, so the debrief, the monthly summary and the audit script read marked text the same way; cover quote marks, backticks and `_italic_` too
+- *(Added 2026-12-29, same review)* Use `AiText` for the debrief's focus area and the monthly summary
 
 **Acceptance Criteria**
 - Bold, italic and heading marks show as formatting in the journal summary, with paragraphs kept (Playwright SC-TH-AI-05)
 - A `#` that isn't a heading, such as "ranked #1", stays as written (unit test)
 - "# Widen your stop" fails every §13.2 check, and "You **should** exit early next time." fails the journal summary's (shared sentence set)
+- That sentence also fails the debrief's, monthly summary's and audit script's checks, and "> Widen your stop" and "`Widen` your stop" fail every §13.2 check (shared sentence set)
+- Bold and italic marks show as formatting in the debrief's focus area and the monthly summary (Playwright SC-DBF-11a, SC-MPN-12)
 
 ---
 

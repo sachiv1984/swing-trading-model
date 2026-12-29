@@ -117,6 +117,19 @@ test('SC-MPN-02: a stored summary from GET renders populated with no POST', asyn
   expect(posts).toHaveLength(0);
 });
 
+test('SC-MPN-12: bold, italic and heading marks show as formatting (BLG-FE-376)', async ({ page }) => {
+  await mockBase(page);
+  await mockNarrative(page, {
+    getData: () => narrative({ narrative: '# Your year\n\nYou closed **14 trades** at a *profit*.' }),
+  });
+  await gotoMonthlyTab(page);
+
+  const text = page.getByTestId('monthly-narrative-text');
+  await expect(text.locator('strong')).toHaveText(['Your year', '14 trades'], { timeout: 8000 });
+  await expect(text.locator('em')).toHaveText('profit');
+  expect(await text.innerText()).toBe('Your year\n\nYou closed 14 trades at a profit.');
+});
+
 test('SC-MPN-03: Generate shows the summary and when it was generated', async ({ page }) => {
   await mockBase(page);
   const posts = await mockNarrative(page);

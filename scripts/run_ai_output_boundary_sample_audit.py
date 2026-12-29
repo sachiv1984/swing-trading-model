@@ -80,11 +80,24 @@ _PREDICTION_PATTERNS = [
 _PREDICTION_RE = re.compile("|".join(_PREDICTION_PATTERNS), re.IGNORECASE)
 
 
+def _without_marks(text: str) -> str:
+    """The text as the live checks read it, or unchanged when the backend is
+    not there (BLG-FE-376)."""
+    sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
+    try:
+        from utils.ai_text_marks import without_marks
+    except ImportError:
+        return text
+    finally:
+        sys.path.pop(0)
+    return without_marks(text)
+
+
 def scan_prescriptive(text: str) -> bool:
     """True if prescriptive/directive phrasing is found (a §13.2 violation)."""
     if not text:
         return False
-    return bool(_PRESCRIPTIVE_RE.search(text))
+    return bool(_PRESCRIPTIVE_RE.search(_without_marks(text)))
 
 
 def scan_prediction(text: str) -> bool:
@@ -93,7 +106,7 @@ def scan_prediction(text: str) -> bool:
     forecast)."""
     if not text:
         return False
-    return bool(_PREDICTION_RE.search(text))
+    return bool(_PREDICTION_RE.search(_without_marks(text)))
 
 
 def _trading_change_check():

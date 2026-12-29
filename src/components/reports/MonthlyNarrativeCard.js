@@ -17,6 +17,7 @@ import { formatDistanceToNow } from "date-fns";
 import { X } from "lucide-react";
 import { base44, apiFetch } from "../../api/base44Client";
 import { Button } from "../ui/button";
+import AiText from "../ai/AiText";
 import { Skeleton } from "../ui/skeleton";
 import AiDisclaimer from "../shared/AiDisclaimer";
 
@@ -188,7 +189,7 @@ export default function MonthlyNarrativeCard({ year }) {
             data-testid="monthly-narrative-text"
             className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line"
           >
-            {current.narrative}
+            <AiText text={current.narrative} />
           </p>
         </div>
       ) : (
