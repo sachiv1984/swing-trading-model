@@ -3,7 +3,7 @@ Class: Planning Document (Class 4)
 Status: Active
 Release: v9.22
 Cycle: 2026-12-29__release-v9.22
-Last Updated: 2026-12-29 (created; Release Planning `2026-12-29__release-v9.22` STEP 3)
+Last Updated: 2026-12-29 (RISK-01 resolved: the repository stays public, Product Owner decision); prior — 2026-12-29 (created; Release Planning `2026-12-29__release-v9.22` STEP 3)
 
 ## Planning Decisions — v9.22
 
@@ -23,6 +23,7 @@ Last Updated: 2026-12-29 (created; Release Planning `2026-12-29__release-v9.22` 
 | Seat `BLG-TECH-31` and `BLG-FE-285` for their remainders only (0.15d each) | `moment` was removed at v9.19 ST-13. Trade History was themed at v9.17 ST-08. One test is left in each. | Release Planning Engine (Head of Specs Team role) | 2026-12-29 |
 | Calibrate the whole pool before selection | Six new one-tier raises (+4.00d, all seated): `BLG-BE-255`, `BLG-BE-257`, `BLG-BE-258`, `BLG-OPS-250`, `BLG-AI-51`, `BLG-AI-53`. Six carried raises (+3.05d, five seated). | Release Planning Engine (Head of Specs Team role) | 2026-12-29 |
 | Restate ACs on seven items | Listed in the slice header: out-of-date facts, remainders, and exact file names for the named-file rule. | Release Planning Engine (Head of Specs Team role) | 2026-12-29 |
+| Keep the repository public; no paid GitHub plan or spending (resolves RISK-01) | The Product Owner's words: "i dont want to pay so it will need to stay public". `BLG-OPS-245` (ST-57) is therefore scoped to a public repository: its paid-plan and spending-limit options are ruled out, and its documents describe a public repository. Sprint Planning applies this to the RISK-01 checklist entry in `cycle_summary.md`. | Product Owner (the user, in session) | 2026-12-29 |
 
 ### Sequencing decisions
 
