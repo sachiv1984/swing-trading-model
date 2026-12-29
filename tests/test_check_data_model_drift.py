@@ -209,6 +209,11 @@ def test_equivalent_forms_do_not_mismatch():
         ("timezone('utc', now())", "timezone('utc'::text, now())"),
         (None, None),
         ("NULL", None),
+        # ST-68 (v9.21, BLG-SPEC-207)
+        ("'NaN'::numeric", "'NaN'::numeric"),
+        ("'Infinity'", "'Infinity'::numeric"),
+        ("ARRAY[]::text[]", "'{}'::text[]"),
+        ("'{}'", "ARRAY[]::character varying[]"),
     ]
     for documented, live in pairs:
         assert normalize_default(documented) == normalize_default(live), (documented, live)
@@ -216,8 +221,36 @@ def test_equivalent_forms_do_not_mismatch():
 
 def test_different_defaults_mismatch():
     for documented, live in [("0", "1"), ("'open'", "'closed'::character varying"), ("'[]'", "'{}'::jsonb"),
-                             ("gen_random_uuid()", "uuid_generate_v4()"), ("'GBP'", "'gbp'::bpchar")]:
+                             ("gen_random_uuid()", "uuid_generate_v4()"), ("'GBP'", "'gbp'::bpchar"),
+                             # ST-68: special numerics and empty arrays still differ from real values
+                             ("'NaN'::numeric", "0"), ("'Infinity'::numeric", "'-Infinity'::numeric"),
+                             ("ARRAY[]::text[]", "'{a}'::text[]"), ("ARRAY[]::text[]", None)]:
         assert normalize_default(documented) != normalize_default(live), (documented, live)
+
+
+def test_comment_marker_inside_a_quoted_default_is_not_a_comment():
+    """ST-68 (v9.21, BLG-SPEC-207): `DEFAULT '--'` used to cut the line, so its
+    quote never closed and every later column was lost."""
+    fixture = """\
+## 1. Notes Table
+
+```sql
+CREATE TABLE notes (
+    id SERIAL PRIMARY KEY,          -- the owner's key, not the user's
+    placeholder TEXT DEFAULT '--',  -- shown when it's empty
+    label TEXT DEFAULT 'it''s -- here', rank INTEGER DEFAULT 3,
+    -- a whole-line comment, with a comma and an (open bracket
+    active BOOLEAN DEFAULT TRUE
+);
+```
+"""
+    assert parse_documented_defaults(fixture)["notes"] == {
+        "id": "nextval()",
+        "placeholder": "'--'",
+        "label": "'it''s -- here'",
+        "rank": "3",
+        "active": "TRUE",
+    }
 
 
 def test_column_absent_from_create_table_is_not_compared():

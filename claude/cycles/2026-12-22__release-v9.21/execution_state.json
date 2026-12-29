@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-22T22:22:57Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T11:17:17Z",
+  "last_updated_utc": "2026-12-29T11:20:02Z",
   "epics": {
     "EPIC-01": {
       "title": "Month-End Visibility and Frontend Fixes (build-and-ship)",
@@ -1741,7 +1741,7 @@
         "ST-68": {
           "title": "check_data_model_drift.py: strip SQL comments only outside quotes, and fix two default-normalisation false positives",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2479,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1757,7 +1757,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 3 done (each new case has a must-match and a must-differ pair; the bad sample has an apostrophe and an open bracket in comments); 17 done (default_mismatches is the only reader); 24 done (the real data_model.md still parses, existing test); others N/A (script only)."
         },
         "ST-69": {
           "title": "Correct the external API dependency register and credential inventory for Alpaca news and the inactive Stooq and Twelve Data fetchers",
@@ -1846,7 +1846,7 @@
         "ST-73": {
           "title": "Effort-weighted PVR weighs every hour-scale estimate at 0.15 days, including `M (~10 hrs)`",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2483,
           "branch": "exec/2026-12-22__release-v9.21/EPIC-07",
@@ -1862,7 +1862,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-29 pass A — 2 done (hours, minutes, ranges and the floor worked by hand in the tests); 7 done (roadmap_prompt.md does not restate the hour rule, so no governance prompt changes); 14 done (script output identical before and after for all five windows); others N/A (script and its table)."
         },
         "ST-74": {
           "title": "Open-position unrealised pnl uses a different basis from realised pnl",
