@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-81 — BLG-AI-54 filed); prior — 2026-12-29 (EPIC-06, v9.21 — 7 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-FE-379, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior — 2026-12-29 (session — 1 new item(s) added: BLG-GOV-448); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-BE-261); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-81 — BLG-AI-54 filed); prior — 2026-12-29 (EPIC-06, v9.21 — 7 new item(s) added: BLG-FE-377, BLG-FE-378, BLG-FE-379, BLG-QA-297, BLG-QA-298, BLG-QA-299, BLG-SPEC-252); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -9857,3 +9857,28 @@ Sector and industry must be typed by hand when adding a ticker, though the app c
 - A test shows a failing sampling import leaves the monthly summary returned and stored
 
 ---
+
+### BLG-BE-261 — Stop a failed index download from counting as a valid momentum ranking
+**Priority:** P2 (Medium)
+**Type:** Backend / Strategy Correctness
+**Owner:** Strategy Rules & System Intent Owner; Backend Engineering Patterns Owner
+**Source:** Found while checking BLG-BE-251 in production, cycle `2026-12-22__release-v9.21`; filing and P2 priority approved by the user — 2026-12-29
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.22
+
+**Problem**
+When SPY or FTSE data can't be downloaded, `generate_momentum_signals` (`backend/services/signal_service.py`) treats that market's regime as unknown and leaves its stocks out of the ranking, which is right for entry signals (`strategy_rules.md` §4.2.1). It then saves the shortened or empty ranking as a completed run. The month-end check (§8.4) reads "not in the ranking" as a reason to exit, so a download failure could recommend exiting holdings that still qualify. Exits need the user's confirmation. No case has been seen: SPY closed below its 200-day average on 11 to 22 December 2026, which explains the empty rankings then.
+
+**Scope**
+- Record with each momentum run which markets' regimes were measured, or record no completed run for a market whose regime is unknown
+- Have the month-end check treat a market with an unknown regime as having no ranking: no §8.4 signals for it, the failure is alerted, and later runs in the catch-up window try again
+- Keep a measured risk-off market as it is today: an empty ranking is valid
+- Update `signal_endpoints.md` and `data_model.md` (DS-39)
+
+**Acceptance Criteria**
+- pytest: SPY data unavailable at month-end creates no exit signal for US holdings, and the job reports the failure
+- pytest: FTSE data unavailable and SPY available evaluates US holdings and leaves UK holdings for a later run
+- pytest: a measured risk-off market with an empty ranking behaves as before
+
+---
+
