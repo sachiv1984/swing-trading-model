@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (session — 1 new item(s) added: BLG-AI-53; BLG-BE-220 progress noted); prior — 2026-12-29 (PR #2514 merged — BLG-FE-287 completed, BLG-BE-256 awaiting its staging check); prior — 2026-12-29 (session — 1 new item(s) added: BLG-BE-256); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-29 (staging checks — BLG-TECH-25, BLG-TECH-29, BLG-TECH-30 and BLG-BE-256 completed; BLG-BE-255 raised to P2); prior — 2026-12-29 (session — 1 new item(s) added: BLG-AI-53; BLG-BE-220 progress noted); prior — 2026-12-29 (PR #2514 merged — BLG-FE-287 completed, BLG-BE-256 awaiting its staging check); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -339,6 +339,7 @@ Two consecutive npm-audit triages (2026-08-16, 2026-10-06) have been dominated b
 ---
 
 ### BLG-TECH-25 — Upgrade the anthropic Python SDK from 0.105 to 2.x
+**✅ COMPLETE — 2026-12-29 (ST-48, PR #2512, merge `af897206`): every AI feature returned generated content on staging. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
 **Priority:** P3 (Low)
 **Type:** Tech Debt / Dependencies
 **Owner:** Head of Engineering; Backend Engineering Patterns Owner
@@ -424,6 +425,7 @@ The backend server is pinned to `uvicorn[standard]==0.24.0`, 30 minor releases b
 ---
 
 ### BLG-TECH-29 — Upgrade framer-motion from 12 to 14 with a design check
+**✅ COMPLETE — 2026-12-29 (ST-52, PR #2512, merge `af897206`): the user's staging design check of the animations passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
 **Priority:** P3 (Low)
 **Type:** Tech Debt / Dependencies
 **Owner:** Head of Engineering; Head of UX & Design
@@ -446,6 +448,7 @@ The backend server is pinned to `uvicorn[standard]==0.24.0`, 30 minor releases b
 ---
 
 ### BLG-TECH-30 — Upgrade lucide-react from 0.563 to 1.x with a design check
+**✅ COMPLETE — 2026-12-29 (ST-53, PR #2512, merge `af897206`): the user's staging design check of the icons passed. Results: `qa_evidence_EPIC-05.md`, cycle `2026-12-22__release-v9.21`.**
 **Priority:** P3 (Low)
 **Type:** Tech Debt / Dependencies
 **Owner:** Head of Engineering; Head of UX & Design
@@ -9263,7 +9266,7 @@ BLG-FE-374 shows `**word**` as bold, but the AI also writes `*word*` for italic,
 ---
 
 ### BLG-BE-255 — Keep stored P&L in step with the price in the nightly job
-**Priority:** P3 (Low)
+**Priority:** P2 (Medium) (raised from P3 on 2026-12-29 by the user: the wrong figure shows in both the chat and the briefing)
 **Type:** Backend / Data correctness
 **Owner:** Backend Engineering Lead
 **Source:** Post-merge check of BLG-TECH-25 (ST-48, EPIC-05, cycle `2026-12-22__release-v9.21`); draft approved by the user — 2026-12-29
@@ -9273,12 +9276,15 @@ BLG-FE-374 shows `**word**` as bold, but the AI also writes `*word*` for italic,
 **Problem**
 `run_nightly_trailing_stop_update` (`backend/services/position_service.py`) writes `current_price` without `pnl` or `pnl_pct`. The daily briefing reads the stored `pnl_pct` and the chat the stored `pnl`, so either can give a P&L that doesn't match the price beside it. On staging on 2026-12-29 the briefing gave the seeded +2.8% and +3.8% where the entry and current prices give about +24.5% and +95%. In production the weekday 16:00 UTC job (`GET /positions/analyze`) refreshes the P&L, so from the code the gap should be a few hours; production data was not checked.
 
+A second check on staging the same day: the chat called BARC.L the biggest position by P&L at +£96, and the briefing gave +3.8%. The Positions page showed 1,200 shares, entry £2.10 and price £4.11, which is about +£2,412 (+96%) before fees. The chat ranks positions on the stored figure too, so it can name the wrong one.
+
 **Scope**
 - Write `pnl` and `pnl_pct` whenever the nightly job writes a price, including during the grace period, using the same calculation as the Positions page
 
 **Acceptance Criteria**
 - Tests show the stored P&L matches the stored price after the nightly job, for UK and US positions, during and after grace
 - On staging, after a nightly run, the briefing's P&L matches the Positions page at the same price
+- On staging, after a nightly run, the chat's P&L and its choice of biggest position by P&L match the Positions page at the same price
 
 ---
 
@@ -9333,7 +9339,7 @@ On staging on 2026-12-29 the monthly P&L summary for 2025/26, which ended on 5 A
 ---
 
 ### BLG-BE-256 — Make "Improve with AI" always return a readable plan
-**Progress — 2026-12-29: merged (hotfix PR #2514, merge `ee1a8098`), with QA sign-off and Product Owner acceptance given by the user in session; all 45 checks passed on the head, `5f81e82c`. The two staging criteria are still to be checked.**
+**✅ COMPLETE — 2026-12-29 (hotfix PR #2514, merge `ee1a8098`): QA sign-off and Product Owner acceptance given by the user in session before the merge; all 45 checks passed on the head, `5f81e82c`. Both staging criteria then passed; the user accepted the prices draft with a wording note (BLG-AI-53).**
 **Priority:** P2 (Medium)
 **Type:** Backend / AI
 **Owner:** Backend Engineering Patterns Owner; AI Compliance & Governance Officer

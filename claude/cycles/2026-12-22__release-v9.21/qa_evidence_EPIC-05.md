@@ -1,7 +1,7 @@
 Owner: Director of Quality
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-24
+Last Updated: 2026-12-29
 
 # QA Evidence — EPIC-05: Backend Correctness and Dependency Upgrades
 
@@ -49,4 +49,13 @@ Last Updated: 2026-12-24
   - **BLG-TECH-26 (ST-49): Pass.** The Render staging backend built and started without `sqlalchemy` on `af8972068`, and all 4 staging smoke checks passed (workflow run 51581332906, 2026-12-24).
   - **BLG-TECH-28 (ST-51): Pass.** Same staging start. The Render log supplied by the user (2026-12-24, 12:08 to 12:09 UTC) shows access lines in the unchanged format, `INFO:     <client address>:0 - "GET /health HTTP/1.1" 200 OK`, with the forwarded client address. The 401s on `/` are Render's own unauthenticated probes; only `GET /health` is exempt from the API key check.
   - **BLG-TECH-27 (ST-50): Pass with notes** (recorded 2026-12-29). The user supplied the 2025/26 PDF, generated 2026-12-27 after the staging deploy; the engine checked it. One landscape page; title and disclaimer read "P&L"; pound signs, dashes, profit and loss colours and the header row are right; the summary matches its 14 trades. Three of its trade rows, rebuilt with `build_tax_year_pdf` on reportlab 4.2.5 and 5.2.0, gave identical page content and the same Helvetica fonts. Note: a trade with two tags ("breakout, momentum") overflows the Tags column. It does so on 4.2.5 too, so the upgrade did not cause it. Filed as BLG-BE-254 (P3).
-  - **Still open:** BLG-TECH-25, BLG-TECH-29, BLG-TECH-30 and the ST-44 back-fill.
+  - **BLG-TECH-25 (ST-48): Pass with notes** (recorded 2026-12-29). The user ran every AI feature on staging and pasted the text; the engine checked it. The final run was on `4a2418149`, with hotfixes #2513 and #2514 in.
+    - Improve with AI: failed without prices on the first run. PR #2514 (BLG-BE-256) fixed it. The re-run filled the form with and without prices and kept R Target (2) and the app's regime label ("Risk-on (US)"). Note: with prices, one sentence treats the planned entry as the breakout level; accepted by the user, filed as BLG-AI-53 (P3).
+    - Journal summary: pass, no stray marks after PR #2513 (BLG-FE-376).
+    - Trade debrief: pass, no stray marks; its two parts agree.
+    - Monthly summary: pass, three months add up to £907.20 over 14 trades. Note: "to date" for a finished tax year, filed as BLG-AI-52 (P3).
+    - Chat and daily briefing: pass, no advice to change a stop, and the BARC.L stop matches the Positions page. Note: both give an out-of-date P&L (BARC.L +£96 against about +£2,412), filed as BLG-BE-255, now P2. The upgrade did not cause it.
+    - The staging deploy of `ee1a8098b` timed out (workflow run 52493666948), and the old backend code answered the first two re-runs, although Render listed the new commit as live. Those results were discarded. The redeploy (run 52497341570) succeeded and passed all 4 smoke checks.
+  - **BLG-TECH-29 (ST-52): Pass** (2026-12-29). Staging design check of the animations by the user, as Head of UX & Design. The user noted that pages with data load slowly.
+  - **BLG-TECH-30 (ST-53): Pass** (2026-12-29). Staging design check of the icons in light and dark mode by the user, as Head of UX & Design.
+  - **Still open:** the ST-44 back-fill.
