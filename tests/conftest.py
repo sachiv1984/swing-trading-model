@@ -413,6 +413,23 @@ def _utils_attributes_not_leaked(request):
 
 
 @pytest.fixture(autouse=True)
+def _page_lookups_cleared():
+    """ST-38 (BLG-BE-257, v9.22): page-load prices and sectors are shared between
+    requests for 30 s, and database connections are reused. Neither may pass
+    from one test to the next."""
+    def _clear():
+        pricing = sys.modules.get("utils.pricing")
+        if pricing is not None and hasattr(pricing, "clear_page_lookups"):
+            pricing.clear_page_lookups()
+        pool = sys.modules.get("db_pool")
+        if pool is not None:
+            pool.close_all()
+    _clear()
+    yield
+    _clear()
+
+
+@pytest.fixture(autouse=True)
 def _yahoo_info_caches_cleared():
     """ST-15 (BLG-OPS-217, v9.17): utils/yahoo_info caches Ticker.info and
     earnings results per symbol for 12 hours. Clear them around every test so

@@ -116,22 +116,12 @@ class TestAiJournalHealth:
         conn.__enter__ = MagicMock(return_value=conn)
         conn.__exit__ = MagicMock(return_value=False)
 
-        dur_rows = [(d,) for d in sorted(durations or [])]
-
-        call_count = [0]
-        def fetchone_side():
-            call_count[0] += 1
-            if call_count[0] == 1:
-                return (count_7d,)
-            if call_count[0] == 2:
-                return (total_24h, failed_24h)
-            return None
-
-        def fetchall_side():
-            return dur_rows
-
-        cur.fetchone.side_effect = fetchone_side
-        cur.fetchall.side_effect = fetchall_side
+        # A dict row, as get_db()'s RealDictCursor returns (ST-38, v9.22: positional
+        # rows here hid that the real query result was read wrongly).
+        cur.fetchone.return_value = {
+            "count_7d": count_7d, "summaries_7d": count_7d, "total_24h": total_24h, "failed_24h": failed_24h,
+            "p95": max(durations) if durations else None,
+        }
         return conn
 
     def test_unavailable_when_no_data(self):
@@ -150,7 +140,7 @@ class TestAiJournalHealth:
             result = get_ai_journal_health()
         assert result["usage_rate"] == pytest.approx(2.0, abs=0.01)
         assert result["error_rate"] == pytest.approx(0.25, abs=0.001)
-        assert result["p95_latency_ms"] is not None
+        assert result["p95_latency_ms"] == 800
 
     def test_error_rate_zero_when_all_success(self):
         from services.health_service import get_ai_journal_health

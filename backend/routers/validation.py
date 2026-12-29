@@ -16,7 +16,7 @@ router = APIRouter(prefix="/validate", tags=["Validation"])
 
 
 @router.post("/calculations")
-async def validate_calculations():
+def validate_calculations():
     """
     Validate all analytics calculations against the test portfolio.
 

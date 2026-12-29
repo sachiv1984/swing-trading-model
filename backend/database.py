@@ -18,6 +18,8 @@ from urllib.parse import urlparse, urlencode, urlunparse, parse_qs
 from utils.upstream_call import get_timeout
 from utils.exit_idempotency import EXIT_POSITION_CHANGED_ERROR, ExitAlreadyRecorded
 from db_rls import enable_rls
+import db_pool
+from utils.request_timing import timed
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +47,7 @@ def ensure_once(fn):
         with _ENSURED_ONCE_LOCK:
             if fn.__name__ in _ENSURED_ONCE:
                 return None
-            result = fn(*args, **kwargs)
+            result = db_pool.run_unshared(lambda: fn(*args, **kwargs))
             _ENSURED_ONCE.add(fn.__name__)
             return result
     return wrapper
@@ -96,9 +98,32 @@ def _clean_db_url(url: str) -> str:
     return urlunparse(parsed._replace(query=new_query))
 
 
+class _TimedCursor(RealDictCursor):
+    """RealDictCursor that reports query time to the request (ST-38)."""
+
+    def execute(self, query, vars=None):
+        with timed("db"):
+            return super().execute(query, vars)
+
+
+def _open_connection():
+    with timed("connect"):
+        # A connection is kept between requests, so the network can drop it without
+        # telling us. These bound the wait for one that no longer answers; without
+        # them the pool's check could block for minutes.
+        return psycopg2.connect(
+            _clean_db_url(DATABASE_URL), cursor_factory=_TimedCursor, connect_timeout=10,
+            tcp_user_timeout=5000, keepalives=1, keepalives_idle=30, keepalives_interval=5, keepalives_count=3,
+        )
+
+
 @contextmanager
 def get_db():
     """Database connection context manager.
+
+    The connection comes from db_pool and goes back to it (ST-38, BLG-BE-257,
+    v9.22). Inside db_pool.shared_reads() every call yields that block's
+    autocommit connection.
 
     Inside exit_transaction() (ST-21, v9.19) it yields that transaction's
     connection and leaves commit, rollback and close to exit_transaction, so
@@ -108,7 +133,11 @@ def get_db():
     if shared is not None:
         yield _SharedTxConn(shared)
         return
-    conn = psycopg2.connect(_clean_db_url(DATABASE_URL), cursor_factory=RealDictCursor)
+    reads = db_pool.current_shared_reads()
+    if reads is not None:
+        yield _SharedTxConn(reads.connection(DATABASE_URL, _open_connection))
+        return
+    conn = db_pool.acquire(DATABASE_URL, _open_connection)
     try:
         yield conn
         conn.commit()  # CRITICAL: Ensure commit happens
@@ -116,7 +145,25 @@ def get_db():
         conn.rollback()
         raise e
     finally:
-        conn.close()
+        db_pool.release(DATABASE_URL, conn)
+
+
+@contextmanager
+def _optional_lookup(cur, name: str):
+    """A read whose failure must not break the caller's transaction: it runs in a
+    savepoint, and its error is raised after the rollback to it. An autocommit
+    connection (db_pool.shared_reads()) has no transaction to protect, and
+    Postgres refuses SAVEPOINT there."""
+    if getattr(getattr(cur, "connection", None), "autocommit", False) is True:
+        yield
+        return
+    cur.execute(f"SAVEPOINT {name}")
+    try:
+        yield
+    except Exception:
+        cur.execute(f"ROLLBACK TO SAVEPOINT {name}")
+        raise
+    cur.execute(f"RELEASE SAVEPOINT {name}")
 
 
 def get_portfolio(conn=None) -> Optional[Dict]:
@@ -1824,6 +1871,7 @@ _trade_plans_table_ensured = False
 _trade_plans_table_lock = threading.Lock()
 
 
+@db_pool.unshared
 def ensure_trade_plans_table():
     """Create trade_plans table if it does not exist (idempotent).
 
@@ -2937,6 +2985,7 @@ def ensure_red_flag_events_table() -> None:
         conn.commit()
 
 
+@db_pool.unshared
 def ensure_red_flag_events_severity_column() -> None:
     """Add severity column to red_flag_events and backfill defaults (idempotent).
 
@@ -3583,6 +3632,7 @@ def purge_ai_output_boundary_samples_older_than_90_days() -> int:
 _api_call_log_ready = False
 
 
+@db_pool.unshared
 def ensure_api_call_log_table() -> None:
     """Create api_call_log table if it does not exist (ST-11, BLG-OPS-17).
 
@@ -5024,19 +5074,15 @@ def apply_split_adjustments(cur, rows) -> list:
         return rows
     by_position: Dict[str, list] = {}
     try:
-        cur.execute("SAVEPOINT split_lookup")
-        cur.execute(
-            "SELECT * FROM position_split_adjustments WHERE position_id::text = ANY(%s)",
-            (ids,),
-        )
-        for a in cur.fetchall() or []:
-            by_position.setdefault(str(a["position_id"]), []).append(dict(a))
-        cur.execute("RELEASE SAVEPOINT split_lookup")
+        with _optional_lookup(cur, "split_lookup"):
+            cur.execute(
+                "SELECT * FROM position_split_adjustments WHERE position_id::text = ANY(%s)",
+                (ids,),
+            )
+            for a in cur.fetchall() or []:
+                by_position.setdefault(str(a["position_id"]), []).append(dict(a))
     except Exception:
-        try:
-            cur.execute("ROLLBACK TO SAVEPOINT split_lookup")
-        except Exception:
-            pass
+        logger.warning("Split lookup failed; positions are shown without split adjustment", exc_info=True)
         return rows
     if not by_position:
         return rows
@@ -5116,14 +5162,8 @@ def get_pending_split_position_ids(portfolio_id: str, conn=None) -> set:
         ensure_position_split_adjustments_table()
         if conn is not None:
             with conn.cursor() as cur:
-                cur.execute("SAVEPOINT pending_split_lookup")
-                try:
-                    ids = _run(cur)
-                    cur.execute("RELEASE SAVEPOINT pending_split_lookup")
-                    return ids
-                except Exception:
-                    cur.execute("ROLLBACK TO SAVEPOINT pending_split_lookup")
-                    return set()
+                with _optional_lookup(cur, "pending_split_lookup"):
+                    return _run(cur)
         with get_db() as c:
             with c.cursor() as cur:
                 return _run(cur)
@@ -5487,6 +5527,7 @@ def get_trade_plan_completion_rate(portfolio_id: str) -> Dict:
     }
 
 
+@db_pool.unshared
 def ensure_si02_trade_history_indexes():
     """Add P2 indexes to trade_history for SI-02 drift analysis queries (idempotent).
 

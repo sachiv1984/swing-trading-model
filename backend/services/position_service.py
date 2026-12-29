@@ -50,6 +50,8 @@ from strategy_version_registry import get_current_strategy_version
 
 from utils.pricing import (
     get_current_price,
+    get_page_prices,
+    parallel_lookups,
     get_live_fx_rate,
     get_fx_rate_info,
     check_market_regime,
@@ -184,7 +186,7 @@ def get_positions_with_prices() -> List[Dict]:
         ValueError: If portfolio not found
         
     Note:
-        - Always fetches live prices from Yahoo Finance
+        - Fetches live prices, at most PAGE_PRICE_TTL_SECONDS old
         - Converts prices to GBP for portfolio aggregation
         - Grace period = first 10 days (no active stop)
     """
@@ -205,13 +207,12 @@ def get_positions_with_prices() -> List[Dict]:
     print(f"\n📊 Fetching live prices for {len(positions)} position(s)")
     
     positions_list = []
-    
-    for pos in positions:
+    # ST-38 (BLG-BE-257, v9.22): all prices, then all sectors, at the same time.
+    live_prices = get_page_prices(positions, get_current_price)
+    sectors = parallel_lookups(get_sector_and_industry, [(p['ticker'], p['market']) for p in positions])
+
+    for pos, live_price, (sector, industry) in zip(positions, live_prices, sectors):
         pos = decimal_to_float(pos)
-        
-        # ALWAYS fetch live price
-        print(f"   Fetching {pos['ticker']}...")
-        live_price = get_current_price(pos['ticker'], pos.get('market'))
         
         # ST-07 (BLG-BE-168, v9.14): true when the live fetch failed and the
         # stored price is shown, the same flag GET /portfolio returns.
@@ -264,9 +265,6 @@ def get_positions_with_prices() -> List[Dict]:
         else:
             stop_price_gbp = stop_price_native
         
-        # Fetch sector/industry from Yahoo Finance (DS-03)
-        sector, industry = get_sector_and_industry(pos['ticker'], pos['market'])
-
         # Display ticker without .L suffix
         display_ticker = pos['ticker'].replace('.L', '') if pos['market'] == 'UK' else pos['ticker']
         

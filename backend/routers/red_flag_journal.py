@@ -3,6 +3,7 @@ Red Flag Journal router (SI-03 / ST-07, EPIC-03, v3.9)
 
 §13 compliance: display-only audit log; no automated decisions.
 """
+import db_pool
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 from typing import Optional
@@ -36,6 +37,7 @@ def _serialize_event(event: dict) -> dict:
 
 
 @router.get("/portfolio/red-flag-journal")
+@db_pool.shared_reads()
 def get_red_flag_journal(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),

@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.31.2
-**Last Updated:** 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — unknown market regime documented on risk-off-alerts and analyze); prior — 2026-12-29 (ST-75, EPIC-07, v9.21, BLG-SPEC-219 — `pnl_percent` is the native price change since entry; wording only); prior — 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — `next_rebalance_date` and `trading_days_to_rebalance` follow exchange holidays); prior history retained — see prior entries in version control
+**Version:** 2.31.3
+**Last Updated:** 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /positions` live prices can be up to 30 seconds old); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — unknown market regime documented on risk-off-alerts and analyze); prior — 2026-12-29 (ST-75, EPIC-07, v9.21, BLG-SPEC-219 — `pnl_percent` is the native price change since entry; wording only); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,7 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.31.3 | 2026-12-29 | ST-38 (BLG-BE-257, EPIC-03, v9.22): `GET /positions` live prices and sectors are shared between requests for 30 seconds. No field changed. |
 | 2.31.2 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): the unknown-regime case is documented on `POST /positions/risk-off-alerts` (`us_regime_status`, `uk_regime_status`, null flags, unchanged positions) and `GET /positions/analyze` (all `market_regime` fields). No behaviour change. |
 | 2.31.1 | 2026-12-29 | ST-75 (EPIC-07, v9.21, BLG-SPEC-219): `pnl_percent` described as the code computes it, the native price change since entry. Wording only. |
 | 2.31.0 | 2026-12-24 | ST-45 (EPIC-05, v9.21, BLG-BE-187): `GET /positions` `next_rebalance_date` and `trading_days_to_rebalance` use the row's market's exchange calendar, so holidays are not counted as trading days. No schema change |
@@ -105,7 +106,7 @@ Returns all **open positions** with live prices, stop context, FX context, and j
 
 **Idempotency**
 
-- Safe to refresh. Fetches refreshed prices on every call.
+- Safe to refresh. Live prices and sectors are at most 30 seconds old: they are fetched together and shared with other page requests for 30 seconds *(v2.31.3, ST-38)*.
 
 ### Request
 

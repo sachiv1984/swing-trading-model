@@ -43,6 +43,8 @@ from datetime import datetime, timezone
 from typing import Dict, Iterator, List, Optional, Tuple
 from urllib.parse import urlsplit
 
+from utils.request_timing import timed
+
 logger = logging.getLogger(__name__)
 
 UNATTRIBUTED = "unattributed"
@@ -252,7 +254,10 @@ def flush() -> int:
 def _wrap_request(original):
     def request(self, method, url, *args, **kwargs):
         try:
-            response = original(self, method, url, *args, **kwargs)
+            if classify(str(url)) is None:
+                return original(self, method, url, *args, **kwargs)
+            with timed("provider"):
+                response = original(self, method, url, *args, **kwargs)
         except Exception:
             record_call(str(url), False)
             raise

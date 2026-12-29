@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.61.0
-**Last Updated:** 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior — 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior — 2026-12-29 (BLG-FE-376 — v9.21.0 entry: ai_endpoints.md v1.49); prior history retained — see prior entries in version control
+**Version:** 1.62.0
+**Last Updated:** 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior — 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior — 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -35,6 +35,37 @@ Rules:
 **Conformance check (this story):** reviewed all existing entries in this file (`v8.9.0` down through the backfilled `v7.9.0`/`v8.2.0` entries) against the template above. **All existing entries already conform** — no migration note required. This is expected: the template above is a formalisation of the structure every entry already used ad hoc, not a new structure being retrofitted.
 
 **Sign-off:** Head of Specs Team — Approved. Formalising an already-consistently-used structure (rather than introducing a new one requiring migration) is the right scope for this story — the conformance check confirms there was nothing to migrate. Sprint Execution Engine (agent-mediated, Head of Specs Team role — §5.3), 2026-09-08.
+
+---
+
+## v9.22.0 (2026-12-29 — Release v9.22)
+
+### position_endpoints.md — v2.31.3 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-38
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Live prices and sectors can be up to 30 seconds old (BLG-BE-257). |
+
+### portfolio_endpoints.md — v2.16.2 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-38
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /portfolio | Live prices can be up to 30 seconds old (BLG-BE-257). |
+
+### health_endpoints.md — v1.13 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-38
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /health | `ai_journal` reports its figures instead of always `unavailable` (BLG-BE-257). |
 
 ---
 
