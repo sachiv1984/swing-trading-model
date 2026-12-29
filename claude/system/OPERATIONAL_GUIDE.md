@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.279
-**Last Updated:** 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-77 (BLG-GOV-424) — `execution_prompt.md` v3.104→v3.105, `post_ship_closure.md` v2.55→v2.56: source-prompt lines and §14 rows updated); prior — 2026-12-22 (AUD-2026-12-22 fixes, Head of Specs Team ruling, user-directed — `post_ship_closure.md` v2.55 and `lessons_learnt_prompt.md` v1.18; §14 rows and §10 source-prompt line updated); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — `release_planning_prompt.md` v2.78, `execution_prompt.md` v3.104, `qa_evidence_template.md` v1.21, `post_ship_closure.md` v2.54: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
+**Version:** 4.280
+**Last Updated:** 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-78 (BLG-GOV-437) — `execution_prompt.md` v3.105→v3.106: source-prompt lines and §14 rows updated); prior — 2026-12-29 (Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-77 (BLG-GOV-424) — `execution_prompt.md` v3.104→v3.105, `post_ship_closure.md` v2.55→v2.56: source-prompt lines and §14 rows updated); prior — 2026-12-22 (AUD-2026-12-22 fixes, Head of Specs Team ruling, user-directed — `post_ship_closure.md` v2.55 and `lessons_learnt_prompt.md` v1.18; §14 rows and §10 source-prompt line updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -888,7 +888,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.105)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.106)
 
 ### 8.1 Invocation
 
@@ -1389,7 +1389,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.279 |
+| Version | 4.280 |
 | Last Updated | 2026-12-29 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1408,7 +1408,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Release Engine Source | `claude/system/release_planning_prompt.md` v2.78 |
 | Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.24 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.105 |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.106 |
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.21 |
 | Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.20 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
@@ -1531,6 +1531,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.280 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-78 (BLG-GOV-437) — 1 governance file(s) bumped.** `execution_prompt.md` v3.105→v3.106. Source-prompt lines and §14 rows updated; §14 self-row and header 4.279→4.280. Authority: Head of Specs Team (Sprint Execution Engine, ST-78 sealed AC). |
 | 4.279 | 2026-12-29 | **Sprint execution `2026-12-22__release-v9.21` EPIC-08/ST-77 (BLG-GOV-424) — 2 governance file(s) bumped.** `execution_prompt.md` v3.104→v3.105; `post_ship_closure.md` v2.55→v2.56. New §13 row for `claude/escalations/resolved_archive.json`. Also fixed in-file: the Change Log table separator row had drifted to the foot of the table and is back under the header. Source-prompt lines and §14 rows updated; §14 self-row and header 4.278→4.279. Authority: Head of Specs Team (Sprint Execution Engine, ST-77 sealed AC). |
 | 4.278 | 2026-12-22 | **Lifecycle audit `AUD-2026-12-22`, Head of Specs Team ruling (agent-mediated, user-directed: "review the 4 items and make ruling if approved apply them") — 2 source prompts bumped.** `post_ship_closure.md` v2.54→v2.55: one 3rd-closure age limit for §6, Carry-Forward and Outstanding deferred patches rows; event targets name a backlog item (AUD-2026-12-22-001). `lessons_learnt_prompt.md` v1.17→v1.18: §3.7 scope-gap "section" is the top-level STEP; Recurrence Note fold suggestions get a disposition (AUD-2026-12-22-002). §10 source-prompt line, §14 rows and self-row updated. |
 | 4.277 | 2026-12-22 | **Post-ship closure `2026-12-17__release-v9.20` STEP 8 — 4 governance files bumped (immediate lessons-learnt actions).** `release_planning_prompt.md` v2.77→v2.78: §1.4c step 1d seats items the prior closure names for this release (LL-v9.20-Release-02, Head of Specs Team ruling, user-directed); not-ready exclusions re-read each run (LL-v9.20-Release-01). `execution_prompt.md` v3.103→v3.104: §5.3 lists carried checks with outcomes and links seal-named trackers (LL-v9.20-P4-02). `qa_evidence_template.md` v1.20→v1.21: "Scenarios run" names every `test_scenarios` path or a full-suite CI run ID (LL-v9.20-P4-01). `post_ship_closure.md` v2.53→v2.54: STEP 3.1, an owner's dated keep-open ruling wins over case (ii) (LL-v9.20-Closure-01). §6B, §8 and post-ship source-prompt lines and §14 rows updated; §14 self-row → 4.277/2026-12-22. |
