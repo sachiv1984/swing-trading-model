@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.24
-**Last Updated:** 2026-10-29 (`ESC-CLOSE-20261029-02` ruling, option (b) — STEP 3.1 named-file check and §6.2 disclosure cover `strategy_rules.md` by exact section, with Strategy Rules & System Intent Owner confirmation); prior — 2026-10-29 (post-ship closure `2026-10-16__release-v9.13` STEP 8, immediate lessons-learnt action LL-v9.13-P3-03 — §6.2 seal gate: post-merge ACs marked `post-merge` with a named tracking item); prior — 2026-10-08 (ST-33, EPIC-06, v9.11, BLG-GOV-375 — canonical Owner role names: write-time check scripts/check_sprint_backlog_owners.py); prior history retained — see prior entries in version control
+**Version:** 3.25
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — §6.1 production-only ACs table and its §6.2 seal check); prior — 2026-10-29 (`ESC-CLOSE-20261029-02` ruling, option (b) — STEP 3.1 named-file check and §6.2 disclosure cover `strategy_rules.md` by exact section, with Strategy Rules & System Intent Owner confirmation); prior — 2026-10-29 (post-ship closure `2026-10-16__release-v9.13` STEP 8, immediate lessons-learnt action LL-v9.13-P3-03 — §6.2 seal gate: post-merge ACs marked `post-merge` with a named tracking item); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -507,6 +507,14 @@ Key constraints: ST item `Acceptance Criteria` must reference `stage4_backlog_sl
 
 This signals to the Execution Engine that the story must not begin execution until the gate date has passed. Leave it as `**Status at sprint open: ready**` only when there is no within-sprint date gate condition. An unmarked within-sprint date gate is a silent execution blocker — the story would appear `ready` at execution time when it is not.
 
+**Production-only ACs table (Required — ST-80, BLG-QA-293):** after the last EPIC section, `sprint_backlog.md` carries a `## Production-only ACs` section. List every AC that can be confirmed only on production, after the deploy:
+
+| ST | AC | Read-only check | Owner | When |
+|----|----|-----------------|-------|------|
+| ST-xx | <AC text or number> | <a single `SELECT`, or the page or endpoint to read> | <canonical role> | <e.g. first nightly run after deploy> |
+
+Write `None` in place of the table if no AC qualifies. Each check must be read-only and name columns that exist in `docs/specs/data_model.md`. Do not plan a check that writes, triggers a job or reads personal data. These ACs are also marked `post-merge` (§6.2). Delivery Verification STEP 6.5 runs the table.
+
 ### 6.1A Sprint Backlog Index (Required — produce alongside sprint_backlog.md)
 
 Write: `claude/cycles/<cycle_id>/sprint_backlog_index.json`
@@ -530,6 +538,8 @@ The sprint backlog is not sealed until:
 - **Canonical Owner values (ST-33, BLG-GOV-375, v3.22):** `python3 scripts/check_sprint_backlog_owners.py claude/cycles/<cycle_id>/sprint_backlog.md` exits 0. It fails any `**Owner:**` value that is not built from exact `**Role:**` names in `claude/agents/*.md` joined by `; ` (`shared_standards.md` §16.11). On failure, correct the listed values (move any qualifier such as `(sign-off)` into **Notes:**) and re-run before sealing.
 - **Staging-only AC check (OA-02, 2nd recurrence — mandatory seal gate):** For each ST item in the sprint backlog, review every AC in `stage4_backlog_slice.md` for that item. If any AC carries a `[staging-only evidence]` tag (or requires live external API calls, deploy verification, or staging-environment behaviour that CI cannot reproduce), the `**Staging-only ACs:**` field for that story must list those AC IDs explicitly. Leaving the field as `None` when staging-only ACs exist is a **seal blocker**. This check prevents silent P3 deviations at execution by pre-staging backlog filing obligations before the sprint starts.
 - **Post-merge AC check (LL-v9.13-P3-03, applied v9.13 post-ship closure — seal gate):** For each ST item, mark every AC that can be met only after merge (a run on `main`, or production data gathered over a period) as `post-merge` in its `**Staging-only ACs:**` field, and name the backlog item that tracks it. File the tracking item before seal if none exists. An unmarked post-merge AC is a **seal blocker**. Sprint Execution grades the story on its in-sprint ACs and records the marked part as planned (`execution_prompt.md` `Pass_with_deviation` self-check; `delivery_verification_prompt.md` STEP 2.1). Found at `2026-10-16__release-v9.13`: ST-29 to ST-32 had such ACs, unmarked, and all four ended `Pass_with_deviation` with three delegations carried past sprint close.
+
+- **Production-only AC check (ST-80, BLG-QA-293 — seal gate):** `sprint_backlog.md` has the §6.1 `## Production-only ACs` section, and every `post-merge` AC that needs production data is in its table with a check, an owner and a time. A missing section or row is a **seal blocker**.
 
 If any of the above are unresolved: the sprint backlog status remains `Active` (not `Sealed`). Phase 3 may not be invoked.
 

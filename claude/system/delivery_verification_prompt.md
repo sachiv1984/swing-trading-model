@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.20
-**Last Updated:** 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — STEP 4.1: a filed item's AC names the executing cycle's QA evidence log, not this cycle's sealed files (LL-v9.19-Release-03)); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 3 item 3: a P3 `DEV-*` accepted as-is by Owner ruling, with no remainder, needs no backlog item (LL-v9.18-P4-02)); prior — 2026-11-11 (post-ship closure `2026-11-06__release-v9.16` STEP 8 — STEP 2.1: a `Pass_with_deviation` gap met before this run is registered `Resolved post-merge` (LL-v9.16-P4-01)); prior history retained — see prior entries in version control
+**Version:** 3.21
+**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — STEP 6.5 runs read-only production checks); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — STEP 4.1: a filed item's AC names the executing cycle's QA evidence log, not this cycle's sealed files (LL-v9.19-Release-03)); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 3 item 3: a P3 `DEV-*` accepted as-is by Owner ruling, with no remainder, needs no backlog item (LL-v9.18-P4-02)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -156,6 +156,7 @@ Checks that would run:
   STEP 4:  Backlog traceability — filed deviations have BLG IDs; source items archived or updated
   STEP 5:  Test scenario coverage — Playwright tests referenced in qa_evidence match tests/e2e/
   STEP 6:  Spec/contract drift — openapi.yaml in sync with canonical contracts
+  STEP 6.5: Production read checks — read-only, each query shown to the user first
   STEP 7:  Commit format compliance — all exec/* commits have [EPIC-xx][ST-xx] prefix
   STEP 8:  Verification report written, .claude_current_state.json updated → Verified/Not_Verified
 Artefacts that would be created:
@@ -446,9 +447,29 @@ If `docs/System_status_report.md` does not exist: create it (the execution engin
 
 ---
 
+## STEP 6.5 — Production Read Checks (ST-80, BLG-QA-293)
+
+Confirm on production what CI and staging cannot. Run these through the read-only Supabase MCP server only; never use the sandbox `DATABASE_URL`. **Show the user each query before it runs.** Run nothing but a single `SELECT`: no writes, DDL or function calls with side effects.
+
+**Fixed set (every cycle):**
+
+| # | Confirms | Query |
+|---|----------|-------|
+| 1 | US earnings data is fresh | `SELECT last_attempt_at, fetched_at, (SELECT COUNT(*) FROM jsonb_object_keys(dates)) AS symbols FROM us_earnings_calendar;` |
+| 2 | Nightly jobs ran and passed | `SELECT job_name, last_run_utc, last_status, last_error FROM nightly_job_runs ORDER BY job_name;` |
+| 3 | Stops were recalculated | `SELECT COUNT(*) AS open_positions, COUNT(stop_calculated_at) AS recalculated, MIN(stop_calculated_at) AS oldest FROM positions WHERE status = 'open';` |
+
+Expected: (1) `fetched_at` within 2 days and `symbols` above 0; (2) every job `ok`, last run on the latest scheduled day; (3) `recalculated` equals `open_positions`, `oldest` on the latest trading day. The earnings `data_status` value is computed per request and not stored, so query 1 reads the stored calendar behind it.
+
+**Planned set:** run each row of `sprint_backlog.md`'s `## Production-only ACs` table whose time has come. Leave a later one to its tracking backlog item.
+
+**Record** in `verification_report.md` §7: each query, the UTC time it ran, the result (counts and timestamps only, no holdings or amounts) and pass, fail or not run. A failed check is a deviation: classify it at STEP 3's severities before STEP 7. If the MCP server is unavailable or the user declines a query, record "not run" with the reason and confirm that a backlog item tracks it. A check that did not run is never recorded as a pass.
+
+---
+
 ## STEP 7 — Determine Verification Status
 
-Based on findings from STEPS 1–6:
+Based on findings from STEPS 1–6.5:
 
 | Condition | Status |
 |-----------|--------|
@@ -504,7 +525,7 @@ Two sub-sections: (a) outstanding items carried to backlog; (b) deferred executi
 
 **§6 — Test Coverage Assessment** — from STEP 5. Per EPIC: scenario status and TSG table. If all EPICs are `not_applicable`: record "No test scenario gaps identified — all EPICs autonomous/governance/backend-only class" and omit feedback record blocks.
 
-**§7 — System Status Confirmation** — from STEP 6. Confirmed / corrected / created. Any corrections listed.
+**§7 — System Status Confirmation** — from STEP 6. Confirmed / corrected / created. Any corrections listed. Then a `### Production read checks` table from STEP 6.5 (check, query, run time UTC, result, pass/fail/not run).
 
 **§8 — Open Items** *(only if `Not_Verified`)* — every condition that must be resolved before re-running. Each: description, owner, resolution path. Reference any `verification_escalations.md` entries by ID. Omit this section entirely when status is `Verified` or `Verified_with_deviations`.
 
