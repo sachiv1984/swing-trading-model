@@ -23,7 +23,18 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
 
+import pytest  # noqa: E402
+
 import services.sizing_service as sizing_service  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _no_heat_lookup():
+    """ST-89 (BLG-QA-256, v9.22): size_position() also asks portfolio_service for the heat
+    impact, which reads the portfolio and live prices through its own imports. Unmocked, it
+    ran real pricing code whose log records depended on state earlier tests had left behind."""
+    with patch("services.sizing_service.calculate_prospective_heat", return_value={"valid": False}):
+        yield
 
 MOCK_PORTFOLIO = {"id": "test-portfolio-001", "cash": 5000.0}
 MOCK_SNAPSHOT = {"total_value": 20000.0}  # portfolio_value used for risk basis
@@ -234,9 +245,7 @@ class TestFailOpenLogging:
         assert result["concentration_reason"] is None
 
         # But the failure is now diagnosable, not silent.
-        # Only this service's records: the shares lookup may log from
-        # utils.pricing too, depending on which test ran first (BLG-QA-256).
-        records = [r for r in caplog.records if r.name == "services.sizing_service"]
-        assert [r.levelname for r in records] == ["WARNING"]
+        # Every record, from any logger: nothing else may run here (ST-89).
+        assert [(r.name, r.levelname) for r in caplog.records] == [("services.sizing_service", "WARNING")]
         assert "MSFT" in caplog.text
         assert "boom" in caplog.text
