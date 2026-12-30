@@ -301,7 +301,8 @@ test.describe('Group D — Prospective Heat Calculator', () => {
 
     // Wait for result
     await expect(page.locator('text=21.0%')).toBeVisible({ timeout: 10000 });
-    // Delta: +6.0% (21.0 - 15.0)
+    await expect(page.getByTestId('heat-result')).toContainText('High');
+    // Increase: +6.0%, from incremental_heat_percent
     await expect(page.locator('text=+6.0%')).toBeVisible();
   });
 
@@ -351,8 +352,90 @@ test.describe('Group D — Prospective Heat Calculator', () => {
 
     // Projected heat shown to 1dp
     await expect(page.locator('text=12.0%')).toBeVisible({ timeout: 10000 });
-    // Delta: +3.0% (12.0 - 9.0), shown in red (positive delta)
+    // Increase: +3.0%, from incremental_heat_percent
     await expect(page.locator('text=+3.0%')).toBeVisible();
+  });
+
+  /** Fill the form and press Calculate. */
+  async function calculate(page, { ticker, shares = '10', entry = '200', stop = '190' }) {
+    await page.fill('#ticker', ticker);
+    await page.fill('#shares', shares);
+    await page.fill('#entry_price', entry);
+    await page.fill('#stop_price', stop);
+    await page.getByRole('button', { name: 'Calculate', exact: true }).click();
+  }
+
+  /** Answer prospective-heat and keep each request's query. */
+  async function recordHeatRequests(page, response) {
+    const queries = [];
+    await page.route(`${API_BASE}/portfolio/prospective-heat*`, async (route) => {
+      queries.push(Object.fromEntries(new URL(route.request().url()).searchParams));
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) });
+    });
+    return queries;
+  }
+
+  // SC-RD-31 (ST-01, v9.22, BLG-FE-378)
+  test('SC-RD-31: a US ticker sends market=US and shows dollar labels; a .L ticker sends UK and pounds', async ({ page }) => {
+    await mockPortfolio(page, TD_10);
+    const queries = await recordHeatRequests(page, PROSPECTIVE_HEAT_GENERIC);
+    await navigateToRiskDashboard(page);
+    await expandProspectiveHeat(page);
+
+    await calculate(page, { ticker: 'AAPL' });
+    await expect(page.getByLabel('Entry Price ($)')).toBeVisible();
+    await expect(page.getByLabel('Stop Price ($)')).toBeVisible();
+    await expect(page.getByTestId('heat-result')).toContainText('12.0%');
+    expect(queries).toEqual([{ ticker: 'AAPL', shares: '10', entry_price: '200', stop_price: '190', market: 'US' }]);
+
+    await page.fill('#ticker', 'VOD.L');
+    await expect(page.getByTestId('heat-market')).toHaveValue('UK');
+    await expect(page.getByLabel('Entry Price (£)')).toBeVisible();
+    // The answer belonged to the old inputs.
+    await expect(page.getByTestId('heat-result')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Calculate', exact: true }).click();
+    await expect(page.getByTestId('heat-result')).toBeVisible();
+    expect(queries[1].market).toBe('UK');
+  });
+
+  test('SC-RD-32: a market the user picked stays when the ticker changes; Reset clears it', async ({ page }) => {
+    await mockPortfolio(page, TD_10);
+    const queries = await recordHeatRequests(page, PROSPECTIVE_HEAT_GENERIC);
+    await navigateToRiskDashboard(page);
+    await expandProspectiveHeat(page);
+
+    await page.fill('#ticker', 'VOD.L');
+    await page.getByTestId('heat-market').selectOption('US');
+    await calculate(page, { ticker: 'BP.L' });
+    await expect(page.getByTestId('heat-result')).toBeVisible();
+    expect(queries[0].market).toBe('US');
+
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await expect(page.getByTestId('heat-result')).toHaveCount(0);
+    for (const id of ['#ticker', '#shares', '#entry_price', '#stop_price']) {
+      await expect(page.locator(id)).toHaveValue('');
+    }
+    await page.fill('#ticker', 'BP.L');
+    await expect(page.getByTestId('heat-market')).toHaveValue('UK');
+  });
+
+  test('SC-RD-33: a valid: false answer shows its reason and no result', async ({ page }) => {
+    await mockPortfolio(page, TD_10);
+    await mockProspectiveHeat(page, {
+      status: 'ok',
+      data: { valid: false, error: 'portfolio value is zero; cannot calculate heat' },
+    });
+    await navigateToRiskDashboard(page);
+    await expandProspectiveHeat(page);
+    await calculate(page, { ticker: 'AAPL' });
+
+    await expect(page.getByRole('alert').filter({ hasText: "Couldn't calculate" }))
+      .toHaveText("Couldn't calculate: the portfolio has no value yet");
+    await expect(page.getByTestId('heat-result')).toHaveCount(0);
+
+    // Editing an input clears the message too.
+    await page.fill('#shares', '20');
+    await expect(page.getByTestId('heat-error')).toHaveCount(0);
   });
 
 });
@@ -378,14 +461,14 @@ test.describe('Group E — API Error States (partial)', () => {
     await page.fill('#stop_price', '14.00');
     await page.locator('button[type="submit"]').click();
 
-    // Inline error displayed (apiError paragraph — className="text-sm text-rose-700 dark:text-rose-400"
-    // as of ST-16, EPIC-04, v8.4, BLG-FE-140 — light/dark colour-token pair, was bare text-rose-400)
-    const apiErrorText = page.getByText('Calculation failed');
+    // §7.6 "Request failed": our own wording, not the server's (ST-01, v9.22)
+    const apiErrorText = page.getByTestId('heat-error');
     await expect(apiErrorText).toBeVisible({ timeout: 10000 });
+    await expect(apiErrorText).toHaveText('Unable to calculate — please try again');
     await expect(apiErrorText).toHaveClass(/text-rose-700/);
     await expect(apiErrorText).toHaveClass(/dark:text-rose-400/);
     // No projected heat value shown
-    await expect(page.locator('text=Projected Heat')).toHaveCount(0);
+    await expect(page.getByTestId('heat-result')).toHaveCount(0);
     // Page has not crashed — heading still visible
     await expect(page.locator('h1').filter({ hasText: 'Risk Dashboard' })).toBeVisible();
     // Input fields still accessible

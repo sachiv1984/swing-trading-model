@@ -1138,9 +1138,9 @@ Manual-only (business logic verification):
 4. Click "Calculate".
 
 **Expected results:**
-- API call made to `/api/portfolio/prospective-heat?ticker=PAPA&shares=100&entry_price=20.00&stop_price=14.00`
-- "Projected Heat" displayed: **21.0%**
-- "Delta" displayed: **+6.0%** (in red — positive delta)
+- API call made to `/portfolio/prospective-heat?ticker=PAPA&shares=100&entry_price=20.00&stop_price=14.00&market=US`
+- "Projected heat" displayed: **21.0%** (`prospective_heat_percent`)
+- "Heat increase" displayed: **+6.0%** (`incremental_heat_percent`, in red)
 - Threshold label for 21.0%: "High" / orange (20% ≤ heat < 30%)
 
 ---
@@ -1176,8 +1176,8 @@ Manual-only (business logic verification):
 3. Click Calculate.
 
 **Expected results:**
-- `projected_heat_percent` displayed to 1 decimal place
-- Delta shown as `+X.X%` if projected > current, `-X.X%` if projected < current
+- `prospective_heat_percent` displayed to 1 decimal place
+- `incremental_heat_percent` shown as `+X.X%`
 
 ---
 

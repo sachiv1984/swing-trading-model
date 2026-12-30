@@ -177,3 +177,24 @@ test('SC-ST-04: page renders without crash when signal is null (no Setup Type la
   // Page should still show the ticker heading
   await expect(page.locator('h1, [class*="PageHeader"], h2').filter({ hasText: new RegExp(TICKER, 'i') }).first()).toBeVisible({ timeout: 8000 });
 });
+
+// ---------------------------------------------------------------------------
+// SC-ST-05 — the prospective heat request names the ticker's market
+// (ST-01, v9.22, BLG-FE-378: without it the API reads dollars as pounds)
+// ---------------------------------------------------------------------------
+
+for (const [ticker, market] of [['AAPL', 'US'], ['VOD.L', 'UK']]) {
+  test(`SC-ST-05 (${market}): the prospective heat request sends market=${market}`, async ({ page }) => {
+    const payload = structuredClone(RESEARCH_WITH_SIGNAL_TYPE);
+    Object.assign(payload.data, { ticker, market });
+    await mockFallback(page);
+    await mockResearch(page, payload);
+    await mockHeat(page);
+    await mockPlans(page);
+    const heatRequest = page.waitForRequest(/\/portfolio\/prospective-heat\?/);
+    await page.goto(`/#/research/${ticker}`);
+    const query = new URL((await heatRequest).url()).searchParams;
+    expect(query.get('ticker')).toBe(ticker);
+    expect(query.get('market')).toBe(market);
+  });
+}

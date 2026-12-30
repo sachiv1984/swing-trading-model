@@ -297,9 +297,11 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(sizeData),
       }),
-    prospectiveHeat: async (ticker, shares, entry_price, stop_price) =>
+    // ST-01 (v9.22, BLG-FE-378): prices are native. Without `market` the API
+    // assumes UK and reads dollars as pounds.
+    prospectiveHeat: async (ticker, shares, entry_price, stop_price, market) =>
       doFetch(
-        `/portfolio/prospective-heat?ticker=${encodeURIComponent(ticker)}&shares=${shares}&entry_price=${entry_price}&stop_price=${stop_price}`
+        `/portfolio/prospective-heat?ticker=${encodeURIComponent(ticker)}&shares=${shares}&entry_price=${entry_price}&stop_price=${stop_price}&market=${market}`
       ),
     // ST-06 (v6.1): Sector concentration heat map
     sectorWeights: async () => doFetch('/portfolio/sector-weights'),

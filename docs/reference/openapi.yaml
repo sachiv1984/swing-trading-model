@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.72.0
+  version: 3.72.1
+  # v3.72.1 (2026-12-30, ST-01, EPIC-01, v9.22, BLG-FE-378): GET /portfolio/prospective-heat documents its `market`
+  # parameter, as portfolio_endpoints.md already did. No new path; no behaviour change.
   # v3.72.0 (2026-12-29, ST-40, EPIC-03, v9.22, BLG-BE-258): POST /test/endpoints gains summary.skipped, result status
   # "skipped" and skip_reason, and success_rate can be null; POST /digest/si05/send accepts dry_run. No new path.
   # v3.71.3 (2026-12-29, ST-54, EPIC-06, v9.21, BLG-QA-291): components/responses/Unauthorized defined (13 operations already
@@ -380,6 +382,14 @@ paths:
           schema:
             type: number
           description: Proposed initial stop price
+        - in: query
+          name: market
+          required: false
+          schema:
+            type: string
+            enum: [UK, US]
+            default: UK
+          description: Market of the ticker. Prices are in its currency; for US they are converted to GBP. Always send it for a US ticker, because the default reads the prices as pounds
         - in: query
           name: fx_rate
           required: false

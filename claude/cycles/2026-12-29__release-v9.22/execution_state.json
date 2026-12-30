@@ -6,17 +6,21 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T08:06:15Z",
+  "last_updated_utc": "2026-12-30T08:36:59Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
       "pr_number": null,
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-01.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/e2e/risk-dashboard.spec.js",
+        "tests/e2e/research-view-signal-type.spec.js",
+        "src/lib/prospectiveHeat.test.js"
+      ],
       "stories": {
         "ST-01": {
           "title": "Fix the Prospective Heat Calculator: it shows no result and treats US prices as pounds",
@@ -31,13 +35,17 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/risk_dashboard.md#7. Component: Prospective Heat Indicator",
+            "docs/specs/frontend/pages/research_view.md",
+            "docs/specs/api_contracts/portfolio_endpoints.md#GET /portfolio/prospective-heat"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 1 done (entry/stop native, portfolio_service.py:358 divides by FX for US only; both callers traced); 2 done (9.9/10/20/30%, stop=entry, value 0, HTTP 500); 3 done (src/lib/prospectiveHeat.js with table tests); 6 done (SC-RD-16/18/24, SC-FVE-05, SC-RD-18 mocks); 17 done (heat_impact_percent is another field); 18 done (mocks take the contract's shape); 19 done (market follows ticker until chosen; result cleared on edit; inputs disabled in flight); 20 done; 7,8,11,21,23-26 N/A | First-time-right: 2026-12-30 pass B — 9 done (empty 200 answer now shows the failed message; Research market test added); 10 done (OpenAPI market parameter, scenarios doc); 18,19 done. E2E: SC-RD-16 to SC-RD-18, SC-RD-24, SC-RD-31 to SC-RD-33, SC-ST-05. Implementation note: Calculate stays pressable with invalid inputs and shows the field errors, as the design record's worked example says (spec §7.3 says disabled); no request is sent either way"
         },
         "ST-02": {
           "title": "Say on the tax-year report that HMRC's share-matching rules are not applied",
@@ -58,7 +66,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 1 done (static text, no new data); 2 done (page/PDF/CSV, with and without trades, failed report); 3 done (equality test reads the page's constant); 6 done (CSV readers by row number: test_reports_integration.py only; no importer in repo); 13,20 done; others N/A. Recorded before the commit, after the build started"
         },
         "ST-03": {
           "title": "Make the ESLint 9 flat config load an ESLint-9-compatible react-hooks plugin",
@@ -79,7 +87,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 7 done (react-scripts resolves plugins from its own config folder, so its build may pick up the root version: checked by running the CRA lint build); 24 done (lockfile committed; npm ci dry run); others N/A (tooling only). eslint.config.mjs not edited"
         },
         "ST-04": {
           "title": "Split src/pages/Positions.js into smaller modules",
