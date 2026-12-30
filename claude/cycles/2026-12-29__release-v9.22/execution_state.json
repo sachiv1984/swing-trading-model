@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T17:01:49Z",
+  "last_updated_utc": "2026-12-30T17:31:29Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -2155,10 +2155,10 @@
     },
     "EPIC-07": {
       "title": "Test Coverage and Quality Records",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
       "pr_number": 2645,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-07.md",
       "test_scenarios": [
@@ -2182,7 +2182,7 @@
         "ST-83": {
           "title": "Make the remaining duplicated Playwright scenario IDs unique (SC-CSV, SC-GP, SC-LS, SC-MRU, SC-TP)",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2601,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2203,7 +2203,7 @@
         "ST-84": {
           "title": "Re-derive the Playwright coverage matrix spec index (55 of 159 specs missing)",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2602,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2226,7 +2226,7 @@
         "ST-85": {
           "title": "Retarget the removed popover and border token tests to a live dialog",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2603,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2249,7 +2249,7 @@
         "ST-86": {
           "title": "Guard positions.portfolio_id and total_cost NOT NULL in the seed/insert invariant test",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2604,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2272,7 +2272,7 @@
         "ST-87": {
           "title": "Cover UK (.L) tickers in the \"Plan this\" flow and settle the ticker form",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2605,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2295,7 +2295,7 @@
         "ST-88": {
           "title": "Mobile coverage for the Signals card action row and the Screener action cell",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2606,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2319,7 +2319,7 @@
         "ST-89": {
           "title": "Fix order-dependent log capture in the sizing fail-open test",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2607,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2340,7 +2340,7 @@
         "ST-90": {
           "title": "Confirm on staging that US lifecycle badges and View Trail show correctly after ST-17",
           "classification": "delegated_qa",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2608,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2363,7 +2363,7 @@
         "ST-91": {
           "title": "Run the Arc 2 protocol's backend write-through checks on staging once",
           "classification": "delegated_qa",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2609,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2386,7 +2386,7 @@
         "ST-92": {
           "title": "Test the Today list Stops moved window on weekend and mid-week clocks",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2610,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2409,7 +2409,7 @@
         "ST-93": {
           "title": "Make SC-JNL-17 prove the red-flag debounce restarts on each keystroke",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2611,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2432,7 +2432,7 @@
         "ST-94": {
           "title": "Make the page colour token check read JSX class names, not single-line strings",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2612,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2455,7 +2455,7 @@
         "ST-95": {
           "title": "Track escaped defects per release as a quality trend",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2613,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2478,7 +2478,7 @@
         "ST-96": {
           "title": "Record whether the Performance CWV baseline includes the Strategy Benchmark section",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2614,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -2501,7 +2501,7 @@
         "ST-97": {
           "title": "Fail a QA evidence log that neither names its scenario files nor cites a full CI run",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2615,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-07",
@@ -3128,10 +3128,10 @@
       "EPIC-01",
       "EPIC-02",
       "EPIC-05",
-      "EPIC-06"
+      "EPIC-06",
+      "EPIC-07"
     ],
     "epics_pending": [
-      "EPIC-07",
       "EPIC-08"
     ],
     "all_merged": false

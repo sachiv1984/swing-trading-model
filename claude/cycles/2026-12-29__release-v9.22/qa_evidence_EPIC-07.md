@@ -77,7 +77,7 @@ Plan, position and trade rows were read back from the staging database with read
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** pending
-- **Product Owner acceptance:** pending
-- **Merge:** pending
-- **P1/P2 found defects filed during this EPIC:** none
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2645 at head `10c1d848c`; recorded in PR comment 8228868587
+- **Product Owner acceptance:** Product Owner (the user, human), given in the same answer and recorded in the same comment
+- **Merge:** PR #2645 at head `10c1d848c`, merged by Claude Code at the user's request in the same answer, under the account sachiv1984, 2026-12-30T17:31:16Z, merge commit `1bdbf6a8b`. CI on that head: 64 checks passed, 6 skipped
+- **P1/P2 found defects filed during this EPIC:** none. Four P3 items were filed: BLG-QA-303, BLG-QA-304, BLG-QA-305 and BLG-GOV-453
