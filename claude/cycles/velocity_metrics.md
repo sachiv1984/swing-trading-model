@@ -152,15 +152,17 @@ Shows whether releases ship with fewer known defects over time. Both counts come
 
 | Release | Accepted P2 | `DEV-*` | Accepted P1 | Stories completed | Accepted P2 per 10 stories |
 |---------|-------------|---------|-------------|-------------------|----------------------------|
-| v9.13 | 1 | 0 | 0 | 40 | 0.2 |
-| v9.14 | 3 | 0 | 0 | 53 | 0.6 |
-| v9.15 | 2 | 0 | 1 | 43 | 0.5 |
-| v9.16 | 5 | 3 | 0 | 30 | 1.7 |
-| v9.17 | 1 | 2 | 0 | 20 | 0.5 |
-| v9.18 | 11 | 2 | 0 | 40 | 2.8 |
-| v9.19 | 13 | 0 | 0 | 41 | 3.2 |
-| v9.20 | 6 | 0 | 1 | 36 | 1.7 |
-| v9.21 | 11 | 0 | 2 | 86 | 1.3 |
+| v9.13 | 1 | 0 | 0 | 40 | 0.25 |
+| v9.14 | 3 | 0 | 0 | 53 | 0.57 |
+| v9.15 | 2 | 0 | 1 | 43 | 0.47 |
+| v9.16 | 5 | 3 | 0 | 30 | 1.67 |
+| v9.17 | 1 | 2 | 0 | 20 | 0.50 |
+| v9.18 | 11 | 2 | 0 | 40 | 2.75 |
+| v9.19 | 13 | 0 | 0 | 41 | 3.17 |
+| v9.20 | 6 (see note) | 0 | 1 | 36 | 1.67 |
+| v9.21 | 11 | 0 | 2 | 86 | 1.28 |
+
+**v9.20:** its report's summary says seven P2 items are open, but its Deviation Register lists six, and the table uses the register. One of the six, `BLG-SEC-48`, is the P2 tracker of a P3 deviation and was also accepted in v9.18, so both rows count it.
 
 Most accepted P2s were already in the product and were found by the sprint's own checks, so a rise can mean better detection as well as worse quality. Read it with the escaped-defect count in `docs/testing/escaped_defect_and_follow_on_ratio_tracker.md`, which covers defects first seen after the merge.
 
