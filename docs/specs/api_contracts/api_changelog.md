@@ -40,6 +40,15 @@ Rules:
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
 
+### reports_endpoints.md — v0.27 (UPDATED)
+
+**EPIC:** EPIC-06
+**ST:** ST-80
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: GET and POST /reports/monthly-pnl/narrative | Once a tax year has ended, a summary saved during it is no longer returned, and new text saying "to date" or "so far" fails its check. No schema change (BLG-AI-52). |
+
 ### ai_endpoints.md — v1.54 (UPDATED)
 
 **EPIC:** EPIC-06

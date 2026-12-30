@@ -5,8 +5,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 0.36
-**Last Updated:** 2026-12-29 (v9.22 design gate — share-matching statement on the tax-year page, PDF and CSV; a failed Regenerate keeps the AI summary); prior — 2026-12-29 (BLG-FE-376 — §AI Summary: bold, italic and heading marks); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — Exit Condition Breakdown gains Rebalance; caption removed); prior history retained — see prior entries in version control
+**Version:** 0.37
+**Last Updated:** 2026-12-30 (ST-80, EPIC-06, v9.22, BLG-AI-52 — a summary saved during the tax year is not shown after 5 April); prior — 2026-12-29 (v9.22 design gate — share-matching statement on the tax-year page, PDF and CSV; a failed Regenerate keeps the AI summary); prior — 2026-12-29 (BLG-FE-376 — §AI Summary: bold, italic and heading marks); prior — prior history retained — see prior entries in version control
 **Design Source (v0.36 additions):** docs/design/2026-12-29__release-v9.22/tax-share-matching/decision_record.md, docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md
@@ -409,6 +409,7 @@ An optional, on-request, AI-written plain-language summary of the months in the 
 
 **Behaviour**
 - **Load:** on page load and on every tax-year change, the page calls `GET /reports/monthly-pnl/narrative?year=YYYY`. A stored summary for the current figures renders at once with no `POST`.
+- **After the tax year ends (v0.37, ST-80, BLG-AI-52):** from 6 April, a summary saved during the year, or one that describes the finished year as "to date" or "so far", is not returned, so the card offers Generate as if none were stored.
 - **Generation:** generation happens only on Generate or Regenerate (`POST`). There is no automatic, scheduled or background generation and no notification.
 - **A failed Regenerate keeps the AI summary (v0.36, ST-28, BLG-FE-272; Product Owner, 2026-12-29).** When a Regenerate ends in the standard summary (the text failed its checks twice, or failed once and the second call could not be made), and a stored `source: "ai"` summary exists for the same figures and passes today's checks, that summary is kept and returned with `kept_previous: true`; nothing is overwritten. Otherwise the standard summary replaces it, as before. Reason: a checked summary of unchanged figures is worth more to the reader than the standard one. Each model call is still recorded as today. The note shows for that answer only, not after a reload.
 - **Stale responses:** responses echo `year`. A response whose `year` differs from the selected tax year is discarded.
@@ -626,6 +627,7 @@ A new **"Reconciliation"** tab (4th tab in the page's tab navigation, alongside 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.37 | 2026-12-30 | ST-80 (EPIC-06, v9.22, BLG-AI-52): §AI Summary: a summary saved during a tax year is not shown once the year has ended. No layout change. |
 | 0.36 | 2026-12-29 | v9.22 design gate. (ST-02) §Disclaimer Banner: share-matching statement, also in the PDF and CSV. (ST-28) §AI Summary: a failed Regenerate keeps the stored AI summary, with a note |
 | 0.35 | 2026-12-29 | BLG-FE-376: §AI Summary — bold, italic and heading marks in the summary show as formatting. |
 | 0.34 | 2026-12-22 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: §Exit Condition Breakdown gains a Rebalance column (§8.4) after Manual, and its caption is removed (the trigger it named). Design source: `docs/design/2026-12-17__release-v9.20/rebalance-exit-reason/decision_record.md`. |
