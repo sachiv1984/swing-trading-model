@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.92
-**Last Updated:** 2026-12-29 (EPIC-03, v9.22 — ST-41, BLG-BE-261: DS-39 gains `markets_measured` and `evaluated_market`; ST-53, BLG-BE-210: US lifecycle states from v9.12 to v9.16 are a known issue; ST-54, BLG-BE-212: `entry_delta_pct` described as built; ST-55, BLG-SPEC-247: DS-52 aligns three `settings` defaults); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation tracked by BLG-SPEC-251); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — DS-09 and the provenance columns no longer cite the retired metric and endpoint; no schema change); prior history retained — see prior entries in version control
+**Version:** 2.93
+**Last Updated:** 2026-12-30 (ST-55, EPIC-03, v9.22, BLG-SPEC-247: DS-52 confirmed on staging and production; §6 live-defaults note removed); prior — 2026-12-29 (EPIC-03, v9.22 — ST-41, BLG-BE-261: DS-39 gains `markets_measured` and `evaluated_market`; ST-53, BLG-BE-210: US lifecycle states from v9.12 to v9.16 are a known issue; ST-54, BLG-BE-212: `entry_delta_pct` described as built; ST-55, BLG-SPEC-247: DS-52 aligns three `settings` defaults); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation tracked by BLG-SPEC-251); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -376,8 +376,6 @@ CREATE TABLE settings (
 ### Strategy parameter context
 
 The default values (`min_hold_days: 10`, `atr_multiplier_initial: 5.0`, `atr_multiplier_trailing: 2.0`) reflect backtest-optimised parameters. **Since v9.10 (ST-01, `BLG-BE-138`, parameter-authority ruling (a)) no stop path reads these four columns** (`min_hold_days`, `atr_period`, `atr_multiplier_initial`, `atr_multiplier_trailing`). The fixed §11 values come from `backend/strategy_parameters.py`. The columns are retained for compatibility; editing them changes nothing. Removing them is a separate decision.
-
-> **Live defaults differ (ST-24, v9.20, 2026-12-22):** on staging and production the live column defaults are the pre-v9.10 values, not those in the `CREATE TABLE` above: `min_hold_days` 5 (documented 10), `atr_multiplier_initial` 2 (documented 5.0), `atr_multiplier_trailing` 3 (documented 2.0). No stop path reads them, and the Settings page shows the §11 constants, so nothing a user sees uses them. Only a newly created `settings` row would store and log them (`create_settings()` keeps column defaults, and `settings_change_log` records them). DS-52 aligns the live defaults; the owner runs it (BLG-SPEC-247). This note goes once both environments are confirmed. See §Drift Detector Triage, 2026-12-22 addendum.
 
 ### `default_risk_percent` design note
 
@@ -4326,9 +4324,9 @@ Expect two rows, both `true`, after the first start of the v9.20 backend. `tests
 
 | Finding | Staging | Production | Disposition |
 |---------|---------|------------|-------------|
-| `settings.min_hold_days` default 10 documented, 5 live | Yes | Yes | **Documentation note (§6) and live action filed.** Inert since v9.10; DS-52 aligns the live defaults (BLG-SPEC-247). |
-| `settings.atr_multiplier_initial` default 5.0 documented, 2 live | Yes | Yes | Same (BLG-SPEC-247). |
-| `settings.atr_multiplier_trailing` default 2.0 documented, 3 live | Yes | Yes | Same (BLG-SPEC-247). |
+| `settings.min_hold_days` default 10 documented, 5 live | Yes | Yes | **Documentation note (§6) and live action filed.** Inert since v9.10; DS-52 aligned the live defaults on 2026-12-30 (BLG-SPEC-247). |
+| `settings.atr_multiplier_initial` default 5.0 documented, 2 live | Yes | Yes | Same: aligned 2026-12-30 (BLG-SPEC-247). |
+| `settings.atr_multiplier_trailing` default 2.0 documented, 3 live | Yes | Yes | Same: aligned 2026-12-30 (BLG-SPEC-247). |
 | Detector compared defaults only for the 5 tables with a "## N. <Name> Table" section | — | — | **Detector fix, in this story.** It now compares every table with documented defaults; the three findings above were found only this way. Column and nullability checks still cover those 5 tables only: BLG-SPEC-248. |
 
 No other default mismatch is reported on either environment (124 documented defaults in 9 tables).
@@ -4507,10 +4505,10 @@ WHERE table_schema = 'public' AND table_name = 'settings'
 ORDER BY column_name;
 ```
 
-**Live Confirmation:** pending on both environments (`DEL-20261229-03`). `scripts/check_data_model_drift.py` must then report no `settings` default mismatch.
+**Live Confirmation:** staging and production, 2026-12-30. The owner ran the Up statement and the verification query on each, and reported 10, 5.0 and 2.0 on both. Compared offline with `check_data_model_drift.py`'s own functions, none of the three mismatches remains; the script was not re-run against the live databases.
 
 ---
 
-**Document Version:** 2.92
+**Document Version:** 2.93
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-29 (EPIC-03, v9.22 — ST-41, ST-53 and ST-54 (v2.91); ST-52 and ST-55 (v2.92))
+**Last Review:** 2026-12-30 (EPIC-03, v9.22 — ST-55 confirmed live (v2.93))

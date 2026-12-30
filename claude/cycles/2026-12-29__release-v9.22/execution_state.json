@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T00:01:14Z",
+  "last_updated_utc": "2026-12-30T08:06:15Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -811,10 +811,10 @@
     },
     "EPIC-03": {
       "title": "Backend Speed and Data Correctness",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
       "pr_number": 2640,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-03.md",
       "test_scenarios": [
@@ -870,7 +870,7 @@
         "ST-38": {
           "title": "Find and fix the slow data loading on staging and the live app",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2556,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -888,12 +888,12 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "Owner approved deploying the EPIC-03 branch to staging before merge, 2026-12-29. | First-time-right: 2026-12-29 pass A — 7 done (premise 'slower since April' is false: the April re-run timed failed connections, ?pgbouncer=true rejected by libpq until ac74fb6f0); 14 done (causes told apart: connect cost, blocking async endpoints; per-request table creation checked and ruled out, already once per process); 15 done (get_db callers: pooled connection keeps commit/rollback/close semantics; exit_transaction keeps its own connection); 25 done (pool failure falls back to a new connection); 26 done (shared reads are autocommit and used on read endpoints only); 5 high review; 1-4,6,8,11,17-21,23,24 N/A (no value, unit or copy changes). | Staging timed 2026-12-29: p50 of 7 /health 0.48s, /positions 1.06s, /portfolio 1.08s; three pages under 5s in 3 of 3 loads (second round). Pooler host not yet checked: owner will look in Render later (BLG-BE-257). | First-time-right: 2026-12-29 pass B — tests, specs and contracts in the same commit; code review high, finding fixed; full suite failures fixed; CI green at c035f8aa0. | BLG-BE-257 check after the merge: also time one page load after more than 10 idle minutes, when connections have been closed; and compare the pooler's client limit for production too."
+          "notes": "Owner approved deploying the EPIC-03 branch to staging before merge, 2026-12-29. | First-time-right: 2026-12-29 pass A — 7 done (premise 'slower since April' is false: the April re-run timed failed connections, ?pgbouncer=true rejected by libpq until ac74fb6f0); 14 done (causes told apart: connect cost, blocking async endpoints; per-request table creation checked and ruled out, already once per process); 15 done (get_db callers: pooled connection keeps commit/rollback/close semantics; exit_transaction keeps its own connection); 25 done (pool failure falls back to a new connection); 26 done (shared reads are autocommit and used on read endpoints only); 5 high review; 1-4,6,8,11,17-21,23,24 N/A (no value, unit or copy changes). | Staging timed 2026-12-29: p50 of 7 /health 0.48s, /positions 1.06s, /portfolio 1.08s; three pages under 5s in 3 of 3 loads (second round). Pooler host not yet checked: owner will look in Render later (BLG-BE-257). | First-time-right: 2026-12-29 pass B — tests, specs and contracts in the same commit; code review high, finding fixed; full suite failures fixed; CI green at c035f8aa0. | BLG-BE-257 check after the merge: also time one page load after more than 10 idle minutes, when connections have been closed; and compare the pooler's client limit for production too. | 2026-12-30: pooler checked by the owner (both services on port 6543, transaction mode; 200-client limit); AC 1 shortfall accepted by the owner."
         },
         "ST-39": {
           "title": "Keep stored P&L in step with the price in the nightly job",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2557,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -916,7 +916,7 @@
         "ST-40": {
           "title": "Make the System Status endpoint test safe to run and its result meaningful",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2558,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -942,7 +942,7 @@
         "ST-41": {
           "title": "Stop a failed index download from counting as a valid momentum ranking",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2559,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -966,7 +966,7 @@
         "ST-42": {
           "title": "Write attributed provider calls off the response path and on shutdown",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2560,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -989,7 +989,7 @@
         "ST-43": {
           "title": "Retire the per-call-site Alpaca call logging now that every Alpaca call is attributed",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2561,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1013,7 +1013,7 @@
         "ST-44": {
           "title": "Decide how Regime Adherence counts a trade plan saved while the regime was unknown",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2562,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1036,7 +1036,7 @@
         "ST-45": {
           "title": "Fire the risk-off regime alert for a measured market while the other market is unknown",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2563,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1059,7 +1059,7 @@
         "ST-46": {
           "title": "Reject a non-positive FX override in POST /portfolio/size",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2564,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1083,7 +1083,7 @@
         "ST-47": {
           "title": "Run the remaining ensure_* DDL calls once per process",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2565,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1106,7 +1106,7 @@
         "ST-48": {
           "title": "Use the typographic minus in the monthly P&L summary fallback",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2566,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1129,7 +1129,7 @@
         "ST-49": {
           "title": "Reuse one connection for the monthly P&L exit-condition breakdown",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2567,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1152,7 +1152,7 @@
         "ST-50": {
           "title": "Move strategy v1.17 and v1.20 effective dates to their deploy dates",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2568,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1175,7 +1175,7 @@
         "ST-51": {
           "title": "Return journal-summary history trade_ids as an array of UUID strings",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2569,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1198,7 +1198,7 @@
         "ST-52": {
           "title": "Net R-multiple must not treat a US trade's USD risk as GBP when entry_fx_rate is NULL",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2570,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1221,7 +1221,7 @@
         "ST-53": {
           "title": "Record or correct US lifecycle-state history written from v9.12 to v9.16",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2571,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1244,7 +1244,7 @@
         "ST-54": {
           "title": "Snapshot Plan vs Reality's planned entry from the linked plan, not the signal's price at exit",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2572,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1268,7 +1268,7 @@
         "ST-55": {
           "title": "Align the settings table's live defaults for the fixed strategy columns",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2573,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -1286,12 +1286,12 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "Ruling (Data Model & Domain Schema Owner, the user, 2026-12-29): set the documented defaults; owner runs the SQL. | First-time-right: 2026-12-29 pass A — 7 done (no stop path reads the columns); 16 done (production defaults read); 25 N/A (owner-run DDL). Recorded before the commit. | First-time-right: 2026-12-29 pass B — tests, specs and contracts in the same commit; code review high, finding fixed; full suite failures fixed; CI green at c035f8aa0."
+          "notes": "Ruling (Data Model & Domain Schema Owner, the user, 2026-12-29): set the documented defaults; owner runs the SQL. | First-time-right: 2026-12-29 pass A — 7 done (no stop path reads the columns); 16 done (production defaults read); 25 N/A (owner-run DDL). Recorded before the commit. | First-time-right: 2026-12-29 pass B — tests, specs and contracts in the same commit; code review high, finding fixed; full suite failures fixed; CI green at c035f8aa0. | 2026-12-30: the owner ran DS-52 on staging and production; verified 10, 5.0 and 2.0 on both."
         },
         "ST-56": {
           "title": "Cross-reference §9.1's exit refusal from §8.3 manual exit",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2574,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-03",
@@ -2783,12 +2783,12 @@
   "open_escalations": {},
   "merge_gate": {
     "epics_merged": [
-      "EPIC-04"
+      "EPIC-04",
+      "EPIC-03"
     ],
     "epics_pending": [
       "EPIC-01",
       "EPIC-02",
-      "EPIC-03",
       "EPIC-05",
       "EPIC-06",
       "EPIC-07",
@@ -2798,7 +2798,8 @@
   },
   "process_notes": [
     "2026-12-29T20:00:45Z: STEP 0 initialised for all 8 EPICs; this invocation is scoped to EPIC-04 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
-    "EPIC-04: orphaned post-merge commit check run 2026-12-29 after PR #2639 merged; none found."
+    "EPIC-04: orphaned post-merge commit check run 2026-12-29 after PR #2639 merged; none found.",
+    "EPIC-03: orphaned post-merge commit check run 2026-12-30 after PR #2640 merged; none found."
   ],
   "sealed": false,
   "sealed_utc": null

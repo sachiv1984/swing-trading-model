@@ -45,4 +45,4 @@ Last Updated: 2026-12-29
 - **What is needed:** run the Up statement of `data_model.md` DS-52 in the Supabase SQL editor, on staging and then production, then its verification query on each.
 - **Spec reference:** `docs/specs/data_model.md` DS-52
 - **Unblock criteria:** the verification query returns 10, 5.0 and 2.0 on both, and `check_data_model_drift.py` reports no `settings` default mismatch. Post-merge (BLG-SPEC-247); it does not block the merge.
-- **Status:** Open. The owner said on 2026-12-29 that they will run it later
+- **Status:** Unblocked. Cleared 2026-12-30: the owner ran DS-52 and its verification query on staging, then production; both returned 10, 5.0 and 2.0
