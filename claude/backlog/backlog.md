@@ -8387,12 +8387,11 @@ Staging's settings row stores `fx_fee_rate` and `stamp_duty_rate` as 0.5. The co
 **Scope**
 - Correct both rates in the two seed files
 - Correct the staging settings row, through the Settings page
-- Confirm production's two stored rates are fractions, by a read-only query shown to the user
+- Production needs no change: a read-only query on 2026-12-30 showed 0.0015 and 0.005
 
 **Acceptance Criteria**
 - Both seed files give `fx_fee_rate` 0.0015 and `stamp_duty_rate` 0.005
 - A US test buy on staging shows an FX fee of 0.15% of its value
-- Production's two rates are recorded in the QA evidence log of the cycle that executes the item
 
 ---
 

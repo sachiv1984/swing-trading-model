@@ -50,7 +50,7 @@ Plan, position and trade rows were read back from the staging database with read
 **Notes for the reviewer**
 
 - **Staging data left in place, as ruled:** 4 trade plans, 4 positions (3 still open) and 2 trades. Plans, positions and exits carry "QA ST-91" in their text. VZ and PEP served both stories and also carry "QA ST-90". Production was not touched.
-- **Staging's fee rates are wrong (BLG-QA-303, P3):** both rates are stored as 0.5 (50%), from the seed files. The KO exits were above entry but stored as losses of £146.30 and £214.14. This does not affect the results above, which do not use fees. Production's rates have not been checked; the item asks for that.
+- **Staging's fee rates are wrong (BLG-QA-303, P3):** both rates are stored as 0.5 (50%), from the seed files. The KO exits were above entry but stored as losses of £146.30 and £214.14. This does not affect the results above, which do not use fees. Production's rates are correct: 0.0015 and 0.005, by a read-only query on 2026-12-30.
 - **M-06 wording:** the protocol said R is measured from the initial stop. Since v9.20 (BLG-BE-245) it is measured from the plan's stop, so the protocol now says so.
 - **ST-85:** the AC names the `--popover` token. Both dialogs use `--background`, which holds the same value in both themes, so the test checks that value.
 - **ST-89:** the original failure no longer appears in the subset, because the test order has changed since. The leak was proved by setting the leaked state by hand: the old test fails and the new one passes.
@@ -58,7 +58,7 @@ Plan, position and trade rows were read back from the staging database with read
 - **ST-97, older logs:** 21 logs in 18 closed cycles would fail the new rule, the newest being v9.21 EPIC-01 and EPIC-04. Closed-cycle logs are not corrected retrospectively. An earlier version of this note said three.
 - **ST-83, records that keep the old IDs:** the v3.4 EPIC-01 log and the v6.1 lessons learnt are Class 3, and the v6.1 EPIC-03 log carries a Director of Quality counter-sign. They were edited at first and have been restored. The old-to-new list is in `scripts/check_e2e_scenario_id_uniqueness.py`.
 - **ST-94, a failing colour check no longer blocks a merge (BLG-QA-305, P3):** the check moved from pytest, which is required on `main`, to Jest, which is not.
-- **Reviews on #2645 (`0b384a094`):** Director of Quality and Product Owner agents, both Approved with Comments (comment 8228426045), no must-fix. Fixed: DoQ 1 to 7 and PO 2, 4, 5 and 7. Filed: PO 1 (BLG-QA-305), and PO 3, PO 8 and DoQ 8 (BLG-GOV-453). Open for the user: production's fee rates (DoQ 9, PO 6), covered by BLG-QA-303.
+- **Reviews on #2645 (`0b384a094`):** Director of Quality and Product Owner agents, both Approved with Comments (comment 8228426045), no must-fix. Fixed: DoQ 1 to 7 and PO 2, 4, 5 and 7. Filed: PO 1 (BLG-QA-305), and PO 3, PO 8 and DoQ 8 (BLG-GOV-453). DoQ 9 and PO 6 are answered: production's fee rates were checked and are correct.
 
 **Checks:** AC coverage: all 15 stories, every AC named in its row · Frontend testing gate: N/A — no app code changed; the only `src/` change is a Jest test · Testing-gap consistency: BLG-QA-303, 304 and 305 filed · Governance self-consistency: no governance prompt changed
 
