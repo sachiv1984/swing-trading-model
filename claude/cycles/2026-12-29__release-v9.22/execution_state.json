@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T15:29:16Z",
+  "last_updated_utc": "2026-12-30T16:06:09Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -1987,10 +1987,10 @@
     },
     "EPIC-06": {
       "title": "AI Output Correctness",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-06",
       "pr_number": 2644,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-06.md",
       "test_scenarios": [
@@ -2008,7 +2008,7 @@
         "ST-77": {
           "title": "Rebuild the §13.2 trading-change check on a sentence and clause model",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2595,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-06",
@@ -2032,7 +2032,7 @@
         "ST-78": {
           "title": "Have the chat report a rule-based exit as what the rule says, not as its own advice",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2596,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-06",
@@ -2055,7 +2055,7 @@
         "ST-79": {
           "title": "Chat: always say when a position's stop has been breached",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2597,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-06",
@@ -2080,7 +2080,7 @@
         "ST-80": {
           "title": "Stop the monthly summary describing a finished tax year as \"to date\"",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2598,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-06",
@@ -2104,7 +2104,7 @@
         "ST-81": {
           "title": "Stop \"Improve with AI\" describing the planned entry as a breakout level",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2599,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-06",
@@ -2129,7 +2129,7 @@
         "ST-82": {
           "title": "Give AI trade-plan generation its own §13 review and decide whether it needs an output check",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2600,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-06",
@@ -3069,10 +3069,10 @@
       "EPIC-03",
       "EPIC-01",
       "EPIC-02",
-      "EPIC-05"
+      "EPIC-05",
+      "EPIC-06"
     ],
     "epics_pending": [
-      "EPIC-06",
       "EPIC-07",
       "EPIC-08"
     ],

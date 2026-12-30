@@ -38,7 +38,7 @@ Last Updated: 2026-12-30
 - **Code reviews before the commits:** ST-77 had 10 findings, ST-79 had 9 and ST-80 to ST-82 had 6. All were fixed except the ST-79 percentage basis above. The most serious would have made the chat fail with a 500 whenever it added a breach note.
 - **Reviews on #2644 (`f3330ba75`):** Director of Quality and Product Owner agents, both Approved with Comments (comment 8225886607). Fixed in `4f3138be3`: all seven should-fix findings and DoQ minors 5, 6, 7, 9 and 11. A code review of those fixes had 9 findings, also fixed there.
 - **Not changed from the reviews:** "Entry at $250.0 on a breakout." is still withheld, because it ties the planned price to a breakout. "Review the setup if price has not moved within 10 days." is still withheld, because it suggests reviewing a setup (ST-82 ruling). A repeated breach note (DoQ 8, PO 6) is true, so it stays.
-- **Open for the user's decision:** DoQ 10 (plain advice that still passes, as on `main`, such as "Please tighten your stop."), PO 5 (the withheld message gives no reason or next step) and PO 7 (two percentage bases for the gap to stop).
+- **Filed at the user's decision (BLG-AI-55, BLG-FE-383, BLG-FE-384):** DoQ 10 (plain advice that still passes, as on `main`, such as "Please tighten your stop."), PO 5 (the withheld message gives no reason or next step) and PO 7 (two percentage bases for the gap to stop).
 - **For the 10 staging drafts (ST-81 AC 2):** also record which sections were asked for again or withheld, and whether that was justified (PO review).
 - **When this ships,** BLG-AI-32, 33, 34, 40, 43, 52 and 54 can be closed at grooming. BLG-AI-46, 51 and 53 stay open for their post-merge checks.
 
@@ -59,4 +59,7 @@ Last Updated: 2026-12-30
 
 ## Merge Gate Confirmations
 
-- Written on `main` once the PR has merged.
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2644 at head `88cfceb6e`; recorded in PR comment 8226741729
+- **Product Owner acceptance:** Product Owner (the user, human), given in the same answer and recorded in the same comment
+- **Merge:** PR #2644 at head `88cfceb6e`, merged by Claude Code at the user's request in the same answer, under the account sachiv1984, 2026-12-30T16:05:47Z, merge commit `84a374824`. CI on that head: 62 checks passed, 6 skipped
+- **P1/P2 found defects filed during this EPIC:** none. Three P3 items from the reviews were filed after the merge at the user's request: BLG-AI-55, BLG-FE-383 and BLG-FE-384

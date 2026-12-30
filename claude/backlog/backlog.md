@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-30 (session — 1 new item added: BLG-QA-302; BLG-GOV-382 targeted to v9.23); prior — 2026-12-30 (session — 2 new items added: BLG-OPS-252, BLG-SEC-56); prior — 2026-12-30 (session — 2 new items added: BLG-OPS-251, BLG-QA-301; BLG-QA-241 updated); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (session — 3 new items added: BLG-AI-55, BLG-FE-383, BLG-FE-384); prior — 2026-12-30 (session — 1 new item added: BLG-QA-302; BLG-GOV-382 targeted to v9.23); prior — 2026-12-30 (session — 2 new items added: BLG-OPS-252, BLG-SEC-56); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7811,6 +7811,49 @@ The trade list in Strategy vs backtest is one long table. It follows the section
 
 ---
 
+### BLG-FE-383 — "Improve with AI": say why a section was withheld and what to do next
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Agent-mediated reviews of PR #2644 (EPIC-06, cycle `2026-12-29__release-v9.22`), Product Owner finding 5 — 2026-12-30
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.23
+
+**Problem**
+When a drafted section fails its check twice, the Trade Plan form says "The AI's text for Setup Thesis didn't pass its check, so that part of the form was not changed." It does not say what the check is for, or that the trader can try again or write the section. "That part" also reads oddly when several sections are named.
+
+**Scope**
+- Agree new wording, for one section and for several
+- Update the message in `src/pages/TradePlan.js` and `trade_plan.md` §5b.2
+
+**Acceptance Criteria**
+- The message gives the reason and the next step, and reads correctly for one and for several sections
+- `trade_plan.md` §5b.2 and the Playwright tests that quote the message (SC-TP-39) match it
+
+---
+
+### BLG-FE-384 — Use one percentage for the gap between price and stop
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Product Owner
+**Source:** Agent-mediated reviews of PR #2644 (EPIC-06, cycle `2026-12-29__release-v9.22`), Product Owner finding 7 — 2026-12-30
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+The chat gives the gap between price and stop as a percentage of the stop (v9.22). The Positions page gives its distance to stop as a percentage of the price. A trader who compares the two sees slightly different figures for the same position.
+
+**Scope**
+- Decide which basis to use
+- Change the other place, with its spec and tests
+
+**Acceptance Criteria**
+- The decision is recorded
+- The chat's data and the Positions page give the same percentage for the same position, in tests
+- `ai_endpoints.md` and `positions.md` state the basis
+
+---
+
 ### BLG-AI-52 — Stop the monthly summary describing a finished tax year as "to date"
 **Priority:** P3 (Low)
 **P3-tier:** next
@@ -7877,6 +7920,29 @@ On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $2
 **Acceptance Criteria**
 - A dated review record exists with a determination and an explicit yes or no on the output check
 - The §13.5 roster row cites it
+
+---
+
+### BLG-AI-55 — Trading-change check: catch plain advice that still passes
+**Priority:** P3 (Low)
+**Type:** AI / Strategy boundary
+**Owner:** AI Compliance & Governance Officer
+**Source:** Agent-mediated reviews of PR #2644 (EPIC-06, cycle `2026-12-29__release-v9.22`), Director of Quality finding 10 — 2026-12-30
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+Some direct advice to change a stop still passes the §13.2 check that the chat, briefing, journal summary, monthly summary and plan drafts share. The reviewer found five examples: "Please tighten your stop.", "To protect gains, tighten your stop.", "I recommend a wider stop.", "Your stop should be higher." and "NVDA: tighten the stop." They passed before v9.22 too. `strategy_rules.md` §13.2 says AI text must not suggest such changes.
+
+**Scope**
+- Rule on the expected result of each sentence and its close variants before the code change
+- Add them to `tests/fixtures/ai_output_sentences.json` and extend `backend/services/trading_change_check.py`
+- Update `ai_endpoints.md`
+
+**Acceptance Criteria**
+- The ruling is recorded before the code change
+- Each sentence above gets its ruled result in every check that shares the detector, in tests
+- `tests/test_trading_change_corpus.py` and every already labelled sentence keep their results
 
 ---
 
