@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.66.0
-**Last Updated:** 2026-12-30 (ST-75, EPIC-05, v9.22 — v9.22.0 entry: ops); prior — 2026-12-30 (ST-21, ST-22 and ST-28, EPIC-02, v9.22 — v9.22.0 entries: reports, trade plans, research); prior — 2026-12-30 (ST-02 and ST-06, EPIC-01, v9.22 — v9.22.0 entries: reports, positions); prior history retained — see prior entries in version control
+**Version:** 1.67.0
+**Last Updated:** 2026-12-30 (ST-77, EPIC-06, v9.22 — v9.22.0 entry: AI); prior — 2026-12-30 (ST-75, EPIC-05, v9.22 — v9.22.0 entry: ops); prior — 2026-12-30 (ST-21, ST-22 and ST-28, EPIC-02, v9.22 — v9.22.0 entries: reports, trade plans, research); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
+
+### ai_endpoints.md — v1.52 (UPDATED)
+
+**EPIC:** EPIC-06
+**ST:** ST-77
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary | The §13.2 trading-change check is rebuilt on a sentence and clause split. More advice phrasings are withheld and fewer refusals are. No schema change (BLG-AI-43). |
 
 ### ops_endpoints.md — v1.7 (UPDATED)
 
