@@ -46,7 +46,8 @@ Last Updated: 2026-12-30
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** no confirmation recorded yet
-- **Product Owner acceptance:** no confirmation recorded yet
-- **Merge:** not merged
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2641 at head `47b4b899b`; recorded in PR comment 8217812625
+- **Product Owner acceptance:** Product Owner (the user, human), given in the same message for ST-01 to ST-17 and recorded in the same comment
+- **Head of UX & Design:** the user, human, approved the `#C2410C` pill colour in session 2026-12-30; recorded in PR comment 8217977217. This confirms the agent-mediated decision
+- **Merge:** PR #2641 at head `47b4b899b`, sachiv1984 (the user), 2026-12-30T10:30:53Z, merge commit `c92f0561e`. CI on that head: 62 checks passed, 6 skipped, none failed
 - **P1/P2 found defects filed during this EPIC:** none

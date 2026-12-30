@@ -6,14 +6,14 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T09:44:42Z",
+  "last_updated_utc": "2026-12-30T10:31:24Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
       "pr_number": 2641,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-01.md",
       "test_scenarios": [
@@ -43,7 +43,7 @@
         "ST-01": {
           "title": "Fix the Prospective Heat Calculator: it shows no result and treats US prices as pounds",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2519,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -68,7 +68,7 @@
         "ST-02": {
           "title": "Say on the tax-year report that HMRC's share-matching rules are not applied",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2520,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -91,7 +91,7 @@
         "ST-03": {
           "title": "Make the ESLint 9 flat config load an ESLint-9-compatible react-hooks plugin",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2521,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -114,7 +114,7 @@
         "ST-04": {
           "title": "Split src/pages/Positions.js into smaller modules",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2522,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -138,7 +138,7 @@
         "ST-05": {
           "title": "Share the breach test and exit pills across the Positions decision-first table",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2523,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -162,7 +162,7 @@
         "ST-06": {
           "title": "Decide one basis for the Positions \"To stop\" % so it matches the Risk Dashboard",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2524,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -187,7 +187,7 @@
         "ST-07": {
           "title": "Decide where an in-grace position already below its stop sorts on Positions",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2525,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -210,7 +210,7 @@
         "ST-08": {
           "title": "Settle three grace display rules left open by the single grace view",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2526,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -234,7 +234,7 @@
         "ST-09": {
           "title": "Decide whether the grace view lists positions whose grace has just ended",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2527,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -258,7 +258,7 @@
         "ST-10": {
           "title": "Decide whether a fresh \"Data as of\" line belongs in the Positions warning strip",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2528,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -281,7 +281,7 @@
         "ST-11": {
           "title": "State what a Positions warning strip entry shows when its source query fails",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2529,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -304,7 +304,7 @@
         "ST-12": {
           "title": "Reword the Today list Stops moved rules to match how stop moves are recorded",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2530,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -328,7 +328,7 @@
         "ST-13": {
           "title": "Count Dashboard Card 3 with the same in-grace rule as the grace view it opens",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2531,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -351,7 +351,7 @@
         "ST-14": {
           "title": "Make the Trail Stop footnote cover positions at a loss",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2532,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -374,7 +374,7 @@
         "ST-15": {
           "title": "Today list: treat a non-array GET /positions response as an error, not an empty list",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2533,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -397,7 +397,7 @@
         "ST-16": {
           "title": "Decide whether the Exit Zone badge should follow the trade plan's R target instead of a fixed 2R",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2534,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -421,7 +421,7 @@
         "ST-17": {
           "title": "Add two source guards: a page-size warning and a shared grace predicate lint",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2535,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
@@ -2865,10 +2865,10 @@
   "merge_gate": {
     "epics_merged": [
       "EPIC-04",
-      "EPIC-03"
+      "EPIC-03",
+      "EPIC-01"
     ],
     "epics_pending": [
-      "EPIC-01",
       "EPIC-02",
       "EPIC-05",
       "EPIC-06",
@@ -2881,7 +2881,8 @@
     "2026-12-29T20:00:45Z: STEP 0 initialised for all 8 EPICs; this invocation is scoped to EPIC-04 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
     "EPIC-04: orphaned post-merge commit check run 2026-12-29 after PR #2639 merged; none found.",
     "EPIC-03: orphaned post-merge commit check run 2026-12-30 after PR #2640 merged; none found.",
-    "2026-12-30T09:44:15Z: EPIC-01: CI green at 45554eb5e (Playwright run 52722815416, CI Pytest run 52722815275)."
+    "2026-12-30T09:44:15Z: EPIC-01: CI green at 45554eb5e (Playwright run 52722815416, CI Pytest run 52722815275).",
+    "EPIC-01: orphaned post-merge commit check run 2026-12-30 after PR #2641 merged; none found."
   ],
   "sealed": false,
   "sealed_utc": null
