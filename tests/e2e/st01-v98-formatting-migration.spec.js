@@ -106,12 +106,12 @@ test('SC-ST01-02: TagPerformance renders an exact-zero tag P&L in the neutral to
   const avgPnlCell = cells.nth(4);
 
   await expect(totalPnlCell).toContainText('£0.00');
-  await expect(totalPnlCell).not.toHaveClass(/text-emerald-400/);
-  await expect(totalPnlCell).not.toHaveClass(/text-rose-400/);
+  await expect(totalPnlCell).not.toHaveClass(/text-app-positive|text-emerald-400/);
+  await expect(totalPnlCell).not.toHaveClass(/text-app-negative|text-rose-400/);
   await expect(totalPnlCell).toHaveClass(/text-slate-300/);
 
   await expect(avgPnlCell).toContainText('£0.00');
-  await expect(avgPnlCell).not.toHaveClass(/text-emerald-400/);
-  await expect(avgPnlCell).not.toHaveClass(/text-rose-400/);
+  await expect(avgPnlCell).not.toHaveClass(/text-app-positive|text-emerald-400/);
+  await expect(avgPnlCell).not.toHaveClass(/text-app-negative|text-rose-400/);
   await expect(avgPnlCell).toHaveClass(/text-slate-300/);
 });

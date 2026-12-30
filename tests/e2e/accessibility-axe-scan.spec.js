@@ -43,6 +43,7 @@
 'use strict';
 
 const { test, expect } = require('./fixtures/api-status-guard');
+const { waitForEntranceAnimations } = require('./fixtures/entrance-animations');
 
 // ST-62 (v9.21): one of the two slowest specs. Its tests share no state, so both
 // workers of a shard run them; in one worker the file alone outlasts a shard.
@@ -107,15 +108,13 @@ const KNOWN_VIOLATIONS = {
   'WeeklyDigest:light': new Set([]),
   // EPIC-03 review pass 1 (Product Owner ruling, 2026-11-10): the Trade Entry
   // card is themed so ST-10's text-app-fg input text reads in light.
-  // label (Risk % and entry date inputs) and button-name (market Select):
-  // pre-existing and theme-independent, BLG-FE-286.
-  'TradeEntry:light': new Set(['label', 'button-name']),
+  // Its label and button-name findings were fixed in v9.22 (ST-20, BLG-FE-286).
+  'TradeEntry:light': new Set([]),
   // EPIC-03 review pass 2: the pre-entry advisory badges, rendered.
   'TradeEntryPreEntry:light': new Set([]),
-  // ST-08 / BLG-FE-303: Trade Entry with the Setup Thesis Digest rendered. Same
-  // pre-existing, theme-independent Trade Entry findings as above (BLG-FE-286).
-  'TradeEntrySetupThesisDigest:light': new Set(['label', 'button-name']),
-  'TradeEntrySetupThesisDigest:dark': new Set(['label', 'button-name']),
+  // ST-08 / BLG-FE-303: Trade Entry with the Setup Thesis Digest rendered.
+  'TradeEntrySetupThesisDigest:light': new Set([]),
+  'TradeEntrySetupThesisDigest:dark': new Set([]),
 };
 
 // ST-20 (BLG-QA-260, EPIC-04, v9.18): axe returns contrast it cannot decide
@@ -229,41 +228,6 @@ async function mockRoutes(page) {
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) });
   });
-}
-
-async function waitForEntranceAnimations(page) {
-  // ST-07 (BLG-QA-157, EPIC-03, v9.2): condition-based replacement for the
-  // fixed 1000ms sleep this helper used previously. framer-motion drives its
-  // animated values (opacity included) via a direct inline `style` attribute
-  // rather than a CSS class, both while animating and once settled — so
-  // polling for "no element still has an inline opacity below its settled
-  // value" detects the actual end of the fade instead of guessing a duration
-  // long enough to outlast it. This resolves as soon as the page has
-  // actually settled (typically well under the design_system.md v1.12
-  // 500ms time-to-full-opacity ceiling), rather than always paying a fixed
-  // 1000ms regardless of how long the animation actually took.
-  try {
-    await page.waitForFunction(
-      () => {
-        const stillAnimating = Array.from(document.querySelectorAll('[style*="opacity"]')).some((el) => {
-          const opacity = parseFloat(getComputedStyle(el).opacity);
-          return !Number.isNaN(opacity) && opacity < 0.98;
-        });
-        return !stillAnimating;
-      },
-      // ST-08: waitForFunction's second argument is the page-function argument;
-      // options go third. Passed second, the 3s cap was ignored, so a page with a
-      // persistent low-opacity element (an open Radix dialog) waited out the test.
-      undefined,
-      { timeout: 3000 },
-    );
-  } catch (e) {
-    // Timeout guard, not an assertion: if some element never reaches 0.98
-    // (e.g. an unrelated element with its own persistent low-opacity inline
-    // style, not a framer-motion entrance fade), proceed rather than fail
-    // the scan outright — this wait is a race-avoidance step, not itself
-    // a correctness check.
-  }
 }
 
 // v9.19 ST-11 (BLG-QA-269): run the WCAG 2.2 AA rule set explicitly (adds
@@ -801,17 +765,14 @@ test.describe('Shell consumers axe scan, populated — light theme (ST-09)', () 
     await runAxeScan(page, 'DashboardPopulated:light');
   });
 
-  // Scoped to the trade table (the DataTable shell and its expanded journal
-  // row). The rest of the Trade History page (filters panel, AI Journal
-  // Summary, saved-filters select, view toggle) is outside the converted
-  // shells and was already dark-only in the light theme before ST-09: BLG-FE-285.
+  // The whole page (ST-27, BLG-FE-285, v9.22); before, only the trade table.
   test('Trade History with a journal row expanded (light)', async ({ page }) => {
     await page.goto('/#/TradeHistory');
     await page.getByText('AAPL').first().click();
     await expect(page.getByText('Breakout above the 50-day high on volume.')).toBeVisible({ timeout: 10000 });
     await page.waitForLoadState('networkidle');
     await expectThemeApplied(page, 'light');
-    await runAxeScan(page, 'TradeHistoryExpanded:light', { include: 'table' });
+    await runAxeScan(page, 'TradeHistoryExpanded:light');
   });
 
   test('Trade Entry (light)', async ({ page }) => {

@@ -90,12 +90,10 @@ test('SC-WN-02: truncates to 8 bullets with a "+N more" trailer', async ({ page 
   // must now carry the canonical secondary-text token pair, consistent with
   // the sibling <li> text (already text-slate-600 dark:text-slate-400).
   const bulletMarker = card.locator('li').first().locator('span').first();
-  await expect(bulletMarker).toHaveClass(/text-slate-600/);
-  await expect(bulletMarker).toHaveClass(/dark:text-slate-400/);
+  await expect(bulletMarker).toHaveClass(/text-app-muted/);
 
   const overflowItem = card.getByText('+3 more');
-  await expect(overflowItem).toHaveClass(/text-slate-600/);
-  await expect(overflowItem).toHaveClass(/dark:text-slate-400/);
+  await expect(overflowItem).toHaveClass(/text-app-muted/);
 });
 
 test('SC-WN-03: empty state (data null) folds into the line; "What\'s new" reveals "Nothing to show"', async ({ page }) => {

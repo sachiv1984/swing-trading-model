@@ -32,7 +32,7 @@ export default function RMultipleDistribution() {
           </div>
           <div>
             <h3 className="text-lg font-semibold text-app-fg">R-Multiple Distribution</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Canonical metric — server-side computed frequency of R-multiple outcomes</p>
+            <p className="text-sm text-app-muted">Canonical metric — server-side computed frequency of R-multiple outcomes</p>
           </div>
         </div>
       </div>
@@ -62,25 +62,25 @@ export default function RMultipleDistribution() {
             {/* Stat cards — fields: median_r, pct_above_1r, avg_winner_r, avg_loser_r */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="bg-app-raised rounded-lg p-4 border border-slate-200 dark:border-slate-700/30">
-                <div className="text-xs text-slate-600 dark:text-slate-400 mb-1">Median R</div>
+                <div className="text-xs text-app-muted mb-1">Median R</div>
                 <div className={`text-2xl font-bold ${data.median_r > 0 ? "text-cyan-700 dark:text-cyan-400" : data.median_r < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300"}`}>
                   {data.median_r != null ? formatR(data.median_r) : "—"}
                 </div>
               </div>
               <div className="bg-app-raised rounded-lg p-4 border border-slate-200 dark:border-slate-700/30">
-                <div className="text-xs text-slate-600 dark:text-slate-400 mb-1">% &gt; 1R</div>
+                <div className="text-xs text-app-muted mb-1">% &gt; 1R</div>
                 <div className="text-2xl font-bold text-app-positive">
                   {data.pct_above_1r != null ? formatPercent(data.pct_above_1r) : "—"}
                 </div>
               </div>
               <div className="bg-app-raised rounded-lg p-4 border border-slate-200 dark:border-slate-700/30">
-                <div className="text-xs text-slate-600 dark:text-slate-400 mb-1">Avg Winner</div>
+                <div className="text-xs text-app-muted mb-1">Avg Winner</div>
                 <div className="text-2xl font-bold text-app-positive">
                   {data.avg_winner_r != null ? formatR(data.avg_winner_r) : "—"}
                 </div>
               </div>
               <div className="bg-app-raised rounded-lg p-4 border border-slate-200 dark:border-slate-700/30">
-                <div className="text-xs text-slate-600 dark:text-slate-400 mb-1">Avg Loser</div>
+                <div className="text-xs text-app-muted mb-1">Avg Loser</div>
                 <div className="text-2xl font-bold text-app-negative">
                   {data.avg_loser_r != null ? formatR(data.avg_loser_r) : "—"}
                 </div>

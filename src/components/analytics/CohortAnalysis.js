@@ -24,7 +24,7 @@ export default function CohortAnalysis() {
           </div>
           <div>
             <h3 className="text-lg font-semibold text-app-fg">Cohort Analysis</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Closed trade performance grouped by entry period</p>
+            <p className="text-sm text-app-muted">Closed trade performance grouped by entry period</p>
           </div>
         </div>
         <Select value={period} onValueChange={setPeriod}>
@@ -59,18 +59,18 @@ export default function CohortAnalysis() {
             <table className="w-full">
               <thead>
                 <tr className="bg-app-raised rounded-lg">
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Period</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Trades</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Win Rate</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Avg R-Multiple</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">Net P&L (GBP)</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-app-muted uppercase tracking-wider">Period</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-app-muted uppercase tracking-wider">Trades</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-app-muted uppercase tracking-wider">Win Rate</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-app-muted uppercase tracking-wider">Avg R-Multiple</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-app-muted uppercase tracking-wider">Net P&L (GBP)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-700/30">
                 {(data?.cohorts ?? []).map((row, idx) => {
                   const rColor =
                     row.avg_r_multiple == null
-                      ? "text-slate-600 dark:text-slate-400"
+                      ? "text-app-muted"
                       : row.avg_r_multiple >= 1
                       ? "text-app-positive"
                       : row.avg_r_multiple >= 0.5

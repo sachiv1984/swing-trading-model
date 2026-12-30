@@ -164,7 +164,7 @@ test('SC-MEC-02: a category with no trades shows "—" with no trade line; trade
   const zero = august.getByTestId('monthly-exit-condition-manual-pnl');
   await expect(zero).toHaveText('£0.00');
   await expect(august.getByTestId('monthly-exit-condition-manual-trades')).toHaveText('1 trade');
-  await expect(zero).toHaveClass(/text-slate-600/);
+  await expect(zero).toHaveClass(/text-app-muted/);
   await expect(zero).not.toHaveClass(/emerald|rose/);
 });
 

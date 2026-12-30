@@ -134,7 +134,7 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
               onChange={(e) => { setNameInput(e.target.value); setSaveError(null); }}
               placeholder="Preset name"
               maxLength={100}
-              className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-8 text-sm max-w-xs"
+              className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-8 text-sm max-w-xs"
             />
             <Button
               size="sm"
@@ -148,7 +148,7 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
               size="sm"
               variant="ghost"
               onClick={() => { setShowNameInput(false); setNameInput(""); setSaveError(null); }}
-              className="h-8 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs"
+              className="h-8 text-app-muted hover:text-app-fg text-xs"
             >
               Cancel
             </Button>
@@ -171,14 +171,14 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
               }}
               className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
               {presets.length === 0 ? (
-                <div className="px-3 py-2 text-xs text-slate-600 dark:text-slate-400">No saved filters</div>
+                <div className="px-3 py-2 text-xs text-app-muted">No saved filters</div>
               ) : (
                 presets.map((p) => (
                   <div key={p.id} className="flex items-center justify-between pr-1">
                     <SelectItem value={p.id} className="flex-1">{p.name}</SelectItem>
                     <button
                       onClick={(e) => { e.stopPropagation(); openingConfirm.current = true; setListOpen(false); setConfirmingDeleteId(p.id); }}
-                      className="p-1 text-slate-600 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400"
+                      className="p-1 text-app-muted hover:text-app-negative"
                       aria-label={`Delete preset ${p.name}`}
                     >
                       <X className="w-3 h-3" />
@@ -191,7 +191,7 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
         </div>
       </div>
 
-      {saveError && <p className="text-xs text-rose-700 dark:text-rose-400">{saveError}</p>}
+      {saveError && <p className="text-xs text-app-negative">{saveError}</p>}
 
       {confirmingDeleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
@@ -206,7 +206,7 @@ export default function SavedFiltersControl({ hasActiveFilters, currentFilterSta
               Delete preset '{presets.find((p) => p.id === confirmingDeleteId)?.name}'?
             </h2>
             <div className="flex gap-3 justify-end">
-              <Button ref={cancelRef} variant="ghost" onClick={() => setConfirmingDeleteId(null)} className="text-slate-600 dark:text-slate-400">
+              <Button ref={cancelRef} variant="ghost" onClick={() => setConfirmingDeleteId(null)} className="text-app-muted">
                 Cancel
               </Button>
               <Button

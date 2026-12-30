@@ -95,8 +95,8 @@ export default function DataState({
       <div className={`flex flex-col items-center justify-center ${compact ? "py-4 gap-2" : "py-16 gap-4"} text-center px-6 ${className}`}>
         <AlertCircle className={`${compact ? "w-6 h-6" : "w-10 h-10"} text-app-negative`} />
         <div>
-          <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">{errorHeading}</p>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-sm font-semibold text-app-fg mb-1">{errorHeading}</p>
+          <p className="text-xs text-app-muted">
             {errorBody}
           </p>
         </div>
@@ -105,7 +105,7 @@ export default function DataState({
             variant="outline"
             size="sm"
             onClick={onRetry}
-            className="bg-app-raised border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            className="bg-app-raised border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-app-fg"
           >
             Try again
           </Button>
@@ -117,7 +117,7 @@ export default function DataState({
   if (empty) {
     if (inline) {
       return (
-        <p className={`text-sm text-slate-600 dark:text-slate-400 text-center py-6 ${className}`}>
+        <p className={`text-sm text-app-muted text-center py-6 ${className}`}>
           {emptyHeading || emptyBody}
         </p>
       );
@@ -126,10 +126,10 @@ export default function DataState({
       <div className={`flex flex-col items-center justify-center ${compact ? "py-4 gap-2" : "py-16 gap-3"} text-center px-6 ${className}`}>
         {emptyIcon && <div className="mb-1">{emptyIcon}</div>}
         {emptyHeading && (
-          <p className="text-sm font-semibold text-slate-900 dark:text-white">{emptyHeading}</p>
+          <p className="text-sm font-semibold text-app-fg">{emptyHeading}</p>
         )}
         {emptyBody && (
-          <p className="text-xs text-slate-600 dark:text-slate-400">{emptyBody}</p>
+          <p className="text-xs text-app-muted">{emptyBody}</p>
         )}
         {emptyAction && <div className="mt-2">{emptyAction}</div>}
       </div>

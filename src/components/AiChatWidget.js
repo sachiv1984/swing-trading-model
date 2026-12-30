@@ -33,7 +33,7 @@ function AnswerRating({ msg, onRate }) {
               disabled={locked}
               onClick={() => onRate(value)}
               className={`flex items-center gap-1 text-xs ${
-                isSelected ? selected : `text-slate-600 dark:text-slate-400${locked ? '' : ' hover:text-slate-800 dark:hover:text-slate-200'}`
+                isSelected ? selected : `text-app-muted${locked ? '' : ' hover:text-slate-800 dark:hover:text-slate-200'}`
               } disabled:cursor-default`}
               data-testid={testId}
             >
@@ -145,7 +145,7 @@ export default function AiChatWidget() {
             </div>
             <button
               onClick={handleClose}
-              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              className="text-app-muted hover:text-app-fg"
               data-testid="ai-chat-close"
               aria-label="Close Ask the AI"
             >
@@ -156,7 +156,7 @@ export default function AiChatWidget() {
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2" data-testid="ai-chat-messages">
             {messages.length === 0 && !loading && !error && (
-              <p className="text-xs text-slate-600 dark:text-slate-400 text-center mt-4" data-testid="ai-chat-empty">
+              <p className="text-xs text-app-muted text-center mt-4" data-testid="ai-chat-empty">
                 Ask about your portfolio, positions, or signals.
               </p>
             )}
@@ -190,7 +190,7 @@ export default function AiChatWidget() {
             {loading && (
               <div className="flex justify-start" data-testid="ai-chat-loading">
                 <div className="bg-slate-200 dark:bg-slate-700 rounded-lg px-3 py-2">
-                  <span className="flex gap-1 items-center text-slate-600 dark:text-slate-400 text-xs">
+                  <span className="flex gap-1 items-center text-app-muted text-xs">
                     <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '0ms' }}>•</span>
                     <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '150ms' }}>•</span>
                     <span className="animate-bounce motion-reduce:animate-none" style={{ animationDelay: '300ms' }}>•</span>
@@ -221,7 +221,7 @@ export default function AiChatWidget() {
               onChange={e => setInput(e.target.value)}
               disabled={loading}
               placeholder="Ask about your portfolio…"
-              className={`flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-sm text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-blue-500 disabled:opacity-50 ${FOCUS_RING}`}
+              className={`flex-1 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-sm text-app-fg placeholder:text-app-muted focus:border-blue-500 disabled:opacity-50 ${FOCUS_RING}`}
               data-testid="ai-chat-input"
             />
             <button

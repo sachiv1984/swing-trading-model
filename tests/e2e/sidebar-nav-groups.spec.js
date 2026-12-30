@@ -15,7 +15,7 @@
  *   SC-SNV-04  Active area cannot be collapsed by clicking its header
  *   SC-SNV-05  Active area auto-expands on page navigation
  *   SC-SNV-06  sessionStorage persists a user-expanded area across in-session navigation
- *   SC-SNV-07  Clearing stored state and reloading resets to the defaults
+ *   SC-SNV-07  Collapse state survives a reload and resets in a new tab session (v9.22 ST-36)
  *   SC-SNV-08  Every area lists exactly its spec entries, in order, and routes resolve
  *   SC-SNV-09  Trade Plans is reachable from the sidebar in one click (AC 2)
  *   SC-SNV-10  Research entry opens the /Research landing; a ticker goes to /research/:ticker
@@ -223,26 +223,32 @@ test('SC-SNV-06: a user-expanded area stays expanded after in-session navigation
   await expectExpanded(nav, 'review', true);
 });
 
-test('SC-SNV-07: clearing stored state and reloading resets areas to the defaults', async ({ page }) => {
-  await clearCollapseOnce(page);
+test('SC-SNV-07: collapse state survives a reload and resets in a new tab session', async ({ page, context }) => {
   await stubAll(page);
   await goto(page, '/#/Positions');
 
   const nav = desktopNav(page);
   await areaBtn(nav, 'review').click();
-  await areaBtn(nav, 'settings').click();
+  await areaBtn(nav, 'today').click();
   await expectExpanded(nav, 'review', true);
-  await expectExpanded(nav, 'settings', true);
+  await expectExpanded(nav, 'today', false);
 
-  await page.evaluate(() => sessionStorage.removeItem('nav-group-collapse'));
   await page.reload();
   await page.waitForLoadState('domcontentloaded');
+  await expectExpanded(nav, 'review', true);
+  await expectExpanded(nav, 'today', false);
 
-  await expectExpanded(nav, 'today', true);
-  await expectExpanded(nav, 'portfolio', true);
-  await expectExpanded(nav, 'find', false);
-  await expectExpanded(nav, 'review', false);
-  await expectExpanded(nav, 'settings', false);
+  // A tab opened by the user starts its own sessionStorage.
+  const newTab = await context.newPage();
+  await stubAll(newTab);
+  await goto(newTab, '/#/Positions');
+  const newNav = desktopNav(newTab);
+  await expectExpanded(newNav, 'today', true);
+  await expectExpanded(newNav, 'portfolio', true);
+  await expectExpanded(newNav, 'find', false);
+  await expectExpanded(newNav, 'review', false);
+  await expectExpanded(newNav, 'settings', false);
+  await newTab.close();
 });
 
 test('SC-SNV-08: every area lists exactly its spec entries in order, with the right routes', async ({ page }) => {

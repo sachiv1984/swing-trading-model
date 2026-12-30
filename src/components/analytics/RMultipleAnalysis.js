@@ -39,7 +39,7 @@ export default function RMultipleAnalysis({ trades }) {
           </div>
           <div>
             <h3 className="text-lg font-semibold text-app-fg">R-Multiple Analysis</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Risk-adjusted returns</p>
+            <p className="text-sm text-app-muted">Risk-adjusted returns</p>
           </div>
         </div>
         <div className="mt-4 p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
@@ -58,7 +58,7 @@ export default function RMultipleAnalysis({ trades }) {
           </div>
           <div>
             <h3 className="text-lg font-semibold text-app-fg">R-Multiple Analysis</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Risk-adjusted returns</p>
+            <p className="text-sm text-app-muted">Risk-adjusted returns</p>
           </div>
         </div>
         <div className="mt-4 p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
@@ -148,7 +148,7 @@ export default function RMultipleAnalysis({ trades }) {
   const getAvgRColor = (r) => {
     if (r >= 1) return "text-app-positive";
     if (r >= 0.5) return "text-app-warning";
-    return "text-slate-600 dark:text-slate-400";
+    return "text-app-muted";
   };
 
   const CustomBarTooltip = ({ active, payload, label, total }) => {
@@ -159,7 +159,7 @@ export default function RMultipleAnalysis({ trades }) {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 shadow-xl">
         <p className="text-sm font-semibold text-app-fg mb-1">{label}</p>
         <p className="text-sm text-slate-700 dark:text-slate-300">{count} trade{count !== 1 ? "s" : ""}</p>
-        <p className="text-xs text-slate-600 dark:text-slate-400">{pct}% of closed trades</p>
+        <p className="text-xs text-app-muted">{pct}% of closed trades</p>
       </div>
     );
   };
@@ -173,7 +173,7 @@ export default function RMultipleAnalysis({ trades }) {
           </div>
           <div>
             <h3 className="text-lg font-semibold text-app-fg">R-Multiple Analysis</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Risk-adjusted return distribution</p>
+            <p className="text-sm text-app-muted">Risk-adjusted return distribution</p>
           </div>
         </div>
       </div>
@@ -181,7 +181,7 @@ export default function RMultipleAnalysis({ trades }) {
       <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Distribution Chart */}
         <div>
-          <h4 className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-4">Distribution</h4>
+          <h4 className="text-sm font-medium text-app-muted mb-4">Distribution</h4>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart
               data={buckets}
@@ -226,14 +226,14 @@ export default function RMultipleAnalysis({ trades }) {
 
         {/* Statistics Grid */}
         <div>
-          <h4 className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-4">Statistics</h4>
+          <h4 className="text-sm font-medium text-app-muted mb-4">Statistics</h4>
           <div className="grid grid-cols-2 gap-4">
             {/* Average R */}
             <div className="bg-app-raised rounded-lg p-4 border border-slate-200 dark:border-slate-700/30">
               <div className={`text-3xl font-bold ${getAvgRColor(avgR)}`}>
                 {formatR(avgR)}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Per trade</div>
+              <div className="text-xs text-app-muted mt-1">Per trade</div>
             </div>
 
             {/* Best Trade */}
@@ -242,7 +242,7 @@ export default function RMultipleAnalysis({ trades }) {
               <div className={`text-3xl font-bold ${signTone(bestTrade.rMultiple)}`}>
                 {formatR(bestTrade.rMultiple)}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Max R • {bestTrade.ticker}</div>
+              <div className="text-xs text-app-muted mt-1">Max R • {bestTrade.ticker}</div>
             </div>
 
             {/* Worst Trade */}
@@ -250,7 +250,7 @@ export default function RMultipleAnalysis({ trades }) {
               <div className={`text-3xl font-bold ${signTone(worstTrade.rMultiple)}`}>
                 {formatR(worstTrade.rMultiple)}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">{worstTrade.rMultiple < 0 ? "Max loss" : "Lowest R"} • {worstTrade.ticker}</div>
+              <div className="text-xs text-app-muted mt-1">{worstTrade.rMultiple < 0 ? "Max loss" : "Lowest R"} • {worstTrade.ticker}</div>
             </div>
 
             {/* Win Rate */}
@@ -258,7 +258,7 @@ export default function RMultipleAnalysis({ trades }) {
               <div className="text-3xl font-bold text-cyan-700 dark:text-cyan-400">
                 {formatPercent(winRate, { dp: 0 })}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Profitable trades</div>
+              <div className="text-xs text-app-muted mt-1">Profitable trades</div>
             </div>
 
             {/* Avg Winner */}
@@ -266,7 +266,7 @@ export default function RMultipleAnalysis({ trades }) {
               <div className="text-3xl font-bold text-app-positive">
                 {formatR(avgWinner)}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">When profitable</div>
+              <div className="text-xs text-app-muted mt-1">When profitable</div>
             </div>
 
             {/* Avg Loser */}
@@ -274,7 +274,7 @@ export default function RMultipleAnalysis({ trades }) {
               <div className="text-3xl font-bold text-app-negative">
                 {formatR(avgLoser)}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">When stopped</div>
+              <div className="text-xs text-app-muted mt-1">When stopped</div>
             </div>
           </div>
         </div>
@@ -300,9 +300,9 @@ export default function RMultipleAnalysis({ trades }) {
               <table className="w-full">
                 <thead className="bg-app-raised">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase">Tag</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-app-muted uppercase">Tag</th>
                     <th 
-                      className="px-4 py-3 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase cursor-pointer hover:text-slate-700 dark:hover:text-slate-300"
+                      className="px-4 py-3 text-right text-xs font-medium text-app-muted uppercase cursor-pointer hover:text-slate-700 dark:hover:text-slate-300"
                       onClick={() => handleTagSort("avgR")}
                     >
                       <div className="flex items-center justify-end gap-1">
@@ -311,7 +311,7 @@ export default function RMultipleAnalysis({ trades }) {
                       </div>
                     </th>
                     <th 
-                      className="px-4 py-3 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase cursor-pointer hover:text-slate-700 dark:hover:text-slate-300"
+                      className="px-4 py-3 text-right text-xs font-medium text-app-muted uppercase cursor-pointer hover:text-slate-700 dark:hover:text-slate-300"
                       onClick={() => handleTagSort("count")}
                     >
                       <div className="flex items-center justify-end gap-1">
@@ -320,7 +320,7 @@ export default function RMultipleAnalysis({ trades }) {
                       </div>
                     </th>
                     <th 
-                      className="px-4 py-3 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase cursor-pointer hover:text-slate-700 dark:hover:text-slate-300"
+                      className="px-4 py-3 text-right text-xs font-medium text-app-muted uppercase cursor-pointer hover:text-slate-700 dark:hover:text-slate-300"
                       onClick={() => handleTagSort("winRate")}
                     >
                       <div className="flex items-center justify-end gap-1">

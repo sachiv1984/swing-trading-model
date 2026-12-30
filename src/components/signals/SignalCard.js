@@ -9,13 +9,13 @@ import { formatCurrency, formatPercent, currencyForMarket } from "../../lib/form
 
 // ST-07 (BLG-FE-255, EPIC-02, v9.16): signals.md v0.9 §"Plan this" Action —
 // secondary button after the primary CTA; opens an unsaved Trade Plan.
-function PlanThisButton({ signal }) {
+function PlanThisButton({ signal, className }) {
   if (!PLAN_THIS_SIGNAL_STATUSES.includes(signal.status)) return null;
   return (
     <Button
       asChild
       variant="outline"
-      className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 h-11 px-4"
+      className={cn("border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 h-11 px-4", className)}
     >
       <Link
         to={planThisUrl({ ticker: signal.ticker, market: signal.market, price: signal.current_price, signalId: signal.id })}
@@ -57,7 +57,7 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
     },
     already_held: {
       label: "Already Held",
-      color: "bg-slate-500/20 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-500/40",
+      color: "bg-slate-500/20 text-app-muted border-slate-300 dark:border-slate-500/40",
       icon: Lock
     },
     dismissed: {
@@ -126,7 +126,7 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
               <h3 className="text-3xl font-bold text-app-fg">{signal.ticker.replace(".L", "")}</h3>
               <span className="text-2xl">{isUS ? "🇺🇸" : "🇬🇧"}</span>
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">{signal.market} Market</p>
+            <p className="text-sm text-app-muted font-medium">{signal.market} Market</p>
           </div>
         </div>
         <Badge className={cn("border", status.color)}>
@@ -138,7 +138,7 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
       {/* Key Metrics Grid */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-app-line">
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Momentum</p>
+          <p className="text-xs text-app-muted mb-1">Momentum</p>
           <div className="flex items-center gap-1">
             <TrendingUp className="w-4 h-4 text-app-positive" />
             <p className="text-lg font-bold text-app-positive">
@@ -147,11 +147,11 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
           </div>
         </div>
         <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-app-line">
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Price</p>
+          <p className="text-xs text-app-muted mb-1">Price</p>
           <p className="text-lg font-bold text-app-fg">{formatCurrency(signal.current_price, { currency: currencyForMarket(signal.market) })}</p>
         </div>
         <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-app-line">
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Stop</p>
+          <p className="text-xs text-app-muted mb-1">Stop</p>
           <p className="text-lg font-bold text-app-negative">{formatCurrency(signal.initial_stop, { currency: currencyForMarket(signal.market) })}</p>
         </div>
       </div>
@@ -167,11 +167,11 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
             <p className="text-xs font-semibold text-cyan-700 dark:text-cyan-400 mb-3">POSITION DETAILS</p>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Suggested Shares</p>
+                <p className="text-xs text-app-muted mb-1">Suggested Shares</p>
                 <p className="text-xl font-bold text-app-fg">{formatShares(signal.suggested_shares)}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Total cost (incl. fees)</p>
+                <p className="text-xs text-app-muted mb-1">Total cost (incl. fees)</p>
                 <p className="text-xl font-bold text-app-fg">{formatCurrency(signal.total_cost)}</p>
               </div>
             </div>
@@ -180,7 +180,7 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
                 Buy <span className="font-bold text-cyan-700 dark:text-cyan-400">{formatShares(signal.suggested_shares)} shares</span> at{" "}
                 <span className="font-bold text-app-fg">{formatCurrency(signal.current_price, { currency: currencyForMarket(signal.market) })}</span>
               </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              <p className="text-xs text-app-muted mt-1">
                 Stop distance: <span className="text-app-negative font-mono">{formatCurrency(signal.current_price - signal.initial_stop, { currency: currencyForMarket(signal.market) })}</span>
               </p>
               {signal.reason && (
@@ -209,7 +209,7 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
           <Button
             onClick={() => onDismiss(signal.id)}
             variant="outline"
-            className="border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 h-11 px-6"
+            className="border-slate-200 dark:border-slate-700 text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800 h-11 px-6"
           >
             Dismiss
           </Button>
@@ -217,21 +217,23 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
       )}
 
       {/* Watchlisted state */}
+      {/* "Plan this" sits beside the banner; below sm it stacks (signals.md §"Plan this" Action) */}
       {isWatchlisted && (
-        <div className="flex items-center justify-between py-2 px-4 rounded-lg bg-violet-500/10 border border-violet-500/30">
-          <p className="text-sm text-violet-700 dark:text-violet-400 font-medium">◉ Added to Watchlist</p>
-          <Link
-            to="/Watchlist"
-            data-testid="view-in-watchlist-link"
-            className="text-sm text-violet-700 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 underline font-medium"
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+          <div
+            data-testid={`signal-watchlisted-banner-${signal.ticker}`}
+            className="flex flex-1 min-w-0 items-center justify-between gap-2 py-2 px-4 rounded-lg bg-violet-500/10 border border-violet-500/30"
           >
-            View in Watchlist →
-          </Link>
-        </div>
-      )}
-      {isWatchlisted && (
-        <div className="flex mt-2">
-          <PlanThisButton signal={signal} />
+            <p className="text-sm text-violet-700 dark:text-violet-400 font-medium">◉ Added to Watchlist</p>
+            <Link
+              to="/Watchlist"
+              data-testid="view-in-watchlist-link"
+              className="text-sm text-violet-700 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 underline font-medium"
+            >
+              View in Watchlist →
+            </Link>
+          </div>
+          <PlanThisButton signal={signal} className="sm:h-auto sm:min-h-11" />
         </div>
       )}
 
@@ -244,7 +246,7 @@ export default function SignalCard({ signal, onAddToWatchlist, onDismiss, isAddi
 
       {isAlreadyHeld && (
         <div className="text-center py-2 px-4 rounded-lg bg-slate-100 dark:bg-slate-700/30 border border-slate-300 dark:border-slate-600/30">
-          <p className="text-sm text-slate-600 dark:text-slate-400">◉ You already hold this position</p>
+          <p className="text-sm text-app-muted">◉ You already hold this position</p>
         </div>
       )}
 

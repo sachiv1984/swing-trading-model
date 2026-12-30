@@ -49,7 +49,7 @@ export function isStopFrozen(position) {
 export function StopFrozenIndicator() {
   return (
     <span
-      className="inline-flex items-center gap-1 text-xs font-normal text-amber-700 dark:text-amber-400"
+      className="inline-flex items-center gap-1 text-xs font-normal text-app-warning"
       data-testid="stop-frozen-indicator"
     >
       <PauseCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -67,7 +67,7 @@ export function StopProvenanceLine({ position, currency }) {
   return (
     // ST-34 (BLG-QA-281): wraps inside the narrow stop box on a position card; in
     // CI's font "ATR unavailable" ran past the box edge, and axe could not decide it.
-    <span className="text-xs font-normal text-slate-600 dark:text-slate-400 hyphens-auto [overflow-wrap:anywhere]" data-testid="stop-provenance">
+    <span className="text-xs font-normal text-app-muted hyphens-auto [overflow-wrap:anywhere]" data-testid="stop-provenance">
       {stopProvenanceText(position, currency)}
     </span>
   );

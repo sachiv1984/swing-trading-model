@@ -20,6 +20,8 @@
  *   SC-MPN-10  After Generate, switching tax year and back shows the generated summary at once, with no
  *              empty-state render in between and no extra POST (ST-27, BLG-FE-216, EPIC-04, v9.14)
  *   SC-MPN-11  The AI data note shows under the caption, not while the first summary is generated (v9.19 ST-03)
+ *   SC-MPN-13  (v9.22 ST-28) A failed Regenerate that kept the previous summary shows the note for that answer
+ *              only: not after another Regenerate, and not after a reload
  *
  * Infrastructure: page.route() interception, no live backend. HashRouter: go to /#/Reports, then
  * click the "Monthly P&L" tab. The page selects the current UK tax year by default.
@@ -357,3 +359,38 @@ for (const theme of ['dark', 'light']) {
     expect(await scan()).toEqual([]);
   });
 }
+
+test('SC-MPN-13: a kept summary shows the note for that answer only', async ({ page }) => {
+  const NOTE = "A new summary couldn't be checked against your figures, so your previous one is still shown.";
+  await mockBase(page);
+  let kept = true;
+  await mockNarrative(page, {
+    getData: () => narrative(),
+    post: (route) => route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ status: 'ok', data: narrative(kept ? { kept_previous: true } : { narrative: 'A new summary.' }) }),
+    }),
+  });
+  await gotoMonthlyTab(page);
+  const note = page.getByTestId('monthly-narrative-kept-note');
+  const text = page.getByTestId('monthly-narrative-text');
+  await expect(text).toHaveText(TEXT, { timeout: 8000 });
+  await expect(note).toHaveCount(0);
+
+  await page.getByTestId('monthly-narrative-generate').click();
+  await expect(note).toHaveText(NOTE);
+  await expect(text).toHaveText(TEXT);
+  await expect(page.getByTestId('monthly-narrative-fallback-note')).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole('tab', { name: 'Monthly' }).click();
+  await expect(text).toHaveText(TEXT, { timeout: 8000 });
+  await expect(note).toHaveCount(0);
+
+  await page.getByTestId('monthly-narrative-generate').click();
+  await expect(note).toBeVisible();
+  kept = false;
+  await page.getByTestId('monthly-narrative-generate').click();
+  await expect(text).toHaveText('A new summary.');
+  await expect(note).toHaveCount(0);
+});

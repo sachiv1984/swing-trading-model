@@ -57,9 +57,9 @@ export default function TrailStopModal({ position, onClose }) {
           <div>
             {/* ST-17 (BLG-FE-218, v9.15): read-only wording per positions.md v2.22 §Trail Stop Action */}
             <h2 id="trail-stop-modal-title" className="text-lg font-semibold text-app-fg">View Trail — {position?.ticker}</h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">ATR-based stop trail calculation</p>
+            <p className="text-xs text-app-muted">ATR-based stop trail calculation</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} aria-label="Close" className="text-app-muted hover:text-app-fg"><X className="w-5 h-5" /></button>
         </div>
 
         {isLoading && (
@@ -77,19 +77,19 @@ export default function TrailStopModal({ position, onClose }) {
         {!isLoading && !isError && trailData && (
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-slate-600 dark:text-slate-400">Current Stop</dt>
+              <dt className="text-app-muted">Current Stop</dt>
               <dd className="text-app-fg font-medium">{formatCurrency(trailData.current_stop ?? stopValue ?? 0, { currency: modalCurrency })}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-600 dark:text-slate-400">ATR Trail Stop</dt>
+              <dt className="text-app-muted">ATR Trail Stop</dt>
               <dd className="text-app-fg font-medium">{formatCurrency(atrTrailStop, { currency: modalCurrency })}</dd>
             </div>
             {trailDiff != null && (
               <div className="flex justify-between">
-                <dt className="text-slate-600 dark:text-slate-400">Difference vs current stop</dt>
-                <dd className={cn("font-medium", isNegativeDiff ? "text-amber-700 dark:text-amber-400" : "text-app-positive")}>
+                <dt className="text-app-muted">Difference vs current stop</dt>
+                <dd className={cn("font-medium", isNegativeDiff ? "text-app-warning" : "text-app-positive")}>
                   {formatCurrency(trailDiff, { currency: modalCurrency, signed: true })}
-                  {trailR != null && <span className="text-slate-600 dark:text-slate-400 ml-1">({formatR(trailR)})</span>}
+                  {trailR != null && <span className="text-app-muted ml-1">({formatR(trailR)})</span>}
                 </dd>
               </div>
             )}
@@ -98,17 +98,17 @@ export default function TrailStopModal({ position, onClose }) {
 
         {!isLoading && !isError && trailData && (
           <div className="space-y-2">
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-app-muted">
               {/* ST-06 (BLG-BE-173, v9.15): no literal multiplier. ST-14 (BLG-FE-270, v9.22): covers a
                   price that has fallen below entry since the PROFITABLE state was stored. */}
               ATR trail stop = current price − (ATR multiplier × {ATR_PERIOD_DAYS}-day ATR). The multiplier depends on whether the position is in profit or at a loss. In profit, the stop is never below your entry price.
             </p>
             {noRaise && (
-              <p data-testid="trail-stop-no-raise-note" className="text-xs text-slate-600 dark:text-slate-400">
+              <p data-testid="trail-stop-no-raise-note" className="text-xs text-app-muted">
                 The ATR trail stop is at or below your current stop. Stops never move down, so there is nothing to apply.
               </p>
             )}
-            <p data-testid="trail-stop-readonly-note" className="text-xs text-slate-600 dark:text-slate-400">
+            <p data-testid="trail-stop-readonly-note" className="text-xs text-app-muted">
               The system updates stops automatically when positions load and each night. This view is for reference only.
             </p>
           </div>

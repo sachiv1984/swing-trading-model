@@ -190,7 +190,7 @@ test.describe('SC-FEE-02 — Non-null fee drag renders amber', () => {
 
   test('SC-FEE-02a: Trade with fee_drag_pct renders +X.XX% in amber', async ({ page }) => {
     // LGEN has fee_drag_pct: 0.45 → formatFeeDrag → "+0.45%", class → text-amber-700 dark:text-amber-400 (light/dark pair since ST-09, v9.16)
-    const feeCell = page.locator('.text-amber-700').filter({ hasText: '+0.45%' });
+    const feeCell = page.locator('.text-app-warning').filter({ hasText: '+0.45%' });
     await expect(feeCell).toBeVisible();
   });
 
@@ -245,7 +245,7 @@ test.describe('SC-FEE-04 — Null fee drag shows em dash', () => {
     await expect(barcRow).toBeVisible();
     // BARC has null fee_drag, slippage, and R-multiple — all show '—' in text-slate-600 (light) / dark:text-slate-400 (dark).
     // Use .first() since any em-dash in slate-500 on this row confirms null renders correctly.
-    const feeDragCell = barcRow.locator('.text-slate-600').filter({ hasText: '—' }).first();
+    const feeDragCell = barcRow.locator('.text-app-muted').filter({ hasText: '—' }).first();
     await expect(feeDragCell).toBeVisible();
   });
 

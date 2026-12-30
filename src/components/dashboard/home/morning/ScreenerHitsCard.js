@@ -21,7 +21,7 @@ export default function ScreenerHitsCard() {
       emptyBody="New matches will show here."
     >
       <p className="text-4xl font-bold text-indigo-700 dark:text-indigo-400 mb-2">{newHits}</p>
-      <p className="text-sm text-slate-600 dark:text-slate-400">
+      <p className="text-sm text-app-muted">
         new signal{newHits !== 1 ? "s" : ""} today
       </p>
     </DashboardCard>

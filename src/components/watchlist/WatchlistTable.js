@@ -23,7 +23,7 @@ export default function WatchlistTable({ entries, screenerTickers, newsHook, mod
               <Checkbox checked={allSelected} onCheckedChange={onToggleAll} aria-label="Select all" />
             </th>
             {TABLE_HEADERS.map((h) => (
-              <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">
+              <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold text-app-muted uppercase tracking-wider whitespace-nowrap">
                 {h}
               </th>
             ))}

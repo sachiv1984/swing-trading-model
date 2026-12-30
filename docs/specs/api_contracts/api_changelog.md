@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.64.0
-**Last Updated:** 2026-12-30 (ST-02 and ST-06, EPIC-01, v9.22 — v9.22.0 entries: reports, positions); prior — 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior — 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior history retained — see prior entries in version control
+**Version:** 1.65.0
+**Last Updated:** 2026-12-30 (ST-21, ST-22 and ST-28, EPIC-02, v9.22 — v9.22.0 entries: reports, trade plans, research); prior — 2026-12-30 (ST-02 and ST-06, EPIC-01, v9.22 — v9.22.0 entries: reports, positions); prior — 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,33 @@ Rules:
 ---
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
+
+### reports_endpoints.md — v0.26 (UPDATED)
+
+**EPIC:** EPIC-02
+**ST:** ST-28
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /reports/monthly-pnl/narrative | A failed Regenerate returns the stored AI summary with `kept_previous: true` when it is for the same figures and passes today's checks. Additive (BLG-FE-272). |
+
+### trade_plan_endpoints.md — v0.26 (UPDATED)
+
+**EPIC:** EPIC-02
+**ST:** ST-22
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: POST /trade-plans, PUT /trade-plans/{id} | `planned_entry_price`, `planned_stop_price` and `planned_quantity` documented; no behaviour change (BLG-FE-284). |
+
+### pre_trade_research_endpoints.md — v0.2 (UPDATED)
+
+**EPIC:** EPIC-02
+**ST:** ST-21
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /research/{ticker} | `signal.status` lists the stored statuses; a `new` signal is returned first when two share the latest date (BLG-FE-283). |
 
 ### position_endpoints.md — v2.32.0 (UPDATED)
 

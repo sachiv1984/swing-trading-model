@@ -126,11 +126,11 @@ export default function SplitConfirmDialog({ position, open, onClose, returnFocu
             returnFocusTo.focus();
           }
         }}
-        className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white max-w-md"
+        className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-app-fg max-w-md"
       >
         <DialogHeader>
           <DialogTitle>{`Confirm ${position.ticker} ${split.ratio_label} split`}</DialogTitle>
-          <DialogDescription className="text-slate-600 dark:text-slate-400">
+          <DialogDescription className="text-app-muted">
             {splitPausedLine(split)}
           </DialogDescription>
         </DialogHeader>
@@ -183,7 +183,7 @@ export default function SplitConfirmDialog({ position, open, onClose, returnFocu
         </p>
 
         {error && (
-          <p role="alert" className="text-sm text-rose-700 dark:text-rose-400" data-testid="split-confirm-error">{error}</p>
+          <p role="alert" className="text-sm text-app-negative" data-testid="split-confirm-error">{error}</p>
         )}
 
         <DialogFooter>

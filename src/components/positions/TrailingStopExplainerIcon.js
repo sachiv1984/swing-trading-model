@@ -11,7 +11,7 @@ export default function TrailingStopExplainerIcon() {
         <TooltipTrigger asChild>
           <button
             type="button"
-            className="inline-flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-300"
+            className="inline-flex items-center justify-center text-app-muted hover:text-slate-700 dark:hover:text-slate-300"
             aria-label="Why is my stop moving? Explanation of trailing stop behaviour."
           >
             <Info className="w-3.5 h-3.5" />

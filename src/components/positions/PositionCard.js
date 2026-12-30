@@ -103,9 +103,9 @@ function LastReviewedRow({ position, drawdownActive }) {
   return (
     <div className="flex items-center justify-between gap-2 pb-3 mb-1" data-testid="last-reviewed-row">
       <div className="flex items-center gap-1.5">
-        {flagged && <Clock className="w-3 h-3 text-amber-700 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />}
+        {flagged && <Clock className="w-3 h-3 text-app-warning flex-shrink-0" aria-hidden="true" />}
         <span
-          className={cn("text-xs", flagged ? "text-amber-700 dark:text-amber-400" : "text-slate-600 dark:text-slate-400")}
+          className={cn("text-xs", flagged ? "text-app-warning" : "text-app-muted")}
           aria-label={ariaLabel}
         >
           {label}
@@ -117,7 +117,7 @@ function LastReviewedRow({ position, drawdownActive }) {
         title="Mark Reviewed"
         aria-label={`Mark ${position.ticker} as reviewed`}
         data-testid="mark-reviewed-button"
-        className="text-app-muted hover:text-emerald-700 dark:hover:text-emerald-400 disabled:opacity-40"
+        className="text-app-muted hover:text-app-positive disabled:opacity-40"
       >
         <Check className="w-3.5 h-3.5" />
       </button>
@@ -167,12 +167,12 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-lg font-bold text-app-fg">{position.ticker}</h3>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-app-muted border border-slate-200 dark:border-slate-700">
               {position.market}
             </span>
           </div>
           <OutsideRankingMarker position={position} />
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          <p className="text-sm text-app-muted mt-1">
             {daysHeld} days held • {position.shares} shares
           </p>
         </div>
@@ -208,17 +208,17 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
 
       <div className="grid grid-cols-2 gap-4 mb-4">
         <div className="p-3 rounded-xl bg-app-raised">
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Open R</p>
+          <p className="text-xs text-app-muted mb-1">Open R</p>
           <OpenR position={position} className="font-semibold" />
         </div>
         <div className="p-3 rounded-xl bg-app-raised">
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Entry</p>
+          <p className="text-xs text-app-muted mb-1">Entry</p>
           <p className="text-sm font-semibold text-app-fg">
             {formatCurrency(position.entry_price, { currency })}
           </p>
         </div>
         <div className="p-3 rounded-xl bg-app-raised">
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Current</p>
+          <p className="text-xs text-app-muted mb-1">Current</p>
           <p className="text-sm font-semibold text-app-fg">
             {formatCurrency(displayCurrentPrice || null, { currency })}
             {position.price_is_stale === true && <StaleMarker explanation={STALE_EXPLANATION_POSITIONS} />}
@@ -226,7 +226,7 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
         </div>
         {/* ST-03 (BLG-FE-97): Trail Stop tile — Initial Stop subtext + trailing stop value + breach icon */}
         <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1 flex items-center gap-1">
+          <p className="text-xs text-app-muted mb-1 flex items-center gap-1">
             <span>Init: {formatCurrency(position.initial_stop, { currency })}</span>
             <TrailingStopExplainerIcon />
           </p>
@@ -260,7 +260,7 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
           {position.entry_note && (
             <button
               onClick={() => setShowNoteModal(true)}
-              className="w-full text-left mb-2 text-sm text-slate-600 dark:text-slate-400 italic hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
+              className="w-full text-left mb-2 text-sm text-app-muted italic hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
             >
               {position.entry_note.length > 80 
                 ? `${position.entry_note.substring(0, 80)}...` 
@@ -278,7 +278,7 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
                 </span>
               ))}
               {position.tags.length > 3 && (
-                <span className="px-2 py-0.5 text-xs text-slate-600 dark:text-slate-400">
+                <span className="px-2 py-0.5 text-xs text-app-muted">
                   +{position.tags.length - 3} more
                 </span>
               )}
@@ -296,7 +296,7 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
         <Button
           variant="ghost"
           size="sm"
-          className="flex-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="flex-1 text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800"
           onClick={() => onEdit(position)}
         >
           <Edit2 className="w-4 h-4 mr-2" />
@@ -342,7 +342,7 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
             </p>
             {position.tags?.length > 0 && (
               <div className="mt-4 pt-4 border-t border-app-line">
-                <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">Tags:</p>
+                <p className="text-xs text-app-muted mb-2">Tags:</p>
                 <div className="flex flex-wrap gap-2">
                   {position.tags.map((tag) => (
                     <span

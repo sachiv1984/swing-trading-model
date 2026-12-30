@@ -81,9 +81,9 @@ export default function ConfirmationModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-w-sm bg-slate-900 border-slate-700 text-white">
+      <DialogContent className="w-full max-w-sm dark bg-app-card border-slate-700 text-app-fg">
         <DialogHeader>
-          <DialogTitle className="!text-base font-semibold text-white" data-testid="confirmation-modal-message">
+          <DialogTitle className="!text-base font-semibold text-app-fg" data-testid="confirmation-modal-message">
             {message}
           </DialogTitle>
         </DialogHeader>
@@ -91,7 +91,7 @@ export default function ConfirmationModal({
           <Button
             variant="ghost"
             onClick={handleCancel}
-            className="text-slate-600 dark:text-slate-400"
+            className="text-app-muted"
             data-testid="confirmation-modal-cancel"
           >
             {cancelLabel}
@@ -126,13 +126,13 @@ function UndoToastBody({ toastId, durationSeconds, actionText, onUndo, undoneMes
 
   return (
     <div
-      className="flex items-center gap-3 bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-sm text-white shadow-lg"
+      className="flex items-center dark gap-3 bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-sm text-app-fg shadow-lg"
       data-testid="undo-toast"
     >
       {actionText && <span className="flex-1">{actionText}</span>}
       <button
         onClick={handleUndo}
-        className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-md border border-slate-600 text-slate-200 hover:bg-slate-700"
+        className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
         data-testid="undo-toast-button"
       >
         {`Undo (${remaining}s)`}

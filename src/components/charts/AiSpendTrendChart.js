@@ -51,7 +51,7 @@ export default function AiSpendTrendChart({ data = [] }) {
 
   return (
     <div className="mt-4" data-testid="ai-spend-trend-chart">
-      <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">Spend by release cycle</p>
+      <p className="text-xs text-app-muted mb-2">Spend by release cycle</p>
       <ResponsiveContainer width="100%" height={180}>
         <BarChart
           data={data}

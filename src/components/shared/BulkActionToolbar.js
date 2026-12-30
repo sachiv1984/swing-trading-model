@@ -116,7 +116,7 @@ export default function BulkActionToolbar({
               size="sm"
               variant="outline"
               onClick={() => setShowTagForm((v) => !v)}
-              className="h-7 bg-app-raised border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs"
+              className="h-7 bg-app-raised border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-app-fg text-xs"
             >
               Bulk Tag
             </Button>
@@ -143,7 +143,7 @@ export default function BulkActionToolbar({
           size="sm"
           variant="ghost"
           onClick={onClear}
-          className="h-7 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs"
+          className="h-7 text-app-muted hover:text-app-fg text-xs"
         >
           Clear
         </Button>
@@ -172,7 +172,7 @@ export default function BulkActionToolbar({
               onKeyDown={handleTagKeyDown}
               placeholder="Add a tag and press Enter"
               list={tagAction.tagOptions?.length ? "bulk-tag-options" : undefined}
-              className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-8 text-sm max-w-xs"
+              className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-8 text-sm max-w-xs"
             />
             {tagAction.tagOptions?.length > 0 && (
               <datalist id="bulk-tag-options">
@@ -193,7 +193,7 @@ export default function BulkActionToolbar({
               size="sm"
               variant="ghost"
               onClick={() => { setShowTagForm(false); setPendingTags([]); setTagInput(""); }}
-              className="h-8 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs"
+              className="h-8 text-app-muted hover:text-app-fg text-xs"
             >
               Cancel
             </Button>
@@ -212,7 +212,7 @@ export default function BulkActionToolbar({
               <Button
                 variant="ghost"
                 onClick={() => setConfirmingKey(null)}
-                className="text-slate-600 dark:text-slate-400"
+                className="text-app-muted"
               >
                 Cancel
               </Button>

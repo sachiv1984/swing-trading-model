@@ -14,7 +14,7 @@ function AddedCell({ entry }) {
   if (isStale) {
     return (
       <span
-        className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400"
+        className="inline-flex items-center gap-1 text-xs text-app-warning"
         aria-label={`On watchlist ${days} days with no action — consider Keep or Remove`}
       >
         <Clock className="w-3.5 h-3.5" />
@@ -25,7 +25,7 @@ function AddedCell({ entry }) {
 
   return (
     <span
-      className="text-xs text-slate-600 dark:text-slate-400"
+      className="text-xs text-app-muted"
       aria-label={`Added ${days} days ago`}
     >
       {days}d
@@ -44,7 +44,7 @@ function NewsToggleCell({ entry, isExpanded, onToggle }) {
   return (
     <button
       onClick={onToggle}
-      className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors"
+      className="flex items-center gap-1 text-xs text-app-muted hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors"
       title="Show news headlines"
     >
       <Newspaper className="w-3.5 h-3.5" />
@@ -65,7 +65,7 @@ function TickerCell({ entry, onEdit }) {
         {entry.ticker}
       </span>
       {entry.company_name && (
-        <span className="block text-slate-600 dark:text-slate-400 text-xs truncate max-w-[140px]">
+        <span className="block text-app-muted text-xs truncate max-w-[140px]">
           {entry.company_name}
         </span>
       )}

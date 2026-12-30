@@ -115,9 +115,9 @@ test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
       const openR = (ticker) => (view === 'Table' ? row(page, ticker)
         : page.locator('[data-position-id]').filter({ hasText: ticker })).getByTestId('open-r');
       await expect(openR('UKUP')).toHaveText('+0.85R', { timeout: 8000 });
-      await expect(openR('UKUP')).toHaveClass(/text-emerald-700/);
+      await expect(openR('UKUP')).toHaveClass(/text-app-positive/);
       await expect(openR('USDN')).toHaveText('−1.10R');
-      await expect(openR('USDN')).toHaveClass(/text-rose-700/);
+      await expect(openR('USDN')).toHaveClass(/text-app-negative/);
       await expect(openR('NOST')).toHaveText('—No initial stop');
       await expect(openR('HIST')).toHaveText('—Stop at or above entry');
       await expect(openR('NOPR')).toHaveText('—No price');

@@ -47,7 +47,7 @@ function WinRateTooltip({ active, payload, label }) {
       <p className="text-slate-700 dark:text-slate-300">
         Win rate: <span className="font-medium text-app-fg">{formatPercent(d.winRate)}</span>
       </p>
-      <p className="text-slate-600 dark:text-slate-400 text-xs mt-0.5">
+      <p className="text-app-muted text-xs mt-0.5">
         {d.tradeCount} trade{d.tradeCount !== 1 ? "s" : ""}
       </p>
     </div>
@@ -75,7 +75,7 @@ export default function WinRateByMonth({ monthlyData = [] }) {
     <div className="rounded-2xl bg-app-raised border border-app-line p-6 backdrop-blur-sm">
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-app-fg">Win Rate by Month</h3>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+        <p className="text-sm text-app-muted mt-1">
           Monthly win rate with 50% break-even reference
         </p>
       </div>

@@ -154,8 +154,7 @@ test('SC-WL-05: invalid ticker format shows the canonical validation error text 
 
   const error = page.getByText('Invalid format. Use 1–10 alphanumeric characters.');
   await expect(error).toBeVisible({ timeout: 5000 });
-  await expect(error).toHaveClass(/text-rose-700/);
-  await expect(error).toHaveClass(/dark:text-rose-400/);
+  await expect(error).toHaveClass(/text-app-negative/);
 });
 
 test('SC-WL-06: WatchlistModal DialogDescription resolves the winning cascade colour, not an empty rule (ST-05, EPIC-03, v8.6, BLG-FE-148)', async ({ page }) => {

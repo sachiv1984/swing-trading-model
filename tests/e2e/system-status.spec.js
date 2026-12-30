@@ -530,6 +530,16 @@ test.describe('SC-SS-09 — Stop Freshness panel', () => {
     await expect(panel.getByText(/^As of /)).toBeVisible();
   });
 
+  test('SC-SS-09h2: "As of" and the health check time keep their formats (ST-35, BLG-TECH-31, v9.22)', async ({ page }) => {
+    await mockBaseEndpoints(page);
+    // Offset-less, so it reads as local time and the text is the same in every zone.
+    await mockStopFreshness(page, { data: { ...STOP_FRESHNESS, as_of: '2026-10-07T09:05:00' } });
+    await page.clock.setFixedTime(new Date('2026-04-15T10:05:00Z')); // health timestamp is 10:00Z
+    await page.goto('/#/SystemStatus');
+    await expect(page.getByTestId('stop-freshness-panel').getByText(/^As of /)).toHaveText('As of 09:05, 7 Oct 2026', { timeout: 8000 });
+    await expect(page.getByText('5 minutes ago', { exact: true })).toBeVisible();
+  });
+
   test('SC-SS-09b: never-recalculated line and hint are absent when every open position has a stamp; 47.96 h and a negative age format', async ({ page }) => {
     await mockBaseEndpoints(page);
     await mockStopFreshness(page, { data: { ...STOP_FRESHNESS, recalculated_positions: 5, never_recalculated: 0, median_age_hours: -0.4, max_age_hours: 47.96 } });

@@ -100,7 +100,7 @@ export default function TradeDebrief({ tradeId }) {
           <Sparkles className="w-3.5 h-3.5 text-violet-700 dark:text-violet-400" />
           <h4 className="text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400">Post-Trade Debrief</h4>
         </div>
-        <div className="w-full bg-white dark:bg-slate-800/50 rounded-xl p-4 border border-slate-200 dark:border-violet-600/20 shadow-lg">
+        <div className="w-full bg-app-raised rounded-xl p-4 border border-slate-200 dark:border-violet-600/20 shadow-lg">
           <Skeleton />
         </div>
       </div>
@@ -122,10 +122,10 @@ export default function TradeDebrief({ tradeId }) {
           not while a debrief is being generated */}
       {!generateMutation.isPending && <AiDataNote kind="generate" />}
 
-      <div className="w-full bg-white dark:bg-slate-800/50 rounded-xl border-l-4 border-l-violet-500 border border-slate-200 dark:border-slate-700/30 shadow-lg p-4 space-y-3">
+      <div className="w-full bg-app-raised rounded-xl border-l-4 border-l-violet-500 border border-slate-200 dark:border-slate-700/30 shadow-lg p-4 space-y-3">
         {!debrief && (notFound || !!generateMutation.error) && (
           <div className="space-y-2.5" data-testid="debrief-empty-state">
-            <p className="text-xs text-slate-600 dark:text-slate-400">No debrief generated yet for this trade.</p>
+            <p className="text-xs text-app-muted">No debrief generated yet for this trade.</p>
             <Button
               size="sm"
               variant="outline"
@@ -137,7 +137,7 @@ export default function TradeDebrief({ tradeId }) {
               {generateMutation.isPending ? "Generating…" : "Generate Debrief"}
             </Button>
             {generateMutation.error && (
-              <p className="text-xs text-rose-700 dark:text-rose-400">Could not generate a debrief right now. Try again shortly.</p>
+              <p className="text-xs text-app-negative">Could not generate a debrief right now. Try again shortly.</p>
             )}
           </div>
         )}
@@ -154,7 +154,7 @@ export default function TradeDebrief({ tradeId }) {
             )}
 
             {!debrief.focus_area_text && STATUS_LABEL[debrief.generation_status] && (
-              <p className="text-xs text-slate-600 dark:text-slate-400 italic pt-2 border-t border-slate-200 dark:border-slate-700/30">
+              <p className="text-xs text-app-muted italic pt-2 border-t border-slate-200 dark:border-slate-700/30">
                 {STATUS_LABEL[debrief.generation_status]}
               </p>
             )}
@@ -163,7 +163,7 @@ export default function TradeDebrief({ tradeId }) {
               <div className="flex items-center justify-between gap-3">
                 {generatedLabel ? (
                   <span
-                    className="text-xs text-slate-600 dark:text-slate-400"
+                    className="text-xs text-app-muted"
                     data-testid="debrief-generated-at"
                     title={new Date(debrief.generated_at).toLocaleString()}
                   >
@@ -182,7 +182,7 @@ export default function TradeDebrief({ tradeId }) {
                 </Button>
               </div>
               {generateMutation.error && (
-                <p className="text-xs text-rose-700 dark:text-rose-400" role="status" data-testid="debrief-regenerate-error">
+                <p className="text-xs text-app-negative" role="status" data-testid="debrief-regenerate-error">
                   Could not regenerate the debrief. The previous version is still shown. Try again shortly.
                 </p>
               )}

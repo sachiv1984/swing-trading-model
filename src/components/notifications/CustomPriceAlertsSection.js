@@ -19,7 +19,7 @@ function formatThresholdPrice(ticker, price) {
 function ConditionText({ alert }) {
   const label = alert.condition === "above" ? "Above" : "Below";
   return (
-    <span className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+    <span className="text-xs text-app-muted mt-0.5">
       {label} {formatThresholdPrice(alert.ticker, alert.threshold_price)}
     </span>
   );
@@ -34,7 +34,7 @@ function StatusBadge({ alert }) {
     );
   }
   return (
-    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400">
+    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-700/50 text-app-muted">
       Triggered
     </span>
   );
@@ -128,23 +128,23 @@ function CreateForm({ onSave, onCancel }) {
   };
 
   return (
-    <div className="px-6 py-5 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-700/50 space-y-4">
+    <div className="px-6 py-5 bg-slate-50 dark:bg-slate-800/40 border-t border-app-line space-y-4">
       <div className="space-y-1">
-        <Label className="text-slate-600 dark:text-slate-400 text-xs">Ticker Symbol</Label>
+        <Label className="text-app-muted text-xs">Ticker Symbol</Label>
         <Input
           value={ticker}
           onChange={(e) => handleTickerChange(e.target.value)}
           placeholder="e.g. AAPL"
           className={cn(
-            "bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9 w-40",
+            "bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9 w-40",
             tickerError && "!border-rose-500/60"
           )}
         />
-        {tickerError && <p className="text-xs text-rose-700 dark:text-rose-400">{tickerError}</p>}
+        {tickerError && <p className="text-xs text-app-negative">{tickerError}</p>}
       </div>
 
       <div className="space-y-1">
-        <Label className="text-slate-600 dark:text-slate-400 text-xs">Condition</Label>
+        <Label className="text-app-muted text-xs">Condition</Label>
         <div className="flex gap-2">
           {["above", "below"].map((c) => (
             <button
@@ -156,7 +156,7 @@ function CreateForm({ onSave, onCancel }) {
                 "px-4 py-2 rounded-lg text-sm font-medium border transition-all capitalize",
                 condition === c
                   ? "bg-secondary text-secondary-foreground border-primary"
-                  : "bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
+                  : "bg-app-raised border-slate-200 dark:border-slate-700 text-app-muted"
               )}
             >
               {c}
@@ -166,7 +166,7 @@ function CreateForm({ onSave, onCancel }) {
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-slate-600 dark:text-slate-400 text-xs">Threshold Price</Label>
+        <Label className="text-app-muted text-xs">Threshold Price</Label>
         <Input
           type="text"
           inputMode="decimal"
@@ -174,14 +174,14 @@ function CreateForm({ onSave, onCancel }) {
           onChange={(e) => handleThresholdChange(e.target.value)}
           placeholder="0.00"
           className={cn(
-            "bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9 w-40",
+            "bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9 w-40",
             thresholdError && "!border-rose-500/60"
           )}
         />
-        {thresholdError && <p className="text-xs text-rose-700 dark:text-rose-400">{thresholdError}</p>}
+        {thresholdError && <p className="text-xs text-app-negative">{thresholdError}</p>}
       </div>
 
-      {saveError && <p className="text-xs text-rose-700 dark:text-rose-400">{saveError}</p>}
+      {saveError && <p className="text-xs text-app-negative">{saveError}</p>}
 
       <div className="flex gap-2">
         <Button
@@ -194,7 +194,7 @@ function CreateForm({ onSave, onCancel }) {
         <Button
           variant="ghost"
           onClick={onCancel}
-          className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs"
+          className="text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs"
         >
           Cancel
         </Button>
@@ -218,9 +218,9 @@ function DeleteConfirmRow({ alert, onDeleted, onCancel }) {
   };
 
   return (
-    <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-700/50 space-y-3">
+    <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/40 border-t border-app-line space-y-3">
       <p className="text-sm text-slate-800 dark:text-slate-300">
-        Delete price alert for <span className="font-semibold text-slate-900 dark:text-white">{alert.ticker}</span>?
+        Delete price alert for <span className="font-semibold text-app-fg">{alert.ticker}</span>?
       </p>
       <div className="flex gap-2">
         <Button
@@ -233,7 +233,7 @@ function DeleteConfirmRow({ alert, onDeleted, onCancel }) {
         <Button
           variant="ghost"
           onClick={onCancel}
-          className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs"
+          className="text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs"
         >
           Cancel
         </Button>
@@ -280,8 +280,8 @@ export default function CustomPriceAlertsSection() {
     <div className="space-y-4">
       <div className="px-1 flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Custom Price Alerts</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+          <h2 className="text-base font-semibold text-app-fg">Custom Price Alerts</h2>
+          <p className="text-sm text-app-muted mt-0.5">
             Get notified when a ticker crosses a price you choose.
           </p>
         </div>
@@ -295,9 +295,9 @@ export default function CustomPriceAlertsSection() {
         )}
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-br from-white dark:from-slate-900 to-slate-50 dark:to-slate-800 border border-slate-200 dark:border-slate-700/50 divide-y divide-slate-200 dark:divide-slate-700/50 overflow-hidden">
+      <div className="rounded-2xl bg-gradient-to-br from-white dark:from-slate-900 to-slate-50 dark:to-slate-800 border border-app-line divide-y divide-app-line overflow-hidden">
         {loadError ? (
-          <div className="p-6 text-rose-700 dark:text-rose-400 text-sm">
+          <div className="p-6 text-app-negative text-sm">
             Unable to load price alerts. Please refresh.
           </div>
         ) : loading ? (
@@ -306,8 +306,8 @@ export default function CustomPriceAlertsSection() {
           <>
             <div className="flex flex-col items-center justify-center py-16 text-center px-6">
               <BellPlus className="w-10 h-10 text-app-muted mb-3" />
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">No custom price alerts.</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">
+              <h3 className="text-base font-semibold text-app-fg mb-1">No custom price alerts.</h3>
+              <p className="text-sm text-app-muted mb-5">
                 Create an alert to be notified when a ticker crosses a price you choose.
               </p>
               {!showCreateForm && (
@@ -332,7 +332,7 @@ export default function CustomPriceAlertsSection() {
               <div key={alert.id}>
                 <div className="flex items-center justify-between px-6 py-4">
                   <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white">{alert.ticker}</span>
+                    <span className="text-sm font-semibold text-app-fg">{alert.ticker}</span>
                     <ConditionText alert={alert} />
                   </div>
                   <div className="flex items-center gap-3">
@@ -341,7 +341,7 @@ export default function CustomPriceAlertsSection() {
                       variant="ghost"
                       size="icon"
                       onClick={() => setConfirmDeleteId(alert.id)}
-                      className="h-7 w-7 text-slate-600 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-500/10"
+                      className="h-7 w-7 text-app-muted hover:text-app-negative hover:bg-rose-500/10"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>

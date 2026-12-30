@@ -17,7 +17,7 @@ export default function DrawdownSummary({ drawdownPercent, peakValue, error }) {
   const isAtPeak = dd === 0;
 
   const ddColor =
-    dd === null ? "text-slate-600 dark:text-slate-400"
+    dd === null ? "text-app-muted"
     : isAtPeak ? "text-app-positive"
     : Math.abs(dd) <= 5 ? "text-app-positive"
     : Math.abs(dd) <= 10 ? "text-app-warning"
@@ -35,9 +35,9 @@ export default function DrawdownSummary({ drawdownPercent, peakValue, error }) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Current Drawdown</p>
+          <p className="text-xs text-app-muted mb-1">Current Drawdown</p>
           {dd === null ? (
-            <p className="text-xl font-bold text-slate-600 dark:text-slate-400">N/A</p>
+            <p className="text-xl font-bold text-app-muted">N/A</p>
           ) : isAtPeak ? (
             <p className="text-xl font-bold text-app-positive">🎉 At Peak</p>
           ) : (
@@ -45,7 +45,7 @@ export default function DrawdownSummary({ drawdownPercent, peakValue, error }) {
           )}
         </div>
         <div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Peak Portfolio Value</p>
+          <p className="text-xs text-app-muted mb-1">Peak Portfolio Value</p>
           <div className="flex items-center gap-1.5">
             <Mountain className="w-4 h-4 text-app-muted" />
             <p className="text-lg font-semibold text-slate-800 dark:text-slate-200">

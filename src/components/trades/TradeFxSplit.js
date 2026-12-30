@@ -18,7 +18,7 @@ function toneOf(value) {
 function Line({ id, label, value, className }) {
   return (
     <div data-testid={`trade-fx-split-${id}`} className="flex items-baseline justify-between gap-6 py-0.5">
-      <span className="text-sm text-slate-600 dark:text-slate-400">{label}</span>
+      <span className="text-sm text-app-muted">{label}</span>
       <span className={cn("text-sm font-medium tabular-nums", className)}>{value}</span>
     </div>
   );

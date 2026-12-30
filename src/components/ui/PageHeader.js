@@ -23,7 +23,7 @@ export default function PageHeader({ title, description, actions, parent, onward
         <Link
           to={parent.to}
           data-testid="parent-link"
-          className="inline-flex items-center gap-1 mb-2 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors print-hide"
+          className="inline-flex items-center gap-1 mb-2 text-sm font-medium text-app-muted hover:text-app-fg transition-colors print-hide"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           {parent.label}

@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Specification (Class 2)
 **Status:** Active
-**Version:** 0.25
-**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — provenance fields name only `generate-plan`); prior — 2026-12-22 (ST-29, EPIC-05, v9.20, BLG-FE-277 — PUT: explicit null `pre_entry_validation_snapshot` clears it); prior — 2026-11-09 (ST-05, EPIC-02, v9.16, BLG-FE-271 — `pre_entry_validation_snapshot` documented on POST/PUT; PUT now stores it); prior history retained — see prior entries in version control
+**Version:** 0.26
+**Last Updated:** 2026-12-30 (ST-22, EPIC-02, v9.22, BLG-FE-284 — the three planned fields documented); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — provenance fields name only `generate-plan`); prior — 2026-12-22 (ST-29, EPIC-05, v9.20, BLG-FE-277 — PUT: explicit null `pre_entry_validation_snapshot` clears it); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-01); 2026-05-22__release-v4.0 (ST-12); 2026-07-08__release-v6.8 (ST-05); 2026-07-17__release-v7.5 (ST-03); 2026-07-21__release-v7.7 (ST-07); 2026-08-12__release-v8.7 (ST-01/ST-03); 2026-08-14__release-v8.8 (ST-09); 2026-08-18__release-v8.9 (ST-13); 2026-08-21__release-v9.0 (ST-07); 2026-10-12__release-v9.12 (ST-33)
 
 ---
@@ -42,6 +42,9 @@ Create a new trade plan.
   "entry_rationale": "Price holding above 200 SMA; ATR expanding; regime Risk On",
   "regime_context_at_entry": "risk_on",
   "r_target": 2.5,
+  "planned_entry_price": 182.30,
+  "planned_stop_price": 165.05,
+  "planned_quantity": 10,
   "early_exit_conditions": "Close below 200 SMA; regime flips Risk Off",
   "confirmation_criteria": "Volume > 1.5x avg on breakout candle; RSI not overbought",
   "checklist_completed": false,
@@ -65,6 +68,9 @@ Create a new trade plan.
 | entry_rationale | string | No | Specific entry rationale |
 | regime_context_at_entry | string | No | Regime at plan creation |
 | r_target | number | No | Target R-multiple |
+| planned_entry_price | number | No | *(v0.26)* Planned entry, in the market's price currency (US: dollars, UK: pounds). Nullable. |
+| planned_stop_price | number | No | *(v0.26)* Planned stop, in the same currency. Nullable. |
+| planned_quantity | integer | No | *(v0.26)* Planned whole shares. Nullable. |
 | early_exit_conditions | string | No | Conditions for early exit |
 | confirmation_criteria | string | No | Entry confirmation criteria |
 | checklist_completed | boolean | No | Default: false |
@@ -96,6 +102,9 @@ Create a new trade plan.
     "entry_rationale": "...",
     "regime_context_at_entry": "risk_on",
     "r_target": 2.5,
+    "planned_entry_price": 182.30,
+    "planned_stop_price": 165.05,
+    "planned_quantity": 10,
     "early_exit_conditions": "...",
     "confirmation_criteria": "...",
     "checklist_completed": false,
@@ -176,7 +185,7 @@ Same fields as POST (all optional for PUT), including `pre_entry_override_acknow
 ```json
 {
   "status": "ok",
-  "data": { /* updated trade plan object */ }
+  "data": { /* the whole updated trade plan object, as GET returns it */ }
 }
 ```
 
@@ -499,6 +508,7 @@ score = clamp(round(win_rate × 0.6 + max(average_pnl_pct, 0) × 0.4), 0, 100)
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.26 | 2026-12-30 | ST-22 (EPIC-02, v9.22, BLG-FE-284): `planned_entry_price`, `planned_stop_price` and `planned_quantity` documented on `POST`/`PUT /trade-plans` and in the response. The API already took and returned them. Documentation only. |
 | 0.25 | 2026-12-29 | ST-71 (EPIC-07, v9.21, BLG-SPEC-211): the two provenance fields name only `generate-plan`; `generate-thesis` was retired in v9.14. Wording only. |
 | 0.24 | 2026-12-22 | ST-29, EPIC-05, v9.20, BLG-FE-277: `PUT /trade-plans/{id}` — an explicit `null` `pre_entry_validation_snapshot` clears the stored snapshot (SQL `NULL`) on a plan not linked to a position; a linked plan's snapshot is replace-only; omitted still leaves it unchanged. The only PUT field where `null` clears. Resolves `trade_plan.md` DEV-v9.16-ST05-01. |
 | 0.23 | 2026-11-09 | ST-05 (EPIC-02, v9.16, BLG-FE-271): `pre_entry_validation_snapshot` documented on `POST /trade-plans` (accepted since SI-02 DS-07, previously undocumented here) and `PUT /trade-plans/{id}`, which now stores it so an edited plan's snapshot is replaced (`trade_plan.md` v1.22 §5e). `PUT` writes the `pre_entry_override` event only on a not-true → true change of `pre_entry_override_acknowledged` (PR #2228 review), so re-saving an acknowledged plan no longer adds events. `openapi.yaml` 3.48.0. |

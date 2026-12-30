@@ -31,7 +31,7 @@ function ThresholdText({ rule }) {
   const val = rule.threshold_percent ?? 5.0;
   const isDefault = val === 5.0;
   return (
-    <span className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+    <span className="text-xs text-app-muted mt-0.5">
       Within {val}% of stop{isDefault ? " (default)" : ""}
     </span>
   );
@@ -94,13 +94,13 @@ function CreateForm({ onSave, onCancel }) {
   };
 
   return (
-    <div className="px-6 py-5 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-700/50 space-y-4">
+    <div className="px-6 py-5 bg-slate-50 dark:bg-slate-800/40 border-t border-app-line space-y-4">
       <div className="space-y-1">
-        <Label className="text-slate-600 dark:text-slate-400 text-xs">Alert Type</Label>
+        <Label className="text-app-muted text-xs">Alert Type</Label>
         <select
           value={alertType}
           onChange={(e) => { setAlertType(e.target.value); setValidationError(null); }}
-          className="bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm rounded px-3 py-2 w-full"
+          className="bg-app-raised border border-slate-200 dark:border-slate-700 text-app-fg text-sm rounded px-3 py-2 w-full"
         >
           {Object.entries(TYPE_LABELS).map(([value, label]) => (
             <option key={value} value={value}>{label}</option>
@@ -110,7 +110,7 @@ function CreateForm({ onSave, onCancel }) {
 
       {showThresholdField && (
         <div className="space-y-1.5">
-          <Label className="text-slate-600 dark:text-slate-400 text-xs">
+          <Label className="text-app-muted text-xs">
             Notify when within ___ % of stop
           </Label>
           <Input
@@ -120,19 +120,19 @@ function CreateForm({ onSave, onCancel }) {
             onChange={(e) => handleThresholdChange(e.target.value)}
             placeholder="5"
             className={cn(
-              'bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9 w-40',
+              'bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9 w-40',
               validationError && '!border-rose-500/60'
             )}
           />
           {validationError ? (
-            <p className="text-xs text-rose-700 dark:text-rose-400">{validationError}</p>
+            <p className="text-xs text-app-negative">{validationError}</p>
           ) : (
-            <p className="text-xs text-slate-600 dark:text-slate-400">Leave blank to use the default (5%).</p>
+            <p className="text-xs text-app-muted">Leave blank to use the default (5%).</p>
           )}
         </div>
       )}
 
-      {saveError && <p className="text-xs text-rose-700 dark:text-rose-400">{saveError}</p>}
+      {saveError && <p className="text-xs text-app-negative">{saveError}</p>}
 
       <div className="flex gap-2">
         <Button
@@ -145,7 +145,7 @@ function CreateForm({ onSave, onCancel }) {
         <Button
           variant="ghost"
           onClick={onCancel}
-          className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs"
+          className="text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs"
         >
           Cancel
         </Button>
@@ -191,17 +191,17 @@ function EditForm({ rule, onSave, onCancel }) {
   };
 
   return (
-    <div className="px-6 py-5 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-700/50 space-y-4">
+    <div className="px-6 py-5 bg-slate-50 dark:bg-slate-800/40 border-t border-app-line space-y-4">
       {/* Alert type — display only when editing */}
       <div className="space-y-1">
-        <Label className="text-slate-600 dark:text-slate-400 text-xs">Alert Type</Label>
-        <p className="text-sm text-slate-900 dark:text-white font-medium">{TYPE_LABELS[rule?.type] ?? "—"}</p>
+        <Label className="text-app-muted text-xs">Alert Type</Label>
+        <p className="text-sm text-app-fg font-medium">{TYPE_LABELS[rule?.type] ?? "—"}</p>
       </div>
 
       {/* Threshold field — only for stop_loss_approach */}
       {showThresholdField && (
         <div className="space-y-1.5">
-          <Label className="text-slate-600 dark:text-slate-400 text-xs">
+          <Label className="text-app-muted text-xs">
             Notify when within ___ % of stop
           </Label>
           <Input
@@ -211,20 +211,20 @@ function EditForm({ rule, onSave, onCancel }) {
             onChange={(e) => handleThresholdChange(e.target.value)}
             placeholder="5"
             className={cn(
-              "bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9 w-40",
+              "bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9 w-40",
               validationError && "!border-rose-500/60"
             )}
           />
           {validationError ? (
-            <p className="text-xs text-rose-700 dark:text-rose-400">{validationError}</p>
+            <p className="text-xs text-app-negative">{validationError}</p>
           ) : (
-            <p className="text-xs text-slate-600 dark:text-slate-400">Leave blank to use the default (5%).</p>
+            <p className="text-xs text-app-muted">Leave blank to use the default (5%).</p>
           )}
         </div>
       )}
 
       {saveError && (
-        <p className="text-xs text-rose-700 dark:text-rose-400">{saveError}</p>
+        <p className="text-xs text-app-negative">{saveError}</p>
       )}
 
       <div className="flex gap-2">
@@ -238,7 +238,7 @@ function EditForm({ rule, onSave, onCancel }) {
         <Button
           variant="ghost"
           onClick={onCancel}
-          className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs"
+          className="text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800 h-8 text-xs"
         >
           Cancel
         </Button>
@@ -280,13 +280,13 @@ export default function AlertThresholdsSection() {
     <div className="space-y-4">
       {/* Section heading */}
       <div className="px-1">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">Alert Thresholds</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">Configure trigger thresholds for individual alert rules.</p>
+        <h2 className="text-base font-semibold text-app-fg">Alert Thresholds</h2>
+        <p className="text-sm text-app-muted mt-0.5">Configure trigger thresholds for individual alert rules.</p>
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-br from-white dark:from-slate-900 to-slate-50 dark:to-slate-800 border border-slate-200 dark:border-slate-700/50 divide-y divide-slate-200 dark:divide-slate-700/50 overflow-hidden">
+      <div className="rounded-2xl bg-gradient-to-br from-white dark:from-slate-900 to-slate-50 dark:to-slate-800 border border-app-line divide-y divide-app-line overflow-hidden">
         {loadError ? (
-          <div className="p-6 text-rose-700 dark:text-rose-400 text-sm">
+          <div className="p-6 text-app-negative text-sm">
             Unable to load alert rules. Please refresh.
           </div>
         ) : loading ? (
@@ -295,8 +295,8 @@ export default function AlertThresholdsSection() {
           <>
             <div className="flex flex-col items-center justify-center py-16 text-center px-6">
               <BellPlus className="w-10 h-10 text-app-muted mb-3" />
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">No alert rules configured</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mb-5">Add an alert rule to receive notifications.</p>
+              <h3 className="text-base font-semibold text-app-fg mb-1">No alert rules configured</h3>
+              <p className="text-sm text-app-muted mb-5">Add an alert rule to receive notifications.</p>
               {!showCreateForm && (
                 <Button
                   onClick={() => setShowCreateForm(true)}
@@ -319,7 +319,7 @@ export default function AlertThresholdsSection() {
               {/* Row */}
               <div className="flex items-center justify-between px-6 py-4">
                 <div className="flex flex-col">
-                  <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <span className="text-sm font-semibold text-app-fg">
                     {TYPE_LABELS[rule.type] ?? rule.type}
                   </span>
                   <ThresholdText rule={rule} />
@@ -332,7 +332,7 @@ export default function AlertThresholdsSection() {
                     // ST-31 (BLG-QA-230, v9.20): the icon-only button had no accessible name.
                     aria-label={`Edit ${TYPE_LABELS[rule.type] ?? rule.type} alert rule`}
                     aria-expanded={openEditId === rule.id}
-                    className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 h-7 w-7 p-0"
+                    className="text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800 h-7 w-7 p-0"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </Button>

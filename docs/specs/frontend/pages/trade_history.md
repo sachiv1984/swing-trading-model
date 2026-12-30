@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.29
-**Last Updated:** 2026-12-29 (v9.22 design gate — §Calendar View: the ticker banner says the calendar shows all tickers); prior — 2026-12-29 (BLG-FE-376 — §AI Journal Summary and the debrief's focus area: bold, italic and heading marks); prior — 2026-12-21 (ST-16/ST-17, EPIC-03, v9.20, BLG-BE-245/BLG-BE-246 — Plan vs Reality R basis line built; debrief stop wording uses T = 2%); prior history retained — see prior entries in version control
+**Version:** 1.30
+**Last Updated:** 2026-12-30 (ST-25, EPIC-02, v9.22, BLG-SPEC-227 — §Filters: the `?ticker=` link filter); prior — 2026-12-29 (v9.22 design gate — §Calendar View: the ticker banner says the calendar shows all tickers); prior — 2026-12-29 (BLG-FE-376 — §AI Journal Summary and the debrief's focus area: bold, italic and heading marks); prior history retained — see prior entries in version control
 **Design Source (v1.29 additions):** docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
@@ -95,6 +95,14 @@ A flexible filtering system allowing users to narrow down the list of trades.
   - Filtering uses OR logic (any trade containing at least one selected tag)
 
 When no trades have tags, the tag filter does not appear.
+
+**Ticker filter from a link (v1.30, ST-25, BLG-SPEC-227).** Trade History has no ticker control of its own. A link opens it with `?ticker={TICKER}` in the address: the Journal's red flags use it ("View trade", `navigation.md` §Onward Links).
+
+- **Match:** the whole ticker, in any letter case, with or without the UK `.L` ending. `?ticker=VOD` and `?ticker=VOD.L` both show VOD.L trades.
+- **Banner:** above the summary stats, "Showing trades for {TICKER}" (upper case, without `.L`; `trade-history-ticker-filter`) and a "Show all trades" button (`trade-history-ticker-filter-clear`), which removes the parameter with a replace navigation. In Calendar view the banner reads differently (§Calendar View).
+- **With the other filters:** it applies on top of them, so the summary stats, the rules counts, the table and the AI Journal Summary cover only that ticker's trades. "Clear filters" removes it too.
+- **Not stored:** it lives only in the address. It is not saved with the page's remembered filters or in a filter preset.
+- **Export CSV** ignores it, as it ignores every filter: the file holds all closed trades.
 
 ### Rules Filter (v1.18 — ST-13, BLG-FE-320)
 
@@ -676,6 +684,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.30 | 2026-12-30 | ST-25 (EPIC-02, v9.22, BLG-SPEC-227): §Filters documents the shipped `?ticker=` filter. No UI change. |
 | 1.29 | 2026-12-29 | v9.22 design gate. (ST-26) §Calendar View: what the `?ticker=` banner says in Calendar view |
 | 1.28 | 2026-12-29 | BLG-FE-376 (user report): §AI Journal Summary — bold, italic and heading marks in the summary show as formatting; so do those in the debrief's focus area. |
 | 1.27 | 2026-12-21 | ST-16 (EPIC-03, v9.20, BLG-BE-245) build: §Plan vs Reality R Basis — the basis line and the `market` prop; Playwright SC-PVR-06a–d. ST-17 (BLG-BE-246) build: §Debrief Summary Stop Wording — T = 2%. |

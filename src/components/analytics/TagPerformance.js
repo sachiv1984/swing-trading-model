@@ -61,7 +61,7 @@ export default function TagPerformance({ trades }) {
   const getWinRateColor = (rate) => {
     if (rate >= 60) return "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400";
     if (rate >= 50) return "bg-cyan-500/20 text-cyan-800 dark:text-cyan-400";
-    return "bg-slate-500/20 text-slate-600 dark:text-slate-400";
+    return "bg-slate-500/20 text-app-muted";
   };
 
   // Best tag insight
@@ -81,14 +81,14 @@ export default function TagPerformance({ trades }) {
           </div>
           <h3 className="text-lg font-semibold text-app-fg">Performance by Strategy Tag</h3>
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Analyze which strategies are working best</p>
+        <p className="text-sm text-app-muted">Analyze which strategies are working best</p>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead className="bg-app-raised border-b border-app-line">
             <tr>
-              <th className="px-6 py-4 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-medium text-app-muted uppercase tracking-wider">
                 Tag
               </th>
               {/* ST-01 (EPIC-01, v9.20, BLG-FE-345): keyboard-operable header */}
@@ -96,7 +96,7 @@ export default function TagPerformance({ trades }) {
                 label="Count"
                 state={sortState(sortBy === "count", sortDir)}
                 onActivate={() => handleSort("count")}
-                className="text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                className="text-right text-xs font-medium text-app-muted uppercase tracking-wider"
                 buttonClassName="px-6 py-4 hover:text-slate-700 dark:hover:text-slate-300"
                 align="right"
                 icon={<ArrowUpDown className="w-3 h-3" />}
@@ -106,7 +106,7 @@ export default function TagPerformance({ trades }) {
                 label="Win Rate"
                 state={sortState(sortBy === "winRate", sortDir)}
                 onActivate={() => handleSort("winRate")}
-                className="text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                className="text-right text-xs font-medium text-app-muted uppercase tracking-wider"
                 buttonClassName="px-6 py-4 hover:text-slate-700 dark:hover:text-slate-300"
                 align="right"
                 icon={<ArrowUpDown className="w-3 h-3" />}
@@ -116,12 +116,12 @@ export default function TagPerformance({ trades }) {
                 label="Total P&L"
                 state={sortState(sortBy === "pnl", sortDir)}
                 onActivate={() => handleSort("pnl")}
-                className="text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                className="text-right text-xs font-medium text-app-muted uppercase tracking-wider"
                 buttonClassName="px-6 py-4 hover:text-slate-700 dark:hover:text-slate-300"
                 align="right"
                 icon={<ArrowUpDown className="w-3 h-3" />}
               />
-              <th className="px-6 py-4 text-right text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+              <th className="px-6 py-4 text-right text-xs font-medium text-app-muted uppercase tracking-wider">
                 Avg P&L
               </th>
             </tr>
@@ -155,7 +155,7 @@ export default function TagPerformance({ trades }) {
       </div>
 
       <div className="p-4 bg-slate-50 dark:bg-slate-800/30 border-t border-app-line">
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-app-muted">
           Your <span className="text-violet-700 dark:text-violet-400 font-semibold">'{bestTag.tag}'</span> strategy has the {metricLabels[sortBy]} with {bestTag.count} trades.
         </p>
       </div>

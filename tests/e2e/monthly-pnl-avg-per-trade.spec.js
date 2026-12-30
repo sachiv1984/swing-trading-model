@@ -85,8 +85,8 @@ test('SC-MAPT-03: Positive average renders emerald; negative renders rose', asyn
 
   const cells = page.getByTestId('monthly-avg-pnl-cell');
   await expect(cells.first()).toBeVisible({ timeout: 8000 });
-  await expect(cells.nth(0)).toHaveClass(/text-emerald-400/);
-  await expect(cells.nth(1)).toHaveClass(/text-rose-400/);
+  await expect(cells.nth(0)).toHaveClass(/text-app-positive/);
+  await expect(cells.nth(1)).toHaveClass(/text-app-negative/);
 });
 
 test('SC-MAPT-04: Zero-trade month renders "—" with no colour, not £0.00', async ({ page }) => {
@@ -100,8 +100,8 @@ test('SC-MAPT-04: Zero-trade month renders "—" with no colour, not £0.00', as
   await expect(cell).toBeVisible({ timeout: 8000 });
   await expect(cell).toHaveText('—');
   await expect(cell).not.toContainText('£0.00');
-  await expect(cell).not.toHaveClass(/text-emerald-400/);
-  await expect(cell).not.toHaveClass(/text-rose-400/);
+  await expect(cell).not.toHaveClass(/text-app-positive/);
+  await expect(cell).not.toHaveClass(/text-app-negative/);
 });
 
 test('SC-MAPT-05: Monthly CSV export column set unchanged — Avg P&L/Trade excluded (regression)', async ({ page }) => {

@@ -20,7 +20,7 @@ export default function WatchlistDeleteConfirm({ entry, deleting, onConfirm, onC
         <Button
           variant="ghost"
           onClick={onCancel}
-          className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           Cancel
         </Button>

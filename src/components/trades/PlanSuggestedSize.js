@@ -74,7 +74,7 @@ export default function PlanSuggestedSize({
     return (
       <p
         data-testid="plan-suggested-size"
-        className={amber ? "text-xs text-amber-700 dark:text-amber-400" : "text-xs text-slate-600 dark:text-slate-400"}
+        className={amber ? "text-xs text-app-warning" : "text-xs text-app-muted"}
       >
         {amber || grey}
       </p>
@@ -84,7 +84,7 @@ export default function PlanSuggestedSize({
   if (!cashSufficient) {
     // Same cash-insufficient line as PositionSizingWidget (§10.6a/§10.7).
     return (
-      <p data-testid="plan-suggested-size" className="text-xs text-slate-600 dark:text-slate-400">
+      <p data-testid="plan-suggested-size" className="text-xs text-app-muted">
         Max affordable: {Number(sizingResult.max_affordable_shares ?? 0).toFixed(4)} shares
       </p>
     );

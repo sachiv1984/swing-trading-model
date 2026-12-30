@@ -61,7 +61,7 @@ const STATUS_COLOR = {
   pass: "text-app-positive",
   warn: "text-app-warning",
   fail: "text-red-700 dark:text-red-400",
-  skipped: "text-slate-600 dark:text-slate-400",
+  skipped: "text-app-muted",
 };
 const OVERALL_BADGE = {
   pass: "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border-emerald-500/30",
@@ -125,7 +125,7 @@ export default function ComplianceRecheckModal({ position, open, onClose }) {
             </div>
 
             {/* Context line */}
-            <p className="px-5 pt-3 text-xs text-slate-600 dark:text-slate-400">
+            <p className="px-5 pt-3 text-xs text-app-muted">
               Checked against current conditions, not entry-time.
             </p>
 
@@ -151,13 +151,13 @@ export default function ComplianceRecheckModal({ position, open, onClose }) {
 
               {!isLoading && !isError && checks.map((check) => (
                 <div key={check.rule_key} className="flex items-start gap-2 text-sm" data-testid={`compliance-check-${check.rule_key}`}>
-                  <span className={`mt-0.5 font-mono w-4 shrink-0 ${STATUS_COLOR[check.status] || "text-slate-600 dark:text-slate-400"}`}>
+                  <span className={`mt-0.5 font-mono w-4 shrink-0 ${STATUS_COLOR[check.status] || "text-app-muted"}`}>
                     {STATUS_ICON[check.status] || "?"}
                   </span>
                   <div className="flex-1 min-w-0">
                     <span className="text-slate-800 dark:text-slate-200">{RULE_LABELS[check.rule_key] || check.rule_key}</span>
                     {check.detail && (
-                      <span className="text-slate-600 dark:text-slate-400"> — {check.detail}</span>
+                      <span className="text-app-muted"> — {check.detail}</span>
                     )}
                   </div>
                 </div>

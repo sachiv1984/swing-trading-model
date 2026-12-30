@@ -142,7 +142,7 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
         <div className="px-4 pb-4 space-y-3 border-t border-app-line pt-3">
           <div className={`grid gap-3 ${market === "US" ? "grid-cols-3" : "grid-cols-2"}`}>
             <div className="space-y-1.5">
-              <Label className="text-slate-600 dark:text-slate-400 text-xs">Planned Entry Price</Label>
+              <Label className="text-app-muted text-xs">Planned Entry Price</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -150,11 +150,11 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
                 value={plannedEntryPrice}
                 onChange={(e) => setPlannedEntryPrice(e.target.value)}
                 placeholder="e.g. 150.00"
-                className="bg-slate-100 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9 text-sm"
+                className="bg-slate-100 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9 text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="what-if-risk-percent" className="text-slate-600 dark:text-slate-400 text-xs">Risk %</Label>
+              <Label htmlFor="what-if-risk-percent" className="text-app-muted text-xs">Risk %</Label>
               <Input
                 type="number"
                 step="0.01"
@@ -164,13 +164,13 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
                 data-testid="what-if-risk-percent-input"
                 value={riskPercent}
                 onChange={(e) => setRiskPercent(e.target.value)}
-                className="bg-slate-100 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9 text-sm"
+                className="bg-slate-100 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9 text-sm"
               />
             </div>
             {market === "US" && (
               <div className="space-y-1.5">
                 {/* ST-03 (BLG-FE-246, v9.15): one FX label and hint on every FX input */}
-                <Label htmlFor="what-if-fx-rate" className="text-slate-600 dark:text-slate-400 text-xs">FX rate — USD per £1 (GBP/USD)</Label>
+                <Label htmlFor="what-if-fx-rate" className="text-app-muted text-xs">FX rate — USD per £1 (GBP/USD)</Label>
                 <Input
                   id="what-if-fx-rate"
                   aria-describedby="what-if-fx-rate-hint"
@@ -180,15 +180,15 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
                   value={fxRateOverride}
                   onChange={(e) => setFxRateOverride(e.target.value)}
                   placeholder="Live rate"
-                  className="bg-slate-100 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9 text-sm"
+                  className="bg-slate-100 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9 text-sm"
                 />
-                <p id="what-if-fx-rate-hint" data-testid="fx-rate-hint" className="text-xs text-slate-600 dark:text-slate-400">How many US dollars £1 buys.</p>
+                <p id="what-if-fx-rate-hint" data-testid="fx-rate-hint" className="text-xs text-app-muted">How many US dollars £1 buys.</p>
               </div>
             )}
           </div>
 
           {!hasValidInputs ? (
-            <p className="text-slate-600 dark:text-slate-400 text-xs">
+            <p className="text-app-muted text-xs">
               {parsedStop == null || parsedStop <= 0
                 ? "Set a Planned Stop Price above to preview sizing."
                 : "Enter a valid planned entry price to preview sizing."}
@@ -197,7 +197,7 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
             <div className="space-y-2">
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-slate-600 dark:text-slate-400 text-xs">Suggested Size</Label>
+                  <Label className="text-app-muted text-xs">Suggested Size</Label>
                   <div className="text-sm font-medium text-app-fg" data-testid="what-if-suggested-shares">
                     {sizingLoading ? (
                       <Loader2 className="w-4 h-4 text-app-muted animate-spin" />
@@ -209,7 +209,7 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-slate-600 dark:text-slate-400 text-xs">R at Risk</Label>
+                  <Label className="text-app-muted text-xs">R at Risk</Label>
                   <div className="text-sm font-medium text-app-fg" data-testid="what-if-r-at-risk">
                     {sizingLoading ? (
                       <Loader2 className="w-4 h-4 text-app-muted animate-spin" />
@@ -221,7 +221,7 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-slate-600 dark:text-slate-400 text-xs">Portfolio Heat Impact</Label>
+                  <Label className="text-app-muted text-xs">Portfolio Heat Impact</Label>
                   <div className="text-sm font-medium text-app-fg" data-testid="what-if-heat-impact">
                     {sizingLoading ? (
                       <Loader2 className="w-4 h-4 text-app-muted animate-spin" />
@@ -236,7 +236,7 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
 
               {/* ST-04 (§10.7) concentration reason — same amber inline-note treatment. */}
               {isValid && sizingResult?.concentration_reason && (
-                <p className="flex items-start gap-1.5 text-amber-700 dark:text-amber-400 text-xs">
+                <p className="flex items-start gap-1.5 text-app-warning text-xs">
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
                   <span>{sizingResult.concentration_reason}</span>
                 </p>
@@ -246,12 +246,12 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
                 <p className="text-app-warning text-xs">{status.text}</p>
               )}
               {status?.type === "grey" && (
-                <p className="text-slate-600 dark:text-slate-400 text-xs">{status.text}</p>
+                <p className="text-app-muted text-xs">{status.text}</p>
               )}
             </div>
           )}
 
-          <p className="text-slate-600 dark:text-slate-400 text-[11px]">
+          <p className="text-app-muted text-[11px]">
             Preview only — not saved with this plan.
           </p>
         </div>

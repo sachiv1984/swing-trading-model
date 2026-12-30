@@ -74,7 +74,7 @@ export default function StatsCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-2 min-w-0 flex-1">
-          <p className="text-sm font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+          <p className="text-sm font-medium text-app-muted flex items-center gap-1">
             {title}
             {tooltip && (
               <span
@@ -87,16 +87,16 @@ export default function StatsCard({
               </span>
             )}
           </p>
-          <p className="text-lg lg:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{value}</p>
+          <p className="text-lg lg:text-2xl font-bold text-app-fg tracking-tight">{value}</p>
           {subtitle && (
-            <p className="text-xs text-slate-600 dark:text-slate-400 truncate">{subtitle}</p>
+            <p className="text-xs text-app-muted truncate">{subtitle}</p>
           )}
           {trendValue && (
             <div className={cn(
               "inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full",
               isPositive && "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400",
               isNegative && "bg-rose-500/20 text-rose-800 dark:text-rose-400",
-              !isPositive && !isNegative && "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+              !isPositive && !isNegative && "bg-slate-100 dark:bg-slate-800 text-app-muted"
             )}>
               {isPositive && "↑"}
               {isNegative && "↓"}

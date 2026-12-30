@@ -341,9 +341,16 @@ export default function TradeHistory() {
           data-testid="trade-history-ticker-filter"
           className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300"
         >
-          <span>
-            Showing trades for <span className="font-mono font-semibold">{tickerParamBase}</span>
-          </span>
+          {view === "calendar" ? (
+            // GET /reports/daily-pnl has no ticker filter (§Calendar View, ST-26, BLG-FE-276)
+            <span>
+              Calendar shows all tickers. <span className="font-mono font-semibold">{tickerParamBase}</span> filters the table only.
+            </span>
+          ) : (
+            <span>
+              Showing trades for <span className="font-mono font-semibold">{tickerParamBase}</span>
+            </span>
+          )}
           <Button
             variant="ghost"
             size="sm"

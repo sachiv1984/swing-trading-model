@@ -79,6 +79,14 @@ class TestResearchGetSignalUsesTargetedLookup:
         mock_lookup.assert_called_once_with("AAPL")
         assert result["signal_id"] == "sig-AAPL-2026-08-01"
 
+    def test_new_signal_wins_on_a_shared_date(self):
+        """ST-21 (v9.22, BLG-FE-283): the reversed sort used to put 'new' last."""
+        dismissed = {**_signal_row(status="dismissed"), "id": "sig-dismissed"}
+        new = {**_signal_row(status="new"), "id": "sig-new"}
+        for rows in ([dismissed, new], [new, dismissed]):
+            with patch.object(research, "get_signals_for_ticker", return_value=rows):
+                assert research._get_signal("AAPL", "pf-1")["signal_id"] == "sig-new"
+
     def test_selects_most_recent_signal_by_date(self):
         """Same tie-break behaviour as before this story: highest signal_date wins."""
         rows = [

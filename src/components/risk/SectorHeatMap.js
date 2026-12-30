@@ -15,13 +15,13 @@ function SectorTile({ sector_name, position_count, exposure_pct }) {
       data-sector={sector_name}
       className={`rounded-lg p-3 flex flex-col gap-1 min-w-0 ${tileClass(exposure_pct)}`}
     >
-      <span className="text-xs text-slate-600 dark:text-slate-400 truncate" title={sector_name}>
+      <span className="text-xs text-app-muted truncate" title={sector_name}>
         {sector_name}
       </span>
       <span className="text-lg font-semibold text-app-fg leading-tight">
         {formatPercent(exposure_pct)}
       </span>
-      <span className="text-xs text-slate-600 dark:text-slate-400">
+      <span className="text-xs text-app-muted">
         {position_count} {position_count === 1 ? "position" : "positions"}
       </span>
     </div>
@@ -59,7 +59,7 @@ export default function SectorHeatMap() {
     return (
       <div className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800">
         <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Sector Concentration</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">No open positions.</p>
+        <p className="text-sm text-app-muted">No open positions.</p>
       </div>
     );
   }

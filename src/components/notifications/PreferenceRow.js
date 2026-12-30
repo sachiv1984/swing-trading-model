@@ -8,21 +8,21 @@ export default function PreferenceRow({ label, description, enabled, saved, erro
       <div className="flex items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-slate-900 dark:text-white">{label}</span>
+            <span className="text-sm font-medium text-app-fg">{label}</span>
             <AnimatePresence>
               {saved && (
                 <motion.span
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="text-xs text-emerald-700 dark:text-emerald-400"
+                  className="text-xs text-app-positive"
                 >
                   Saved
                 </motion.span>
               )}
             </AnimatePresence>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{description}</p>
+          <p className="text-xs text-app-muted mt-0.5">{description}</p>
         </div>
         <Switch
           aria-label={label}
@@ -32,7 +32,7 @@ export default function PreferenceRow({ label, description, enabled, saved, erro
         />
       </div>
       {error && (
-        <p className="mt-2 text-xs text-rose-700 dark:text-rose-400">{error}</p>
+        <p className="mt-2 text-xs text-app-negative">{error}</p>
       )}
     </div>
   );

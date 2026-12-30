@@ -18,6 +18,7 @@
  *   SC-ONW-07  Journal Reflections → Trade History filtered to the trade's ticker ("View trade"; ST-05, v9.17)
  *   SC-ONW-08  Journal Red flags → Trade History filtered to the event's ticker ("View trade"; ST-05, v9.17)
  *   SC-ONW-09  Trade History ?ticker= filter shows only that ticker; "Show all trades" clears it
+ *   SC-ONW-09b (v9.22 ST-26) In Calendar view the ticker banner says the calendar shows all tickers
  *   SC-ONW-10  Settings → Notification Preferences
  *   SC-ONW-11  System Status → Settings
  *   SC-ONW-12  Dead-end scan re-run over the former dead-end pages (Journal replaces two): 0 dead ends
@@ -202,6 +203,18 @@ test('SC-ONW-09: the Trade History ?ticker= filter can be cleared', async ({ pag
   await expect(page.getByTestId('trade-history-ticker-filter')).toHaveCount(0);
   await expect(page.getByTestId('trade-ticker-research-link')).toHaveCount(2);
   await expect(page).toHaveURL(/#\/TradeHistory$/);
+});
+
+test('SC-ONW-09b: in Calendar view the ticker banner says the filter covers the table only', async ({ page }) => {
+  await stubTrades(page);
+  await page.goto('/#/TradeHistory?ticker=VOD.L');
+  const banner = page.getByTestId('trade-history-ticker-filter').locator('span').first();
+  await expect(banner).toHaveText('Showing trades for VOD', { timeout: 15000 });
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await expect(banner).toHaveText('Calendar shows all tickers. VOD filters the table only.');
+  await expect(page.getByTestId('trade-history-ticker-filter-clear')).toBeVisible();
+  await page.getByRole('button', { name: 'Table', exact: true }).click();
+  await expect(banner).toHaveText('Showing trades for VOD');
 });
 
 test('SC-ONW-10: Settings links onward to Notification Preferences', async ({ page }) => {

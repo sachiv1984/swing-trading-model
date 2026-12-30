@@ -16,7 +16,9 @@
  *   SC-SEC-04  Default motion: the section still ends up in view and focused
  *   SC-SEC-05  No scroll while the section shows its skeleton; scrolls once data arrives
  *   SC-SEC-06  Error state counts as rendered: scrolls to the section's error state
- *   SC-SEC-07  If the user scrolls before the section is ready, it does not scroll them
+ *   SC-SEC-07  If the user scrolls before the section is ready, it does not scroll them (rewritten v9.22 ST-30)
+ *   SC-SEC-08  (v9.22 ST-30, BLG-FE-275) A section above Compliance answers last: Compliance is at the top
+ *   SC-SEC-09  (v9.22 ST-30) A wheel over the sidebar does not move the page, so it does not cancel the jump
  *
  * ROUTING NOTE: App uses HashRouter — navigate with page.goto('/#/…').
  */
@@ -178,4 +180,71 @@ test('SC-SEC-06: an Arc 5 error state is still reached through the section link'
   await expect(page.locator('#compliance').getByText('Unable to load').first()).toBeVisible({ timeout: 20000 });
   await expect.poll(() => complianceFocused(page), { timeout: 5000 }).toBe(true);
   expect(await complianceTopInViewport(page)).toBe(true);
+});
+
+// Holds GET /reports/tax-year (the Reports section, above Compliance) until released.
+async function holdReports(page) {
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  await page.route(new RegExp(`${API}/reports/tax-year`), async (route) => {
+    await gate;
+    await route.fallback();
+  });
+  return release;
+}
+
+test('SC-SEC-07: a user who scrolls while the page loads is not moved', async ({ page }) => {
+  await mockFallback(page);
+  await mockArc5(page);
+  const release = await holdReports(page);
+  await page.goto('/#/Performance?section=compliance');
+  await expect(arc5Heading(page)).toBeVisible({ timeout: 15000 });
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, 120);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  const settled = page.waitForResponse(/\/reports\/tax-year/);
+  release();
+  await settled;
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
+  await page.waitForTimeout(800);
+  expect(await complianceFocused(page)).toBe(false);
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(200);
+});
+
+test('SC-SEC-08: a section above that answers last does not move Compliance from the top', async ({ page }) => {
+  await mockFallback(page);
+  await mockArc5(page);
+  const release = await holdReports(page);
+  await page.goto('/#/PerformanceAnalytics?section=strategy-compliance');
+  await expect(arc5Heading(page)).toBeVisible({ timeout: 15000 });
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
+  await page.waitForTimeout(600);
+  expect(await complianceFocused(page)).toBe(false);
+
+  release();
+  await expect.poll(() => complianceFocused(page), { timeout: 5000 }).toBe(true);
+  // Fixed wait: the section must still be there once everything has rendered.
+  await page.waitForTimeout(500);
+  const top = await page.evaluate(() => document.querySelector('#compliance').getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(top).toBeLessThan(40);
+});
+
+test('SC-SEC-09: a wheel over the sidebar does not cancel the jump', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 420 }); // short enough for the sidebar to scroll
+  await mockFallback(page);
+  await mockArc5(page);
+  const release = await holdReports(page);
+  await page.goto('/#/Performance?section=compliance');
+  await expect(arc5Heading(page)).toBeVisible({ timeout: 15000 });
+  const nav = page.getByTestId('desktop-sidebar-nav');
+  const box = await nav.boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 60);
+  await page.mouse.wheel(0, 40);
+  await expect.poll(() => nav.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  release();
+  await expect.poll(() => complianceFocused(page), { timeout: 5000 }).toBe(true);
 });

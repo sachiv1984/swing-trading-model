@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 2.10
-**Last Updated:** 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §Route Loading built: page chunks named page-<Key>, the 404 and test routes lazy too, the chunk-failure line is an alert, clears when the route changes, and a later visit retries the chunk); prior — 2026-12-10 (ST-01/ST-02, EPIC-01, v9.19 — built; the help link also sits in the mobile drawer; the mobile brand is text-sm below sm); prior — 2026-12-10 (v9.19 design gate — ST-01/ST-02/ST-13: product name in tab titles; sidebar footer "How this works" link; new §How This Works Route; new §Route Loading); prior history retained — see prior entries in version control
+**Version:** 2.11
+**Last Updated:** 2026-12-30 (ST-36, EPIC-02, v9.22, BLG-SPEC-226 — §Default Expansion: the collapse state resets when the tab session ends); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §Route Loading built: page chunks named page-<Key>, the 404 and test routes lazy too, the chunk-failure line is an alert, clears when the route changes, and a later visit retries the chunk); prior — 2026-12-10 (ST-01/ST-02, EPIC-01, v9.19 — built; the help link also sits in the mobile drawer; the mobile brand is text-sm below sm); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-24__release-v2.3/sidebar-nav-groups/ux_spec.md
 **Design Source (v1.3 command palette):** docs/design/2026-07-17__release-v7.5/command-palette/ux_spec.md
@@ -98,7 +98,7 @@ Every page in `src/pages/` has one row. Labels are the glossary §UI Labels cano
 - **Expanded by default:** Today and Portfolio, plus the active area if it is a different one.
 - **Active area:** the area that contains the current page, or the current page's parent for a page without a sidebar entry (Trade Plan → Find trades; Notification History and Notification Preferences → Today; Ticker Universe → Settings). The active area is always expanded and cannot be collapsed while the user is on one of its pages.
 - **Other areas:** the user can expand or collapse them by clicking the area header.
-- **Persistence:** collapse state is kept in `sessionStorage` and resets to the default on a full page reload. A user's explicit collapse of Today or Portfolio holds for the session, the same as for any non-active area.
+- **Persistence:** collapse state is kept in `sessionStorage`: it survives a page reload and resets to the default when the browser tab session ends. A user's explicit collapse of Today or Portfolio holds for the session, the same as for any non-active area.
 - **Mobile drawer:** same areas, order and default expansion as desktop.
 
 ## Area Header
@@ -326,13 +326,13 @@ First-session-only dismissible tooltip on the nav-bar search affordance. No moda
 
 ## Known Deviations
 
-### DEV-NAV-ST01-01 — Collapse state survives a full page reload
+### DEV-NAV-ST01-01 — Collapse state survives a full page reload (RESOLVED v9.22)
 
 - **Description:** §Default Expansion and Collapse says the collapse state "resets to the default on a full page reload". `src/Layout.js` keeps it in `sessionStorage`, which survives a reload, so it resets only when the tab session ends. The behaviour is inherited unchanged from v1.x; ST-01 (v9.16) kept it.
 - **Canonical requirement:** §Default Expansion and Collapse, Persistence bullet.
 - **Discovery:** agent-mediated Director of Quality review of EPIC-01, `2026-11-06__release-v9.16`, 2026-11-09. `sidebar-nav-groups.spec.js` SC-SNV-07 clears storage before reloading, so it never tested the rule.
 - **Priority:** P3 (no user-facing harm; the stated rule and the behaviour differ only after a reload).
-- **Target resolution release:** TBD (backlog).
+- **Resolution:** v9.22 (ST-36, v2.11): the wording was corrected to the shipped behaviour, and SC-SNV-07 now tests it without clearing storage by hand.
 - **Owner:** Frontend Specifications & UX Documentation Owner
 - **Backlog reference:** `BLG-SPEC-226` (correct the wording or the code, and make SC-SNV-07 test the rule that stands).
 
@@ -353,6 +353,7 @@ First-session-only dismissible tooltip on the nav-bar search affordance. No moda
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.11 | 2026-12-30 | ST-36 (EPIC-02, v9.22, BLG-SPEC-226): §Default Expansion and Collapse says the collapse state survives a reload and resets when the browser tab session ends, as built. `DEV-NAV-ST01-01` resolved. No UI change. |
 | 2.10 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315) built §Route Loading as specified; adds that the failure line is `role="alert"`, clears on a route change (a later visit retries the chunk), and shows only for a chunk failure (other page errors pass through). The 404 page and the test-only harness are lazy too. No rule change. |
 | 2.9 | 2026-12-10 | ST-01/ST-02 (EPIC-01, v9.19) build: §Sidebar Footer — the "How this works" link also sits at the foot of the mobile drawer, so phone users reach `/Help` without the palette; its hover no longer fades to a low-contrast grey. §Browser Tab Title note — the mobile header brand is `text-sm` below `sm` so "Momentum Trading Assistant" wraps inside the 64 px header at 320 px. Found by the ST-01 pre-commit code review. |
 | 2.8 | 2026-12-10 | v9.19 design gate. (ST-01, BLG-UX-16) §Browser Tab Title uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10); new §How This Works Route (`/Help`, `help.md`). (ST-02, BLG-FE-309) §Sidebar Footer: the dead "Docs" link becomes "How this works" → `/Help`. (ST-13, BLG-FE-315) new §Route Loading: lazy routes, one `Suspense` boundary, 200 ms delay before the skeleton, chunk-failure line. Design sources: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md`, `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §7 |

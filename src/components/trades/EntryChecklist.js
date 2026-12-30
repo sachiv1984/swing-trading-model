@@ -105,7 +105,7 @@ export default function EntryChecklist({ items, ticker, onToggle, readOnly = fal
   return (
     <div className="space-y-3">
       <div data-testid="checklist-system" className="space-y-0.5">
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">Checked by the system</p>
+        <p className="text-xs font-medium text-app-muted">Checked by the system</p>
         <StatusRow
           id="heat_limit_checked"
           label={SIZE_ITEM_LABEL}
@@ -115,7 +115,7 @@ export default function EntryChecklist({ items, ticker, onToggle, readOnly = fal
         {/* The caption dates the stored check result, so it sits under the size
             row only; the stop row reads the plan's current Stop Level. */}
         {caption && (
-          <p className="px-3 text-xs text-slate-600 dark:text-slate-400" data-testid="checklist-captured-at">{caption}</p>
+          <p className="px-3 text-xs text-app-muted" data-testid="checklist-captured-at">{caption}</p>
         )}
         <StatusRow
           id="stop_defined"
@@ -127,8 +127,8 @@ export default function EntryChecklist({ items, ticker, onToggle, readOnly = fal
 
       <div data-testid="checklist-human" className="space-y-1">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">Your judgement</p>
-          <span className="text-xs text-slate-600 dark:text-slate-400" data-testid="checklist-counter">
+          <p className="text-xs font-medium text-app-muted">Your judgement</p>
+          <span className="text-xs text-app-muted" data-testid="checklist-counter">
             {allChecked ? (
               <span className="font-medium text-app-positive">{judged.length === 2 ? "Both confirmed" : "All confirmed"}</span>
             ) : (

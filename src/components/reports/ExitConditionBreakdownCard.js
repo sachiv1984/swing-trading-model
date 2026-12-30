@@ -28,16 +28,16 @@ const toPennies = (value) => Math.round((value ?? 0) * 100);
 
 // The Monthly Financial Table's P&L tone rule: green, red, neutral at exactly zero.
 function pnlTone(pnl) {
-  if (pnl > 0) return "text-emerald-700 dark:text-emerald-400";
-  if (pnl < 0) return "text-rose-700 dark:text-rose-400";
-  return "text-slate-600 dark:text-slate-400";
+  if (pnl > 0) return "text-app-positive";
+  if (pnl < 0) return "text-app-negative";
+  return "text-app-muted";
 }
 
 // A category with no trades shows "—" and no trade line (Avg P&L/Trade convention).
 function PnlCell({ pnl, count, testId, strong = false }) {
   if (!count) {
     return (
-      <td data-testid={testId} className="px-4 py-3 text-right text-slate-600 dark:text-slate-400">
+      <td data-testid={testId} className="px-4 py-3 text-right text-app-muted">
         —
       </td>
     );
@@ -47,7 +47,7 @@ function PnlCell({ pnl, count, testId, strong = false }) {
       <span data-testid={`${testId}-pnl`} className={`block ${strong ? "font-semibold" : "font-medium"} ${pnlTone(pnl)}`}>
         {formatCurrency(pnl)}
       </span>
-      <span data-testid={`${testId}-trades`} className="block text-xs text-slate-600 dark:text-slate-400">
+      <span data-testid={`${testId}-trades`} className="block text-xs text-app-muted">
         {count} {count === 1 ? "trade" : "trades"}
       </span>
     </td>
@@ -73,20 +73,20 @@ export default function ExitConditionBreakdownCard({ rows }) {
     });
   }
 
-  const thClass = "px-4 py-3 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap";
+  const thClass = "px-4 py-3 text-right text-xs font-semibold text-app-muted uppercase tracking-wider whitespace-nowrap";
   // Sticky Month column keeps the card surface behind it while the table scrolls.
   const stickyClass = "sticky left-0 bg-white dark:bg-slate-800";
 
   return (
     <div
       data-testid="monthly-exit-condition-card"
-      className="bg-white dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700/50 overflow-hidden"
+      className="bg-app-raised rounded-lg border border-app-line overflow-hidden"
     >
-      <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700/50">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Realised P&L by exit condition</h3>
+      <div className="px-6 py-4 border-b border-app-line">
+        <h3 className="text-sm font-semibold text-app-fg">Realised P&L by exit condition</h3>
       </div>
       {!available ? (
-        <p data-testid="monthly-exit-condition-unavailable" className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
+        <p data-testid="monthly-exit-condition-unavailable" className="px-6 py-4 text-sm text-app-muted">
           Exit-condition breakdown unavailable.
         </p>
       ) : (
@@ -94,8 +94,8 @@ export default function ExitConditionBreakdownCard({ rows }) {
           <div className="overflow-x-auto">
             <table data-testid="monthly-exit-condition-table" className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-700/50">
-                  <th className={`${stickyClass} px-4 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider`}>Month</th>
+                <tr className="border-b border-app-line">
+                  <th className={`${stickyClass} px-4 py-3 text-left text-xs font-semibold text-app-muted uppercase tracking-wider`}>Month</th>
                   {CATEGORIES.map(({ key, label }) => (
                     <th key={key} data-testid={`monthly-exit-condition-header-${key}`} className={thClass}>{label}</th>
                   ))}
@@ -107,7 +107,7 @@ export default function ExitConditionBreakdownCard({ rows }) {
                   const monthKey = `${row.year}-${row.month}`;
                   return (
                     <tr key={monthKey} data-testid="monthly-exit-condition-row">
-                      <td className={`${stickyClass} px-4 py-3 text-slate-900 dark:text-white whitespace-nowrap`}>
+                      <td className={`${stickyClass} px-4 py-3 text-app-fg whitespace-nowrap`}>
                         {MONTH_NAMES[row.month]} {row.year}
                       </td>
                       {CATEGORIES.map(({ key }) => (
@@ -128,8 +128,8 @@ export default function ExitConditionBreakdownCard({ rows }) {
                 })}
               </tbody>
               <tfoot>
-                <tr data-testid="monthly-exit-condition-footer" className="border-t border-slate-200 dark:border-slate-700/50">
-                  <th scope="row" className={`${stickyClass} px-4 py-3 text-left font-semibold text-slate-900 dark:text-white whitespace-nowrap`}>
+                <tr data-testid="monthly-exit-condition-footer" className="border-t border-app-line">
+                  <th scope="row" className={`${stickyClass} px-4 py-3 text-left font-semibold text-app-fg whitespace-nowrap`}>
                     Tax year total
                   </th>
                   {CATEGORIES.map(({ key }) => (

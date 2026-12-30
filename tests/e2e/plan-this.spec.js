@@ -16,6 +16,7 @@
  *   SC-PT-06  A failed GET /signals for signal_id falls back to the watchlisted lookup
  *   SC-PT-06b A signal_id not in a successful GET /signals falls back to the watchlisted lookup
  *             (trade_plan.md v1.23 §5a.1)
+ *   SC-PT-07  (v9.22 ST-23) Watchlisted card: the button sits right of the banner; below sm it is full width under it
  * SC-PT-01 and SC-PT-03 run in the dark and light themes.
  *
  * Infrastructure: page.route() network interception — no live backend.
@@ -165,4 +166,27 @@ test('SC-PT-06b: a signal_id missing from a successful fetch falls back to the w
   await page.goto('/#/TradePlan?ticker=AAPL&market=US&entry_price=182.3&signal_id=sig-not-in-list');
   await expect(page.getByTestId('signal-context-panel')).toBeVisible({ timeout: 10000 });
   await expect(page.getByTestId('signal-context-panel')).toContainText('#9');
+});
+
+test('SC-PT-07: on a watchlisted card Plan this sits beside the banner, and under it on a phone', async ({ page }) => {
+  await mockApi(page, { signals: [{ ...SIGNAL, status: 'watchlisted' }] });
+  await page.goto('/#/Signals');
+  const banner = page.getByTestId('signal-watchlisted-banner-AAPL');
+  const button = page.getByTestId('signal-plan-this-AAPL');
+  await expect(button).toBeVisible({ timeout: 10000 });
+  // Boxes settle once the card's entrance animation has ended.
+  await expect(async () => {
+    const [b, p] = [await banner.boundingBox(), await button.boundingBox()];
+    expect(p.x).toBeGreaterThanOrEqual(b.x + b.width);
+    expect(Math.abs(p.y - b.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(p.height - b.height)).toBeLessThanOrEqual(1);
+  }).toPass({ timeout: 5000 });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(async () => {
+    const [b, p] = [await banner.boundingBox(), await button.boundingBox()];
+    expect(p.y).toBeGreaterThanOrEqual(b.y + b.height);
+    expect(Math.abs(p.width - b.width)).toBeLessThanOrEqual(1);
+    expect(p.height).toBeGreaterThanOrEqual(44);
+  }).toPass({ timeout: 5000 });
 });

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useIsFetching, useQuery } from "@tanstack/react-query";
 import { Download, TrendingUp, TrendingDown, Minus, PieChart, BarChart3, FileText, Zap } from "lucide-react";
@@ -54,6 +54,8 @@ const SECTIONS = [
   { id: "compliance", label: "Compliance" },
   { id: "strategy-vs-backtest", label: PAGE_LABELS.StrategyVsBacktest },
 ];
+
+const SETTLED_IDLE_MS = 150;
 
 function periodDatesFor(period) {
   const now = new Date();
@@ -133,7 +135,14 @@ export default function Performance() {
   // useIsFetching does not see; it reports when its first load has settled.
   const [benchmarkSettled, setBenchmarkSettled] = useState(false);
   const onBenchmarkSettled = useCallback(() => setBenchmarkSettled(true), []);
-  if (!pageSettled && !isLoading && fetching === 0 && benchmarkSettled) setPageSettled(true);
+  // Idle must hold, so a query that starts right after another ends is waited
+  // for (analytics.md §19.1; ST-30, BLG-FE-275, v9.22).
+  const pageIdle = !isLoading && fetching === 0 && benchmarkSettled;
+  useEffect(() => {
+    if (pageSettled || !pageIdle) return undefined;
+    const timer = setTimeout(() => setPageSettled(true), SETTLED_IDLE_MS);
+    return () => clearTimeout(timer);
+  }, [pageSettled, pageIdle]);
   const metrics = useMemo(() => (analyticsData ? toMetricsProps(analyticsData) : null), [analyticsData]);
   const openCount = Array.isArray(positions) ? positions.filter((p) => p.status === "open").length : 0;
 

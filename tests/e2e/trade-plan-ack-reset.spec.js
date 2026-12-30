@@ -29,6 +29,7 @@
  *              leaves pre_entry_validation_snapshot out and the stored result is kept (§5e v1.37 ruling)
  *   SC-TPAR-12  (v9.20, BLG-FE-361) Create, then the check fails → "Update Plan" (a PUT to the plan just
  *              created) leaves the snapshot out; with Planned Shares cleared, the next update sends null
+ *   SC-TPAR-13  (v9.22 ST-18) The panel has no close button until the acknowledgement is ticked; Save stays enabled
  *
  * BLG-FE-298 (Head of UX & Design recommendation, user ruling 2026-11-16): the note shows only when
  * the reset clears a tick, with data-reason "changed" or "no-snapshot".
@@ -348,4 +349,16 @@ test('SC-TPAR-12: after a first save, Update Plan with the check failed leaves t
   await update.click();
   await expect.poll(() => puts.length).toBe(2);
   expect(puts[1]).toHaveProperty('pre_entry_validation_snapshot', null);
+});
+
+test('SC-TPAR-13: the panel cannot be closed until the box is ticked, and Save stays enabled', async ({ page }) => {
+  await mockApp(page);
+  await openNewPlan(page);
+  await shares(page).fill('100');
+  await expect(box(page)).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId('pre-entry-panel-toggle')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /save plan/i })).toBeEnabled();
+  await box(page).check();
+  await page.getByTestId('pre-entry-panel-toggle').click();
+  await expect(box(page)).toHaveCount(0);
 });

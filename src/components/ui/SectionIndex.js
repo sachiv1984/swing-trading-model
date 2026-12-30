@@ -15,7 +15,8 @@ import { cn } from "../../lib/utils";
 // ?section=, never a second "#". Loading with ?section={id} jumps there once
 // that section has rendered and the page says its content is `ready` (so
 // late data does not shift the section away after the jump); an unknown id
-// does nothing.
+// does nothing. If the user scrolls the page first (wheel, touch or a scrolling key),
+// that jump is dropped (analytics.md §19.1; ST-30, BLG-FE-275, v9.22).
 //
 // Current section: the one whose heading most recently crossed the top
 // quarter. A section near the end of the page cannot scroll that high, so
@@ -57,6 +58,23 @@ function jumpTo(id) {
   return true;
 }
 
+const SCROLL_KEYS = new Set(["PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End", " "]);
+// Where those keys edit, choose or press instead of scrolling the page.
+const KEY_CONSUMERS =
+  'input, textarea, select, [contenteditable="true"], [role="combobox"], [role="listbox"], [role="menu"], [role="tablist"]';
+
+// A page scroll this soon after the input is the user's.
+const USER_SCROLL_MS = 1000;
+
+export function isUserScroll(event) {
+  if (event.type === "wheel") return !event.ctrlKey; // ctrl + wheel zooms
+  if (event.type !== "keydown") return true; // touchmove
+  if (!SCROLL_KEYS.has(event.key)) return false;
+  const target = event.target?.closest ? event.target : null;
+  if (target?.closest(KEY_CONSUMERS)) return false;
+  return !(event.key === " " && target?.closest('button, [role="button"]'));
+}
+
 export default function SectionIndex({ sections, ariaLabel = "On this page", className, ready = true }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get("section");
@@ -64,6 +82,31 @@ export default function SectionIndex({ sections, ariaLabel = "On this page", cla
   const jumpedFor = useRef(null);
   const pinned = useRef(null);
   const idsKey = sections.map((s) => s.id).join("|");
+
+  // A user who scrolls before the ?section= jump keeps their place. Only input
+  // that moves the page counts: not a wheel over the sidebar or a sideways swipe.
+  useEffect(() => {
+    if (!requested || jumpedFor.current === requested) return undefined;
+    let lastInput = -Infinity;
+    let lastY = window.scrollY;
+    const onInput = (event) => {
+      if (isUserScroll(event)) lastInput = event.timeStamp;
+    };
+    const onScroll = (event) => {
+      const moved = window.scrollY !== lastY;
+      lastY = window.scrollY;
+      if (moved && event.timeStamp - lastInput < USER_SCROLL_MS && jumpedFor.current !== requested) {
+        jumpedFor.current = requested;
+      }
+    };
+    const types = ["wheel", "touchmove", "keydown"];
+    types.forEach((type) => window.addEventListener(type, onInput, { passive: true }));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      types.forEach((type) => window.removeEventListener(type, onInput));
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [requested]);
 
   // ?section= on load: jump once the section exists. A later change to the
   // param made by this component (a click) has already jumped.

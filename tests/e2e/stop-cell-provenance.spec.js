@@ -256,7 +256,7 @@ test('SC-SCP-08: Table View shows the frozen-stop indicator in place of the prov
   const row = rowFor(page, 'AAPL');
   await expect(row.getByTestId('stop-frozen-indicator')).toHaveText(FROZEN_TEXT);
   await expect(row.getByTestId('stop-provenance')).toHaveCount(0);
-  await expect(row.getByTestId('stop-frozen-indicator')).toHaveClass(/text-amber-700/);
+  await expect(row.getByTestId('stop-frozen-indicator')).toHaveClass(/text-app-warning/);
   // A row without the reason keeps its provenance line.
   await expect(rowFor(page, 'NVDA').getByTestId('stop-frozen-indicator')).toHaveCount(0);
   await expect(rowFor(page, 'NVDA').getByTestId('stop-provenance')).toBeVisible();

@@ -36,9 +36,9 @@ function formatSlippage(pct) {
 }
 
 function slippageColour(pct) {
-  if (pct === null || pct === undefined) return "text-slate-600 dark:text-slate-400";
-  if (pct < 0) return "text-emerald-700 dark:text-emerald-400";
-  if (pct > 0) return "text-rose-700 dark:text-rose-400";
+  if (pct === null || pct === undefined) return "text-app-muted";
+  if (pct < 0) return "text-app-positive";
+  if (pct > 0) return "text-app-negative";
   return "text-slate-700 dark:text-slate-300";
 }
 
@@ -141,8 +141,8 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
 
   if (!trades || trades.length === 0) {
     return (
-      <div className="rounded-2xl bg-app-card border border-slate-200 dark:border-slate-700/50 p-12 text-center">
-        <p className="text-slate-600 dark:text-slate-400">No trade history yet</p>
+      <div className="rounded-2xl bg-app-card border border-app-line p-12 text-center">
+        <p className="text-app-muted">No trade history yet</p>
       </div>
     );
   }
@@ -189,7 +189,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
         {/* ST-14: Slippage column */}
         {sortHeader("slippage_pct", "Slippage", { right: true, title: "Entry deviation: fill price vs limit price at entry. Null when fill price not recorded." })}
         {/* ST-09: Fee Drag % column */}
-        {sortHeader("fee_drag_pct", "Fee Drag %", { right: true, color: "text-amber-700 dark:text-amber-400", title: "Fee Drag % = Exit fees / Gross proceeds × 100. Measures the proportion of gross sale proceeds consumed by broker exit fees." })}
+        {sortHeader("fee_drag_pct", "Fee Drag %", { right: true, color: "text-app-warning", title: "Fee Drag % = Exit fees / Gross proceeds × 100. Measures the proportion of gross sale proceeds consumed by broker exit fees." })}
         {/* BLG-FEAT-02: R-Multiple column */}
         {sortHeader("r_multiple", "R-Multiple", { right: true })}
         {/* ST-03 (EPIC-02, v6.0): Net R column — visible only when trade has cost data */}
@@ -208,8 +208,8 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
           const pnlKnown  = typeof trade.pnl === "number";
           const isProfit  = pnlKnown && trade.pnl >= 0;
           const pnlTone   = !pnlKnown
-            ? "text-slate-600 dark:text-slate-400"
-            : isProfit ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400";
+            ? "text-app-muted"
+            : isProfit ? "text-app-positive" : "text-app-negative";
           const tradeId   = trade.id || idx;
           const isExpanded = expandedRows.has(tradeId);
           const hasNotes  = trade.entry_note || trade.exit_note;
@@ -246,15 +246,15 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
                         aria-label={`Show trade journal for ${tickerLabel}, exited ${exitLabel}`}
                         onClick={(e) => { e.stopPropagation(); toggleRow(tradeId); }}
                         data-testid="trade-row-toggle"
-                        className={cn("inline-flex items-center justify-center w-6 h-6 -ml-1 rounded text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white", FOCUS_RING)}
+                        className={cn("inline-flex items-center justify-center w-6 h-6 -ml-1 rounded text-app-muted hover:text-app-fg", FOCUS_RING)}
                       >
                         {isExpanded
                           ? <ChevronDown  className="w-4 h-4" aria-hidden="true" />
                           : <ChevronRight className="w-4 h-4" aria-hidden="true" />}
                       </button>
                     )}
-                    <span className="font-medium text-slate-900 dark:text-white">{trade.ticker?.replace(".L", "")}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                    <span className="font-medium text-app-fg">{trade.ticker?.replace(".L", "")}</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-app-muted border border-slate-200 dark:border-slate-700">
                       {trade.market}
                     </span>
                     {/* navigation.md §Onward Links (ST-03, BLG-FE-252): Research for
@@ -277,12 +277,12 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
                 </TableCell>
 
                 {/* Entry date */}
-                <TableCell className={cn(TD_CLASS, "text-slate-600 dark:text-slate-400")}>
+                <TableCell className={cn(TD_CLASS, "text-app-muted")}>
                   {format(new Date(trade.entry_date), "d MMM yy")}
                 </TableCell>
 
                 {/* Exit date */}
-                <TableCell className={cn(TD_CLASS, "text-slate-600 dark:text-slate-400")}>
+                <TableCell className={cn(TD_CLASS, "text-app-muted")}>
                   {format(new Date(trade.exit_date), "d MMM yy")}
                 </TableCell>
 
@@ -310,7 +310,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
 
                 {/* Days Held — ST-11 — analytical, hidden below 2xl */}
                 <TableCell className={cn(TD_CLASS, "text-right")}>
-                  <span className="text-slate-600 dark:text-slate-400 tabular-nums">
+                  <span className="text-app-muted tabular-nums">
                     {trade.holding_days != null ? trade.holding_days : "—"}
                   </span>
                 </TableCell>
@@ -326,7 +326,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
                 <TableCell className={cn(TD_CLASS, "text-right")}>
                   <span className={cn(
                     "font-medium tabular-nums",
-                    trade.fee_drag_pct != null ? "text-amber-700 dark:text-amber-400" : "text-slate-600 dark:text-slate-400"
+                    trade.fee_drag_pct != null ? "text-app-warning" : "text-app-muted"
                   )}>
                     {formatFeeDrag(trade.fee_drag_pct)}
                   </span>
@@ -342,7 +342,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
                 {/* Net R — ST-03 (EPIC-02, v6.0) — visible only when cost data present */}
                 <TableCell className={cn(TD_CLASS, "text-right")}>
                   {trade.net_r_multiple != null ? (
-                    <span className={cn("font-medium tabular-nums", trade.net_r_multiple > 0 ? "text-emerald-700 dark:text-emerald-400" : trade.net_r_multiple < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-700 dark:text-slate-300")}>
+                    <span className={cn("font-medium tabular-nums", trade.net_r_multiple > 0 ? "text-app-positive" : trade.net_r_multiple < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300")}>
                       {formatRShared(trade.net_r_multiple)}
                     </span>
                   ) : (
@@ -353,10 +353,10 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
 
               {/* Expanded journal row — colSpan 11 (ST-03 added Net R column) */}
               {isExpanded && hasExpandableContent && (
-                <TableRow key={`${tradeId}-details`} id={detailRowId} className="bg-slate-50 dark:bg-slate-900/50 border-t-2 border-slate-200 dark:border-slate-700/50">
+                <TableRow key={`${tradeId}-details`} id={detailRowId} className="bg-slate-50 dark:bg-slate-900/50 border-t-2 border-app-line">
                   <TableCell colSpan={11} className="!p-0">
                     <div className="w-full px-6 py-5 space-y-5">
-                      <div className="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-700/50">
+                      <div className="flex items-center gap-2 pb-3 border-b border-app-line">
                         <div className="w-1 h-4 bg-gradient-to-b from-cyan-500 to-violet-500 rounded-full" />
                         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Trade Journal</h3>
                       </div>
@@ -386,7 +386,7 @@ export default function TradeHistoryTable({ trades, tradesForCharts = [] }) {
                         <div className="space-y-2.5">
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-rose-400" />
-                            <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">Exit Reflection</h4>
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-app-negative">Exit Reflection</h4>
                           </div>
                           <div className="w-full bg-slate-100 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-200 dark:border-slate-700/30 shadow-lg">
                             <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{trade.exit_note}</p>

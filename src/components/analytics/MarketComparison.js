@@ -45,24 +45,24 @@ export default function MarketComparison({ ukMetrics, usMetrics }) {
 
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <span className="text-sm text-slate-600 dark:text-slate-400">Win Rate</span>
+            <span className="text-sm text-app-muted">Win Rate</span>
             <span className="text-sm font-semibold text-app-fg">{m.winRate}%</span>
           </div>
 
           <div className="flex justify-between items-center">
-            <span className="text-sm text-slate-600 dark:text-slate-400">Total P&amp;L</span>
+            <span className="text-sm text-app-muted">Total P&amp;L</span>
             <span className={`text-sm font-semibold ${m.totalPnl > 0 ? "text-app-positive" : m.totalPnl < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300"}`}>
               {formatCurrency(m.totalPnl, { signed: true })}
             </span>
           </div>
 
           <div className="flex justify-between items-center">
-            <span className="text-sm text-slate-600 dark:text-slate-400">Avg Win</span>
+            <span className="text-sm text-app-muted">Avg Win</span>
             <span className="text-sm font-semibold text-app-positive">{formatCurrency(m.avgWin, { signed: true })}</span>
           </div>
 
           <div className="flex justify-between items-center">
-            <span className="text-sm text-slate-600 dark:text-slate-400">Avg Loss</span>
+            <span className="text-sm text-app-muted">Avg Loss</span>
             <span className="text-sm font-semibold text-app-negative">
               {formatCurrency(-Math.abs(m.avgLoss), { signed: true })}
             </span>
@@ -71,7 +71,7 @@ export default function MarketComparison({ ukMetrics, usMetrics }) {
           <div className="pt-4 border-t border-app-line">
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="w-4 h-4 text-app-positive" />
-              <span className="text-xs text-slate-600 dark:text-slate-400">Best Performer</span>
+              <span className="text-xs text-app-muted">Best Performer</span>
             </div>
 
             {m.bestPerformer ? (
@@ -80,14 +80,14 @@ export default function MarketComparison({ ukMetrics, usMetrics }) {
                 <p className={cn("text-xs", signTone(m.bestPerformer.pnl))}>{formatCurrency(m.bestPerformer.pnl, { signed: true })}</p>
               </>
             ) : (
-              <p className="text-sm text-slate-600 dark:text-slate-400">No trades yet</p>
+              <p className="text-sm text-app-muted">No trades yet</p>
             )}
           </div>
 
           <div className="pt-2">
             <div className="flex items-center gap-2 mb-2">
               <TrendingDown className="w-4 h-4 text-app-negative" />
-              <span className="text-xs text-slate-600 dark:text-slate-400">Worst Performer</span>
+              <span className="text-xs text-app-muted">Worst Performer</span>
             </div>
 
             {m.worstPerformer ? (
@@ -97,7 +97,7 @@ export default function MarketComparison({ ukMetrics, usMetrics }) {
                 <p className={cn("text-xs", signTone(m.worstPerformer.pnl))}>{formatCurrency(m.worstPerformer.pnl, { signed: true })}</p>
               </>
             ) : (
-              <p className="text-sm text-slate-600 dark:text-slate-400">No trades yet</p>
+              <p className="text-sm text-app-muted">No trades yet</p>
             )}
           </div>
         </div>

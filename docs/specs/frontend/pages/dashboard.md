@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.24
-**Last Updated:** 2026-12-30 (ST-05, EPIC-01, v9.22, PR #2641 review — the STOP REACHED pill is `#C2410C`); prior — 2026-12-29 (v9.22 design gate — §1B Stops moved rules and TL-09 match how moves are recorded; Recent Activity empty copy); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Card 4: removed in v9.15; unknown-regime text states the ruling in force); prior history retained — see prior entries in version control
+**Version:** 4.25
+**Last Updated:** 2026-12-30 (ST-37, EPIC-02, v9.22 — §1A: the Earnings Alert card opens Positions); prior — 2026-12-30 (ST-05, EPIC-01, v9.22, PR #2641 review — the STOP REACHED pill is `#C2410C`); prior — 2026-12-29 (v9.22 design gate — §1B Stops moved rules and TL-09 match how moves are recorded; Recent Activity empty copy); prior history retained — see prior entries in version control
 **Design Source (v4.23 additions):** docs/design/2026-12-29__release-v9.22/today-list-copy/decision_record.md, docs/design/2026-12-29__release-v9.22/colour-and-labels/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
@@ -224,7 +224,7 @@ Design source: `docs/design/2026-07-15__release-v7.2/dashboard-briefing-hierarch
 | Screener Hits | Count of new hits since last visit | "since your last visit" | "No new hits" | `GET /screener/results` | `/screener` |
 | Positions to Watch *(v4.4, ST-10; was "Positions to Act On", never the shipped name)* | Count of in-grace positions (§4B) | "{n} in grace", plus " · {m} ending within 2 days" when any has `grace_days_remaining ≤ 2`. No "exit zone" wording | Folds into the quiet-day line (§3A) | `GET /positions` (`isInGrace`) | `/Positions?grace=open` when the count is above 0, else `/Positions` |
 | Red Flags | Count of new events since last weekly digest | "since last digest" | "No new red flags" | `GET /portfolio/red-flag-journal` | `/red-flag-journal` |
-| Earnings Alert | Count of watchlisted/open-position tickers with earnings in next 7 days | Up to 2 tickers with day-of-week; "+N more" on overflow | "No earnings this week" | `GET /earnings/{ticker}` per ticker | Earnings calendar or `/watchlist` |
+| Earnings Alert | Count of watchlisted/open-position tickers with earnings in next 7 days | Up to 2 tickers with day-of-week; "+N more" on overflow | "No earnings this week" | `GET /earnings/{ticker}` per ticker | `/Positions` |
 | Compliance | Current Arc 5 compliance score | Trend arrow ↑↓→ vs prior week; "vs last week" | N/A — score always present when endpoint available | `GET /analytics/arc5-compliance` | `/analytics` |
 
 **Compliance card colour coding:** ≥ 80%: green; 60–79%: amber; < 60%: red.
@@ -696,6 +696,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.25 | 2026-12-30 | ST-37 (EPIC-02, v9.22): §1A Earnings Alert click target is `/Positions`, as built. No UI change. |
 | 4.24 | 2026-12-30 | (ST-05, PR #2641 review) STOP REACHED pill `#EA580C` → `#C2410C`: white text goes from 3.56:1 to 5.18:1 (AA needs 4.5:1). The card's left border keeps `#EA580C`. |
 | 4.23 | 2026-12-29 | v9.22 design gate. (ST-12) §1B Stops moved: both recompute paths and the today-or-previous-weekday window; TL-09 to match; DEV-EPIC04-ST10-01 resolved. §4 Card 5 and §4A: no stop entries; empty copy "Trades you close will appear here." (ST-33) Card labels are secondary text |
 | 4.22 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): §Card 4 marked as removed in v9.15. Its unknown-regime text states the ruling in force; the branches not chosen are gone. No UI change. |

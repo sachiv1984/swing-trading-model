@@ -38,7 +38,7 @@ export default function ChartDataToggle({ name, columns, rows, testId = "chart-d
           onClick={() => setOpen((o) => !o)}
           data-testid={`${testId}-toggle`}
           className={cn(
-            "rounded px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
+            "rounded px-2 py-1 text-xs font-medium text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
             FOCUS_RING
           )}
         >
@@ -68,7 +68,7 @@ export default function ChartDataToggle({ name, columns, rows, testId = "chart-d
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-700/50">
+            <tbody className="divide-y divide-app-line">
               {rows.map((row, i) => (
                 <tr key={i}>
                   {columns.map((c, j) => {

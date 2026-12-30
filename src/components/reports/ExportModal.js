@@ -199,7 +199,7 @@ export default function ExportModal({ open, onClose, positions, metrics, period,
       <DialogContent className="bg-background border-border text-foreground max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl !font-bold text-foreground">Export Report</DialogTitle>
-          <DialogDescription className="text-slate-600 dark:text-slate-400">
+          <DialogDescription className="text-app-muted">
             Export your {period.toLowerCase()} trading data
           </DialogDescription>
         </DialogHeader>
@@ -230,7 +230,7 @@ export default function ExportModal({ open, onClose, positions, metrics, period,
                 </div>
                 <div className="flex-1">
                   <p className="font-medium text-app-fg">{option.title}</p>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">{option.description}</p>
+                  <p className="text-sm text-app-muted">{option.description}</p>
                 </div>
                 <Download className="w-5 h-5 text-app-muted" />
               </motion.button>
@@ -239,7 +239,7 @@ export default function ExportModal({ open, onClose, positions, metrics, period,
         </div>
 
         <div className="mt-4 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700/30">
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-app-muted">
             <strong className="text-slate-700 dark:text-slate-300">Included data:</strong> {positions.filter(p => p.status === "closed").length} closed trades, 
             performance metrics, and trade breakdown for {period.toLowerCase()}.
           </p>

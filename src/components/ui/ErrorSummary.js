@@ -37,14 +37,14 @@ export default function ErrorSummary({ errors, summaryRef, className, testId = "
         className
       )}
     >
-      <h2 className="text-sm font-semibold text-rose-700 dark:text-rose-400">There is a problem</h2>
+      <h2 className="text-sm font-semibold text-app-negative">There is a problem</h2>
       <ul className="mt-1 space-y-1">
         {errors.map(({ fieldId, message }) => (
           <li key={fieldId}>
             <a
               href={`#${fieldId}`}
               onClick={(event) => focusField(event, fieldId)}
-              className={cn("text-sm text-rose-700 underline underline-offset-2 dark:text-rose-400", FOCUS_RING)}
+              className={cn("text-sm text-app-negative underline underline-offset-2", FOCUS_RING)}
             >
               {message}
             </a>
@@ -71,7 +71,7 @@ export function fieldErrorProps(fieldId, message, describedBy) {
 export function FieldError({ fieldId, message, className }) {
   if (!message) return null;
   return (
-    <p id={`${fieldId}-error`} className={cn("mt-1 text-xs text-rose-700 dark:text-rose-400", className)}>
+    <p id={`${fieldId}-error`} className={cn("mt-1 text-xs text-app-negative", className)}>
       {message}
     </p>
   );

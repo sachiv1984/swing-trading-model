@@ -26,7 +26,7 @@ const MAX_CHARS = 500;
 function SummaryRow({ label, value }) {
   return (
     <div className="flex flex-col">
-      <span className="text-xs text-slate-600 dark:text-slate-400 mb-0.5">{label}</span>
+      <span className="text-xs text-app-muted mb-0.5">{label}</span>
       <span className="text-sm font-medium text-app-fg">{value ?? "—"}</span>
     </div>
   );
@@ -121,7 +121,7 @@ export default function TradeReflectionModal({ trade, open, onClose }) {
             <BookOpen className="w-5 h-5" />
             Trade Reflection — <span className="font-bold">{trade.ticker}</span>
           </DialogTitle>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-app-muted mt-0.5">
             Reflect on this trade to reinforce discipline and learning.
           </p>
         </DialogHeader>
@@ -129,7 +129,7 @@ export default function TradeReflectionModal({ trade, open, onClose }) {
         <div className="overflow-y-auto space-y-6 pr-1" style={{ maxHeight: "calc(90vh - 200px)" }}>
           {/* Trade Summary — read-only; all values backend-sourced (spec §4) */}
           <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-app-line p-4">
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-3">
+            <p className="text-xs font-semibold text-app-muted uppercase tracking-wider mb-3">
               Trade Summary
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -161,7 +161,7 @@ export default function TradeReflectionModal({ trade, open, onClose }) {
                   onChange={(e) => handleFieldChange(field.id, e.target.value)}
                   disabled={saving || saved}
                   placeholder="Optional — write your thoughts here..."
-                  className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-cyan-500/50 resize-none h-24 text-sm"
+                  className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted focus:border-cyan-500/50 resize-none h-24 text-sm"
                   rows={3}
                 />
                 <div className="flex justify-end">
@@ -189,7 +189,7 @@ export default function TradeReflectionModal({ trade, open, onClose }) {
             variant="ghost"
             onClick={onClose}
             disabled={saving}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             Skip
           </Button>

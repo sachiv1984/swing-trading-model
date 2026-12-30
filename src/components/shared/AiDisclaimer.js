@@ -81,7 +81,7 @@ export default function AiDisclaimer({ variant = 'footer', testId, caption = DEF
   return (
     <div className="px-3 pb-2">
       <p
-        className="text-xs text-slate-600 dark:text-slate-400 italic text-center"
+        className="text-xs text-app-muted italic text-center"
         data-testid={testId}
       >
         AI responses are advisory only. All trade decisions require human confirmation.

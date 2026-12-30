@@ -16,7 +16,7 @@ const GRACE_STOP_TEXT = "Stops are not enforced during the 10-day grace period. 
 
 function NotEnforced() {
   return (
-    <span className="text-xs text-slate-600 dark:text-slate-400" data-testid="stop-not-enforced" title={GRACE_STOP_TEXT}>
+    <span className="text-xs text-app-muted" data-testid="stop-not-enforced" title={GRACE_STOP_TEXT}>
       Not enforced (grace)
     </span>
   );
@@ -65,7 +65,7 @@ export default function PositionRiskTable({ positions = [], error }) {
   if (sorted.length === 0) {
     return (
       <div className="rounded-2xl bg-app-card border border-app-line p-8 text-center">
-        <p className="text-slate-600 dark:text-slate-400 text-sm">No open positions to display.</p>
+        <p className="text-app-muted text-sm">No open positions to display.</p>
       </div>
     );
   }
@@ -77,14 +77,14 @@ export default function PositionRiskTable({ positions = [], error }) {
           <ArrowDown className="w-5 h-5 text-violet-700 dark:text-violet-400" />
         </div>
         <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">Position Risk</h2>
-        <span className="ml-auto text-xs text-slate-600 dark:text-slate-400">{sorted.length} open</span>
+        <span className="ml-auto text-xs text-app-muted">{sorted.length} open</span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-700/30">
               {["Ticker", "State", "Entry (GBP)", "Current (GBP)", "Stop (GBP)", "Stop Dist %", "Held"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-app-muted uppercase tracking-wider">
                   {h}
                 </th>
               ))}
@@ -94,7 +94,7 @@ export default function PositionRiskTable({ positions = [], error }) {
             {sorted.map((pos, i) => {
               const dist = pos._stopDist;
               const inGrace = pos.display_status === "GRACE";
-              const distColor = dist === null ? "text-slate-600 dark:text-slate-400"
+              const distColor = dist === null ? "text-app-muted"
                 : dist <= 5 ? "text-app-negative"
                 : dist <= 15 ? "text-app-warning"
                 : "text-slate-700 dark:text-slate-300";
@@ -124,7 +124,7 @@ export default function PositionRiskTable({ positions = [], error }) {
                   <td className={cn("px-4 py-3 tabular-nums font-medium", inGrace ? "" : distColor)}>
                     {inGrace ? <NotEnforced /> : dist === null ? "—" : formatPercent(dist)}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 tabular-nums">
+                  <td className="px-4 py-3 text-app-muted tabular-nums">
                     {pos.holding_days != null ? `${pos.holding_days}d` : "—"}
                   </td>
                 </tr>
