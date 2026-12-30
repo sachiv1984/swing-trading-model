@@ -1,0 +1,14 @@
+{
+  "_comment": "Python advisories the Cybersecurity & Trust Lead has accepted. The one list that vulnerability-scan.yml and dependency-vuln-rescan.yml ignore (scripts/check_dependency_vulns.py), and every pull request comment shows it. Both scans report an entry that no longer matches a finding, so it can be removed. Each entry needs an id, its aliases, the package, the backlog item, the reason and who accepted it and when. (ST-72, BLG-OPS-237, v9.22)",
+  "accepted": [
+    {
+      "id": "CVE-2026-137940",
+      "aliases": ["GHSA-rr9w-vmjp-9cg9"],
+      "package": "pillow",
+      "backlog_item": "BLG-OPS-236",
+      "reason": "ImageMath crashes when it divides the smallest integer by -1. Pillow comes in through reportlab for the PDF report; neither our code nor reportlab calls PIL.ImageMath, and no user input reaches it. Remove this entry once a fixed pillow ships.",
+      "accepted_by": "Head of Engineering; Cybersecurity & Trust Lead (PR #2406)",
+      "accepted_on": "2026-12-22"
+    }
+  ]
+}

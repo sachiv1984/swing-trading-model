@@ -29,6 +29,8 @@ spec.loader.exec_module(cbfa)
     ("POST /screener/run", "screener"),
     ("GET /screener/results", "screener"),
     ("PUT /ticker-universe/{ticker}", "screener"),
+    ("POST /signals/generate", "signals"),
+    ("GET /signals", "core"),
     ("GET /positions", "core"),
     ("GET /reports/monthly-pnl", "core"),
     ("GET /trade-plans/{plan_id}", "core"),

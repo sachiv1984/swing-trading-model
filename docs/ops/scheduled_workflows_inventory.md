@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.11
-**Last Updated:** 2026-12-29 (ST-57, EPIC-04, v9.22 — billing-page figures recorded); prior — 2026-12-29 (ST-57, EPIC-04, v9.22, BLG-OPS-245 — private-plan forecast, visibility checklist, `repo-visibility-check.yml` added); prior — 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178` — `ai-output-sampling-reminder.yml` added); prior history retained — see prior entries in version control
+**Version:** 1.12
+**Last Updated:** 2026-12-30 (ST-66, EPIC-05, v9.22, BLG-OPS-243 — `access-refusal-check.yml` added); prior — 2026-12-29 (ST-57, EPIC-04, v9.22 — billing-page figures recorded); prior — 2026-12-29 (ST-57, EPIC-04, v9.22, BLG-OPS-245 — private-plan forecast, visibility checklist, `repo-visibility-check.yml` added); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -21,6 +21,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 
 | Workflow | Owner | Cron | Writes | Runs (30d) | Avg min/run | Minutes/month |
 |---|---|---|---|---:|---:|---:|
+| `access-refusal-check.yml` | Cybersecurity & Trust Lead | `25 6 * * *` | None (calls production with no token and expects a refusal); Telegram | 0 ⁂ | 0.5 ⁂ | 15.2 ⁂ |
 | `ai-daily-cost-check.yml` | FinOps & Resource Architect | `15 */6 * * *` (4×/day) | `scheduled_alert_dedup`; Telegram | 5 † | 0.98 | 119.3 † |
 | `ai-endpoint-anomaly-check.yml` | FinOps & Resource Architect | `0 7 * * *` | `scheduled_alert_dedup`; Telegram | 30 | 1.01 | 30.3 |
 | `ai-output-sampling-reminder.yml` | AI Compliance & Governance Officer | `17 8 1 1,4,7,10 *` (quarterly) | GitHub issue (`ai-output-sampling`); no database | 0 \*\* | 0.2 \*\* | 0.1 \*\* |
@@ -30,7 +31,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | `backtest.yml` | Infrastructure & Operations Owner | `0 1 * * *` | `backtest_trades`, `backtest_yearly_performance`, `backtest_open_positions`, `backtest_import_history` (via `POST /strategy/benchmark/import`; `production_strategy.py` only reads `ticker_universe`); Telegram | 30 | 2.85 | 85.5 |
 | `ci-usage-report.yml` | FinOps & Resource Architect | `0 6 1 * *` (monthly) | Commits `docs/ops/ci_usage_reports/<YYYY-MM>.md` to branch `ci-usage-report/<YYYY-MM>`, uploads it as an artifact and sends a Telegram reminder for each report branch with no PR (ST-20, v9.21); no database | 1 | 1.88 | 1.9 |
 | `csv-export-content-regression-check.yml` | Director of Quality | `0 6 1 1,4,7,10 *` (quarterly) | None (read-only); Telegram | 1 | 0.33 | 0.3 |
-| `daily-snapshot.yml` | Infrastructure & Operations Owner | `0 16 * * 1-5` | `positions` (stops, via `GET /positions/analyze`); `portfolio_history`, `sector_regime_history` (`POST /portfolio/snapshot`); `signals` (`POST /signals/generate`); deletes from `api_call_log`, `claude_audit_log`, `gemini_audit_log` (`POST /ops/purge-audit-logs`); `api_call_log` | 22 | 5.37 | 118.1 |
+| `daily-snapshot.yml` | Infrastructure & Operations Owner | `0 16 * * 1-5` | `positions` (stops, via `GET /positions/analyze`); `portfolio_history`, `sector_regime_history` (`POST /portfolio/snapshot`); `signals` (`POST /signals/generate`); deletes from `api_call_log`, `claude_audit_log`, `gemini_audit_log`, `ai_output_boundary_samples` (`POST /ops/purge-audit-logs`); `api_call_log` | 22 | 5.37 | 118.1 |
 | `db-storage-size-snapshot.yml` | FinOps & Resource Architect | `0 6 1 1,4,7,10 *` (quarterly) | None (read-only queries on production via `PROD_DATABASE_URL`) | 0 ∥ | 1.5 ∥ | 0.5 ∥ |
 | `dependency-vuln-rescan.yml` | Cybersecurity & Trust Lead | `0 7 1 * *` (monthly) | GitHub issue; no database | 1 | 0.86 | 0.9 |
 | `escalation-sla-reminder.yml` | PMO Lead | `23 7 * * *` | GitHub issue (`escalation-sla`); no database | 6 † | 0.22 | 6.7 † |
@@ -67,7 +68,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 
 \*\* Added 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178`), after this inventory's 30-day window, so it has no runs yet and is not in the total. Avg min/run is an estimate. It calls no API.
 
-⁂ Added 2026-12-29 (ST-57, BLG-OPS-245, v9.22), after this inventory's 30-day window, so it has no runs yet and is not in the total. Avg min/run is an estimate. It calls no API.
+⁂ Added 2026-12-29 (`repo-visibility-check.yml`, ST-57, BLG-OPS-245, v9.22) and 2026-12-30 (`access-refusal-check.yml`, ST-66, BLG-OPS-243, v9.22), after this inventory's 30-day window, so they have no runs yet and are not in the total. Avg min/run is an estimate. `repo-visibility-check.yml` calls no API; `access-refusal-check.yml` wakes the API first.
 
 ## If the repository becomes private
 

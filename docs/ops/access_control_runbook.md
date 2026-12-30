@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.8
-**Last Updated:** 2026-12-29 (BLG-SEC-48 — §5.1 records the weekly digest run, the last outstanding workflow); prior — 2026-12-29 (BLG-SEC-52 — §5.1 records that the owner closed it); prior — 2026-12-29 (BLG-SEC-52 — §5.1 records that the repository is public again); prior history retained — see prior entries in version control
+**Version:** 1.9
+**Last Updated:** 2026-12-30 (ST-66, EPIC-05, v9.22, BLG-OPS-243 — the daily refusal check: §4 row and §6.1); prior — 2026-12-29 (BLG-SEC-48 — §5.1 records the weekly digest run, the last outstanding workflow); prior — 2026-12-29 (BLG-SEC-52 — §5.1 records that the owner closed it); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-48 (ST-09, EPIC-02, v9.20); decision RISK-02, 2026-12-17 (`sprint_backlog.md` §Product Owner Sign-Off)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -67,6 +67,7 @@ Every workflow in `.github/workflows/` that calls the production site or API, an
 
 | Workflow | Trigger | Calls | Authentication |
 |----------|---------|-------|----------------|
+| `access-refusal-check.yml` | schedule | The site, `GET /positions` through the site and on Render; `GET /health` warm-up | None, on purpose: it checks that all three are refused |
 | `ai-daily-cost-check.yml` | schedule | `POST /ai/check-daily-cost` | API key + edge header (curl) |
 | `ai-endpoint-anomaly-check.yml` | schedule | `POST /ai/check-endpoint-anomalies` | API key + edge header (curl) |
 | `alert-evaluation.yml` | schedule | `POST /alerts/evaluate` | API key + edge header (curl) |
@@ -151,10 +152,26 @@ Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. F
 - **API refuses legitimate calls:** remove `EDGE_SHARED_SECRET` from Render and redeploy. The API is then open to `X-API-Key` alone, as before v9.20.
 - **Worker or Access problem:** unset the `EDGE_DEPLOY` variable and re-run `deploy.yml` to republish GitHub Pages (this re-exposes the app; treat as an incident and record it in `credential_policy.md` §1.1). **Not available while the repository is private on the free plan:** Pages is off. Roll the Worker back to its previous version in the Cloudflare dashboard instead (Worker → Deployments).
 
+### 6.1 When the Daily Refusal Check Alerts
+
+`access-refusal-check.yml` calls the site, a data endpoint through the site and the same endpoint on Render every day at 06:25 UTC with no token, and sends a Telegram message if any of them answers with anything but a refusal. Treat a message that does not start with TEST as an incident.
+
+| The message names | Likely cause | Do this |
+|---|---|---|
+| The site, or the data endpoint through it, any other answer | Access is off or changed on the Worker's address, and the Worker's own token check is not refusing | Put Access back (§3 Part A step 3). If you cannot do it at once, disable the Worker's `workers.dev` address in the Cloudflare dashboard |
+| The site, or the data endpoint through it, HTTP 403 | Access is off, but the Worker's own token check still refuses, so no data is open | Put Access back (§3 Part A step 3) |
+| Render, HTTP 401 | `EDGE_SHARED_SECRET` is missing on Render. The API key still protects the data | Set it again and redeploy (§3 Part B step 4) |
+| Render, any other answer | Both checks on Render are off: `EDGE_SHARED_SECRET` and `API_KEY` | Set both and redeploy, or suspend the service until they are set |
+
+Then run the checks in §5, and record the exposure in `credential_policy.md` §1.1. If a run fails with no message, open it and read its log first: it may name an open address that Telegram could not report. If it only says "No usable answer" (an outage, or Cloudflare blocked the call), run it again by hand.
+
+**To test the alert:** Actions → *Access Refusal Check* → Run workflow, with the test box ticked. It also checks the open `/health` route as if it had to refuse, so one message starting with TEST arrives and the run passes.
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.9 | 2026-12-30 | ST-66 (BLG-OPS-243, EPIC-05, v9.22): §4 gains `access-refusal-check.yml`; §6.1 says what to do when it alerts. |
 | 1.8 | 2026-12-29 | §5.1: the weekly digest ran after the lock (BLG-SEC-48, ST-26, v9.21). |
 | 1.7 | 2026-12-29 | §5.1: BLG-SEC-52 closed by the owner. |
 | 1.6 | 2026-12-29 | §5.1: the repository is public again, by the owner's decision, with BLG-SEC-52 still open. |

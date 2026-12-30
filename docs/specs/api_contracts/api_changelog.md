@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.65.0
-**Last Updated:** 2026-12-30 (ST-21, ST-22 and ST-28, EPIC-02, v9.22 — v9.22.0 entries: reports, trade plans, research); prior — 2026-12-30 (ST-02 and ST-06, EPIC-01, v9.22 — v9.22.0 entries: reports, positions); prior — 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior history retained — see prior entries in version control
+**Version:** 1.66.0
+**Last Updated:** 2026-12-30 (ST-75, EPIC-05, v9.22 — v9.22.0 entry: ops); prior — 2026-12-30 (ST-21, ST-22 and ST-28, EPIC-02, v9.22 — v9.22.0 entries: reports, trade plans, research); prior — 2026-12-30 (ST-02 and ST-06, EPIC-01, v9.22 — v9.22.0 entries: reports, positions); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
+
+### ops_endpoints.md — v1.7 (UPDATED)
+
+**EPIC:** EPIC-05
+**ST:** ST-75
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /ops/purge-audit-logs | Also deletes AI output samples older than 90 days; gains `ai_output_boundary_samples_rows_deleted`. Additive (BLG-OPS-247). |
 
 ### reports_endpoints.md — v0.26 (UPDATED)
 

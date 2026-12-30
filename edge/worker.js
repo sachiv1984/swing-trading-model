@@ -118,7 +118,29 @@ export async function forwardToApi(request, env, url, fetchImpl = fetch) {
   // Buffered (API bodies are small JSON), which avoids streaming-body
   // differences between runtimes.
   if (!['GET', 'HEAD'].includes(request.method)) init.body = await request.arrayBuffer();
-  return fetchImpl(new Request(target.toString(), init));
+  return rewriteLocation(await fetchImpl(new Request(target.toString(), init)), env, url, target);
+}
+
+// A redirect the API sends to its own address would take the browser off this
+// site, to an address that refuses it (no edge secret). Point it back at /api
+// here; a redirect to any other host is left alone (ST-71, BLG-OPS-233).
+function rewriteLocation(response, env, url, target) {
+  const location = response.headers.get('Location');
+  if (!location) return response;
+  const api = new URL(env.API_ORIGIN);
+  const base = api.pathname.replace(/\/$/, '');
+  let to;
+  try {
+    to = new URL(location, target);
+  } catch {
+    return response;
+  }
+  // Host, not origin: behind Render's proxy the API can write http:// links.
+  const inBase = to.pathname === base || to.pathname.startsWith(`${base}/`);
+  if (!['http:', 'https:'].includes(to.protocol) || to.host !== api.host || !inBase) return response;
+  const headers = new Headers(response.headers);
+  headers.set('Location', `${url.origin}/api${to.pathname.slice(base.length)}${to.search}${to.hash}`);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 export default {

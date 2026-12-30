@@ -10,11 +10,15 @@ jobs:
   verify_governance:
     runs-on: ubuntu-latest
     steps:
+      # The title reaches every script below through env, never pasted into it: a
+      # pasted title is run as part of the command (ST-68, BLG-SEC-54).
       - name: Check PR Title for ID
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           # Ensures the PR title includes an EPIC/ST ID or [GOVERNANCE] prefix
-          if [[ ! "${{ github.event.pull_request.title }}" =~ \[(EPIC|ST)-[0-9]+\] ]] && \
-             [[ ! "${{ github.event.pull_request.title }}" =~ ^\[GOVERNANCE\] ]]; then
+          if [[ ! "$PR_TITLE" =~ \[(EPIC|ST)-[0-9]+\] ]] && \
+             [[ ! "$PR_TITLE" =~ ^\[GOVERNANCE\] ]]; then
             echo "Error: PR title must include a Governance ID (e.g., [EPIC-01]) or start with [GOVERNANCE]."
             exit 1
           fi
@@ -23,9 +27,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verify QA Evidence (EPIC PRs only)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          PR_TITLE="${{ github.event.pull_request.title }}"
-
           # Skip for GOVERNANCE and ST-prefixed PRs (no EPIC-level QA evidence required)
           if [[ "$PR_TITLE" =~ ^\[GOVERNANCE\] ]] || [[ "$PR_TITLE" =~ ^\[ST- ]]; then
             echo "Non-EPIC PR — QA evidence check skipped."

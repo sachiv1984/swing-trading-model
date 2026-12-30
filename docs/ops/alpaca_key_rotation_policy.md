@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-04-30
+**Version:** 1.1
+**Last Updated:** 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead; the procedure names the variables the code reads); prior — 2026-04-30
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -19,10 +19,12 @@ This document defines the mandatory rotation schedule and procedure for the Alpa
 
 | Trigger | Action Required |
 |---------|----------------|
-| Routine rotation | Every **90 days** from the date of last rotation |
+| Routine rotation | Every **12 months**; next due 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Suspected compromise | Immediate rotation — within 1 hour of detection |
 | Team member offboarding | Rotate within 24 hours if the individual had access to key material |
 | Render environment breach | Rotate within 1 hour |
+
+**Interval decision (2026-12-30, Cybersecurity & Trust Lead, the user, in session; ST-69):** 12 months. This policy said 90 days while the register, the credential policy and the rotation schedule said 12 months. Rotation on suspected compromise stays immediate.
 
 The rotation date must be recorded in the **External API Credential Inventory** (`docs/ops/external_api_credential_inventory.md`) after each rotation.
 
@@ -51,8 +53,8 @@ The rotation date must be recorded in the **External API Credential Inventory** 
 
 1. Log in to [https://dashboard.render.com](https://dashboard.render.com)
 2. Navigate to the `swing-trading-model` service → **Environment** tab
-3. Update `ALPACA_API_KEY` with the new key ID
-4. Update `ALPACA_API_SECRET` with the new secret
+3. Update `APCA_API_KEY_ID` with the new key ID
+4. Update `APCA_API_SECRET_KEY` with the new secret
 5. Save changes — Render will trigger a redeploy automatically
 
 ### Step 3 — Verify the new key is working
@@ -60,7 +62,7 @@ The rotation date must be recorded in the **External API Credential Inventory** 
 1. Wait for the Render redeploy to complete (typically 2–3 minutes)
 2. Confirm the health endpoint responds: `GET /health/detailed`
 3. Confirm Alpaca data is flowing: check a live price via the positions page or `GET /positions`
-4. If any errors appear referencing `ALPACA_API_KEY` or authentication: do not proceed to Step 4 — diagnose first
+4. If any errors appear referencing `APCA_API_KEY_ID` or authentication: do not proceed to Step 4 — diagnose first
 
 ### Step 4 — Revoke the old key
 

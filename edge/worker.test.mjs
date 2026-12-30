@@ -157,3 +157,28 @@ test('/api alone maps to the origin root; /apix is not the API', async () => {
   assert.equal(await res.text(), 'asset:/apix');
   assert.equal(d.calls.length, 1);
 });
+
+for (const [name, apiOrigin, location, expected] of [
+  ['an absolute address on the API', undefined, 'https://api.example.onrender.com/positions/?x=1#top', 'https://app.workers.dev/api/positions/?x=1#top'],
+  ['the same host over http', undefined, 'http://api.example.onrender.com/positions/', 'https://app.workers.dev/api/positions/'],
+  ['a path only', undefined, '/positions/', 'https://app.workers.dev/api/positions/'],
+  ['an API with a base path', 'https://api.example.onrender.com/v1/', 'https://api.example.onrender.com/v1/positions/', 'https://app.workers.dev/api/positions/'],
+  ['another host', undefined, 'https://other.example.com/positions/?x=1', 'https://other.example.com/positions/?x=1'],
+  ['a host that only starts like the API', undefined, 'https://api.example.onrender.com.evil.example/x', 'https://api.example.onrender.com.evil.example/x'],
+  ['another port', undefined, 'https://api.example.onrender.com:8443/x', 'https://api.example.onrender.com:8443/x'],
+  ['outside the base path', 'https://api.example.onrender.com/v1', 'https://api.example.onrender.com/v10/x', 'https://api.example.onrender.com/v10/x'],
+  ['an unreadable address', undefined, 'http://[', 'http://['],
+]) {
+  test(`redirect to ${name}`, async () => {
+    const d = deps();
+    const certs = d.fetchImpl;
+    d.fetchImpl = async (input) => (typeof input === 'string' ? certs(input)
+      : new Response(null, { status: 307, headers: { Location: location, 'X-Kept': 'yes' } }));
+    const env = { ...ENV_BASE, ...(apiOrigin && { API_ORIGIN: apiOrigin }), ASSETS: assets };
+    const req = new Request('https://app.workers.dev/api/positions?x=1', { headers: { 'Cf-Access-Jwt-Assertion': await sign(good()) } });
+    const res = await worker.fetch(req, env, {}, d);
+    assert.equal(res.status, 307);
+    assert.equal(res.headers.get('Location'), expected);
+    assert.equal(res.headers.get('X-Kept'), 'yes');
+  });
+}

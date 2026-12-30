@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; API Contracts & Documentation Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.6
-**Last Updated:** 2026-12-29 (ST-43, EPIC-03, v9.22, BLG-TECH-32 — GET /ops/alpaca-call-report counts the attributed `alpaca_data` rows); prior — 2026-11-13 (ST-15, EPIC-06, v9.17, BLG-OPS-217 — GET /ops/api-call-attribution: a 404 from `fc.yahoo.com`, yfinance's cookie request, is counted as a success); prior — 2026-10-27 (ST-31, EPIC-05, v9.13, BLG-OPS-19 — added GET /ops/api-call-attribution); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-30 (ST-75, EPIC-05, v9.22, BLG-OPS-247 — POST /ops/purge-audit-logs also deletes AI output samples after 90 days); prior — 2026-12-29 (ST-43, EPIC-03, v9.22, BLG-TECH-32 — GET /ops/alpaca-call-report counts the attributed `alpaca_data` rows); prior — 2026-11-13 (ST-15, EPIC-06, v9.17, BLG-OPS-217 — GET /ops/api-call-attribution: a 404 from `fc.yahoo.com`, yfinance's cookie request, is counted as a success); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -221,13 +221,13 @@ An empty window returns `total_calls: 0` and empty arrays.
 
 ## POST /ops/purge-audit-logs
 
-Deletes `gemini_audit_log` rows older than 90 days, `claude_audit_log` rows older than 730 days (24 months), and `api_call_log` rows older than 90 days — enforcing the retention windows documented in `docs/ops/ai_audit_log_retention_policy.md`.
+Deletes `gemini_audit_log` rows older than 90 days, `claude_audit_log` rows older than 730 days (24 months), and `api_call_log` and `ai_output_boundary_samples` rows older than 90 days — enforcing the retention windows documented in `docs/ops/ai_audit_log_retention_policy.md`.
 
-Added for ST-13 (BLG-OPS-94, EPIC-03, v9.3). `api_call_log` added ST-07 (BLG-OPS-154, EPIC-02, v9.5). Idempotent — safe to call repeatedly (e.g. from a daily scheduled workflow, matching this codebase's other maintenance endpoints like `POST /portfolio/snapshot`); deletes nothing when no rows qualify. Protected by the app-wide `X-API-Key` middleware (`backend/main.py::api_key_middleware`), same as every other non-GET endpoint when `API_KEY` is configured — no route-local auth dependency.
+Added for ST-13 (BLG-OPS-94, EPIC-03, v9.3). `api_call_log` added ST-07 (BLG-OPS-154, EPIC-02, v9.5); `ai_output_boundary_samples` added ST-75 (BLG-OPS-247, EPIC-05, v9.22). Idempotent — safe to call repeatedly (e.g. from a daily scheduled workflow, matching this codebase's other maintenance endpoints like `POST /portfolio/snapshot`); deletes nothing when no rows qualify. Protected by the app-wide `X-API-Key` middleware (`backend/main.py::api_key_middleware`), same as every other non-GET endpoint when `API_KEY` is configured — no route-local auth dependency.
 
 **Silent-purge-failure visibility (ST-06 sub-item 3, BLG-OPS-153, EPIC-02, v9.5):** each purge function fails safe (returns `0` on any DB error), so a `0`-deleted result is ambiguous between "nothing qualified" and "the purge is broken." After each table's purge, an independent read-only row count against the same retention cutoff disambiguates: `0` deleted + `0` rows still past the cutoff is healthy; `0` deleted + rows still past the cutoff means the purge itself likely failed. Any table matching the latter is both logged as a `WARNING` and listed in the new `possible_silent_failure` response field.
 
-**§13 Status:** N/A — no AI output; a maintenance/deletion operation on audit metadata only (no AI-generated content is itself stored in either table — see each table's schema in `docs/ops/gemini_cost_tracking.md` / `render_log_retention_policy.md` §3.1).
+**§13 Status:** N/A — no AI output; a maintenance/deletion operation. Three of the tables hold call metadata only; `ai_output_boundary_samples` holds sampled AI answers in full (`docs/ops/claude_api_log_hygiene_policy.md` §2.4), which this endpoint deletes and never returns.
 
 **Idempotency**
 
@@ -250,6 +250,7 @@ No parameters, no request body.
     "gemini_audit_log_rows_deleted": 0,
     "claude_audit_log_rows_deleted": 0,
     "api_call_log_rows_deleted": 0,
+    "ai_output_boundary_samples_rows_deleted": 0,
     "possible_silent_failure": []
   }
 }
@@ -260,20 +261,21 @@ No parameters, no request body.
 | `gemini_audit_log_rows_deleted` | integer | Rows deleted from `gemini_audit_log` (older than 90 days). `0` if none qualified, or on internal failure (fail-safe — see below). |
 | `claude_audit_log_rows_deleted` | integer | Rows deleted from `claude_audit_log` (older than 730 days). `0` if none qualified, or on internal failure. |
 | `api_call_log_rows_deleted` | integer | Rows deleted from `api_call_log` (older than 90 days). `0` if none qualified, or on internal failure. |
-| `possible_silent_failure` | array of string | Table names (subset of `gemini_audit_log`, `claude_audit_log`, `api_call_log`) where `0` rows were deleted but an independent count found rows still past that table's retention window — signals a likely broken purge rather than nothing-to-delete. Empty in the normal case. |
+| `ai_output_boundary_samples_rows_deleted` | integer | Rows deleted from `ai_output_boundary_samples` (older than 90 days). `0` if none qualified, if no sample was ever taken (the first one creates the table), or on internal failure. |
+| `possible_silent_failure` | array of string | Table names (subset of `gemini_audit_log`, `claude_audit_log`, `api_call_log`, `ai_output_boundary_samples`) where `0` rows were deleted but an independent count found rows still past that table's retention window — signals a likely broken purge rather than nothing-to-delete. Empty in the normal case. |
 
 ### Error responses
 
 | Status | Condition |
 |--------|-----------|
 | 401 | Missing or invalid `X-API-Key` header (when `API_KEY` is configured in the deployment environment). |
-| 500 | Not expected under normal operation — each underlying purge function (`purge_gemini_audit_log_older_than_90_days`, `purge_claude_audit_log_older_than_730_days`, `purge_api_call_log_older_than_90_days`) fails safe internally (returns `0` rather than propagating an exception), matching this table's sibling functions' existing convention. |
+| 500 | Not expected under normal operation — each underlying purge function (`purge_gemini_audit_log_older_than_90_days`, `purge_claude_audit_log_older_than_730_days`, `purge_api_call_log_older_than_90_days`, `purge_ai_output_boundary_samples_older_than_90_days`) fails safe internally (returns `0` rather than propagating an exception), matching this table's sibling functions' existing convention. |
 
 ### Implementation constraints
 
 - Hard `DELETE`, not a soft-delete/archive flag — per `docs/ops/ai_audit_log_retention_policy.md`'s "delete" procedure choice (no archival store configured for this codebase; see that document's rationale).
-- Each table's purge runs independently — a failure purging one table does not prevent the others from being attempted (all three purge functions are always called; each fails safe on its own).
-- No response field distinguishes "0 rows deleted because none qualified" from "0 rows deleted because of an internal failure" for the purge count itself — both currently produce the same `0` value, matching the pre-existing `purge_gemini_audit_log_older_than_90_days()` fail-safe convention this endpoint extends to `claude_audit_log`/`api_call_log`. `possible_silent_failure` narrows this ambiguity (a read-only count check, not a purge-function-internal distinction) but does not eliminate it: a purge that fails *and* whose independent count check also fails (e.g. same broken credential) still reports a clean `0`/not-flagged result — this is a best-effort signal, not a guarantee.
+- Each table's purge runs independently — a failure purging one table does not prevent the others from being attempted (every purge function is always called; each fails safe on its own).
+- No response field distinguishes "0 rows deleted because none qualified" from "0 rows deleted because of an internal failure" for the purge count itself — both currently produce the same `0` value, matching the pre-existing `purge_gemini_audit_log_older_than_90_days()` fail-safe convention this endpoint extends to the other tables. `possible_silent_failure` narrows this ambiguity (a read-only count check, not a purge-function-internal distinction) but does not eliminate it: a purge that fails *and* whose independent count check also fails (e.g. same broken credential) still reports a clean `0`/not-flagged result — this is a best-effort signal, not a guarantee.
 
 ---
 
@@ -281,6 +283,7 @@ No parameters, no request body.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.7 | 2026-12-30 | ST-75 (EPIC-05, v9.22, BLG-OPS-247): `POST /ops/purge-audit-logs` also deletes `ai_output_boundary_samples` rows older than 90 days, returns `ai_output_boundary_samples_rows_deleted`, and can list the table in `possible_silent_failure`. Additive. |
 | 1.6 | 2026-12-29 | ST-43 (EPIC-03, v9.22, BLG-TECH-32): `GET /ops/alpaca-call-report` counts `alpaca_data` rows, one per HTTP request; the separate `alpaca` rows are no longer written. Same fields. |
 | 1.5 | 2026-11-13 | ST-15 (EPIC-06, v9.17, BLG-OPS-217): `GET /ops/api-call-attribution` — a 404 from `fc.yahoo.com` (yfinance's cookie request, answered 404 while setting the cookie) is counted as a success, not a failure. No shape change. Infrastructure & Operations Owner. |
 | 1.4 | 2026-10-27 | ST-31 (EPIC-05, v9.13, BLG-OPS-19): Added `GET /ops/api-call-attribution` — market-data provider calls by triggering feature, with estimated cost and the top 3 contributors. `openapi.yaml` 3.39.0 updated in the same commit. |

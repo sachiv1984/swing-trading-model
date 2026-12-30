@@ -1,0 +1,51 @@
+name: Access Refusal Check
+
+# ST-66 (BLG-OPS-243, EPIC-05, v9.22): once a day, call the production site and one
+# data endpoint with no token and send a Telegram message if either answers with
+# anything but a refusal. health-check-alert.yml only sees whether the API and the
+# sign-in page answer; an API left open would pass it. See
+# scripts/check_access_refused.py and docs/ops/access_control_runbook.md §6.1.
+#
+# The run log is public, so the script prints labels and status codes only.
+
+on:
+  schedule:
+    - cron: '25 6 * * *'  # 06:25 UTC daily
+  workflow_dispatch:
+    inputs:
+      test_open_route:
+        description: 'Test the alert: also check the open /health route as if it had to refuse (sends one TEST message)'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: access-refusal-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refusal:
+    name: Production refuses a request without the access token
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Call the site and a data endpoint with no token
+        env:
+          EDGE_APP_URL: ${{ vars.EDGE_APP_URL }}
+          EDGE_ACCESS_TEAM_DOMAIN: ${{ vars.EDGE_ACCESS_TEAM_DOMAIN }}
+          API_URL: ${{ secrets.API_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_OPEN_ROUTE: ${{ inputs.test_open_route }}
+        run: |
+          if [ "$TEST_OPEN_ROUTE" = "true" ]; then
+            python3 scripts/check_access_refused.py --test-open-route
+          else
+            python3 scripts/check_access_refused.py
+          fi

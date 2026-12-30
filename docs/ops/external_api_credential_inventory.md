@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.8
-**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — Anthropic key purpose lists the live AI features); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — News API key retired; Alpaca entry: cost tier added, variable names corrected); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior history retained — see prior entries in version control
+**Version:** 1.9
+**Last Updated:** 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — Anthropic key purpose lists the live AI features); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — News API key retired; Alpaca entry: cost tier added, variable names corrected); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -29,9 +29,9 @@ This document is the authoritative inventory of all external API credentials use
 | Scope | Paper Trading or Live Trading (whichever is active) — read positions, place/cancel orders, stream prices |
 | Cost tier | Free, while `ALPACA_DATA_FEED` is unset or `iex` (`alpaca_service.py`). `sip` needs a paid Alpaca data plan |
 | Storage location | Render environment variables: `APCA_API_KEY_ID` (key ID) and `APCA_API_SECRET_KEY` (secret) |
-| Rotation policy | `docs/ops/alpaca_key_rotation_policy.md` — every 90 days or on suspected compromise |
+| Rotation policy | `docs/ops/alpaca_key_rotation_policy.md` — every 12 months (decided 2026-12-30, Cybersecurity & Trust Lead) or on suspected compromise |
 | Last rotated | Unknown (pre-inventory baseline) |
-| Rotation due | 90 days from last rotation |
+| Rotation due | 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Notes | Secret is shown only once at generation in Alpaca dashboard. If secret is lost, generate a new key pair. |
 
 ---

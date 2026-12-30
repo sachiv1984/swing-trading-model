@@ -7,7 +7,8 @@ GET  /ops/research-session-report  — Research endpoint external-call count per
 GET  /ops/api-call-attribution     — Market-data provider calls and estimated
                                       cost by triggering feature (ST-31).
 POST /ops/purge-audit-logs         — Delete gemini_audit_log/claude_audit_log/
-                                      api_call_log rows past their retention window.
+                                      api_call_log/ai_output_boundary_samples rows
+                                      past their retention window.
 
 ST-11 (BLG-OPS-17) / ST-12 (BLG-OPS-20) / ST-13 (BLG-OPS-94), EPIC-03, v9.3.
 ST-07 (BLG-OPS-154) / ST-08 (BLG-OPS-155) / ST-06 (BLG-OPS-153), EPIC-02, v9.5:
@@ -19,7 +20,7 @@ POST /ops/purge-audit-logs is a write (delete) — protected by the app-wide
 X-API-Key middleware like other maintenance endpoints (POST /portfolio/snapshot
 etc.), not by a route-local dependency.
 
-Contract: docs/specs/api_contracts/ops_endpoints.md v1.2
+Contract: docs/specs/api_contracts/ops_endpoints.md
 """
 import logging
 
@@ -73,10 +74,12 @@ def research_session_report():
 @router.post("/purge-audit-logs")
 def purge_audit_logs():
     """Delete gemini_audit_log rows older than 90 days, claude_audit_log
-    rows older than 730 days (24 months), and api_call_log rows older than
-    90 days — enforces the retention windows documented in
+    rows older than 730 days (24 months), and api_call_log and
+    ai_output_boundary_samples rows older than 90 days — enforces the
+    retention windows documented in
     docs/ops/ai_audit_log_retention_policy.md (ST-13, BLG-OPS-94; api_call_log
-    added ST-07, BLG-OPS-154, v9.5). Idempotent: safe to call repeatedly
+    added ST-07, BLG-OPS-154, v9.5; ai_output_boundary_samples added ST-75,
+    BLG-OPS-247, v9.22). Idempotent: safe to call repeatedly
     (e.g. from a daily scheduled workflow, matching this codebase's other
     maintenance endpoints like POST /portfolio/snapshot) — deletes nothing
     when no rows qualify.
@@ -93,18 +96,23 @@ def purge_audit_logs():
         purge_gemini_audit_log_older_than_90_days,
         purge_claude_audit_log_older_than_730_days,
         purge_api_call_log_older_than_90_days,
+        purge_ai_output_boundary_samples_older_than_90_days,
         count_gemini_audit_log_older_than_90_days,
         count_claude_audit_log_older_than_730_days,
         count_api_call_log_older_than_90_days,
+        count_ai_output_boundary_samples_older_than_90_days,
     )
     gemini_deleted = purge_gemini_audit_log_older_than_90_days()
     claude_deleted = purge_claude_audit_log_older_than_730_days()
     api_call_deleted = purge_api_call_log_older_than_90_days()
+    samples_deleted = purge_ai_output_boundary_samples_older_than_90_days()
 
     stale_after_purge = {
         "gemini_audit_log": gemini_deleted == 0 and count_gemini_audit_log_older_than_90_days() > 0,
         "claude_audit_log": claude_deleted == 0 and count_claude_audit_log_older_than_730_days() > 0,
         "api_call_log": api_call_deleted == 0 and count_api_call_log_older_than_90_days() > 0,
+        "ai_output_boundary_samples": (
+            samples_deleted == 0 and count_ai_output_boundary_samples_older_than_90_days() > 0),
     }
     possible_silent_failure = [table for table, is_stale in stale_after_purge.items() if is_stale]
     for table in possible_silent_failure:
@@ -120,6 +128,7 @@ def purge_audit_logs():
             "gemini_audit_log_rows_deleted": gemini_deleted,
             "claude_audit_log_rows_deleted": claude_deleted,
             "api_call_log_rows_deleted": api_call_deleted,
+            "ai_output_boundary_samples_rows_deleted": samples_deleted,
             "possible_silent_failure": possible_silent_failure,
         },
     }

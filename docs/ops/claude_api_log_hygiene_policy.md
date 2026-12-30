@@ -1,8 +1,8 @@
 Owner: Infrastructure & Operations Owner
 Class: Operational Policy (Class 2)
 Status: Active
-Version: 1.3
-Last Updated: 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §1: retired endpoint removed, four live ones added); prior — 2026-10-08 (ST-06, EPIC-01, v9.11, BLG-AI-08 — claude_audit_log now stores prompt_hash and response_length and logs failed model calls; §2.4, §3.2, §3.3 and §4.2 amended); prior — 2026-09-15 (ST-23, EPIC-05, v9.4, BLG-AI-06 — added §2.4 Sampling-Store Exception, disclosing ai_output_boundary_samples' deliberate full-text storage); prior history retained — see prior entries in version control
+Version: 1.4
+Last Updated: 2026-12-30 (ST-75, EPIC-05, v9.22, BLG-OPS-247 — §2.4: the 90-day purge of sampled text now runs daily); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §1: retired endpoint removed, four live ones added); prior — 2026-10-08 (ST-06, EPIC-01, v9.11, BLG-AI-08 — claude_audit_log now stores prompt_hash and response_length and logs failed model calls; §2.4, §3.2, §3.3 and §4.2 amended); prior history retained — see prior entries in version control
 Lifecycle Guide: claude/charter/document_lifecycle_guide.md
 
 ---
@@ -76,7 +76,7 @@ Production deployments (Render staging and production environments) must be conf
 - **The exception is bounded on three axes**, so it never becomes the same thing as unconditionally logging every response:
   1. **Opt-in, default off** — `AI_OUTPUT_SAMPLING_ENABLED` must be explicitly set truthy; nothing is captured otherwise.
   2. **Sampling-rate-bounded** — even when enabled, only `AI_OUTPUT_SAMPLING_RATE` (default 10%) of calls are captured, never every response.
-  3. **Retention-limited** — `purge_ai_output_boundary_samples_older_than_90_days()` follows the same 90-day window as the existing `purge_gemini_audit_log_older_than_90_days()` precedent, rather than retaining sampled text indefinitely.
+  3. **Retention-limited** — `purge_ai_output_boundary_samples_older_than_90_days()` follows the same 90-day window as the existing `purge_gemini_audit_log_older_than_90_days()` precedent, rather than retaining sampled text indefinitely. It runs daily through `POST /ops/purge-audit-logs` (`daily-snapshot.yml`) since v9.22 (ST-75).
 - **Who should know this exists:** AI Compliance & Governance Officer (the audit's own consumer) and Infrastructure & Operations Owner (this policy's own owner) — both should be aware that, when explicitly enabled, this table is genuine full-text storage of AI output, distinct from every other AI-related table in this system.
 
 ---

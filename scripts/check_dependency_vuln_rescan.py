@@ -26,10 +26,20 @@ report states tool failure explicitly rather than folding it into the same
 sentence as a genuine zero-findings result. The calling workflow
 (dependency-vuln-rescan.yml) fails the job visibly when either status is
 "failed", rather than reporting a quiet green "0 findings" run.
+
+ST-72 (BLG-OPS-237, EPIC-05, v9.22): pip-audit findings are rated and accepted
+risks ignored by the functions in check_dependency_vulns.py, so this rescan and
+the pull request gate follow one rule. Medium and low findings are listed but are
+never "new"; an unknown severity counts as high.
 """
 import argparse
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_dependency_vulns import (  # noqa: E402
+    ACCEPTED_PATH, BLOCKING, accepted_section, classify, load_accepted, read_findings, severity_of)
 
 
 def load_json(path):
@@ -49,18 +59,13 @@ def npm_audit_tool_failed(data):
     return isinstance(data, dict) and "error" in data and "vulnerabilities" not in data
 
 
-def pip_audit_findings(data):
-    """Return list of (package, version, advisory_id) — pip-audit has no
-    severity field, so every finding is treated as HIGH/CRITICAL-equivalent
-    per vulnerability-scan.yml's own conservative convention."""
-    findings = []
+def pip_audit_findings(data, accepted=(), rate=severity_of):
+    """(list of (package, version, advisory_id, severity), IDs of the accepted
+    risks found). Accepted risks are left out of the list."""
     if data is None:
-        return findings
-    deps = data if isinstance(data, list) else data.get("dependencies", [])
-    for dep in deps:
-        for vuln in dep.get("vulns", []):
-            findings.append((dep.get("name"), dep.get("version"), vuln.get("id", "UNKNOWN")))
-    return findings
+        return [], set()
+    reported, matched = classify(read_findings(data), accepted, rate)
+    return [(f["package"], f["version"], f["id"], f["severity"]) for f in reported], matched
 
 
 def npm_audit_findings(data):
@@ -102,16 +107,23 @@ def npm_audit_findings(data):
     return findings
 
 
-def main():
+def main(rate=severity_of):
     ap = argparse.ArgumentParser()
     ap.add_argument("--pip-audit-json", required=True)
     ap.add_argument("--npm-audit-json", required=True)
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--summary-out", required=True)
+    ap.add_argument("--accepted", default=str(ACCEPTED_PATH))
     ap.add_argument("--github-output", required=False)
     args = ap.parse_args()
 
+    accepted = load_accepted(args.accepted)
     pip_data = load_json(args.pip_audit_json)
+    try:
+        read_findings(pip_data)
+    except ValueError as exc:
+        print(f"::warning::pip-audit gave no scan result: {exc}", file=sys.stderr)
+        pip_data = None
     npm_data = load_json(args.npm_audit_json)
     baseline = load_json(args.baseline) or {"pip_audit": {"advisory_ids": []}, "npm_audit": {"advisory_ids": []}}
 
@@ -125,10 +137,10 @@ def main():
     known_pip_ids = set(baseline.get("pip_audit", {}).get("advisory_ids", []))
     known_npm_ids = set(baseline.get("npm_audit", {}).get("advisory_ids", []))
 
-    pip_findings = pip_audit_findings(pip_data)
+    pip_findings, matched = pip_audit_findings(pip_data, accepted, rate)
     npm_findings = npm_audit_findings(npm_data)
 
-    new_pip = [(p, v, i) for (p, v, i) in pip_findings if i not in known_pip_ids]
+    new_pip = [f for f in pip_findings if f[2] not in known_pip_ids and f[3] in BLOCKING]
     # Only real GHSA-style IDs participate in new-vs-baseline comparison —
     # "(no own advisory ...)" labels have no independent identity to track.
     npm_advisory_ids = {aid for (_, _, ids) in npm_findings for aid in ids if aid.startswith("GHSA-")}
@@ -146,17 +158,20 @@ def main():
         "**Tools:** pip-audit (backend/requirements.txt) + npm audit (package-lock.json)",
         f"**Cadence:** monthly scheduled (`dependency-vuln-rescan.yml`) — see `claude/system/shared_standards.md` §20",
         "",
-        f"### pip-audit: {len(pip_findings)} finding(s) total, {len(new_pip)} new (not in baseline)",
+        f"### pip-audit: {len(pip_findings)} finding(s) total, {len(new_pip)} new (high, critical or unrated, and not in baseline)",
     ]
     if pip_audit_status == "failed":
         lines.append("⚠️ **pip-audit tool/output FAILED — this run is INCONCLUSIVE for pip-audit, not a genuine 0-finding result.** Check the workflow logs for the underlying error (missing/unreadable output file or invalid JSON).")
     elif pip_findings:
-        lines.append("| Package | Version | Advisory ID | New? |")
-        lines.append("|---------|---------|-------------|------|")
-        for p, v, i in pip_findings:
-            lines.append(f"| `{p}` | `{v}` | `{i}` | {'YES' if i not in known_pip_ids else 'known'} |")
+        lines.append("| Package | Version | Advisory ID | Severity | New? |")
+        lines.append("|---------|---------|-------------|----------|------|")
+        for p, v, i, severity in pip_findings:
+            status = "known" if i in known_pip_ids else ("YES" if severity in BLOCKING else "no issue needed")
+            lines.append(f"| `{p}` | `{v}` | `{i}` | {severity} | {status} |")
     else:
         lines.append("No pip-audit findings — tool ran successfully.")
+    if pip_audit_status == "ok":
+        lines += ["", *accepted_section(accepted, matched)]
 
     lines += [
         "",
@@ -183,7 +198,7 @@ def main():
         failed_tools = ", ".join(t for t, s in (("pip-audit", pip_audit_status), ("npm audit", npm_audit_status)) if s == "failed")
         lines.append(f"⚠️ **INCONCLUSIVE — {failed_tools} failed this run.** The finding counts above do not represent a complete scan; do not treat this as a clean/0-finding result.")
     elif new_finding_count == 0:
-        lines.append("No new HIGH/CRITICAL findings since baseline — no issue filed this run.")
+        lines.append("No new high, critical or unrated findings since baseline — no issue filed this run.")
     else:
         lines.append("New findings detected — a GitHub issue has been filed/updated for Cybersecurity & Trust Lead triage.")
 
