@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.10
-**Last Updated:** 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §1.1: access control is in place; the 2026-10-15 acceptance has ended); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — the Alpha Vantage key is also a GitHub Actions secret); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key added to the inventory and rotation table; created 2026-12-23); prior history retained — see prior entries in version control
+**Version:** 1.11
+**Last Updated:** 2026-12-30 (ST-70, EPIC-05, v9.22, BLG-SEC-50 — §1.1: a host-root `robots.txt` is no longer needed); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §1.1: access control is in place; the 2026-10-15 acceptance has ended); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — the Alpha Vantage key is also a GitHub Actions secret); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-05 (v3.2 ST-15)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -60,6 +60,7 @@ Frontend secrets (`REACT_APP_API_KEY`) are embedded in the built JS bundle, so t
 - **Remedy:** put access control in front of the static site and the API, so only the owner can load the app or call it (for example Cloudflare Access or an authenticating proxy) — filed as `BLG-SEC-48`, provisional target v9.20 (the roadmap's conditional v9.20 access row).
 - **Interim, until the remedy ships:** add `noindex` and a disallow-all `robots.txt` so search engines do not list the site — filed as `BLG-SEC-49`. This reduces discoverability only; it is not access control.
   - **Done 2026-12-14 (v9.19 ST-26, EPIC-04):** `public/index.html` and `public/404.html` carry `<meta name="robots" content="noindex, nofollow">`, and `public/robots.txt` disallows all paths (checked in the production build output; `tests/test_public_noindex.py`). **Limit:** the app is a GitHub Pages project site, so `robots.txt` is served at `/swing-trading-model/robots.txt`, where crawlers do not read it; they read only the host root, `https://sachiv1984.github.io/robots.txt` (404 on 2026-12-14, served from a separate user-site repository). The `noindex` tag is the control that works. A host-root `robots.txt` is filed as `BLG-SEC-50` (Cybersecurity & Trust Lead ruling, 2026-12-14).
+  - **Host-root `robots.txt` not needed (2026-12-30, v9.22 ST-70, `BLG-SEC-50`):** the site moved behind Cloudflare Access (`BLG-SEC-48`) and GitHub Pages is off, so there is no public page left to hide from a crawler. `https://sachiv1984.github.io/robots.txt` and `/swing-trading-model/` both answered 404 on 2026-12-30.
 - **Write access:** the 2026-10-15 acceptance of write scope stands until `BLG-SEC-48` ships, and ends with it. *Ended 2026-12-23: see Remedy in place below.*
 - **Remedy status, 2026-12-18 (v9.20 ST-09, `BLG-SEC-48`): built, not yet in place.** The access layer is in the repository: a Cloudflare Worker on a free `workers.dev` address behind Cloudflare Access serves the app and forwards `/api` to Render with a shared secret (`X-Edge-Secret`), and Render refuses requests without it (`EDGE_SHARED_SECRET`, `backend/main.py` `edge_secret_middleware`); GitHub Pages becomes a redirect page. It takes effect when the owner completes `docs/ops/access_control_runbook.md` §3 (`DEL-20261218-01`). Until the §5 checks are recorded, the read-access risk above is open and the 2026-10-15 write-scope acceptance still stands. *(Superseded by the next bullet.)*
 - **Remedy in place, 2026-12-23 (v9.21 ST-26, `BLG-SEC-48`).** The owner switched the access layer on and rotated the key on 2026-12-21. An unauthenticated request to the site or to `/api` is sent to the Cloudflare sign-in, and a direct call to the API is refused with 403 (checked 2026-12-23; `docs/ops/access_control_runbook.md` §5.1). **The 2026-10-15 acceptance has ended, for reads and writes:** nobody without the owner's Cloudflare sign-in can load the app, and the key alone no longer opens the API. The key that was public in the `gh-pages` history no longer works. If the access layer is ever rolled back (runbook §6), the exposure returns with no acceptance covering it: treat it as an incident. This covers the app and the API only: database backups and run logs on GitHub are a separate exposure, closed by making the repository private on 2026-12-23 and tracked by `BLG-SEC-52`.
@@ -149,6 +150,7 @@ If a credential is suspected compromised:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.11 | 2026-12-30 | ST-70 (BLG-SEC-50, EPIC-05, v9.22): §1.1 records that a host-root `robots.txt` is no longer needed. |
 | 1.10 | 2026-12-23 | ST-26 (BLG-SEC-48, EPIC-03, v9.21): §1.1 records the access layer as in place and the 2026-10-15 acceptance as ended; the frontend key's storage, reach and last rotation (2026-12-21) updated in §1. |
 | 1.9 | 2026-12-23 | ST-12, EPIC-02, v9.21, BLG-OPS-238: the Alpha Vantage key is also a GitHub Actions secret. |
 | 1.8 | 2026-12-23 | ST-12, EPIC-02, v9.21, BLG-OPS-238: §1 and §2 rows for the Alpha Vantage key. The code ships first; the owner creates the key. |

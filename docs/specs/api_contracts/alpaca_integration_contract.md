@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2 Canonical Specification
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-04-23
+**Version:** 1.1
+**Last Updated:** 2026-12-30 (ST-69, EPIC-05, v9.22 — credential variables named as the code reads them; a missing key does not stop start-up); prior — 2026-04-23
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Screener schema reference:** docs/specs/screener_results_schema.md
 
@@ -34,8 +34,8 @@ All requests to `data.alpaca.markets` must include:
 
 | Header | Value |
 |--------|-------|
-| `APCA-API-KEY-ID` | Alpaca API key (from `ALPACA_API_KEY` environment variable) |
-| `APCA-API-SECRET-KEY` | Alpaca API secret (from `ALPACA_API_SECRET` environment variable) |
+| `APCA-API-KEY-ID` | Alpaca API key (from the `APCA_API_KEY_ID` environment variable) |
+| `APCA-API-SECRET-KEY` | Alpaca API secret (from the `APCA_API_SECRET_KEY` environment variable) |
 
 Credentials must be read from environment variables at runtime. They must never be hard-coded or committed to version control.
 
@@ -95,7 +95,7 @@ Fetches historical OHLCV (Open, High, Low, Close, Volume) price bars for a US ti
 | HTTP status | Meaning | Action |
 |------------|---------|--------|
 | 200 | Success | Use bars data |
-| 403 | Invalid or missing credentials | Check ALPACA_API_KEY / ALPACA_API_SECRET env vars |
+| 403 | Invalid or missing credentials | Check APCA_API_KEY_ID / APCA_API_SECRET_KEY env vars |
 | 404 | Symbol not found | Treat as no data available; apply fallback |
 | 422 | Invalid request parameters | Log error; do not retry; skip ticker |
 | 429 | Rate limit exceeded | Retry with exponential backoff (see §Rate Limits) |
@@ -211,7 +211,7 @@ When Alpaca returns a non-retriable error, is unavailable, or returns empty bars
 
 - **US tickers only.** Alpaca does not serve UK market data. The `market` field on a screener result determines which data source to use. UK tickers (`.L` suffix) must never be sent to Alpaca.
 - **API version pin.** All calls must use the versions specified in the API Version section. Do not auto-discover or upgrade API versions at runtime.
-- **Environment variables.** `ALPACA_API_KEY` and `ALPACA_API_SECRET` must be present in the runtime environment. The service must fail fast at startup if these are missing.
+- **Environment variables.** `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` hold the credentials. If either is missing the service still starts; Alpaca prices and news are treated as not configured (`_credentials_configured()` in `alpaca_service.py` and `news_service.py`).
 - **Test harness.** In CI, the Alpaca API is mocked by the `tests/mock_harness/` harness (BLG-QA-08 / ST-09). No live API calls are made in CI.
 
 ---

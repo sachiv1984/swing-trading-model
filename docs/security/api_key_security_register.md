@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.15
-**Last Updated:** 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — entry 4: News API key retired, no code reads it); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior — 2026-12-23 (ST-24, EPIC-02, v9.21, BLG-OPS-219 — Anthropic key: Scope row and next key type); prior history retained — see prior entries in version control
+**Version:** 1.16
+**Last Updated:** 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — entry 4: News API key retired, no code reads it); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01: entry #4 updated)
 
 ---
@@ -30,10 +30,10 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 | Purpose | Live and paper trading operations; real-time market data (prices, bars) |
 | Scope | Paper Trading or Live Trading (whichever is active) — read positions, place/cancel orders, stream prices |
 | Storage location | Render environment variables (staging and production services) |
-| Rotation cadence | Annual minimum (12 months) |
+| Rotation cadence | Annual minimum (12 months), decided 2026-12-30 |
 | Rotation procedure | `docs/ops/alpaca_key_rotation_policy.md` |
 | Last rotation date | Unknown (pre-register baseline) |
-| Next rotation due | 12 months from last rotation |
+| Next rotation due | 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Notes | Key ID is non-sensitive (public identifier). Secret (`APCA_API_SECRET_KEY`) is separate entry below. Uses Alpaca Paper Trading SDK naming convention. |
 
 ---
@@ -47,10 +47,10 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 | Purpose | Required alongside Alpaca API Key ID for all authenticated API calls |
 | Scope | Same as Alpaca API Key — full Paper/Live Trading access |
 | Storage location | Render environment variables (staging and production services) |
-| Rotation cadence | Annual minimum (12 months) — rotate together with `APCA_API_KEY_ID` |
+| Rotation cadence | Annual minimum (12 months), decided 2026-12-30 — rotate together with `APCA_API_KEY_ID` |
 | Rotation procedure | `docs/ops/alpaca_key_rotation_policy.md` |
 | Last rotation date | Unknown (pre-register baseline) |
-| Next rotation due | 12 months from last rotation |
+| Next rotation due | 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Notes | Secret is shown only once at generation in the Alpaca dashboard. If lost, generate a new key pair. |
 
 ---
