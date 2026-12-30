@@ -158,7 +158,8 @@ Pull request CI is unaffected: all 61 checks on PR #2502 passed on 2026-12-23. F
 
 | The message names | Likely cause | Do this |
 |---|---|---|
-| The site, or the data endpoint through it | Access is off or changed on the Worker's address, and the Worker's own token check is not refusing | Put Access back (§3 Part A step 3). If you cannot do it at once, disable the Worker's `workers.dev` address in the Cloudflare dashboard |
+| The site, or the data endpoint through it, any other answer | Access is off or changed on the Worker's address, and the Worker's own token check is not refusing | Put Access back (§3 Part A step 3). If you cannot do it at once, disable the Worker's `workers.dev` address in the Cloudflare dashboard |
+| The site, or the data endpoint through it, HTTP 403 | Access is off, but the Worker's own token check still refuses, so no data is open | Put Access back (§3 Part A step 3) |
 | Render, HTTP 401 | `EDGE_SHARED_SECRET` is missing on Render. The API key still protects the data | Set it again and redeploy (§3 Part B step 4) |
 | Render, any other answer | Both checks on Render are off: `EDGE_SHARED_SECRET` and `API_KEY` | Set both and redeploy, or suspend the service until they are set |
 

@@ -10,7 +10,7 @@ a quoted variable.
 The check reads `run:` blocks and actions/github-script's `script:`, in workflows and
 in .github/actions. It sees the event fields directly, and follows them through env
 names, step outputs and job outputs. It does not see text fetched by a command (`gh pr
-view`) or read from a file.
+view`) or read from a file, nor `inputs.*`, which only people with write access can set.
 """
 import re
 import subprocess

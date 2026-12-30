@@ -2,15 +2,6 @@
   "_comment": "Python advisories the Cybersecurity & Trust Lead has accepted. The one list that vulnerability-scan.yml and dependency-vuln-rescan.yml ignore (scripts/check_dependency_vulns.py), and every pull request comment shows it. Both scans report an entry that no longer matches a finding, so it can be removed. Each entry needs an id, its aliases, the package, the backlog item, the reason and who accepted it and when. (ST-72, BLG-OPS-237, v9.22)",
   "accepted": [
     {
-      "id": "CVE-2026-4539",
-      "aliases": ["GHSA-5239-wwwm-4pmq", "PYSEC-2026-2987"],
-      "package": "pygments",
-      "backlog_item": "BLG-OPS-137",
-      "reason": "Slow regular expression (ReDoS) in AdlLexer. Pygments comes in through pytest and rich and only colours terminal output in test runs; AdlLexer is never used.",
-      "accepted_by": "Head of Engineering; Cybersecurity & Trust Lead (EPIC-03 ST-08)",
-      "accepted_on": "2026-03-25"
-    },
-    {
       "id": "CVE-2026-137940",
       "aliases": ["GHSA-rr9w-vmjp-9cg9"],
       "package": "pillow",

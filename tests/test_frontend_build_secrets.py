@@ -8,6 +8,9 @@ v9.16. A variable is flagged when its value comes from `secrets.*`, or when its 
 says it holds a key, token, secret, password or credential. The one allowed name may
 take only the secret of the same name.
 
+It reads one line at a time, so it does not see a secret written on the line after the
+variable, or passed through another variable first, unless the name gives it away.
+
 Failures name the file, line and variable, never the value.
 """
 import re

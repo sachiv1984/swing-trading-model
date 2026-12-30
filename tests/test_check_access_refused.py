@@ -67,7 +67,7 @@ def test_render_answering_401_says_the_edge_check_is_off(run):
 
 @pytest.mark.parametrize("status,host,is_json,team,expected", [
     (403, None, True, None, "refused"),
-    (403, None, True, TEAM, "refused"),
+    (403, None, True, TEAM, "answered"),
     (403, None, False, None, "unknown"),
     (403, None, False, TEAM, "unknown"),
     (302, TEAM, True, TEAM, "refused"),
@@ -86,6 +86,21 @@ def test_render_answering_401_says_the_edge_check_is_off(run):
 ])
 def test_verdict(status, host, is_json, team, expected):
     assert check.verdict(status, host, is_json, team) == expected
+
+
+@pytest.mark.parametrize("answers, named", [
+    ({"render": (401, None, True)}, "edge secret check is off"),
+    ({"site": (403, None, True), "site_api": (403, None, True)}, "Cloudflare Access is off"),
+])
+def test_one_lock_off_is_reported_without_saying_the_data_is_open(run, answers, named):
+    code, sent = run(**answers)
+    assert code == 1 and len(sent) == 1
+    assert named in sent[0] and "still refused" in sent[0] and "open to anyone" not in sent[0]
+
+
+def test_an_open_address_is_named_as_open_even_beside_a_lock_that_is_off(run):
+    _, sent = run(site=(200, None, True), render=(401, None, True))
+    assert "open to anyone" in sent[0] and "still refused" not in sent[0]
 
 
 @pytest.mark.parametrize("answer", [(503, None, True), (403, None, False), TimeoutError(), ConnectionResetError()])

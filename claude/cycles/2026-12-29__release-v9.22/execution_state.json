@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T13:35:23Z",
+  "last_updated_utc": "2026-12-30T13:43:23Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -1697,10 +1697,10 @@
     },
     "EPIC-05": {
       "title": "Security and Operations",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2643,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-05.md",
       "test_scenarios": [

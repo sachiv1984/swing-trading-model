@@ -8,13 +8,15 @@ check and Render's edge secret hold (docs/ops/access_control_runbook.md). An
 outage is loud; a layer switched off by a configuration change is silent. Once a
 day this sends three requests with no token, no API key and no cookie:
 
-  1. the site                          expects the Access sign-in, or our 403
-  2. a data endpoint through the site  expects the Access sign-in, or our 403
+  1. the site                          expects the Access sign-in
+  2. a data endpoint through the site  expects the Access sign-in
   3. the same endpoint on Render       expects our 403 (the edge secret check)
 
 A Telegram message is sent for any other answer below 500 (except 408, 425 and
-429). On Render that includes 401: the API key still protects the data, but the
-edge secret check in front of it is off. A 5xx, 408, 425 or 429, a timeout or a
+429). Two of those mean that one lock is off while the next one holds, and the
+message says so: our own JSON 403 from the site (Access is off, the Worker still
+refuses), and a 401 from Render (the edge secret check is off, the API key still
+protects the data). A 5xx, 408, 425 or 429, a timeout or a
 connection error proves nothing either way, so it is retried and then fails the
 run without claiming the data is open. So is a 403 that is not JSON: the Worker
 and the API refuse in JSON, while Cloudflare's own block page is text or HTML.
@@ -94,7 +96,10 @@ def verdict(status, location_host, is_json, team_domain=None):
     if status >= 500 or status in NO_VERDICT_STATUSES:
         return "unknown"
     if status == 403:
-        return "refused" if is_json else "unknown"
+        if not is_json:
+            return "unknown"
+        # From the site it is the Worker's refusal: Access should have come first.
+        return "answered" if team_domain else "refused"
     if team_domain and status in (302, 303, 307) and location_host == team_domain:
         return "refused"
     return "answered"
@@ -121,12 +126,21 @@ def probe(label, url, team_domain=None, get=fetch, sleep=time.sleep):
 
 def build_message(answered, test=False):
     lines = [f"- {label}: HTTP {status}" for label, status in answered]
-    if any(label == RENDER_API and status == 401 for label, status in answered):
-        lines.append("HTTP 401 from Render means the API key still protects the data, but the edge secret check is off.")
+    render_lock_off = (RENDER_API, 401) in answered
+    access_off = any(label in (SITE, SITE_API) and status == 403 for label, status in answered)
+    if render_lock_off:
+        lines.append("HTTP 401 from Render means the edge secret check is off. The API key still protects the data.")
+    if access_off:
+        lines.append("HTTP 403 from the site means Cloudflare Access is off. The Worker still refuses strangers.")
+    still_refused = all((label, status) == (RENDER_API, 401) or (label in (SITE, SITE_API) and status == 403)
+                        for label, status in answered)
     return "\n".join([
-        ("TEST: " if test else "") + "Production did not refuse a request that had no access token:",
+        ("TEST: " if test else "") + (
+            "One of production's locks is off:" if still_refused
+            else "Production did not refuse a request that had no access token:"),
         *lines,
-        "Portfolio data may be open to anyone. Follow docs/ops/access_control_runbook.md, section 6.1.",
+        ("The data is still refused, but one lock fewer protects it." if still_refused
+         else "Portfolio data may be open to anyone.") + " Follow docs/ops/access_control_runbook.md, section 6.1.",
     ])
 
 

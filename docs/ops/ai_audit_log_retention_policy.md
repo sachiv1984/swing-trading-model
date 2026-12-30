@@ -15,7 +15,7 @@ ST-13's acceptance criteria: define a retention window and an archival/deletion 
 
 **Scope extension (ST-07, BLG-OPS-154, EPIC-02, v9.5):** `api_call_log` — a generic external-API call-count instrumentation table (`backend/database.py`, distinct from the two AI-cost audit tables below: it tracks call *counts*, not tokens/cost) — had no retention window either. It is folded into this same policy document rather than a separate one because it shares the identical enforcement mechanism (`POST /ops/purge-audit-logs`, `.github/workflows/daily-snapshot.yml`'s daily scheduled call) with the two tables below.
 
-**Scope extension (ST-75, BLG-OPS-247, EPIC-05, v9.22):** `ai_output_boundary_samples` holds sampled AI answers in full (`docs/ops/claude_api_log_hygiene_policy.md` §2.4). Its 90-day purge function existed from v9.4, but nothing ran it. It now runs with the tables below. Sampling is off by default, and the table is created by the first sample.
+**Scope extension (ST-75, BLG-OPS-247, EPIC-05, v9.22):** `ai_output_boundary_samples` holds sampled AI answers in full (`docs/ops/claude_api_log_hygiene_policy.md` §2.4). Its 90-day purge function existed from v9.4, but nothing ran it. It now runs with the tables below. Sampling is off by default and has been on in production since 2026-12-24. The clean-up runs Monday to Friday, so a sample can outlive its 90 days by a weekend.
 
 ## Background
 
@@ -93,7 +93,7 @@ Rough estimate at current observed call volume — no live production database i
 | `gemini_audit_log` | ~130 bytes/row (narrower schema — see `gemini_cost_tracking.md`) | 1 live call site (`generate-plan`; `generate-thesis` was retired in v9.14), same discretionary-usage bound | 90 days | ~450–1,800 rows | <0.5 MB |
 | `api_call_log` | ~90 bytes/row (UUID, 2 short TEXT, TEXT session_id, TIMESTAMPTZ, BOOLEAN) | Instrumentation on every Alpaca/Research external call — much higher-frequency than the AI tables above (per-request, not per-user-action; order of 100s–1000s/day plausible under active trading-session usage) | 90 days | ~9,000–90,000 rows (100–1000/day × 90) | ~0.8–8 MB. **Superseded 2026-12-23:** measured at about 300 bytes a row including indexes, about 114,000 rows and 33 MB (see the review above) |
 
-**Conclusion:** even at the high end of these ranges, combined steady-state storage across all three tables is low single-digit megabytes — an order of magnitude below anything that would independently justify shortening a retention window on storage-cost grounds alone. This projection exists to make that conclusion explicit and re-checkable (re-derive from real row counts via `SELECT COUNT(*), pg_size_pretty(pg_total_relation_size(...))` once a live database connection is available — flagged as a `[staging-only evidence]`-style follow-up, not blocking this story), not because the current estimate suggests a problem.
+**Conclusion:** even at the high end of these ranges, combined steady-state storage across the three tables above is low single-digit megabytes — an order of magnitude below anything that would independently justify shortening a retention window on storage-cost grounds alone. This projection exists to make that conclusion explicit and re-checkable (re-derive from real row counts via `SELECT COUNT(*), pg_size_pretty(pg_total_relation_size(...))` once a live database connection is available — flagged as a `[staging-only evidence]`-style follow-up, not blocking this story), not because the current estimate suggests a problem.
 
 ## Acceptance
 
