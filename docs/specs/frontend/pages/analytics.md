@@ -688,7 +688,7 @@ Metric definitions are canonical per `metrics_definitions.md`.
 
 - **When it jumps:** once, when nothing on the page is still loading: the metrics have loaded, no query is running, and the Strategy vs backtest section has settled. Idle must hold for 150 ms, so a query that starts right after another ends is waited for. A failed section counts as settled.
 - **How:** an instant jump with no smooth scroll, so reduced motion needs no separate case. Focus moves to the section's `<h2>`.
-- **If the user scrolls the page first** (wheel, touch or a scrolling key) while it loads, it does not jump. Input that does not move the page, such as a wheel over the sidebar, does not count. Using a control on the page first (a click or tap, Enter or Space on a button, link, field, menu or tab) also cancels the jump, so the page never moves under an open menu.
+- **If the user scrolls the page first** (wheel, touch or a scrolling key) while it loads, it does not jump. Input that does not move the page, such as a wheel over the sidebar, does not count. Using a control on the page first (a click or tap, Enter or Space on a button, link, field, menu or tab, or the Up or Down arrow on a closed menu) also cancels the jump, so the page never moves under an open menu.
 - **Unknown or missing `section`:** the page stays at the top, with no error.
 
 ---

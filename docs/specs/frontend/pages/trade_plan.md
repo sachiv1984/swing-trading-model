@@ -391,7 +391,7 @@ The Trade Plan acknowledgement stays advisory. It does not disable Save.
 
 *Added v1.25 (ST-07, BLG-FE-263).* **Design source:** `docs/design/2026-11-11__release-v9.17/long-page-section-index/decision_record.md`
 
-The create and edit form uses the shared `SectionIndex` (`src/components/ui/SectionIndex.js`): a sticky "On this page" column at `lg` and up, a sticky sideways-scrolling pill row below `lg`. Instant jump (no smooth scroll), focus moves to the section heading, `?section={id}` updated by replace and honoured on load unless the user scrolls first (wheel, touch or a scrolling key; v1.43, ST-30), current section marked `aria-current` via `IntersectionObserver`. Fields are not reordered. Sections:
+The create and edit form uses the shared `SectionIndex` (`src/components/ui/SectionIndex.js`): a sticky "On this page" column at `lg` and up, a sticky sideways-scrolling pill row below `lg`. Instant jump (no smooth scroll), focus moves to the section heading, `?section={id}` updated by replace and honoured on load unless the user scrolls the page or uses a control on it first (`analytics.md` §19.1; v1.43, ST-30), current section marked `aria-current` via `IntersectionObserver`. Fields are not reordered. Sections:
 
 | id | Label | Contents |
 |----|-------|----------|

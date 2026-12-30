@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useHref, useLocation, useSearchParams } from "react-router-dom";
 import { cn } from "../../lib/utils";
+import { isControlUse, isUserScroll } from "../../lib/sectionJump";
 
 // In-page section index (long-page-section-index decision record §2;
 // trade_plan.md §5g, strategy_benchmark.md §3a; ST-07, BLG-FE-263, EPIC-02,
@@ -15,7 +16,7 @@ import { cn } from "../../lib/utils";
 // ?section=, never a second "#". Loading with ?section={id} jumps there once
 // that section has rendered and the page says its content is `ready` (so
 // late data does not shift the section away after the jump); an unknown id
-// does nothing. If the user scrolls the page first (wheel, touch or a scrolling key),
+// does nothing. If the user scrolls the page or uses a control on it first,
 // that jump is dropped (analytics.md §19.1; ST-30, BLG-FE-275, v9.22).
 //
 // Current section: the one whose heading most recently crossed the top
@@ -58,32 +59,8 @@ function jumpTo(id) {
   return true;
 }
 
-const SCROLL_KEYS = new Set(["PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End", " "]);
-// Where those keys edit, choose or press instead of scrolling the page.
-const KEY_CONSUMERS =
-  'input, textarea, select, [contenteditable="true"], [role="combobox"], [role="listbox"], [role="menu"], [role="tablist"]';
-
-// Pressing a control on the page also counts: a jump would move the page under
-// an open menu.
-const CONTROLS = 'button, a[href], input, textarea, select, [role="combobox"], [role="option"], [role="tab"]';
-
-export function isControlUse(event) {
-  if (event.type !== "pointerdown" && event.key !== "Enter" && event.key !== " ") return false;
-  const target = event.target?.closest ? event.target : null;
-  return !!target?.closest("main") && !!target.closest(CONTROLS);
-}
-
 // A page scroll this soon after the input is the user's.
 const USER_SCROLL_MS = 1000;
-
-export function isUserScroll(event) {
-  if (event.type === "wheel") return !event.ctrlKey; // ctrl + wheel zooms
-  if (event.type !== "keydown") return true; // touchmove
-  if (!SCROLL_KEYS.has(event.key)) return false;
-  const target = event.target?.closest ? event.target : null;
-  if (target?.closest(KEY_CONSUMERS)) return false;
-  return !(event.key === " " && target?.closest('button, [role="button"]'));
-}
 
 export default function SectionIndex({ sections, ariaLabel = "On this page", className, ready = true }) {
   const [searchParams, setSearchParams] = useSearchParams();

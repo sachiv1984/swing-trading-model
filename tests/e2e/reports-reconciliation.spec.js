@@ -78,7 +78,6 @@ test('SC-RECON-02: Matched totals render the Reconciled badge', async ({ page })
   // entirely (bare text-slate-500, no theme-awareness) -- must now carry the
   // canonical secondary-text token pair.
   await expect(page.getByTestId('reconciliation-sign-off-note')).toHaveClass(/text-app-muted/);
-  await expect(page.getByTestId('reconciliation-sign-off-note')).toHaveClass(/text-app-muted/);
 });
 
 test('SC-RECON-03: Diverging totals render the Discrepancy badge with the £ difference', async ({ page }) => {

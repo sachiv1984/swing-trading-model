@@ -250,21 +250,25 @@ test('SC-SEC-09: a wheel over the sidebar does not cancel the jump', async ({ pa
   await expect.poll(() => complianceFocused(page), { timeout: 5000 }).toBe(true);
 });
 
-test('SC-SEC-10: opening the period menu before the jump cancels the jump', async ({ page }) => {
-  await mockFallback(page);
-  await mockArc5(page);
-  const release = await holdReports(page);
-  await page.goto('/#/Performance?section=compliance');
-  await expect(arc5Heading(page)).toBeVisible({ timeout: 15000 });
-  await page.locator('main button[role="combobox"]').first().click();
-  const option = page.getByRole('option', { name: 'All Time' });
-  await expect(option).toBeInViewport();
+for (const how of ['click', 'ArrowDown']) {
+  test(`SC-SEC-10: opening the period menu (${how}) before the jump cancels the jump`, async ({ page }) => {
+    await mockFallback(page);
+    await mockArc5(page);
+    const release = await holdReports(page);
+    await page.goto('/#/Performance?section=compliance');
+    await expect(arc5Heading(page)).toBeVisible({ timeout: 15000 });
+    const trigger = page.locator('main button[role="combobox"]').first();
+    if (how === 'click') await trigger.click();
+    else await trigger.press(how);
+    const option = page.getByRole('option', { name: 'All Time' });
+    await expect(option).toBeInViewport();
 
-  const settled = page.waitForResponse(/\/reports\/tax-year/);
-  release();
-  await settled;
-  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
-  await page.waitForTimeout(800);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await expect(option).toBeInViewport();
-});
+    const settled = page.waitForResponse(/\/reports\/tax-year/);
+    release();
+    await settled;
+    // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(option).toBeInViewport();
+  });
+}

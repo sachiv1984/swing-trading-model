@@ -123,6 +123,12 @@ for (const [status, carried] of [['new', true], ['watchlisted', true], ['dismiss
     const signal = { signal_id: 'sig-rcpm', direction: 'long', signal_date: '2026-12-28', status, rank: 1, atr: 3.4, entry_price: 182.3, stop_price: 165.05, r_target: 3 };
     await mockApp(page, { ticker: 'AAPL', market: 'US' });
     await page.route(new RegExp(`${API}/research/`), (r) => r.fulfill(json(research('AAPL', 'US', signal))));
+    // GET /signals row (signals_endpoints.md); a different id would leave the panel out.
+    await page.route(new RegExp(`${API}/signals(\\?|$)`), (r) => r.fulfill(json({ status: 'ok', data: [{
+      id: 'sig-rcpm', ticker: 'AAPL', market: 'US', signal_date: '2026-12-28', rank: 1, momentum_percent: 18.5,
+      current_price: 182.3, price_gbp: 143.0, atr_value: 2.67, volatility: 0.012, initial_stop: 165.05,
+      suggested_shares: 10, allocation_gbp: 1430.0, total_cost: 1430.0, status,
+    }] })));
     await openResearch(page, 'AAPL');
 
     await page.getByRole('button', { name: 'Create Trade Plan' }).click();
@@ -133,5 +139,6 @@ for (const [status, carried] of [['new', true], ['watchlisted', true], ['dismiss
     expect(params.get('signal_id')).toBe(carried ? 'sig-rcpm' : null);
     expect(params.get('entry_price')).toBe(carried ? '182.3' : null);
     await expect(page.getByTestId('planned-entry-price-input')).toHaveValue(carried ? '182.3' : '', { timeout: 8000 });
+    if (carried) await expect(page.getByTestId('signal-context-panel')).toContainText('#1', { timeout: 8000 });
   });
 }
