@@ -102,3 +102,45 @@ Last Updated: 2026-12-29
 - **Spec reference:** `ai_thesis_generation.md`
 - **Unblock criteria:** a yes or no.
 - **Status:** Unblocked in-session. Go-ahead given 2026-12-30: run them once the EPIC is merged and deployed to staging (about 2 US cents). Tracked by BLG-AI-53 until then
+
+## DEL-20261230-05
+
+- **ST Item:** ST-87 — Cover UK (.L) tickers in the "Plan this" flow and settle the ticker form
+- **EPIC:** EPIC-07
+- **Classification:** delegated_decision
+- **Assigned to:** Frontend Specifications & UX Documentation Owner (the user)
+- **GitHub Issue:** #2605
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-07
+- **Delegated at:** 2026-12-30T16:30:08Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** which ticker form "Plan this" passes for a UK share.
+- **Spec reference:** `docs/specs/frontend/pages/trade_plan.md` §2
+- **Unblock criteria:** a dated ruling, recorded before the tests are written.
+- **Status:** Unblocked in-session. Ruled 2026-12-30: keep the stored form (`BP.L`, market UK). No code change
+
+## DEL-20261230-06
+
+- **ST Item:** ST-90 — Confirm on staging that US lifecycle badges and View Trail show correctly after ST-17
+- **EPIC:** EPIC-07
+- **Classification:** delegated_qa
+- **Assigned to:** QA & Testing Owner (the user)
+- **GitHub Issue:** #2608
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-07
+- **Delegated at:** 2026-12-30T16:30:08Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** go-ahead for the engine to run the staging check, and to add test positions if none fits.
+- **Spec reference:** `docs/specs/frontend/pages/positions.md`; backlog item BLG-QA-257
+- **Unblock criteria:** a yes or no.
+- **Status:** Unblocked in-session. Go-ahead given 2026-12-30: read staging first; add up to two back-dated US positions marked "QA ST-90" only if no existing one fits
+
+## DEL-20261230-07
+
+- **ST Item:** ST-91 — Run the Arc 2 protocol's backend write-through checks on staging once
+- **EPIC:** EPIC-07
+- **Classification:** delegated_qa
+- **Assigned to:** QA Lead; QA & Testing Owner (the user)
+- **GitHub Issue:** #2609
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-07
+- **Delegated at:** 2026-12-30T16:30:08Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** go-ahead for the engine to write test rows on staging and read the result rows.
+- **Spec reference:** `docs/qa/arc2_e2e_qa_protocol.md` §5.1
+- **Unblock criteria:** a yes or no.
+- **Status:** Unblocked in-session. Go-ahead given 2026-12-30: write through the staging app or API only, mark every row "QA ST-91", read result rows with read-only queries, and leave the rows in place. Production is not touched

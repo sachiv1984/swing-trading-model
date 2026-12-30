@@ -17,6 +17,12 @@
  *   SC-PT-06b A signal_id not in a successful GET /signals falls back to the watchlisted lookup
  *             (trade_plan.md v1.23 §5a.1)
  *   SC-PT-07  (v9.22 ST-23) Watchlisted card: the button sits right of the banner; below sm it is full width under it
+ *   SC-PT-08  (v9.22 ST-87) UK signal: the plan keeps the stored `.L` ticker and market UK (trade_plan.md §2),
+ *             with that signal's Signal Context
+ *   SC-PT-09  (v9.22 ST-87) UK screener row: the same, and the watchlisted signal's Signal Context when there is one
+ *   SC-PT-10  (v9.22 ST-88) At 375 px each action of a new Signals card is visible and inside the card
+ *   SC-PT-11  (v9.22 ST-88) At 375 px each action of a Screener row is visible, inside its cell, and reachable
+ *             by scrolling the table only
  * SC-PT-01 and SC-PT-03 run in the dark and light themes.
  *
  * Infrastructure: page.route() network interception — no live backend.
@@ -72,11 +78,11 @@ async function mockApi(page, { signals = [SIGNAL], screener = [] } = {}) {
   return writes;
 }
 
-async function expectTradePlanPrefilled(page, { ticker, entry }) {
+async function expectTradePlanPrefilled(page, { ticker, entry, market = 'US' }) {
   await expect(page).toHaveURL(/#\/TradePlan\?/, { timeout: 8000 });
   await expect(page.getByTestId('planned-entry-price-input')).toHaveValue(entry, { timeout: 8000 });
   await expect(page.locator('h1, [class*="PageHeader"]').filter({ hasText: /Trade Plan/i })).toBeVisible();
-  await expect(page.getByText(new RegExp(`${ticker} — US`))).toBeVisible();
+  await expect(page.getByText(`${ticker} — ${market}`)).toBeVisible();
 }
 
 for (const theme of ['dark', 'light']) {
@@ -189,4 +195,95 @@ test('SC-PT-07: on a watchlisted card Plan this sits beside the banner, and unde
     expect(Math.abs(p.width - b.width)).toBeLessThanOrEqual(1);
     expect(p.height).toBeGreaterThanOrEqual(44);
   }).toPass({ timeout: 5000 });
+});
+
+// ST-87 (BLG-QA-254, v9.22). Ruling 2026-12-30 (Frontend Specifications & UX Documentation
+// Owner): "Plan this" passes the ticker as stored, so a UK plan keeps `.L` (trade_plan.md §2).
+const UK_SIGNAL = {
+  ...SIGNAL, id: 'sig-pt-uk01', ticker: 'BP.L', market: 'UK', rank: 3,
+  current_price: 4.82, price_gbp: 4.82, atr_value: 0.11, initial_stop: 4.27, suggested_shares: 290, allocation_gbp: 1400, total_cost: 1400,
+};
+
+test('SC-PT-08: a UK signal opens a plan with the stored .L ticker, market UK and its own Signal Context', async ({ page }) => {
+  // A watchlisted signal on the same share must not win over the signal_id one.
+  const writes = await mockApi(page, { signals: [UK_SIGNAL, { ...UK_SIGNAL, id: 'sig-pt-uk02', status: 'watchlisted', rank: 8 }] });
+  await page.goto('/#/Signals');
+  await page.getByTestId('signal-plan-this-BP.L').first().click();
+  await expectTradePlanPrefilled(page, { ticker: 'BP.L', market: 'UK', entry: '4.82' });
+  const params = new URL(page.url().replace('#/', '')).searchParams;
+  expect([params.get('ticker'), params.get('market'), params.get('signal_id')]).toEqual(['BP.L', 'UK', 'sig-pt-uk01']);
+  await expect(page.getByTestId('signal-context-panel')).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId('signal-context-panel')).toContainText('#3');
+  expect(writes).toEqual([]);
+});
+
+test('SC-PT-09: a UK screener row opens a plan with the stored .L ticker and market UK', async ({ page }) => {
+  const row = screenerRow({ ticker: 'BP.L', market: 'UK', price: 4.82, currency: 'GBP', atr: 0.11 });
+  await mockApi(page, { signals: [], screener: [row] });
+  await page.goto('/#/Screener');
+  await page.getByTestId('screener-plan-this-BP.L').click();
+  await expectTradePlanPrefilled(page, { ticker: 'BP.L', market: 'UK', entry: '4.82' });
+  const params = new URL(page.url().replace('#/', '')).searchParams;
+  expect([params.get('ticker'), params.get('market'), params.get('signal_id')]).toEqual(['BP.L', 'UK', null]);
+  await expect(page.getByTestId('signal-context-panel')).toHaveCount(0);
+});
+
+test('SC-PT-09b: a UK screener row shows Signal Context from the watchlisted signal on the same share', async ({ page }) => {
+  const row = screenerRow({ ticker: 'BP.L', market: 'UK', price: 4.82, currency: 'GBP', atr: 0.11 });
+  await mockApi(page, { signals: [{ ...UK_SIGNAL, status: 'watchlisted' }], screener: [row] });
+  await page.goto('/#/Screener');
+  await page.getByTestId('screener-plan-this-BP.L').click();
+  await expectTradePlanPrefilled(page, { ticker: 'BP.L', market: 'UK', entry: '4.82' });
+  await expect(page.getByTestId('signal-context-panel')).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId('signal-context-panel')).toContainText('#3');
+});
+
+// ST-88 (BLG-QA-255, v9.22)
+const PHONE = { width: 375, height: 812 };
+const pageOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const inside = (inner, outer) =>
+  inner.x >= outer.x - 0.5 && inner.y >= outer.y - 0.5 &&
+  inner.x + inner.width <= outer.x + outer.width + 0.5 && inner.y + inner.height <= outer.y + outer.height + 0.5;
+
+test('SC-PT-10: at 375 px every action of a new Signals card is visible and inside the card', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  // A long ticker and four-figure prices are the widest content the card takes.
+  await mockApi(page, { signals: [{ ...SIGNAL, ticker: 'GOOGL', current_price: 1182.35, initial_stop: 1064.85 }] });
+  await page.goto('/#/Signals');
+  const plan = page.getByTestId('signal-plan-this-GOOGL');
+  await expect(plan).toBeVisible({ timeout: 10000 });
+  const card = page.locator('.rounded-2xl', { has: plan }).last();
+  const actions = [card.getByTestId('add-to-watchlist-btn'), plan, card.getByRole('button', { name: 'Dismiss' })];
+  // Boxes settle once the card's entrance animation has ended.
+  await expect(async () => {
+    const outer = await card.boundingBox();
+    for (const action of actions) {
+      await expect(action).toBeVisible();
+      expect(inside(await action.boundingBox(), outer)).toBe(true);
+    }
+    expect(outer.x).toBeGreaterThanOrEqual(0);
+    expect(outer.x + outer.width).toBeLessThanOrEqual(PHONE.width);
+  }).toPass({ timeout: 5000 });
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+});
+
+test('SC-PT-11: at 375 px every action of a Screener row is visible, inside its cell, with no page scroll', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await mockApi(page, { signals: [], screener: [screenerRow({ ticker: 'GOOGL', news_headline_count: 12 })] });
+  await page.goto('/#/Screener');
+  const plan = page.getByTestId('screener-plan-this-GOOGL');
+  await expect(plan).toBeAttached({ timeout: 10000 });
+  const cell = page.locator('td', { has: plan });
+  const actions = [
+    cell.getByRole('button', { name: '12' }), cell.getByRole('button', { name: 'Watchlist' }),
+    cell.getByRole('button', { name: 'Research' }), plan,
+  ];
+  for (const action of actions) {
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport({ ratio: 0.99 });
+    expect(inside(await action.boundingBox(), await cell.boundingBox())).toBe(true);
+  }
+  // Only the table's own container scrolled.
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => window.scrollX)).toBe(0);
 });
