@@ -27,11 +27,11 @@ Last Updated: 2026-12-30
 | ST-14 | positions.md §Trail Stop Action | Footnote covers profit and loss; `5d4b6424b` | AC1 to AC3: SC-TS-02 asserts the spec's wording, which has no multiplier number | Pass | None |
 | ST-15 | dashboard.md §1B | An answer of the wrong shape is a failed source; `5d4b6424b` | AC1 SC-TL-39, both themes; SC-TL-40 covers signals and market status | Pass | None |
 | ST-16 | position_lifecycle_states_registry.md 1.3; positions.md | `EXIT_ZONE_R_MULTIPLE = 2`, with the reason; `5d4b6424b` | AC1 decided by the user, in session, 2026-12-29. AC2 both specs name the source and the constant. AC3 check_strategy_copy.py --strict clean | Pass | None |
-| ST-17 | N/A (tooling) | A non-blocking page-size warning in CI and an ESLint rule for `grace_period` comparisons; `c73364d35` | AC1 test_check_page_size.py: names each file over 1,000 lines and exits 0; the CI job runs it on the PR. AC2 `npx eslint` on a probe file reported both comparisons; `src/` has none | Pass | None |
+| ST-17 | N/A (tooling) | A non-blocking page-size warning in CI and an ESLint rule for direct reads of `grace_period`; `c73364d35`, widened and run in CI from `77a547cd3` | AC1 test_check_page_size.py: names each file over 1,000 lines and exits 0; the CI job runs it on the PR. AC2 `check_grace_predicate_lint.mjs` probes six forms of read and two allowed forms; `src/` has none | Pass | None |
 
 **Checks:** AC coverage: every AC of ST-01 to ST-17 is named in its row · Frontend testing gate: Playwright IDs above for every observable AC; no staging run needed · Testing-gap consistency: none filed · Governance self-consistency: N/A · AI evidence: N/A
 
-**QA test coverage:** Scenarios run: full suite, CI run 52722815416 (head `45554eb5e`), which includes every `test_scenarios` path for this EPIC · Regression areas: Positions, Dashboard Today list and Card 3, Daily Position Monitor, Risk Dashboard, Performance reports · Known deviations: None found — all stories' deviation checks completed with nothing to file
+**QA test coverage:** Scenarios run: full suite, CI run 52728695738 (head `77a547cd3`), which includes every `test_scenarios` path for this EPIC · Regression areas: Positions, Dashboard Today list and Card 3, Daily Position Monitor, Risk Dashboard, Performance reports · Known deviations: None found — all stories' deviation checks completed with nothing to file
 
 ## DoQ Sign-Off
 
@@ -42,7 +42,7 @@ Last Updated: 2026-12-30
 - [x] Strategy values checked: ST-05, ST-07, ST-08, ST-09 — §6; ST-14 — §7.2; ST-16 — §9 (the 2R threshold is a display rule, not in `strategy_rules.md`)
 - Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
 - Date: 2026-12-30
-- Comments: Decisions relied on: Head of UX & Design (ST-07) and Product Owner (ST-10, ST-11), 2026-12-29; the user in session (ST-16), 2026-12-29. The Product Owner approved the protected `eslint.config.mjs` change (ST-17) in session, 2026-12-30. Three code-review findings were fixed before `5d4b6424b`. CI at `5d4b6424b` then failed on mocks that did not match the contract and on the Performance baseline; fixed in `5c948f3d3`, `898dcad44`, `7c2a21621` and `45554eb5e`. Final CI at `45554eb5e`: Playwright run 52722815416 and CI Pytest run 52722815275, both green. No post-merge ACs.
+- Comments: Decisions relied on: Head of UX & Design (ST-07) and Product Owner (ST-10, ST-11), 2026-12-29; the user in session (ST-16), 2026-12-29. The Product Owner approved the protected `eslint.config.mjs` change (ST-17) in session, 2026-12-30. Three code-review findings were fixed before `5d4b6424b`. CI at `5d4b6424b` then failed on mocks that did not match the contract and on the Performance baseline; fixed in `5c948f3d3`, `898dcad44`, `7c2a21621` and `45554eb5e`. The PR #2641 review (Director of Quality and Product Owner agents, both approved with comments) raised seven findings, all fixed in `77a547cd3`: grace badge wording "Day N of 10" (the user, in session, 2026-12-30); in-grace grid card text; `grace_period` lint rule widened and run in CI (Product Owner approved in session, 2026-12-30); Card 3 status filter; grace check failure line; `#C2410C` orange pills (Head of UX & Design, agent-mediated at the user's request); Calculate button spec text. Final CI at `77a547cd3`: Playwright run 52728695738 and CI Pytest run 52728695774, both green. No post-merge ACs.
 
 ## Merge Gate Confirmations
 
