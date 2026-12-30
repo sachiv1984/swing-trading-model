@@ -66,6 +66,12 @@ NOT_SHIPPED = {"returned_to_backlog", "deferred_at_planning"}
 ESC_HEADING = re.compile(r"^## (ESC-EXEC-\d{8}-\d+)\b", re.MULTILINE)
 SCENARIOS_RUN = re.compile(r"Scenarios run:(.*?)(?:·|$)", re.MULTILINE)
 FULL_SUITE_RUN = re.compile(r"\bfull\b.*?\bsuites?\b.*?\brun\W+\d{8,}\b", re.IGNORECASE)
+# File ending -> the words that name its suite. A full suite with none of them means every suite.
+SUITE_WORDS = {
+    ".py": re.compile(r"\b(backend|pytest)\b", re.IGNORECASE),
+    ".spec.js": re.compile(r"\b(playwright|e2e)\b", re.IGNORECASE),
+    ".test.js": re.compile(r"\b(jest|frontend)\b", re.IGNORECASE),
+}
 TIMESTAMP = re.compile(r"^\s*(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?)?(?!\d)")
 
 
@@ -132,11 +138,23 @@ def check_state(state: dict, escalations_md: str = None, index_epics=None) -> li
     return problems
 
 
+def _covered_by_full_run(file_name: str, runs: list) -> bool:
+    """True when one clause of "Scenarios run" gives a CI run of the full suite this file belongs to."""
+    for clause in (c for run in runs for c in run.split(";")):
+        m = FULL_SUITE_RUN.search(clause)
+        if not m or re.search(r"\bnot\b", m.group(), re.IGNORECASE):
+            continue
+        named = [ending for ending, words in SUITE_WORDS.items() if words.search(m.group())]
+        if not named or any(file_name.endswith(ending) for ending in named):
+            return True
+    return False
+
+
 def check_evidence_logs(state: dict, cycle_dir: Path) -> list:
     """One problem per merged EPIC whose log does not show that its scenario files ran."""
     problems = []
     for eid, epic in sorted((state.get("epics") or {}).items()):
-        files = sorted({Path(str(f).split("::")[0]).name for f in epic.get("test_scenarios") or []})
+        files = sorted({Path(re.split(r"::| \(", str(f))[0]).name for f in epic.get("test_scenarios") or []})
         if epic.get("pr_status") != "merged" or not files:
             continue
         name = Path(epic.get("qa_evidence_log") or f"qa_evidence_{eid}.md").name
@@ -147,9 +165,11 @@ def check_evidence_logs(state: dict, cycle_dir: Path) -> list:
             continue
         # A longer name that ends in this one (x-a.spec.js for a.spec.js) is another file.
         unnamed = [f for f in files if not re.search(rf"(?<![\w.-]){re.escape(f)}(?!\w)", log)]
-        if unnamed and not any(FULL_SUITE_RUN.search(run) for run in SCENARIOS_RUN.findall(log)):
+        runs = SCENARIOS_RUN.findall(log)
+        unnamed = [f for f in unnamed if not _covered_by_full_run(f, runs)]
+        if unnamed:
             problems.append(f"{eid}.test_scenarios: {name} does not name {unnamed}, and its \"Scenarios run\" gives no "
-                            "full-suite CI run ID (name each file, or write \"full suite, CI run <ID>\")")
+                            "CI run ID of their full suite (name each file, or write \"full suite, CI run <ID>\")")
     return problems
 
 

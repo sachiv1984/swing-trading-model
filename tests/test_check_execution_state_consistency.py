@@ -419,11 +419,29 @@ def test_a_longer_file_name_does_not_stand_in_for_a_shorter_one(tmp_path):
 @pytest.mark.parametrize("log", [
     "`tests/e2e/a.spec.js`, `test_b.py`, c.test.js\n" + _line("the files above"),
     _line("full suite, CI run 52728695738 (head `77a547cd3`)"),
-    _line("full backend suite at `4f3138be3`: CI run 52784935164 passed"),
+    _line("full backend suite at `4f3138be3`: CI run 52784935164 passed; full Playwright suite, CI run 52784935097; "
+          "full Jest suite, CI run 52784935098"),
     _line("full suite, [CI run 52728695738](https://example.invalid/runs/52728695738)"),
 ])
 def test_log_naming_every_file_or_a_full_run_passes(tmp_path, log):
     assert _log_problems(tmp_path, log) == []
+
+
+@pytest.mark.parametrize("run, unnamed", [
+    ("full suite not run; only b.spec.js, CI run 52728695738", ["a.spec.js", "c.test.js", "test_b.py"]),
+    ("full suite not run, b.spec.js in CI run 52728695738", ["a.spec.js", "c.test.js", "test_b.py"]),
+    ("full backend suite locally; b.spec.js, CI run 52728695738", ["a.spec.js", "c.test.js", "test_b.py"]),
+    ("full backend suite, CI run 52728695738", ["a.spec.js", "c.test.js"]),
+    ("full Playwright suite, CI run 52728695738", ["c.test.js", "test_b.py"]),
+])
+def test_a_full_run_covers_only_its_own_suite(tmp_path, run, unnamed):
+    problems = _log_problems(tmp_path, _line(run))
+    assert len(problems) == 1 and str(unnamed) in problems[0]
+
+
+def test_a_note_after_the_file_name_is_ignored(tmp_path):
+    log = "a.spec.js\n" + _line("the files above")
+    assert _log_problems(tmp_path, log, scenarios=["tests/e2e/a.spec.js (SC-A-01)"]) == []
 
 
 def test_only_merged_epics_with_scenarios_are_checked(tmp_path):
