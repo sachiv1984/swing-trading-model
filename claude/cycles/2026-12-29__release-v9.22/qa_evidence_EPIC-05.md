@@ -52,4 +52,4 @@ Last Updated: 2026-12-30
 - **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2643 at head `2cf6ef32f`; recorded in PR comment 8223017067
 - **Product Owner acceptance:** Product Owner (the user, human), given in the same answer and recorded in the same comment
 - **Merge:** PR #2643 at head `2cf6ef32f`, merged by Claude Code at the user's request in the same answer, under the account sachiv1984, 2026-12-30T13:51:42Z, merge commit `7359024c9`. CI on that head: 62 checks passed, 5 skipped
-- **P1/P2 found defects filed during this EPIC:** none
+- **P1/P2 found defects filed during this EPIC:** BLG-OPS-252 (P2, v9.23, recurring duties are missed) and BLG-SEC-56 (P2, v9.23, Alpaca key age unknown and paper key undocumented). Both were filed after the merge, from the API key audit of 2026-12-30, and were not caused by this EPIC; before the merge there were no P1/P2 defects. The user, who holds the Product Owner and Director of Quality roles, set both to P2 for v9.23 in session on 2026-12-30: planned work, nothing known to be exposed

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-30 (session — 2 new items added: BLG-OPS-251, BLG-QA-301; BLG-QA-241 updated); prior — 2026-12-30 (session — 1 new item added: BLG-SPEC-254); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` EPIC-03 — 1 new item added: BLG-BE-262); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (session — 2 new items added: BLG-OPS-252, BLG-SEC-56); prior — 2026-12-30 (session — 2 new items added: BLG-OPS-251, BLG-QA-301; BLG-QA-241 updated); prior — 2026-12-30 (session — 1 new item added: BLG-SPEC-254); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7539,6 +7539,35 @@ On 2026-12-30 one bug in the Performance page made the browser suite take 19 min
 
 ---
 
+### BLG-OPS-252 — Open an issue for every recurring duty when it falls due
+**Priority:** P2 (Medium)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner; Head of Specs Team
+**Source:** User request in session, after the first quarterly API key audit was found two months late; shape and priority ruled by the user — 2026-12-30
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.23
+
+**Problem**
+Recurring duties (key audits, monthly checks, quarterly reviews and re-runs) are written in separate documents, and most have nothing that says when one is due. The first API key audit was due 2026-10-24 and was missed until 2026-12-30. The quarterly Playwright and staging re-run was due 2026-12-22 and has no newer entry (`docs/testing/quarterly_playwright_staging_reseed_procedure.md`). Two workflows already open an issue for one duty each (`ai-output-sampling-reminder.yml`, `audit-cadence-reminder.yml`), but a duty without its own workflow is only remembered by chance.
+
+**Scope**
+- Search the documents for every recurring duty and put them in one list: name, owner, interval, last done, next due, and the document with the steps. The known ones include the API key audit and rotations, the AI usage review (due 2027-01-03), the AI output sample, the AI chat self-audit, hosting cost, dependency upgrades, log retention review, and the Playwright and staging re-run
+- A daily workflow opens one GitHub issue for each duty that falls due, with the owner and the steps; it never opens a second for the same due date
+- An issue closed without the new last-done date in the list is reopened
+- A Telegram message when a duty is overdue
+- Release Planning must put every due issue in the release, or record the Product Owner's decision to defer it with a new date (a governed prompt change, with its §6 steps)
+- Move the two existing reminder workflows onto the list, or record why one stays separate
+- A check that fails when a document sets a recurring duty that is not in the list
+
+**Acceptance Criteria**
+- Tests show: a duty due today opens one issue; a second run opens none; closing without a recorded date reopens it; recording the date moves the next due date on
+- An overdue duty sends one Telegram message, shown by a test and one live test run recorded in the executing cycle's QA evidence log
+- Every recurring duty found in the documents is in the list with an owner and a last-done date, or "never"
+- The list or the workflow cannot be read: the run fails and never reports that nothing is due
+- Release Planning's prompt names the step, and `OPERATIONAL_GUIDE.md` matches
+
+---
+
 ### BLG-BE-253 — GET /health always reports the AI journal as unavailable
 **Priority:** P3 (Low)
 **P3-tier:** parked
@@ -7917,6 +7946,32 @@ A clue from the user's endpoint test the same day (`POST /test/endpoints`, stagi
 **Acceptance Criteria**
 - A grep of `docs/ops`, `docs/security` and `docs/specs/api_contracts` for `ALPACA_API_KEY` or `ALPACA_API_SECRET` finds no instruction to set them
 - All five documents give the same rotation interval, with the decision dated
+
+---
+
+### BLG-SEC-56 — Rotate the Alpaca key and bring the paper trading key into the key documents
+**Priority:** P2 (Medium)
+**Type:** Security
+**Owner:** Cybersecurity & Trust Lead
+**Source:** User decision in session to rotate in the next release; paper key found by the API key audit of 2026-12-30 (`docs/ops/api_key_rotation_and_audit_schedule.md`, Audit Log) — 2026-12-30
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+Nobody knows when the Alpaca key was last rotated, so its next due date (2027-07-26) rests on an assumption. The code also reads a second pair, `ALPACA_PAPER_API_KEY` and `ALPACA_PAPER_SECRET_KEY`, to place paper trading orders, and no credential document lists it. The register also gives the main key wider use than the code makes of it (prices and news only), and names only Render as the store for the Telegram token, which GitHub Actions holds too.
+
+**Scope**
+- The owner rotates the main Alpaca key with `docs/ops/alpaca_key_rotation_policy.md`, and checks the key list and access in the Alpaca account and the bot settings in @BotFather (Human-Delegation)
+- The owner says whether the paper key is set on Render, production and staging. If it is, rotate it too
+- Add the paper key pair to the register, the credential inventory, the credential policy and the audit schedule, marked as set or not in use
+- Correct the main key's scope, the Telegram token's storage, and the last rotation dates in `credential_policy.md` §1
+- Add a test that fails when the backend reads a key, token or secret that the register does not list
+
+**Acceptance Criteria**
+- The new key's rotation date and next due date (12 months later) are in all five interval documents, and prices load in production after the old key is revoked, recorded in the executing cycle's QA evidence log
+- The paper key pair is in the register with its state on Render, as told by the owner
+- The two "part done" rows of the 2026-12-30 audit are completed
+- The test fails when a new, unlisted key name is read by the backend, checked by mutation
 
 ---
 
