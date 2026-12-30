@@ -8395,3 +8395,25 @@ Staging's settings row stores `fx_fee_rate` and `stamp_duty_rate` as 0.5. The co
 - Production's two rates are recorded in the QA evidence log of the cycle that executes the item
 
 ---
+
+### BLG-QA-304 — Stop `test_replay_router.py` breaking later tests when it imports the app first
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** QA / Test Reliability
+**Owner:** QA & Testing Owner
+**Source:** Found while running part of the backend suite for EPIC-07 (cycle `2026-12-29__release-v9.22`) — 2026-12-30
+**Effort:** S (1-3h)
+**Provisional-Target:** TBD
+
+**Problem**
+`tests/test_replay_router.py` imports `main` inside `real_database_imports()`. When no earlier test file has imported `main`, the app stays bound to the real `database` module, and later tests that expect the stubs try to reach a database. Running it before `tests/test_reports_integration.py` gives 41 failures; that file passes alone. Running the last third of the suite gave 53. The full suite passes in CI only because earlier files import `main` first, so a different CI split or a chosen subset can fail for no real reason.
+
+**Scope**
+- Make the import leave the stubbed app in place whatever the order
+- Check every other test file that uses `real_database_imports()` for the same effect
+
+**Acceptance Criteria**
+- `pytest tests/test_replay_router.py tests/test_reports_integration.py` passes
+- Each other test file that uses `real_database_imports()` passes when run directly before `tests/test_reports_integration.py`
+
+---
