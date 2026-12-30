@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-12-30 (first quarterly audit recorded, two months late; Alpaca and Telegram account checks still open); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-11-11 (ST-11, EPIC-04, v9.16 — Claude / Anthropic row: rotated 2026-11-11, next rotation due 2027-10-28, BLG-OPS-214); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-30 (the owner deferred the open audit checks to BLG-SEC-56, v9.23); prior — 2026-12-30 (first quarterly audit recorded, two months late; Alpaca and Telegram account checks still open); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior history retained — see prior entries in version control
 **Cycle:** 2026-07-24__release-v7.8 (ST-07 — BLG-SEC-20)
 
 ---
@@ -49,13 +49,13 @@ Distinct from rotation (which replaces a credential value), the audit is a light
 | Date | Key Type | Finding | Action Taken |
 |------|----------|---------|--------------|
 | 2026-11-06 | Claude / Anthropic | Six-month scope audit: used only by the six live AI endpoints; one key; rotation overdue; a second copy sat in a GitHub secret (`docs/security/anthropic_api_key_scope_audit_2026-11-06.md`). Added to this log on 2026-12-30 | Key rotated 2026-11-11 (`BLG-OPS-214`); the copy is no longer in GitHub Actions |
-| 2026-12-30 | Alpaca (`APCA_*`) — **part done** | In use: prices and news only. The code sends this key to `data.alpaca.markets` and nowhere else, so the register's "place/cancel orders" is wider than the code needs. **A second Alpaca key pair, `ALPACA_PAPER_API_KEY` and `ALPACA_PAPER_SECRET_KEY`, is read by `alpaca_paper_sync_service.py` to place paper orders and is in no credential document.** No Alpaca key is in GitHub Actions | Open for the owner: key list and access in the Alpaca account, and whether the paper key is set on Render |
+| 2026-12-30 | Alpaca (`APCA_*`) — **part done** | In use: prices and news only. The code sends this key to `data.alpaca.markets` and nowhere else, so the register's "place/cancel orders" is wider than the code needs. **A second Alpaca key pair, `ALPACA_PAPER_API_KEY` and `ALPACA_PAPER_SECRET_KEY`, is read by `alpaca_paper_sync_service.py` to place paper orders and is in no credential document.** No Alpaca key is in GitHub Actions | Open for the owner: key list and access in the Alpaca account, and whether the paper key is set on Render. Tracked by `BLG-SEC-56` |
 | 2026-12-30 | Claude / Anthropic | In use by the same AI services. No workflow reads it and no GitHub secret holds it. Scope as read in the console on 2026-12-23 (register entry 3) | None |
-| 2026-12-30 | Telegram — **part done** | In use, to send messages only. The token is on Render and also in a GitHub Actions secret, which the scheduled alerts need; the register names Render only | Open for the owner: bot settings in @BotFather. The register's storage row needs the second location |
+| 2026-12-30 | Telegram — **part done** | In use, to send messages only. The token is on Render and also in a GitHub Actions secret, which the scheduled alerts need; the register names Render only | Open for the owner: bot settings in @BotFather. The register's storage row needs the second location. Tracked by `BLG-SEC-56` |
 | 2026-12-30 | Yahoo Finance | Still no key: no Yahoo credential is read by the code | None |
 | 2026-12-30 | Gemini | Still no key: no Google package or credential in the code | None |
 
-**About the 2026-12-30 audit:** due 2026-10-24, done late because nothing prompted it. Steps 1 to 3 were checked by Claude Code against the code, the workflows and the names (not values) of the repository's secrets. A gitleaks scan of the whole git history the same day found no keys. Render's stored settings and the provider accounts were not visible to it. The Alpaca and Telegram rows are complete once the owner has made the two account checks. **Next audit due:** 2027-03-30.
+**About the 2026-12-30 audit:** due 2026-10-24, done late because nothing prompted it. Steps 1 to 3 were checked by Claude Code against the code, the workflows and the names (not values) of the repository's secrets. A gitleaks scan of the whole git history the same day found no keys. Render's stored settings and the provider accounts were not visible to it. The Alpaca and Telegram rows are complete once the owner has made the two account checks. The owner could not make them on 2026-12-30 and chose to do them, with the Render check for the paper key, as part of the audit; `BLG-SEC-56` (v9.23) carries all three, so **this audit stays open until then**. **Next audit due:** 2027-03-30.
 
 ---
 
