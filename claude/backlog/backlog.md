@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-29__release-v9.22` EPIC-03 — 1 new item added: BLG-BE-262); prior — 2026-12-29 (session — 3 new items added: BLG-FE-380, BLG-FE-381, BLG-FE-382; decisions recorded on BLG-FE-274 and BLG-SPEC-246); prior — 2026-12-29 (7 met items marked complete for the next `groom backlog`, Product Owner confirmed); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (session — 1 new item added: BLG-SPEC-254); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` EPIC-03 — 1 new item added: BLG-BE-262); prior — 2026-12-29 (session — 3 new items added: BLG-FE-380, BLG-FE-381, BLG-FE-382; decisions recorded on BLG-FE-274 and BLG-SPEC-246); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8153,5 +8153,27 @@ The notes of 14 v9.21 stories say that the first-time-right check was recorded a
 **Acceptance Criteria**
 - `alerts_endpoints.md` states no email delivery as current or required behaviour, and `DEV-ST04-01` is Resolved
 - ADR-003 carries the dated amendment
+
+---
+
+### BLG-SPEC-254 — Correct the currency of `initial_stop` in the positions contract
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Spec Debt
+**Owner:** API Contracts & Documentation Owner
+**Source:** Found while reading a `GET /positions` response with the user after the EPIC-03 merge (`2026-12-29__release-v9.22`); filed with the user's approval — 2026-12-30
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.23
+
+**Problem**
+`position_endpoints.md` says the `initial_stop` field of `GET /positions` is in GBP. The API returns it in the share's native currency (USD for US, GBP for UK), as `data_model.md`, `metrics_definitions.md` and the contract's own example say. No current figure is wrong, but someone relying on that line could convert the stop twice. BLG-BE-103 (v8.9) fixed a similar stop-currency defect.
+
+**Scope**
+- Correct the `initial_stop` row in `position_endpoints.md` and add a version row
+- Check that the currency given for the other stop and price fields in that table matches `get_positions_with_prices()`
+
+**Acceptance Criteria**
+- The row says native currency: USD for US, GBP for UK
+- Each stop and price field in the table states the currency the code returns, with the check recorded in the QA evidence log of the cycle that executes the item
 
 ---
