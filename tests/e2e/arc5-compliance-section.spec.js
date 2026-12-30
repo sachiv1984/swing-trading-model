@@ -499,10 +499,9 @@ test.describe('SC-ARC5-13 — Low-trade-volume advisory reliability clause and p
     const firstCardTitle = page.getByText('Red Flag Events/Week');
     await expect(firstCardTitle).toBeVisible({ timeout: 8000 });
 
-    const advisoryBox = await advisory.boundingBox();
-    const cardBox = await firstCardTitle.boundingBox();
-    expect(advisoryBox).not.toBeNull();
-    expect(cardBox).not.toBeNull();
-    expect(advisoryBox.y).toBeLessThan(cardBox.y);
+    // Read together: the ?section= jump can scroll the page between two reads.
+    const card = await firstCardTitle.elementHandle();
+    const above = await advisory.evaluate((el, title) => el.getBoundingClientRect().top < title.getBoundingClientRect().top, card);
+    expect(above).toBe(true);
   });
 });
