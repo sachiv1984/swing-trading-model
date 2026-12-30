@@ -98,5 +98,5 @@ def test_stop_time_date_uses_the_utc_date():
 def test_prompt_versions_bumped_for_st08():
     from services import ai_service
     # Briefing v1.3 was ST-02/ST-03 (v9.12) and chat v1.2 ST-19 (v9.13); both bumped by ST-39 (v9.18).
-    assert ai_service.BRIEFING_PROMPT_VERSION == "v1.5"  # ST-15 (v9.20) bump: native $ for US
-    assert ai_service.CHAT_PROMPT_VERSION == "v1.5"  # ST-15 (v9.20) bump
+    assert ai_service.BRIEFING_PROMPT_VERSION == "v1.6"  # ST-79 (v9.22) bump: native $ for US
+    assert ai_service.CHAT_PROMPT_VERSION == "v1.6"  # ST-79 (v9.22) bump

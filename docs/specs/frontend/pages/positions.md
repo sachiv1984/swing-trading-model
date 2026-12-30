@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.47
-**Last Updated:** 2026-12-30 (ST-07, ST-08, EPIC-01, v9.22, PR #2641 review — the GRACE badge reads "Day N of 10"; the grid card explains an in-grace price below the stop); prior — 2026-12-30 (ST-09, EPIC-01, v9.22, BLG-SPEC-235 — §Last Reviewed Column: a position whose grace has ended is highlighted when its review is overdue); prior — 2026-12-29 (v9.22 design gate — stop distance basis, tier 4 order, warning strip, grace view, trail footnote, Exit Zone threshold, chat breach note); prior history retained — see prior entries in version control
+**Version:** 2.48
+**Last Updated:** 2026-12-30 (ST-79, EPIC-06, v9.22, BLG-AI-51 — chat breach note: wording confirmed, and when it shows); prior — 2026-12-30 (ST-07, ST-08, EPIC-01, v9.22, PR #2641 review — the GRACE badge reads "Day N of 10"; the grid card explains an in-grace price below the stop); prior — 2026-12-30 (ST-09, EPIC-01, v9.22, BLG-SPEC-235 — §Last Reviewed Column: a position whose grace has ended is highlighted when its review is overdue); prior — prior history retained — see prior entries in version control
 **Design Source (v2.45 additions):** docs/design/2026-12-29__release-v9.22/positions-stop-cells/decision_record.md, docs/design/2026-12-29__release-v9.22/grace-and-warning-strip/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
@@ -31,6 +31,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.48 | 2026-12-30 | (ST-79, EPIC-06, v9.22, BLG-AI-51) §App-Written Notes: breach note wording confirmed (`DEL-20261230-02`); when the answer names no ticker, the position the question names is used; no note while a split is unconfirmed. |
 | 2.47 | 2026-12-30 | PR #2641 review. (ST-08, BLG-SPEC-234) The GRACE badge, its tooltip and its `aria-label` read "Day N of 10", as the grace view counts; the user, in session, 2026-12-30. (ST-07, BLG-SPEC-233) §Trailing Stop Column, Grid View: in grace, no breach icon; the card shows the Action needed text. (ST-11, BLG-SPEC-244) §Warning Strip: a failed line when neither grace source answers. (ST-05) Breach badge and STOP REACHED pill are `#C2410C` for AA contrast; Head of UX & Design, agent-mediated at the user's request, 2026-12-30. |
 | 2.46 | 2026-12-30 | (ST-09, EPIC-01, v9.22, BLG-SPEC-235) §Last Reviewed Column suppression no longer covers ended grace, because the grace view no longer lists it. Follows from v2.45; found in code review. |
 | 2.45 | 2026-12-29 | v9.22 design gate. (ST-06) §Stop Distance: `stop_distance_pct` on the native basis, as the Risk Dashboard; the breach test is unchanged. (ST-07) §Urgency Order: in-grace positions at or below their stop come first in tier 4, with their own Action needed text. (ST-08, ST-09) §Grace Period View: lists only in-grace positions; one day convention; row ID per position; the last-day sentence. (ST-10, ST-11) §Warning Strip: only stale data is a warning; failed drawdown and concentration checks say so with Retry. (ST-14) Trail footnote covers a loss. (ST-16) Exit Zone stays a fixed 2R. (ST-79) §App-Written Notes: breach note |
@@ -989,11 +990,11 @@ The rating is stored server-side against the answer and feeds the Response Accep
 
 `POST /ai/chat` returns `response` (model text only) and `response_notes` (`[{kind, text}]`, kind `stop_time`, `stop_breach` or `withheld`). Under the answer bubble's model text, each note is its own line (`data-testid="ai-app-note"`, `data-kind`): an `Info` icon (`aria-hidden`), "**Added by the app:**", then the text, `text-xs text-app-muted`. A withheld answer has an empty `response` and shows only its note. The withheld wording is ruled by the AI Compliance & Governance Officer (design record §5). The same `AppNote` component is used on the Dashboard briefing card (`dashboard.md` §5).
 
-**Breach note (v2.45, ST-79, BLG-AI-51).** A third kind, `stop_breach`, shows when an answer names a position whose stored price is at or below its stop and the answer does not say so:
+**Breach note (v2.45, ST-79, BLG-AI-51).** A third kind, `stop_breach`, shows when an answer names a position whose stored price is at or below its stop and the answer does not say so. When the answer names no ticker, the position the question names is used:
 - After grace: "{TICKER}'s price is at or below its stop."
 - In grace: "{TICKER}'s price is at or below its stop. Stops are not enforced during the grace period."
 
-One note per position, before any stop-time note. None on a withheld answer. The AI Compliance & Governance Officer confirms the wording in-story. Design source: `docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md` §2.
+One note per position, before any stop-time note. None on a withheld answer, or while a split is unconfirmed. Wording confirmed by the AI Compliance & Governance Officer, 2026-12-30 (`DEL-20261230-02`). Design source: `docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md` §2.
 
 ### Stateless per request
 

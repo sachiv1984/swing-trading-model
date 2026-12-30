@@ -5,6 +5,7 @@
  *   SC-AAN-01: the briefing shows model text and each note on its own "Added by the app:" line, in order
  *   SC-AAN-02: a withheld summary or action shows only its note
  *   SC-AAN-03: the briefing card's Ask the AI answer and the chat widget show notes, including withheld
+ *   SC-AAN-05: the chat widget and the briefing card show a breach note above the stop-time note (ST-79, v9.22)
  *   SC-AAN-04: no note line with empty or missing notes lists
  *   Each note surface has an axe colour-contrast scan, in the dark and light themes.
  *
@@ -18,6 +19,7 @@ const AxeBuilder = require('@axe-core/playwright').default;
 
 const API = 'http://localhost:8000';
 const STOP = { kind: 'stop_time', text: 'NVDA stop last recalculated 2026-12-21 22:30 UTC.' };
+const BREACH = { kind: 'stop_breach', text: "NVDA's price is at or below its stop. Stops are not enforced during the grace period." };
 const OUTSIDE = { kind: 'ticker_outside_context', text: "ZZZ is not one of your open positions or today's top signals." };
 const withheld = (text) => ({ kind: 'withheld', text });
 const SUMMARY_WITHHELD = withheld("The AI summary isn't shown because it didn't pass the strategy-advice check. Select Regenerate for a new summary.");
@@ -116,6 +118,20 @@ for (const theme of ['dark', 'light']) {
       await expect(answer).toContainText('NVDA is close to its stop.');
       await expect(notes(answer)).toHaveText(line(STOP));
       await expectNoContrastViolation(page);
+    });
+
+    test(`SC-AAN-05 (${theme}): a breach note shows above the stop-time note`, async ({ page }) => {
+      await stub(page, { chat: { response_notes: [BREACH, STOP] } });
+      await askWidget(page);
+      const panel = page.getByTestId('ai-chat-panel');
+      await expect(notes(panel)).toHaveText([line(BREACH), line(STOP)]);
+      await expect(notes(panel).first()).toHaveAttribute('data-kind', 'stop_breach');
+      await expectNoContrastViolation(page);
+
+      await openBriefing(page);
+      await page.getByTestId('briefing-chat-input').fill('How is NVDA doing?');
+      await page.getByTestId('briefing-chat-send').click();
+      await expect(notes(page.getByTestId('briefing-chat-response'))).toHaveText([line(BREACH), line(STOP)]);
     });
 
     for (const [name, chat, answerCount, note] of [

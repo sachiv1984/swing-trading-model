@@ -2,7 +2,8 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.75.0
+  version: 3.76.0
+  # v3.76.0 (2026-12-30, ST-79, EPIC-06, v9.22, BLG-AI-51): AiAppNotes kind gains stop_breach (POST /ai/chat). No new path.
   # v3.75.0 (2026-12-30, ST-75, EPIC-05, v9.22, BLG-OPS-247): POST /ops/purge-audit-logs gains
   # ai_output_boundary_samples_rows_deleted. No new path.
   # v3.74.0 (2026-12-30, ST-21/ST-22/ST-28, EPIC-02, v9.22): POST /reports/monthly-pnl/narrative gains kept_previous;
@@ -7571,7 +7572,7 @@ components:
         properties:
           kind:
             type: string
-            enum: [stop_time, ticker_outside_context, withheld]
+            enum: [stop_time, stop_breach, ticker_outside_context, withheld]
           text:
             type: string
 

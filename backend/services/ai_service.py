@@ -90,8 +90,8 @@ MODEL_BRIEFING = CLAUDE_SONNET_4_6
 # Briefing v1.5 / chat v1.4 (ST-15, BLG-AI-42, v9.20): each position's price
 # and stop carry the market's own symbol ($ for US), not "£"; the chat also
 # gets the market regime and a labelled risk-off flag in place of "risk_off=".
-BRIEFING_PROMPT_VERSION = "v1.5"
-CHAT_PROMPT_VERSION = "v1.5"
+BRIEFING_PROMPT_VERSION = "v1.6"
+CHAT_PROMPT_VERSION = "v1.6"
 # Journal summary v1.0 (ST-06, BLG-OPS-183, v9.12): first recorded version of
 # the existing, unchanged prompt, now that its calls are logged to
 # claude_audit_log.
@@ -227,13 +227,17 @@ def _stop_time_date(position: dict) -> Optional[str]:
     return _as_utc(ts).strftime("%Y-%m-%d")
 
 
-def _ticker_in(ticker: str, sentence: str) -> bool:
-    """Whole-word match of the ticker's normalised form, with or without a
+def _ticker_matches(ticker: str, sentence: str) -> list:
+    """Whole-word matches of the ticker's normalised form, with or without a
     ".L" suffix (ST-15): a held `VOD.L` is cited by "VOD" and the reverse."""
     bare = _normalise_ticker(ticker)
     if not bare:
-        return False
-    return re.search(rf"(?<![A-Za-z0-9.]){re.escape(bare)}(?:\.L)?(?![A-Za-z0-9])", sentence) is not None
+        return []
+    return list(re.finditer(rf"(?<![A-Za-z0-9.]){re.escape(bare)}(?:\.L)?(?![A-Za-z0-9])", sentence))
+
+
+def _ticker_in(ticker: str, sentence: str) -> bool:
+    return bool(_ticker_matches(ticker, sentence))
 
 
 def _stop_time_present(text: str, position: dict) -> bool:
@@ -250,7 +254,8 @@ def _stop_time_present(text: str, position: dict) -> bool:
 def _app_note(kind: str, text: str) -> dict:
     """One code-written note, returned beside the model text it belongs to and
     never inside it (ST-08, BLG-UX-07, v9.21; ai_endpoints.md §App-written
-    notes). kind: stop_time, ticker_outside_context or withheld."""
+    notes). kind: stop_time, stop_breach, ticker_outside_context or
+    withheld."""
     return {"kind": kind, "text": text}
 
 
@@ -311,6 +316,155 @@ def _missing_stop_time_notes(text, positions: list, endpoint: str, field: str,
     except Exception:
         logger.error("stop-time check failed for %s %s; response returned unchanged", endpoint, field, exc_info=True)
         return [], "error"
+
+
+# ─── ST-79 (BLG-AI-51, v9.22): stop breaches, in the briefing and the chat ─
+
+def _price_and_stop(position: dict) -> tuple:
+    """(price, stop) in the market's own currency; 0.0 for one not stored."""
+    return (float(position.get("current_price") or 0),
+            float(position.get("current_stop") or position.get("initial_stop") or 0))
+
+
+def _stop_breach(position: dict) -> Optional[str]:
+    """"grace" (days 0-9: the stop is not enforced, strategy_rules.md §6.2) or
+    "breached" when the stored price is at or below the stop, else None. None
+    too while a split is unconfirmed: the two are then on different share
+    bases, and no stop exit applies (§9.1)."""
+    price, stop = _price_and_stop(position)
+    if position.get("split_pending") or not (0 < price <= stop):
+        return None
+    return "grace" if live_holding_days(position) < GRACE_PERIOD_DAYS else "breached"
+
+
+def _stop_breach_label(position: dict) -> Optional[str]:
+    """The breach as the briefing's and the chat's data both word it."""
+    state = _stop_breach(position)
+    if state == "grace":
+        left = GRACE_PERIOD_DAYS - live_holding_days(position)
+        return f"STOP BREACH (grace {left}d remaining — stop not enforced, do not force exit yet)"
+    return "STOP BREACH" if state else None
+
+
+def _stop_gap_label(position: dict, symbol: str) -> str:
+    """The gap between price and stop, computed here so that the chat never
+    works out its own: "price is $12.30 (3.1% of the stop) above its stop"."""
+    price, stop = _price_and_stop(position)
+    if position.get("split_pending"):
+        return "gap to stop not available until the detected split is confirmed"
+    if price <= 0 or stop <= 0:
+        return "gap to stop not available"
+    if price == stop:
+        return "price is exactly at its stop"
+    gap = abs(price - stop)
+    return (f"price is {symbol}{gap:.2f} ({gap / stop * 100:.1f}% of the stop) "
+            f"{'above' if price > stop else 'below'} its stop")
+
+
+# Wording that says a price reached its stop. Not "near", "above" or "close
+# to", nor a bare "at the stop" ("exits happen at the stop").
+_TO_STOP = r"\s+(?:(?:its|their|the|your|that|a|trailing|current|initial|own|[A-Z][\w.]*'s|[$£]?\d[\d.,]*)\s+){0,3}stops?\b"
+_SAYS_BREACH_RE = re.compile(
+    r"\bbreach(?:ed|es|ing)?\b"
+    rf"|\b(?:below|beneath|through|past|hit|crossed|reached|touched|triggered){_TO_STOP}"
+    rf"|(?:\b(?:is|are|trad(?:es|ing)|sits?|now|currently|exactly|right|price)|[$£]\d[\d.,]*)\s+(?:at|under){_TO_STOP}"
+    r"|\bstops?\s+(?:(?:has|have|had|was|were|is|are|been|already)\s+){0,3}(?:hit|crossed|reached|triggered)\b",
+    re.IGNORECASE)
+# Wording around it that makes it a denial, a condition or a past event. The
+# note is then added.
+_NOT_A_BREACH_BEFORE_RE = re.compile(
+    r"(?:\b(?:not|no|never|none|nor|cannot|without|if|unless|until|should|would|could|may|might|when|whether|above|near"
+    r"|any|approach\w*|avoid\w*|toward\w*|potential|possible|out\s+of|risk\s+of|clos(?:e|er|ing)\s+(?:to|in))\b|n't\b)"
+    r"[^,;:]{0,40}$", re.IGNORECASE)
+_NOT_A_BREACH_AFTER_RE = re.compile(
+    r"[^;:]{0,60}?\b(?:recover\w*|no\s+longer|(?:not|never)\s+(?:yet\s+)?(?:occurred|happened|taken\s+place"
+    r"|been\s+(?:hit|breached|reached|crossed|triggered)))\b", re.IGNORECASE)
+_TICKER_LIST_GAP_RE = re.compile(r"(?:'s)?(?:\s*\([A-Z]{2}\))?(?:\s*,)?\s*(?:(?:and|or|&)\s+)?")
+_ABOUT_NEXT_TICKER_RE = re.compile(r"\s+(?:on|in|for|at|of)\s+(?:the\s+)?")
+
+
+def _breach_wording(sentence: str) -> list:
+    """The matches in `sentence` that state a breach."""
+    return [m for m in _SAYS_BREACH_RE.finditer(sentence)
+            if not _NOT_A_BREACH_BEFORE_RE.search(sentence[:m.start()])
+            and not _NOT_A_BREACH_AFTER_RE.match(sentence, m.end())]
+
+
+def _tickers_named(sentence: str, tickers: list) -> list:
+    """(start, end, ticker) of each ticker named, in order; the ticker is None
+    for one that is not held."""
+    named = [(m.start(), m.end(), t) for t in tickers for m in _ticker_matches(t, sentence)]
+    named += [(m.start(), m.end(), None) for m in _TICKER_TOKEN_RE.finditer(sentence)
+              if not _is_non_ticker(m, sentence) and not any(a < m.end() and m.start() < b for a, b, _ in named)]
+    return sorted(named, key=lambda n: n[:2])
+
+
+def _tickers_said_breached(text: str, tickers: list) -> set:
+    """The held tickers the text says are at or past their stop. In a sentence
+    naming several, the wording belongs to the ticker (or list of tickers)
+    just before it, unless "on <TICKER>" follows it or none comes before; in
+    one naming none, to the last ticker named. When unsure a ticker is left
+    out, and gets the note."""
+    said, last = set(), None
+    for sentence in _SENTENCE_SPLIT_RE.split(text):
+        named = _tickers_named(sentence, tickers)
+        for m in _breach_wording(sentence):
+            before = [n for n in named if n[1] <= m.start()][::-1]
+            after = [n for n in named if n[0] >= m.end()]
+            follows = after and _ABOUT_NEXT_TICKER_RE.fullmatch(sentence[m.end():after[0][0]])
+            run = after if follows or not before else before
+            if not run:
+                said.add(last)
+                continue
+            said.add(run[0][2])
+            for a, b in zip(run, run[1:]):
+                first, second = sorted((a, b), key=lambda n: n[:2])
+                if not _TICKER_LIST_GAP_RE.fullmatch(sentence[first[1]:second[0]]):
+                    break
+                said.add(b[2])
+        if named:
+            last = named[-1][2]
+    return said - {None}
+
+
+def _stop_breach_notes(text, positions: list, focus_ticker: Optional[str] = None,
+                       question: Optional[str] = None) -> list:
+    """One stop_breach note for each ticker with a breached position that the
+    chat answer is about without saying so. It is about every held ticker it
+    names. When it names no ticker at all, it is about `focus_ticker`
+    (context.ticker), or else the held tickers the question names. Wording
+    ruled in DEL-20261230-02. Fails open."""
+    if not isinstance(text, str) or not text:
+        return []
+    try:
+        plain = without_marks(text).replace("\u2019", "'")
+        rows = {}  # two open positions can share a ticker
+        for p in positions or []:
+            if _normalise_ticker(p.get("ticker")):
+                rows.setdefault(_normalise_ticker(p["ticker"]), []).append(p)
+        held = {n: ps[0]["ticker"] for n, ps in rows.items()}
+        about = {t for t in held.values() if _ticker_in(t, plain)}
+        if about or any(_tickers_named(s, []) for s in _SENTENCE_SPLIT_RE.split(plain)):
+            said = _tickers_said_breached(plain, list(held.values()))
+        else:
+            focus = held.get(_normalise_ticker(focus_ticker))
+            about = {focus} if focus else {t for t in held.values() if _ticker_in(t, question or "")}
+            # "It is below its stop" says so only when one position is asked about.
+            said = about if len(about) == 1 and any(_breach_wording(s) for s in _SENTENCE_SPLIT_RE.split(plain)) else set()
+        notes = []
+        for n, ticker in held.items():
+            states = {_stop_breach(p) for p in rows[n]} - {None}
+            if not states or ticker not in about or ticker in said:
+                continue
+            state = "breached" if "breached" in states else "grace"
+            logger.warning("stop-breach check: endpoint=POST /ai/chat ticker=%s state=%s action=note_added "
+                           "prompt_version=%s", ticker, state, CHAT_PROMPT_VERSION)
+            notes.append(_app_note("stop_breach", f"{ticker}'s price is at or below its stop."
+                                   + (" Stops are not enforced during the grace period." if state == "grace" else "")))
+        return notes
+    except Exception:
+        logger.error("stop-breach check failed; answer returned without its note", exc_info=True)
+        return []
 
 
 def _stop_time_check_result(outcomes) -> str:
@@ -565,11 +719,8 @@ def _withheld_action_note(action: dict, positions: list) -> str:
         held = [p for p in positions if _normalise_ticker(p.get("ticker")) == ticker and not p.get("split_pending")]
         if any(p.get("risk_off_exit") for p in held):
             return BRIEFING_EXIT_RISK_OFF
-        for p in held:
-            stop = float(p.get("current_stop") or p.get("initial_stop") or 0)
-            price = float(p.get("current_price") or 0)
-            if live_holding_days(p) >= GRACE_PERIOD_DAYS and 0 < price <= stop:
-                return BRIEFING_EXIT_STOP
+        if any(_stop_breach(p) == "breached" for p in held):
+            return BRIEFING_EXIT_STOP
     return BRIEFING_ACTION_WITHHELD
 
 
@@ -783,19 +934,10 @@ def generate_daily_briefing() -> dict:
             price = p.get("current_price", 0) or 0
             stop = p.get("current_stop") or p.get("initial_stop") or 0
             pnl_pct = p.get("pnl_pct", 0) or 0
-            # ST-12 (BLG-BE-153, v9.11): live calendar days, not the stored column.
-            holding_days = live_holding_days(p)
             risk_off = bool(p.get("risk_off_exit", False))
-            # §6.2: days 0-9 are grace, the entry day included (BLG-BE-252).
-            grace = holding_days < GRACE_PERIOD_DAYS
-            grace_days_left = max(0, GRACE_PERIOD_DAYS - holding_days) if grace else None
-            breach = stop > 0 and price > 0 and price <= stop
-            alerts = []
-            if breach:
-                if grace:
-                    alerts.append(f"STOP BREACH (grace {grace_days_left}d remaining — do not force exit yet)")
-                else:
-                    alerts.append("STOP BREACH")
+            # Live calendar days, the entry day included (BLG-BE-153, BLG-BE-252).
+            breach = _stop_breach_label(p)
+            alerts = [breach] if breach else []
             if risk_off:
                 alerts.append("RISK-OFF-EXIT-FLAGGED")
             alert_str = f" [{', '.join(alerts)}]" if alerts else ""
@@ -1106,10 +1248,12 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
             price = p.get("current_price", 0) or 0
             stop = p.get("current_stop") or p.get("initial_stop") or 0
             pnl = p.get("pnl", 0) or 0
+            breach = _stop_breach_label(p)  # ST-79: the briefing's own wording
             context_lines.append(
                 f"  {ticker} ({market}): price {sym}{price:.2f}, stop {sym}{stop:.2f} "
                 f"({_stop_recalculated_label(p)}), "
-                f"P&L £{pnl:+.0f}, {_risk_off_flag_line(p)}"
+                f"P&L £{pnl:+.0f}, {_risk_off_flag_line(p)}; {_stop_gap_label(p, sym)}"
+                f"{f' [{breach}]' if breach else ''}"
             )
 
     latest_date = None
@@ -1139,6 +1283,10 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
         "Do not fabricate data. Your responses are advisory only — you cannot execute trades. "
         "Whenever you mention a position's stop or a stop breach, state when that stop was last "
         "recalculated, using the time given for that position in the snapshot. "
+        # ST-79 (BLG-AI-51, v9.22)
+        "If a position is marked STOP BREACH, say that its price is at or below its stop whenever you mention "
+        "that position, and if it is in its grace period, that stops are not enforced yet. "
+        "Give the gap between a price and its stop only as the snapshot states it: never calculate one yourself. "
         "Do not suggest changing stops, position sizing, setups or any other strategy setting. "
         # ST-78 (BLG-AI-46, v9.22): the rule's answer, never the assistant's own.
         "If the user asks whether to exit, buy or hold, report what the strategy rule says and whether the "
@@ -1201,6 +1349,8 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
                                                           CHAT_PROMPT_VERSION,
                                                           focus_ticker=(context_opts or {}).get("ticker"))
                 result_value = _with_regenerate_result(_stop_time_check_result([outcome]), attempt)
+                if model_answered:
+                    notes = _stop_breach_notes(content, positions, (context_opts or {}).get("ticker"), question) + notes
 
             answer_id = None
             try:

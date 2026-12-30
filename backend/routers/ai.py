@@ -175,7 +175,7 @@ def check_endpoint_anomalies():
 
 class AppNote(BaseModel):
     """Code-written text about an AI field (ST-08, BLG-UX-07, v9.21)."""
-    kind: Literal["stop_time", "ticker_outside_context", "withheld"]
+    kind: Literal["stop_time", "stop_breach", "ticker_outside_context", "withheld"]
     text: str
 
 

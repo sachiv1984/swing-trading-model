@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.53
-**Last Updated:** 2026-12-30 (ST-78, EPIC-06, v9.22, BLG-AI-46 — chat reports what the rule says when asked whether to exit, buy or hold); prior — 2026-12-30 (ST-77, EPIC-06, v9.22, BLG-AI-43 — §13.2 trading-change check rebuilt on a sentence and clause split); prior — 2026-12-29 (ST-51, EPIC-03, v9.22, BLG-BE-206 — `GET /ai/journal-summary/history` returns `trade_ids` as documented); prior history retained — see prior entries in version control
+**Version:** 1.54
+**Last Updated:** 2026-12-30 (ST-79, EPIC-06, v9.22, BLG-AI-51 — chat states stop breaches and the gap to the stop; `stop_breach` note); prior — 2026-12-30 (ST-78, EPIC-06, v9.22, BLG-AI-46 — chat reports what the rule says when asked whether to exit, buy or hold); prior — 2026-12-30 (ST-77, EPIC-06, v9.22, BLG-AI-43 — §13.2 trading-change check rebuilt on a sentence and clause split); prior — prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -200,6 +200,7 @@ No request body required.
 | `kind` | Written when | `text` |
 |--------|--------------|--------|
 | `stop_time` | Check 2: the field cites a stop without its recalculation time. One note per ticker | `<TICKER> stop last recalculated YYYY-MM-DD HH:MM UTC.` or `<TICKER> stop not recalculated since entry.` |
+| `stop_breach` | *(v1.54, chat only)* The answer is about a position whose stored price is at or below its stop and does not say so. One note per position, before any `stop_time` note | `<TICKER>'s price is at or below its stop.`, followed in grace (days 0–9) by ` Stops are not enforced during the grace period.` |
 | `ticker_outside_context` | Check 3: the summary names a ticker outside the context. After any `stop_time` notes | `<TICKER> is not one of your open positions or today's top signals.` or `<T1>, <T2> are not among your open positions or today's top signals.` |
 | `withheld` | Check 4: the field's text was withheld. The field is `""` and this is its only note | The withheld text given in check 4 |
 
@@ -331,7 +332,7 @@ Content-Type: application/json
 | Field | Type | Description |
 |-------|------|-------------|
 | `response` | string | AI-generated answer grounded in live portfolio state: model text, or a fixed fallback message. `""` when withheld (§13.2 check below). |
-| `response_notes` | array | *(v1.45)* Code-written notes for `response` (`POST /ai/daily-briefing` §App-written notes): `stop_time` or `withheld`. `[]` when there are none. |
+| `response_notes` | array | *(v1.45)* Code-written notes for `response` (`POST /ai/daily-briefing` §App-written notes): `stop_breach`, `stop_time` or `withheld`. `[]` when there are none. |
 | `advisory` | boolean | Always `true`. |
 | `model` | string or null | Model identifier used. |
 | `answer_id` | string (UUID), optional | *(ST-22, v9.13, BLG-FE-208)* The `claude_audit_log` row id for this answer, used by `POST /ai/chat/{answer_id}/rating`. Present only for a model answer whose audit row was written; absent on fixed messages ("Unable to get a response…", "Unable to load portfolio data.", the not-configured message, "I was unable to generate a response.", and from v9.18 (ST-39) the §13.2 withheld message). |
@@ -345,6 +346,7 @@ Each call is independent — the backend loads fresh portfolio and signal state 
 - Open position count, available cash and starting capital, each labelled; starting capital is omitted when it is 0 or missing (the same line as `POST /ai/daily-briefing`; ST-19, v9.13, BLG-AI-14 — previously "Cash: £X of £Y initial capital")
 - *(v1.43, ST-15, BLG-AI-42)* Market regime, from the same source as `POST /ai/daily-briefing` (`utils.pricing.check_market_regime()`): a label line, then US (SPY vs its 200-day MA) and UK (FTSE vs its 200-day MA), each Risk-On, Risk-Off or Unknown (index data unavailable); "Market regime: Unknown (data unavailable)" when the regime cannot be read. Both markets are always listed
 - Per-position: ticker, market, current price and trailing stop in the market's own currency (`$` for US, `£` for UK; *v1.43* — before v9.20 both were written with `£`), the stop's last recalculation time (`stop_calculated_at`, or "not recalculated since entry" when NULL — ST-08, v9.11), P&L in GBP, and the risk-off flag as "market risk-off exit (strategy_rules.md §8.2): flagged / not flagged, as of the last risk-off run" (*v1.43*; before, a raw `risk_off=True/False`). The flag is `positions.risk_off_exit`, set by the nightly risk-off job (`POST /positions/risk-off-alerts`), so a position in a risk-off market can still read "not flagged" until that job runs; the regime line above lets the two be told apart. `CHAT_PROMPT_VERSION` v1.4
+- *(v1.54, ST-79, BLG-AI-51)* Per-position, after the risk-off flag: the gap between price and stop, computed by code ("price is $2.55 (5.0% of the stop) below its stop", "gap to stop not available" without a price or stop), and the same stop-breach flag as `POST /ai/daily-briefing`, from one function: `[STOP BREACH]`, or in grace (days 0–9) `[STOP BREACH (grace Nd remaining — stop not enforced, do not force exit yet)]`. While a detected split is unconfirmed (`strategy_rules.md` §9.1) there is no flag in either and no gap in the chat. The model is told to state a breach whenever it mentions the position and never to calculate a gap itself. `CHAT_PROMPT_VERSION` v1.6
 - Latest top-5 momentum signals
 - Optional: focused ticker from `context.ticker`
 
@@ -353,6 +355,10 @@ Each call is independent — the backend loads fresh portfolio and signal state 
 ### Post-generation stop-time check (ST-04, v9.12)
 
 The same code-authored check as `POST /ai/daily-briefing` check 2, applied to `response` (the note goes in `response_notes`; `compliance_check_result` takes the same values; the sampling hook receives the raw output). **Focus ticker (ST-16, v9.13, BLG-AI-18; AI Compliance & Governance Officer ruling `ESC-EXEC-20261027-01` (B)):** when `context.ticker` is set and, normalised, is an open position, a stop sentence that names no held ticker is attributed to it (so "Your stop is at £450" asked from a position gets that position's note); a sentence naming a held ticker is attributed only to the tickers it names, and a non-held focus ticker changes nothing. A sentence naming any other ticker-like token (as in daily briefing check 3: a token match that is not a known non-ticker word, including check 3's context rule for AM, PM, MA and ON, compared normalised) is not attributed to the focus ticker and stays unattributed, so with focus `MU`, "TSLA's stop was hit last week." gets no MU note (ST-17, v9.14, BLG-AI-22; condition 3 as amended by ruling `ESC-EXEC-20261030-03`). Because the list includes time, chat and abbreviation words from v9.15 (ST-26, BLG-AI-25), "Your stop was hit at 3 PM." or "Your stop held after Q3 earnings." with focus `MU` held gets the MU note. **Ticker collisions (v9.16 ST-20, BLG-AI-28; ruling `ESC-EXEC-20261110-01` (A)):** PM, MA and ON are tickers outside their usual usage, so with focus `MU` held and PM not held, "PM's stop was hit last week." gets no MU note and stays unattributed, while "Your stop was hit at 3 PM.", "Your stop is above the 50-day MA." and "Your stop held while RISK ON." still get it. A held collision ticker (e.g. PM held) is cited by its own note first. The warning line then ends `attribution=focus`. `CHAT_PROMPT_VERSION` was unchanged by this check; it was v1.2 from ST-19 (cash labelling) and is v1.3 from v9.18 (ST-39, the §13.2 check below).
+
+### Post-generation stop-breach check (v1.54, ST-79)
+
+Runs on an answer that passed the §13.2 check. The answer is about every open position it names (whole word, `.L` folded), or, when it names no ticker at all, about the held `context.ticker`, else the open positions the question names. If such a position's stored price is at or below its stop and the answer does not say so, `response_notes` gains a `stop_breach` note. "Says so" means wording such as "breached", "below its stop" or "stop was hit" that belongs to that ticker and is not denied ("has not breached"), conditional ("if it falls below") or past ("but recovered"). When unsure, the note is added: it states a stored fact. Each note is logged as a warning (ticker and state only); `compliance_check_result` is unchanged. The check fails open.
 
 ### Post-generation §13.2 parameter-change check
 
@@ -1017,6 +1023,7 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.54 | 2026-12-30 | ST-79 (EPIC-06, v9.22, BLG-AI-51; wording ruled in `DEL-20261230-02`): the chat's position lines gain the briefing's stop-breach flag, from one shared function, and the computed gap between price and stop. New note kind `stop_breach` in `response_notes` when an answer about a breached position does not say so. The flag is left out of both while a split is unconfirmed. `CHAT_PROMPT_VERSION` v1.5 → v1.6; `BRIEFING_PROMPT_VERSION` v1.5 → v1.6 (the in-grace flag now says the stop is not enforced). `openapi.yaml` gains the kind. |
 | 1.53 | 2026-12-30 | ST-78 (EPIC-06, v9.22, BLG-AI-46): the chat is told that a question about whether to exit, buy or hold is answered with what the strategy rule says and whether the position is flagged, not "yes" or "you should". The §13.2 check and the regime and flag lines are unchanged. `CHAT_PROMPT_VERSION` v1.4 → v1.5. |
 | 1.52 | 2026-12-30 | ST-77 (EPIC-06, v9.22, BLG-AI-43; also closes BLG-AI-32, 33, 34 and 40): the §13.2 trading-change check splits the text into sentences and clauses once and runs every form per clause (`backend/services/trading_change_check.py`). Ruled results unchanged; the 36 labelled sentences that were known misses or false positives now get their labelled result in every check. No schema, prompt or `openapi.yaml` change. |
 | 1.51 | 2026-12-29 | ST-51 (EPIC-03, v9.22, BLG-BE-206): `GET /ai/journal-summary/history` `records[].trade_ids` is an array of UUID strings (or `null`), as documented. It was returned as one string, `"{...}"`. ST-40 (BLG-BE-258): `POST /ai/chat/{answer_id}/rating` answers 404, not 422, for an ID that is not a UUID. |
