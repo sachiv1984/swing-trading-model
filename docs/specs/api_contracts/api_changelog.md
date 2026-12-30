@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.62.0
-**Last Updated:** 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior — 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior — 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior history retained — see prior entries in version control
+**Version:** 1.63.0
+**Last Updated:** 2026-12-30 (ST-02, EPIC-01, v9.22 — v9.22.0 entry: reports); prior — 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior — 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
+
+### reports_endpoints.md — v0.25 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-02
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /reports/tax-year | The PDF and CSV state that HMRC's share-matching rules are not applied. The CSV gains a sixth metadata row, so its headings move from row 7 to row 8 (BLG-FE-366). |
 
 ### position_endpoints.md — v2.31.3 (UPDATED)
 

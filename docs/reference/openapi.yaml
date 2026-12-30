@@ -2,7 +2,8 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.72.1
+  version: 3.72.2
+  # v3.72.2 (2026-12-30, ST-02, EPIC-01, v9.22, BLG-FE-366): GET /reports/tax-year CSV has 6 metadata rows. No new path.
   # v3.72.1 (2026-12-30, ST-01, EPIC-01, v9.22, BLG-FE-378): GET /portfolio/prospective-heat documents its `market`
   # parameter, as portfolio_endpoints.md already did. No new path; no behaviour change.
   # v3.72.0 (2026-12-29, ST-40, EPIC-03, v9.22, BLG-BE-258): POST /test/endpoints gains summary.skipped, result status
@@ -995,9 +996,9 @@ paths:
                 description: >
                   CSV file containing the tax-year P&L report.
                   Returned when format=csv query parameter is supplied.
-                  Structure: 5-row metadata block, blank row, 17-column trades table with human-readable headers.
+                  Structure: 6-row metadata block, blank row, 18-column trades table with human-readable headers.
                   Content-Disposition set to attachment with filename tax-year-{year}-pnl.csv.
-                  Canonical contract: docs/specs/api_contracts/reports_endpoints.md v0.3.
+                  Canonical contract: docs/specs/api_contracts/reports_endpoints.md v0.25.
         "400":
           $ref: "#/components/responses/BadRequest"
         "500":

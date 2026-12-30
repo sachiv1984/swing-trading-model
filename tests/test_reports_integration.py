@@ -419,11 +419,12 @@ class TestTaxYearCsvExport(unittest.TestCase):
         self.assertEqual(rows[2], "Total Realised P&L (GBP),100.0")
         self.assertEqual(rows[3], "Total Closed Trades,1")
         self.assertEqual(rows[4], "Win Rate (%),100.0")
-        self.assertEqual(rows[5], "")  # blank separator row
+        self.assertTrue(rows[5].startswith('Share Matching,"Each trade'), rows[5])
+        self.assertEqual(rows[6], "")  # blank separator row
 
     def test_ac05_header_row_has_18_columns(self):
         resp = self._call(trades=[_trade()])
-        header_row = resp.text.splitlines()[6]
+        header_row = resp.text.splitlines()[7]
         columns = header_row.split(",")
         self.assertEqual(len(columns), 18)
         self.assertEqual(columns[0], "Trade ID")
@@ -432,7 +433,7 @@ class TestTaxYearCsvExport(unittest.TestCase):
 
     def test_ac05_uk_trade_data_row_values(self):
         resp = self._call(trades=[_trade(id="trade-uk-1")])
-        data_row = resp.text.splitlines()[7]
+        data_row = resp.text.splitlines()[8]
         self.assertIn("trade-uk-1", data_row)
         self.assertIn("VOD", data_row)
         self.assertIn("UK", data_row)
@@ -441,7 +442,7 @@ class TestTaxYearCsvExport(unittest.TestCase):
 
     def test_ac05_us_trade_row_includes_fx_rates(self):
         resp = self._call(trades=[_us_trade()])
-        data_row = resp.text.splitlines()[7]
+        data_row = resp.text.splitlines()[8]
         self.assertIn("NVDA", data_row)
         self.assertIn("US", data_row)
         self.assertIn("1.27", data_row)   # entry_fx_rate
@@ -450,17 +451,17 @@ class TestTaxYearCsvExport(unittest.TestCase):
 
     def test_ac05_tags_joined_with_semicolon(self):
         resp = self._call(trades=[_us_trade(tags=["momentum", "breakout"])])
-        data_row = resp.text.splitlines()[7]
+        data_row = resp.text.splitlines()[8]
         self.assertIn("momentum; breakout", data_row)
 
     def test_trade_origin_signal_in_csv_row(self):
         resp = self._call(trades=[_us_trade(trade_origin="Signal")])
-        data_row = resp.text.splitlines()[7]
+        data_row = resp.text.splitlines()[8]
         self.assertTrue(data_row.endswith(",Signal"))
 
     def test_trade_origin_manual_in_csv_row(self):
         resp = self._call(trades=[_trade(trade_origin="Manual")])
-        data_row = resp.text.splitlines()[7]
+        data_row = resp.text.splitlines()[8]
         self.assertTrue(data_row.endswith(",Manual"))
 
     def test_ac05_empty_tax_year_still_has_valid_structure(self):
@@ -472,8 +473,8 @@ class TestTaxYearCsvExport(unittest.TestCase):
         self.assertEqual(rows[2], "Total Realised P&L (GBP),0")
         self.assertEqual(rows[3], "Total Closed Trades,0")
         # Header row still present even with zero trade rows following it
-        self.assertEqual(len(rows[6].split(",")), 18)
-        self.assertEqual(len(rows), 7)  # metadata(5) + blank(1) + header(1), no trade rows
+        self.assertEqual(len(rows[7].split(",")), 18)
+        self.assertEqual(len(rows), 8)  # metadata(6) + blank(1) + header(1), no trade rows
 
     def test_ac02_csv_format_returns_401_without_api_key_when_configured(self):
         """AC-02: with API_KEY configured (production-like), format=csv must

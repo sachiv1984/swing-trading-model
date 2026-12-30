@@ -20,6 +20,8 @@
  *   SC-CSV-03  Button shows "Generating…" spinner state while the request is pending
  *   SC-CSV-04  Error toast shown on failure — "The CSV was not created. Try again in a moment."
  *   SC-CSV-05  Empty year (zero closed trades) — button still enabled, download still fires
+ *   SC-TYSM-01  Share-matching statement in the disclaimer banner, with and without trades,
+ *              and when the report fails to load (ST-02, v9.22, BLG-FE-366)
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/Performance?section=reports'), then click
@@ -174,3 +176,24 @@ test('SC-CSV-05: Empty year (zero closed trades) — CSV button still enabled, d
   ]);
   expect(download.suggestedFilename()).toMatch(/tax-year-\d{4}-pnl\.csv/);
 });
+
+const SHARE_MATCHING_NOTE =
+  "Each trade's profit is worked out on its own. HMRC's same-day, 30-day and share-pooling rules are not applied, so your gains for Capital Gains Tax may differ. This does not matter for shares held in an ISA.";
+
+for (const [name, reportData] of [['a year with trades', TAX_YEAR_REPORT], ['a year with no trades', TAX_YEAR_REPORT_EMPTY], ['a failed report', null]]) {
+  test(`SC-TYSM-01: ${name} shows the share-matching statement under the disclaimer`, async ({ page }) => {
+    await mockFallback(page);
+    if (reportData) {
+      await mockTaxYearReport(page, { reportData });
+    } else {
+      await page.route(new RegExp(`${API}/reports/tax-year`), (route) =>
+        route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'Database unavailable' }) }));
+    }
+    await gotoTaxYearTab(page);
+
+    const note = page.getByTestId('tax-share-matching-note');
+    await expect(note).toHaveText(SHARE_MATCHING_NOTE);
+    const disclaimer = page.getByText('This report is provided for user reference only.');
+    expect((await note.boundingBox()).y).toBeGreaterThan((await disclaimer.boundingBox()).y);
+  });
+}

@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T08:36:59Z",
+  "last_updated_utc": "2026-12-30T08:40:28Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -19,7 +19,8 @@
       "test_scenarios": [
         "tests/e2e/risk-dashboard.spec.js",
         "tests/e2e/research-view-signal-type.spec.js",
-        "src/lib/prospectiveHeat.test.js"
+        "src/lib/prospectiveHeat.test.js",
+        "tests/e2e/tax-year-csv-export.spec.js"
       ],
       "stories": {
         "ST-01": {
@@ -60,13 +61,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/api_contracts/reports_endpoints.md#GET /reports/tax-year"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-30 pass A — 1 done (static text, no new data); 2 done (page/PDF/CSV, with and without trades, failed report); 3 done (equality test reads the page's constant); 6 done (CSV readers by row number: test_reports_integration.py only; no importer in repo); 13,20 done; others N/A. Recorded before the commit, after the build started"
+          "notes": "First-time-right: 2026-12-30 pass A — 1 done (static text, no new data); 2 done (page/PDF/CSV, with and without trades, failed report); 3 done (equality test reads the page's constant); 6 done (CSV readers by row number: test_reports_integration.py only; no importer in repo); 13,20 done; others N/A. Recorded before the commit, after the build started | Pass B: 9 done, 10 done (contract v0.25, OpenAPI 3.72.2, changelog), 13 done, 15 n/a, 16 n/a"
         },
         "ST-03": {
           "title": "Make the ESLint 9 flat config load an ESLint-9-compatible react-hooks plugin",
@@ -81,13 +84,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "package.json"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-30 pass A — 7 done (react-scripts resolves plugins from its own config folder, so its build may pick up the root version: checked by running the CRA lint build); 24 done (lockfile committed; npm ci dry run); others N/A (tooling only). eslint.config.mjs not edited"
+          "notes": "First-time-right: 2026-12-30 pass A — 7 done (react-scripts resolves plugins from its own config folder, so its build may pick up the root version: checked by running the CRA lint build); 24 done (lockfile committed; npm ci dry run); others N/A (tooling only). eslint.config.mjs not edited | Pass B: 9 done, 10 n/a (tooling dependency, no spec)"
         },
         "ST-04": {
           "title": "Split src/pages/Positions.js into smaller modules",
@@ -108,7 +113,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 6 done (path readers of Positions.js: uiCopyRuleReferences.test.js, toast timing test, lifecycle registry doc and module docstring; updated); 21 done (move is line-for-line: a line comparison of old and new shows only wiring, imports and the unused LIFECYCLE_BADGE_COLOURS removed); 23 done (script asserts each moved name occurs once); others n/a (no behaviour change)"
         },
         "ST-05": {
           "title": "Share the breach test and exit pills across the Positions decision-first table",
@@ -150,7 +155,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 1 done (native, unrounded, 2 dp; one helper stop_distance_percent for GET /portfolio and GET /positions); 2 done (design record worked examples; note: price 98, stop 100 is -2.04 to 2 dp, shown -2.0%); 6,15 done (callers: positionUrgency.js tier/sort/format, PositionCells); 7 done (writers of the figure: both services only once the browser calculation is removed); 8 n/a; 18 done (e2e mocks that assert a distance gain the field); 21 done"
         },
         "ST-07": {
           "title": "Decide where an in-grace position already below its stop sorts on Positions",

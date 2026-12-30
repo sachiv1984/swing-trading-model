@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.24
-**Last Updated:** 2026-12-24 (ST-47, EPIC-05, v9.21, BLG-BE-191 — the monthly narrative refuses while restatement status is unknown); prior — 2026-12-23 (ST-39, EPIC-04, v9.21, BLG-AI-37 — the monthly P&L narrative runs the §13.2 stop, sizing and setup check); prior — 2026-12-22 (ST-28, EPIC-05, v9.20, BLG-SPEC-206 — `by_exit_condition` gains `rebalance` (§8.4)); prior history retained — see prior entries in version control
+**Version:** 0.25
+**Last Updated:** 2026-12-30 (ST-02, EPIC-01, v9.22, BLG-FE-366 — share-matching statement in the tax-year PDF and CSV); prior — 2026-12-24 (ST-47, EPIC-05, v9.21, BLG-BE-191 — the monthly narrative refuses while restatement status is unknown); prior — 2026-12-23 (ST-39, EPIC-04, v9.21, BLG-AI-37 — the monthly P&L narrative runs the §13.2 stop, sizing and setup check); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -187,6 +187,7 @@ When `format=pdf` is supplied, the endpoint returns a PDF document instead of th
 - Summary bar: `total_realised_pnl`, `total_gross_profit`, `total_gross_loss`, `win_rate`, `total_closed_trades`
 - Trades table: all columns from `trades[]` array (ticker, market, dates, prices, FX rates, shares, cost/proceeds/P&L in GBP, currency, tags). **Excludes `trade_origin`** (v0.12 — ST-31) — the PDF table's column set is a fixed, hand-maintained list in `build_tax_year_pdf()`, not a dynamic render of every `trades[]` field; adding `trade_origin` to the PDF is out of ST-31's scope (CSV only per its acceptance criteria).
 - Disclaimer text verbatim (see Overview section)
+- *(v0.25 — ST-02, BLG-FE-366)* Share-matching statement, as a second paragraph in the disclaimer's style: "Each trade's profit is worked out on its own. HMRC's same-day, 30-day and share-pooling rules are not applied, so your gains for Capital Gains Tax may differ. This does not matter for shares held in an ISA."
 - Empty year is valid — PDF renders with summary zeros and no trade rows
 
 **Library:** `reportlab` (pure Python; no system-level dependencies).
@@ -210,7 +211,7 @@ When `format=csv` is supplied, the endpoint returns a CSV file instead of the st
 
 The file has two sections separated by a blank row: a metadata header block and a trades table.
 
-**Section 1 — Metadata (rows 1–5):**
+**Section 1 — Metadata (rows 1–6):**
 
 ```
 Tax Year,2025/26
@@ -218,13 +219,14 @@ Generated At,2026-03-20T10:00:00Z
 Total Realised P&L (GBP),3240.50
 Total Closed Trades,18
 Win Rate (%),66.7
+Share Matching,"Each trade's profit is worked out on its own. HMRC's same-day, 30-day and share-pooling rules are not applied, so your gains for Capital Gains Tax may differ. This does not matter for shares held in an ISA."
 ```
 
-Each row is a key/value pair. Five rows, always present. Numeric values use the same precision as the JSON response.
+Each row is a key/value pair. Six rows, always present; the `Share Matching` text is fixed. Numeric values use the same precision as the JSON response.
 
-**Section 2 — Trades table (from row 7 onward, after one blank row):**
+**Section 2 — Trades table (from row 8 onward, after one blank row):**
 
-Row 6 is blank. Row 7 is the column header row. Rows 8+ are trade data rows.
+Row 7 is blank. Row 8 is the column header row. Rows 9+ are trade data rows. *(v0.25: before the `Share Matching` row was added, the headings were on row 7. A reader that finds the headings by row number must move down one.)*
 
 **Column headers and source mapping:**
 
@@ -266,6 +268,7 @@ Generated At,2026-03-20T10:00:00Z
 Total Realised P&L (GBP),3240.50
 Total Closed Trades,2
 Win Rate (%),100.0
+Share Matching,"Each trade's profit is worked out on its own. HMRC's same-day, 30-day and share-pooling rules are not applied, so your gains for Capital Gains Tax may differ. This does not matter for shares held in an ISA."
 
 Trade ID,Ticker,Market,Entry Date,Exit Date,Holding Days,Entry Price (Native),Exit Price (Native),Entry FX Rate (GBP/USD),Exit FX Rate (GBP/USD),Shares,Total Cost (GBP),Exit Proceeds (GBP),Realised P&L (GBP),P&L %,Currency,Tags,Trade Origin
 750e8400-e29b-41d4-a716-446655440000,NVDA,US,2025-05-12,2025-08-03,83,622.00,710.50,1.2650,1.2830,10.5,5162.45,5817.80,655.35,12.69,USD,momentum,Signal
@@ -838,6 +841,7 @@ GET /reports/reconciliation?year=2025
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.25 | 2026-12-30 | ST-02 (EPIC-01, v9.22, BLG-FE-366): the tax-year PDF and CSV say that HMRC's share-matching rules are not applied. The CSV gains a sixth metadata row, `Share Matching`, so its headings move from row 7 to row 8 |
 | 0.24 | 2026-12-24 | ST-47 (EPIC-05, v9.21, BLG-BE-191; ruling `DEL-20261224-02`): `POST /reports/monthly-pnl/narrative` returns `503`, with no model call, when the restatement fields are missing; `GET` returns a null summary. Both treated them as "not restated". No schema change |
 | 0.23 | 2026-12-23 | ST-39 (EPIC-04, v9.21, BLG-AI-37; ruling `DEL-20261223-10`): `POST /reports/monthly-pnl/narrative` output also fails when it suggests changing stops, sizing or setups (`trading_change` in `compliance_check_result`), inside the existing regenerate-once step. No schema or `openapi.yaml` change. |
 | 0.22 | 2026-12-22 | ST-28, EPIC-05, v9.20, BLG-SPEC-206: `GET /reports/monthly-pnl` `by_exit_condition` gains `rebalance` (§8.4 Month-end rebalance exit, `Rebalance Exit`); the four categories sum to the month's totals. Additive. |
