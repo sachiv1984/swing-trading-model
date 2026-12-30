@@ -2,8 +2,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Frontend Specification (Class 2)
 **Status:** Active
-**Version:** 2.3
-**Last Updated:** 2026-12-29 (ST-60, EPIC-04, v9.22, BLG-OPS-249 — §4.1 skip rule for PRs that cannot change the app); prior — 2026-12-14 (EPIC-02 PR review, v9.19 — §3.3 note: the total before splitting corrected to 558.5 KB, matching §5.3); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §3.3 per-route budget replaces the total limit, vendor chunks exempt (Head of Engineering ruling 2026-12-11); §5.3 bundle and CI lab values before and after route splitting; §4 `--stats`); prior history retained — see prior entries in version control
+**Version:** 2.4
+**Last Updated:** 2026-12-30 (ST-96, EPIC-07, v9.22, BLG-QA-274 — §5 names the commit behind each Performance row and whether it includes Strategy Benchmark); prior — 2026-12-29 (ST-60, EPIC-04, v9.22, BLG-OPS-249 — §4.1 skip rule for PRs that cannot change the app); prior — 2026-12-14 (EPIC-02 PR review, v9.19 — §3.3 note: the total before splitting corrected to 558.5 KB, matching §5.3); prior history retained — see prior entries in version control
 **Story:** ST-06 (BLG-QA-271, v9.18 EPIC-01); originally ST-15 (BLG-FE-09, v2.6 EPIC-04)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 ---
@@ -123,7 +123,17 @@ Local numbers vary with the machine; compare like with like, and use the CI run 
 
 ## 5. Baseline
 
-**Baseline 2026-11-19 (re-recorded, v2.1)** — measured by `lighthouse-ci.yml` run [44560607996](https://github.com/sachiv1984/swing-trading-model/actions/runs/44560607996) (`pull_request`, PR #2307) on commit `31008092`, GitHub `ubuntu-latest` runner, Lighthouse 13.6.0 (pinned tree, `scripts/perf/lighthouse/`), median of 3 runs, mocked API, **static assets served gzip** as GitHub Pages serves them (the main bundle transfers 563 KB, not its 2.0 MB raw size). Measured **before** ST-08 (EPIC-02, v9.18) merged: the Performance page does **not** yet include the Strategy Benchmark section (BLG-QA-274). Re-measure Performance once ST-08 is on `main` and add that row here.
+**Baseline 2026-11-19 (re-recorded, v2.1)** — measured by `lighthouse-ci.yml` run [44560607996](https://github.com/sachiv1984/swing-trading-model/actions/runs/44560607996) (`pull_request`, PR #2307) on commit `31008092`, GitHub `ubuntu-latest` runner, Lighthouse 13.6.0 (pinned tree, `scripts/perf/lighthouse/`), median of 3 runs, mocked API, **static assets served gzip** as GitHub Pages serves them (the main bundle transfers 563 KB, not its 2.0 MB raw size). Measured **before** ST-08 (EPIC-02, v9.18) merged: the Performance page does **not** yet include the Strategy Benchmark section (BLG-QA-274). Performance was measured again after ST-08 merged: see the table below and §5.3.
+
+**What each Performance measurement includes (v2.4, BLG-QA-274).** ST-08 (v9.18, `874ffedf`) moved Strategy Benchmark into the Performance page, where it loads its own data. Compare a Performance figure only with one that has the same content.
+
+| Performance row | Commit measured | Run | Strategy Benchmark section |
+|-----------------|-----------------|-----|----------------------------|
+| §5.1 baseline (v9.18) | `31008092` | 44560607996 | Not included (before ST-08) |
+| §5.3 "before" | `f9f4a4e4` | 48801632918 | Included |
+| §5.3 "after", the current reference | `d6d2db42` | 48817531964 | Included |
+
+From the first row to the second, mobile LCP went from 5,026 to 5,053 ms and TBT from 778 to 751 ms. The second commit also carries all other v9.18 work and part of v9.19, so the change is not ST-08's alone.
 
 *Superseded:* the first recording (run 44513135043 on `9847fb03`, v2.0) served the bundle uncompressed, which added about 7 s of simulated mobile download (mobile LCP 12.8 s Dashboard, 11.9 s Performance). Found in the PR #2307 review; do not compare against those figures.
 
@@ -134,11 +144,11 @@ Local numbers vary with the machine; compare like with like, and use the CI run 
 | Dashboard | Mobile | 74 | 901 | **4,926** ⚠ | 0.060 | **324** ⚠ | 901 |
 | Positions | Mobile | 96 | 901 | 901 | 0.000 | **216** ⚠ | 2,272 |
 | Trade Plan | Mobile | 96 | 901 | 901 | 0.000 | **225** ⚠ | 2,145 |
-| Performance | Mobile | 52 | 3,918 | **5,026** ⚠ | 0.088 | **778** ⚠ | 3,918 |
+| Performance (`31008092`, without Strategy Benchmark) | Mobile | 52 | 3,918 | **5,026** ⚠ | 0.088 | **778** ⚠ | 3,918 |
 | Dashboard | Desktop | 98 | 240 | 1,026 | 0.049 | 5 | 295 |
 | Positions | Desktop | 100 | 241 | 241 | 0.000 | 2 | 301 |
 | Trade Plan | Desktop | 100 | 241 | 241 | 0.000 | 1 | 578 |
-| Performance | Desktop | 93 | 765 | 765 | **0.145** ⚠ | 70 | 765 |
+| Performance (`31008092`, without Strategy Benchmark) | Desktop | 93 | 765 | 765 | **0.145** ⚠ | 70 | 765 |
 
 ⚠ = over the §3.1 target. On mobile, Dashboard and Performance miss LCP by about 2×, and every page's TBT is over the 200 ms INP proxy (Positions and Trade Plan only just); on desktop only Performance's CLS misses.
 
@@ -173,11 +183,11 @@ The main bundle has 2.8 KB of headroom: code added to the shell (Layout, the sid
 | Dashboard | Mobile | 41 → 68 | 4,953 → 3,720 | 0.491 → 0.318 | 877 → 267 |
 | Positions | Mobile | 95 → 96 | 901 → 902 | 0.000 → 0.000 | 239 → 231 |
 | Trade Plan | Mobile | 96 → 96 | 901 → 905 | 0.000 → 0.000 | 223 → 222 |
-| Performance | Mobile | 52 → 59 | 5,053 → 5,398 | 0.088 → 0.000 | 751 → 943 |
+| Performance (`f9f4a4e4` → `d6d2db42`, both with Strategy Benchmark) | Mobile | 52 → 59 | 5,053 → 5,398 | 0.088 → 0.000 | 751 → 943 |
 | Dashboard | Desktop | 96 → 94 | 241 → 241 | 0.127 → 0.156 | 10 → 0 |
 | Positions | Desktop | 100 → 100 | 241 → 242 | 0.000 → 0.000 | 3 → 2 |
 | Trade Plan | Desktop | 100 → 100 | 241 → 244 | 0.000 → 0.001 | 3 → 0 |
-| Performance | Desktop | 93 → 91 | 769 → 1,106 | 0.145 → 0.146 | 76 → 109 |
+| Performance (`f9f4a4e4` → `d6d2db42`, both with Strategy Benchmark) | Desktop | 93 → 91 | 769 → 1,106 | 0.145 → 0.146 | 76 → 109 |
 
 The Dashboard gains most on mobile (TBT 877 → 267 ms, LCP 4.95 → 3.72 s). Its CLS was already over target before ST-13 (0.491 mobile): both runs attribute the shift to the briefing panel (`dashboard-briefing-panel`) appearing after the Today list, not to route loading (`BLG-FE-355`). Performance on mobile is slightly slower (LCP +345 ms, TBT +192 ms): it loads the most chunks (11) and the most JS (404 KB), so it gains least from the split. These values replace §5.1 as the current reference; §5.1 stays as the v9.18 record.
 
@@ -196,6 +206,7 @@ The Dashboard gains most on mobile (TBT 877 → 267 ms, LCP 4.95 → 3.72 s). It
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.4 | 2026-12-30 | ST-96 (BLG-QA-274, v9.22 EPIC-07). §5: each Performance row names the commit measured and whether the Strategy Benchmark section was in the page, checked with `git merge-base --is-ancestor` against ST-08's commit. The re-measurement after ST-08 already existed (§5.3). No target or measured value changed. |
 | 2.3 | 2026-12-29 | ST-60 (BLG-OPS-249, v9.22 EPIC-04). §4.1: a PR that changes only listed paths skips the measurement (Director of Quality agreement 2026-12-29); §1, §3.5, §4.4 worded to match. §3.5: the regression comparison named a `main` run that does not exist; it now names the last measured merged PR. Artifact kept 7 days, not 14 (ST-57). |
 | 2.2.1 | 2026-12-14 | EPIC-02 PR review (v9.19): the §3.3 v2.2 note said the total rose "548 → 652 KB"; 548.3 is the older §5.2 figure. Corrected to 558.5 → 652.3 KB, as §5.3 measures. No budget change. |
 | 2.2 | 2026-12-11 | ST-13 (BLG-FE-315, v9.19 EPIC-02). §3.3: total JS limit (≤ 500 KB) replaced by "JS one route loads" ≤ 450 KB; vendor (library-only) chunks exempt and reported; the total reported with no limit; main ≤ 200 KB and app chunks ≤ 80 KB kept. Approved by the Head of Engineering, 2026-12-11. §4.1/§4.2 build with `--stats`. New §5.3: main 558.5 → 197.2 KB after pages became chunks, per-route figures, and the CI Lighthouse values before and after (runs 48801632918 → 48817531964). §3.5 updated (bundle within budget). |
