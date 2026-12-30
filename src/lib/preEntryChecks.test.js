@@ -1,4 +1,4 @@
-import { preEntryResultKey, fieldsDifferentFromPlan, getPlanPreEntryRow } from "./preEntryChecks";
+import { preEntryResultKey, preEntrySubject, fieldsDifferentFromPlan, getPlanPreEntryRow } from "./preEntryChecks";
 
 const LINKED = Date.parse("2026-12-30T12:00:00Z");
 const hoursBefore = (h) => new Date(LINKED - h * 3600 * 1000).toISOString();
@@ -108,4 +108,13 @@ describe("getPlanPreEntryRow", () => {
       "The linked plan's checks had warnings that were not acknowledged.",
     );
   });
+});
+
+describe("preEntrySubject", () => {
+  test.each([
+    ["case and spaces do not matter", ["aapl ", "US"], ["AAPL", "US"], true],
+    ["another ticker", ["AAPL", "US"], ["MSFT", "US"], false],
+    ["another market", ["GSK", "UK"], ["GSK", "US"], false],
+    ["missing values", [undefined, null], ["", undefined], true],
+  ])("%s", (_name, a, b, same) => expect(preEntrySubject(...a) === preEntrySubject(...b)).toBe(same));
 });

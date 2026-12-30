@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.19
-**Last Updated:** 2026-12-29 (v9.22 design gate — §Pre-Entry Checks: re-run when the numbers differ from the plan by more than 5%; tick reset and open panel); prior — 2026-12-23 (ST-07, EPIC-01, v9.21, BLG-UX-06 — three "submit is disabled" lines corrected to v1.17's rule; the ATR period comes from its constant); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Validation Errors: error summary and per-field messages; Create Position stays enabled; save failure in the form, not a toast); prior history retained — see prior entries in version control
+**Version:** 1.20
+**Last Updated:** 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior — 2026-12-29 (v9.22 design gate — §Pre-Entry Checks: re-run when the numbers differ from the plan by more than 5%; tick reset and open panel); prior — 2026-12-23 (ST-07, EPIC-01, v9.21, BLG-UX-06 — three "submit is disabled" lines corrected to v1.17's rule; the ATR period comes from its constant); prior history retained — see prior entries in version control
 **Design Source (v1.19 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md
 **Design Source (v1.17):** docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md §2, §3.3
 **Design Source (v1.14):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md
@@ -295,7 +295,7 @@ The panel appears at most once, and never together with the on-plan line. Linkin
 
 An endpoint failure, or a check still loading, never disables Submit.
 
-**Acknowledgement reset and open panel (v1.19, ST-18, BLG-FE-269).** As `pages/trade_plan.md` §5e: when the result key (`advisory_status` and the `{rule, status}` pairs) changes to a new `warn` or `fail`, the box is unticked, and if that cleared a tick the note reads "The check results changed, so your tick was cleared. Review them and tick again to acknowledge." (`acknowledgement-reset-note`, `data-reason="changed"`). The save is then blocked with the §Validation Errors message again; Create Position itself stays enabled. A result that changes only its detail text keeps the tick. While an acknowledgement is needed the panel is open and shows no collapse toggle.
+**Acknowledgement reset and open panel (v1.19, ST-18, BLG-FE-269).** As `pages/trade_plan.md` §5e: when the result key (`advisory_status` and the `{rule, status}` pairs) changes to a new `warn` or `fail`, the box is unticked, and if that cleared a tick the note reads "The check results changed, so your tick was cleared. Review them and tick again to acknowledge." (`acknowledgement-reset-note`, `data-reason="changed"`). The save is then blocked with the §Validation Errors message again; Create Position itself stays enabled. A result that changes only its detail text keeps the tick. *(v1.20; the user, 2026-12-30)* Changing the ticker or market always clears a tick, even if the new result is the same; the note then reads "You changed the ticker or market, so your tick was cleared. Review the results and tick again to acknowledge." (`data-reason="stock"`). While an acknowledgement is needed the panel is open and shows no collapse toggle.
 
 **Override recording:** saving with the box ticked sends `pre_entry_override_acknowledged: true` on `POST /portfolio/position`. The backend writes one `red_flag_events` row (`event_type: "pre_entry_override"`, `context.source: "trade_entry"`), so the Red Flag Journal and the SI-05 digest count it like a plan-path override. A failed event write does not fail the save.
 

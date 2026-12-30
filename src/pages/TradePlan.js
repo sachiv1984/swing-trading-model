@@ -18,6 +18,7 @@ import SetupQualityScorePanel from "../components/trades/SetupQualityScorePanel"
 import WhatIfSizingPreview, { isStopLevelValid } from "../components/trades/WhatIfSizingPreview";
 import PreEntryValidationPanel from "../components/trades/PreEntryValidationPanel";
 import { usePreEntryAckReset } from "../hooks/usePreEntryAckReset";
+import { preEntrySubject } from "../lib/preEntryChecks";
 import PlanSuggestedSize from "../components/trades/PlanSuggestedSize";
 import { BookOpen, Save, ArrowLeft, AlertTriangle, ChevronDown, ChevronUp, Newspaper, Sparkles, X as XIcon, ThumbsUp, ThumbsDown, Tag as TagIcon, Rocket, Printer, Copy } from "lucide-react";
 import { TradePlanStatusBadge, isStartTradeEligible } from "./TradePlans";
@@ -359,7 +360,11 @@ export default function TradePlan() {
     onResult: onAckResult,
     onTicked: onAckTicked,
     startFrom: startAckFrom,
-  } = usePreEntryAckReset({ ticked: form.pre_entry_override_acknowledged, clearTick: clearPreEntryAck });
+  } = usePreEntryAckReset({
+    ticked: form.pre_entry_override_acknowledged,
+    subject: preEntrySubject(form.ticker, form.market),
+    clearTick: clearPreEntryAck,
+  });
   const handlePreEntryResult = useCallback((snapshot) => {
     setPreEntrySnapshot(snapshot);
     onAckResult(snapshot);
@@ -472,7 +477,10 @@ export default function TradePlan() {
       });
       // ST-12: the stored acknowledgement stands only if the first result has the
       // stored snapshot's key (§5e); a plan saved without a snapshot never matches.
-      startAckFrom(existingPlan.pre_entry_validation_snapshot);
+      startAckFrom(
+        existingPlan.pre_entry_validation_snapshot,
+        preEntrySubject(existingPlan.ticker || ticker, existingPlan.market || market),
+      );
       setIsClaudeDraft(!!existingPlan.is_ai_draft);
       if (existingPlan.planned_quantity != null) setSharesTyped(true);
     }

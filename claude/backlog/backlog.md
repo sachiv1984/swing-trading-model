@@ -7524,7 +7524,6 @@ Phase B is also not a required check on `main`, so a pull request can merge whil
 **Source:** User question during EPIC-02 (v9.22), filed at the user's request — 2026-12-30
 **Effort:** XS (<1h)
 **Provisional-Target:** v9.23
-**Merge Gate row pending:** 2026-12-30 - EPIC-02's QA evidence log is not committed yet; Product Owner and Director of Quality acceptance to be asked for at its merge gate
 
 **Problem**
 On 2026-12-30 one bug in the Performance page made the browser suite take 19 minutes instead of the usual 5–9 (run 52741730876). Every failing test ran to its time limit and was then retried. There is no failure limit, so a badly broken change is slow to report.

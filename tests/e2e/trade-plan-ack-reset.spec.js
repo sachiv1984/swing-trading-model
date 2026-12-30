@@ -362,3 +362,12 @@ test('SC-TPAR-13: the panel cannot be closed until the box is ticked, and Save s
   await page.getByTestId('pre-entry-panel-toggle').click();
   await expect(box(page)).toHaveCount(0);
 });
+
+test('SC-TPAR-14: another ticker with the same result clears the tick', async ({ page }) => {
+  await mockApp(page);
+  await openNewPlan(page);
+  await tickAtWarn(page);
+  await page.getByPlaceholder('e.g. AAPL').fill('MSFT');
+  await expect(box(page)).not.toBeChecked({ timeout: 8000 });
+  await expect(page.getByTestId('acknowledgement-reset-note')).toHaveText('You changed the ticker or market, so your tick was cleared. Review the results and tick again to acknowledge.');
+});

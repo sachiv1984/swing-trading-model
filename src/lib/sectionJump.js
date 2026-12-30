@@ -22,8 +22,14 @@ export function isUserScroll(event) {
   return !(event.key === " " && target?.closest('button, [role="button"]'));
 }
 
-// Using a control on the page: a jump would move the page under an open menu.
+// A press on the page's own scrollbar, which sits outside the document's client width.
+const onPageScrollbar = (event) =>
+  event.type === "pointerdown" && event.clientX >= document.documentElement.clientWidth;
+
+// Using a control on the page, or its scrollbar: a jump would move the page under
+// an open menu or a drag.
 export function isControlUse(event) {
+  if (onPageScrollbar(event)) return true;
   const target = targetOf(event);
   if (!target?.closest("main")) return false;
   if (event.type === "pointerdown" || event.key === "Enter" || event.key === " ") return !!target.closest(CONTROLS);

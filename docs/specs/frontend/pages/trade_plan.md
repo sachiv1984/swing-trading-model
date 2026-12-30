@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.43
-**Last Updated:** 2026-12-30 (ST-24, EPIC-02, v9.22, BLG-SPEC-229 — §5b: when the "Improve with AI" button shows); prior — 2026-12-29 (v9.22 design gate — §5b.2 withheld draft sections; §5e panel open while an acknowledgement is needed; §10.1 Start Trade from Plan after a new save); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §5b.1: where feedback is saved; no metric reads it); prior history retained — see prior entries in version control
+**Version:** 1.44
+**Last Updated:** 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior — 2026-12-30 (ST-24, EPIC-02, v9.22, BLG-SPEC-229 — §5b: when the "Improve with AI" button shows); prior — 2026-12-29 (v9.22 design gate — §5b.2 withheld draft sections; §5e panel open while an acknowledgement is needed; §10.1 Start Trade from Plan after a new save); prior history retained — see prior entries in version control
 **Design Source (v1.42 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md, docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
@@ -353,6 +353,7 @@ The Trade Plan acknowledgement stays advisory. It does not disable Save.
 - The **result key** is `advisory_status` plus the set of `{rule, status}` pairs in `checks` (not `detail`, not `captured_at`).
 - When the key changes and the new status is `warn` or `fail`, the box is unticked. On `pass` the box is hidden and saved as `false`.
 - *(v1.27, BLG-FE-298; Head of UX & Design recommendation, user ruling 2026-11-16)* The note under the box (`text-xs text-app-warning`, `data-testid="acknowledgement-reset-note"`, `data-reason`) shows only when the reset clears a tick: the box was ticked, a stored tick was loaded, or a tick was cleared by an earlier `pass`. If the key changed: "The check results changed, so your tick was cleared. Review them and tick again to acknowledge." (`data-reason="changed"`). If nothing was ticked, no note: the unticked box and the visible WARN/FAIL already ask for it. The note stays until the box is ticked or the result returns to `pass`.
+- *(v1.44, ST-18; the user, 2026-12-30)* Changing the ticker or market always clears a tick, even if the new result is the same: "You changed the ticker or market, so your tick was cleared. Review the results and tick again to acknowledge." (`data-reason="stock"`).
 - On edit, the stored acknowledgement shows only if the first result's key equals the stored snapshot's key; otherwise the box starts unticked, with the "changed" note if the plan was stored ticked.
 - On edit, a plan saved without a snapshot never matches its first result. If it was stored ticked, the box starts unticked with: "This plan was saved before check results were kept, so your tick was cleared. Review the results and tick again to acknowledge." (`data-reason="no-snapshot"`). If not, the box starts unticked with no note.
 - Storage (v1.26): `pre_entry_override_acknowledged` is set `false` whenever the key changes (clear on change; RISK-05 option (a), Strategy Rules & System Intent Owner, 2026-11-12). The snapshot carries no acknowledgement of its own, and Trade Entry's read path is unchanged (`components/position_form.md` v1.14 §Pre-Entry Checks).
@@ -828,6 +829,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.44 | 2026-12-30 | ST-18 (EPIC-02, v9.22, PR #2642 review): §5e: a new ticker or market clears the pre-entry tick, with its own note |
 | 1.43 | 2026-12-30 | ST-24 (EPIC-02, v9.22, BLG-SPEC-229): §5b says the "Improve with AI" button shows whenever a ticker is set; `DEV-v9.16-ST12-01` resolved. (ST-30) §5g: a user who scrolls before the `?section=` jump keeps their place. No other change. |
 | 1.42 | 2026-12-29 | v9.22 design gate. (ST-18) §5e: reset shared with Trade Entry; panel stays open while unacknowledged. (ST-22) §10.1: action offered right after a new plan is saved; shipped label and icon. (ST-81) §5b.2: a drafted section that fails its check leaves its field unchanged, with a message |
 | 1.41 | 2026-12-29 | ST-71 (EPIC-07, v9.21, BLG-SPEC-211): §5b.1 says where feedback is really saved, and that no metric reads it. No UI change. |

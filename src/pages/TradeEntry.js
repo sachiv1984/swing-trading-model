@@ -23,7 +23,7 @@ import { format } from "date-fns";
 import SetupThesisDigestPanel from '../components/trades/SetupThesisDigestPanel';
 import PreEntryValidationPanel from '../components/trades/PreEntryValidationPanel';
 import { usePreEntryAckReset } from "../hooks/usePreEntryAckReset";
-import { getPlanPreEntryRow } from "../lib/preEntryChecks";
+import { getPlanPreEntryRow, preEntrySubject } from "../lib/preEntryChecks";
 import { isStartTradeEligible, STATUS_CONFIG } from "./TradePlans";
 import { FX_SOURCE_LAST_KNOWN, FX_SOURCE_CONSTANT, formatFxAge, formatFxRate } from "../lib/fxSource";
 import { todayLocal } from "../lib/localDate";
@@ -209,7 +209,11 @@ export default function TradeEntry() {
     resetReason: ackResetReason,
     onResult: onAckResult,
     onTicked: onAckTicked,
-  } = usePreEntryAckReset({ ticked: preEntryAck, clearTick: clearPreEntryAck });
+  } = usePreEntryAckReset({
+    ticked: preEntryAck,
+    subject: preEntrySubject(formData.ticker, formData.market),
+    clearTick: clearPreEntryAck,
+  });
   const [preEntryNeedsAck, setPreEntryNeedsAck] = useState(false);
   const [planLinkedAt, setPlanLinkedAt] = useState(() => Date.now());
   useEffect(() => {

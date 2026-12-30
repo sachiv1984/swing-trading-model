@@ -16,6 +16,7 @@ export const RULE_LABELS = {
 // trade_plan.md §5e reset note (BLG-FE-298, v9.17).
 const RESET_NOTE_TEXT = {
   changed: "The check results changed, so your tick was cleared. Review them and tick again to acknowledge.",
+  stock: "You changed the ticker or market, so your tick was cleared. Review the results and tick again to acknowledge.",
   "no-snapshot":
     "This plan was saved before check results were kept, so your tick was cleared. Review the results and tick again to acknowledge.",
 };

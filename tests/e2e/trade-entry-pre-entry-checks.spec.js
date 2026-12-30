@@ -36,6 +36,7 @@
  *   SC-TEPC-17  (ST-18) The panel has no close button until the acknowledgement is ticked
  *   SC-TEPC-18  (ST-19) Numbers more than 5% from the linked plan show the panel and name the fields;
  *               exactly 5% does not, and going back hides it
+ *   SC-TEPC-19  (v9.22 ST-18) Another ticker with the same result clears the tick and blocks the save
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/TradeEntry').
@@ -491,4 +492,26 @@ test('SC-TEPC-18: numbers more than 5% from the linked plan run the checks again
   // The entry price moves the calculated stop too: 120 - 5 x 2 = 110, against 90.
   await page.getByPlaceholder('0.00').first().fill('120');
   await expect(reason).toHaveText('Your entry price and stop differ from the linked plan by more than 5%, so the checks have been run again.');
+});
+
+test('SC-TEPC-19: another ticker with the same result clears the tick and blocks the save', async ({ page }) => {
+  let body = null;
+  await mockFallback(page);
+  await mockAddPosition(page, (b) => { body = b; });
+  await mockValidation(page, { checks: RISK_OFF_CHECKS, advisory: 'fail' });
+  await page.goto('/#/TradeEntry');
+  await fillUkEntry(page);
+  await expectPanelResults(page);
+  await ackBox(page).check();
+
+  await tickerInput(page).fill('BARC');
+  await expect(ackBox(page)).not.toBeChecked();
+  await expectPanelResults(page);
+  await expect(page.getByTestId('acknowledgement-reset-note')).toHaveText('You changed the ticker or market, so your tick was cleared. Review the results and tick again to acknowledge.');
+  await submit(page).click();
+  await expect(page.getByTestId('trade-entry-error-summary').getByRole('link')).toHaveText(['Confirm you have read the pre-entry checks.']);
+  expect(body).toBeNull();
+
+  await ackBox(page).check();
+  await expect(page.getByTestId('acknowledgement-reset-note')).toHaveCount(0);
 });

@@ -38,4 +38,11 @@ describe("isControlUse", () => {
     ["Tab on a button", key("Tab", button), false],
     ["a target with no closest()", { type: "pointerdown", target: {} }, false],
   ])("%s", (_name, event, expected) => expect(isControlUse(event)).toBe(expected));
+
+  test("press on the page's scrollbar", () => {
+    const width = jest.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1265);
+    const press = (clientX) => isControlUse({ type: "pointerdown", clientX, target: el() });
+    expect([press(1264), press(1265)]).toEqual([false, true]);
+    width.mockRestore();
+  });
 });

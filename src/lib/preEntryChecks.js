@@ -13,6 +13,12 @@ export function preEntryResultKey(snapshot) {
   return `${snapshot.advisory_status}|${pairs.join(",")}`;
 }
 
+// The stock an acknowledgement is given for: a tick never carries over to another
+// ticker or market, even with the same result.
+export function preEntrySubject(ticker, market) {
+  return `${String(ticker ?? "").trim().toUpperCase()}|${market ?? ""}`;
+}
+
 // position_form.md §Pre-Entry Checks "When it shows" (ST-05, BLG-FE-271): a
 // snapshot captured more than 24 hours before the plan was linked is stale.
 export const PLAN_SNAPSHOT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
