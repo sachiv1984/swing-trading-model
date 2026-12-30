@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { base44, api, apiFetch } from "../api/base44Client";
+import { base44, api } from "../api/base44Client";
+import { useDrawdownStatus } from "../hooks/usePortfolioLimitStatus";
 import { LayoutGrid, List, Plus, FolderOpen } from "lucide-react";
 import DataState from "../components/ui/DataState";
 import { Button } from "../components/ui/button";
@@ -27,8 +28,6 @@ import { FOCUS_RING } from "../lib/focusRing";
 import PositionsDecisionTable from "../components/positions/PositionsDecisionTable";
 import PositionsWarningStrip from "../components/positions/PositionsWarningStrip";
 import TrailStopModal from "../components/positions/TrailStopModal";
-
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
 // ST-22 (BLG-FE-207, v9.12): deep-link highlight hold, then removed with no
 // transition (grace-panel-position-link decision record §2.3).
@@ -57,18 +56,11 @@ export default function Positions() {
   const location = useLocation();
   const queryClient = useQueryClient();
 
-  // ST-15 (v7.0, BLG-FEAT-68): shares the queryKey with DrawdownReviewPrompt's
-  // own useQuery — react-query dedupes identical keys, no extra network cost.
-  const { data: drawdownStatus } = useQuery({
-    queryKey: ["drawdown-status"],
-    queryFn: async () => {
-      const res = await apiFetch(`${API_BASE}/portfolio/drawdown-status`);
-      const json = await res.json();
-      return json?.data || {};
-    },
-    staleTime: 2 * 60 * 1000,
-  });
-  const drawdownActive = drawdownStatus?.threshold_breached === true;
+  // ST-15 (v7.0, BLG-FEAT-68): the warning strip's own query, one shared request.
+  // ST-11 (BLG-SPEC-244, v9.22): a failed check never counts as an active drawdown,
+  // even when an earlier answer is still cached.
+  const { data: drawdownStatus, isError: drawdownFailed } = useDrawdownStatus();
+  const drawdownActive = !drawdownFailed && drawdownStatus?.threshold_breached === true;
 
   const { data: positions, isLoading, isError, refetch } = useQuery({
     queryKey: ["positions"],
@@ -275,6 +267,15 @@ export default function Positions() {
   // part of the decision-first table.
   const openPositionsByEntry = useMemo(() => allPositions.filter((p) => p.status === "open"), [positions]); // eslint-disable-line react-hooks/exhaustive-deps
   const openPositions = useMemo(() => sortByUrgency(openPositionsByEntry), [positions]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ST-05 (BLG-FE-289, v9.22): a position that has closed drops out of the expanded set.
+  useEffect(() => {
+    if (!Array.isArray(positions)) return;
+    const openIds = new Set(openPositionsByEntry.map((p) => String(p.id)));
+    setExpandedIds((prev) => {
+      const kept = [...prev].filter((id) => openIds.has(id));
+      return kept.length === prev.size ? prev : new Set(kept);
+    });
+  }, [positions, openPositionsByEntry]);
   const nextRebalance = nextRebalanceText(openPositions);
   const openTradePlan = (position) =>
     navigate(`/TradePlan?position_id=${position.id}&ticker=${position.ticker}&market=${position.market}`);
@@ -363,6 +364,7 @@ export default function Positions() {
           warning and grace period alert zone. */}
       <PositionsWarningStrip
         positions={openPositionsByEntry}
+        positionsUnavailable={isLoading || isError}
         graceDeepLink={new URLSearchParams(location.search).get("grace") === "open"}
       />
 

@@ -1,8 +1,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Spec (Class 5)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-10-07 (ST-11, EPIC-03, v9.10, BLG-SPEC-185 — the badge is a display overlay that defers to strategy_rules.md §9; post-grace LOSING/PROFITABLE follow §9's P&L sign, ±0.5 ATR bands and flat_after_grace removed); prior — 2026-10-06 (ST-12, EPIC-03, v9.10, BLG-FE-196 — GRACE row now calendar days with grace precedence, matching the code; UNKNOWN reason); prior — 2026-08-06
+**Version:** 1.3
+**Last Updated:** 2026-12-30 (ST-16, EPIC-01, v9.22, BLG-SPEC-239 — the EXIT ZONE threshold is a fixed 2R, named in the lifecycle service; ST-04: the badge map moved to `PositionCells.js`); prior — 2026-10-07 (ST-11, EPIC-03, v9.10, BLG-SPEC-185 — the badge is a display overlay that defers to strategy_rules.md §9; post-grace LOSING/PROFITABLE follow §9's P&L sign, ±0.5 ATR bands and flat_after_grace removed); prior — 2026-10-06 (ST-12, EPIC-03, v9.10, BLG-FE-196 — GRACE row now calendar days with grace precedence, matching the code; UNKNOWN reason); prior history retained — see prior entries in version control
 **Cycle:** 2026-08-05__release-v8.3 (ST-07 — BLG-BE-67)
 
 ---
@@ -33,6 +33,7 @@ Five values, defined by `backend/services/position_lifecycle_service.py::classif
 
 - After grace, LOSING and PROFITABLE are decided by §9's P&L sign alone. The test is the one that picks the §7.2 stop multiplier (`position_service.py`: `is_profitable = pnl_native > 0`), so the badge and the stop always agree on which state a position is in. The earlier ±0.5 ATR bands, and the post-grace `UNKNOWN` neutral zone (`flat_after_grace`) they created, are removed.
 - `EXIT ZONE` is a refinement of PROFITABLE, shown when the 2R target is reached. It changes nothing in §7 or §8 and never applies to a losing position. §9's "exactly one state" holds: an EXIT ZONE position is in the PROFITABLE state.
+- **Where the 2R comes from** (ST-16, `BLG-SPEC-239`; the user, in session, 2026-12-29): the threshold is `EXIT_ZONE_R_MULTIPLE` in `backend/services/position_lifecycle_service.py`, fixed at 2. It does not follow the linked trade plan's R target. `strategy_rules.md` sets no profit target, so the badge is a display marker that must mean the same on every position.
 - `UNKNOWN` is a missing-data fallback, not a §9 state.
 - If §9 changes, this table changes with it. The overlay may add display sub-states of a §9 state; it may not split, merge or redefine §9 states without a §9 amendment under §16.
 

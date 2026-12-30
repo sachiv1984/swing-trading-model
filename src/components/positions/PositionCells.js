@@ -11,7 +11,10 @@ import { StopProvenanceLine, StopDetailsTrigger, StopFrozenIndicator, isStopFroz
 import {
   URGENCY_TIER,
   getUrgencyTier,
+  graceDayNumber,
   isInGrace,
+  isGraceAtOrBelowStop,
+  isGraceEndingToday,
   stopDistancePct,
   stopDistanceClass,
   formatStopDistance,
@@ -23,7 +26,8 @@ import { toast } from "sonner";
 import { GRACE_PERIOD_DAYS } from "../../constants/strategy";
 import StaleMarker, { STALE_EXPLANATION_POSITIONS } from "../ui/StaleMarker";
 import { SplitDetectedButton, splitPausedLine } from "./SplitConfirmDialog";
-import { isSplitPending } from "../../lib/exitCondition";
+import { isPostGraceStopBreach, isSplitPending } from "../../lib/exitCondition";
+import { RiskOffPill, StopReachedPill } from "../shared/ExitConditionPills";
 import { rankingDetailText } from "../../lib/monthEndRanking";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
@@ -147,26 +151,9 @@ function AlertsCell({ position }) {
   const { data: gapRisk, loading: gapRiskLoading } = useGapRisk(position.id, position.market);
   const riskOffExit = position.risk_off_exit === true;
 
-  // ST-03 (v7.1, BLG-FE-107): spec compliance fix — Table View had drifted to
-  // an amber treatment since v6.2 (encoded as expected by the then-passing
-  // SC-RO-02); positions.md §Alerts Column always specified blue-800
-  // #1E40AF / "RISK OFF", which the v7.0 Grid View badge (PositionCard.js)
-  // already correctly uses. Bringing Table View into compliance here
-  // restores the hue-separation rationale (RISK OFF blue vs GAP RISK amber)
-  // the v7.0 combined-badge differentiation decision record assumed for
-  // both views. The unspecified ShieldAlert icon is dropped per the design
-  // gate resolution (docs/design/2026-07-14__release-v7.1/table-view-badge-compliance/decision_record.md).
-  const riskOffBadge = riskOffExit ? (
-    <span
-      className="inline-flex items-center w-fit text-xs px-2 py-0.5 rounded-full font-medium text-white"
-      style={{ backgroundColor: "#1E40AF" }}
-      title="Risk-off regime: index below MA200 — consider exit"
-      aria-label="Risk-off exit alert: regime signal indicates exit this position"
-      data-testid="risk-off-badge"
-    >
-      RISK OFF
-    </span>
-  ) : null;
+  // #1E40AF, not amber: the hue separates RISK OFF from GAP RISK (positions.md
+  // §Alerts Column; docs/design/2026-07-14__release-v7.1/table-view-badge-compliance).
+  const riskOffBadge = riskOffExit ? <RiskOffPill alert /> : null;
 
   const gapBadge = gapRiskLoading ? (
     <span className="inline-block h-4 w-20 rounded bg-slate-100 dark:bg-slate-700/50 animate-pulse" data-testid="gap-risk-skeleton" />
@@ -246,28 +233,6 @@ function LastReviewedValue({ position, drawdownActive }) {
 
 const NOT_ENFORCED_GRACE = "Not enforced (grace)";
 
-function RiskOffPill() {
-  return (
-    <span
-      className="inline-flex items-center w-fit text-xs px-2 py-0.5 rounded-full font-medium text-white"
-      style={{ backgroundColor: "#1E40AF" }}
-    >
-      RISK OFF
-    </span>
-  );
-}
-
-function StopReachedPill() {
-  return (
-    <span
-      className="inline-flex items-center w-fit text-xs px-2 py-0.5 rounded-full font-medium text-white"
-      style={{ backgroundColor: "#EA580C" }}
-    >
-      STOP REACHED
-    </span>
-  );
-}
-
 // ST-27 (BLG-BE-223, v9.18; positions.md §Split Detected State): the stop and
 // to-stop cells while a detected split waits for confirmation.
 const SPLIT_PAUSED = "Paused: split to confirm";
@@ -279,7 +244,15 @@ export function ActionNeeded({ position, onConfirmSplit }) {
   else if (tier === URGENCY_TIER.EXIT_CONDITION) content = <RiskOffPill />;
   else if (tier === URGENCY_TIER.STOP_REACHED) content = <StopReachedPill />;
   else if (tier === URGENCY_TIER.NEAR_STOP) content = <span className="text-xs font-medium text-app-negative">Near stop</span>;
-  else if (isInGrace(position) && position.grace_days_remaining === 1) content = <span className="text-xs text-app-warning">Grace ends today</span>;
+  // ST-07 (BLG-SPEC-233, v9.22): below the stop in grace. States a fact; the stop
+  // is not enforced in grace, so no exit is suggested (§13).
+  else if (isGraceAtOrBelowStop(position)) {
+    content = (
+      <span className="text-xs text-app-warning">
+        {isGraceEndingToday(position) ? "Grace ends today: price at or below stop" : "In grace: stop not enforced"}
+      </span>
+    );
+  } else if (isGraceEndingToday(position)) content = <span className="text-xs text-app-warning">Grace ends today</span>;
   else content = <span className="text-app-muted">—</span>;
   return <div data-testid="action-needed">{content}</div>;
 }
@@ -305,10 +278,7 @@ export function StopDistance({ position }) {
 export function StopValue({ position, currency }) {
   const displayStopPrice = position.stop_price_native || position.stop_price;
   const trailStopNative = position.current_trailing_stop_native;
-  // GBP basis on both sides, as the breach test (ST-02, BLG-BE-103, v8.9).
-  const trailStop = position.current_trailing_stop;
-  const currentPriceGbp = position.current_price;
-  const trailBreached = trailStop > 0 && currentPriceGbp > 0 && currentPriceGbp <= trailStop;
+  const trailBreached = isPostGraceStopBreach(position);
 
   if (isSplitPending(position)) {
     return <span className="text-xs text-app-muted font-normal" data-testid="stop-value">{SPLIT_PAUSED}</span>;
@@ -427,7 +397,7 @@ export function PositionDetailGrid({ position, currency, drawdownActive }) {
       <DetailItem label="Grace">
         {position.grace_days_remaining !== null && position.grace_days_remaining !== undefined ? (
           <span className="text-xs font-medium px-2 py-1 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/25 whitespace-nowrap">
-            Day {(position.holding_days ?? 0) + 1} of {GRACE_PERIOD_DAYS}
+            Day {graceDayNumber(position.grace_days_remaining)} of {GRACE_PERIOD_DAYS}
           </span>
         ) : (
           <span className="text-app-muted">—</span>

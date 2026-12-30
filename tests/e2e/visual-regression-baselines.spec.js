@@ -92,6 +92,14 @@ async function mockRoutes(page) {
         body: JSON.stringify({ status: 'ok', data: [{ id: 'settings-1', default_risk_percent: 1.0 }] }),
       });
     }
+    // No limit reached. Without a data object the Positions strip says the check failed (ST-11, v9.22).
+    if (/\/portfolio\/(drawdown|concentration)-status/.test(url)) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'ok', data: { threshold_breached: false, any_breach: false, breaching_positions: [], breaching_sectors: [] } }),
+      });
+    }
     if (url.includes('/positions/compliance')) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) });
     }

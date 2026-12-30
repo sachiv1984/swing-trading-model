@@ -70,6 +70,7 @@ from utils.calculations import (
     calculate_us_entry_fees,
     calculate_exit_proceeds,
     calculate_realized_pnl,
+    stop_distance_percent,
     calculate_initial_stop
 )
 
@@ -362,6 +363,12 @@ def get_positions_with_prices() -> List[Dict]:
             if current_trailing_stop_native > 0:
                 stop_distance_r = round(float((current_price_native - current_trailing_stop_native) / initial_risk), 6)
 
+        # ST-06 (BLG-SPEC-232, v9.22): the same figure GET /portfolio sends. Null
+        # while a split is pending: the stop is pre-split and the price is not.
+        stop_distance_pct = (
+            None if split_pending else stop_distance_percent(current_price_native, current_trailing_stop_native)
+        )
+
         # Build position dict
         positions_list.append({
             "id": str(pos['id']),
@@ -401,6 +408,7 @@ def get_positions_with_prices() -> List[Dict]:
             "price_is_stale": price_is_stale,
             "open_r": open_r,
             "stop_distance_r": stop_distance_r,
+            "stop_distance_pct": stop_distance_pct,
             # False when the stop fields use the initial stop because none is stored:
             # scripts/check_post_grace_stop_health.py alerts on it.
             "stop_is_stored": bool(pos.get('current_stop')),

@@ -177,7 +177,7 @@ test.describe('ST-02 — Grace period alert card', () => {
     await page.goto('/#/Positions');
     await openPositionsWarning(page, 'grace');
     // ST-04 (BLG-FE-257, v9.17): the alert cards became GracePeriodView rows.
-    await expect(page.getByTestId('grace-period-view').getByTestId('grace-row-NVDA')).toBeVisible({ timeout: 8000 });
+    await expect(page.getByTestId('grace-period-view').getByTestId('grace-row-pos-001')).toBeVisible({ timeout: 8000 });
   });
 
   test('SC-GP-02: Alert card shows "Day N of 10" label and contextual body text', async ({ page }) => {
@@ -191,7 +191,7 @@ test.describe('ST-02 — Grace period alert card', () => {
     // v9.11 ST-14 (BLG-BE-147): Day min(11 − grace_days_remaining, 10); 2 left = Day 9.
     await expect(page.getByText(/day 9 of 10/i)).toBeVisible({ timeout: 8000 });
     // v9.10 ST-12: calendar days from grace_days_remaining; "trading" removed.
-    await expect(page.getByText(/grace period ends in 2 days\./i)).toBeVisible();
+    await expect(page.getByText(/grace period ends in 1 day\./i)).toBeVisible();
   });
 
   test('SC-GP-04: day 8 since entry with state_entered_at today still shows "Day 9 of 10" (v9.11 ST-14)', async ({ page }) => {
@@ -203,19 +203,23 @@ test.describe('ST-02 — Grace period alert card', () => {
     await page.goto('/#/Positions');
     await openPositionsWarning(page, 'grace');
     await expect(page.getByTestId('grace-alert-day-label')).toHaveText('Day 9 of 10', { timeout: 8000 });
-    await expect(page.getByText(/grace period ends in 2 days\./i)).toBeVisible();
+    await expect(page.getByText(/grace period ends in 1 day\./i)).toBeVisible();
   });
 
-  test('SC-GP-05: grace_days_remaining 0 shows "Day 10 of 10" and the ended body (v9.11 ST-14)', async ({ page }) => {
+  // ST-09 (BLG-SPEC-235, v9.22): only positions in grace now are listed. The alert can
+  // outlive grace, because it reads the stored state.
+  test('SC-GP-05: a position whose grace has ended is not listed, even with an alert', async ({ page }) => {
     await stubCommon(page);
-    await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 3, grace_period: true, grace_days_remaining: 0 })]);
+    await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 3, grace_period: false, grace_days_remaining: null })]);
+    const alerts = page.waitForResponse(/grace-period-alerts/);
     await page.route(`${API}/positions/grace-period-alerts*`, (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [makeAlert({ days_in_state: 3, grace_days_remaining: 0 })] }) })
     );
-    await page.goto('/#/Positions');
-    await openPositionsWarning(page, 'grace');
-    await expect(page.getByTestId('grace-alert-day-label')).toHaveText('Day 10 of 10', { timeout: 8000 });
-    await expect(page.getByText(/grace period has ended/i)).toBeVisible();
+    await page.goto('/#/Positions?grace=open');
+    await alerts;
+    await expect(page.locator('[data-position-id="pos-001"]').first()).toBeVisible({ timeout: 8000 });
+    await expect(page.getByTestId('warning-entry-grace')).toHaveCount(0);
+    await expect(page.getByText(/grace period has ended/i)).toHaveCount(0);
   });
 
   // ST-04 (BLG-FE-257, v9.17): GracePeriodView has no dismiss (positions.md
@@ -229,7 +233,7 @@ test.describe('ST-02 — Grace period alert card', () => {
     await page.addInitScript(() => window.sessionStorage.setItem('grace_alert_dismissed_pos-001', '1'));
     await page.goto('/#/Positions');
     const view = await openPositionsWarning(page, 'grace');
-    await expect(view.getByTestId('grace-row-NVDA')).toBeVisible({ timeout: 8000 });
+    await expect(view.getByTestId('grace-row-pos-001')).toBeVisible({ timeout: 8000 });
     await expect(view.getByRole('button', { name: /dismiss/i })).toHaveCount(0);
   });
 });
@@ -271,6 +275,10 @@ test.describe('ST-03 — Trail Stop modal', () => {
     await expect(page.getByText(/trail stop — NVDA/i)).toHaveCount(0);
     // The ATR trail stop value appears in the dd element (not the button)
     await expect(page.locator('dd').filter({ hasText: '$810.50' })).toBeVisible({ timeout: 5000 });
+    // ST-14 (BLG-FE-270, v9.22): the footnote covers a position at a profit or a loss.
+    await expect(page.getByRole('dialog')).toContainText(
+      'ATR trail stop = current price − (ATR multiplier × 14-day ATR). The multiplier depends on whether the position is in profit or at a loss. In profit, the stop is never below your entry price.'
+    );
   });
 
   test('SC-TS-03: View Trail button absent for GRACE state', async ({ page }) => {

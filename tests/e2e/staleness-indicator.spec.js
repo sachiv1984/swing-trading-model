@@ -11,7 +11,7 @@
  *   SC-STALE-01  Analytics page: fresh indicator present and stale badge absent
  *   SC-STALE-02  Analytics page: stale badge present when last_sync_at ≥ 4h ago
  *   SC-STALE-03  Analytics page: indicator hidden when last_sync_at is null
- *   SC-STALE-04  Positions page: fresh indicator present
+ *   SC-STALE-04  Positions page: fresh data shows no line; 5-hour-old data shows it (ST-10, v9.22)
  *   SC-STALE-05  Hover tooltip shows absolute UTC timestamp in both pages
  *
  * What requires DoQ manual visual verification (not covered here):
@@ -187,17 +187,20 @@ test('SC-STALE-03: analytics page hides indicator when last_sync_at is null', as
 });
 
 // ---------------------------------------------------------------------------
-// SC-STALE-04 — Positions page: fresh indicator present
+// SC-STALE-04 — Positions page: only stale data is a warning (ST-10, BLG-SPEC-236)
 // ---------------------------------------------------------------------------
 
-test('SC-STALE-04: positions page shows staleness indicator', async ({ page }) => {
+test('SC-STALE-04: positions page shows the data age only when it is stale', async ({ page }) => {
   await setupPositionsPage(page, ANALYTICS_FRESH);
-
+  const metrics = page.waitForResponse(/analytics\/metrics/);
   await page.goto('/#/Positions');
+  await metrics;
+  await expect(page.getByRole('heading', { name: 'Positions', level: 1 })).toBeVisible();
+  await expect(page.getByText(/Data as of/)).toHaveCount(0);
 
-  // Fresh indicator visible on positions page
-  const freshIndicator = page.getByText(/Data as of/).first();
-  await expect(freshIndicator).toBeVisible({ timeout: 5000 });
+  await mockAnalyticsMetrics(page, ANALYTICS_STALE);
+  await page.reload();
+  await expect(page.getByText(/Data as of 5h ago — may be outdated/)).toBeVisible({ timeout: 5000 });
 });
 
 // ---------------------------------------------------------------------------

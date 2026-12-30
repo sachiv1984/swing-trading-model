@@ -43,7 +43,7 @@ export default function RecentActivityCard() {
       empty={recent.length === 0}
       emptyIcon={<Activity className="w-8 h-8 text-slate-600" />}
       emptyHeading="No recent activity"
-      emptyBody="Trades and stop updates will appear here."
+      emptyBody="Trades you close will appear here."
     >
       <ul className="space-y-2">
         {recent.map((t, i) => {

@@ -99,8 +99,9 @@ export default function TrailStopModal({ position, onClose }) {
         {!isLoading && !isError && trailData && (
           <div className="space-y-2">
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {/* ST-06 (BLG-BE-173, v9.15): no literal multiplier; the value is the §7.2 stop with the breakeven floor */}
-              ATR trail stop = current price − (profit multiplier × {ATR_PERIOD_DAYS}-day ATR), never below your entry price. This is the strategy's stop for a profitable position.
+              {/* ST-06 (BLG-BE-173, v9.15): no literal multiplier. ST-14 (BLG-FE-270, v9.22): covers a
+                  price that has fallen below entry since the PROFITABLE state was stored. */}
+              ATR trail stop = current price − (ATR multiplier × {ATR_PERIOD_DAYS}-day ATR). The multiplier depends on whether the position is in profit or at a loss. In profit, the stop is never below your entry price.
             </p>
             {noRaise && (
               <p data-testid="trail-stop-no-raise-note" className="text-xs text-slate-600 dark:text-slate-400">

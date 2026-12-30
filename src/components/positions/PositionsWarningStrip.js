@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useConcentrationStatus, useDrawdownStatus } from "../../hooks/usePortfolioLimitStatus";
 import { apiFetch } from "../../api/base44Client";
-import { AlertTriangle, X, Clock } from "lucide-react";
+import { AlertCircle, AlertTriangle, X, Clock } from "lucide-react";
 import { formatPercent } from "../../lib/format";
-import GracePeriodView, { graceRows } from "./GracePeriodView";
+import GracePeriodView from "./GracePeriodView";
+import { graceRows, standInGraceRows } from "../../lib/graceView";
 import { addDays, format } from "date-fns";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "../../utils";
@@ -189,25 +191,36 @@ function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-export default function PositionsWarningStrip({ positions, graceDeepLink }) {
-  const { data: drawdown } = useQuery({
-    queryKey: ["drawdown-status"],
-    queryFn: async () => {
-      const res = await apiFetch(`${API_BASE}/portfolio/drawdown-status`);
-      const json = await res.json();
-      return json?.data || {};
-    },
-    staleTime: 2 * 60 * 1000,
-  });
-  const { data: concentration } = useQuery({
-    queryKey: ["concentration-status"],
-    queryFn: async () => {
-      const res = await apiFetch(`${API_BASE}/portfolio/concentration-status`);
-      const json = await res.json();
-      return json?.data || {};
-    },
-    staleTime: 2 * 60 * 1000,
-  });
+// ST-11 (BLG-SPEC-244, v9.22): a check that could not run says so, in its warning's
+// place in the order, instead of looking like "no warning". Retry asks that source only.
+function FailedCheckEntry({ kind, text, retryName, onRetry }) {
+  return (
+    <li data-testid={`warning-entry-${kind}-failed`} className="px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <AlertCircle className="w-4 h-4 flex-shrink-0 text-app-muted" aria-hidden="true" />
+        <span className="flex-1 min-w-0 text-sm text-app-muted">{text}</span>
+        <button
+          type="button"
+          onClick={onRetry}
+          aria-label={retryName}
+          className="text-xs font-medium text-app-muted hover:text-app-fg underline-offset-2 hover:underline"
+        >
+          Retry
+        </button>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * `positionsUnavailable`: GET /positions is loading or has failed, so the grace
+ * entry uses the grace-period alerts instead (positions.md §Grace Period View).
+ */
+export default function PositionsWarningStrip({ positions, positionsUnavailable = false, graceDeepLink }) {
+  const drawdownQuery = useDrawdownStatus();
+  const concentrationQuery = useConcentrationStatus();
+  const drawdown = drawdownQuery.data;
+  const concentration = concentrationQuery.data;
   const lastSyncAt = useMetricsLastSyncAt();
   const { alerts: graceAlerts } = useGracePeriodAlerts();
 
@@ -222,13 +235,11 @@ export default function PositionsWarningStrip({ positions, graceDeepLink }) {
       return next;
     });
 
-  // ST-04 (BLG-FE-257): the grace rows are the in-grace positions joined to the
-  // grace-period alerts; when GET /positions has none (loading or failed), the
-  // alerts alone supply them.
-  const graceSource = useMemo(() => graceRows(positions, graceAlerts), [positions, graceAlerts]);
-  // A row at 0 days has already ended ("Grace period has ended"), so it does not
-  // set the next end date.
-  const graceDays = graceSource.map((p) => p.grace_days_remaining).filter((d) => d !== null && d !== undefined && d >= 1);
+  const graceSource = useMemo(
+    () => (positionsUnavailable ? standInGraceRows(graceAlerts) : graceRows(positions, graceAlerts)),
+    [positions, positionsUnavailable, graceAlerts]
+  );
+  const graceDays = graceSource.map((p) => p.grace_days_remaining).filter((d) => d !== null && d >= 1);
   // grace_days_remaining = 1 is the last day ("Grace ends today", Day 10 of 10),
   // so the end date is today + (days remaining − 1).
   const nextGraceEnd = graceDays.length ? addDays(new Date(), Math.min(...graceDays) - 1) : null;
@@ -236,7 +247,15 @@ export default function PositionsWarningStrip({ positions, graceDeepLink }) {
     (concentration?.breaching_positions?.length || 0) + (concentration?.breaching_sectors?.length || 0);
 
   const entries = [];
-  if (drawdown?.threshold_breached && !drawdownDismissed) {
+  if (drawdownQuery.failed) {
+    entries.push({
+      kind: "drawdown",
+      failed: true,
+      text: "Couldn't check the drawdown limit.",
+      retryName: "Retry drawdown check",
+      onRetry: () => drawdownQuery.refetch(),
+    });
+  } else if (drawdown?.threshold_breached && !drawdownDismissed) {
     entries.push({
       kind: "drawdown",
       icon: <AlertTriangle className={WARNING_ICON_CLASS} aria-hidden="true" />,
@@ -244,7 +263,15 @@ export default function PositionsWarningStrip({ positions, graceDeepLink }) {
       content: <DrawdownReviewContent data={drawdown} onDismiss={() => setDrawdownDismissed(true)} />,
     });
   }
-  if (concentration?.any_breach) {
+  if (concentrationQuery.failed) {
+    entries.push({
+      kind: "concentration",
+      failed: true,
+      text: "Couldn't check the concentration limits.",
+      retryName: "Retry concentration check",
+      onRetry: () => concentrationQuery.refetch(),
+    });
+  } else if (concentration?.any_breach) {
     entries.push({
       kind: "concentration",
       icon: <AlertTriangle className={WARNING_ICON_CLASS} aria-hidden="true" />,
@@ -262,13 +289,11 @@ export default function PositionsWarningStrip({ positions, graceDeepLink }) {
       content: <GracePeriodView rows={graceSource} />,
     });
   }
-  if (lastSyncAt) {
-    const stale = isMetricsStale(lastSyncAt);
+  // ST-10 (BLG-SPEC-236, v9.22): only real warnings, so data under 4 hours old says nothing here.
+  if (lastSyncAt && isMetricsStale(lastSyncAt)) {
     entries.push({
       kind: "staleness",
-      icon: stale
-        ? <AlertTriangle className={WARNING_ICON_CLASS} aria-hidden="true" />
-        : <Clock className="w-4 h-4 flex-shrink-0 text-app-muted" aria-hidden="true" />,
+      icon: <AlertTriangle className={WARNING_ICON_CLASS} aria-hidden="true" />,
       summary: <span title={formatAbsoluteTime(lastSyncAt)}>{stalenessText(lastSyncAt)}</span>,
       content: <p className="text-sm text-app-muted">{formatAbsoluteTime(lastSyncAt)}</p>,
     });
@@ -300,7 +325,9 @@ export default function PositionsWarningStrip({ positions, graceDeepLink }) {
       className="bg-app-raised border border-app-line rounded-xl"
     >
       <ul className="divide-y divide-app-line">
-        {entries.map((e) => (
+        {entries.map((e) => (e.failed ? (
+          <FailedCheckEntry key={e.kind} kind={e.kind} text={e.text} retryName={e.retryName} onRetry={e.onRetry} />
+        ) : (
           <WarningEntry
             key={e.kind}
             kind={e.kind}
@@ -312,7 +339,7 @@ export default function PositionsWarningStrip({ positions, graceDeepLink }) {
           >
             {e.content}
           </WarningEntry>
-        ))}
+        )))}
       </ul>
     </section>
   );

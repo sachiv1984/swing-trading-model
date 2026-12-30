@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.45
-**Last Updated:** 2026-12-29 (v9.22 design gate — stop distance basis, tier 4 order, warning strip, grace view, trail footnote, Exit Zone threshold, chat breach note); prior — 2026-12-29 (BLG-FE-376 — §Ask the AI Widget: heading lines); prior — 2026-12-24 (BLG-FE-375 — §Ask the AI Widget: italic marks); prior history retained — see prior entries in version control
+**Version:** 2.46
+**Last Updated:** 2026-12-30 (ST-09, EPIC-01, v9.22, BLG-SPEC-235 — §Last Reviewed Column: a position whose grace has ended is highlighted when its review is overdue); prior — 2026-12-29 (v9.22 design gate — stop distance basis, tier 4 order, warning strip, grace view, trail footnote, Exit Zone threshold, chat breach note); prior — 2026-12-29 (BLG-FE-376 — §Ask the AI Widget: heading lines); prior history retained — see prior entries in version control
 **Design Source (v2.45 additions):** docs/design/2026-12-29__release-v9.22/positions-stop-cells/decision_record.md, docs/design/2026-12-29__release-v9.22/grace-and-warning-strip/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
@@ -31,6 +31,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.46 | 2026-12-30 | (ST-09, EPIC-01, v9.22, BLG-SPEC-235) §Last Reviewed Column suppression no longer covers ended grace, because the grace view no longer lists it. Follows from v2.45; found in code review. |
 | 2.45 | 2026-12-29 | v9.22 design gate. (ST-06) §Stop Distance: `stop_distance_pct` on the native basis, as the Risk Dashboard; the breach test is unchanged. (ST-07) §Urgency Order: in-grace positions at or below their stop come first in tier 4, with their own Action needed text. (ST-08, ST-09) §Grace Period View: lists only in-grace positions; one day convention; row ID per position; the last-day sentence. (ST-10, ST-11) §Warning Strip: only stale data is a warning; failed drawdown and concentration checks say so with Retry. (ST-14) Trail footnote covers a loss. (ST-16) Exit Zone stays a fixed 2R. (ST-79) §App-Written Notes: breach note |
 | 2.44 | 2026-12-29 | BLG-FE-376 (user report): §Ask the AI Widget — a `# ` heading line in an answer shows as bold without its marks. |
 | 2.43 | 2026-12-24 | BLG-FE-375 (user report): §Ask the AI Widget — `*word*` in an answer shows as italic. |
@@ -924,7 +925,7 @@ If the position is not in the list (closed, unknown, or filtered out), the param
 
 **Mark Reviewed action:** Small inline checkmark icon-button next to the text (not a full Actions-column button). Click → `PATCH /positions/{id}/mark-reviewed` (sets `last_reviewed_at = now()` server-side) → text resets to "Reviewed 0d ago", flagged state clears immediately (optimistic update). No confirmation modal.
 
-**Suppression rule (AC-04):** The flagged/amber state does not fire when the position is already surfaced by the Grace Period Alert Zone (`position_state = 'GRACE'` AND either `grace_days_remaining ≤ 2`, or `grace_days_remaining` is null and `holding_days ≥ 10` — the Alert Zone trigger including its "Grace period has ended" case; *v2.21 — ST-14, BLG-SPEC-192: the null case was missing, because `GET /positions` returns null from day 10 while the alert endpoint returns 0. One shared helper serves the table and grid. Design source: `docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md`*) or the Drawdown Review Prompt (position included in the portfolio-level drawdown banner's position count). The "Last Reviewed" text still renders in both cases (informational); only the amber/flagged styling is suppressed. `days_since_review` continues counting underneath — if the position later exits GRACE/drawdown scope while still stale, the flag can fire on the next refresh.
+**Suppression rule (AC-04):** The flagged/amber state does not fire when the position is already surfaced by the Grace Period Alert Zone (`position_state = 'GRACE'` AND `grace_days_remaining ≤ 2`; *v2.46 — ST-09, BLG-SPEC-235: v2.21 also suppressed a position whose grace had ended (`grace_days_remaining` null), because the grace view then listed it. The grace view now lists only positions in grace, so that position's overdue review is highlighted. One shared helper serves the table and grid*) or the Drawdown Review Prompt (position included in the portfolio-level drawdown banner's position count). The "Last Reviewed" text still renders in both cases (informational); only the amber/flagged styling is suppressed. `days_since_review` continues counting underneath — if the position later exits GRACE/drawdown scope while still stale, the flag can fire on the next refresh.
 
 **§13 constraint:** Display-only. No automated action beyond timestamp update on explicit user click.
 

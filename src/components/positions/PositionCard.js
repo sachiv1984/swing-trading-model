@@ -17,7 +17,8 @@ import { StopProvenanceLine, StopDetailsTrigger } from "./StopProvenance";
 import { formatCurrency, formatPercent, currencyForMarket } from "../../lib/format";
 import StaleMarker, { STALE_EXPLANATION_POSITIONS } from "../ui/StaleMarker";
 import { SplitDetectedButton, splitPausedLine } from "./SplitConfirmDialog";
-import { isSplitPending } from "../../lib/exitCondition";
+import { isAtOrBelowStop, isSplitPending } from "../../lib/exitCondition";
+import { RiskOffPill } from "../shared/ExitConditionPills";
 import OpenR from "./OpenR";
 import OutsideRankingMarker from "./OutsideRankingMarker";
 
@@ -55,21 +56,6 @@ function GapRiskCardBadge({ gapRisk, ticker, positionId }) {
   );
 }
 
-// ST-02 (v7.0, BLG-FE-102) — RISK OFF badge, Grid View parity with Table View
-function RiskOffCardBadge() {
-  return (
-    <span
-      className="inline-flex items-center w-fit text-xs px-2 py-0.5 rounded-full font-medium text-white"
-      style={{ backgroundColor: "#1E40AF" }}
-      title="Risk-off regime: index below MA200 — consider exit"
-      aria-label="Risk-off exit alert: regime signal indicates exit this position"
-      data-testid="risk-off-badge"
-    >
-      RISK OFF
-    </span>
-  );
-}
-
 // ST-01/ST-02/ST-05 (v7.0) — dedicated alert row: below header, above stat tiles.
 // Stacks RISK OFF above GAP RISK per positions.md §Alerts Column "Stacked-state spacing"
 // (4px min gap, RISK OFF above GAP RISK) — same rule Table View's AlertsCell already applies.
@@ -85,7 +71,7 @@ function PositionCardAlertsRow({ position }) {
 
   return (
     <div className="flex flex-col gap-1 mb-3" data-testid="grid-alerts-row">
-      {riskOffExit && <RiskOffCardBadge />}
+      {riskOffExit && <RiskOffPill alert />}
       {showGap && <GapRiskCardBadge gapRisk={gapRisk} ticker={position.ticker} positionId={position.id} />}
       {showUnknown && <EarningsUnknown label="Earnings: unknown" testId="gap-risk-earnings-unknown" />}
     </div>
@@ -150,17 +136,14 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
   const displayCurrentPrice = position.current_price_native || position.current_price;
 
   // ST-03 (BLG-FE-97): trailing stop value + breach indicator — same condition logic as Table View
-  // ST-02 (BLG-BE-103, v8.9): trailBreached compares two GBP-basis values (trailStop vs
-  // currentPriceGbp) — that comparison is currency-consistent and unaffected by this fix.
-  // displayTrailStop is what actually renders next to currencySymbol (native, e.g. "$" for
+  // ST-02 (BLG-BE-103, v8.9): displayTrailStop is what actually renders next to currencySymbol (native, e.g. "$" for
   // US) — it must use the native-currency trailing stop, not the GBP-converted one, or a
   // US-market stop renders as a $-labelled GBP number (BLG-BE-103).
-  const trailStop = position.current_trailing_stop;
   const trailStopNative = position.current_trailing_stop_native;
-  const currentPriceGbp = position.current_price;
   // ST-27 (BLG-BE-223, v9.18): a pending split pauses the stop (positions.md §Split Detected State).
   const splitPending = isSplitPending(position);
-  const trailBreached = !splitPending && trailStop > 0 && currentPriceGbp > 0 && currentPriceGbp <= trailStop;
+  // ST-05 (BLG-FE-289, v9.22): the shared comparison; the card's icon also shows in grace.
+  const trailBreached = isAtOrBelowStop(position);
   const displayTrailStop = trailStopNative > 0 ? trailStopNative : (position.stop_price_native || position.stop_price);
 
   return (

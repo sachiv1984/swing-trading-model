@@ -15,12 +15,16 @@
  *   SC-POSWS-04  The strip is one "Warnings" region; the old per-warning role="alert"
  *                live regions are gone
  *   SC-POSWS-05  ?grace=open opens the grace entry
- *   SC-POSWS-06  Dismissing the drawdown review removes its entry; a single fresh
- *                staleness entry reads "Data as of …" with the UTC time as its title
- *   SC-POSWS-08  With GET /positions returning no positions, a grace-period alert still
- *                shows the grace entry, and the "next ends" date counts day 1 as today
+ *   SC-POSWS-06  Dismissing the drawdown review removes its entry; data under 4 hours old
+ *                adds none, so no strip is left (ST-10, v9.22)
+ *   SC-POSWS-08  While GET /positions fails, grace-period alerts with 1 or more days left
+ *                show the grace entry, and the "next ends" date counts day 1 as today
+ *   SC-POSWS-09  Data 4 hours old shows the staleness entry, with the UTC time as its title
+ *   SC-POSWS-10  An alert whose position is not in grace shows nothing (ST-09, v9.22)
+ *   SC-POSWS-11  A failed drawdown or concentration check says so, with Retry (ST-11, v9.22)
  *   SC-POSWS-07  axe colour contrast of the strip, collapsed and with every entry open,
  *                in light and dark themes
+ *   SC-POSWS-12  axe colour contrast of the failed-check entries, both themes
  *
  * Mock layer: page.route(). HashRouter: navigate with '/#/…'.
  */
@@ -160,35 +164,99 @@ test.describe('Positions warning strip (ST-03, BLG-FE-262)', () => {
   test('SC-POSWS-05 — ?grace=open opens the grace entry', async ({ page }) => {
     await gotoWithWarnings(page, { hash: '/#/Positions?grace=open' });
     await expect(toggleOf(page, 'grace')).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#warning-detail-grace').getByTestId(`grace-row-${GRACE_BREACH.ticker}`)).toBeVisible();
+    await expect(page.locator('#warning-detail-grace').getByTestId(`grace-row-${GRACE_BREACH.id}`)).toBeVisible();
     await expect(entry(page, 'grace')).toBeInViewport();
     // The other entries stay collapsed.
     await expect(toggleOf(page, 'drawdown')).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('SC-POSWS-06 — dismissing the drawdown review removes its entry; fresh staleness entry', async ({ page }) => {
-    const fresh = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  test('SC-POSWS-06 — dismissing the drawdown review removes its entry; fresh data adds none', async ({ page }) => {
+    const fresh = new Date(Date.now() - (4 * 60 - 1) * 60 * 1000).toISOString(); // 3 h 59 min
     await gotoWithWarnings(page, { concentration: false, grace: false, syncAt: fresh });
-    await expect(strip(page).locator('[data-testid^="warning-entry-"]')).toHaveCount(2);
+    await expect(strip(page).locator('[data-testid^="warning-entry-"]')).toHaveCount(1);
     await toggleOf(page, 'drawdown').click();
     await page.getByRole('button', { name: /dismiss drawdown review prompt/i }).click();
-    await expect(entry(page, 'drawdown')).toHaveCount(0);
+    // ST-10 (v9.22): with fresh data and no other warning there is no strip.
+    await expect(strip(page)).toHaveCount(0);
+    await expect(page.getByText(/Data as of/)).toHaveCount(0);
+  });
+
+  test('SC-POSWS-09 — data 4 hours old shows the staleness entry', async ({ page }) => {
+    const old = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString();
+    await gotoWithWarnings(page, { drawdown: false, concentration: false, grace: false, syncAt: old });
     const summary = entry(page, 'staleness').getByTestId('warning-summary');
-    await expect(summary).toHaveText(/^Data as of \d+ mins ago$/);
+    await expect(summary).toHaveText('Data as of 4h ago — may be outdated');
     await expect(summary.locator('[title^="Updated: "]')).toHaveCount(1);
   });
 
-  test('SC-POSWS-08 — grace-period alerts alone show the grace entry', async ({ page }) => {
+  test('SC-POSWS-08 — while GET /positions fails, alerts with a day or more left show the grace entry', async ({ page }) => {
     await stubPositionsPage(page, []);
+    await page.route(/\/positions(\?.*)?$/, (r) => r.fulfill({ ...json({ detail: 'down' }), status: 500 }));
     await page.route('**/positions/grace-period-alerts*', (r) =>
-      r.fulfill(json({ status: 'ok', data: [{ ...GRACE_ALERT, grace_days_remaining: 2 }] })));
+      r.fulfill(json({ status: 'ok', data: [
+        { ...GRACE_ALERT, grace_days_remaining: 2 },
+        { ...GRACE_ALERT, position_id: 'pos-end', ticker: 'ENDD', grace_days_remaining: 0 },
+      ] })));
     await page.goto('/#/Positions');
-    // Two days left: the last day is tomorrow.
+    // Two days left: the last day is tomorrow. The alert with 0 left is not in grace.
     await expect(entry(page, 'grace').getByTestId('warning-summary'))
       .toHaveText(`1 position in grace · next ends ${daysFromToday(1)}`, { timeout: 8000 });
     await toggleOf(page, 'grace').click();
     await expect(page.locator('#warning-detail-grace').getByTestId('grace-alert-day-label')).toHaveText('Day 9 of 10');
   });
+
+  // ST-09 (v9.22): once GET /positions has answered, only its in-grace positions count.
+  test('SC-POSWS-10 — an alert whose position is not in grace shows nothing', async ({ page }) => {
+    await stubPositionsPage(page, [OTHER]);
+    await page.route('**/positions/grace-period-alerts*', (r) =>
+      r.fulfill(json({ status: 'ok', data: [{ ...GRACE_ALERT, grace_days_remaining: 0 }] })));
+    const alerts = page.waitForResponse(/grace-period-alerts/);
+    await page.goto('/#/Positions');
+    await alerts;
+    await expect(page.locator(`[data-position-id="${OTHER.id}"]`)).toBeVisible();
+    await expect(strip(page)).toHaveCount(0);
+  });
+
+  // ST-11 (BLG-SPEC-244, v9.22): a check that could not run says so.
+  for (const [label, response] of [
+    ['a 500', { ...json({ detail: 'down' }), status: 500 }],
+    ['no data object', json({ status: 'ok' })],
+  ]) {
+    test(`SC-POSWS-11 — failed checks (${label}) show their entries, and Retry asks only its own source`, async ({ page }) => {
+      const calls = { drawdown: 0, concentration: 0 };
+      let up = false;
+      await stubPositionsPage(page, [OTHER]);
+      let release;
+      let hold = Promise.resolve();
+      await page.route('**/portfolio/drawdown-status', async (r) => {
+        calls.drawdown += 1;
+        await hold;
+        return r.fulfill(up ? json({ status: 'ok', data: DRAWDOWN }) : response);
+      });
+      await page.route('**/portfolio/concentration-status', (r) => { calls.concentration += 1; return r.fulfill(response); });
+      await page.goto('/#/Positions');
+      const drawdown = page.getByTestId('warning-entry-drawdown-failed');
+      const concentration = page.getByTestId('warning-entry-concentration-failed');
+      await expect(drawdown).toContainText("Couldn't check the drawdown limit.", { timeout: 10000 });
+      await expect(concentration).toContainText("Couldn't check the concentration limits.");
+      await expect(strip(page).getByRole('button', { name: /details$/ })).toHaveCount(0);
+
+      const before = { ...calls };
+      up = true;
+      hold = new Promise((resolve) => { release = resolve; });
+      await drawdown.getByRole('button', { name: 'Retry drawdown check' }).click();
+      // While the retry runs, the failed line stays: an empty strip would read as "no warning".
+      await expect.poll(() => calls.drawdown).toBe(before.drawdown + 1);
+      await expect(drawdown).toBeVisible();
+      release();
+      // The retried check answers: its entry becomes the real warning, in the same place.
+      await expect(entry(page, 'drawdown')).toBeVisible();
+      await expect(drawdown).toHaveCount(0);
+      await expect(concentration.getByRole('button', { name: 'Retry concentration check' })).toBeVisible();
+      expect(calls.drawdown).toBe(before.drawdown + 1);
+      expect(calls.concentration).toBe(before.concentration);
+    });
+  }
 
   for (const theme of ['light', 'dark']) {
     test(`SC-POSWS-07 — strip colour contrast (${theme})`, async ({ page }) => {
@@ -204,6 +272,22 @@ test.describe('Positions warning strip (ST-03, BLG-FE-262)', () => {
         .include('[data-testid="positions-warning-strip"]')
         .withRules(['color-contrast']).analyze();
       expect(open.violations).toEqual([]);
+    });
+  }
+
+  for (const theme of ['light', 'dark']) {
+    test(`SC-POSWS-12 — failed check entries colour contrast (${theme})`, async ({ page }) => {
+      await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
+      await stubPositionsPage(page, [OTHER]);
+      for (const path of ['drawdown-status', 'concentration-status']) {
+        await page.route(`**/portfolio/${path}`, (r) => r.fulfill({ ...json({ detail: 'down' }), status: 500 }));
+      }
+      await page.goto('/#/Positions');
+      await expect(page.getByTestId('warning-entry-concentration-failed')).toBeVisible({ timeout: 10000 });
+      const result = await new AxeBuilder({ page })
+        .include('[data-testid="positions-warning-strip"]').withRules(['color-contrast']).analyze();
+      expect(result.violations).toEqual([]);
+      expect(result.incomplete).toEqual([]);
     });
   }
 });

@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.31.5
-**Last Updated:** 2026-12-29 (ST-39, EPIC-03, v9.22, BLG-BE-255 — the nightly stop job stores P&L with each price); prior — 2026-12-29 (ST-41, EPIC-03, v9.22, BLG-BE-261 — `GET /positions` ranking fields come from the latest run that measured the market); prior — 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /positions` live prices can be up to 30 seconds old); prior history retained — see prior entries in version control
+**Version:** 2.32.0
+**Last Updated:** 2026-12-30 (ST-06, EPIC-01, v9.22, BLG-SPEC-232 — `GET /positions` gains `stop_distance_pct`); prior — 2026-12-29 (ST-39, EPIC-03, v9.22, BLG-BE-255 — the nightly stop job stores P&L with each price); prior — 2026-12-29 (ST-41, EPIC-03, v9.22, BLG-BE-261 — `GET /positions` ranking fields come from the latest run that measured the market); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,7 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.32.0 | 2026-12-30 | ST-06 (EPIC-01, v9.22, BLG-SPEC-232): `GET /positions` gains `stop_distance_pct`, the distance to the trailing stop as a percentage, from the calculation `GET /portfolio` uses. Additive. |
 | 2.31.5 | 2026-12-29 | ST-39 (BLG-BE-255, EPIC-03, v9.22): `POST /positions/nightly-stop-update` stores `pnl` and `pnl_pct` with every price it stores, during grace too. Response unchanged. |
 | 2.31.4 | 2026-12-29 | ST-41 (BLG-BE-261, EPIC-03, v9.22): `GET /positions` `in_top_ranking`, `momentum_rank` and `ranking_run_date` use the latest momentum run that measured the regime of the row's market. No field change. |
 | 2.31.3 | 2026-12-29 | ST-38 (BLG-BE-257, EPIC-03, v9.22): `GET /positions` live prices and sectors are shared between requests for 30 seconds. No field changed. |
@@ -133,6 +134,7 @@ This endpoint does **not** use the standard `{ status, data }` response envelope
     "current_price_native": 850.00,
     "open_r": 2.961039,
     "stop_distance_r": 0.272727,
+    "stop_distance_pct": 2.47,
     "stop_is_stored": true,
     "stop_price": 607.50,
     "stop_price_native": 829.00,
@@ -192,6 +194,7 @@ This endpoint does **not** use the standard `{ status, data }` response envelope
 | `price_is_stale` | *(v2.19.0, ST-07, BLG-BE-168)* `true` when the live price fetch failed and `current_price_native` is the last stored price (`positions.current_price`, or the entry price when none is stored); `current_price`, `pnl` and `pnl_percent` are derived from it. `false` when a live price was used. Same meaning as `GET /portfolio`'s field. The Positions page table and grid show the stale marker for it (`positions.md` §Stale Price Marker) |
 | `open_r` | `number` \| `null`. `(current price − entry price) ÷ (entry price − initial stop)` in native currency, from the prices before this row rounds them, to 6 dp (`metrics_definitions.md` §Open R). `null` while a split is pending, or when `initial_stop` is null, ≤ 0, or at or above the entry price. (v9.21 ST-02) |
 | `stop_distance_r` | `number` \| `null`. `(current price − trailing stop) ÷ (entry price − initial stop)` in native currency, on the same unrounded basis and to 6 dp (`positions.md` §Stop Distance). Negative below the stop. `null` when `open_r` has no usable initial stop or a split is pending. A position with no stored trailing stop uses its initial stop in every stop field. (v9.21 ST-02) |
+| `stop_distance_pct` | `number` \| `null`. `(current price − trailing stop) ÷ current price × 100` in native currency, from unrounded prices, to 2 dp (`positions.md` §Stop Distance). The same calculation as `GET /portfolio`'s field, so both pages show one figure. Negative below the stop. `null` when there is no price or no stop, or while a split is pending. (v9.22 ST-06) |
 | `stop_is_stored` | `boolean`. `false` when no trailing stop is stored and the stop fields use the initial stop. Not displayed; the post-deploy stop health check alerts on it for a post-grace position. (v9.21 ST-02) |
 | `split_pending` | *(v2.23.0, ST-27, BLG-BE-223)* `null`, or the detected, unconfirmed stock split (`strategy_rules.md` §9.1) with the confirmation dialog's figures: `id`, `ratio` (new shares per old share), `ratio_label` (e.g. `"2:1"`), `effective_date`, `source` (`yahoo`), `detected_at`, `shares_before`, `shares_after` (`null` when quantity × ratio is not whole: the user enters the count), `shares_after_exact`, `shares_after_is_whole`, `entry_before`/`entry_after` and `stop_before`/`stop_after` (native), `cost_before`/`cost_after` (native; `cost_after` `null` until the count is known). While it is set: no exit is recommended (`risk_off_exit` is `false`), stop alerts are not sent, and the stop and ATR are not recalculated. `current_price_native` is the live post-split price, while `entry_price`, `shares` and the stops are still pre-split; `pnl` and `pnl_percent` are on the pre-split basis (live price × ratio), so they are economically correct. The lifecycle state is not recomputed while pending. Detection also runs (cached per ticker per day) before `GET /positions/analyze`, the stop alert run and the risk-off run act, so an ex-date load before the nightly run is not read as a breach |
 | `split_adjustments` | *(v2.23.0, ST-27)* Confirmed splits, oldest first: `ratio`, `effective_date`, `source`, `confirmed_at`, `shares_before`, `shares_after`. When present, `shares`, `entry_price`, `initial_stop` and the P&L are already split-adjusted (the stored entry fields are unchanged; `data_model.md` DS-42). `[]` when none |

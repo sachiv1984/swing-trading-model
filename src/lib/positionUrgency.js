@@ -7,7 +7,8 @@
 // (risk_dashboard.md §6). No new score, ranking signal or recommendation.
 // Used by the Table view, the narrow-screen cards and the Grid view.
 
-import { getExitCondition, isPostGraceStopBreach, isSplitPending } from "./exitCondition";
+import { GRACE_PERIOD_DAYS } from "../constants/strategy";
+import { getExitCondition, isAtOrBelowStop, isPostGraceStopBreach, isSplitPending } from "./exitCondition";
 
 export const URGENCY_TIER = {
   // ST-27 (BLG-BE-223, v9.18): a detected split to confirm (positions.md v2.30
@@ -25,10 +26,15 @@ export const NEAR_STOP_PCT = 5.0;
 // The risk_dashboard.md §6 amber band.
 export const WARN_STOP_PCT = 15.0;
 
-const toNumber = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
-
 export function isInGrace(position) {
   return position?.grace_period === true;
+}
+
+// Past grace: only an explicit false. An unknown value (null, missing) is neither in
+// nor past grace, so it never reads as a breach or an exit condition. Other files use
+// these two instead of comparing grace_period themselves (ST-17, BLG-TECH-35, v9.22).
+export function isPastGrace(position) {
+  return position?.grace_period === false;
 }
 
 // dashboard.md v4.4 §4B (ST-10, BLG-FE-308, v9.18): one grace definition for
@@ -59,6 +65,20 @@ export function isGraceEndingWithin(position, days) {
   return n !== null && n >= 1 && n <= days;
 }
 
+// "Day {n} of 10" (ST-08, BLG-SPEC-234, v9.22): the one day convention on Positions.
+// The entry day is Day 1 and grace_days_remaining 1 is Day 10. null without a count.
+export function graceDayNumber(daysRemaining) {
+  if (daysRemaining === null || daysRemaining === undefined) return null;
+  return Math.min(GRACE_PERIOD_DAYS + 1 - daysRemaining, GRACE_PERIOD_DAYS);
+}
+
+// ST-07 (BLG-SPEC-233, v9.22): in grace with the price at or below the stop. The
+// stop is not enforced in grace (strategy_rules.md §6), so this orders and labels
+// the row only; it is never an exit condition (§13).
+export function isGraceAtOrBelowStop(position) {
+  return isInGrace(position) && isAtOrBelowStop(position);
+}
+
 // The smallest day count among in-grace positions, or null when none has one.
 export function minGraceDaysRemaining(positions) {
   const days = (Array.isArray(positions) ? positions : []).map(graceDaysRemaining).filter((d) => d !== null);
@@ -77,15 +97,14 @@ export function nextEndsText(days) {
   return `Next ends in ${n} day${n === 1 ? "" : "s"}`;
 }
 
-// (current_price − current_trailing_stop) ÷ current_price × 100, on the GBP
-// basis the breach test uses. Negative when the price is below the stop.
+// GET /positions `stop_distance_pct` (ST-06, BLG-SPEC-232, v9.22): the server's
+// native figure to 2 dp, the same calculation the Risk Dashboard shows. It is not
+// worked out here. Negative when the price is below the stop.
 export function stopDistancePct(position) {
   // A pending split pauses the stop (§9.1): pre-split stop, post-split price.
   if (isSplitPending(position)) return null;
-  const price = toNumber(position?.current_price);
-  const stop = toNumber(position?.current_trailing_stop);
-  if (price == null || stop == null || !(price > 0) || !(stop > 0)) return null;
-  return ((price - stop) / price) * 100;
+  const pct = position?.stop_distance_pct;
+  return typeof pct === "number" && Number.isFinite(pct) ? pct : null;
 }
 
 // GET /positions `stop_distance_r`: (price − trailing stop) ÷ (entry − initial stop),
@@ -100,7 +119,7 @@ export function getUrgencyTier(position) {
   if (isSplitPending(position)) return URGENCY_TIER.SPLIT_TO_CONFIRM;
   if (getExitCondition(position).riskOff) return URGENCY_TIER.EXIT_CONDITION;
   if (isPostGraceStopBreach(position)) return URGENCY_TIER.STOP_REACHED;
-  if (position?.grace_period === false) {
+  if (isPastGrace(position)) {
     const pct = stopDistancePct(position);
     if (pct != null && pct <= NEAR_STOP_PCT) return URGENCY_TIER.NEAR_STOP;
   }
@@ -114,18 +133,32 @@ function sortDistance(position) {
 }
 
 function urgencyKey(position) {
-  return { tier: getUrgencyTier(position), dist: sortDistance(position), ticker: String(position?.ticker ?? "") };
+  const tier = getUrgencyTier(position);
+  // ST-07: in tier 4, in-grace positions at or below their stop come first, by
+  // grace days left. When grace ends they move straight to "Stop reached".
+  const graceBreachDays = tier === URGENCY_TIER.OTHER && isGraceAtOrBelowStop(position)
+    ? graceDaysRemaining(position) ?? Number.MAX_SAFE_INTEGER
+    : null;
+  return { tier, graceBreachDays, dist: sortDistance(position), ticker: String(position?.ticker ?? "") };
+}
+
+// Ascending, with null last.
+function compareNullable(a, b) {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a - b;
 }
 
 function compareKeys(ka, kb) {
-  if (ka.tier !== kb.tier) return ka.tier - kb.tier;
-  if (ka.dist == null && kb.dist != null) return 1;
-  if (ka.dist != null && kb.dist == null) return -1;
-  if (ka.dist != null && kb.dist != null && ka.dist !== kb.dist) return ka.dist - kb.dist;
-  return ka.ticker.localeCompare(kb.ticker);
+  return ka.tier - kb.tier
+    || compareNullable(ka.graceBreachDays, kb.graceBreachDays)
+    || compareNullable(ka.dist, kb.dist)
+    || ka.ticker.localeCompare(kb.ticker);
 }
 
-// Tier, then stop distance % ascending (no distance last in its tier), then ticker A–Z.
+// Tier; then in tier 4 the in-grace positions at or below their stop, fewest grace
+// days first; then stop distance % ascending (none last); then ticker A–Z.
 export function compareByUrgency(a, b) {
   return compareKeys(urgencyKey(a), urgencyKey(b));
 }

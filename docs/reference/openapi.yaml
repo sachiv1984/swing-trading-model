@@ -2,7 +2,8 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.72.2
+  version: 3.73.0
+  # v3.73.0 (2026-12-30, ST-06, EPIC-01, v9.22, BLG-SPEC-232): GET /positions gains stop_distance_pct. No new path.
   # v3.72.2 (2026-12-30, ST-02, EPIC-01, v9.22, BLG-FE-366): GET /reports/tax-year CSV has 6 metadata rows. No new path.
   # v3.72.1 (2026-12-30, ST-01, EPIC-01, v9.22, BLG-FE-378): GET /portfolio/prospective-heat documents its `market`
   # parameter, as portfolio_endpoints.md already did. No new path; no behaviour change.
@@ -7508,6 +7509,11 @@ components:
               nullable: true
               readOnly: true
               description: v9.21 ST-02 — distance to the trailing stop in R, (price - trailing stop) / (entry - initial stop), from unrounded native prices. Null while a split is pending, or without a usable initial stop. A position with no stored trailing stop uses its initial stop.
+            stop_distance_pct:
+              type: number
+              nullable: true
+              readOnly: true
+              description: v9.22 ST-06 (BLG-SPEC-232) — distance to the trailing stop, (price - trailing stop) / price x 100, from unrounded native prices, to 2 dp. The same calculation as GET /portfolio. Null without a price or a stop, or while a split is pending.
             stop_is_stored:
               type: boolean
               readOnly: true

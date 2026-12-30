@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.63.0
-**Last Updated:** 2026-12-30 (ST-02, EPIC-01, v9.22 — v9.22.0 entry: reports); prior — 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior — 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior history retained — see prior entries in version control
+**Version:** 1.64.0
+**Last Updated:** 2026-12-30 (ST-02 and ST-06, EPIC-01, v9.22 — v9.22.0 entries: reports, positions); prior — 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior — 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,15 @@ Rules:
 ---
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
+
+### position_endpoints.md — v2.32.0 (UPDATED)
+
+**EPIC:** EPIC-01
+**ST:** ST-06
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Gains `stop_distance_pct`, computed as in GET /portfolio. Additive (BLG-SPEC-232). |
 
 ### reports_endpoints.md — v0.25 (UPDATED)
 

@@ -59,6 +59,7 @@ function makePosition(overrides = {}) {
     pnl: -300.00,
     pnl_percent: -20.00,
     holding_days: 15,
+    grace_period: false, // GET /positions always sends it; a missing value is not past grace (ST-05, v9.22)
     grace_days_remaining: null,
     status: 'open',
     entry_date: '2026-05-01',

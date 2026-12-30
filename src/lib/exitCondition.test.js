@@ -57,9 +57,11 @@ describe("isPostGraceStopBreach", () => {
     expect(isPostGraceStopBreach(pos(overrides))).toBe(expected);
   });
 
-  // grace_period null or missing is not pinned here: BLG-FE-289 decides whether
-  // it reads as out of grace. positionUrgency.test.js checks that the tier and
-  // the cells agree on it.
+  // ST-05 (BLG-FE-289, v9.22): an unknown grace state is not past grace.
+  test.each([[null], [undefined]])("grace_period %p, below the stop → false", (value) => {
+    expect(isPostGraceStopBreach(pos({ grace_period: value, current_price: 80 }))).toBe(false);
+  });
+
   test.each([["current_price"], ["current_trailing_stop"]])("missing %s → false", (field) => {
     expect(isPostGraceStopBreach(without(field))).toBe(false);
   });

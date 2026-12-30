@@ -7,6 +7,7 @@ import { Skeleton } from "../../ui/skeleton";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../../ui/tooltip";
 import { REGIME_RISK_ON, REGIME_UNKNOWN, regimeStatusOf, unknownRegimeExplanation } from "../../../lib/regime";
 import { getExitCondition, isSplitPending } from "../../../lib/exitCondition";
+import { RiskOffPill, StopReachedPill } from "../../shared/ExitConditionPills";
 import { formatSplitDate } from "../../positions/SplitConfirmDialog";
 import { isGraceEndingToday } from "../../../lib/positionUrgency";
 import { monthEndRebalanceText } from "../../../lib/monthEndRanking";
@@ -215,6 +216,10 @@ export function selectTodaySignals(signals, today) {
   return signals.filter((s) => s.signal_date === today || s.created_date?.startsWith(today));
 }
 
+// GET /market/status names both indices, with a null price when one is not measured
+// (that reads UNKNOWN). An answer with neither is not a market status.
+const hasMarketShape = (data) => MARKETS.some((m) => data?.[m.field] != null && typeof data[m.field] === "object");
+
 export default function TodayList() {
   const usDescriptionId = useId();
   const ukDescriptionId = useId();
@@ -230,12 +235,19 @@ export default function TodayList() {
   const positionsQuery = usePositionsQuery();
   const signalsQuery = useSignalsQuery();
 
+  const mktData = marketQuery.data?.data ?? marketQuery.data;
+  // ST-15 (BLG-FE-280, v9.22; §1B States): an answer without the expected shape is a
+  // failed source. Read as an empty list, it showed "Nothing due today".
+  const marketFailed = marketQuery.isError || (marketQuery.isSuccess && !hasMarketShape(mktData));
+  const positionsFailed = positionsQuery.isError || (positionsQuery.isSuccess && !Array.isArray(positionsQuery.data));
+  const signalsFailed = signalsQuery.isError || (signalsQuery.isSuccess && !Array.isArray(signalsQuery.data));
+
   const queries = [marketQuery, positionsQuery, signalsQuery];
-  const allFailed = queries.every((q) => q.isError);
-  const anyFailed = queries.some((q) => q.isError);
+  const failures = [marketFailed, positionsFailed, signalsFailed];
+  const allFailed = failures.every(Boolean);
+  const anyFailed = failures.some(Boolean);
   const allResolved = queries.every((q) => !q.isLoading);
 
-  const mktData = marketQuery.data?.data ?? marketQuery.data;
   const regimes = MARKETS.map((m) => ({ market: m, status: regimeStatusOf(mktData?.[m.field]) }));
 
   const positions = Array.isArray(positionsQuery.data) ? positionsQuery.data : [];
@@ -280,7 +292,7 @@ export default function TodayList() {
         {/* 1. Market regime: always shown */}
         {marketQuery.isLoading ? (
           <SkeletonGroup group="regime" />
-        ) : marketQuery.isError ? (
+        ) : marketFailed ? (
           <ErrorGroup group="regime" onRetry={() => marketQuery.refetch()} />
         ) : (
           <div data-testid="today-group-regime" className="space-y-1">
@@ -312,7 +324,7 @@ export default function TodayList() {
             <SkeletonGroup group="grace" />
             <SkeletonGroup group="stops" />
           </>
-        ) : positionsQuery.isError ? (
+        ) : positionsFailed ? (
           <>
             <ErrorGroup group="splits" onRetry={() => positionsQuery.refetch()} />
             <ErrorGroup group="exits" onRetry={() => positionsQuery.refetch()} />
@@ -369,21 +381,7 @@ export default function TodayList() {
                         className="flex items-center gap-3 text-sm"
                       >
                         <span className={`font-semibold ${TEXT}`}>{position.ticker}</span>
-                        {condition.riskOff ? (
-                          <span
-                            className="inline-flex items-center text-xs px-1.5 py-0.5 rounded-full text-white font-medium"
-                            style={{ backgroundColor: "#1E40AF" }}
-                          >
-                            RISK OFF
-                          </span>
-                        ) : (
-                          <span
-                            className="inline-flex items-center text-xs px-1.5 py-0.5 rounded-full text-white font-medium"
-                            style={{ backgroundColor: "#EA580C" }}
-                          >
-                            STOP REACHED
-                          </span>
-                        )}
+                        {condition.riskOff ? <RiskOffPill /> : <StopReachedPill />}
                         <Link
                           to={`/Positions?exit=${encodeURIComponent(position.id)}`}
                           onClick={logDueTodayAction}
@@ -426,7 +424,7 @@ export default function TodayList() {
         {/* 7. New signals: GET /signals, API order, no rank shown */}
         {signalsQuery.isLoading ? (
           <SkeletonGroup group="signals" />
-        ) : signalsQuery.isError ? (
+        ) : signalsFailed ? (
           <ErrorGroup group="signals" onRetry={() => signalsQuery.refetch()} />
         ) : signals.length > 0 && (() => {
           const { shown, overflow } = capped(signals);

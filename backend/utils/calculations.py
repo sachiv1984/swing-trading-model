@@ -564,3 +564,17 @@ def calculate_position_size(
     shares = risk_amount / stop_distance
     
     return shares, risk_amount
+
+
+def stop_distance_percent(current_price_native, stop_native) -> Optional[float]:
+    """(current price - stop) / current price x 100, to 2 dp; None without both.
+
+    ST-06 (BLG-SPEC-232, v9.22): the one calculation behind `stop_distance_pct` on
+    GET /portfolio and GET /positions (positions.md §Stop Distance;
+    risk_dashboard.md §6.2). Both prices are native and unrounded, so the figure
+    moves with price, not FX. Negative when the price is below the stop.
+    """
+    price, stop = float(current_price_native or 0), float(stop_native or 0)
+    if price <= 0 or stop <= 0:
+        return None
+    return round((price - stop) / price * 100, 2)

@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T08:46:11Z",
+  "last_updated_utc": "2026-12-30T09:05:04Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -20,22 +20,39 @@
         "tests/e2e/risk-dashboard.spec.js",
         "tests/e2e/research-view-signal-type.spec.js",
         "src/lib/prospectiveHeat.test.js",
-        "tests/e2e/tax-year-csv-export.spec.js"
+        "tests/e2e/tax-year-csv-export.spec.js",
+        "tests/e2e/positions-decision-first.spec.js",
+        "tests/e2e/positions-decision-cards.spec.js",
+        "tests/e2e/positions-warning-strip.spec.js",
+        "tests/e2e/positions-grace-view.spec.js",
+        "tests/e2e/epic01-v34-lifecycle.spec.js",
+        "tests/e2e/lifecycle-badge-grace-calendar-days.spec.js",
+        "tests/e2e/staleness-indicator.spec.js",
+        "tests/e2e/dashboard-today-list.spec.js",
+        "tests/e2e/empty-state-next-action.spec.js",
+        "tests/e2e/position-review-cadence-nudge.spec.js",
+        "src/lib/positionUrgency.test.js",
+        "src/lib/exitCondition.test.js",
+        "src/lib/graceView.test.js",
+        "src/lib/reviewCadence.test.js",
+        "tests/test_positions_open_r.py",
+        "tests/test_pilot_contract_schemas.py",
+        "tests/test_check_page_size.py"
       ],
       "stories": {
         "ST-01": {
           "title": "Fix the Prospective Heat Calculator: it shows no result and treats US prices as pounds",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2519,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "281b7aad3",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-30T08:36:59Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/frontend/pages/risk_dashboard.md#7. Component: Prospective Heat Indicator",
             "docs/specs/frontend/pages/research_view.md",
@@ -43,7 +60,7 @@
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-30 pass A — 1 done (entry/stop native, portfolio_service.py:358 divides by FX for US only; both callers traced); 2 done (9.9/10/20/30%, stop=entry, value 0, HTTP 500); 3 done (src/lib/prospectiveHeat.js with table tests); 6 done (SC-RD-16/18/24, SC-FVE-05, SC-RD-18 mocks); 17 done (heat_impact_percent is another field); 18 done (mocks take the contract's shape); 19 done (market follows ticker until chosen; result cleared on edit; inputs disabled in flight); 20 done; 7,8,11,21,23-26 N/A | First-time-right: 2026-12-30 pass B — 9 done (empty 200 answer now shows the failed message; Research market test added); 10 done (OpenAPI market parameter, scenarios doc); 18,19 done. E2E: SC-RD-16 to SC-RD-18, SC-RD-24, SC-RD-31 to SC-RD-33, SC-ST-05. Implementation note: Calculate stays pressable with invalid inputs and shows the field errors, as the design record's worked example says (spec §7.3 says disabled); no request is sent either way"
@@ -74,22 +91,22 @@
         "ST-03": {
           "title": "Make the ESLint 9 flat config load an ESLint-9-compatible react-hooks plugin",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2521,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "83a20953c",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-30T08:40:37Z",
+          "acceptance_verified": true,
           "spec_references": [
             "package.json"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
           "notes": "First-time-right: 2026-12-30 pass A — 7 done (react-scripts resolves plugins from its own config folder, so its build may pick up the root version: checked by running the CRA lint build); 24 done (lockfile committed; npm ci dry run); others N/A (tooling only). eslint.config.mjs not edited | Pass B: 9 done, 10 n/a (tooling dependency, no spec)"
@@ -97,26 +114,26 @@
         "ST-04": {
           "title": "Split src/pages/Positions.js into smaller modules",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2522,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-01",
-          "commit_sha": null,
+          "commit_sha": "6fee0b31f",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2026-12-30T08:47:59Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/specs/frontend/pages/positions.md#Decision-First Table (v2.25)",
             "docs/specs/position_lifecycle_states_registry.md"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-30 pass A — 6 done (path readers of Positions.js: uiCopyRuleReferences.test.js, toast timing test, lifecycle registry doc and module docstring; updated); 21 done (move is line-for-line: a line comparison of old and new shows only wiring, imports and the unused LIFECYCLE_BADGE_COLOURS removed); 23 done (script asserts each moved name occurs once); others n/a (no behaviour change) | Pass B: 9 done (review found the strategy-copy lint no longer covered the moved text; the four modules are now in LITERAL_PAGES), 10 done (registry path), 15 n/a"
+          "notes": "First-time-right: 2026-12-30 pass A — 6 done (path readers of Positions.js: uiCopyRuleReferences.test.js, toast timing test, lifecycle registry doc and module docstring; updated); 21 done (move is line-for-line: a line comparison of old and new shows only wiring, imports and the unused LIFECYCLE_BADGE_COLOURS removed); 23 done (script asserts each moved name occurs once); others n/a (no behaviour change) | Pass B: 9 done (review found the strategy-copy lint no longer covered the moved text; the four modules are now in LITERAL_PAGES), 10 done (registry path), 15 n/a | CI at 6fee0b31f: full Playwright suite green with no spec changes except ST-02's own tax-note height on the performance-analytics baseline (68px); CI Pytest failed on the action inventory path, fixed in 6c7f36e35 (green)"
         },
         "ST-05": {
           "title": "Share the breach test and exit pills across the Positions decision-first table",
@@ -131,13 +148,16 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Urgency Order",
+            "docs/specs/frontend/pages/dashboard.md#1B"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 6 done (pill copies: PositionCells x2, PositionCard, TodayList; path and testid readers unchanged); 7,15 done (isPostGraceStopBreach callers: badge, tier, exit dialog, Monitor, Today list); 17 done (null grace_period: no badge, tier 4, no exit suggested; GET /positions always sends a boolean); 2 done (price exactly at stop); 21 done (card's in-grace breach icon kept) | First-time-right: 2026-12-30 pass B — 9 done (Monitor's own in-grace test replaced by the shared isGraceAtOrBelowStop; isPastGrace added); 10 n/a; 15 done; 18 done (SC-POSDF-14/15)"
         },
         "ST-06": {
           "title": "Decide one basis for the Positions \"To stop\" % so it matches the Risk Dashboard",
@@ -152,13 +172,17 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Stop Distance",
+            "docs/specs/frontend/pages/risk_dashboard.md#6",
+            "docs/specs/api_contracts/position_endpoints.md#GET /positions"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-30 pass A — 1 done (native, unrounded, 2 dp; one helper stop_distance_percent for GET /portfolio and GET /positions); 2 done (design record worked examples; note: price 98, stop 100 is -2.04 to 2 dp, shown -2.0%); 6,15 done (callers: positionUrgency.js tier/sort/format, PositionCells); 7 done (writers of the figure: both services only once the browser calculation is removed); 8 n/a; 18 done (e2e mocks that assert a distance gain the field); 21 done"
+          "notes": "First-time-right: 2026-12-30 pass A — 1 done (native, unrounded, 2 dp; one helper stop_distance_percent for GET /portfolio and GET /positions); 2 done (design record worked examples; note: price 98, stop 100 is -2.04 to 2 dp, shown -2.0%); 6,15 done (callers: positionUrgency.js tier/sort/format, PositionCells); 7 done (writers of the figure: both services only once the browser calculation is removed); 8 n/a; 18 done (e2e mocks that assert a distance gain the field); 21 done | First-time-right: 2026-12-30 pass B — 10 done (contract 2.32.0, OpenAPI 3.73.0, changelog 1.64.0); 15 done (callers: portfolio, positions, tier, bands, sort); 18 done (fixture computes the figure as the server does; 3.85% now shows 3.9% on both pages)"
         },
         "ST-07": {
           "title": "Decide where an in-grace position already below its stop sorts on Positions",
@@ -173,13 +197,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Urgency Order"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 2 done (design record worked examples as SC-POSDF-13 and unit cases); 17 done (risk-off and split tiers win); 20 done (both texts state a fact; no exit suggested, §13); 19 n/a. Decision: Head of UX & Design, 2026-12-29 (positions.md v2.45 §Urgency Order) | First-time-right: 2026-12-30 pass B — 18,19 done (SC-POSDF-13 asserts the order and each text); 10 done (built in-story, so no follow-up item)"
         },
         "ST-08": {
           "title": "Settle three grace display rules left open by the single grace view",
@@ -194,13 +220,16 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Grace Period View",
+            "docs/specs/frontend/pages/risk_dashboard.md#5.2"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 2 done (10, 3, 2, 1, null); 3 done (src/lib/graceView.js with unit tests); 6 done (old sentence and ticker row IDs: four specs updated); 8 done (grace days turn at UTC midnight on the server; the page does not recount) | First-time-right: 2026-12-30 pass B — 9 done (row logic moved to src/lib with 11 unit tests); 10 done; 18 done (SC-POSGV-12: one ticker, two rows)"
         },
         "ST-09": {
           "title": "Decide whether the grace view lists positions whose grace has just ended",
@@ -215,13 +244,16 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Grace Period View",
+            "docs/specs/frontend/pages/positions.md#Last Reviewed Column"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 1 done (GET /positions grace_period; alerts read the stored state); 2,17 done (alert with 0 days, alert for a closed position, GET /positions failing); 21 done | First-time-right: 2026-12-30 pass B — 9 done (review found the ended-grace review highlight still muted: fixed with positions.md v2.46, SC-RCN-09 and unit tests); 18 done (SC-POSWS-08/10, SC-GP-05)"
         },
         "ST-10": {
           "title": "Decide whether a fresh \"Data as of\" line belongs in the Positions warning strip",
@@ -236,13 +268,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Warning Strip"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 2 done (3 h 59 min none, 4 h shown); 15 done (isMetricsStale: Performance keeps its line); 6 done (SC-STALE-04, SC-POSWS-06) | First-time-right: 2026-12-30 pass B — 10 done; 18 done (SC-POSWS-06/09, SC-STALE-04); others n/a"
         },
         "ST-11": {
           "title": "State what a Positions warning strip entry shows when its source query fails",
@@ -257,13 +291,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Warning Strip"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 7,15 done (both drawdown-status readers use one hook); 17 done (failed refetch with a cached breach: failed entry shows, drawdownActive false); 2 done (500, no data object); 20 done | First-time-right: 2026-12-30 pass B — 9 done (review found the failed line vanished during a retry: fixed and asserted in SC-POSWS-11; visual-regression mock given real no-limit answers); 18,19 done (500 and no data object); axe SC-POSWS-12"
         },
         "ST-12": {
           "title": "Reword the Today list Stops moved rules to match how stop moves are recorded",
@@ -278,13 +314,16 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/dashboard.md#1B",
+            "docs/specs/frontend/pages/dashboard.md#4A"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 6 done (only RecentActivityCard.js has the text; audit test now pins it); 20 done (GET /trades returns closed trades only); others n/a | First-time-right: 2026-12-30 pass B — 10 done (dashboard.md v4.23 already holds the wording; DEV-EPIC04-ST10-01 resolved there); others n/a"
         },
         "ST-13": {
           "title": "Count Dashboard Card 3 with the same in-grace rule as the grace view it opens",
@@ -299,13 +338,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/dashboard.md#4B"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — test only: 18 done (in-grace open row plus closed row with grace_end_date); others n/a | First-time-right: 2026-12-30 pass B — 18 done (SC-POSGV-11: Card 3 shows 1 and the grace view has 1 row); others n/a"
         },
         "ST-14": {
           "title": "Make the Trail Stop footnote cover positions at a loss",
@@ -320,13 +361,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Trail Stop Action"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 2 done (profit, loss, floor binding); 6 done (no spec asserted the old text); 20 done; others n/a (text only) | First-time-right: 2026-12-30 pass B — 10 done (positions.md §Trail Stop Action wording asserted in SC-TS-02); others n/a"
         },
         "ST-15": {
           "title": "Today list: treat a non-array GET /positions response as an error, not an empty list",
@@ -341,13 +384,15 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/dashboard.md#1B"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 2 done ({} for each source; UNKNOWN regime with null prices is still a valid answer); 15 done (Today list only; shared query keys unchanged); 17 done (Retry refetches the one source) | First-time-right: 2026-12-30 pass B — 18,19 done (SC-TL-39/40, both themes); 10 n/a (dashboard.md §1B States already says so)"
         },
         "ST-16": {
           "title": "Decide whether the Exit Zone badge should follow the trade plan's R target instead of a fixed 2R",
@@ -362,13 +407,16 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/position_lifecycle_states_registry.md",
+            "docs/specs/frontend/pages/positions.md#Position Lifecycle State Badge"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-30 pass A — 1 n/a (no value changes); 7 done (the only 2R test is classify_position in position_lifecycle_service.py; no other writer); 11 done (a plan's r_target is the user-set value of the same idea: the user chose fixed 2R on 2026-12-29); 2 done (entry + 2R exactly is EXIT ZONE, tested at test_lifecycle_transitions.py:294); others n/a (no behaviour change)"
+          "notes": "First-time-right: 2026-12-30 pass A — 1 n/a (no value changes); 7 done (the only 2R test is classify_position in position_lifecycle_service.py; no other writer); 11 done (a plan's r_target is the user-set value of the same idea: the user chose fixed 2R on 2026-12-29); 2 done (entry + 2R exactly is EXIT ZONE, tested at test_lifecycle_transitions.py:294); others n/a (no behaviour change) | First-time-right: 2026-12-30 pass B — 10 done (registry 1.3 and positions.md v2.45 name the constant and the reason); 16 n/a (value unchanged); decision: the user, in session, 2026-12-29"
         },
         "ST-17": {
           "title": "Add two source guards: a page-size warning and a shared grace predicate lint",
@@ -389,7 +437,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 24 done (warning job installs nothing, never fails; rule proved on a probe file with a scratch copy of the config: 2 hits, src/ clean); 23 n/a; others n/a (tooling)"
         }
       }
     },
@@ -2767,6 +2815,9 @@
   "blocked_items": [],
   "delegated_items": [],
   "completed_items": [
+    "ST-01",
+    "ST-03",
+    "ST-04",
     "ST-38",
     "ST-39",
     "ST-40",

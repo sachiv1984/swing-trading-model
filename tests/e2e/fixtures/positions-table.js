@@ -65,6 +65,12 @@ function stopDistanceR({ current_price_native: price, current_trailing_stop_nati
   return split || !(stop > 0) || !(initial > 0 && initial < entry) ? null : (price - stop) / (entry - initial);
 }
 
+// GET /positions computes stop_distance_pct from the same native prices, to 2 dp
+// (ST-06, BLG-SPEC-232, v9.22); null while a split is pending.
+function stopDistancePct({ current_price_native: price, current_trailing_stop_native: stop, split_pending: split }) {
+  return split || !(price > 0) || !(stop > 0) ? null : Math.round(((price - stop) / price) * 10000) / 100;
+}
+
 function makePosition(overrides = {}) {
   const row = {
     id: 'pos-x',
@@ -94,7 +100,7 @@ function makePosition(overrides = {}) {
     last_reviewed_at: TODAY,
     ...overrides,
   };
-  return { stop_distance_r: stopDistanceR(row), ...row };
+  return { stop_distance_r: stopDistanceR(row), stop_distance_pct: stopDistancePct(row), ...row };
 }
 
 // Tier 4 (other): 16.7% from the stop.
@@ -106,12 +112,12 @@ const BREACH = makePosition({
   id: 'pos-brc', ticker: 'BRCH', current_price: 98, current_price_native: 98, pnl: -20, pnl_percent: -2,
   lifecycle_state: 'LOSING', position_state: 'LOSING',
 });
-// Tier 3 (near stop): 3.8% from the stop on the price basis ((104 − 100) ÷ 104).
+// Tier 3 (near stop): (104 − 100) ÷ 104 is 3.85% from the server, shown as 3.9% (as on the Risk Dashboard).
 // R = (104 − 100) ÷ (100 − 90) = 0.4R.
 const NEAR = makePosition({
   id: 'pos-nea', ticker: 'NEAR', open_r: 0.4, current_price: 104, current_price_native: 104, pnl: 40, pnl_percent: 4,
 });
-// In grace with the price below the stop: never tiers 2–3, so tier 4.
+// In grace with the price below the stop: never tiers 2–3, but first in tier 4 (ST-07, v9.22).
 const GRACE_BREACH = makePosition({
   id: 'pos-gbr', ticker: 'GRCB', current_price: 95, current_price_native: 95, pnl: -50, pnl_percent: -5,
   grace_period: true, grace_days_remaining: 1, holding_days: 9,

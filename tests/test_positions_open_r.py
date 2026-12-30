@@ -72,6 +72,41 @@ def test_stop_distance_r_is_null_while_a_split_is_pending(monkeypatch):
     assert _stop_distance_r() is None
 
 
+def _stop_distance_pct(price, **row):
+    return _positions_row(_us_row(**row), price)["stop_distance_pct"]
+
+
+@pytest.mark.parametrize("row, price, expected", [
+    ({"current_stop": 95.0}, 100.0, 5.0),
+    ({"current_stop": 94.99}, 100.0, 5.01),
+    ({"current_stop": 100.0}, 100.0, 0.0),
+    ({"current_stop": 100.0}, 98.0, -2.04),
+    # A sub-GBP 1 share: from the row's 2 dp prices this would read 13.33.
+    ({"market": "UK", "current_stop": 0.5251}, 0.6049, 13.19),
+    ({"current_stop": None, "initial_stop": 92.0}, 100.0, 8.0),
+    ({"current_stop": None, "initial_stop": None}, 100.0, None),
+])
+def test_stop_distance_pct_is_the_native_figure(row, price, expected):
+    """ST-06 (BLG-SPEC-232, v9.22): from unrounded native prices, to 2 dp."""
+    assert _stop_distance_pct(price, **row) == expected
+
+
+@pytest.mark.parametrize("entry_fx_rate", [1.05, 1.25, 1.60])
+def test_stop_distance_pct_equals_get_portfolios_whatever_the_entry_fx(entry_fx_rate):
+    from tests.test_portfolio_price_integrity import _summary, _us_position
+
+    fields = {"fx_rate": entry_fx_rate, "current_stop": 92.37}
+    portfolio_row = _summary([_us_position(**fields)], live_price=101.13)["positions"][0]
+    assert _stop_distance_pct(101.13, **fields) == portfolio_row["stop_distance_pct"] == 8.66
+
+
+def test_stop_distance_pct_is_null_while_a_split_is_pending(monkeypatch):
+    monkeypatch.setattr(position_service, "is_split_pending", lambda pos: True)
+    monkeypatch.setattr(position_service, "split_preview", lambda pos, fx: {"ratio_label": "2:1"})
+    monkeypatch.setattr(position_service, "valuation_price", lambda pos, price: price)
+    assert _stop_distance_pct(101.0) is None
+
+
 def test_a_null_trailing_stop_shows_the_initial_stop():
     """A NULL current_stop used to raise, so no position was returned. Every stop
     field uses the fallback, so the page can mark the stop as reached."""

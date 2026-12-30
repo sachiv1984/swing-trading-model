@@ -26,7 +26,7 @@ from database import (
 from utils.pricing import get_current_price, get_page_prices, get_live_fx_rate, get_fx_rate_info, check_market_regime
 from services.grace_service import compute_grace_days_remaining
 from strategy_parameters import GRACE_PERIOD_DAYS
-from utils.calculations import live_holding_days
+from utils.calculations import live_holding_days, stop_distance_percent
 from utils.formatting import decimal_to_float
 from services.position_service import native_entry_price
 from utils.split_adjustments import valuation_price
@@ -165,10 +165,7 @@ def get_portfolio_summary() -> Dict:
             # the live FX (price), which skewed the browser-derived percentage for
             # US positions. Null when there is no price or no stop.
             stop_native = float(pos.get("current_stop") or pos.get("initial_stop") or 0)
-            if current_price_native and stop_native > 0:
-                stop_distance_pct = round((current_price_native - stop_native) / current_price_native * 100, 2)
-            else:
-                stop_distance_pct = None
+            stop_distance_pct = stop_distance_percent(current_price_native, stop_native)
 
             # Convert entry_price and current_stop to GBP for display
             # Spec: risk_dashboard.md §6.2 — all price columns in GBP

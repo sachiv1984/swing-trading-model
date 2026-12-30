@@ -42,7 +42,8 @@ const AUDIT = [
   { file: 'components/trades/CalendarView.js', heading: 'No closed trades yet', kind: 'page', action: 'View open positions' },
   { file: 'components/analytics/TradePlanCompletionRateSection.js', heading: 'No trade plans created yet', kind: 'page', action: 'Create a trade plan' },
   { file: 'components/dashboard/home/PortfolioHeatCard.js', heading: 'No portfolio heat data', kind: 'card', to: '/RiskDashboard', title: 'Portfolio Heat' },
-  { file: 'components/dashboard/home/RecentActivityCard.js', heading: 'No recent activity', kind: 'card', to: '/TradeHistory', title: 'Recent Activity' },
+  { file: 'components/dashboard/home/RecentActivityCard.js', heading: 'No recent activity', kind: 'card', to: '/TradeHistory', title: 'Recent Activity',
+    body: 'Trades you close will appear here.' }, // ST-12 (BLG-SPEC-238, v9.22): GET /trades returns closed trades only
   { file: 'components/dashboard/home/OpenPositionsCard.js', heading: 'No open positions', kind: 'card', to: '/Positions', title: 'Open Positions' },
   // ST-04 (BLG-FE-257, v9.17): Card 3 opens the single grace view (dashboard.md v4.2).
   { file: 'components/dashboard/home/GracePeriodCard.js', heading: 'No positions in grace', kind: 'card', to: '/Positions?grace=open', title: 'In Grace Today' },
@@ -72,6 +73,9 @@ test('SC-ESN-00: the audit covers every emptyHeading call site under src/, and e
   const audited = AUDIT.map((a) => `${a.file}::${a.heading}`);
   expect(found.sort()).toEqual(audited.sort()); // an unaudited (or renamed) empty state fails here
   expect(found).toHaveLength(20);
+  for (const a of AUDIT.filter((x) => x.body)) {
+    expect(fs.readFileSync(path.join(SRC, a.file), 'utf8')).toContain(`emptyBody="${a.body}"`);
+  }
 
   // Headings follow the v1.8 pattern: no trailing period
   for (const a of AUDIT) expect(a.heading.endsWith('.')).toBe(false);
