@@ -25,6 +25,12 @@
  *              --background token (unchanged)
  *   SC-MTC-04  ExportModal — light theme: background resolves to the light
  *              --background token, not slate-900 (fixed)
+ *   SC-MTC-07  WatchlistModal and ExportModal, dark and light: the dialog's border
+ *              and background resolve to the --border and --popover tokens and are
+ *              not transparent (ST-85, BLG-QA-246, v9.22; replaces the coverage lost
+ *              with WidgetLibrary.js, SC-MTC-05/06 and SC-TOK-04). Both dialogs use
+ *              `bg-background`; --background and --popover hold one value in each
+ *              theme, so this also fails if the two are ever set apart.
  *   SC-MTC-05/06  (WidgetLibrary) v9.15 ST-12 (BLG-FE-247): removed with the legacy widget Dashboard and WidgetLibrary.js.
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
@@ -63,20 +69,26 @@ async function dialogBackgroundColor(page) {
   return dialog.evaluate((el) => window.getComputedStyle(el).backgroundColor);
 }
 
-test.describe('WatchlistModal theming (SC-MTC-01/02)', () => {
-  async function openWatchlistModal(page) {
-    await page.route(`${API}/watchlist`, (route) => {
-      if (route.request().method() === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) });
-      }
-      return route.continue();
-    });
-    await page.goto('/#/Watchlist');
-    await expect(page.getByText('Your watchlist is empty')).toBeVisible({ timeout: 10000 });
-    await page.getByRole('button', { name: 'Add Ticker' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Add Ticker to Watchlist' })).toBeVisible({ timeout: 5000 });
-  }
+async function openWatchlistModal(page) {
+  await page.route(`${API}/watchlist`, (route) => {
+    if (route.request().method() === 'GET') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) });
+    }
+    return route.continue();
+  });
+  await page.goto('/#/Watchlist');
+  await expect(page.getByText('Your watchlist is empty')).toBeVisible({ timeout: 10000 });
+  await page.getByRole('button', { name: 'Add Ticker' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Add Ticker to Watchlist' })).toBeVisible({ timeout: 5000 });
+}
 
+async function openExportModal(page) {
+  await page.goto('/#/Performance?section=reports');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Export Report' })).toBeVisible({ timeout: 10000 });
+}
+
+test.describe('WatchlistModal theming (SC-MTC-01/02)', () => {
   test('SC-MTC-01: dark theme background unchanged from pre-fix visual', async ({ page }) => {
     await setTheme(page, 'dark');
     await mockFallback(page);
@@ -96,12 +108,6 @@ test.describe('WatchlistModal theming (SC-MTC-01/02)', () => {
 });
 
 test.describe('ExportModal theming (SC-MTC-03/04)', () => {
-  async function openExportModal(page) {
-    await page.goto('/#/Performance?section=reports');
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Export Report' })).toBeVisible({ timeout: 10000 });
-  }
-
   test('SC-MTC-03: dark theme background unchanged from pre-fix visual', async ({ page }) => {
     await setTheme(page, 'dark');
     await mockFallback(page);
@@ -120,3 +126,40 @@ test.describe('ExportModal theming (SC-MTC-03/04)', () => {
   });
 });
 
+test.describe('Dialog border and background tokens (SC-MTC-07)', () => {
+  const DIALOGS = [['WatchlistModal', openWatchlistModal], ['ExportModal', openExportModal]];
+  const EXPECTED = {
+    // src/index.css: --border and --popover, light (:root) and dark (.dark)
+    dark: { border: 'rgb(38, 38, 38)', popover: 'rgb(10, 10, 10)' },
+    light: { border: 'rgb(229, 229, 229)', popover: 'rgb(255, 255, 255)' },
+  };
+
+  for (const [name, open] of DIALOGS) {
+    for (const theme of ['dark', 'light']) {
+      test(`SC-MTC-07 (${name}, ${theme}): border and background resolve to --border and --popover`, async ({ page }) => {
+        await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
+        await mockFallback(page);
+        await open(page);
+        const seen = await page.getByRole('dialog').evaluate((el) => {
+          // The browser resolves each token itself, so a changed token value is
+          // followed and only a dialog that stops using it fails.
+          const probe = document.createElement('div');
+          el.appendChild(probe);
+          const resolve = (token) => {
+            probe.style.backgroundColor = '';
+            probe.style.backgroundColor = `hsl(var(${token}))`;
+            return window.getComputedStyle(probe).backgroundColor;
+          };
+          const tokens = { border: resolve('--border'), popover: resolve('--popover') };
+          probe.remove();
+          const style = window.getComputedStyle(el);
+          return { tokens, border: style.borderTopColor, width: style.borderTopWidth, background: style.backgroundColor };
+        });
+        expect(seen.tokens).toEqual(EXPECTED[theme]);
+        expect(seen.border).toBe(seen.tokens.border);
+        expect(seen.width).toBe('1px');
+        expect(seen.background).toBe(seen.tokens.popover);
+      });
+    }
+  }
+});
