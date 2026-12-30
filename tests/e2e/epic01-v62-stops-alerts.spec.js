@@ -37,6 +37,7 @@
 'use strict';
 
 const { test, expect } = require('./fixtures/api-status-guard');
+const AxeBuilder = require('@axe-core/playwright').default;
 const { expandAllPositionRows } = require('./fixtures/positions-table');
 
 // ---------------------------------------------------------------------------
@@ -208,8 +209,14 @@ test('SC-TSC-04: Breach badge has spec orange styling — distinct from risk-off
 
   const badge = page.locator('[data-testid="breach-badge"]');
   await expect(badge).toBeVisible({ timeout: 5000 });
-  // orange classes applied — ST-09/BLG-FE-96, matches positions.md §Trailing Stop Column (#EA580C)
-  await expect(badge).toHaveClass(/bg-orange-600/);
+  // orange classes applied — ST-09/BLG-FE-96, matches positions.md §Trailing Stop Column (#C2410C)
+  await expect(badge).toHaveClass(/bg-orange-700/);
+  // White text needs 4.5:1 on both orange pills (v9.22, PR #2641 review).
+  await expect(page.getByTestId('action-needed').getByText('STOP REACHED')).toBeVisible();
+  const contrast = await new AxeBuilder({ page })
+    .include('[data-testid="breach-badge"]').include('[data-testid="action-needed"]').withRules(['color-contrast']).analyze();
+  expect(contrast.violations).toEqual([]);
+  expect(contrast.incomplete).toEqual([]);
   await expect(badge).toHaveClass(/text-white/);
   // must NOT have amber classes (those belong to GAP RISK badge only)
   await expect(badge).not.toHaveClass(/text-amber/);

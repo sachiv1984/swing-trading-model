@@ -3,7 +3,7 @@
  *
  * ST-01 (IT-01) — Position lifecycle state badge
  *   SC-LS-01  Lifecycle "State" column header present in table view
- *   SC-LS-02  GRACE badge renders calendar days of grace left "GRACE — Nd left" (v9.10 ST-12)
+ *   SC-LS-02  GRACE badge shows the day of grace "GRACE — Day N of 10" (v9.22 ST-08)
  *   SC-LS-03  PROFITABLE, EXIT ZONE, LOSING, UNKNOWN badges render in correct colours
  *   SC-LS-04  No badge rendered when lifecycle_state is null (flag off / legacy position)
  *
@@ -120,13 +120,13 @@ test.describe('ST-01 — Position lifecycle state badge', () => {
     await expect(page.getByTestId('position-detail').locator('dt', { hasText: /^State$/ })).toBeVisible();
   });
 
-  test('SC-LS-02: GRACE badge renders calendar days of grace left', async ({ page }) => {
-    // v9.10 ST-12 (BLG-FE-196): days left from grace_days_remaining, not days_in_state.
+  test('SC-LS-02: GRACE badge shows the day of grace', async ({ page }) => {
+    // v9.10 ST-12 (BLG-FE-196): the day of grace from grace_days_remaining, not days_in_state.
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 5, holding_days: 5, grace_days_remaining: 5 })]);
     await goToTableView(page);
     await expect(page.getByText('NVDA')).toBeVisible({ timeout: 8000 });
-    await expect(page.getByText('GRACE — 5d left')).toBeVisible();
+    await expect(page.getByText('GRACE — Day 6 of 10')).toBeVisible();
   });
 
   test('SC-LS-03: PROFITABLE badge renders', async ({ page }) => {

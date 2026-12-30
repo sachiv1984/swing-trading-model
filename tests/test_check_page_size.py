@@ -47,3 +47,5 @@ def test_the_workflow_runs_it():
     workflow = (ROOT / ".github" / "workflows" / "frontend-unit-tests.yml").read_text(encoding="utf-8")
     assert "python3 scripts/check_page_size.py" in workflow
     assert workflow.count("'scripts/check_page_size.py'") == 2
+    assert "node scripts/check_grace_predicate_lint.mjs" in workflow
+    assert workflow.count("'eslint.config.mjs'") == 2

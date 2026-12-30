@@ -55,17 +55,18 @@ const UNKNOWN_REASON_TIPS = {
 
 function LifecycleBadge({ state, daysInState, graceDaysRemaining, lifecycleReason }) {
   const cfg = LIFECYCLE_CONFIG[state] || LIFECYCLE_CONFIG.UNKNOWN;
-  // ST-12: GRACE shows calendar days of grace left, not days in state.
-  const hasGraceDays = state === "GRACE" && graceDaysRemaining != null;
-  const label = hasGraceDays ? `GRACE — ${graceDaysRemaining}d left` : cfg.label;
+  // ST-08 (v9.22, the user, 2026-12-30): "Day N of 10", as the grace view counts, not days in state.
+  const graceDay = state === "GRACE" ? graceDayNumber(graceDaysRemaining) : null;
+  const graceDayText = graceDay === null ? null : `Day ${graceDay} of ${GRACE_PERIOD_DAYS}`;
+  const label = graceDayText ? `GRACE — ${graceDayText}` : cfg.label;
   let tip = cfg.tip;
   let ariaLabel = `Position state: ${state}${daysInState != null ? `, ${daysInState} days in state` : ""}`;
   if (state === "GRACE") {
-    tip = hasGraceDays
-      ? `Grace period: ${graceDaysRemaining} calendar day${graceDaysRemaining !== 1 ? "s" : ""} left. ${cfg.tip}`
+    tip = graceDayText
+      ? `Grace period: ${graceDayText}. ${cfg.tip}`
       : `Grace period. ${cfg.tip}`;
-    ariaLabel = hasGraceDays
-      ? `Position state: GRACE, ${graceDaysRemaining} calendar days of grace left`
+    ariaLabel = graceDayText
+      ? `Position state: GRACE, ${graceDayText}`
       : "Position state: GRACE";
   } else if (!LIFECYCLE_CONFIG[state] || state === "UNKNOWN") {
     tip = UNKNOWN_REASON_TIPS[lifecycleReason] || LIFECYCLE_CONFIG.UNKNOWN.tip;
@@ -237,6 +238,16 @@ const NOT_ENFORCED_GRACE = "Not enforced (grace)";
 // to-stop cells while a detected split waits for confirmation.
 const SPLIT_PAUSED = "Paused: split to confirm";
 
+// ST-07 (BLG-SPEC-233, v9.22): below the stop in grace. States a fact; the stop is
+// not enforced in grace, so no exit is suggested (§13). Also on the grid card.
+export function GraceBelowStopText({ position }) {
+  return (
+    <span className="text-xs text-app-warning" data-testid="grace-below-stop">
+      {isGraceEndingToday(position) ? "Grace ends today: price at or below stop" : "In grace: stop not enforced"}
+    </span>
+  );
+}
+
 export function ActionNeeded({ position, onConfirmSplit }) {
   const tier = getUrgencyTier(position);
   let content;
@@ -244,15 +255,8 @@ export function ActionNeeded({ position, onConfirmSplit }) {
   else if (tier === URGENCY_TIER.EXIT_CONDITION) content = <RiskOffPill />;
   else if (tier === URGENCY_TIER.STOP_REACHED) content = <StopReachedPill />;
   else if (tier === URGENCY_TIER.NEAR_STOP) content = <span className="text-xs font-medium text-app-negative">Near stop</span>;
-  // ST-07 (BLG-SPEC-233, v9.22): below the stop in grace. States a fact; the stop
-  // is not enforced in grace, so no exit is suggested (§13).
-  else if (isGraceAtOrBelowStop(position)) {
-    content = (
-      <span className="text-xs text-app-warning">
-        {isGraceEndingToday(position) ? "Grace ends today: price at or below stop" : "In grace: stop not enforced"}
-      </span>
-    );
-  } else if (isGraceEndingToday(position)) content = <span className="text-xs text-app-warning">Grace ends today</span>;
+  else if (isGraceAtOrBelowStop(position)) content = <GraceBelowStopText position={position} />;
+  else if (isGraceEndingToday(position)) content = <span className="text-xs text-app-warning">Grace ends today</span>;
   else content = <span className="text-app-muted">—</span>;
   return <div data-testid="action-needed">{content}</div>;
 }
@@ -302,7 +306,7 @@ export function StopValue({ position, currency }) {
         {/* ST-09 (v7.0, BLG-FE-96): breach badge — visible when price <= trailing stop */}
         {trailBreached && (
           <span
-            className="inline-flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded-full bg-orange-600 text-white font-medium"
+            className="inline-flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded-full bg-orange-700 text-white font-medium"
             title="Trailing stop breach: current price is at or below trailing stop level"
             aria-label="Trailing stop breach: current price is at or below trailing stop level"
             data-testid="breach-badge"

@@ -1,7 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useConcentrationStatus, useDrawdownStatus } from "../../hooks/usePortfolioLimitStatus";
-import { apiFetch } from "../../api/base44Client";
+import { useConcentrationStatus, useDrawdownStatus, useGracePeriodAlerts } from "../../hooks/usePortfolioLimitStatus";
 import { AlertCircle, AlertTriangle, X, Clock } from "lucide-react";
 import { formatPercent } from "../../lib/format";
 import GracePeriodView from "./GracePeriodView";
@@ -11,7 +9,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "../../utils";
 import { useMetricsLastSyncAt, isMetricsStale, stalenessText, formatAbsoluteTime } from "../analytics/MetricsStalenessIndicator";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
+const NO_ALERTS = [];
 
 // ---------------------------------------------------------------------------
 // Grace period alerts (trade plan summary per in-grace position)
@@ -23,22 +21,6 @@ const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 // ST-03 (BLG-FE-262, v9.17): the warning strip runs this query, so the alerts
 // are loaded before the grace entry is opened and can activate the entry when
 // GET /positions is slow or fails.
-// ST-30 (BLG-BE-215, v9.20): ?all=true returns every in-grace position, not only
-// those with 2 days or fewer, so GracePeriodView has the plan line for every row
-// (positions.md §Grace Period View; DEV-EPIC01-ST04-01 resolved).
-function useGracePeriodAlerts() {
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["gracePeriodAlerts", "all"],
-    queryFn: async () => {
-      const res = await apiFetch(`${API_BASE}/positions/grace-period-alerts?all=true`);
-      const json = await res.json();
-      return json.data || [];
-    },
-    staleTime: 60000,
-  });
-  return { alerts: data, isLoading };
-}
-
 // ST-03 (BLG-FE-262, v9.17): expanded content of the warning strip's drawdown
 // entry, unchanged apart from role="alert" (removed). Dismiss hides the entry.
 function DrawdownReviewContent({ data, onDismiss }) {
@@ -222,7 +204,8 @@ export default function PositionsWarningStrip({ positions, positionsUnavailable 
   const drawdown = drawdownQuery.data;
   const concentration = concentrationQuery.data;
   const lastSyncAt = useMetricsLastSyncAt();
-  const { alerts: graceAlerts } = useGracePeriodAlerts();
+  const graceQuery = useGracePeriodAlerts();
+  const graceAlerts = graceQuery.data ?? NO_ALERTS;
 
   // Session-only, as DrawdownReviewPrompt's dismiss was.
   const [drawdownDismissed, setDrawdownDismissed] = useState(false);
@@ -287,6 +270,15 @@ export default function PositionsWarningStrip({ positions, positionsUnavailable 
       icon: <Clock className={WARNING_ICON_CLASS} aria-hidden="true" />,
       summary: `${plural(graceSource.length, "position", "positions")} in grace${nextGraceEnd ? ` · next ends ${format(nextGraceEnd, "dd MMM")}` : ""}`,
       content: <GracePeriodView rows={graceSource} />,
+    });
+  } else if (positionsUnavailable && graceQuery.failed) {
+    // Neither GET /positions nor the alerts that stand in for it has answered.
+    entries.push({
+      kind: "grace",
+      failed: true,
+      text: "Couldn't check the grace periods.",
+      retryName: "Retry grace check",
+      onRetry: () => graceQuery.refetch(),
     });
   }
   // ST-10 (BLG-SPEC-236, v9.22): only real warnings, so data under 4 hours old says nothing here.

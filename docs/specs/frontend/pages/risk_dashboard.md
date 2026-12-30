@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Active
-**Version:** 0.1.19
-**Last Updated:** 2026-12-29 (v9.22 design gate — §5.2 next-ends wording and one grace count; §7 heat calculator inputs, market, fields and errors); prior — 2026-12-23 (§3.2 gauge labels and neutral colours; cards use `bg-app-card`); prior — 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives); prior history retained — see prior entries in version control
+**Version:** 0.1.20
+**Last Updated:** 2026-12-30 (ST-01, EPIC-01, v9.22, PR #2641 review — §7: Calculate stays enabled and shows what is missing); prior — 2026-12-29 (v9.22 design gate — §5.2 next-ends wording and one grace count; §7 heat calculator inputs, market, fields and errors); prior — 2026-12-23 (§3.2 gauge labels and neutral colours; cards use `bg-app-card`); prior history retained — see prior entries in version control
 **Design Source (v0.1.19 additions):** docs/design/2026-12-29__release-v9.22/heat-calculator/decision_record.md, docs/design/2026-12-29__release-v9.22/grace-and-warning-strip/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v0.1.14):** docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md, docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md
@@ -373,7 +373,7 @@ Allows the user to estimate portfolio heat impact of a hypothetical new position
 | Entry price ($ or £, by market) | Numeric decimal | Required; > 0 |
 | Stop price ($ or £, by market) | Numeric decimal | Required; > 0; must be < entry price |
 
-- "Calculate" button: enabled only when all three fields are valid
+- "Calculate" button: stays enabled; with an invalid field it shows that field's error and sends no request *(v0.1.20)*
 - "Reset" button: clears all inputs and result
 
 ### 7.4 Calculation
@@ -402,7 +402,7 @@ Shown after Calculate is pressed successfully:
 | Expanded, result shown | Input form + result row |
 | `valid: false` *(v0.1.19)* | "Couldn't calculate: {reason}" inline (`role="alert"`, `data-testid="heat-error"`), and no result row. Reason by the contract's cases: "the stop price must be below the entry price", "shares and prices must be above zero", "the portfolio has no value yet"; any other text is shown as the API sent it |
 | Request failed | "Unable to calculate — please try again" inline error |
-| Stop ≥ entry price | Inline validation error on stop price field; Calculate disabled |
+| Stop ≥ entry price | Inline validation error on stop price field; no request is sent |
 
 ---
 
@@ -481,6 +481,7 @@ Charts on this page: Sector & regime exposure trend.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.1.20 | 2026-12-30 | (ST-01, PR #2641 review) §7: Calculate stays enabled and shows field errors when pressed, as shipped; no request is sent. |
 | 0.1.19 | 2026-12-29 | v9.22 design gate. (ST-01) §7: Ticker and Market inputs; native prices; endpoint and fields named; the `valid: false` state. (ST-08) §5.2 states the shipped next-ends wording. (ST-09) the count uses `isInGrace` |
 | 0.1.18 | 2026-12-23 | Owner-reported fault: in dark mode five cards kept a white background under a see-through gradient, so their text was hard to read (since v9.17). The cards now use `bg-app-card`, the gauge track and labels follow the theme, and the gauge's "Portfolio Heat" and "at risk" lines are no longer cut off. Tests SC-RD-29 and SC-RD-30. |
 | 0.1.17 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |

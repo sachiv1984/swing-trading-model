@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.46
-**Last Updated:** 2026-12-30 (ST-09, EPIC-01, v9.22, BLG-SPEC-235 — §Last Reviewed Column: a position whose grace has ended is highlighted when its review is overdue); prior — 2026-12-29 (v9.22 design gate — stop distance basis, tier 4 order, warning strip, grace view, trail footnote, Exit Zone threshold, chat breach note); prior — 2026-12-29 (BLG-FE-376 — §Ask the AI Widget: heading lines); prior history retained — see prior entries in version control
+**Version:** 2.47
+**Last Updated:** 2026-12-30 (ST-07, ST-08, EPIC-01, v9.22, PR #2641 review — the GRACE badge reads "Day N of 10"; the grid card explains an in-grace price below the stop); prior — 2026-12-30 (ST-09, EPIC-01, v9.22, BLG-SPEC-235 — §Last Reviewed Column: a position whose grace has ended is highlighted when its review is overdue); prior — 2026-12-29 (v9.22 design gate — stop distance basis, tier 4 order, warning strip, grace view, trail footnote, Exit Zone threshold, chat breach note); prior history retained — see prior entries in version control
 **Design Source (v2.45 additions):** docs/design/2026-12-29__release-v9.22/positions-stop-cells/decision_record.md, docs/design/2026-12-29__release-v9.22/grace-and-warning-strip/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
@@ -31,6 +31,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.47 | 2026-12-30 | PR #2641 review. (ST-08, BLG-SPEC-234) The GRACE badge, its tooltip and its `aria-label` read "Day N of 10", as the grace view counts; the user, in session, 2026-12-30. (ST-07, BLG-SPEC-233) §Trailing Stop Column, Grid View: in grace, no breach icon; the card shows the Action needed text. (ST-11, BLG-SPEC-244) §Warning Strip: a failed line when neither grace source answers. (ST-05) Breach badge and STOP REACHED pill are `#C2410C` for AA contrast; Head of UX & Design, agent-mediated at the user's request, 2026-12-30. |
 | 2.46 | 2026-12-30 | (ST-09, EPIC-01, v9.22, BLG-SPEC-235) §Last Reviewed Column suppression no longer covers ended grace, because the grace view no longer lists it. Follows from v2.45; found in code review. |
 | 2.45 | 2026-12-29 | v9.22 design gate. (ST-06) §Stop Distance: `stop_distance_pct` on the native basis, as the Risk Dashboard; the breach test is unchanged. (ST-07) §Urgency Order: in-grace positions at or below their stop come first in tier 4, with their own Action needed text. (ST-08, ST-09) §Grace Period View: lists only in-grace positions; one day convention; row ID per position; the last-day sentence. (ST-10, ST-11) §Warning Strip: only stale data is a warning; failed drawdown and concentration checks say so with Retry. (ST-14) Trail footnote covers a loss. (ST-16) Exit Zone stays a fixed 2R. (ST-79) §App-Written Notes: breach note |
 | 2.44 | 2026-12-29 | BLG-FE-376 (user report): §Ask the AI Widget — a `# ` heading line in an answer shows as bold without its marks. |
@@ -258,7 +259,7 @@ Each entry: icon in the warning's existing accent colour, summary line, and a "S
 |-------|---------------|-----------------------|
 | Drawdown | Nothing | "Couldn't check the drawdown limit." with a "Retry" text button |
 | Concentration | Nothing | "Couldn't check the concentration limits." with a "Retry" text button |
-| Grace | Nothing | `GET /positions` failed: §Grace Period View, stand-in rows. `GET /positions/grace-period-alerts` failed: rows show without their trade plan line, as before |
+| Grace | Nothing | `GET /positions` failed: §Grace Period View, stand-in rows. `GET /positions/grace-period-alerts` failed: rows show without their trade plan line, as before. Neither has answered and the alerts failed *(v2.47)*: "Couldn't check the grace periods." with a "Retry" text button that asks the alerts again |
 | Staleness | Nothing | Nothing: with no last-sync time there is no age to state |
 
 A failed entry keeps its place in the order and has no Show details button: a muted `AlertCircle` icon and `text-sm text-app-muted` text, `data-testid="warning-entry-{kind}-failed"`. Retry refetches that source only and is named "Retry drawdown check" or "Retry concentration check".
@@ -324,7 +325,7 @@ Displays each open position as a row with:
 
 **Column label:** "Status" (replaces prior GRACE/PROFITABLE/LOSING badge set).
 
-**Badge format:** `STATE — Nd` (e.g. "GRACE — 3d"). **Superseded for GRACE (v9.10, ST-12):** the GRACE badge reads `GRACE — {grace_days_remaining}d left` (calendar days, `strategy_rules.md` §6.2), falling back to plain "GRACE" when `grace_days_remaining` is null. See §Grace Precedence and UNKNOWN Reasons below.
+**Badge format:** `STATE — Nd` (e.g. "GRACE — 3d"). **Superseded for GRACE (v9.10, ST-12):** the GRACE badge reads `GRACE — Day {n} of 10`, n = min(11 − `grace_days_remaining`, 10), the grace view's label *(v2.47, ST-08; the user, 2026-12-30; it read "{n}d left" before)* (calendar days, `strategy_rules.md` §6.2), falling back to plain "GRACE" when `grace_days_remaining` is null. See §Grace Precedence and UNKNOWN Reasons below.
 - Filled pill, white text on state colour
 - Width: content-fit
 
@@ -342,7 +343,7 @@ Displays each open position as a row with:
 
 | State | Tooltip |
 |-------|---------|
-| GRACE | ~~"Exits grace when position moves > 0.5 ATR or after 10 trading days"~~ → (v9.10) "Grace period: {n} calendar day(s) left. The stop is tracked but not enforced until the grace period ends (10 calendar days, §6)." |
+| GRACE | ~~"Exits grace when position moves > 0.5 ATR or after 10 trading days"~~ → (v9.10; day count v2.47) "Grace period: Day {n} of 10. The stop is tracked but not enforced until the grace period ends (10 calendar days, §6)." |
 | LOSING | ~~"Exits when price rises above entry by 0.5 ATR"~~ → (v9.10 ST-11) "Past grace with P&L at or below zero: wide stop (§7.2). Becomes PROFITABLE when the price rises above entry." |
 | PROFITABLE | ~~"Advances to Exit Zone when P&L reaches 2R target"~~ → (v2.27, ST-19, BLG-SPEC-202) "Advances to Exit Zone when the price is well above the initial risk taken. The app's lifecycle labels mark this; it is not a strategy rule." |
 | EXIT ZONE | ~~"Position has reached R-target. Review stop or exit."~~ → (v2.27, ST-19) "The price is well above the initial risk taken. Review the stop or exit." |
@@ -362,7 +363,7 @@ Displays each open position as a row with:
 
 - **Post-grace states follow §9 (v9.10 — ST-11, BLG-SPEC-185):** after grace the badge is LOSING when the native price is at or below entry and PROFITABLE above it, the same test that selects the §7.2 stop multiplier. EXIT ZONE is a PROFITABLE position at or beyond entry + 2R. There is no neutral zone. See `docs/specs/position_lifecycle_states_registry.md` §Relationship to strategy_rules.md §9.
 - **Grace precedence:** while `grace_period` is true, the state is GRACE regardless of price relative to entry. The backend classifies grace first, using the same calendar-day rule as `grace_period`; the frontend does not re-derive it.
-- **`aria-label` (GRACE):** "Position state: GRACE, {n} calendar days of grace left".
+- **`aria-label` (GRACE):** "Position state: GRACE, Day {n} of 10" *(v2.47)*.
 - **UNKNOWN tooltip**, by the backend reason field `lifecycle_reason` (finalised in `position_endpoints.md` v2.9.0 / `openapi.yaml` by ST-12):
 
 | Reason | Tooltip |
@@ -635,7 +636,7 @@ Shown when `current_price ≤ current_trailing_stop`:
 | Element | Spec |
 |---------|------|
 | Label | "⚠ BREACH" |
-| Background | `#EA580C` (orange-600) |
+| Background | `#C2410C` (orange-700, 5.18:1 with white text; `#EA580C` gave 3.56:1) *(v2.47)* |
 | Text | White, weight 500, 11px |
 | Shape | Rounded pill |
 | Placement | Below trailing stop value in same cell |
@@ -643,7 +644,7 @@ Shown when `current_price ≤ current_trailing_stop`:
 
 Not shown when price is above trailing stop (no reserved space).
 
-**Grid View:** Trailing stop value shown in card summary alongside Initial Stop. Breach: ⚠ icon appended inline (icon only, no pill).
+**Grid View:** Trailing stop value shown in card summary alongside Initial Stop. Breach: ⚠ icon appended inline (icon only, no pill), on the badge's own test, so never in grace *(v2.47, ST-07)*. An in-grace card at or below its stop shows the §Urgency Order text instead: "In grace: stop not enforced", or "Grace ends today: price at or below stop" on its last day.
 
 **§13 constraint:** Display-only. No automated action.
 

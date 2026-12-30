@@ -133,8 +133,8 @@ export default [
       'no-restricted-syntax': [
         'error',
         {
-          selector: ':matches(BinaryExpression[operator=/^[!=]=/] > MemberExpression[property.name="grace_period"], BinaryExpression[operator=/^[!=]=/] > ChainExpression > MemberExpression[property.name="grace_period"])',
-          message: 'Use isInGrace or isPastGrace from src/lib/positionUrgency.js instead of comparing grace_period.',
+          selector: ':matches(MemberExpression[property.name="grace_period"], MemberExpression[property.value="grace_period"], ObjectPattern > Property[key.name="grace_period"], ObjectPattern > Property[key.value="grace_period"])',
+          message: 'Use isInGrace or isPastGrace from src/lib/positionUrgency.js instead of reading grace_period.',
         },
       ],
     },

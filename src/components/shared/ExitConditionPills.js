@@ -25,7 +25,7 @@ export function RiskOffPill({ alert = false }) {
 
 export function StopReachedPill() {
   return (
-    <span className={PILL} style={{ backgroundColor: "#EA580C" }}>
+    <span className={PILL} style={{ backgroundColor: "#C2410C" }}>
       STOP REACHED
     </span>
   );

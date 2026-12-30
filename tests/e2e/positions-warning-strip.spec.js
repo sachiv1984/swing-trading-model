@@ -22,6 +22,7 @@
  *   SC-POSWS-09  Data 4 hours old shows the staleness entry, with the UTC time as its title
  *   SC-POSWS-10  An alert whose position is not in grace shows nothing (ST-09, v9.22)
  *   SC-POSWS-11  A failed drawdown or concentration check says so, with Retry (ST-11, v9.22)
+ *   SC-POSWS-13  While GET /positions and the grace-period alerts both fail, the strip says so (v9.22)
  *   SC-POSWS-07  axe colour contrast of the strip, collapsed and with every entry open,
  *                in light and dark themes
  *   SC-POSWS-12  axe colour contrast of the failed-check entries, both themes
@@ -205,6 +206,22 @@ test.describe('Positions warning strip (ST-03, BLG-FE-262)', () => {
       .toHaveText(`1 position in grace · next ends ${daysFromToday(1)}`, { timeout: 8000 });
     await toggleOf(page, 'grace').click();
     await expect(page.locator('#warning-detail-grace').getByTestId('grace-alert-day-label')).toHaveText('Day 9 of 10');
+  });
+
+  // v9.22, PR #2641 review: with neither source, silence would read as "none in grace".
+  test('SC-POSWS-13 — when GET /positions and the alerts both fail, the strip says so, and Retry recovers', async ({ page }) => {
+    let up = false;
+    await stubPositionsPage(page, []);
+    await page.route(/\/positions(\?.*)?$/, (r) => r.fulfill({ ...json(SERVER_ERROR), status: 500 }));
+    await page.route('**/positions/grace-period-alerts*', (r) =>
+      r.fulfill(up ? json({ status: 'ok', data: [{ ...GRACE_ALERT, grace_days_remaining: 2 }] }) : { ...json(SERVER_ERROR), status: 500 }));
+    await page.goto('/#/Positions');
+    const failed = page.getByTestId('warning-entry-grace-failed');
+    await expect(failed).toContainText("Couldn't check the grace periods.", { timeout: 10000 });
+    up = true;
+    await failed.getByRole('button', { name: 'Retry grace check' }).click();
+    await expect(entry(page, 'grace').getByTestId('warning-summary')).toHaveText(/^1 position in grace/);
+    await expect(failed).toHaveCount(0);
   });
 
   // ST-09 (v9.22): once GET /positions has answered, only its in-grace positions count.

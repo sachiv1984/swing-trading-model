@@ -211,6 +211,21 @@ test('SC-GVP-08: No breach icon when current_price > current_trailing_stop', asy
   await expect(page.locator('[data-testid="trail-stop-breach-icon"]')).not.toBeVisible({ timeout: 5000 });
 });
 
+// ST-07 (BLG-SPEC-233, v9.22; positions.md v2.47): in grace the stop is not enforced.
+test('SC-GVP-10: An in-grace card at or below its stop says why, with no breach icon', async ({ page }) => {
+  const grace = (id, ticker, days) => makePosition({
+    id, ticker, current_price: 110.00, current_trailing_stop: 115.00, grace_period: true, grace_days_remaining: days,
+    lifecycle_state: 'GRACE', holding_days: 11 - days,
+  });
+  await stubGridView(page, [grace('g5', 'FIVE', 5), grace('g1', 'LAST', 1)]);
+
+  const text = (id) => page.locator(`[data-position-id="${id}"]`).getByTestId('grace-below-stop');
+  await expect(text('g5')).toHaveText('In grace: stop not enforced', { timeout: 8000 });
+  await expect(text('g1')).toHaveText('Grace ends today: price at or below stop');
+  await expect(page.locator('[data-testid="trail-stop-breach-icon"]')).toHaveCount(0);
+  await expectNoContrastViolation(page, '[data-position-id="g5"] [data-testid="grace-below-stop"]');
+});
+
 // ---------------------------------------------------------------------------
 // ST-03/AC-03 — Table View unaffected (breach remains a pill, not an icon)
 // ---------------------------------------------------------------------------

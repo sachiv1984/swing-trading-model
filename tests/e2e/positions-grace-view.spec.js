@@ -295,7 +295,7 @@ test('SC-POSGV-10 — an exited position leaves the grace view at once', async (
 test('SC-POSGV-11 — Card 3 ignores a closed position with a grace_end_date and equals the grace view', async ({ page }) => {
   const positions = [
     inGrace('pos-o', 'OPEN', 4),
-    makePosition({ id: 'pos-z', ticker: 'SHUT', status: 'closed', grace_end_date: '2026-12-31' }),
+    makePosition({ id: 'pos-z', ticker: 'SHUT', status: 'closed', grace_period: true, grace_days_remaining: 1, grace_end_date: '2026-12-31' }),
   ];
   await stubAll(page);
   await page.route(`${API}/positions`, (r) => r.fulfill(json(positions)));

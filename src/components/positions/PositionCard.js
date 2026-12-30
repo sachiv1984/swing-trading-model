@@ -17,7 +17,9 @@ import { StopProvenanceLine, StopDetailsTrigger } from "./StopProvenance";
 import { formatCurrency, formatPercent, currencyForMarket } from "../../lib/format";
 import StaleMarker, { STALE_EXPLANATION_POSITIONS } from "../ui/StaleMarker";
 import { SplitDetectedButton, splitPausedLine } from "./SplitConfirmDialog";
-import { isAtOrBelowStop, isSplitPending } from "../../lib/exitCondition";
+import { isPostGraceStopBreach, isSplitPending } from "../../lib/exitCondition";
+import { isGraceAtOrBelowStop } from "../../lib/positionUrgency";
+import { GraceBelowStopText } from "./PositionCells";
 import { RiskOffPill } from "../shared/ExitConditionPills";
 import OpenR from "./OpenR";
 import OutsideRankingMarker from "./OutsideRankingMarker";
@@ -142,8 +144,9 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
   const trailStopNative = position.current_trailing_stop_native;
   // ST-27 (BLG-BE-223, v9.18): a pending split pauses the stop (positions.md §Split Detected State).
   const splitPending = isSplitPending(position);
-  // ST-05 (BLG-FE-289, v9.22): the shared comparison; the card's icon also shows in grace.
-  const trailBreached = isAtOrBelowStop(position);
+  // ST-05 (BLG-FE-289, v9.22): the shared breach test. In grace the stop is not enforced,
+  // so the card says that instead of showing a breach (positions.md v2.47).
+  const trailBreached = isPostGraceStopBreach(position);
   const displayTrailStop = trailStopNative > 0 ? trailStopNative : (position.stop_price_native || position.stop_price);
 
   return (
@@ -247,6 +250,7 @@ export default function PositionCard({ position, onEdit, onExit, onRecheck, onCo
           </p>
           {/* ST-06 (BLG-FE-193, v9.10): always-visible stop provenance line */}
           <StopProvenanceLine position={position} currency={currency} />
+          {isGraceAtOrBelowStop(position) && <p className="mt-1"><GraceBelowStopText position={position} /></p>}
         </div>
       </div>
 

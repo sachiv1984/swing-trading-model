@@ -3,10 +3,11 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.40
-**Last Updated:** 2026-12-29 (ST-76, EPIC-07, v9.21, BLG-SPEC-220 — §Buttons: "Daily Monitor" is a secondary action); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Error Messages 5: Exit dialog, Trade Plan and Trade Entry removed; shared `ErrorSummary` named); prior — 2026-12-17 (ST-03, EPIC-01, v9.20, BLG-FE-350 — §Accessibility: chart text alternatives rule, approved by the Head of UX & Design 2026-12-17); prior history retained — see prior entries in version control
+**Version:** 1.41
+**Last Updated:** 2026-12-30 (ST-05, EPIC-01, v9.22, PR #2641 review — filled orange badges use `orange-700`); prior — 2026-12-29 (ST-76, EPIC-07, v9.21, BLG-SPEC-220 — §Buttons: "Daily Monitor" is a secondary action); prior — 2026-12-17 (ST-05, EPIC-01, v9.20, BLG-FE-342 — §Error Messages 5: Exit dialog, Trade Plan and Trade Entry removed; shared `ErrorSummary` named); prior history retained — see prior entries in version control
 **Header remediation note (v6.7 ST-03, shared_standards.md §9):** this document previously had no lifecycle header. Header applied now (version stamped at 1.0, reflecting no prior tracked version history) rather than backfilling an assumed version — content itself is unchanged by this remediation.
 **v1.36 (ST-15, EPIC-02, v9.19, BLG-FE-317):** §Accessibility motion-vs-contrast guideline: `PageHeader` has no entrance animation (plain `div`, title at full opacity on first paint); the fades below the header are unchanged. Design source: `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §4.
+**v1.41 (ST-05, EPIC-01, v9.22):** §Light-Theme Colour Tokens rule 4 names `bg-orange-700` for filled orange badges.
 **v1.40 (ST-76, EPIC-07, v9.21, BLG-SPEC-220):** §Buttons lists "Daily Monitor" as a secondary action.
 
 **v1.39 (ST-05, EPIC-01, v9.20, BLG-FE-342):** §Error Messages 5 drops the Exit dialog, Trade Plan and Trade Entry, which now meet §1–§4 with the shared `ErrorSummary` component.
@@ -123,7 +124,7 @@ Light mode is a supported theme (Head of UX & Design with the Product Owner, 202
 1. Every themed surface uses the pair as `light dark:dark`, for example `text-emerald-700 dark:text-emerald-400`. A bare dark value is a defect.
 2. The 700-shade colour tokens (emerald, amber, cyan) pass only on white, `slate-50` and `slate-100`. On `slate-200` they measure 4.07–4.45:1 and fail. Measure any other light surface before use.
 3. `text-amber-600` fails on white (3.19:1). Use `text-amber-700 dark:text-amber-400`.
-4. Filled badges with white text keep a fixed, theme-independent background, for example `bg-amber-700` (5.02:1).
+4. Filled badges with white text keep a fixed, theme-independent background, for example `bg-amber-700` (5.02:1) or `bg-orange-700` (`#C2410C`, 5.18:1; `bg-orange-600` fails at 3.56:1).
 
 Skeleton placeholders keep their own pair, `bg-slate-300/60 dark:bg-slate-700/60` (§Data States). Verified by the light-theme axe scans of Reports (Monthly, Tax Year) and Notifications (Preferences, History) in `tests/e2e/accessibility-axe-scan.spec.js`, which pass with no `color-contrast` baseline entry.
 
