@@ -49,7 +49,7 @@ Last Updated: 2026-12-30
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** pending the Director of Quality (human)
-- **Product Owner acceptance:** pending the Product Owner (human)
-- **Merge:** pending
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2643 at head `2cf6ef32f`; recorded in PR comment 8223017067
+- **Product Owner acceptance:** Product Owner (the user, human), given in the same answer and recorded in the same comment
+- **Merge:** PR #2643 at head `2cf6ef32f`, merged by Claude Code at the user's request in the same answer, under the account sachiv1984, 2026-12-30T13:51:42Z, merge commit `7359024c9`. CI on that head: 62 checks passed, 5 skipped
 - **P1/P2 found defects filed during this EPIC:** none

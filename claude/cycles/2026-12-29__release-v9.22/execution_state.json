@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T13:43:23Z",
+  "last_updated_utc": "2026-12-30T13:51:53Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -1697,10 +1697,10 @@
     },
     "EPIC-05": {
       "title": "Security and Operations",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
       "pr_number": 2643,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-05.md",
       "test_scenarios": [
@@ -1719,7 +1719,7 @@
         "ST-66": {
           "title": "Probe daily that production refuses a request without the access token",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2584,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1742,7 +1742,7 @@
         "ST-67": {
           "title": "Scan every commit of a pull request for secrets, not only the first 30",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2585,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1763,7 +1763,7 @@
         "ST-68": {
           "title": "Stop two workflows running a pull request's title as part of a command",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2586,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1784,7 +1784,7 @@
         "ST-69": {
           "title": "Correct the Alpaca key names in the rotation steps and settle the rotation interval",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2587,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1814,7 +1814,7 @@
         "ST-70": {
           "title": "Serve a disallow-all robots.txt at the GitHub Pages host root",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2588,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1837,7 +1837,7 @@
         "ST-71": {
           "title": "Rewrite API redirect Location headers in the access-layer Worker",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2589,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1858,7 +1858,7 @@
         "ST-72": {
           "title": "Make the dependency scan block only high and critical findings, and list the CVEs it ignores",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2590,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1879,7 +1879,7 @@
         "ST-73": {
           "title": "Fail CI when a deploy workflow or .env file passes a third-party secret into a REACT_APP_ variable",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2591,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1902,7 +1902,7 @@
         "ST-74": {
           "title": "Confirm Render's log retention on the free plan",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2592,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1932,7 +1932,7 @@
         "ST-75": {
           "title": "Delete AI output samples after 90 days in the daily clean-up",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2593,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -1957,7 +1957,7 @@
         "ST-76": {
           "title": "Decide which feature area signal generation belongs to in the cost report",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2594,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-05",
@@ -3032,10 +3032,10 @@
       "EPIC-04",
       "EPIC-03",
       "EPIC-01",
-      "EPIC-02"
+      "EPIC-02",
+      "EPIC-05"
     ],
     "epics_pending": [
-      "EPIC-05",
       "EPIC-06",
       "EPIC-07",
       "EPIC-08"
