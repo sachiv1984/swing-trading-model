@@ -40,6 +40,15 @@ Rules:
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
 
+### ai_thesis_generation.md — v2.5.0 (UPDATED)
+
+**EPIC:** EPIC-06
+**ST:** ST-81, ST-82
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /trade-plans/generate-plan | Gains `withheld_fields`. A drafted section that misdescribes the entry or the stop is asked for once more, then returned as `null` and named there (BLG-AI-53). So is one that suggests changing stops, sizing or setups (BLG-AI-54). |
+
 ### reports_endpoints.md — v0.27 (UPDATED)
 
 **EPIC:** EPIC-06

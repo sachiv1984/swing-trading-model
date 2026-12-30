@@ -1,0 +1,96 @@
+"""
+Wording check for the sections "Improve with AI" drafts (ST-81, BLG-AI-53, v9.22).
+
+The trader gives a planned entry price and a stop price. A draft must not turn
+the first into a breakout, support or resistance level, nor the second into a
+closing-price rule ("if price closes below the stop"). A Breakout setup type is
+the trader's own label and passes.
+
+Contract: docs/specs/api_contracts/ai_thesis_generation.md.
+"""
+import re
+from typing import Optional
+
+from services.trading_change_check import split_sentences
+from utils.ai_text_marks import without_marks
+
+_I = re.IGNORECASE
+_LEVEL = r"(?:breakout|support|resistance)"
+_LEVEL_NOUN = r"(?:levels?|points?|prices?|zones?|areas?|lines?|thresholds?|triggers?)"
+_ARTICLES = r"(?:(?:a|an|the|key|prior|recent|major|strong)\s+){0,3}"
+# "a Breakout setup" names the setup type, not a level.
+_NOT_THE_TYPE = r"\b(?!\s+(?:setups?|trades?|plans?|strateg\w+|types?|patterns?|entry|entries|label)\b)(?!-(?:style|type))"
+_MAKES_IT = (r"(?:marks?|initiat\w+|triggers?|represents?|confirms?|signals?|starts?|begins?|defines?|forms?"
+             r"|acts\s+as|serv\w+\s+as|coincid\w+\s+with|aligns?\s+with)")
+_NUMBER = r"\d[\d.,]*"
+# From the entry or price to the verb. "Entry needs volume that confirms the
+# breakout" is about volume; "does not mark support" denies it.
+_TO_THE_VERB = (rf"\b(?:entry|levels?|prices?|{_NUMBER})\b(?:(?!\b(?:volume|momentum|rsi)\b)[^,;:]){{0,60}}?"
+                r"\b(?<!not\s)(?<!n't\s)")
+_LEVEL_RE = re.compile(
+    rf"\b{_LEVEL}\s+{_LEVEL_NOUN}\b"
+    rf"|\b{_LEVEL_NOUN}\s+of\s+{_LEVEL}\b"
+    rf"|\b(?:at|above|through|near|from|over|below|on|past)\s+{_ARTICLES}{_LEVEL}{_NOT_THE_TYPE}"
+    rf"|\b{_LEVEL}\s+(?:above|through|from|over|past|at)\b"
+    rf"|{_TO_THE_VERB}{_MAKES_IT}\s+{_ARTICLES}{_LEVEL}{_NOT_THE_TYPE}"
+    rf"|{_TO_THE_VERB}(?:is|as)\s+{_ARTICLES}(?:support|resistance){_NOT_THE_TYPE}"
+    # "is a Breakout" and "as a Breakout" name the type; "is the breakout", or
+    # a level or price that is one, does not.
+    rf"|{_TO_THE_VERB}(?:is|as)\s+the\s+(?:key\s+)?breakout{_NOT_THE_TYPE}"
+    rf"|\b(?:levels?|prices?|{_NUMBER})\s+is\s+{_ARTICLES}breakout{_NOT_THE_TYPE}",
+    _I)
+_ENTRY_RE = re.compile(r"\b(?:entry|entries|enter(?:s|ed|ing)?|planned\s+price|this\s+(?:level|price))\b", _I)
+
+_BELOW = r"(?:at\s+or\s+below|below|beneath|under|lower\s+than|through|past)"
+_FIRMLY = r"(?:(?:decisively|firmly|clearly|back|the\s+(?:day|session|week))\s+){0,2}"
+_CLOSING_RE = re.compile(
+    rf"\b(?<!sits\s)(?<!is\s)(?<!set\s)(?<!placed\s)clos(?:e|es|ed|ing)\s+(?:is\s+)?{_FIRMLY}{_BELOW}\b"
+    r"|\bclos(?:e|es|ed|ing)\s+at\s+(?:\S+\s+){1,4}?or\s+(?:lower|below|less|under)\b"
+    rf"|\b(?:ends?|ended|ending|finish(?:es|ed|ing)?)\s+(?:the\s+)?(?:day|session|week)\s+{_FIRMLY}{_BELOW}\b"
+    r"|\b(?:on|by)\s+(?:a|the)\s+(?:daily\s+|weekly\s+)?clos(?:e|ing\s+basis)\b"
+    r"|\b(?:closing[- ]basis|closing\s+prices?|(?:daily|weekly)\s+close)\b", _I)
+_STOP_RE = re.compile(r"\bstops?(?:[- ]loss)?\b", _I)
+# After a sentence about the stop, "below this level" and "below it" mean the stop.
+_THAT_STOP_RE = re.compile(rf"\b(?:this|that)\s+(?:level|price)\b|\b{_BELOW}\s+it\b", _I)
+# Only a denial of the phrase itself: "not a breakout level", "no support or
+# resistance level", "rather than on a close". "No longer valid if price closes
+# below the stop" states the rule.
+_DENIED_RE = re.compile(
+    r"(?:\b(?:no|not|nor|neither|never|without|rather\s+than|instead\s+of)\b|n't\b)"
+    r"(?:\s+(?:an?|the|any|on|at|by|as|for|or|nor|known|clear|given|key|prior|recent|major|strong|daily|weekly"
+    r"|support|resistance|breakout|levels?|mark|represent|wait(?:ing)?|depend(?:ing|ent)?|based))*\s*$", _I)
+
+
+def _price_re(price: Optional[float]):
+    """Matches the plan's own price as text: 250, 250.0, 1250 or 1,250.00."""
+    if not price:
+        return None
+    whole, _, cents = f"{float(price):.4f}".rstrip("0").rstrip(".").partition(".")
+    whole = f"{int(whole):,}".replace(",", ",?")
+    decimals = rf"\.{cents}0*" if cents else r"(?:\.0+)?"
+    return re.compile(rf"(?<![\d.,]){whole}{decimals}(?!\d|[.,]\d)")
+
+
+def _found(pattern, sentence: str) -> bool:
+    return any(not _DENIED_RE.search(sentence[:m.start()]) for m in pattern.finditer(sentence))
+
+
+def draft_wording_failures(text: Optional[str], entry_price: Optional[float] = None,
+                           stop_price: Optional[float] = None) -> list:
+    """The failed categories for one drafted section; [] passes.
+    entry_level: a sentence about the entry calls it a breakout, support or
+    resistance level. closing_rule: a sentence about the stop makes it depend
+    on a closing price."""
+    if not isinstance(text, str) or not text.strip():
+        return []
+    entry, stop = _price_re(entry_price), _price_re(stop_price)
+    failures = set()
+    after_stop = False
+    for sentence in (s.text for s in split_sentences(without_marks(text))):
+        if (_ENTRY_RE.search(sentence) or (entry and entry.search(sentence))) and _found(_LEVEL_RE, sentence):
+            failures.add("entry_level")
+        names_stop = bool(_STOP_RE.search(sentence) or (stop and stop.search(sentence)))
+        if (names_stop or (after_stop and _THAT_STOP_RE.search(sentence))) and _found(_CLOSING_RE, sentence):
+            failures.add("closing_rule")
+        after_stop = names_stop
+    return sorted(failures)

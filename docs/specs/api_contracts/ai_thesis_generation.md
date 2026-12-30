@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.3.0
-**Last Updated:** 2026-12-29 (BLG-BE-256, v9.21 — JSON format enforced by the API; regime and R-target only as sent; unreadable replies logged and costed); prior — 2026-10-30 (ST-22, EPIC-03, v9.14, BLG-BE-163 — POST /trade-plans/{plan_id}/generate-thesis retired (404); this is now the only thesis-generation contract, documenting generate-plan); prior — 2026-10-08 (ST-32, EPIC-05, v9.11, BLG-SPEC-175 — error example corrected to the canonical {status, message} envelope the code returns); prior history retained — see prior entries in version control
+**Version:** 2.5.0
+**Last Updated:** 2026-12-30 (ST-82, EPIC-06, v9.22, BLG-AI-54 — §13 review recorded; the §13.2 trading-change check runs on each section); prior — 2026-12-30 (ST-81, EPIC-06, v9.22, BLG-AI-53 — each drafted section is checked; `withheld_fields` added); prior — 2026-12-29 (BLG-BE-256, v9.21 — JSON format enforced by the API; regime and R-target only as sent; unreadable replies logged and costed); prior — prior history retained — see prior entries in version control
 **Shipped:** v4.0 — ST-12, EPIC-03, cycle 2026-05-22__release-v4.0
 **Supersedes:** docs/specs/api_contracts/gemini_thesis_generation.md v2.0.0 (renamed in v4.2 ST-08; the superseded file was deleted in v9.14 ST-22)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
@@ -23,7 +23,7 @@ The endpoints call Claude Haiku 4.5 (pinned snapshot `claude-haiku-4-5-20251001`
 
 Generated content is returned to the caller for display and optional inclusion in the trade plan. No automated trade decisions are derived from the output.
 
-**§13 compliance:** This endpoint generates advisory text only. They do not gate trade entry, trigger alerts, or influence position sizing. The operator may use, edit, or discard the generated content. This is a display-only, operator-reviewed output.
+**§13 compliance (v2.5.0):** reviewed on 2026-12-30: `docs/product/decisions/decisions--2026-12-30__release-v9.22--ST-82-plan-drafts-section13-review.md` (**CONDITIONAL**, 8 conditions). The text is a draft that the user may use, edit or discard. It gates no trade entry, triggers no alert and sets no stop, size or order. Once the user has saved it, one post-trade label reads it: Plan vs Reality looks for words in Early Exit Conditions (review §2).
 
 **Audit trail:** Each call writes a row to both `gemini_audit_log` (plan_id, model_version, prompt_version, input_hash, output_hash, token usage, estimated cost) and `claude_audit_log` (endpoint, model_id, prompt_version, input_tokens, output_tokens, cost_usd). The `claude_audit_log` is queryable via `GET /ai/claude-audit-log`. See `backend/services/gemini_service.py`.
 
@@ -120,8 +120,9 @@ When the Anthropic API key is configured and the API call succeeds:
     "regime_context_at_entry": "Risk-on regime.",
     "r_target": 2.5
   },
+  "withheld_fields": [],
   "model_version": "claude-haiku-4-5-20251001",
-  "prompt_version": "v3.1"
+  "prompt_version": "v3.3"
 }
 ```
 
@@ -131,8 +132,9 @@ When the Anthropic API key is configured and the API call succeeds:
 |-------|------|-------------|
 | available | boolean | Always `true` when generation succeeded |
 | fields | object | Generated plan fields (see sub-schema below) |
+| withheld_fields | array of string | *(v2.4.0)* Names of the sections that failed the draft check twice, in form order; each is `null` in `fields`. `[]` when none |
 | model_version | string | Claude model ID used (e.g. `claude-haiku-4-5-20251001`, pinned in `backend/ai_models.py` — ST-09, v9.11). Matches `MODEL_VERSION` in `gemini_service.py`. |
-| prompt_version | string | Internal prompt template version (e.g. `v3.1`) |
+| prompt_version | string | Internal prompt template version (e.g. `v3.3`) |
 
 **Note on usage fields:** Token counts (`input_tokens`, `output_tokens`) and cost are written to `claude_audit_log`, not returned in this response. Query `GET /ai/claude-audit-log` for per-call usage data.
 
@@ -140,10 +142,10 @@ When the Anthropic API key is configured and the API call succeeds:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| setup_thesis | string | High-level setup thesis (2–3 sentences) |
-| entry_rationale | string | Specific entry rationale |
-| confirmation_criteria | string | Entry confirmation criteria |
-| early_exit_conditions | string | Conditions for early exit |
+| setup_thesis | string \| null | High-level setup thesis (2–3 sentences) |
+| entry_rationale | string \| null | Specific entry rationale |
+| confirmation_criteria | string \| null | Entry confirmation criteria |
+| early_exit_conditions | string \| null | Conditions for early exit |
 | regime_context_at_entry | string \| null | One sentence on the regime in `signal_data.regime`; `null` when the request gives none (v2.3.0), so the form keeps the app's own regime |
 | r_target | number \| null | The request's own `r_target`, else `signal_data.r_target`, else `null` (v2.3.0). Never written by the model |
 
@@ -160,9 +162,27 @@ When the Anthropic API key is configured and the API call succeeds:
 
 ---
 
+### Draft check (v2.4.0, ST-81, BLG-AI-53)
+
+Code (`backend/services/plan_draft_check.py`, and for `trading_change` the check the other AI features share) checks each section the model wrote, sentence by sentence:
+
+| Category | Fails | Passes |
+|----------|-------|--------|
+| `entry_level` | A sentence about the entry that calls it a breakout, support or resistance level: "this level initiates the breakout move", "entry at support" | "Entry is planned at $250.0", "a Breakout setup with a planned entry at $250.0", "not a breakout level" |
+| `closing_rule` | A sentence about the stop that depends on a closing price: "if price closes below the stop", "on a daily close below $235.0" | "Exit at the $235.0 stop", "Close the position at the stop" |
+| `trading_change` | *(v2.5.0, ST-82)* Wording that suggests changing stops, sizing or setups (`strategy_rules.md` §13.2; `ai_endpoints.md` `POST /ai/daily-briefing` check 4): "the stop could be widened" | "the stop is $235.0", "the stop should not be moved" |
+
+- If a section fails, the model is called once more with the same request. Only the failing sections are taken from the second reply.
+- A section that fails again, is blank, or has no second reply to come from (the call failed or was unreadable) is `null` and named in `withheld_fields`. The other sections are returned.
+- If no section is left, the response is `available: false` with `"No drafted section passed the wording check"`.
+- Each call writes its own audit rows. `compliance_check_result` is `NULL` for a clean first reply, `fail_regenerate:<categories>` for a failing one, then `pass_on_regenerate`, `fail_fallback:<categories>` (`blank` for a section left empty), `fail_unreadable:<reason>` or `fail_fallback:model_call_failed`. The rate limit counts one request.
+- The forms are known phrasings, not a complete set. The sampling hook receives the model's own text, before anything is withheld.
+
+---
+
 ### Response (200 — Plan unavailable)
 
-When the Anthropic API key is absent, the API call fails, or the reply can't be read:
+When the Anthropic API key is absent, the API call fails, the reply can't be read, or no section passes the draft check:
 
 ```json
 {
@@ -201,6 +221,8 @@ When the Anthropic API key is absent, the API call fails, or the reply can't be 
 | API key not configured | 200 | `false` | Graceful degradation |
 | Anthropic API error | 200 | `false` | Graceful degradation |
 | Unreadable reply | 200 | `false` | Logged and costed (v2.3.0) |
+| Some sections fail the draft check twice | 200 | `true` | They are `null` and named in `withheld_fields` (v2.4.0) |
+| Every section fails the draft check twice | 200 | `false` | v2.4.0 |
 | Server error | 500 | — | Unexpected failure |
 
 ---
@@ -209,6 +231,8 @@ When the Anthropic API key is absent, the API call fails, or the reply can't be 
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 2.5.0 | 2026-12-30 | ST-82 (EPIC-06, v9.22, BLG-AI-54; ruling `DEL-20261230-03`): the endpoint has its own §13 review. The draft check also fails wording that suggests changing stops, sizing or setups (`trading_change`). Prompt v3.3. No schema or `openapi.yaml` change. |
+| 2.4.0 | 2026-12-30 | ST-81 (EPIC-06, v9.22, BLG-AI-53): a drafted section that calls the planned entry a breakout, support or resistance level, or adds a closing-price rule to the stop, is asked for once more, then withheld and named in the new `withheld_fields`. Prompt v3.2 gives examples. |
 | 2.3.0 | 2026-12-29 | BLG-BE-256 (hotfix, v9.21): the API enforces the reply's JSON format; `regime_context_at_entry` is `null` unless the request gives a regime; `r_target` is the request's own; missing parameters are sent as "not set"; prices carry the plan's currency; unreadable replies are logged and costed. Prompt v3.1. |
 | 2.2.0 | 2026-10-30 | ST-22 (EPIC-03, v9.14, BLG-BE-163): `POST /trade-plans/{plan_id}/generate-thesis` retired: route, `generate_setup_thesis()` and its prompt removed; the path returns 404. Its section is removed; the superseded duplicate `gemini_thesis_generation.md` is merged into this file and deleted, so this is the only thesis-generation contract and documents `POST /trade-plans/generate-plan`. |
 | 2.1.2 | 2026-10-08 | ST-32 (EPIC-05, v9.11, BLG-SPEC-175): 404 example corrected to the standard error envelope the route returns. (2.1.1 is EPIC-01's ST-09.) |

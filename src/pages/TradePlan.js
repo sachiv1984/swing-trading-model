@@ -222,6 +222,20 @@ const EMPTY_FORM = {
 const TRADE_TAG_MAX_LENGTH = 20;
 const TRADE_TAG_MAX_COUNT = 10;
 
+// ST-81 (BLG-AI-53, v9.22): trade_plan.md §5b.2 — the sections an AI draft can
+// fill, by form label and in form order.
+const AI_SECTION_LABELS = [
+  ["regime_context_at_entry", "Regime at Entry"],
+  ["setup_thesis", "Setup Thesis"],
+  ["entry_rationale", "Entry Rationale"],
+  ["confirmation_criteria", "Confirmation Criteria"],
+  ["early_exit_conditions", "Early Exit Conditions"],
+];
+const sectionList = (names) => {
+  const labels = AI_SECTION_LABELS.filter(([name]) => names.includes(name)).map(([, label]) => label);
+  return [labels.slice(0, -1).join(", "), ...labels.slice(-1)].filter(Boolean).join(" and ");
+};
+
 // ST-14 (BLG-FE-282, v9.17): trade_plan.md §5f stored-stop line. The §5 stop is
 // Planned Entry − INITIAL_ATR_MULTIPLIER × the linked signal's ATR in its own currency
 // (getSignalAtr: a US signal's atr_value is GBP, so its ATR is derived from initial_stop). Shown under the
@@ -381,6 +395,9 @@ export default function TradePlan() {
   const [isAiLoading, setIsAiLoading] = useState(false);
   // BLG-FE-287: "Improve with AI" got no draft back; shown until the next attempt.
   const [aiDraftFailed, setAiDraftFailed] = useState(false);
+  // ST-81 (BLG-AI-53): sections whose AI text didn't pass the server's check.
+  const [aiWithheld, setAiWithheld] = useState([]);
+  const withheldSections = sectionList(aiWithheld);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const [abandonReason, setAbandonReason] = useState("");
   const [abandonReasonTouched, setAbandonReasonTouched] = useState(false);
@@ -1282,6 +1299,7 @@ export default function TradePlan() {
                   onClick={async () => {
                     setIsAiLoading(true);
                     setAiDraftFailed(false);
+                    setAiWithheld([]);
                     let drafted = false;
                     try {
                       const res = await apiFetch(`${API_BASE}/trade-plans/generate-plan`, {
@@ -1302,6 +1320,7 @@ export default function TradePlan() {
                       const d = json?.data;
                       if (d?.available && d?.fields) {
                         const f = d.fields;
+                        const withheld = d.withheld_fields || [];
                         setForm((prev) => {
                           const updatedChecklist = linkedSignal
                             ? prev.checklist_items.map((item) =>
@@ -1322,14 +1341,22 @@ export default function TradePlan() {
                             // path -- record what generated it so a save
                             // right after this (no further manual edits)
                             // persists genuine AI-generation provenance.
-                            thesis_model_version: d.model_version || null,
-                            thesis_prompt_version: d.prompt_version || null,
+                            // ST-81: not when a withheld section keeps the
+                            // trader's own text.
+                            ...(withheld.some((name) => prev[name]?.trim())
+                              ? { thesis_model_version: null, thesis_prompt_version: null }
+                              : {
+                                  thesis_model_version: d.model_version || null,
+                                  thesis_prompt_version: d.prompt_version || null,
+                                }),
                           };
                         });
-                        setIsAiDraft(true);
+                        // The badge and the feedback control are about the thesis.
+                        setIsAiDraft(!withheld.includes("setup_thesis"));
                         setIsClaudeDraft(true);
                         setFeedbackJustGiven(false);
                         hasUnsavedAiChanges.current = true;
+                        setAiWithheld(withheld);
                         drafted = true;
                       }
                     } catch (_) {
@@ -1350,7 +1377,12 @@ export default function TradePlan() {
               AI drafting is unavailable right now. The form was not changed.
             </p>
           )}
-          {isClaudeDraft && (
+          {withheldSections && (
+            <p role="status" data-testid="ai-draft-withheld" className="text-xs text-app-warning">
+              The AI's text for {withheldSections} didn't pass its check, so that part of the form was not changed.
+            </p>
+          )}
+          {isClaudeDraft && isAiDraft && (
             <div className="flex items-center gap-3" data-testid="thesis-feedback-control">
               {form.thesis_feedback && feedbackJustGiven ? (
                 <span className="text-xs text-slate-600 dark:text-slate-400" data-testid="thesis-feedback-confirmation">

@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.44
-**Last Updated:** 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior — 2026-12-30 (ST-24, EPIC-02, v9.22, BLG-SPEC-229 — §5b: when the "Improve with AI" button shows); prior — 2026-12-29 (v9.22 design gate — §5b.2 withheld draft sections; §5e panel open while an acknowledgement is needed; §10.1 Start Trade from Plan after a new save); prior history retained — see prior entries in version control
+**Version:** 1.45
+**Last Updated:** 2026-12-30 (ST-81, ST-82, EPIC-06, v9.22, BLG-AI-53, BLG-AI-54 — §5b.2: what the draft check covers); prior — 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior — 2026-12-30 (ST-24, EPIC-02, v9.22, BLG-SPEC-229 — §5b: when the "Improve with AI" button shows); prior — prior history retained — see prior entries in version control
 **Design Source (v1.42 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md, docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
@@ -270,7 +270,7 @@ Feedback is saved with the plan, in `trade_plans.thesis_feedback` (`data_model.m
 
 ### 5b.2 States
 
-*(v1.42, ST-81, BLG-AI-53)* **A section that fails the draft check.** The server checks each drafted section for wording that calls the planned entry a breakout, support or resistance level, or that adds a closing-price rule to the stop. If any fails, it asks the AI once more. A section that still fails comes back `null` and is named in `withheld_fields`; the form keeps what that field held. Below the field label row (`role="status"`, `text-xs text-app-warning`, `data-testid="ai-draft-withheld"`): "The AI's text for {sections} didn't pass its check, so that part of the form was not changed." Sections by their form labels, in form order, joined with commas and "and". The message clears on the next click of the button. If every section fails, the answer is `available: false` and the existing message shows. Design source: `docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md` §3.
+*(v1.42, ST-81, BLG-AI-53)* **A section that fails the draft check.** The server checks each drafted section for wording that calls the planned entry a breakout, support or resistance level, that adds a closing-price rule to the stop, or *(v1.45, ST-82)* that suggests changing stops, sizing or setups. If any fails, it asks the AI once more. A section that still fails comes back `null` and is named in `withheld_fields`; the form keeps what that field held. Below the field label row (`role="status"`, `text-xs text-app-warning`, `data-testid="ai-draft-withheld"`): "The AI's text for {sections} didn't pass its check, so that part of the form was not changed." Sections by their form labels, in form order, joined with commas and "and". The message clears on the next click of the button. *(v1.45)* When Setup Thesis is withheld, the "AI draft" badge and the feedback control are not shown, because both are about the thesis. When a withheld field already held text, the plan is saved with no AI model or prompt version, the same as after a manual edit. If every section fails, the answer is `available: false` and the existing message shows. Design source: `docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md` §3.
 
 | State | Behaviour |
 |-------|-----------|
@@ -829,6 +829,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.45 | 2026-12-30 | ST-81 and ST-82 (EPIC-06, v9.22): §5b.2 built. The draft check also covers wording that suggests changing stops, sizing or setups (`DEL-20261230-03`), with the same message. Playwright: SC-TP-39 to SC-TP-41. |
 | 1.44 | 2026-12-30 | ST-18 (EPIC-02, v9.22, PR #2642 review): §5e: a new ticker or market clears the pre-entry tick, with its own note |
 | 1.43 | 2026-12-30 | ST-24 (EPIC-02, v9.22, BLG-SPEC-229): §5b says the "Improve with AI" button shows whenever a ticker is set; `DEV-v9.16-ST12-01` resolved. (ST-30) §5g: a user who scrolls before the `?section=` jump keeps their place. No other change. |
 | 1.42 | 2026-12-29 | v9.22 design gate. (ST-18) §5e: reset shared with Trade Entry; panel stays open while unacknowledged. (ST-22) §10.1: action offered right after a new plan is saved; shipped label and icon. (ST-81) §5b.2: a drafted section that fails its check leaves its field unchanged, with a message |

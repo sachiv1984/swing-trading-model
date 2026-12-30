@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.76.0
+  version: 3.77.0
+  # v3.77.0 (2026-12-30, ST-81, EPIC-06, v9.22, BLG-AI-53): POST /trade-plans/generate-plan gains withheld_fields; a withheld
+  # section is null. No new path.
   # v3.76.0 (2026-12-30, ST-79, EPIC-06, v9.22, BLG-AI-51): AiAppNotes kind gains stop_breach (POST /ai/chat). No new path.
   # v3.75.0 (2026-12-30, ST-75, EPIC-05, v9.22, BLG-OPS-247): POST /ops/purge-audit-logs gains
   # ai_output_boundary_samples_rows_deleted. No new path.
@@ -6106,8 +6108,8 @@ paths:
         confirmation_criteria, early_exit_conditions, regime_context_at_entry, r_target)
         from a ticker and optional signal data. No existing plan record required.
         Returns available=true with fields on success; available=false with error on
-        graceful degradation (no API key, API failure or unreadable reply).
-        Canonical contract: docs/specs/api_contracts/ai_thesis_generation.md v2.3.0
+        graceful degradation (no API key, API failure, unreadable reply, or no section passing the draft check).
+        Canonical contract: docs/specs/api_contracts/ai_thesis_generation.md v2.5.0
       tags: [Trade Plans]
       requestBody:
         required: true
@@ -6150,12 +6152,18 @@ paths:
                   fields:
                     type: object
                     properties:
-                      setup_thesis: { type: string }
-                      entry_rationale: { type: string }
-                      confirmation_criteria: { type: string }
-                      early_exit_conditions: { type: string }
+                      setup_thesis: { type: string, nullable: true }
+                      entry_rationale: { type: string, nullable: true }
+                      confirmation_criteria: { type: string, nullable: true }
+                      early_exit_conditions: { type: string, nullable: true }
                       regime_context_at_entry: { type: string, nullable: true }
                       r_target: { type: number, nullable: true }
+                  withheld_fields:
+                    type: array
+                    description: Sections that failed the draft check twice, in form order; each is null in fields.
+                    items:
+                      type: string
+                      enum: [regime_context_at_entry, setup_thesis, entry_rationale, confirmation_criteria, early_exit_conditions]
                   model_version: { type: string }
                   prompt_version: { type: string }
                   error: { type: string }

@@ -87,7 +87,7 @@ Last Updated: 2026-12-29
 - **What is needed:** the §13 determination for `POST /trade-plans/generate-plan`, and yes or no on running the shared §13.2 trading-change check on its reply.
 - **Spec reference:** `strategy_rules.md` §13.1 to §13.3, §13.5
 - **Unblock criteria:** a dated ruling, recorded before the code change.
-- **Status:** Unblocked in-session. Ruled 2026-12-30: compliant with conditions, and yes: each drafted section passes the shared check, reusing the ST-81 retry and withhold path
+- **Status:** Unblocked in-session. Ruled 2026-12-30: compliant with conditions, and yes: each drafted section passes the shared check, reusing the ST-81 retry and withhold path. Confirmed again 2026-12-30T14:59Z after a correction to the question: Plan vs Reality reads the saved Early Exit Conditions text for a post-trade label. The determination stands, and the review records that reader
 
 ## DEL-20261230-04
 
