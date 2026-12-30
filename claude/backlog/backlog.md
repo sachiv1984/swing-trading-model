@@ -8417,3 +8417,48 @@ Staging's settings row stores `fx_fee_rate` and `stamp_duty_rate` as 0.5. The co
 - Each other test file that uses `real_database_imports()` passes when run directly before `tests/test_reports_integration.py`
 
 ---
+
+### BLG-QA-305 — Make a failing Jest check block a merge
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** QA / CI
+**Owner:** QA & Testing Owner; Infrastructure & Operations Documentation Owner
+**Source:** Product Owner review of PR #2645, EPIC-07 (cycle `2026-12-29__release-v9.22`) — 2026-12-30
+**Effort:** S (1-3h)
+**Provisional-Target:** TBD
+
+**Problem**
+"Jest unit tests (src/)" is not a required check on `main`, so a pull request can merge while it fails. ST-94 moved the page colour token check from pytest, which is required, to Jest, so a page that breaks light-theme readability no longer blocks a merge. The Jest workflow runs only when certain paths change, so making it required as it stands would leave other pull requests waiting for a check that never reports.
+
+**Scope**
+- Make the workflow report a result on every pull request, skipping the tests when no relevant path changed
+- Ask the repository owner to add the check to the required list for `main`
+
+**Acceptance Criteria**
+- A pull request that changes no frontend path shows the check as passed or skipped and can merge
+- A pull request with a failing Jest test cannot merge
+
+---
+
+### BLG-GOV-453 — Name the defect table and the evidence-log check in the governance prompts
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Governance
+**Owner:** Head of Specs Team
+**Source:** Both reviews of PR #2645, EPIC-07 (cycle `2026-12-29__release-v9.22`) — 2026-12-30
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`post_ship_closure.md` STEP 6 tells the engine to read only the last row of `velocity_metrics.md` and does not mention the Accepted Defects per Release table that ST-95 added, so a closure can miss its row. `execution_prompt.md` §9.2 lists what `check_execution_state_consistency.py` checks and leaves out the evidence-log rule that ST-97 added.
+
+**Scope**
+- Add the table to STEP 6 of `post_ship_closure.md`
+- Add the evidence-log rule to §9.2 of `execution_prompt.md` and to its appendix where the script is described
+- Follow the governance file edit checklist (`CLAUDE.md` §6)
+
+**Acceptance Criteria**
+- STEP 6 tells the engine to add the release's row to Accepted Defects per Release
+- §9.2 names the evidence-log rule and what makes a log pass
+
+---
