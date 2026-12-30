@@ -16,6 +16,7 @@ from decimal import Decimal
 from services.grace_service import compute_grace_days_remaining
 from services.sector_service import get_sector_and_industry
 from services.split_service import ensure_splits_detected, is_split_pending, split_preview
+from services.trade_r_basis import choose_trade_plan
 from utils.position_lifecycle_states import GRACE, PROFITABLE, LOSING
 
 
@@ -39,17 +40,18 @@ from database import (
     get_unlinked_trade_plan_for_entry,
     get_trade_plan_by_id,
     update_trade_plan,
-    get_signals,
     ensure_planned_entry_price_column,
     mark_position_reviewed as db_mark_position_reviewed,
     create_position_audit_log_entry,
 )
-from utils.split_adjustments import snap_shares, stored_units_for_split, valuation_price
+from utils.split_adjustments import snap_shares, split_factors, stored_units_for_split, valuation_price
 from utils.exit_idempotency import EXIT_KEY_REUSED_ERROR, ExitAlreadyRecorded, replay_matches
 from strategy_version_registry import get_current_strategy_version
 
 from utils.pricing import (
     get_current_price,
+    get_page_prices,
+    parallel_lookups,
     get_live_fx_rate,
     get_fx_rate_info,
     check_market_regime,
@@ -184,7 +186,7 @@ def get_positions_with_prices() -> List[Dict]:
         ValueError: If portfolio not found
         
     Note:
-        - Always fetches live prices from Yahoo Finance
+        - Fetches live prices, at most PAGE_PRICE_TTL_SECONDS old
         - Converts prices to GBP for portfolio aggregation
         - Grace period = first 10 days (no active stop)
     """
@@ -205,13 +207,12 @@ def get_positions_with_prices() -> List[Dict]:
     print(f"\n📊 Fetching live prices for {len(positions)} position(s)")
     
     positions_list = []
-    
-    for pos in positions:
+    # ST-38 (BLG-BE-257, v9.22): all prices, then all sectors, at the same time.
+    live_prices = get_page_prices(positions, get_current_price)
+    sectors = parallel_lookups(get_sector_and_industry, [(p['ticker'], p['market']) for p in positions])
+
+    for pos, live_price, (sector, industry) in zip(positions, live_prices, sectors):
         pos = decimal_to_float(pos)
-        
-        # ALWAYS fetch live price
-        print(f"   Fetching {pos['ticker']}...")
-        live_price = get_current_price(pos['ticker'], pos.get('market'))
         
         # ST-07 (BLG-BE-168, v9.14): true when the live fetch failed and the
         # stored price is shown, the same flag GET /portfolio returns.
@@ -264,9 +265,6 @@ def get_positions_with_prices() -> List[Dict]:
         else:
             stop_price_gbp = stop_price_native
         
-        # Fetch sector/industry from Yahoo Finance (DS-03)
-        sector, industry = get_sector_and_industry(pos['ticker'], pos['market'])
-
         # Display ticker without .L suffix
         display_ticker = pos['ticker'].replace('.L', '') if pos['market'] == 'UK' else pos['ticker']
         
@@ -850,6 +848,17 @@ def run_nightly_trailing_stop_update() -> Dict:
         holding_days = calculate_holding_days(str(pos['entry_date']))
         now_utc = datetime.now(timezone.utc)
 
+        # ST-39 (BLG-BE-255, v9.22): P&L goes with every price written, calculated
+        # as GET /positions does. The briefing and chat read the stored figures.
+        pnl_native, pnl_gbp, pnl_pct = calculate_position_pnl(
+            entry_price, live_price, pos['shares'], pos['market'], live_fx_rate
+        )
+        price_updates = {
+            'current_price': round(live_price, 4),
+            'pnl': round(pnl_gbp, 2),
+            'pnl_pct': round(pnl_pct, 2),
+        }
+
         # ST-16 (BLG-BE-143, EPIC-03, v9.11; strategy_rules.md §6.3 v1.15):
         # during grace the stored stop is the §5 initial stop and is neither
         # recalculated nor ratcheted -- the same grace test as the on-load
@@ -857,7 +866,7 @@ def run_nightly_trailing_stop_update() -> Dict:
         # before this rule is kept (§7.3).
         if holding_days < GRACE_PERIOD_DAYS:
             grace_updates = {
-                'current_price': round(live_price, 4),
+                **price_updates,
                 'atr': round(atr_value, 4),
                 'holding_days': holding_days,
             }
@@ -867,11 +876,6 @@ def run_nightly_trailing_stop_update() -> Dict:
             update_position(position_id, grace_updates)
             results.append({"ticker": pos['ticker'], "market": pos['market'], "status": "skipped", "reason": "grace period"})
             continue
-
-        if pos['market'] == 'US':
-            pnl_native = (live_price - entry_price) * pos['shares']
-        else:
-            pnl_native = (live_price - entry_price) * pos['shares']
 
         new_stop_native, stop_reason, atr_mult = calculate_trailing_stop(
             current_price=live_price,
@@ -883,8 +887,8 @@ def run_nightly_trailing_stop_update() -> Dict:
         )
 
         nightly_updates = {
+            **price_updates,
             'current_stop': stop_to_store(new_stop_native, current_stop_native),
-            'current_price': round(live_price, 4),
             'atr': round(atr_value, 4),
             'holding_days': holding_days,
             # ST-01 (BLG-BE-135, EPIC-01, v9.9): the nightly job always
@@ -1597,20 +1601,21 @@ def exit_position(
     # Get exit reason
     reason = exit_reason if exit_reason else 'Manual Exit'
 
-    # Snapshot planned_entry_price from linked signal when a trade plan exists (Arc 4 PO-01).
+    # Snapshot the linked plan's planned entry, for Plan vs Reality's entry delta. No plan,
+    # or a plan without one, stores NULL (ST-54, BLG-BE-212; ruling 2026-12-29: no fallback).
     planned_entry_price = None
     try:
         ensure_planned_entry_price_column()
         plans = get_trade_plans_by_position(position_id, portfolio_id)
         if plans:
-            signals = get_signals(portfolio_id)
-            ticker_upper = position['ticker'].upper()
-            signal = next(
-                (s for s in signals if (s.get('ticker') or '').upper() == ticker_upper),
-                None,
-            )
-            if signal:
-                planned_entry_price = float(signal['current_price']) if signal.get('current_price') else None
+            plan = choose_trade_plan(plans)
+            if plan.get('planned_entry_price'):
+                # entry_price is already divided by each confirmed split's ratio (§9.1).
+                # Divide the plan's price by those that came after the plan was written.
+                written = str(plan.get('created_at') or '')[:10]
+                later_splits = [a for a in position.get('split_adjustments') or []
+                                if str(a['effective_date'])[:10] > written]
+                planned_entry_price = float(plan['planned_entry_price']) / split_factors(later_splits)['price_factor']
     except Exception:
         pass  # best-effort; null is acceptable for pre-arc4 trades
 

@@ -26,6 +26,7 @@ from database import (
     get_portfolio, get_settings, get_database_size_bytes,
     save_nightly_job_run, get_nightly_job_runs,
 )
+import db_pool
 from utils.pricing import get_live_fx_rate, get_fx_rate_info, check_market_regime
 import subprocess
 
@@ -160,46 +161,31 @@ def get_ai_journal_health() -> Dict:
         seven_days_ago = now - timedelta(days=7)
         one_day_ago = now - timedelta(days=1)
 
+        # One statement, so GET /health costs one round trip here. Rows are dicts:
+        # reading them by position failed, so this section always said
+        # "unavailable" (ST-38, v9.22).
         with get_db() as conn:
             with conn.cursor() as cur:
-                # usage_rate: summaries produced in last 7 days / 7
                 cur.execute(
-                    "SELECT COUNT(*) FROM ai_audit_log WHERE invoked_at >= %s",
-                    (seven_days_ago,),
+                    """
+                    SELECT COUNT(*) AS count_7d,
+                           COUNT(*) FILTER (WHERE summary_produced) AS summaries_7d,
+                           COUNT(*) FILTER (WHERE invoked_at >= %(day)s) AS total_24h,
+                           COUNT(*) FILTER (WHERE invoked_at >= %(day)s AND summary_produced = FALSE) AS failed_24h,
+                           percentile_disc(0.95) WITHIN GROUP (ORDER BY duration_ms)
+                               FILTER (WHERE invoked_at >= %(day)s AND duration_ms IS NOT NULL) AS p95
+                    FROM ai_audit_log WHERE invoked_at >= %(week)s
+                    """,
+                    {"day": one_day_ago, "week": seven_days_ago},
                 )
                 row = cur.fetchone()
-                count_7d = row[0] if row else 0
-
-                # error_rate: failed runs in last 24h / total last 24h
-                cur.execute(
-                    "SELECT COUNT(*), SUM(CASE WHEN summary_produced=FALSE THEN 1 ELSE 0 END) "
-                    "FROM ai_audit_log WHERE invoked_at >= %s",
-                    (one_day_ago,),
-                )
-                row = cur.fetchone()
-                total_24h = row[0] if row else 0
-                failed_24h = row[1] if row and row[1] else 0
-
-                # p95_latency_ms from duration_ms (column may not exist yet)
-                p95 = None
-                try:
-                    cur.execute(
-                        "SELECT duration_ms FROM ai_audit_log "
-                        "WHERE invoked_at >= %s AND duration_ms IS NOT NULL "
-                        "ORDER BY duration_ms",
-                        (one_day_ago,),
-                    )
-                    durations = [r[0] for r in cur.fetchall()]
-                    if durations:
-                        idx = math.ceil(0.95 * len(durations)) - 1
-                        p95 = int(durations[max(0, idx)])
-                except Exception:
-                    pass  # column absent on older deploys
+        count_7d, total_24h, failed_24h = row["count_7d"], row["total_24h"], row["failed_24h"]
+        p95 = int(row["p95"]) if row["p95"] is not None else None
 
         if count_7d == 0 and total_24h == 0:
             return {"status": "unavailable"}
 
-        usage_rate = round(count_7d / 7.0, 4)
+        usage_rate = round(row["summaries_7d"] / 7.0, 4)
         error_rate = round(failed_24h / total_24h, 4) if total_24h > 0 else 0.0
         return {
             "usage_rate": usage_rate,
@@ -232,6 +218,7 @@ def record_alert_evaluation() -> None:
     _health_state["last_alert_evaluation"] = datetime.now(timezone.utc).isoformat()
 
 
+@db_pool.shared_reads()
 def get_operational_health() -> Dict:
     """
     Operational health check per ST-08 AC (v2.2).

@@ -23,17 +23,19 @@ Anthropic calls are already attributed per endpoint in claude_audit_log.
 Each HTTP attempt is one row, so internal retries count, which is what a
 provider's quota counts.
 
-Rows are buffered in memory and written in one batch: at the end of each
-request (middleware), at the end of a screener run, and whenever the
-buffer reaches FLUSH_THRESHOLD. Writing a row per call would open a
+Rows are buffered in memory and written in one batch: after each request
+(middleware), at the end of a screener run, whenever the buffer reaches
+FLUSH_THRESHOLD, and on shutdown. Requests only ask for a write
+(flush_soon); one background thread does it, so no response waits for the
+insert (ST-42, BLG-BE-195, v9.22). Writing a row per call would open a
 database connection per call (external_api_dependency_register.md SFM-01).
 A failed write drops the batch and logs a warning; attribution must never
 break the request that made the call.
 
-The service names here are distinct from the existing per-call-site rows
-(service "alpaca" from alpaca_service._log_alpaca_call, "research" from
-routers/research.py), so GET /ops/alpaca-call-report and
-GET /ops/research-session-report keep their meaning.
+The service names here are distinct from the per-session rows that
+routers/research.py writes (service "research"), so
+GET /ops/research-session-report keeps its meaning. Before v9.22 each Alpaca
+bar call also wrote a row under "alpaca" (ST-43, BLG-TECH-32).
 """
 import contextlib
 import contextvars
@@ -42,6 +44,8 @@ import threading
 from datetime import datetime, timezone
 from typing import Dict, Iterator, List, Optional, Tuple
 from urllib.parse import urlsplit
+
+from utils.request_timing import timed
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +91,9 @@ _feature_var: contextvars.ContextVar = contextvars.ContextVar("api_call_feature"
 
 _buffer: List[Tuple[str, str, str, bool, datetime]] = []
 _buffer_lock = threading.Lock()
+_write_lock = threading.Lock()  # held while a batch is written, so flush() returns after it
+_wanted = threading.Event()
+_flusher: Optional[threading.Thread] = None
 _installed = False
 
 
@@ -210,7 +217,7 @@ def _note_yahoo_token(success: bool) -> None:
 
 
 def record_call(url: str, success: bool) -> None:
-    """Buffer one call if `url` is a provider; flush when the buffer is full."""
+    """Buffer one call if `url` is a provider; ask for a write when the buffer is full."""
     classified = classify(url)
     if classified is None:
         return
@@ -225,7 +232,7 @@ def record_call(url: str, success: bool) -> None:
             counter.count += 1
         full = len(_buffer) >= FLUSH_THRESHOLD
     if full:
-        flush()
+        flush_soon()
 
 
 def pending_count() -> int:
@@ -234,25 +241,53 @@ def pending_count() -> int:
 
 
 def flush() -> int:
-    """Write buffered rows to api_call_log in one batch. Returns rows written."""
+    """Write buffered rows to api_call_log in one batch, after any write already
+    in progress. Returns rows written."""
+    with _write_lock:
+        with _buffer_lock:
+            rows = list(_buffer)
+            _buffer.clear()
+        if not rows:
+            return 0
+        try:
+            from database import log_api_calls
+            log_api_calls(rows)
+        except Exception as exc:
+            logger.warning("api_call_log attribution flush failed, %d rows dropped: %s", len(rows), exc)
+            return 0
+        return len(rows)
+
+
+def _flush_when_wanted() -> None:
+    while True:
+        _wanted.wait()
+        _wanted.clear()
+        flush()
+
+
+def flush_soon() -> None:
+    """Have the background thread write the buffer. Returns at once. If the thread
+    cannot start, the rows stay buffered for the next flush."""
+    global _flusher
     with _buffer_lock:
-        rows = list(_buffer)
-        _buffer.clear()
-    if not rows:
-        return 0
-    try:
-        from database import log_api_calls
-        log_api_calls(rows)
-    except Exception as exc:
-        logger.warning("api_call_log attribution flush failed, %d rows dropped: %s", len(rows), exc)
-        return 0
-    return len(rows)
+        if _flusher is None or not _flusher.is_alive():
+            thread = threading.Thread(target=_flush_when_wanted, name="api-call-log", daemon=True)
+            try:
+                thread.start()
+            except RuntimeError as exc:
+                logger.warning("api_call_log writer could not start: %s", exc)
+                return
+            _flusher = thread
+    _wanted.set()
 
 
 def _wrap_request(original):
     def request(self, method, url, *args, **kwargs):
         try:
-            response = original(self, method, url, *args, **kwargs)
+            if classify(str(url)) is None:
+                return original(self, method, url, *args, **kwargs)
+            with timed("provider"):
+                response = original(self, method, url, *args, **kwargs)
         except Exception:
             record_call(str(url), False)
             raise

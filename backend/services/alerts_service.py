@@ -27,6 +27,7 @@ Contract: docs/specs/api_contracts/alerts_endpoints.md v0.1
 import psycopg2
 import logging
 import re
+import threading
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, List, Optional
@@ -153,15 +154,29 @@ DEFAULT_RULES = [
 
 # Module-level last-known regime tracker keyed by portfolio_id.
 # Persists across requests within a process lifetime.
-_last_known_regime: Dict[str, bool] = {}
+_last_known_regime: Dict[str, Dict[str, bool]] = {}  # portfolio id -> regime key -> risk-on
 
 
 # ---------------------------------------------------------------------------
 # Table bootstrap
 # ---------------------------------------------------------------------------
 
+_alerts_tables_ensured = False
+_alerts_tables_lock = threading.Lock()
+
+
 def ensure_alerts_tables():
-    """Create alert tables if they do not yet exist (idempotent)."""
+    """Create alert tables if they do not yet exist (idempotent). Runs once per
+    process, counted only after it has committed (ST-47, BLG-BE-200, v9.22). Its own
+    flag, not database.ensure_once: tests import this module with database stubbed."""
+    global _alerts_tables_ensured
+    with _alerts_tables_lock:
+        if not _alerts_tables_ensured:
+            _create_alerts_tables()
+            _alerts_tables_ensured = True
+
+
+def _create_alerts_tables():
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -1331,9 +1346,12 @@ def record_split_notification(position: Dict, ratio_label: str, effective_date,
 
 def _check_regime_change(portfolio_id: str) -> Optional[Dict]:
     """
-    Return a notification payload if the market regime has transitioned to risk_off
-    since last check. Updates _last_known_regime in-place.
-    Overall regime: risk_on only when BOTH SPY and FTSE are risk_on.
+    Return a notification payload if a measured market has moved from risk-on to
+    risk-off since it was last measured. Updates _last_known_regime in-place.
+
+    Each market is compared with its own last reading (ST-45, BLG-BE-197, v9.22),
+    so one market being unknown does not hide a move in the other. An unknown
+    reading raises nothing and leaves that market's last reading as it was.
     """
     try:
         regime = check_market_regime()
@@ -1341,30 +1359,25 @@ def _check_regime_change(portfolio_id: str) -> Optional[Dict]:
         logger.warning("Could not fetch market regime for change detection: %s", e)
         return None
 
-    # ST-03: an unknown regime is not a transition to risk-off. Skip without
-    # moving the baseline, so the next measured reading is compared with the
-    # last measured one.
-    if regime.get("spy_risk_on") is None or regime.get("ftse_risk_on") is None:
-        return None
+    last = _last_known_regime.setdefault(portfolio_id, {})
+    turned_off = []
+    for market, index in (("spy_risk_on", "SPY"), ("ftse_risk_on", "FTSE 100")):
+        risk_on = regime.get(market)
+        if risk_on is None:
+            continue
+        # A market's first reading after startup only sets its baseline (ST-03
+        # pre-condition #3: a cold start must not raise a spurious alert).
+        if last.get(market) is True and not risk_on:
+            turned_off.append(index)
+        last[market] = bool(risk_on)
 
-    currently_risk_on = bool(regime.get("spy_risk_on")) and bool(regime.get("ftse_risk_on"))
-    prev_risk_on = _last_known_regime.get(portfolio_id)
-    _last_known_regime[portfolio_id] = currently_risk_on
-
-    if prev_risk_on is None:
-        # First call after startup — record current state, do not fire.
-        # This satisfies ST-03 pre-condition #3: cold start must not trigger a spurious
-        # market_regime_change alert. On restart, the first evaluate call re-establishes
-        # the baseline; any genuine transition fires on the following call.
-        return None
-
-    if prev_risk_on and not currently_risk_on:
+    if turned_off:
         # Transition: risk_on → risk_off
         return {
             "title": "Market Regime Change — Risk Off",
-            "message": (
-                "The market regime has transitioned to risk-off. "
-                "SPY and/or FTSE 100 is now below its 200-day moving average."
+            "message": " ".join(
+                ["The market regime has transitioned to risk-off."]
+                + [f"{index} is now below its 200-day moving average." for index in turned_off]
             ),
             "context": {
                 "spy_risk_on": regime.get("spy_risk_on"),

@@ -48,7 +48,10 @@ install_correlation_id_log_record_factory()
 from utils import api_attribution  # noqa: E402
 api_attribution.install()
 
-from fastapi import FastAPI, HTTPException, Request, Header
+import db_pool
+from utils.request_timing import track_request
+from utils.path_ids import UnknownIdError, require_valid_path_ids, unknown_id_response
+from fastapi import Depends, FastAPI, HTTPException, Request, Header
 from starlette.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -230,7 +233,8 @@ from services import (
     get_arc5_compliance_summary,
     get_reconciliation_report,
 )
-app = FastAPI(title=API_TITLE)
+app = FastAPI(title=API_TITLE, dependencies=[Depends(require_valid_path_ids)])
+app.add_exception_handler(UnknownIdError, unknown_id_response)
 
 app.add_middleware(
     CORSMiddleware,
@@ -254,7 +258,8 @@ def _route_feature(request: Request) -> str:
 @app.middleware("http")
 async def api_attribution_middleware(request: Request, call_next):
     """ST-31 (EPIC-05, v9.13, BLG-OPS-19): attribute market-data calls made
-    while handling this request to its route, then write them in one batch.
+    while handling this request to its route, then have them written in one
+    batch without holding the response (ST-42, BLG-BE-195).
     Background tasks inherit the feature; calls they make after the response
     is sent are written by the next flush (screener runs flush themselves)."""
     token = api_attribution.set_feature(lambda: _route_feature(request))
@@ -263,7 +268,7 @@ async def api_attribution_middleware(request: Request, call_next):
     finally:
         api_attribution.reset_feature(token)
         if api_attribution.pending_count():
-            await run_in_threadpool(api_attribution.flush)
+            api_attribution.flush_soon()
 
 
 @app.middleware("http")
@@ -352,8 +357,11 @@ CACHEABLE_PATHS = frozenset({"/health"})
 @app.middleware("http")
 async def no_store_middleware(request: Request, call_next):
     """Registered last, so it is outermost and also covers the 401 and 403
-    answers of the middlewares above."""
-    response = await call_next(request)
+    answers of the middlewares above. Adds Server-Timing for the same reason
+    (utils/request_timing.py)."""
+    with track_request() as timing:
+        response = await call_next(request)
+    response.headers["Server-Timing"] = timing.header()
     if request.url.path not in CACHEABLE_PATHS:
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"
@@ -388,6 +396,12 @@ app.include_router(backtest_rule_change_router.router)
 app.include_router(replay_router.router)
 app.include_router(trade_debrief_router.router)
 app.include_router(cost_monitoring_router.router)
+
+
+@app.on_event("shutdown")
+def on_shutdown():
+    api_attribution.flush()
+    db_pool.close_all()
 
 
 @app.on_event("startup")
@@ -633,6 +647,7 @@ def _settings_request_source(header_value):
 
 
 @app.get("/settings")
+@db_pool.shared_reads()
 def get_settings_endpoint():
     """Get user settings"""
     try:
@@ -733,6 +748,7 @@ def update_settings_endpoint(settings_id: str, request: SettingsRequest, x_reque
 
 
 @app.get("/positions")
+@db_pool.shared_reads()
 def get_positions_endpoint():
     """Get open positions with live prices and lifecycle state."""
     try:
@@ -762,6 +778,7 @@ def get_positions_endpoint():
 
 
 @app.get("/portfolio")
+@db_pool.shared_reads()
 def get_portfolio_endpoint():
     """Returns portfolio with live prices"""
     try:
@@ -1014,6 +1031,7 @@ def create_snapshot_endpoint():
 
 
 @app.get("/portfolio/history")
+@db_pool.shared_reads()
 def get_history_endpoint(days: int = 30):
     """Get portfolio performance history for the last N days"""
     try:
@@ -1055,6 +1073,7 @@ def create_cash_transaction_endpoint(request: CashTransactionRequest):
 
 
 @app.get("/cash/transactions")
+@db_pool.shared_reads()
 def get_cash_transactions_endpoint(order: str = "DESC"):
     """Get all cash transactions"""
     try:
@@ -1072,6 +1091,7 @@ def get_cash_transactions_endpoint(order: str = "DESC"):
 
 
 @app.get("/cash/summary")
+@db_pool.shared_reads()
 def get_cash_summary_endpoint():
     """Get summary of all deposits and withdrawals"""
     try:
@@ -1088,6 +1108,7 @@ def get_cash_summary_endpoint():
         return JSONResponse(status_code=500, content={"status": "error", "message": "Internal server error"})
 
 @app.get("/trades")
+@db_pool.shared_reads()
 def get_trades_endpoint():
     """Get trade history with statistics"""
     try:
@@ -1110,6 +1131,7 @@ def get_trades_endpoint():
 # ---------------------------------------------------------------------------
 
 @app.get("/reports/tax-year")
+@db_pool.shared_reads()
 def get_tax_year_report_endpoint(year: Optional[int] = None, format: Optional[str] = None):
     """
     GET /reports/tax-year?year=YYYY[&format=pdf|csv]
@@ -1641,6 +1663,7 @@ def get_market_status():
 
 
 @app.get("/signals")
+@db_pool.shared_reads()
 def get_signals_endpoint(status: str = None):
     """Get all signals, optionally filtered by status"""
     try:
@@ -1971,6 +1994,7 @@ def get_stop_freshness_endpoint():
 
 
 @app.get("/positions/grace-period-alerts")
+@db_pool.shared_reads()
 def get_grace_period_alerts_endpoint(all: bool = False):
     """
     GET /positions/grace-period-alerts[?all=true]

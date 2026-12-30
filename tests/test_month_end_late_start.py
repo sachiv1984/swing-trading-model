@@ -26,16 +26,19 @@ class Store:
 
     def __init__(self, *completed):
         self.runs = list(completed)
+        self.measured = {}      # completion time -> markets measured (default: both)
+        self.ranked = ["MRNA"]
         self.evaluated = set()
         self.saved = []
 
-    def run(self, _pid, start, before):
-        hits = [c for c in self.runs if start <= c.replace(tzinfo=timezone.utc) < before]
+    def run(self, _pid, start, before, market):
+        hits = [c for c in self.runs if start <= c.replace(tzinfo=timezone.utc) < before
+                and market in self.measured.get(c, ss.MARKETS)]
         latest = max(self.runs).strftime("%Y-%m-%d") if self.runs else None
-        return {"id": 1, "tickers_ranked": ["MRNA"], "latest_run_date": latest} if hits else None
+        return {"id": 1, "tickers_ranked": self.ranked, "latest_run_date": latest} if hits else None
 
-    def save(self, _pid, _run_id, month_end, signals):
-        self.evaluated.add(month_end)
+    def save(self, _pid, _run_id, month_end, market, signals):
+        self.evaluated.add((month_end, market))
         self.saved += [(s["ticker"], s["signal_date"]) for s in signals]
         return signals
 
@@ -45,7 +48,7 @@ def _job(store, now, positions=(HELD,)):
          patch.object(ss, "get_positions", return_value=[dict(p) for p in positions]), \
          patch.object(ss, "get_live_fx_rate", return_value=1.3), \
          patch.object(ss, "get_momentum_signal_run", side_effect=store.run), \
-         patch.object(ss, "is_month_end_evaluated", side_effect=lambda _p, d: d in store.evaluated), \
+         patch.object(ss, "is_month_end_evaluated", side_effect=lambda _p, d, m: (d, m) in store.evaluated), \
          patch.object(ss, "save_month_end_evaluation", side_effect=store.save), \
          patch("services.signal_service.datetime") as dt:
         dt.now.return_value = now
@@ -179,7 +182,7 @@ def test_each_market_is_evaluated_on_its_own_month_end():
     store.runs.append(datetime(2026, 8, 31, 20, 0))
     _job(store, datetime(2026, 8, 31, 22, 45), positions=(US_POS, UK_POS))
     assert store.saved == [("GSK.L", "2026-08-28"), ("WDC", "2026-08-31")]
-    assert store.evaluated == {"2026-08-28", "2026-08-31"}
+    assert store.evaluated == {("2026-08-28", "UK"), ("2026-08-31", "US")}
 
 
 def test_two_missed_month_ends_are_both_caught_up():
@@ -194,7 +197,7 @@ def test_one_missing_run_of_two_still_alerts():
     store = Store(datetime(2026, 8, 28, 20, 0))
     result = _job(store, datetime(2026, 9, 1, 23, 0), positions=(US_POS, UK_POS))
     assert result["screener_run_missing"] is True and "2026-08-31" in result["message"]
-    assert result["signals_created"] == 1 and store.evaluated == {"2026-08-28"}
+    assert result["signals_created"] == 1 and store.evaluated == {("2026-08-28", "UK")}
 
 
 def test_mondays_run_supplies_both_month_ends_when_fridays_failed():
@@ -203,4 +206,45 @@ def test_mondays_run_supplies_both_month_ends_when_fridays_failed():
     store.runs.append(datetime(2026, 8, 31, 20, 0))
     result = _job(store, datetime(2026, 8, 31, 22, 45), positions=(US_POS, UK_POS))
     assert "screener_run_missing" not in result and result["signals_created"] == 2
-    assert store.evaluated == {"2026-08-28", "2026-08-31"}
+    assert store.evaluated == {("2026-08-28", "UK"), ("2026-08-31", "US")}
+
+
+# --- ST-41 (BLG-BE-261, v9.22): a market whose index download failed -----------
+
+@pytest.mark.parametrize("measured, missing, evaluated_ticker", [
+    ("UK", "US", "GSK.L"),   # SPY unavailable
+    ("US", "UK", "WDC"),     # FTSE unavailable
+])
+def test_an_unmeasured_market_gets_no_exits_alerts_and_is_tried_again(measured, missing, evaluated_ticker):
+    run = datetime(2026, 11, 30, 20, 0)
+    store = Store(run)
+    store.measured[run] = [measured]
+    first = _job(store, datetime(2026, 11, 30, 22, 45), positions=(US_POS, UK_POS))
+    assert [t for t, _ in store.saved] == [evaluated_ticker]
+    assert first["screener_run_missing"] is True and f"{missing} regime" in first["message"]
+    assert store.evaluated == {("2026-11-30", measured)}
+
+    store.runs.append(datetime(2026, 12, 1, 20, 0))   # measures both
+    second = _job(store, datetime(2026, 12, 1, 22, 45), positions=(US_POS, UK_POS))
+    assert "screener_run_missing" not in second and second["signals_created"] == 1
+    assert len(store.saved) == 2 and store.evaluated == {("2026-11-30", "US"), ("2026-11-30", "UK")}
+
+
+def test_a_measured_market_with_an_empty_ranking_exits_every_holding():
+    store = Store(datetime(2026, 11, 30, 20, 0))
+    store.ranked = []
+    result = _job(store, datetime(2026, 11, 30, 22, 45), positions=(US_POS, UK_POS))
+    assert "screener_run_missing" not in result and result["signals_created"] == 2
+
+
+def test_an_unmeasured_market_with_nothing_held_is_not_a_failure():
+    run = datetime(2026, 11, 30, 20, 0)
+    store = Store(run)
+    store.measured[run] = ["US"]
+    result = _job(store, datetime(2026, 11, 30, 22, 45), positions=(US_POS,))
+    assert "screener_run_missing" not in result and result["signals_created"] == 1
+
+
+def test_no_finished_run_is_a_failure_even_with_nothing_held():
+    result = _job(Store(), datetime(2026, 11, 30, 22, 45), positions=())
+    assert result["screener_run_missing"] is True

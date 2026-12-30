@@ -21,6 +21,7 @@ from datetime import date, datetime, timezone, timedelta
 from io import BytesIO
 from typing import Dict, Optional
 
+import db_pool
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from urllib.parse import urlparse, urlencode, urlunparse, parse_qs
@@ -471,6 +472,31 @@ def _exit_condition_breakdowns(portfolio_id: str, months: list, tax_year_start=N
     return breakdowns
 
 
+@db_pool.unshared
+def _snapshot_fields(portfolio_id: str, months: list, today) -> list:
+    """Each month's restatement fields, baselining closed months not yet stored.
+    One transaction of its own, so a failure part-way stores nothing."""
+    any_closed_month = any(_is_closed_month(m["year"], m["month"], today) for m in months)
+    if any_closed_month:
+        ensure_monthly_pnl_snapshots_table()
+    fields = []
+    with (get_db() if any_closed_month else nullcontext(None)) as conn:
+        for m in months:
+            if _is_closed_month(m["year"], m["month"], today):
+                fields.append(_snapshot_month(
+                    portfolio_id, m["year"], m["month"], m["realised_pnl_gbp"], m["trade_count"], conn
+                ))
+            else:
+                fields.append({
+                    "snapshotted": False,
+                    "restated": False,
+                    "snapshot_realised_pnl_gbp": None,
+                    "restated_diff_gbp": None,
+                })
+    return fields
+
+
+@db_pool.shared_reads()
 def get_monthly_pnl_report(year: Optional[int] = None) -> dict:
     """
     Return month-by-month realised P&L, plus a current-snapshot estimated
@@ -529,38 +555,15 @@ def get_monthly_pnl_report(year: Optional[int] = None) -> dict:
             "null_fee_trade_count": int(r.get("null_fee_trade_count", 0) or 0),
         })
 
-    # ST-12 (EPIC-03, v9.7, BLG-BE-126): _snapshot_month previously opened its own
-    # connection (via get_monthly_pnl_snapshot/insert_monthly_pnl_snapshot_if_absent,
-    # each of which also separately ensured the table) for every closed month in the
-    # response -- N closed months meant N+ new connections in one request. Open at
-    # most one additional connection here (beyond get_monthly_pnl's own call above),
-    # table-ensured once, and reuse it for every closed month.
+    # At most two connections per request (ST-49, BLG-BE-202, v9.22): the report's
+    # reads share one, and the snapshot check has its own transaction.
     #
     # ST-09 (EPIC-02, v9.13, BLG-BE-156): a failure to read or write
-    # monthly_pnl_snapshots no longer fails the request. The snapshot fields are
-    # collected separately and merged only if every month succeeded; on failure
-    # every month is returned without them, which is the "Restatement check
-    # unavailable." signal reports.md §Monthly Restatement Marker defines.
-    any_closed_month = any(
-        _is_closed_month(m["year"], m["month"], today) for m in months
-    )
+    # monthly_pnl_snapshots does not fail the request. Every month is then returned
+    # without the snapshot fields, which is the "Restatement check unavailable."
+    # signal reports.md §Monthly Restatement Marker defines.
     try:
-        snapshot_fields = []
-        with (get_db() if any_closed_month else nullcontext(None)) as snapshot_conn:
-            if snapshot_conn is not None:
-                ensure_monthly_pnl_snapshots_table(snapshot_conn)
-            for m in months:
-                if _is_closed_month(m["year"], m["month"], today):
-                    snapshot_fields.append(_snapshot_month(
-                        portfolio_id, m["year"], m["month"], m["realised_pnl_gbp"], m["trade_count"], snapshot_conn
-                    ))
-                else:
-                    snapshot_fields.append({
-                        "snapshotted": False,
-                        "restated": False,
-                        "snapshot_realised_pnl_gbp": None,
-                        "restated_diff_gbp": None,
-                    })
+        snapshot_fields = _snapshot_fields(portfolio_id, months, today)
     except Exception:
         logger.error(
             "Monthly P&L snapshot check failed; returning realised P&L without restatement fields",

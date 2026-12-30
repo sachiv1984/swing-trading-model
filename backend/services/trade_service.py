@@ -24,12 +24,15 @@ logger = logging.getLogger(__name__)
 
 def _compute_net_r(pnl: float, commission_gbp: Optional[float], spread_cost_gbp: Optional[float],
                    entry_price: float, stop_price_at_entry: Optional[float],
-                   shares: float, market: str, entry_fx_rate: Optional[float]) -> Optional[float]:
+                   shares: float, market: str, entry_fx_rate: Optional[float],
+                   exit_fx_rate: Optional[float] = None) -> Optional[float]:
     """Compute net-of-costs R-multiple. Returns None when inputs are insufficient.
 
     ST-03 (EPIC-02, v6.0) — BLG-FEAT-20.
     net_r = (pnl - commission_gbp - spread_cost_gbp) / initial_risk_gbp
     initial_risk_gbp: (entry_price - stop_price_at_entry) * shares, then /fx_rate for US stocks.
+    A US trade with no usable entry rate uses its exit rate; with neither, the risk in GBP
+    is unknown and so is net R (ST-52, BLG-BE-209).
     """
     total_costs = (commission_gbp or 0.0) + (spread_cost_gbp or 0.0)
     if total_costs == 0.0:
@@ -42,8 +45,10 @@ def _compute_net_r(pnl: float, commission_gbp: Optional[float], spread_cost_gbp:
     if risk_native <= 0:
         return None
     if market == "US":
-        fx = entry_fx_rate or 1.0
-        risk_gbp = risk_native / fx if fx > 0 else risk_native
+        fx = next((rate for rate in (entry_fx_rate, exit_fx_rate) if rate and rate > 0), None)
+        if fx is None:
+            return None
+        risk_gbp = risk_native / fx
     else:
         risk_gbp = risk_native
     if risk_gbp <= 0:
@@ -137,6 +142,7 @@ def get_trade_history_with_stats() -> Dict:
             shares=float(t.get('shares', 0)),
             market=t.get('market', 'UK'),
             entry_fx_rate=float(t['entry_fx_rate']) if t.get('entry_fx_rate') is not None else None,
+            exit_fx_rate=float(t['exit_fx_rate']) if t.get('exit_fx_rate') is not None else None,
         )
 
         # ST-18 (BLG-FEAT-102): price and currency effect of a closed US trade,

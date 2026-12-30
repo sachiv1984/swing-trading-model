@@ -59,7 +59,7 @@ Three tables accumulate call-audit metadata (never AI-generated content itself â
 - A shorter window would save a few megabytes and lose the history used to trace slow-building provider failures, such as Yahoo's token refusal from 2026-12-02.
 - An aggregate table would add a schema change and a job to save the same small amount.
 
-**Not duplicates to remove:** each Alpaca price call writes two rows by design, one under `alpaca` for `GET /ops/alpaca-call-report` and one under `alpaca_data` for `GET /ops/api-call-attribution` (`backend/utils/api_attribution.py`).
+**One row per Alpaca price request (ST-43, v9.22):** until 2026-12-29 each price call also wrote a second row under `alpaca`. `GET /ops/alpaca-call-report` now counts the `alpaca_data` rows (`backend/utils/api_attribution.py`), and the older `alpaca` rows go with the 90-day purge.
 
 **Check:** the storage snapshot on or after 2027-01-01 should show the table at no more than about 33 MB (BLG-OPS-240).
 

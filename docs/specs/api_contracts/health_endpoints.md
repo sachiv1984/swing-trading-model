@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.12
-**Last Updated:** 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — `GET /health/scheduler` reports stored runs, which survive a restart, and gains `status_source`); prior — 2026-12-22 (ST-27, EPIC-05, v9.20, BLG-BE-185 — `GET /health` gains `red_flag_write_failures`, the count of failed red-flag event writes since process start); prior — 2026-11-05 (ST-34, EPIC-06, v9.15, BLG-SPEC-194 — `POST /test/endpoints` example gains the top-level `status` the handler returns, and states that the response has no `data` envelope); prior history retained — see prior entries in version control
+**Version:** 1.14
+**Last Updated:** 2026-12-29 (ST-40, EPIC-03, v9.22, BLG-BE-258 — `POST /test/endpoints` skips checks that change data on the live app); prior — 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /health` reports `ai_journal` figures again); prior — 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — `GET /health/scheduler` reports stored runs, which survive a restart, and gains `status_source`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -93,7 +93,7 @@ No parameters.
 - `last_market_status_check`: ISO 8601 timestamp of the most recent market status check, or `null` if none has run since startup.
 - `last_alert_evaluation`: ISO 8601 timestamp of the most recent alert evaluation run, or `null` if none has run since startup.
 - `external_apis`: object keyed by external API name (currently `alpaca`, `yahoo_finance`). Each value is `{ last_successful_call: ISO-8601|null, error_rate: float (0–1, over a rolling window of the last 100 calls), p95_latency_ms: int|null }`. An API with no recorded calls since process start reports `last_successful_call: null`, `error_rate: 0.0`, `p95_latency_ms: null`. (ST-08, BLG-OPS-related)
-- `ai_journal`: `{ usage_rate: float (AI summaries produced per day, 7-day window), error_rate: float (0–1, 24h window), p95_latency_ms: int|null }`. If no AI journal activity has occurred in the last 7 days (usage) or 24 hours (errors), or the underlying query fails, returns `{ "status": "unavailable" }` instead of the three metric fields. (ST-09)
+- `ai_journal`: `{ usage_rate: float (AI summaries produced per day, 7-day window), error_rate: float (0–1, 24h window), p95_latency_ms: int|null }`. If no AI journal activity has occurred in the last 7 days (usage) or 24 hours (errors), or the underlying query fails, returns `{ "status": "unavailable" }` instead of the three metric fields. (ST-09) Before v1.13 the section was `unavailable` even with activity, because the query result was read wrongly.
 - `red_flag_write_failures`: integer, the number of `red_flag_events` writes that failed since process start (in memory; resets on restart or deploy, as `last_alert_evaluation` does). Counts the three non-blocking writers: the Trade Plan `pre_entry_override` and `checklist_skipped` events (`POST`/`PUT /trade-plans`) and the Trade Entry `pre_entry_override` event (`POST /portfolio/position`). Each failure is also logged at WARNING (logger `red_flag_events`) with the event type and ticker; the plan or position is saved regardless. Does not change `status`. *(v1.11, ST-27/BLG-BE-185)*
 
 ### Status values
@@ -294,7 +294,7 @@ Used primarily for:
 
 **Idempotency**
 
-- Read-only with respect to business data, but triggers test execution.
+- On the live app, read-only: checks that change data are not run. On staging they run, and each row a check adds is removed again.
 
 ### Request
 
@@ -309,10 +309,11 @@ Not wrapped in the standard `data` envelope: `summary`, `results` and `timestamp
   "status": "ok",
   "timestamp": "2026-02-17T10:30:00Z",
   "summary": {
-    "total": 17,
+    "total": 18,
     "passed": 17,
     "failed": 0,
     "errors": 0,
+    "skipped": 1,
     "success_rate": 100.0
   },
   "results": [
@@ -336,6 +337,14 @@ Not wrapped in the standard `data` envelope: `summary`, `results` and `timestamp
       "status": "pass",
       "status_code": 200,
       "response_time_ms": 28.0
+    },
+    {
+      "endpoint": "POST /watchlist",
+      "critical": false,
+      "status": "skipped",
+      "skip_reason": "changes_data",
+      "status_code": null,
+      "response_time_ms": null
     }
   ]
 }
@@ -344,12 +353,16 @@ Not wrapped in the standard `data` envelope: `summary`, `results` and `timestamp
 #### Field notes
 
 - `critical` indicates whether a failure on this endpoint is considered a system-level issue.
-- `total` reflects all endpoints under test, including analytics and validation endpoints added in v1.5.0.
+- `total` counts every check, skipped ones included.
+- `status`: `pass`, `fail`, `error` (no answer) or `skipped`. A check passes when the status code is one it expects: any 2xx, or for a call the endpoint must refuse, the refusal (for example `404` for an ID that does not exist). A check also fails if the row it added could not be removed.
+- `skipped`: checks that change data and were not run. They carry `skip_reason: "changes_data"`. Checks that change data run only on staging, or where `DEPLOY_ENV` is `development`; an environment that cannot be told is treated as the live app.
+- `success_rate`: `passed ÷ (total − skipped)` as a percentage, 1 decimal place; `null` when every check was skipped.
 
 ### Notes
 
 - Failures indicate contract or environment issues.
 - This endpoint must never mutate production data.
+- On staging the rows added use a made-up ticker (`ZZTEST` and four characters) and are deleted straight after. The nightly jobs, the cost checks, the audit-log purge and the AI calls also run there; what they write is what their schedule or a user would, and it stays. The weekly digest is checked with `dry_run`, so it is never sent.
 - Can take 10–30 seconds to complete (live price fetches for position/portfolio endpoints).
 
 ---
@@ -562,6 +575,8 @@ None — all known deviations resolved as of v1.1 (BLG-SPEC-D14, 2026-03-25).
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.14 | 2026-12-29 | ST-40 (BLG-BE-258, EPIC-03, v9.22): `POST /test/endpoints` does not run checks that change data on the live app: `summary.skipped`, result status `skipped` and `skip_reason`. Each check has expected status codes; `success_rate` leaves out skipped checks and can be `null`. |
+| 1.13 | 2026-12-29 | ST-38 (BLG-BE-257, EPIC-03, v9.22): `GET /health` `ai_journal` returns its three metric fields when there is AI journal activity; a fault made it always `unavailable`. No field changed. |
 | 1.12 | 2026-12-23 | ST-13 (BLG-OPS-239, EPIC-02, v9.21): `GET /health/scheduler` reports each job's stored last run (`nightly_job_runs`, DS-48), so it survives a restart. New `status_source`. `last_status` `degraded` documented (already returned). Authority: Infrastructure & Operations Owner; Head of Engineering. |
 | 1.11 | 2026-12-22 | ST-27 (BLG-BE-185, EPIC-05, v9.20): `GET /health` gains `red_flag_write_failures` (integer, since process start). A failed red-flag event write was discarded by `except Exception: pass`; it is now logged at WARNING with event type and ticker and counted. Non-blocking, as before. `openapi.yaml` v3.61.0. Authority: API Contracts & Documentation Owner. |
 | 1.10 | 2026-11-05 | ST-34 (BLG-SPEC-194, EPIC-06, v9.15): `POST /test/endpoints` example now shows the top-level `"status": "ok"` that `backend/routers/test.py` returns, with a note that the response has no `data` envelope. `openapi.yaml` v3.47.3 corrects `OkEndpointTest` to the same flat shape (it had declared a `data` wrapper the handler never returned). Found by `scripts/check_contract_example_freshness.py`. Authority: API Contracts & Documentation Owner. |

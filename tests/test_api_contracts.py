@@ -257,12 +257,12 @@ class TestPositionEndpoints(unittest.TestCase):
         # .mark_position_reviewed() (module-level import into main.py's
         # namespace), not database.mark_position_reviewed directly, so it
         # performs the same portfolio-ownership check as note/tags.
-        body = _ok(CLIENT.patch("/positions/pos-1/mark-reviewed"))
+        body = _ok(CLIENT.patch("/positions/00000000-0000-0000-0000-000000000001/mark-reviewed"))
         assert body["data"]["id"] == "pos-1"
 
     @patch("main.mark_position_reviewed", side_effect=ValueError("Position nonexistent-id not found"))
     def test_mark_position_reviewed_404_when_not_found(self, _):
-        r = CLIENT.patch("/positions/nonexistent-id/mark-reviewed")
+        r = CLIENT.patch("/positions/00000000-0000-0000-0000-000000000001/mark-reviewed")
         assert r.status_code == 404
 
 
@@ -655,14 +655,14 @@ class TestTradePlanEndpoints(unittest.TestCase):
     @patch("routers.trade_plans.get_trade_plan_by_id", return_value=MOCK_TRADE_PLAN)
     @patch("routers.trade_plans.ensure_trade_plans_table", return_value=None)
     def test_get_trade_plan_by_id_returns_ok(self, *_):
-        body = _ok(CLIENT.get("/trade-plans/plan-001"))
+        body = _ok(CLIENT.get("/trade-plans/00000000-0000-0000-0000-000000000001"))
         assert body["data"]["id"] == "plan-001"
 
     @patch("routers.trade_plans.get_portfolio", return_value=MOCK_PORTFOLIO)
     @patch("routers.trade_plans.get_trade_plan_by_id", return_value=None)
     @patch("routers.trade_plans.ensure_trade_plans_table", return_value=None)
     def test_get_trade_plan_not_found_returns_404(self, *_):
-        assert CLIENT.get("/trade-plans/nonexistent-id").status_code == 404
+        assert CLIENT.get("/trade-plans/00000000-0000-0000-0000-000000000001").status_code == 404
 
     @patch("routers.trade_plans.get_portfolio", return_value=MOCK_PORTFOLIO)
     @patch("routers.trade_plans.get_trade_plan_by_id",
@@ -675,21 +675,21 @@ class TestTradePlanEndpoints(unittest.TestCase):
         # position_id (existing plan or this same update) -- get_trade_plan_by_id
         # mocked with position_id already present, matching a realistic
         # already-linked plan being re-saved with active status.
-        body = _ok(CLIENT.put("/trade-plans/plan-001", json={"status": "active"}))
+        body = _ok(CLIENT.put("/trade-plans/00000000-0000-0000-0000-000000000001", json={"status": "active"}))
         assert body["data"]["status"] == "active"
 
     @patch("routers.trade_plans.get_portfolio", return_value=MOCK_PORTFOLIO)
     @patch("routers.trade_plans.delete_trade_plan", return_value=True)
     @patch("routers.trade_plans.ensure_trade_plans_table", return_value=None)
     def test_delete_trade_plan_returns_ok(self, *_):
-        body = _ok(CLIENT.delete("/trade-plans/plan-001"))
+        body = _ok(CLIENT.delete("/trade-plans/00000000-0000-0000-0000-000000000001"))
         assert body["message"] == "Trade plan deleted"
 
     @patch("routers.trade_plans.get_portfolio", return_value=MOCK_PORTFOLIO)
     @patch("routers.trade_plans.delete_trade_plan", return_value=False)
     @patch("routers.trade_plans.ensure_trade_plans_table", return_value=None)
     def test_delete_trade_plan_not_found_returns_404(self, *_):
-        assert CLIENT.delete("/trade-plans/nonexistent-id").status_code == 404
+        assert CLIENT.delete("/trade-plans/00000000-0000-0000-0000-000000000001").status_code == 404
 
     @patch("routers.trade_plans.get_portfolio", return_value=MOCK_PORTFOLIO)
     @patch("routers.trade_plans.get_trade_plans_by_position", return_value=[])

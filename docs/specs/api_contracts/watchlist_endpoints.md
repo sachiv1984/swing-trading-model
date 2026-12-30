@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.5.1
-**Last Updated:** 2026-11-24 (ST-35, EPIC-06, v9.18, BLG-BE-234/BLG-BE-236 — signal_status matching rule for UK rows stated: bare or .L signal ticker, same market); prior — 2026-09-29 (ST-21, EPIC-05, v9.8, BLG-API-05 — added an Errors subsection with a 401 error example to GET /watchlist); prior — 2026-09-29 (ST-20, EPIC-05, v9.8, BLG-API-04 — added Idempotency subsections to all 5 mutating endpoints in this file); prior history retained — see prior entries in version control
+**Version:** 1.5.2
+**Last Updated:** 2026-12-29 (ST-40, EPIC-03, v9.22, BLG-BE-258 — an ID that is not a UUID returns 404); prior — 2026-11-24 (ST-35, EPIC-06, v9.18, BLG-BE-234/BLG-BE-236 — signal_status matching rule for UK rows stated: bare or .L signal ticker, same market); prior — 2026-09-29 (ST-21, EPIC-05, v9.8, BLG-API-05 — added an Errors subsection with a 401 error example to GET /watchlist); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Sprint:** 2026-06-08__release-v5.3 — ST-07 (BLG-SPEC-52, EPIC-01)
 **Signed off by:** API Contracts & Documentation Owner; Head of Specs Team
@@ -188,7 +188,7 @@ Remove a watchlist entry by ID. Not idempotent — a second call returns 404.
 
 | Status | Condition |
 |--------|-----------|
-| 404 | Entry not found or does not belong to this portfolio |
+| 404 | Entry not found, does not belong to this portfolio, or the ID is not a UUID |
 | 500 | Database error |
 
 ---
@@ -372,6 +372,7 @@ Update price fields on an existing watchlist entry, or reset its staleness clock
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.5.2 | 2026-12-29 | ST-40 (BLG-BE-258, EPIC-03, v9.22): `PATCH` and `DELETE /watchlist/{id}` return 404 for an ID that is not a UUID. They returned a 500 with the database error text. |
 | 1.5.1 | 2026-11-24 | BLG-BE-234 / BLG-BE-236 (EPIC-06, v9.18): `GET /watchlist` `signal_status` for a UK row matches the signal ticker bare or with `.L`, and only signals of the same market. No shape change. |
 | 1.3 | 2026-08-07 | ST-06 (BLG-SPEC-115, EPIC-02, v8.4): `GET /watchlist` illustrative JSON example was stale relative to the field table (already correct as of v1.2) — example was missing `company_name`, `tags`, `updated_at`, `added_at`, `days_on_watchlist`, `is_stale`, and incorrectly included `portfolio_id`, which is not actually returned by `_row_to_dict()`. Example corrected to match the live response shape; field table and version history left unchanged (already correct per the 2026-08-06 correction note on this item). |
 | 1.2 | 2026-07-27 | ST-01 (BLG-FEAT-66, EPIC-01, v7.9): `GET /watchlist` response gains `added_at` (API-level alias for `created_at`), `days_on_watchlist`, `is_stale`. `PATCH /watchlist/{entry_id}` request body gains `added_at` (reset trigger, not a client-supplied timestamp — server-authoritative CURRENT_TIMESTAMP write) for the "Keep" staleness-review action. No `data_model.md` change — no new column, per ux_spec.md's "no backend schema change required" premise, held by exposing the existing `created_at` column under the spec's field name at the serialisation boundary. |

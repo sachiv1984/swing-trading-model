@@ -22,17 +22,13 @@
  * backend's own rules so the journey's state is the state production would hold:
  *   - POST /portfolio/position: initial stop = entry − 5×ATR (calculations.py::calculate_initial_stop);
  *     an explicit trade_plan_id links the plan and sets status `active` (position_service.py::add_position)
- *   - POST /positions/{id}/exit: planned_entry_price is snapshotted from the ticker's signal
- *     current_price (position_service.py, Arc 4 PO-01); a full exit sets the linked `active` plan to
+ *   - POST /positions/{id}/exit: planned_entry_price is snapshotted from the linked plan
+ *     (position_service.py, ST-54, BLG-BE-212, v9.22); a full exit sets the linked `active` plan to
  *     `closed` (position_service.py::_close_linked_trade_plans, ST-11, BLG-BE-211, v9.17)
  *   - GET /trades/{id}/plan-vs-reality: a port of plan_vs_reality_service.py::compute_plan_vs_reality.
  *     The formulas themselves are unit-tested in tests/test_plan_vs_reality.py; this test checks that
  *     the numbers entered through the UI reach that comparison and are displayed correctly. The
  *     expected values below are worked by hand, not read back from the port.
- *
- * Known gap (BLG-BE-212, filed by ST-24): the exit snapshots planned_entry_price from the signal's
- * price at exit, not from the plan, so the entry delta below is the formula as built. When BLG-BE-212
- * ships, change the mock's exit handler and the worked entry delta.
  *
  * Infrastructure: page.route() network interception — no live backend.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/…').
@@ -135,7 +131,7 @@ test('SC-TPL-01..05: a plan goes from "Plan this" to a closed trade and its Plan
   //   initial stop   = 184 − 5 × 3.45                  = 166.75
   //   R achieved     = (210 − 184) / (184 − 166.75)     = 1.507 → +1.51R
   //   R delta        = 1.51 − 2                         = −0.49R
-  //   entry delta    = (184 − 182.30) / 182.30 × 100    = +0.93%   (planned entry snapshotted from the signal)
+  //   entry delta    = (184 − 182.30) / 182.30 × 100    = +0.93%   (the plan's planned entry)
   //   stop vs plan   = |166.75 − 165.05| / 165.05       = 1.03% → minor_deviation (not a stop deviation)
   //   adherence      = exit reason is not a target and the plan has early-exit conditions → Early Exit
   await page.goto('/#/TradeHistory');

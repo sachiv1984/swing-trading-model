@@ -344,10 +344,13 @@ def generate_momentum_signals(
             'price_vs_50d_ma': price_vs_50d_ma,
         })
     
+    # ST-41 (BLG-BE-261): a market whose index download failed has no ranking.
+    markets_measured = [m for m, risk_on in (("US", spy_risk_on), ("UK", ftse_risk_on)) if risk_on is not None]
+
     if not signals:
         print("⚠️  No qualifying signals found\n")
         if is_strategy_ranking:
-            _record_run_completed(portfolio_id, signal_date_str, [])
+            _record_run_completed(portfolio_id, signal_date_str, [], markets_measured)
         return {
             "signals_generated": 0,
             "new_signals": 0,
@@ -392,7 +395,7 @@ def generate_momentum_signals(
     
     print(f"✓ Saved {len(signals_sorted)} signals\n")
     if is_strategy_ranking:
-        _record_run_completed(portfolio_id, signal_date_str, [s['ticker'] for s in signals_sorted])
+        _record_run_completed(portfolio_id, signal_date_str, [s['ticker'] for s in signals_sorted], markets_measured)
     print("="*70 + "\n")
     
     return {
@@ -410,7 +413,8 @@ def generate_momentum_signals(
     }
 
 
-def _record_run_completed(portfolio_id: str, signal_date_str: str, tickers: List[str]) -> None:
+def _record_run_completed(portfolio_id: str, signal_date_str: str, tickers: List[str],
+                          markets_measured: List[str]) -> None:
     """Write the momentum run's completion marker (DS-39, ST-30/ST-32, BLG-OPS-190/192).
 
     Written only after the run has saved its signals, so a run that fails part
@@ -419,7 +423,7 @@ def _record_run_completed(portfolio_id: str, signal_date_str: str, tickers: List
     (a false alert, never a ranking built from an incomplete run).
     """
     try:
-        record_momentum_signal_run(portfolio_id, signal_date_str, tickers)
+        record_momentum_signal_run(portfolio_id, signal_date_str, tickers, markets_measured)
     except Exception as exc:
         print(f"⚠️  Could not record momentum run completion for {signal_date_str}: {exc}")
 
@@ -492,24 +496,30 @@ def add_month_end_ranking_fields(positions: List[Dict]) -> None:
     The job often starts after midnight UTC, so a month-end it can still evaluate
     stays the next rebalance (0 trading days left) until it has done so.
 
+    The ranking is the latest run that measured the holding's market (ST-41).
+
     A failed read leaves the ranking fields null, or the date at the next
     month-end, and is logged, so it never fails the positions list."""
     if not positions:
         return
     now = datetime.now(timezone.utc)
-    run, rebalance_from = None, {}   # market -> its month-end not yet evaluated
+    runs, rebalance_from = {}, {}   # market -> its latest run; its month-end not yet evaluated
     try:
         portfolio = get_portfolio()
         if portfolio:
-            run = get_latest_momentum_signal_run(str(portfolio['id']))
+            portfolio_id = str(portfolio['id'])
+            for market in {pos["market"] for pos in positions}:
+                runs[market] = get_latest_momentum_signal_run(portfolio_id, market)
             for due, markets in _month_ends_to_evaluate(now):
-                if due.date() < now.date() and not is_month_end_evaluated(
-                        str(portfolio['id']), due.strftime('%Y-%m-%d')):
-                    rebalance_from.update(dict.fromkeys(markets, due))
+                for market in markets:
+                    if due.date() < now.date() and not is_month_end_evaluated(
+                            portfolio_id, due.strftime('%Y-%m-%d'), market):
+                        rebalance_from[market] = due
     except Exception as exc:
         print(f"⚠️  Could not read the latest momentum ranking or month-end evaluation: {exc}")
-    ranking = run["tickers_ranked"] if run else []
     for pos in positions:
+        run = runs.get(pos["market"])
+        ranking = run["tickers_ranked"] if run else []
         # The rows show UK tickers without ".L"; the ranking stores them with it.
         ticker = pos["ticker"]
         if pos["market"] == "UK" and not ticker.endswith(".L"):
@@ -518,7 +528,9 @@ def add_month_end_ranking_fields(positions: List[Dict]) -> None:
         pos["in_top_ranking"] = in_ranking if run else None
         pos["momentum_rank"] = ranking.index(ticker) + 1 if in_ranking else None
         pos["ranking_run_date"] = run["run_date"] if run else None
-        pos.update(next_rebalance(rebalance_from.get(pos["market"], now), pos["market"]))
+        due = rebalance_from.get(pos["market"])
+        # A month-end before the position was opened is not its next rebalance.
+        pos.update(next_rebalance(now if due is None or _opened_after(pos, due) else due, pos["market"]))
 
 
 def _ranking_window(month_end: datetime):
@@ -574,15 +586,17 @@ def generate_rebalance_exit_signals() -> Dict:
          passed, up to 7 days ago, so a run GitHub starts after midnight
          still evaluates it and a missed one is caught up (BLG-BE-251). None, or
          already evaluated: return early. "Today" below is that month-end.
-         Each market has its own last session (ST-45, BLG-BE-187); when they
-         differ, each date is evaluated for its own market's positions.
+         Each market is evaluated on its own last session (ST-45, BLG-BE-187)
+         and recorded on its own (ST-41, BLG-BE-261).
       2. Read today's momentum ranking from the completion marker the
          momentum signal run (generate_momentum_signals) writes once it has
          saved its signals (DS-39): the tickers it ranked, so dismissing or
-         entering a signal since cannot change it. If no run completed today,
-         create no signals and return screener_run_missing=True; the endpoint
-         reports it as a failure (BLG-OPS-190). A completed run that ranked no
-         tickers is an empty ranking, not a missing run (BLG-OPS-192).
+         entering a signal since cannot change it. A run counts for a market
+         only if it measured that market's regime: a failed index download is
+         no ranking (BLG-BE-261). With no such run, create no signals for the
+         market and return screener_run_missing=True; the endpoint reports it
+         as a failure (BLG-OPS-190) and later runs try again. A measured market
+         with no ranked tickers is an empty ranking (BLG-OPS-192).
       3. For each open position NOT in the ranking (and opened by month-end):
          - Skip if §8.2 applies (risk_off_exit set): the risk-off exit governs.
          - Skip if §8.1 applies: price at or below the trailing stop, after
@@ -610,8 +624,8 @@ def generate_rebalance_exit_signals() -> Dict:
         raise ValueError("Portfolio not found")
 
     portfolio_id = str(portfolio['id'])
-    pending = [(day, markets) for day, markets in due
-               if not is_month_end_evaluated(portfolio_id, day.strftime('%Y-%m-%d'))]
+    pending = [(day, market) for day, markets in due for market in markets
+               if not is_month_end_evaluated(portfolio_id, day.strftime('%Y-%m-%d'), market)]
     if not pending:
         month_end_str = due[-1][0].strftime('%Y-%m-%d')
         return {
@@ -622,11 +636,11 @@ def generate_rebalance_exit_signals() -> Dict:
             "message": f"Month-end {month_end_str} was already evaluated — no action taken",
         }
 
-    results = [_evaluate_month_end(portfolio_id, day, markets, now) for day, markets in pending]
+    results = [_evaluate_month_end(portfolio_id, day, market, now) for day, market in pending]
     if len(results) == 1:
         return results[0]
-    # Two month-ends at once: the latest one's date, both ones' signals, and a
-    # missing run on either still reported.
+    # Several at once: the latest one's date, every one's signals, and a missing
+    # run on any of them still reported.
     combined = {
         **results[-1],
         "signals_created": sum(r["signals_created"] for r in results),
@@ -638,26 +652,38 @@ def generate_rebalance_exit_signals() -> Dict:
     return combined
 
 
-def _evaluate_month_end(portfolio_id: str, today: datetime, markets: List[str], now: datetime) -> Dict:
-    """Steps 2 to 5 of generate_rebalance_exit_signals for one month-end and
-    the markets it belongs to."""
+def _evaluate_month_end(portfolio_id: str, today: datetime, market: str, now: datetime) -> Dict:
+    """Steps 2 to 5 of generate_rebalance_exit_signals for one market's month-end."""
     month_end_str = today.strftime('%Y-%m-%d')
     # Today's momentum ranking (§8.4), from the completion marker the momentum
     # signal run writes once it has saved its signals (DS-39, ST-30/ST-32,
     # BLG-OPS-190/BLG-OPS-192). No marker today means the run is missing or did
-    # not finish: create nothing and report it (the endpoint returns 503). A
-    # marker with no tickers is a completed run in which nothing qualified:
-    # the ranking is empty and every eligible position gets a §8.4 signal.
-    run = get_momentum_signal_run(portfolio_id, *_ranking_window(today))
+    # not finish: create nothing and report it (the endpoint returns 503). So
+    # does a marker without this market among those measured (ST-41). A marker
+    # with no tickers is a completed run in which nothing qualified: the ranking
+    # is empty and every eligible position gets a §8.4 signal.
+    window = _ranking_window(today)
+    run = get_momentum_signal_run(portfolio_id, *window, market)
     if run is None:
+        # A run that measured the other market did finish: with nothing held in
+        # this one, there is nothing to miss.
+        finished = any(get_momentum_signal_run(portfolio_id, *window, m) for m in MARKETS if m != market)
+        if finished and not any(p["market"] == market and not _opened_after(p, today)
+                                for p in get_positions(portfolio_id, status='open')):
+            return {
+                "run_date": month_end_str,
+                "is_last_trading_day": True,
+                "signals_created": 0,
+                "message": f"The {market} regime was not measured for {month_end_str}; no {market} positions held",
+            }
         return {
             "run_date": month_end_str,
             "is_last_trading_day": True,
             "screener_run_missing": True,
             "signals_created": 0,
             "message": (
-                f"No completed momentum signal run recorded for {month_end_str}: no month-end "
-                "rebalance exit signals created"
+                f"No completed momentum signal run recorded for {month_end_str} with the {market} regime "
+                f"measured: no month-end rebalance exit signals created for {market} positions"
             ),
         }
     top5_tickers = set(run["tickers_ranked"])
@@ -673,8 +699,7 @@ def _evaluate_month_end(portfolio_id: str, today: datetime, markets: List[str], 
         pos = decimal_to_float(pos)
         ticker = pos['ticker']
 
-        # Another market's month-end is another day (ST-45).
-        if pos['market'] not in markets:
+        if pos['market'] != market:
             continue
 
         # Not held on the month-end (late or catch-up run).
@@ -719,7 +744,7 @@ def _evaluate_month_end(portfolio_id: str, today: datetime, markets: List[str], 
 
     created = [
         decimal_to_float(row)
-        for row in save_month_end_evaluation(portfolio_id, run["id"], month_end_str, signals)
+        for row in save_month_end_evaluation(portfolio_id, run["id"], month_end_str, market, signals)
     ]
 
     return {
@@ -818,7 +843,9 @@ def update_signal_status(signal_id: str, updates: Dict) -> Dict:
           - "new" → "expired" (signal too old)
     """
     updated = db_update_signal(signal_id, updates)
-    
+    if updated is None:
+        raise ValueError("Signal not found")
+
     print(f"✓ Signal {signal_id} updated:")
     for key, value in updates.items():
         print(f"   {key}: {value}")

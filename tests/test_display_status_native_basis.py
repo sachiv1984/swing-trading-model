@@ -29,7 +29,7 @@ PROFITABLE = "PROFITABLE"
 
 def _us_row(**overrides):
     row = {
-        "id": "pos-us-1", "portfolio_id": "pf-1", "ticker": "MU", "market": "US",
+        "id": "00000000-0000-4000-8000-000000000003", "portfolio_id": "pf-1", "ticker": "MU", "market": "US",
         "entry_date": str(date.today() - timedelta(days=20)), "entry_price": 80.0, "fill_price": 100.0,
         "fx_rate": 1.25, "shares": 10, "current_price": 101.0, "current_stop": 92.0, "initial_stop": 90.0,
         "holding_days": 20, "total_cost": 800.0, "atr": 4.0, "status": "open",
@@ -152,7 +152,7 @@ def test_get_position_by_id_with_null_fill_price_and_fx_rate_uses_the_live_rate(
          patch("services.sector_service.get_sector_and_industry", return_value=(None, None)), \
          patch.object(lifecycle, "update_position_lifecycle_state", return_value=None), \
          patch.object(lifecycle, "create_position_state_history_entry", return_value=None):
-        response = client.get("/positions/pos-us-1")
+        response = client.get("/positions/00000000-0000-4000-8000-000000000003")
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["entry_price"] == pytest.approx(80.0 * LIVE_FX)  # $104
@@ -166,7 +166,7 @@ def test_get_positions_response_does_not_expose_native_entry_price():
     with real_database_imports():
         from fastapi.testclient import TestClient
         import main
-    row = {"id": "pos-us-1", "ticker": "NVDA", "market": "US", "entry_date": str(date.today() - timedelta(days=20)),
+    row = {"id": "00000000-0000-4000-8000-000000000003", "ticker": "NVDA", "market": "US", "entry_date": str(date.today() - timedelta(days=20)),
            "entry_price": 100.0, "native_entry_price": 100.0, "current_price_native": 105.0,
            "state_history": [], "display_status": "PROFITABLE"}
     client = TestClient(main.app, raise_server_exceptions=False)

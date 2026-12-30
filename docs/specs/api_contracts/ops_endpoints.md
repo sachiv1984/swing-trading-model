@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner; API Contracts & Documentation Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.5
-**Last Updated:** 2026-11-13 (ST-15, EPIC-06, v9.17, BLG-OPS-217 — GET /ops/api-call-attribution: a 404 from `fc.yahoo.com`, yfinance's cookie request, is counted as a success); prior — 2026-10-27 (ST-31, EPIC-05, v9.13, BLG-OPS-19 — added GET /ops/api-call-attribution); prior — 2026-09-29 (ST-20, EPIC-05, v9.8, BLG-API-04 — added an Idempotency subsection to POST /ops/purge-audit-logs); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-29 (ST-43, EPIC-03, v9.22, BLG-TECH-32 — GET /ops/alpaca-call-report counts the attributed `alpaca_data` rows); prior — 2026-11-13 (ST-15, EPIC-06, v9.17, BLG-OPS-217 — GET /ops/api-call-attribution: a 404 from `fc.yahoo.com`, yfinance's cookie request, is counted as a success); prior — 2026-10-27 (ST-31, EPIC-05, v9.13, BLG-OPS-19 — added GET /ops/api-call-attribution); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -28,7 +28,7 @@ All endpoints in this document are read-only aggregates over `api_call_log` (`ba
 
 Returns Alpaca Data API call counts for the requested window (today, or the last 7 days), aggregated from `api_call_log`.
 
-Added for ST-11 (BLG-OPS-17, EPIC-03, v9.3) — the reference instrumentation pattern for external-API call-count tracking, reused by `GET /ops/research-session-report` below (RISK-03). Every call to `backend/services/alpaca_service.py::get_ohlcv_bars()` — the sole Alpaca Data API call site in this codebase — logs one `api_call_log` row per invocation (not per internal retry attempt), tagged `service="alpaca"`.
+Added for ST-11 (BLG-OPS-17, EPIC-03, v9.3) — the reference instrumentation pattern for external-API call-count tracking, reused by `GET /ops/research-session-report` below (RISK-03). Counts the `api_call_log` rows with `service = "alpaca_data"`, one per HTTP request to the Alpaca Data API including retries, written by `backend/utils/api_attribution.py` (news calls are `alpaca_news` and not counted here). **Cut-over (v1.6, v9.22, 2026-12-29):** until then the report counted separate rows with `service = "alpaca"`, one per `get_ohlcv_bars()` call whatever its retries. Those rows are no longer written; older ones stay in the table until the 90-day purge. `alpaca_data` rows go back to v9.13 (2026-10-27), so the daily and weekly windows have no gap.
 
 **§13 Status:** N/A — no AI output; a call-count aggregate.
 
@@ -61,9 +61,9 @@ GET /ops/alpaca-call-report?window=daily
 |-------|------|--------------|
 | `service` | string | Always `"alpaca"` for this endpoint. |
 | `window` | string | Echoes the requested window. |
-| `total_calls` | integer | Total `get_ohlcv_bars()` invocations logged in the window. |
-| `success_count` | integer | Invocations that returned bar data (HTTP 200 with a non-error response). |
-| `failure_count` | integer | Invocations that failed (rate limit exhausted, 403, 5xx exhausted, request exception, or unexpected status). |
+| `total_calls` | integer | HTTP requests in the window, retries included. |
+| `success_count` | integer | Requests answered with a status below 400. |
+| `failure_count` | integer | Requests answered with 400 or above, or not answered. |
 
 ### Error responses
 
@@ -281,6 +281,7 @@ No parameters, no request body.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.6 | 2026-12-29 | ST-43 (EPIC-03, v9.22, BLG-TECH-32): `GET /ops/alpaca-call-report` counts `alpaca_data` rows, one per HTTP request; the separate `alpaca` rows are no longer written. Same fields. |
 | 1.5 | 2026-11-13 | ST-15 (EPIC-06, v9.17, BLG-OPS-217): `GET /ops/api-call-attribution` — a 404 from `fc.yahoo.com` (yfinance's cookie request, answered 404 while setting the cookie) is counted as a success, not a failure. No shape change. Infrastructure & Operations Owner. |
 | 1.4 | 2026-10-27 | ST-31 (EPIC-05, v9.13, BLG-OPS-19): Added `GET /ops/api-call-attribution` — market-data provider calls by triggering feature, with estimated cost and the top 3 contributors. `openapi.yaml` 3.39.0 updated in the same commit. |
 | 1.2 | 2026-09-16 | ST-07/ST-06 (EPIC-02, v9.5, BLG-OPS-154/BLG-OPS-153): `POST /ops/purge-audit-logs` now also purges `api_call_log` (>90 days) and returns a `possible_silent_failure` field flagging any table where 0 rows were deleted despite stale rows still being present. `openapi.yaml` updated in the same commit. Infrastructure & Operations Owner sign-off. |

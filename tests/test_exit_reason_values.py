@@ -112,7 +112,7 @@ class TestExitEndpointValidation:
     def test_unlisted_value_is_rejected_with_400_before_any_write(self, reason):
         client, main = self._client()
         with patch.object(main, "exit_position") as mock_exit:
-            response = client.post("/positions/pos-1/exit", json={**self._BODY, "exit_reason": reason})
+            response = client.post("/positions/00000000-0000-4000-8000-000000000001/exit", json={**self._BODY, "exit_reason": reason})
         assert response.status_code == 400
         assert "exit_reason must be one of: Stop Loss Hit, Trailing Stop" in response.text
         mock_exit.assert_not_called()
@@ -121,7 +121,7 @@ class TestExitEndpointValidation:
     def test_each_allowed_value_is_accepted(self, reason):
         client, main = self._client()
         with patch.object(main, "exit_position", return_value={"market": "UK"}) as mock_exit:
-            response = client.post("/positions/pos-1/exit", json={**self._BODY, "exit_reason": reason})
+            response = client.post("/positions/00000000-0000-4000-8000-000000000001/exit", json={**self._BODY, "exit_reason": reason})
         assert response.status_code == 200
         assert mock_exit.call_args.kwargs["exit_reason"] == reason
 
@@ -129,5 +129,5 @@ class TestExitEndpointValidation:
     def test_omitted_or_null_reason_is_accepted(self, body):
         client, main = self._client()
         with patch.object(main, "exit_position", return_value={"market": "UK"}):
-            response = client.post("/positions/pos-1/exit", json={**self._BODY, **body})
+            response = client.post("/positions/00000000-0000-4000-8000-000000000001/exit", json={**self._BODY, **body})
         assert response.status_code == 200

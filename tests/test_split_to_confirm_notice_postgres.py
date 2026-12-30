@@ -139,7 +139,7 @@ def migrated():
          patch.object(alerts_service, "get_settings", return_value=[]), \
          patch.object(alerts_service, "_detect_splits_first"), \
          patch.object(alerts_service, "_check_regime_change", return_value=None):
-        alerts_service.ensure_alerts_tables()
+        alerts_service._create_alerts_tables()
         try:
             yield
         finally:

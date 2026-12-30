@@ -199,6 +199,9 @@ def _compute_consecutive_loss_sizing(trades: list, plan_max: float) -> dict:
 def _compute_regime_context(trades: list) -> dict:
     """Metric 4: % of trades entered in valid regime (risk_on or neutral/null).
 
+    `unknown` is a violation (ruling 2026-12-29, ST-44, BLG-BE-196): strategy_rules.md
+    §4.2.1 blocks an entry while the regime is unknown.
+
     Uses custom threshold bands per spec §3.4 (not the generic 20% approaching formula):
     - ok:         pct >= 95%
     - approaching: 90% <= pct < 95%

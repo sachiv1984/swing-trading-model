@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.90
-**Last Updated:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation tracked by BLG-SPEC-251); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — DS-09 and the provenance columns no longer cite the retired metric and endpoint; no schema change); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation: §2.4 of the SI-02 definition is corrected, the roadmap copy is not yet; no schema change); prior history retained — see prior entries in version control
+**Version:** 2.92
+**Last Updated:** 2026-12-29 (EPIC-03, v9.22 — ST-41, BLG-BE-261: DS-39 gains `markets_measured` and `evaluated_market`; ST-53, BLG-BE-210: US lifecycle states from v9.12 to v9.16 are a known issue; ST-54, BLG-BE-212: `entry_delta_pct` described as built; ST-55, BLG-SPEC-247: DS-52 aligns three `settings` defaults); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation tracked by BLG-SPEC-251); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — DS-09 and the provenance columns no longer cite the retired metric and endpoint; no schema change); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -127,7 +127,7 @@ CREATE INDEX idx_positions_tags ON positions USING GIN(tags);
 | fee_type | VARCHAR(20) | YES | derived | Fee calculation method (`stamp_duty` for UK, `fx_fee` for US), set from `market` |
 | initial_stop | DECIMAL(10,4) | YES | derived | Stop price at entry, native currency: entry − 5 × ATR (`strategy_rules.md` §5/§11). Always computed; the `stop_price` the add-position request accepts is not used *(see note, v2.55)* |
 | current_stop | DECIMAL(10,4) | YES | derived | Current trailing stop, native currency. Written only by the stop recompute paths (on-load and nightly); no API lets a user set it *(see note, v2.55)* |
-| current_price | DECIMAL(10,4) | YES | system-stamped | Last known price in native currency: the entry price at entry, then the last live price fetched by the on-load recompute |
+| current_price | DECIMAL(10,4) | YES | system-stamped | Last known price in native currency: the entry price at entry, then the last live price fetched by the on-load recompute or the nightly stop job, which both store `pnl` and `pnl_pct` with it (v9.22, ST-39) |
 | atr | DECIMAL(10,4) | YES | user-entered | ATR value. **User-entered or derived**: typed at entry (`atr_source = 'user'`), fetched from market data (`fetched`) or the 2%-of-entry fallback (`fallback`); `atr_source` says which |
 | holding_days | INTEGER | YES | system-stamped | Calendar days held, written by the stop recompute paths. Can lag a day or more: `GET /portfolio` and the alert, compliance and AI readers compute it live from `entry_date` instead (v9.11, ST-12) |
 | pnl | DECIMAL(12,2) | YES | derived | Unrealised (open) or realised (closed) P&L in GBP |
@@ -377,7 +377,7 @@ CREATE TABLE settings (
 
 The default values (`min_hold_days: 10`, `atr_multiplier_initial: 5.0`, `atr_multiplier_trailing: 2.0`) reflect backtest-optimised parameters. **Since v9.10 (ST-01, `BLG-BE-138`, parameter-authority ruling (a)) no stop path reads these four columns** (`min_hold_days`, `atr_period`, `atr_multiplier_initial`, `atr_multiplier_trailing`). The fixed §11 values come from `backend/strategy_parameters.py`. The columns are retained for compatibility; editing them changes nothing. Removing them is a separate decision.
 
-> **Live defaults differ (ST-24, v9.20, 2026-12-22):** on staging and production the live column defaults are the pre-v9.10 values, not those in the `CREATE TABLE` above: `min_hold_days` 5 (documented 10), `atr_multiplier_initial` 2 (documented 5.0), `atr_multiplier_trailing` 3 (documented 2.0). No stop path reads them, and the Settings page shows the §11 constants, so nothing a user sees uses them. Only a newly created `settings` row would store and log them (`create_settings()` keeps column defaults, and `settings_change_log` records them). Aligning the live defaults is DDL for the owner: BLG-SPEC-247. See §Drift Detector Triage, 2026-12-22 addendum.
+> **Live defaults differ (ST-24, v9.20, 2026-12-22):** on staging and production the live column defaults are the pre-v9.10 values, not those in the `CREATE TABLE` above: `min_hold_days` 5 (documented 10), `atr_multiplier_initial` 2 (documented 5.0), `atr_multiplier_trailing` 3 (documented 2.0). No stop path reads them, and the Settings page shows the §11 constants, so nothing a user sees uses them. Only a newly created `settings` row would store and log them (`create_settings()` keeps column defaults, and `settings_change_log` records them). DS-52 aligns the live defaults; the owner runs it (BLG-SPEC-247). This note goes once both environments are confirmed. See §Drift Detector Triage, 2026-12-22 addendum.
 
 ### `default_risk_percent` design note
 
@@ -728,6 +728,15 @@ A transition written to `state_history` or `position_state_history` normally rec
 **Readers:** lifecycle analytics that count transitions or measure days in a state exclude `basis_correction` transitions. `days_in_state` on `GET /positions` is not changed: it reads `state_entered_at`, and any position still in the state it entered at the correction has since re-entered or held it through real prices.
 
 **Known limit:** the cut-off is the merge time, and a recompute only runs when `GET /positions` is called. If an affected position's first post-cut-off recompute changed nothing and its next transition was a real move, that move is tagged. The tag is a reading aid, not a correction of stored data.
+
+**Known issue: US states recorded from v9.12 to v9.16** *(decision 2026-12-29, Data Model & Domain Schema Owner; ST-53, EPIC-03, v9.22, BLG-BE-210)*. Between **2026-10-13T19:04:30Z** (PR #2025) and **2026-11-10T09:26:41Z** (PR #2229) `GET /positions` compared a US position's native price with its native entry multiplied by the FX rate a second time, so a position up by less than about 25% in dollars was stored as `LOSING`, and a US transition dated in that window in `positions.state_history` or `position_state_history` cannot be trusted. Production held **none** when read on 2026-12-29: no row of either in the window, for any market (`position_state_history` has 26 rows, the last on 2026-10-07). The decision is to document the window and correct nothing. The count was read with:
+
+```sql
+SELECT COUNT(*) FROM position_state_history
+WHERE entered_at BETWEEN '2026-10-13T19:04:30Z' AND '2026-11-10T09:26:41Z';
+SELECT COUNT(*) FROM positions p, jsonb_array_elements(COALESCE(p.state_history, '[]'::jsonb)) h
+WHERE (h->>'entered_at')::timestamptz BETWEEN '2026-10-13T19:04:30Z' AND '2026-11-10T09:26:41Z';
+```
 
 ### How the two lifecycles connect
 
@@ -1442,7 +1451,7 @@ COMMIT;
 net_r = (pnl - commission_gbp - spread_cost_gbp) / initial_risk_gbp
 ```
 
-where `initial_risk_gbp = (entry_price - stop_price_at_entry) × shares / fx_rate` (USD-denominated positions are converted to GBP). Returns `null` when cost data or stop data is absent.
+where `initial_risk_gbp = (entry_price - stop_price_at_entry) × shares / fx_rate` (USD-denominated positions are converted to GBP at `entry_fx_rate`, or `exit_fx_rate` when no entry rate is stored). Returns `null` when cost data, stop data or, for a US trade, both rates are absent *(v9.22, ST-52)*.
 
 **Sign-off:**
 - Data Model Domain & Schema Owner: Accepted — 2026-06-19 (agent-mediated, v6.0 sprint execution)
@@ -1517,7 +1526,7 @@ ALTER TABLE trade_plans ADD COLUMN IF NOT EXISTS planned_stop_price NUMERIC(20, 
 | r_achieved | float \| null | Actual R-multiple achieved: (exit - entry) / (entry - initial_stop) |
 | r_target | float \| null | Planned R target from trade plan |
 | r_delta | float \| null | r_achieved - r_target |
-| entry_delta_pct | float \| null | Entry timing accuracy: (actual - planned) / planned * 100. Null until planned_entry_price snapshot is implemented. |
+| entry_delta_pct | float \| null | Entry timing accuracy: (actual - planned) / planned * 100. `planned` is `trade_history.planned_entry_price`, copied at exit from the linked plan's `trade_plans.planned_entry_price`, divided by the ratio of any confirmed split that took effect after the plan was created, to match `entry_price` (native currency; v9.22, ST-54, BLG-BE-212). Null when no plan is linked or the plan has none. Trades closed before v9.22 keep the ticker's signal price at exit, which is not the plan's. |
 | stop_discipline | string | "on_plan" / "minor_deviation" / "deviation" / "not_captured" |
 | exit_reason_actual | string \| null | Actual exit reason |
 | exit_reason_planned | string \| null | Planned early exit conditions (free text) |
@@ -3819,6 +3828,33 @@ ALTER TABLE momentum_signal_runs DROP COLUMN IF EXISTS evaluated_month_end;
 
 **Verification:** the DS-39 column query then returns 7 columns, of which only `evaluated_month_end` is nullable, and the index query also returns `uq_momentum_signal_runs_month_end`. Existing rows are not backfilled: no past month-end is within the 7-day catch-up window at deploy.
 
+### Addendum — `markets_measured` and `evaluated_market` (v2.91, 2026-12-29, ST-41, BLG-BE-261)
+
+A run whose SPY or FTSE download failed used to look the same as a risk-off market with nothing to rank, so the month-end job could recommend exiting every holding in that market. `markets_measured` lists the markets whose regime the run measured (`US`, `UK`; empty when neither was). A run supplies a ranking only to those markets. NULL, on rows written before v2.91, counts as both.
+
+`evaluated_market` is the market that `evaluated_month_end` was evaluated for, so one market can be evaluated while the other waits for a later run. NULL with a month-end set, on older rows, means both. A run that supplies both markets has a second row, a copy, for the second. This replaces the one-evaluation-per-month-end index above.
+
+```sql
+-- Up (v2.90 → v2.91); run by ensure_momentum_signal_runs_table() on first use
+ALTER TABLE momentum_signal_runs
+ADD COLUMN IF NOT EXISTS markets_measured TEXT[],
+ADD COLUMN IF NOT EXISTS evaluated_market VARCHAR(10);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_momentum_signal_runs_month_end_market
+ON momentum_signal_runs (portfolio_id, evaluated_month_end, (COALESCE(evaluated_market, '')));
+DROP INDEX IF EXISTS uq_momentum_signal_runs_month_end;
+-- Down (v2.91 → v2.90); roll back the code first
+DELETE FROM momentum_signal_runs a USING momentum_signal_runs b
+WHERE a.portfolio_id = b.portfolio_id AND a.evaluated_month_end = b.evaluated_month_end AND a.id > b.id;
+DROP INDEX IF EXISTS uq_momentum_signal_runs_month_end_market;
+ALTER TABLE momentum_signal_runs DROP COLUMN IF EXISTS markets_measured, DROP COLUMN IF EXISTS evaluated_market;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_momentum_signal_runs_month_end
+ON momentum_signal_runs (portfolio_id, evaluated_month_end);
+```
+
+The Down Migration first deletes the copies, because the old index allows one row per month-end. A month-end evaluated for one market only then counts as evaluated for both.
+
+**Verification:** the DS-39 column query returns 9 columns, of which `evaluated_month_end`, `markets_measured` and `evaluated_market` are nullable, and the index query returns `uq_momentum_signal_runs_month_end_market` and not `uq_momentum_signal_runs_month_end`. Existing rows are not backfilled.
+
 ---
 
 ## DS-40 — Add stop_last_moved_date and previous_stop to positions (v2.69, 2026-11-12)
@@ -4290,7 +4326,7 @@ Expect two rows, both `true`, after the first start of the v9.20 backend. `tests
 
 | Finding | Staging | Production | Disposition |
 |---------|---------|------------|-------------|
-| `settings.min_hold_days` default 10 documented, 5 live | Yes | Yes | **Documentation note (§6) and live action filed.** Inert since v9.10; BLG-SPEC-247 aligns the live defaults. |
+| `settings.min_hold_days` default 10 documented, 5 live | Yes | Yes | **Documentation note (§6) and live action filed.** Inert since v9.10; DS-52 aligns the live defaults (BLG-SPEC-247). |
 | `settings.atr_multiplier_initial` default 5.0 documented, 2 live | Yes | Yes | Same (BLG-SPEC-247). |
 | `settings.atr_multiplier_trailing` default 2.0 documented, 3 live | Yes | Yes | Same (BLG-SPEC-247). |
 | Detector compared defaults only for the 5 tables with a "## N. <Name> Table" section | — | — | **Detector fix, in this story.** It now compares every table with documented defaults; the three findings above were found only this way. Column and nullability checks still cover those 5 tables only: BLG-SPEC-248. |
@@ -4445,6 +4481,36 @@ WHERE context->>'backfilled' = 'DEL-20261224-04';
 
 ---
 
-**Document Version:** 2.90
+## DS-52 — Align the settings defaults of the fixed strategy columns (v2.92, 2026-12-29)
+
+**Authority:** Data Model & Domain Schema Owner, decision 2026-12-29 (ST-55, EPIC-03, v9.22, BLG-SPEC-247): set the documented defaults, and keep the columns.
+
+The live defaults of three `settings` columns are the values used before v9.10. No stop calculation reads these columns (§6), and only a new `settings` row takes a default, so no stop or existing row changes. The owner runs this in the Supabase SQL editor, on staging and then production.
+
+```sql
+-- Up
+ALTER TABLE settings
+  ALTER COLUMN min_hold_days SET DEFAULT 10,
+  ALTER COLUMN atr_multiplier_initial SET DEFAULT 5.0,
+  ALTER COLUMN atr_multiplier_trailing SET DEFAULT 2.0;
+
+-- Down
+ALTER TABLE settings
+  ALTER COLUMN min_hold_days SET DEFAULT 5,
+  ALTER COLUMN atr_multiplier_initial SET DEFAULT 2,
+  ALTER COLUMN atr_multiplier_trailing SET DEFAULT 3;
+
+-- Verification: expect 10, 5.0 and 2.0
+SELECT column_name, column_default FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'settings'
+  AND column_name IN ('min_hold_days', 'atr_multiplier_initial', 'atr_multiplier_trailing')
+ORDER BY column_name;
+```
+
+**Live Confirmation:** pending on both environments (`DEL-20261229-03`). `scripts/check_data_model_drift.py` must then report no `settings` default mismatch.
+
+---
+
+**Document Version:** 2.92
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation updated (v2.88); ST-71, BLG-SPEC-211 — retired thesis endpoint and metric (v2.89); ST-67 — deviation tracked by BLG-SPEC-251 (v2.90))
+**Last Review:** 2026-12-29 (EPIC-03, v9.22 — ST-41, ST-53 and ST-54 (v2.91); ST-52 and ST-55 (v2.92))

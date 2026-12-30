@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.61.0
-**Last Updated:** 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior — 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior — 2026-12-29 (BLG-FE-376 — v9.21.0 entry: ai_endpoints.md v1.49); prior history retained — see prior entries in version control
+**Version:** 1.62.0
+**Last Updated:** 2026-12-29 (ST-38, EPIC-03, v9.22 — v9.22.0 entry: positions, portfolio and health); prior — 2026-12-29 (EPIC-07, v9.21 — v9.21.0 entries: seven documentation-only contract updates); prior — 2026-12-29 (BLG-BE-256 — v9.21.0 entry: ai_thesis_generation.md v2.3.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -35,6 +35,145 @@ Rules:
 **Conformance check (this story):** reviewed all existing entries in this file (`v8.9.0` down through the backfilled `v7.9.0`/`v8.2.0` entries) against the template above. **All existing entries already conform** — no migration note required. This is expected: the template above is a formalisation of the structure every entry already used ad hoc, not a new structure being retrofitted.
 
 **Sign-off:** Head of Specs Team — Approved. Formalising an already-consistently-used structure (rather than introducing a new one requiring migration) is the right scope for this story — the conformance check confirms there was nothing to migrate. Sprint Execution Engine (agent-mediated, Head of Specs Team role — §5.3), 2026-09-08.
+
+---
+
+## v9.22.0 (2026-12-29 — Release v9.22)
+
+### position_endpoints.md — v2.31.3 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-38
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Live prices and sectors can be up to 30 seconds old (BLG-BE-257). |
+
+### portfolio_endpoints.md — v2.16.2 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-38
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /portfolio | Live prices can be up to 30 seconds old (BLG-BE-257). |
+
+### health_endpoints.md — v1.13 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-38
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /health | `ai_journal` reports its figures instead of always `unavailable` (BLG-BE-257). |
+
+### alerts_endpoints.md — v0.19 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-45
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /alerts/evaluate | The regime alert compares each market with its own last measured reading, so an unknown market no longer hides a risk-off move in the other (BLG-BE-197). |
+
+### trade_endpoints.md — v2.14.1 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-52
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /trades | `net_r_multiple` of a US trade with no entry exchange rate uses the exit rate, else `null`, never a rate of 1.0 (BLG-BE-209). |
+
+### ai_endpoints.md — v1.51 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-51
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /ai/journal-summary/history | `records[].trade_ids` is an array of UUID strings, as documented; it was one `"{...}"` string (BLG-BE-206). |
+
+### portfolio_endpoints.md — v2.17.0 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-46
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /portfolio/size | New reason code `INVALID_FX_RATE` for a US `fx_rate` of zero or less (BLG-BE-199). |
+
+### health_endpoints.md — v1.14 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-40
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /test/endpoints | Checks that change data are skipped on the live app and counted in `summary.skipped`; each check has expected status codes (BLG-BE-258). |
+
+### watchlist_endpoints.md — v1.5.2 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-40
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: PATCH and DELETE /watchlist/{id} | 404 for an ID that is not a UUID (was a 500 with database text). The same rule covers every endpoint with an ID in its path: `conventions.md` §3 (BLG-BE-258). `POST /ai/chat/{answer_id}/rating` answered 422 before. |
+
+### digest_endpoints.md — v0.10 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-40
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /digest/si05/send | Optional `dry_run` body field: nothing is sent (BLG-BE-258). |
+
+### ops_endpoints.md — v1.6 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-43
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /ops/alpaca-call-report | Same fields, counted from the attributed `alpaca_data` rows: one per HTTP request, retries included (BLG-TECH-32). |
+
+### signal_endpoints.md — v1.18 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-41
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /signals/rebalance-exit | Each market is evaluated on the latest run that measured its regime; a failed index download is reported as a 503 naming the market, with no exits for it (BLG-BE-261). |
+
+### position_endpoints.md — v2.31.4 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-41
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /positions | Ranking fields use the latest momentum run that measured the row's market. No field change (BLG-BE-261). |
+
+### trade_endpoints.md — v2.14.2 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-54
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /trades/{trade_id}/plan-vs-reality | `entry_delta_pct` is measured from the linked plan's planned entry for trades closed from this version; null when it has none (BLG-BE-212). |
+
+### position_endpoints.md — v2.31.5 (UPDATED)
+
+**EPIC:** EPIC-03
+**ST:** ST-39
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /positions/nightly-stop-update | Stores `pnl` and `pnl_pct` with every price it stores, during grace too. Response unchanged (BLG-BE-255). |
 
 ---
 

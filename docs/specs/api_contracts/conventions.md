@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.6
-**Last Updated:** 2026-12-23 (v1.6 — §2.3 Cache Headers, ST-30/EPIC-03/v9.21); prior — 2026-10-13 (v1.5 — §12.1 lists DELETE /trade-plans/{id} and DELETE /ticker-universe/{ticker} as named exceptions to the DELETE envelope, ST-33/EPIC-05/v9.12); prior — 2026-09-08 (v1.4 — §14.4 cross-references the new deprecated_endpoint_sunset_tracker.md, ST-43/EPIC-05/v9.2); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-29 (v1.7 — §3: an ID in a path that is not a UUID returns 404, ST-40/EPIC-03/v9.22); prior — 2026-12-23 (v1.6 — §2.3 Cache Headers, ST-30/EPIC-03/v9.21); prior — 2026-10-13 (v1.5 — §12.1 lists DELETE /trade-plans/{id} and DELETE /ticker-universe/{ticker} as named exceptions to the DELETE envelope, ST-33/EPIC-05/v9.12); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## 1. Authentication & Authorization
@@ -128,6 +128,8 @@ A new exemption needs an entry in this table and in `CACHEABLE_PATHS` (`backend/
 | Business rule violation | 400 | Valid input but invalid system state |
 | Resource not found | 404 | Requested entity does not exist |
 | System error | 500 | Internal failure |
+
+An ID in a path (`{position_id}`, `{id}` and so on) that is not a UUID cannot exist, so every endpoint answers `404` with `"message": "Not found"` before reading the database (`backend/utils/path_ids.py`). Path tickers are not IDs and are not checked here.
 
 ---
 
@@ -316,6 +318,7 @@ A deprecation-window policy exception (shorter notice, or removal without a depr
 
 | Date | Version | Summary |
 |---|---|---|
+| 2026-12-29 | 1.7 | §3: every endpoint answers 404 for a path ID that is not a UUID (ST-40, EPIC-03, v9.22, BLG-BE-258) |
 | 2026-12-23 | 1.6 | Added §2.3 Cache Headers: `Cache-Control: no-store` and `Pragma: no-cache` on every response except `/health` (ST-30, EPIC-03, v9.21, BLG-SEC-47) |
 | 2026-10-13 | 1.5 | Added §12.1 Named exceptions: `DELETE /trade-plans/{id}` (`{status, message}`) and `DELETE /ticker-universe/{ticker}` (`{status}`) keep their documented, live-verified envelopes; new DELETE endpoints use the standard one (ST-33, EPIC-05, v9.12, BLG-SPEC-176) |
 | 2026-09-08 | 1.4 | §14.4 cross-references the new `deprecated_endpoint_sunset_tracker.md` as the live "pending sunset" register (ST-43, EPIC-05, v9.2, BLG-SPEC-119) |

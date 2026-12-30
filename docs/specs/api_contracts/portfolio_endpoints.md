@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.16.1
-**Last Updated:** 2026-12-29 (ST-75, EPIC-07, v9.21, BLG-SPEC-219 — `pnl_pct` is the native price change; wording only); prior — 2026-12-23 (ST-02 (EPIC-01, v9.21): a position with no stored trailing stop is judged on its initial stop); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14/BLG-UX-06 — fetched-ATR no-stop 400: plain words, next step, period from ATR_PERIOD_DAYS); prior history retained — see prior entries in version control
+**Version:** 2.17.0
+**Last Updated:** 2026-12-29 (ST-46, EPIC-03, v9.22, BLG-BE-199 — `POST /portfolio/size` returns `INVALID_FX_RATE` for a US rate of zero or less); prior — 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /portfolio` live prices can be up to 30 seconds old); prior — 2026-12-29 (ST-75, EPIC-07, v9.21, BLG-SPEC-219 — `pnl_pct` is the native price change; wording only); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -36,7 +36,7 @@ Global response envelopes, error shape, defaults, and multi-currency rules are d
 
 **Purpose**
 
-Primary working screen returning cash balances, portfolio totals, and **open positions** with refreshed live prices on every call.
+Primary working screen returning cash balances, portfolio totals, and **open positions** with live prices at most 30 seconds old *(shared between page requests since v2.16.2, ST-38)*.
 
 > **Position detail depth:** This endpoint returns a summary view of open positions. For the full enriched position object — including native currency prices, stop context, ATR, FX rates, and journal fields — use `GET /positions`.
 
@@ -428,6 +428,7 @@ Response uses the standard success envelope from **conventions.md**.
 | `INVALID_ENTRY_PRICE` | `entry_price <= 0` |
 | `INVALID_STOP_PRICE` | `stop_price <= 0` |
 | `INVALID_STOP_DISTANCE` | `stop_price >= entry_price` (stop distance is zero or negative) |
+| `INVALID_FX_RATE` | US only: a supplied `fx_rate <= 0` *(v2.17.0)* |
 | `NO_PORTFOLIO_VALUE_SNAPSHOT` | No snapshot exists in `portfolio_history`. Backend cannot determine portfolio value for risk calculation |
 
 ### Validation rules & constraints
@@ -435,7 +436,7 @@ Response uses the standard success envelope from **conventions.md**.
 - All three required fields must be present. Missing fields return HTTP 400.
 - Business rule failures (invalid inputs per `strategy_rules.md §4.1.4`) return HTTP 200 with `valid: false` — not HTTP 400.
 - `market` must be `"US"` or `"UK"` if provided. Invalid market value returns HTTP 400.
-- `fx_rate` must be > 0 if provided. Invalid FX rate returns HTTP 400.
+- `fx_rate` must be > 0 if provided for a US position; otherwise `valid: false` with `INVALID_FX_RATE`. It is ignored for UK.
 - The endpoint never auto-fills, stores, or applies `SuggestedShares` to any position. It is a read-only calculation.
 
 ### Errors
@@ -444,7 +445,6 @@ Errors use the standard error envelope from **conventions.md**.
 
 - `400` Missing required field (`entry_price`, `stop_price`, or `risk_percent`)
 - `400` Invalid `market` value
-- `400` Invalid `fx_rate` value (≤ 0)
 - `500` Internal error
 
 ---
@@ -685,6 +685,8 @@ Errors use the standard error envelope from **conventions.md**.
 | 2.15.0 | 2026-11-04 | ST-01/ST-05 (EPIC-01, v9.15, BLG-FE-244/BLG-FE-222): `POST /portfolio/position` gains the optional `pre_entry_override_acknowledged` boolean. When `true`, one `pre_entry_override` red-flag event is written with `context.source: "trade_entry"`. The request `ticker` is trimmed and upper-cased before use. Response unchanged. |
 | 2.16.0 | 2026-12-23 | ST-02 (EPIC-01, v9.21): a position with no stored trailing stop is judged on its initial stop. |
 | 2.16.1 | 2026-12-29 | ST-75 (EPIC-07, v9.21, BLG-SPEC-219): `pnl_pct` described as the native price change; `GET /trades` uses a different basis, not the same value. Wording only. |
+| 2.16.2 | 2026-12-29 | ST-38 (BLG-BE-257, EPIC-03, v9.22): `GET /portfolio` live prices are shared between requests for 30 seconds. No field changed. |
+| 2.17.0 | 2026-12-29 | ST-46 (BLG-BE-199, EPIC-03, v9.22): `POST /portfolio/size` returns `valid: false` with the new reason code `INVALID_FX_RATE` for a US `fx_rate` of zero or less. It was refused with an HTTP 422, for UK requests too, which the sizing forms could not explain to the user. |
 | 2.15.1 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14; BLG-UX-06 copy part): `POST /portfolio/position` fetched-ATR no-stop `400` drops "strategy_rules.md §5 gives no stop", ends with a next step and names the ATR period from `ATR_PERIOD_DAYS`. Wording only; the reject rule is unchanged. |
 
 ---

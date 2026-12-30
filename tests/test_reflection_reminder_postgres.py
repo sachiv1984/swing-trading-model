@@ -198,7 +198,7 @@ def seeded_schema():
         cur.execute(_PRE_V96_DDL)
     with patch.object(alerts_service, "get_db", _schema_get_db), \
          patch.object(alerts_service, "get_settings", return_value=[]):
-        alerts_service.ensure_alerts_tables()  # migrate from the pre-v9.6 shape
+        alerts_service._create_alerts_tables()  # migrate from the pre-v9.6 shape
         with _schema_get_db() as conn, conn.cursor() as cur:
             ids = _seed(cur)
             _disable_all_rules(cur)

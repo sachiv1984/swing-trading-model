@@ -59,7 +59,7 @@ export default function WhatIfSizingPreview({ ticker, market, stopLevel, fxRate,
         market,
       };
       const parsedFxOverride = parseFloat(fxRateOverride);
-      if (market === "US" && fxRateOverride !== "" && !Number.isNaN(parsedFxOverride) && parsedFxOverride > 0) {
+      if (market === "US" && !Number.isNaN(parsedFxOverride)) {
         body.fx_rate = parsedFxOverride;
       }
       if (ticker) {

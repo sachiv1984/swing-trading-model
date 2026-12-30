@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   XCircle,
   HelpCircle,
+  MinusCircle,
   ChevronDown,
   Database,
   Globe,
@@ -353,7 +354,8 @@ export default function SystemStatus() {
     pass: { color: "text-emerald-800 dark:text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30", icon: CheckCircle2 },
     fail: { color: "text-rose-800 dark:text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/30", icon: XCircle },
     error: { color: "text-yellow-800 dark:text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/30", icon: AlertTriangle },
-    warn: { color: "text-amber-800 dark:text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30", icon: AlertTriangle }
+    warn: { color: "text-amber-800 dark:text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30", icon: AlertTriangle },
+    skipped: { color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-500/10", border: "border-slate-300 dark:border-slate-500/40", icon: MinusCircle }
   };
 
   // Access nested summary object from backend response
@@ -361,7 +363,8 @@ export default function SystemStatus() {
   const passedTests = testResults?.summary?.passed || 0;
   const failedTests = testResults?.summary?.failed || 0;
   const errorTests = testResults?.summary?.errors || 0;
-  const successRate = testResults?.summary?.success_rate?.toFixed(1) || "0.0";
+  const skippedTests = testResults?.summary?.skipped || 0;
+  const successRate = testResults?.summary?.success_rate ?? null;
 
   // Validation summary
   const totalValidations = validationResults?.data?.summary?.total || 0;
@@ -616,18 +619,32 @@ export default function SystemStatus() {
                   <span className="font-bold text-yellow-700 dark:text-yellow-400">{errorTests}</span>
                 </div>
               )}
+              {skippedTests > 0 && (
+                <div className="flex items-center gap-2 text-sm" data-testid="tests-skipped">
+                  <span className="text-slate-600 dark:text-slate-400">Skipped:</span>
+                  <span className="font-bold text-app-muted">{skippedTests}</span>
+                </div>
+              )}
               <div className="flex items-center gap-2 text-sm">
                 <span className="text-slate-600 dark:text-slate-400">Success Rate:</span>
                 <span className={cn(
                   "font-bold",
-                  parseFloat(successRate) === 100 ? "text-app-positive" :
-                  parseFloat(successRate) >= 90 ? "text-yellow-700 dark:text-yellow-400" :
+                  successRate === null ? "text-app-muted" :
+                  successRate === 100 ? "text-app-positive" :
+                  successRate >= 90 ? "text-yellow-700 dark:text-yellow-400" :
                   "text-app-negative"
-                )}>{successRate}%</span>
+                )} data-testid="tests-success-rate">{successRate === null ? "—" : `${successRate.toFixed(1)}%`}</span>
               </div>
             </div>
           )}
         </div>
+        {skippedTests > 0 && (
+          <p className="text-xs text-app-muted -mt-2 mb-4" data-testid="tests-skipped-note">
+            {skippedTests === 1
+              ? "1 check changes data, so it is not run on the live app."
+              : `${skippedTests} checks change data, so they are not run on the live app.`}
+          </p>
+        )}
 
         {testLoading ? (
           <div className="flex items-center justify-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-app-line">
@@ -653,7 +670,7 @@ export default function SystemStatus() {
               const CategoryIcon = config.icon;
               const isExpanded = expandedCategory[category] !== false; // Default to expanded
               const categoryPassed = tests.filter(t => t.status === 'pass').length;
-              const categoryTotal = tests.length;
+              const categoryRun = tests.filter(t => t.status !== 'skipped').length;
 
               return (
                 <div key={category} className={cn("rounded-xl border", config.bg, config.border)}>
@@ -665,7 +682,7 @@ export default function SystemStatus() {
                       <CategoryIcon className={cn("w-5 h-5", config.color)} />
                       <span className="font-semibold text-app-fg">{category}</span>
                       <Badge variant="outline" className="text-slate-700 dark:text-slate-300">
-                        {categoryPassed}/{categoryTotal}
+                        {categoryRun === 0 ? "Skipped" : `${categoryPassed}/${categoryRun}`}
                       </Badge>
                     </div>
                     <ChevronDown className={cn(
@@ -703,9 +720,9 @@ export default function SystemStatus() {
                                   <StatusIcon className={cn("w-4 h-4", testConfig.color)} />
                                   <div className="flex-1">
                                     <p className="font-medium text-app-fg text-sm">{test.endpoint}</p>
-                                    {test.error && (
+                                    {(test.error || test.status === 'skipped') && (
                                       <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 truncate max-w-md">
-                                        {test.error}
+                                        {test.status === 'skipped' ? "Not run on the live app" : test.error}
                                       </p>
                                     )}
                                   </div>

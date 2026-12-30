@@ -131,17 +131,17 @@ def test_resolve_version_window_1_21_closed_by_1_23():
 
 
 def test_resolve_version_window_1_20_closed_by_1_21():
-    # ST-09 (v9.14): 1.20's window ends where 1.21 starts.
+    # Both deployed on 30 October, an hour apart: 1.20's window is empty (ST-50, v9.22).
     start, end = resolve_version_window("1.20")
-    assert start == date(2026, 10, 29)
+    assert start == date(2026, 10, 30)
     assert end == date(2026, 10, 30)
 
 
 def test_resolve_version_window_1_17_closed_by_1_20():
     # ST-03 (v9.14): 1.17's window now ends where 1.20 starts (1.18 and 1.19 are documentation-only).
     start, end = resolve_version_window("1.17")
-    assert start == date(2026, 10, 16)
-    assert end == date(2026, 10, 29)
+    assert start == date(2026, 10, 17)  # deploy date (ST-50, v9.22)
+    assert end == date(2026, 10, 30)
 
 
 def test_resolve_version_window_1_15_closed_by_1_17():
@@ -149,7 +149,7 @@ def test_resolve_version_window_1_15_closed_by_1_17():
     # ST-20 (v9.15): it opens on 1.15's deploy date, 12 October 2026.
     start, end = resolve_version_window("1.15")
     assert start == date(2026, 10, 12)
-    assert end == date(2026, 10, 16)
+    assert end == date(2026, 10, 17)
 
 
 def test_resolve_version_window_1_4_closed_by_1_15():
@@ -176,10 +176,20 @@ def test_v1_15_window_agrees_with_the_stamps_written_from_9_october():
     merge it was "1.15" (checked with `git show e07d2a04^1:` and `git show
     e07d2a04:` of this module). Under the effective-date rule the windows give
     the same version as the stamp for every entry date from 9 October 2026,
-    up to 1.17's deploy on 17 October (BLG-BE-203 tracks 1.17 and 1.20)."""
-    stamped = {date(2026, 10, d): ("1.4" if d < 12 else "1.15") for d in range(9, 16)}
+    up to 1.17's deploy on 17 October."""
+    stamped = {date(2026, 10, d): ("1.4" if d < 12 else "1.15") for d in range(9, 17)}
     for day, stamp in stamped.items():
         assert _window_version(day) == stamp, day
+
+
+def test_v1_17_and_v1_20_windows_agree_with_the_stamps():
+    """ST-50 (BLG-BE-203, v9.22). First on `main`: 1.17 on 17 October (2bca2001),
+    1.20 (48eab523) and 1.21 (0e3960cc) on 30 October 2026. An entry on a deploy
+    day itself takes the day's last version; production has none on these days."""
+    assert _window_version(date(2026, 10, 16)) == "1.15"
+    for day in (17, 28, 29):
+        assert _window_version(date(2026, 10, day)) == "1.17", day
+    assert _window_version(date(2026, 10, 30)) == "1.21"
 
 
 def test_behavioural_effective_date_rule_is_in_the_registry_docstring():

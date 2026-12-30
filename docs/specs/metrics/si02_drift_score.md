@@ -1,8 +1,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner; Head of Specs Team
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — §2.4: the linked-plan count joins on `position_id`; the old join on `trade_history.id` always returned 0); prior — 2026-10-05 (ST-31, EPIC-05, v9.9, BLG-SPEC-166 — §2.4's deferred cross-reference note replaced: `current_roadmap.md`'s SI-02 block now cross-references this section; definition unchanged, no version bump); prior — 2026-09-24 (ST-23, EPIC-06, v9.7, BLG-SPEC-147 — new §2.4 formal canonical definition of "linked trade plan" counting for the SI-02 gate; current_roadmap.md cross-reference deferred, outside Sprint Execution's write scope); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-29 (ST-44, EPIC-03, v9.22, BLG-BE-196 — §3.4: a trade entered while the regime was `unknown` counts as a violation; no calculated value changes); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — §2.4: the linked-plan count joins on `position_id`; the old join on `trade_history.id` always returned 0); prior — 2026-10-05 (ST-31, EPIC-05, v9.9, BLG-SPEC-166 — §2.4's deferred cross-reference note replaced: `current_roadmap.md`'s SI-02 block now cross-references this section; definition unchanged, no version bump); prior history retained — see prior entries in version control
 **Cycle:** 2026-05-30__release-v4.5 (EPIC-03, ST-07, BLG-SPEC-41)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **§13 gate:** PASS — `docs/product/decisions/decisions--2026-05-30__release-v4.5--SI-02-section13-review.md`
@@ -258,6 +258,7 @@ WHERE p.entry_date >= NOW() - INTERVAL '90 days'
 - `risk_on`: market index above 200-day MA — strategy-aligned entry
 - `neutral`: regime not determinable at entry (e.g. regime_context_at_entry is null due to pre-feature trades) — counted as not a violation
 - `risk_off`: market index below 200-day MA — entry during risk-off (flag as potential drift)
+- `unknown`: the index could not be measured when the plan was saved — counted as a violation, because `strategy_rules.md` §4.2.1 blocks entries while the regime is unknown (ruling 2026-12-29, BLG-BE-196). A plan with no recorded regime (null) is still not a violation
 
 **Direction:** `gte` — higher is better (more trades in valid regime)
 

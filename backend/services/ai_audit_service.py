@@ -137,7 +137,8 @@ def query_audit_log(
     Query the audit log. Filters:
       - trade_id: returns runs where trade_ids contains this trade UUID
       - date_from / date_to: filter by invoked_at range
-    Returns list of audit record dicts, newest first.
+    Returns list of audit record dicts, newest first. trade_ids is a list of UUID
+    strings, or None: psycopg2 returns a bare uuid[] as the text "{...}" (BLG-BE-206).
     """
     filters = []
     params = []
@@ -159,7 +160,7 @@ def query_audit_log(
         with conn.cursor() as cur:
             cur.execute(
                 f"""
-                SELECT run_id, invoked_at, trade_ids, date_from, date_to,
+                SELECT run_id, invoked_at, trade_ids::text[] AS trade_ids, date_from, date_to,
                        trade_count, model_version, output_hash, summary_produced
                 FROM ai_audit_log
                 {where}

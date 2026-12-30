@@ -280,7 +280,7 @@ class TestGracePeriodWarningTrigger(unittest.TestCase):
 class TestMarketRegimeChangeTrigger(unittest.TestCase):
     """
     Trigger: transition from risk_on to risk_off (state change, not sustained state).
-    risk_on = spy_risk_on AND ftse_risk_on.
+    Each market is compared with its own last measured reading (ST-45).
     """
 
     def setUp(self):
@@ -339,8 +339,33 @@ class TestMarketRegimeChangeTrigger(unittest.TestCase):
         """ST-03 (v9.14): an unknown regime (None) is not a risk-off transition."""
         self._run_check(True, True)
         self.assertIsNone(self._run_check(None, True))
-        self.assertTrue(_last_known_regime["test-portfolio"])
+        self.assertEqual(set(_last_known_regime["test-portfolio"].values()), {True})
         self.assertIsNotNone(self._run_check(False, True))
+
+    def test_measured_market_fires_while_the_other_is_unknown(self):
+        """ST-45 (BLG-BE-197): FTSE unknown, SPY risk-on then risk-off."""
+        self._run_check(True, None)
+        result = self._run_check(False, None)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["context"], {"spy_risk_on": False, "ftse_risk_on": None})
+
+    def test_unknown_reading_keeps_that_markets_baseline(self):
+        """FTSE was risk-on, is unknown for a while, then measured risk-off."""
+        self._run_check(True, True)
+        self.assertIsNone(self._run_check(True, None))
+        self.assertIsNotNone(self._run_check(True, False))
+
+    def test_first_measured_reading_after_unknown_does_not_fire(self):
+        self._run_check(True, None)
+        self.assertIsNone(self._run_check(True, False))
+
+    def test_second_market_turning_risk_off_fires_too(self):
+        self._run_check(True, True)
+        first = self._run_check(False, True)["message"]
+        self.assertIsNone(self._run_check(False, True))
+        second = self._run_check(False, False)["message"]
+        self.assertEqual(("SPY" in first, "FTSE" in first), (True, False))
+        self.assertEqual(("SPY" in second, "FTSE" in second), (False, True))
 
     def test_market_api_failure_returns_none(self):
         """If check_market_regime() raises, no notification is returned."""

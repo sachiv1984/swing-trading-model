@@ -86,7 +86,7 @@ class TestPlanVsRealityEnvelope:
         side_effect=ValueError("No trade plan found for trade x"),
     )
     def test_plan_vs_reality_404_when_no_plan(self, _):
-        resp = CLIENT.get("/trades/some-id/plan-vs-reality")
+        resp = CLIENT.get("/trades/00000000-0000-0000-0000-000000000001/plan-vs-reality")
         _assert_canonical_error(resp, 404)
 
 
@@ -159,7 +159,7 @@ class TestTradePlansEnvelope:
     @patch("routers.trade_plans.get_trade_plan_by_id", return_value=None)
     @patch("routers.trade_plans.get_portfolio", return_value={"id": "portfolio-1"})
     def test_get_plan_404_when_not_found(self, _get_p, _get_plan, _ensure):
-        resp = CLIENT.get("/trade-plans/missing-id")
+        resp = CLIENT.get("/trade-plans/00000000-0000-0000-0000-000000000001")
         _assert_canonical_error(resp, 404)
 
 

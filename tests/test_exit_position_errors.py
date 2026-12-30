@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 import pytest
 
-UK_OPEN = {"id": "pos-1", "ticker": "VOD.L", "market": "UK", "status": "open", "shares": 10}
-US_OPEN = {"id": "pos-1", "ticker": "AAPL", "market": "US", "status": "open", "shares": 10}
+UK_OPEN = {"id": "00000000-0000-4000-8000-000000000001", "ticker": "VOD.L", "market": "UK", "status": "open", "shares": 10}
+US_OPEN = {"id": "00000000-0000-4000-8000-000000000001", "ticker": "AAPL", "market": "US", "status": "open", "shares": 10}
 BODY = {"shares": 10, "exit_price": 120.0, "exit_date": "2026-10-30"}
 
 
@@ -29,7 +29,7 @@ def _post(portfolio, positions, body):
     client, position_service = _client()
     with patch.object(position_service, "get_portfolio", return_value=portfolio), \
          patch.object(position_service, "get_positions", return_value=positions):
-        return client.post("/positions/pos-1/exit", json=body)
+        return client.post("/positions/00000000-0000-4000-8000-000000000001/exit", json=body)
 
 
 def _assert_error(response, status_code, detail):

@@ -23,6 +23,7 @@ Contract: docs/specs/api_contracts/analytics_endpoints.md v2.2.0
 """
 
 from utils.fx_split import price_fx_split
+import db_pool
 from fastapi import APIRouter, Query, HTTPException
 from fastapi.responses import JSONResponse
 from services.analytics_service import AnalyticsService
@@ -83,7 +84,8 @@ def _period_to_since_date(period: str):
 
 
 @router.get("/metrics")
-async def get_analytics_metrics(
+@db_pool.shared_reads()
+def get_analytics_metrics(
     period: str = Query(
         "all_time",
         pattern="^(last_7_days|last_month|last_quarter|last_year|ytd|all_time)$"
@@ -178,7 +180,8 @@ async def get_analytics_metrics(
 
 
 @router.get("/cohort")
-async def get_cohort_analysis(
+@db_pool.shared_reads()
+def get_cohort_analysis(
     period: str = Query(
         "month",
         pattern="^(month|quarter|year)$"
@@ -212,7 +215,8 @@ async def get_cohort_analysis(
 
 
 @router.get("/r-multiple-distribution")
-async def get_r_multiple_distribution():
+@db_pool.shared_reads()
+def get_r_multiple_distribution():
     """
     Get canonical server-side R-multiple distribution across all closed trades.
 
@@ -241,7 +245,8 @@ async def get_r_multiple_distribution():
 
 
 @router.get("/compliance-metrics")
-async def get_compliance_metrics():
+@db_pool.shared_reads()
+def get_compliance_metrics():
     """
     GET /analytics/compliance-metrics
 
@@ -364,7 +369,7 @@ def _correlation_severity(corr: float | None) -> str:
 
 
 @router.get("/market-correlation")
-async def get_market_correlation(
+def get_market_correlation(
     lookback: int = Query(252, ge=30, le=756, description="Lookback window in trading days (default 252)")
 ):
     """
@@ -537,7 +542,8 @@ async def get_market_correlation(
 
 
 @router.get("/arc5-compliance")
-async def get_arc5_compliance(
+@db_pool.shared_reads()
+def get_arc5_compliance(
     period: str = Query("7d", pattern="^(7d|30d)$")
 ):
     """
@@ -640,6 +646,7 @@ def get_tag_performance_endpoint(tags: str = Query(..., description="Comma-separ
 
 
 @router.get("/trade-plan-completion-rate")
+@db_pool.shared_reads()
 def get_trade_plan_completion_rate_endpoint():
     """GET /analytics/trade-plan-completion-rate — plans_created, plans_completed,
     plans_abandoned, completion_rate (ST-01, BLG-FEAT-32, EPIC-01, v8.6).
@@ -674,7 +681,8 @@ def get_trade_plan_completion_rate_endpoint():
 
 
 @router.get("/behavioural-drift")
-async def get_behavioural_drift():
+@db_pool.shared_reads()
+def get_behavioural_drift():
     """GET /analytics/behavioural-drift — SI-02 Behavioural Drift Detection.
 
     Returns 4 drift metrics (entry timing, sizing adherence, post-loss sizing,
@@ -767,7 +775,7 @@ def _intersect_range(window_start, window_end, range_start, range_end):
 
 
 @router.get("/strategy-version-comparison")
-async def get_strategy_version_comparison(
+def get_strategy_version_comparison(
     version_from: str = Query(..., description="Baseline strategy version label"),
     version_to: str = Query(..., description="Comparison strategy version label (must be chronologically after version_from)"),
     date_range: Optional[str] = Query(None, description="ISO 8601 date range filter: YYYY-MM-DD/YYYY-MM-DD"),

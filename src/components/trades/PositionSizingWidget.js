@@ -19,6 +19,7 @@ export const AMBER_MESSAGES = {
   INVALID_RISK_PERCENT: "Risk % must be greater than 0",
   INVALID_ENTRY_PRICE: "Enter a valid entry price above zero",
   INVALID_STOP_PRICE: "Enter a valid stop price above zero",
+  INVALID_FX_RATE: "Enter an exchange rate above zero",
 };
 
 // DEF-006 fix: persist Risk % across navigation using sessionStorage.
@@ -62,7 +63,7 @@ export default function PositionSizingWidget({
         risk_percent: parseFloat(riskPercent) || 0,
         market,
       };
-      if (market === "US" && fxRate) {
+      if (market === "US" && fxRate != null) {
         body.fx_rate = fxRate;
       }
       // ST-04 (BLG-BE-104): pass ticker to enable concentration-aware sizing

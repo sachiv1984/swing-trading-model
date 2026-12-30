@@ -263,6 +263,26 @@ test.describe('What-If Sizing Preview (V-WHATIF-01..03)', () => {
     await expect(page.getByTestId('what-if-r-at-risk')).toHaveText('£1,076.92');
   });
 
+  test('V-WHATIF-07 — an FX Rate override of 0 is sent and its message shown (ST-46, v9.22)', async ({ page }) => {
+    await mockFallback(page);
+    await mockMarketStatus(page);
+    await mockSettings(page);
+    let sentRate;
+    await page.route(new RegExp(`${API}/portfolio/size`), (route) => {
+      sentRate = route.request().postDataJSON().fx_rate;
+      const data = { valid: false, reason: 'INVALID_FX_RATE', reason_detail: 'fx_rate must be greater than 0' };
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data }) });
+    });
+
+    await gotoTradePlan(page, { ticker: 'AAPL', market: 'US' });
+    await page.getByTestId('planned-stop-price-input').fill('780.00');
+    await page.getByTestId('what-if-entry-price-input').fill('850.00');
+    await page.getByTestId('what-if-fx-rate-input').fill('0');
+
+    await expect(page.getByTestId('what-if-sizing-preview-panel').getByText('Enter an exchange rate above zero')).toBeVisible();
+    expect(sentRate).toBe(0);
+  });
+
   test('V-WHATIF-06 — leaving the FX Rate override empty omits fx_rate from the request (live rate used)', { tag: ['@smoke'] }, async ({ page }) => {
     await mockFallback(page);
     await mockMarketStatus(page);

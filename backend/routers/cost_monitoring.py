@@ -38,9 +38,10 @@ ANOMALY_MULTIPLIER = 2.0
 
 @router.get("/alpaca-call-report")
 def alpaca_call_report(window: str = Query(default="daily", pattern="^(daily|weekly)$")):
-    """Alpaca API call count for the requested window (ST-11)."""
+    """Alpaca API call count for the requested window (ST-11), from the rows
+    utils/api_attribution.py writes per HTTP request (ST-43, BLG-TECH-32)."""
     from database import get_api_call_report
-    return {"status": "ok", "data": get_api_call_report("alpaca", window)}
+    return {"status": "ok", "data": {**get_api_call_report("alpaca_data", window), "service": "alpaca"}}
 
 
 @router.get("/api-call-attribution")

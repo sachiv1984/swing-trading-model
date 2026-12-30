@@ -50,7 +50,7 @@ def _db_returning(row):
 def _stop_trail(*, entry, price, atr, current_stop, initial_stop=None, market="US"):
     client, main = _client()
     row = {
-        "id": "pos-1", "ticker": "AAPL" if market == "US" else "LGEN.L", "market": market,
+        "id": "00000000-0000-4000-8000-000000000001", "ticker": "AAPL" if market == "US" else "LGEN.L", "market": market,
         # BLG-BE-229 (ST-27, v9.18): the writer's shape. entry_price is GBP for a
         # US row and fill_price is the native entry; `entry` here is native.
         "entry_price": entry / 1.25 if market == "US" else entry,
@@ -67,7 +67,7 @@ def _stop_trail(*, entry, price, atr, current_stop, initial_stop=None, market="U
          patch.object(main, "apply_split_adjustments", side_effect=lambda cur, rows: rows), \
          patch.object(main, "get_current_price", return_value=price), \
          patch.object(main, "calculate_trailing_stop", new=real_calcs.calculate_trailing_stop):
-        response = client.get("/positions/pos-1/stop-trail")
+        response = client.get("/positions/00000000-0000-4000-8000-000000000001/stop-trail")
     assert response.status_code == 200, response.text
     return response.json()["data"]
 

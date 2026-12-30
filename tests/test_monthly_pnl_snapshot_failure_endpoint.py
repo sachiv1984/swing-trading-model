@@ -14,6 +14,7 @@ main.py bound at import time.
 """
 
 import sys
+import inspect
 from datetime import date
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -38,7 +39,7 @@ ROWS = [
 
 
 def test_monthly_pnl_returns_200_without_restated_when_snapshot_read_fails(caplog):
-    service_globals = main.get_monthly_pnl_report.__globals__
+    service_globals = inspect.unwrap(main.get_monthly_pnl_report).__globals__
     fake_datetime = MagicMock()
     fake_datetime.now.return_value.date.return_value = date(2026, 9, 22)
     with patch.dict(service_globals, {

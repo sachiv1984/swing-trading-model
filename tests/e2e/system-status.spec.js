@@ -17,6 +17,8 @@
  *   SC-SS-09: Stop Freshness panel (ST-10, EPIC-02, v9.13, BLG-SPEC-188) — formatted figures from
  *             GET /positions/stop-freshness, never-recalculated line only when m > 0, no-open-positions
  *             and unavailable states, Retry, Refresh Health and Auto-refresh (ST-04, EPIC-01, v9.21, BLG-FE-233), placement between Component Health Checks and Endpoint Tests
+ *   SC-SS-11: skipped checks have their own count, note, row and category badge, and no part in the
+ *             success rate; "—" when all are skipped (ST-40, EPIC-03, v9.22; system_status.md v1.6)
  *
  * Infrastructure:
  * - Playwright page.route() network interception. No live backend required.
@@ -640,3 +642,47 @@ test.describe('SC-SS-09 — Stop Freshness panel', () => {
   });
 });
 
+test.describe('SC-SS-11 — Skipped checks', () => {
+  const skipped = (endpoint) => ({ endpoint, critical: false, status: 'skipped', skip_reason: 'changes_data', status_code: null, response_time_ms: null, error: null });
+  const passed = (endpoint, status_code = 200) => ({ endpoint, critical: false, status: 'pass', status_code, response_time_ms: 8, error: null });
+
+  async function run(page, summary, results) {
+    await mockFallback(page);
+    await mockHealth(page);
+    await mockTestEndpoints(page, { status: 'ok', summary: { failed: 0, errors: 0, ...summary }, results, timestamp: '2026-12-29T10:00:00Z' });
+    await page.goto('/#/SystemStatus');
+    await page.getByRole('button', { name: /run tests/i }).click();
+  }
+
+  test('SC-SS-11a: the count, note, row and badge show what was not run', async ({ page }) => {
+    await run(page, { total: 5, passed: 3, skipped: 2, success_rate: 100.0 }, [
+      passed('GET /cash/summary'), passed('DELETE /alerts/rules/x', 404), passed('GET /alerts/rules'),
+      skipped('POST /digest/weekly'), skipped('POST /alerts/rules'),
+    ]);
+
+    await expect(page.getByTestId('tests-skipped')).toHaveText('Skipped:2');
+    await expect(page.getByTestId('tests-skipped-note')).toHaveText('2 checks change data, so they are not run on the live app.');
+    await expect(page.getByTestId('tests-success-rate')).toHaveText('100.0%');
+    await expect(page.getByText('Not run on the live app', { exact: true })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: /^Digest/ })).toContainText('Skipped');
+    await expect(page.getByRole('button', { name: /^Alerts/ })).toContainText('2/2');
+    await expect(page.getByText('404', { exact: true })).toBeVisible(); // an expected refusal shows its code
+  });
+
+  test('SC-SS-11b: one skipped check reads in the singular', async ({ page }) => {
+    await run(page, { total: 2, passed: 1, skipped: 1, success_rate: 100.0 }, [passed('GET /cash/summary'), skipped('POST /digest/weekly')]);
+    await expect(page.getByTestId('tests-skipped-note')).toHaveText('1 check changes data, so it is not run on the live app.');
+  });
+
+  test('SC-SS-11c: no rate when every check was skipped', async ({ page }) => {
+    await run(page, { total: 1, passed: 0, skipped: 1, success_rate: null }, [skipped('POST /digest/weekly')]);
+    await expect(page.getByTestId('tests-success-rate')).toHaveText('—');
+  });
+
+  test('SC-SS-11d: nothing about skipped checks when none were', async ({ page }) => {
+    await run(page, { total: 1, passed: 1, skipped: 0, success_rate: 100.0 }, [passed('GET /cash/summary')]);
+    await expect(page.getByTestId('tests-success-rate')).toHaveText('100.0%');
+    await expect(page.getByTestId('tests-skipped')).toHaveCount(0);
+    await expect(page.getByTestId('tests-skipped-note')).toHaveCount(0);
+  });
+});

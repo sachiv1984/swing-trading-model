@@ -9,6 +9,7 @@ Implements:
 Contracts: docs/specs/api_contracts/portfolio_endpoints.md
 """
 
+import db_pool
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from database import get_db, get_portfolio, get_positions, get_portfolio_snapshots, get_gate_metrics, get_sector_regime_history
@@ -173,6 +174,7 @@ def _get_lifecycle_state_counts(portfolio_id: str) -> dict:
 
 
 @router.get("/drawdown-status")
+@db_pool.shared_reads()
 def get_drawdown_status():
     """
     Returns current portfolio drawdown vs configurable threshold.
@@ -222,6 +224,7 @@ def get_drawdown_status():
 
 
 @router.get("/concentration-status")
+@db_pool.shared_reads()
 def get_concentration_status():
     """
     Returns positions and sectors that breach configurable concentration thresholds.
@@ -376,6 +379,7 @@ def get_sector_weights():
 
 # ST-04, EPIC-02, v5.5
 @router.get("/gate-metrics")
+@db_pool.shared_reads()
 def get_gate_metrics_endpoint():
     """
     GET /portfolio/gate-metrics

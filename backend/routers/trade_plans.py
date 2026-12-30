@@ -5,6 +5,7 @@ CRUD endpoints for pre-trade reasoning documents.
 Spec: docs/specs/api_contracts/trade_plan_endpoints.md v0.1
 """
 import re
+import db_pool
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -334,6 +335,7 @@ def create_plan(body: TradePlanCreate):
 
 
 @router.get("")
+@db_pool.shared_reads()
 def list_plans(
     status: Optional[str] = Query(default=None),
     ticker: Optional[str] = Query(default=None),

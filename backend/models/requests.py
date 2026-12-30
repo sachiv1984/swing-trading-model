@@ -99,12 +99,6 @@ class SizePositionRequest(BaseModel):
             raise ValueError('market must be "US" or "UK"')
         return v
 
-    @validator('fx_rate')
-    def validate_fx_rate(cls, v):
-        if v is not None and v <= 0:
-            raise ValueError('fx_rate must be greater than 0')
-        return v
-
 
 class CashTransactionRequest(BaseModel):
     """Request model for recording cash deposits/withdrawals"""

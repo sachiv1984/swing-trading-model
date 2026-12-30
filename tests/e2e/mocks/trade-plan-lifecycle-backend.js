@@ -203,7 +203,7 @@ async function mockBackend(page) {
     const id = new URL(r.request().url()).pathname.split('/').slice(-2)[0];
     const body = r.request().postDataJSON();
     const position = db.positions.find((p) => p.id === id);
-    const hasPlan = db.plans.some((p) => p.position_id === id);
+    const plan = db.plans.find((p) => p.position_id === id);
     const isFullExit = body.shares == null || body.shares >= position.shares;
     if (!isFullExit) position.shares -= body.shares;
     if (isFullExit) {
@@ -225,7 +225,7 @@ async function mockBackend(page) {
       pnl_pct: round2(((body.exit_price - position.entry_price) / position.entry_price) * 100),
       exit_reason: body.exit_reason || 'Manual Exit', fee_drag_pct: null, slippage_pct: null,
       tags: [], entry_note: null, exit_note: null,
-      planned_entry_price: hasPlan ? SIGNAL.current_price : null,
+      planned_entry_price: plan ? plan.planned_entry_price : null,
     };
     db.trades.push(trade);
     db.lastExit = body;

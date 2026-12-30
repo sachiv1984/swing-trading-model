@@ -23,7 +23,7 @@ from database import (
     create_sector_regime_snapshot,
 )
 
-from utils.pricing import get_current_price, get_live_fx_rate, get_fx_rate_info, check_market_regime
+from utils.pricing import get_current_price, get_page_prices, get_live_fx_rate, get_fx_rate_info, check_market_regime
 from services.grace_service import compute_grace_days_remaining
 from strategy_parameters import GRACE_PERIOD_DAYS
 from utils.calculations import live_holding_days
@@ -56,7 +56,7 @@ def get_portfolio_summary() -> Dict:
         ValueError: If portfolio not found
     
     Note:
-        - Always fetches live prices for positions
+        - Fetches live prices, at most PAGE_PRICE_TTL_SECONDS old
         - Calculates true P&L using net cash flow
         - Converts all values to GBP for consistency
     """
@@ -108,12 +108,9 @@ def get_portfolio_summary() -> Dict:
         position_risks = []
         total_positions_value_gbp = 0
 
-        for pos in positions:
+        # ST-38 (BLG-BE-257, v9.22): all prices at the same time.
+        for pos, live_price in zip(positions, get_page_prices(positions, get_current_price)):
             pos = decimal_to_float(pos)
-
-            # FETCH LIVE PRICE
-            print(f"   Fetching live price for {pos['ticker']}...")
-            live_price = get_current_price(pos['ticker'], pos.get('market'))
 
             if live_price:
                 # ST-15 (v9.17): get_current_price returns UK prices in pounds.

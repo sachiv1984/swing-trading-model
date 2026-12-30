@@ -355,7 +355,7 @@ def signed_money_values(inputs: dict) -> list:
 # ─── Deterministic fallback (Condition 4; reports.md §AI Summary template) ─
 
 def _money(v: float) -> str:
-    return f"-£{abs(v):,.2f}" if v < 0 else f"£{v:,.2f}"
+    return f"−£{abs(v):,.2f}" if v < 0 else f"£{v:,.2f}"
 
 
 def build_fallback_text(inputs: dict) -> str:

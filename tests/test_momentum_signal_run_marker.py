@@ -100,10 +100,17 @@ def test_unknown_us_market_gives_no_us_signals_and_leaves_uk_alone():
     known, _, _ = _run(prices, _frame(100, 0.1))
     assert {s["ticker"] for s in known["signals"]} == {"AAPL", "VOD.L"}
 
-    unknown, _, create = _run(prices, _frame(100, 0.1), spy_frame=None)
+    unknown, record, create = _run(prices, _frame(100, 0.1), spy_frame=None)
     assert [s["ticker"] for s in unknown["signals"]] == ["VOD.L"]
     assert unknown["market_regime"] == {"spy_risk_on": None, "ftse_risk_on": True}
     assert [call.args[1]["ticker"] for call in create.call_args_list] == ["VOD.L"]
+    record.assert_called_once_with("portfolio-001", "2026-06-30", ["VOD.L"], ["UK"])
+
+
+def test_a_measured_risk_off_market_is_recorded_as_measured():
+    """ST-41 (BLG-BE-261): risk-off is a measurement; only missing data is not."""
+    _, record, _ = _run({"AAPL": _frame(100, 0.5)}, _frame(500, -0.5))
+    record.assert_called_once_with("portfolio-001", "2026-06-30", [], ["US", "UK"])
 
 
 def test_zero_qualifier_run_records_an_empty_marker():
@@ -113,7 +120,7 @@ def test_zero_qualifier_run_records_an_empty_marker():
     result, record, create = _run(falling, index_frame=_frame(100, 0.1))
     assert result["signals_generated"] == 0
     create.assert_not_called()
-    record.assert_called_once_with("portfolio-001", "2026-06-30", [])
+    record.assert_called_once_with("portfolio-001", "2026-06-30", [], ["US", "UK"])
 
 
 def test_qualifying_run_records_the_ranked_tickers_after_saving_them():
@@ -125,7 +132,7 @@ def test_qualifying_run_records_the_ranked_tickers_after_saving_them():
     assert saved == ["AAA", "BBB"]
     assert result["signals_generated"] == 2
     record.assert_called_once()
-    portfolio_id, run_date, tickers = record.call_args.args
+    portfolio_id, run_date, tickers, _ = record.call_args.args
     assert (portfolio_id, run_date, sorted(tickers)) == ("portfolio-001", "2026-06-30", ["AAA", "BBB"])
 
 
@@ -187,7 +194,7 @@ def test_marker_write_failure_is_logged_not_raised(capsys):
     """If the marker cannot be written, the run (whose signals are already saved)
     still returns; the month-end job will then report the run as missing."""
     with patch.object(signal_service, "record_momentum_signal_run", side_effect=RuntimeError("db down")):
-        signal_service._record_run_completed("portfolio-001", "2026-06-30", ["AAA"])
+        signal_service._record_run_completed("portfolio-001", "2026-06-30", ["AAA"], ["US"])
     assert "Could not record momentum run completion for 2026-06-30" in capsys.readouterr().out
 
 
@@ -207,19 +214,19 @@ def test_record_writes_tickers_as_json_with_their_count():
     conn, cur = _mock_conn()
     with patch.object(database, "get_db", return_value=conn), \
          patch.object(database, "ensure_momentum_signal_runs_table"):
-        database.record_momentum_signal_run("p-1", "2026-06-30", ["AAA", "BBB"])
+        database.record_momentum_signal_run("p-1", "2026-06-30", ["AAA", "BBB"], ["US"])
     sql, params = cur.execute.call_args.args
     assert "INSERT INTO momentum_signal_runs" in sql
-    assert params == ("p-1", "2026-06-30", '["AAA", "BBB"]', 2)
+    assert params == ("p-1", "2026-06-30", '["AAA", "BBB"]', 2, ["US"])
 
 
 def test_get_returns_none_when_no_run_completed_that_day():
     conn, cur = _mock_conn(fetchone=None)
     with patch.object(database, "get_db", return_value=conn), \
          patch.object(database, "ensure_momentum_signal_runs_table"):
-        assert database.get_momentum_signal_run("p-1", "FROM", "BEFORE") is None
+        assert database.get_momentum_signal_run("p-1", "FROM", "BEFORE", "US") is None
     sql, params = cur.execute.call_args.args
-    assert "ORDER BY completed_at DESC" in sql and params == ("p-1", "FROM", "BEFORE")
+    assert "ORDER BY completed_at DESC" in sql and params == ("p-1", "FROM", "BEFORE", "US")
 
 
 def test_get_returns_the_latest_marker_with_an_empty_ranking_intact():
@@ -228,6 +235,6 @@ def test_get_returns_the_latest_marker_with_an_empty_ranking_intact():
     conn, _ = _mock_conn(fetchone=row)
     with patch.object(database, "get_db", return_value=conn), \
          patch.object(database, "ensure_momentum_signal_runs_table"):
-        run = database.get_momentum_signal_run("p-1", "FROM", "BEFORE")
+        run = database.get_momentum_signal_run("p-1", "FROM", "BEFORE", "US")
     assert run == {"id": 7, "run_date": "2026-06-30", "completed_at": "2026-06-30T16:05:00Z",
                    "tickers_ranked": [], "ranked_count": 0, "latest_run_date": "2026-06-30"}

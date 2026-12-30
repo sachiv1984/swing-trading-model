@@ -11,12 +11,16 @@ Functions:
     - calculate_atr(): Calculate Average True Range for a ticker
 """
 
+import contextvars
+import threading
 import time
 import logging
+from concurrent.futures import Future, ThreadPoolExecutor
+
 import requests
 import pandas as pd
 from datetime import datetime, date, timedelta, timezone
-from typing import Optional, Dict
+from typing import Callable, Dict, List, Optional
 
 from utils.upstream_call import bounded_upstream_call, get_timeout
 
@@ -213,6 +217,73 @@ def get_current_price(ticker: str, market: Optional[str] = None) -> Optional[flo
 
     print(f"⚠️  {ticker}: No price available")
     return None
+
+
+# Page-load prices (ST-38, BLG-BE-257, v9.22). One Dashboard load asks for every
+# position's price three times at once (GET /positions, GET /portfolio twice).
+PAGE_PRICE_TTL_SECONDS = 30
+_page_lookups: Dict = {}  # (function, args) -> (expires at, Future)
+_page_lock = threading.Lock()
+_page_workers = ThreadPoolExecutor(max_workers=8, thread_name_prefix="page-lookup")
+
+
+def clear_page_lookups() -> None:
+    """Forget every page-load lookup (tests)."""
+    with _page_lock:
+        _page_lookups.clear()
+
+
+def parallel_lookups(fn: Callable, arg_lists: List[tuple]) -> List:
+    """[fn(*args) for args in arg_lists], run at the same time. A result is shared
+    with other requests for PAGE_PRICE_TTL_SECONDS, including one still being
+    fetched. An error is raised to the callers waiting for it. Neither an error nor
+    a None (no price) is kept, so the next request tries again."""
+    import db_pool
+
+    def forget(key, future):
+        with _page_lock:
+            if _page_lookups.get(key, (None, None))[1] is future:
+                del _page_lookups[key]
+
+    def run(context, future, key, args):
+        try:
+            result = context.run(db_pool.run_unshared, fn, *args)
+        except BaseException as exc:
+            forget(key, future)
+            future.set_exception(exc)
+            return
+        if result is None:
+            forget(key, future)
+        future.set_result(result)
+
+    now = time.monotonic()
+    futures, mine = [], []
+    with _page_lock:
+        for key in [k for k, (expires, _) in _page_lookups.items() if expires <= now]:
+            del _page_lookups[key]
+        for args in arg_lists:
+            key = (fn, args)
+            if key not in _page_lookups:
+                future = Future()
+                _page_lookups[key] = (now + PAGE_PRICE_TTL_SECONDS, future)
+                mine.append((contextvars.copy_context(), future, key, args))
+            futures.append(_page_lookups[key][1])
+    # The first one runs here, so a single lookup needs no worker thread.
+    for job in mine[1:]:
+        try:
+            _page_workers.submit(run, *job)
+        except RuntimeError:  # no thread to spare: others may already be waiting for this result
+            run(*job)
+    if mine:
+        run(*mine[0])
+    return [future.result() for future in futures]
+
+
+def get_page_prices(positions: List[Dict], fetch: Callable) -> List[Optional[float]]:
+    """Each position's live price for a page, at most PAGE_PRICE_TTL_SECONDS old.
+    `fetch` is the caller's get_current_price. Jobs that write prices or stops
+    call get_current_price themselves."""
+    return parallel_lookups(fetch, [(pos["ticker"], pos.get("market")) for pos in positions])
 
 
 @bounded_upstream_call(

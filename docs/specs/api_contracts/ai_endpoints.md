@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.50
-**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — retired generate-thesis endpoint removed from live lists; monthly P&L narrative listed); prior — 2026-12-29 (BLG-FE-376 — every §13.2 language check ignores bold, italic, code, heading and quote marks); prior — 2026-12-24 (BLG-FE-375 — the §13.2 checks also ignore italic marks); prior history retained — see prior entries in version control
+**Version:** 1.51
+**Last Updated:** 2026-12-29 (ST-51, EPIC-03, v9.22, BLG-BE-206 — `GET /ai/journal-summary/history` returns `trade_ids` as documented); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — retired generate-thesis endpoint removed from live lists; monthly P&L narrative listed); prior — 2026-12-29 (BLG-FE-376 — every §13.2 language check ignores bold, italic, code, heading and quote marks); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -447,8 +447,8 @@ The stored rating is returned so the UI can show it.
 
 | Status | Condition |
 |--------|-----------|
-| 404 | `{"status": "error", "message": "Chat answer not found."}`: no `claude_audit_log` row with this id for `POST /ai/chat`, or the row is a failed call (`model_call_failed`) or, from v9.18 (ST-39), an answer withheld by the §13.2 check (`compliance_check_result` starting `fail_`) |
-| 422 | `answer_id` is not a UUID, or `rating` is missing or not `useful` / `not_useful` |
+| 404 | `{"status": "error", "message": "Chat answer not found."}`: no `claude_audit_log` row with this id for `POST /ai/chat`, or the row is a failed call (`model_call_failed`) or, from v9.18 (ST-39), an answer withheld by the §13.2 check (`compliance_check_result` starting `fail_`). An `answer_id` that is not a UUID gets the general `"Not found"` (`conventions.md` §3) |
+| 422 | `rating` is missing or not `useful` / `not_useful` |
 | 401 | Missing or invalid API key |
 
 ### Implementation constraints
@@ -1015,6 +1015,7 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.51 | 2026-12-29 | ST-51 (EPIC-03, v9.22, BLG-BE-206): `GET /ai/journal-summary/history` `records[].trade_ids` is an array of UUID strings (or `null`), as documented. It was returned as one string, `"{...}"`. ST-40 (BLG-BE-258): `POST /ai/chat/{answer_id}/rating` answers 404, not 422, for an ID that is not a UUID. |
 | 1.50 | 2026-12-29 | ST-71 (EPIC-07, v9.21, BLG-SPEC-211): the retired `generate-thesis` endpoint is out of the anomaly check, the cost example and the sampling table; the monthly P&L narrative, live since v9.11, is listed in its place. Wording only: the check already reads whatever endpoints the audit log holds. |
 | 1.49 | 2026-12-29 | BLG-FE-376: every §13.2 language check (briefing, chat, journal summary, debrief, monthly narrative and the sample audit script) reads the text without its bold, italic, code, heading and quote marks, through one function (`backend/utils/ai_text_marks.py`). "# Widen your stop", "> Widen your stop" and "You **should** exit" now fail as the plain words do. No schema, prompt or `openapi.yaml` change. |
 | 1.48 | 2026-12-24 | BLG-FE-375: italic marks are ignored by every §13.2 check, as bold marks are; the app shows `*word*` as italic. No schema, prompt or `openapi.yaml` change. |

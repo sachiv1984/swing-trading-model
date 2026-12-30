@@ -80,49 +80,49 @@ def _signal(ticker, **extra):
 
 def test_latest_run_in_the_window_is_read(old_table):
     start = _utc(2026, 12, 31, 16)
-    first = database.get_momentum_signal_run(PORTFOLIO, start, _utc(2027, 1, 1, 12))
+    first = database.get_momentum_signal_run(PORTFOLIO, start, _utc(2027, 1, 1, 12), "US")
     assert (first["tickers_ranked"], first["latest_run_date"]) == (["AAA"], "2027-01-01")
-    assert database.get_momentum_signal_run(PORTFOLIO, start, _utc(2027, 1, 2))["tickers_ranked"] == ["BBB"]
-    assert database.get_momentum_signal_run(PORTFOLIO, _utc(2027, 1, 2), _utc(2027, 1, 3)) is None
+    assert database.get_momentum_signal_run(PORTFOLIO, start, _utc(2027, 1, 2), "US")["tickers_ranked"] == ["BBB"]
+    assert database.get_momentum_signal_run(PORTFOLIO, _utc(2027, 1, 2), _utc(2027, 1, 3), "US") is None
 
 
 def test_latest_run_date_counts_a_run_that_wrote_no_marker(old_table):
     """BLG-BE-207: a run with other settings saves signals but no marker. Exits must
     not be dated before it, or the Signals page's newest-date view hides them."""
     _sql(f"INSERT INTO signals (portfolio_id, ticker, signal_date) VALUES ('{PORTFOLIO}', 'TOP10', '2027-01-04')")
-    run = database.get_momentum_signal_run(PORTFOLIO, _utc(2026, 12, 31, 16), _utc(2027, 1, 1, 12))
+    run = database.get_momentum_signal_run(PORTFOLIO, _utc(2026, 12, 31, 16), _utc(2027, 1, 1, 12), "US")
     assert (run["tickers_ranked"], run["latest_run_date"]) == (["AAA"], "2027-01-04")
 
 
 def test_evaluation_is_saved_once(old_table):
-    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31") is False
-    rows = database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", [_signal("WDC")])
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31", "US") is False
+    rows = database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", "US", [_signal("WDC")])
     assert [r["status"] for r in rows] == ["exit_rebalance"]
-    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31") is True
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31", "US") is True
     with pytest.raises(psycopg2.errors.UniqueViolation):
-        database.save_month_end_evaluation(PORTFOLIO, 2, "2026-12-31", [_signal("NEW")])
+        database.save_month_end_evaluation(PORTFOLIO, 2, "2026-12-31", "US", [_signal("NEW")])
 
 
 def test_one_run_can_supply_two_month_ends(old_table):
     """ST-45 (v9.21): the UK's and the US's, when their last sessions differ."""
-    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-30", [_signal("GSK.L")])
-    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", [_signal("WDC")])
-    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-30") is True
-    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31") is True
-    run = database.get_momentum_signal_run(PORTFOLIO, _utc(2026, 12, 31, 16), _utc(2027, 1, 1, 12))
+    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-30", "UK", [_signal("GSK.L")])
+    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", "US", [_signal("WDC")])
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-30", "UK") is True
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31", "US") is True
+    run = database.get_momentum_signal_run(PORTFOLIO, _utc(2026, 12, 31, 16), _utc(2027, 1, 1, 12), "US")
     assert (run["run_date"], run["tickers_ranked"], run["ranked_count"]) == ("2026-12-31", ["AAA"], 1)
 
 
 def test_failure_part_way_saves_neither_signals_nor_mark(old_table):
     with pytest.raises(Exception):
         database.save_month_end_evaluation(
-            PORTFOLIO, 1, "2026-12-31", [_signal("WDC"), _signal("BAD", current_price="not a number")])
-    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31") is False
+            PORTFOLIO, 1, "2026-12-31", "US", [_signal("WDC"), _signal("BAD", current_price="not a number")])
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31", "US") is False
     assert database.get_signals(PORTFOLIO) == []
 
 
 def test_momentum_run_the_same_day_keeps_the_exit_signal(old_table):
-    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", [_signal("WDC")])
+    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", "US", [_signal("WDC")])
     data = {**_signal("WDC", reason=None), "rank": 3, "momentum_percent": 50, "atr_value": 1,
             "volatility": 1, "initial_stop": 5, "suggested_shares": 0, "allocation_gbp": 0,
             "total_cost": 0, "status": "already_held"}
@@ -145,10 +145,47 @@ def test_momentum_run_the_same_day_keeps_the_exit_signal(old_table):
 
 def test_latest_run_is_the_newest_date_then_the_last_completed(old_table):
     # ST-01 (BLG-FEAT-105, v9.21): GET /positions' ranking fields.
-    assert database.get_latest_momentum_signal_run(PORTFOLIO) == {
+    assert database.get_latest_momentum_signal_run(PORTFOLIO, "US") == {
         "run_date": "2027-01-01", "tickers_ranked": ["BBB"]}
     _sql(f"""INSERT INTO {SCHEMA}.momentum_signal_runs (portfolio_id, run_date, completed_at, tickers_ranked)
              VALUES ('{PORTFOLIO}', '2027-01-01', '2027-01-01 21:00Z', '["CCC", "BBB"]'),
                     ('{PORTFOLIO}', '2026-12-30', '2027-01-02 09:00Z', '["OLD"]')""")
-    assert database.get_latest_momentum_signal_run(PORTFOLIO)["tickers_ranked"] == ["CCC", "BBB"]
-    assert database.get_latest_momentum_signal_run("00000000-0000-0000-0000-000000000002") is None
+    assert database.get_latest_momentum_signal_run(PORTFOLIO, "US")["tickers_ranked"] == ["CCC", "BBB"]
+    assert database.get_latest_momentum_signal_run("00000000-0000-0000-0000-000000000002", "US") is None
+
+
+# --- ST-41 (BLG-BE-261, v9.22): one evaluation per market ---------------------
+
+def test_each_market_of_a_month_end_is_evaluated_once(old_table):
+    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", "US", [_signal("WDC")])
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31", "UK") is False
+    database.save_month_end_evaluation(PORTFOLIO, 1, "2026-12-31", "UK", [_signal("GSK.L")])
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-12-31", "UK") is True
+    with pytest.raises(psycopg2.errors.UniqueViolation):
+        database.save_month_end_evaluation(PORTFOLIO, 2, "2026-12-31", "UK", [_signal("NEW.L")])
+
+
+def test_a_run_counts_only_for_the_markets_it_measured(old_table):
+    database.record_momentum_signal_run(PORTFOLIO, "2027-01-04", ["GSK.L"], ["UK"])
+    _sql(f"UPDATE {SCHEMA}.momentum_signal_runs SET completed_at = '2027-01-04 20:05Z' WHERE run_date = '2027-01-04'")
+    window = (_utc(2020, 1, 1), _utc(2100, 1, 1))
+    assert database.get_momentum_signal_run(PORTFOLIO, *window, "UK")["tickers_ranked"] == ["GSK.L"]
+    assert database.get_latest_momentum_signal_run(PORTFOLIO, "UK")["run_date"] == "2027-01-04"
+    # The US falls back to the newest run that measured it (an older row: both).
+    assert database.get_momentum_signal_run(PORTFOLIO, *window, "US")["tickers_ranked"] == ["BBB"]
+    assert database.get_latest_momentum_signal_run(PORTFOLIO, "US")["run_date"] == "2027-01-01"
+
+    database.record_momentum_signal_run(PORTFOLIO, "2027-01-05", [], [])
+    assert database.get_latest_momentum_signal_run(PORTFOLIO, "UK")["run_date"] == "2027-01-04"
+
+
+def test_a_month_end_evaluated_before_the_market_column_covers_both(old_table):
+    """The v2.79 shape: the old unique index, and a mark with no market."""
+    _sql(f"""ALTER TABLE {SCHEMA}.momentum_signal_runs ADD COLUMN evaluated_month_end DATE;
+             CREATE UNIQUE INDEX uq_momentum_signal_runs_month_end
+                 ON {SCHEMA}.momentum_signal_runs (portfolio_id, evaluated_month_end);
+             UPDATE {SCHEMA}.momentum_signal_runs SET evaluated_month_end = '2026-11-30' WHERE id = 1""")
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-11-30", "US") is True
+    assert database.is_month_end_evaluated(PORTFOLIO, "2026-11-30", "UK") is True
+    for market in ("US", "UK"):   # the old index would refuse the second
+        database.save_month_end_evaluation(PORTFOLIO, 2, "2026-12-31", market, [])

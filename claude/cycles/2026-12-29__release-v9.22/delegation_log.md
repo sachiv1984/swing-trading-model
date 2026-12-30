@@ -32,3 +32,17 @@ Last Updated: 2026-12-29
 - **Spec reference:** `docs/ops/ci_pipeline_baseline.md` §13
 - **Unblock criteria:** both names are read back from GitHub's branch protection. Post-merge (BLG-OPS-250, BLG-OPS-230); it does not block the merge.
 - **Status:** Unblocked. Cleared 2026-12-29T21:46:41Z: the owner added both checks; both names read back from GitHub's branch protection
+
+## DEL-20261229-03
+
+- **ST Item:** ST-55 — Align the settings table's live defaults for the fixed strategy columns
+- **EPIC:** EPIC-03
+- **Classification:** delegated_backend (owner database change)
+- **Assigned to:** Data Model & Domain Schema Owner (the user)
+- **GitHub Issue:** #2573
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-03
+- **Delegated at:** 2026-12-29T23:04:53Z
+- **What is needed:** run the Up statement of `data_model.md` DS-52 in the Supabase SQL editor, on staging and then production, then its verification query on each.
+- **Spec reference:** `docs/specs/data_model.md` DS-52
+- **Unblock criteria:** the verification query returns 10, 5.0 and 2.0 on both, and `check_data_model_drift.py` reports no `settings` default mismatch. Post-merge (BLG-SPEC-247); it does not block the merge.
+- **Status:** Open. The owner said on 2026-12-29 that they will run it later

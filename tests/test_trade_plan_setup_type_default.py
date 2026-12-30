@@ -63,7 +63,7 @@ class TestSetupTypeServerSideDefault:
     def test_omitted_setup_type_defaults_to_other(self):
         started, patches = _patched_create()
         try:
-            with patch("routers.trade_plans.create_trade_plan", return_value={"id": "plan-1", **_MINIMAL_BODY, "setup_type": "Other"}) as mock_create:
+            with patch("routers.trade_plans.create_trade_plan", return_value={"id": "00000000-0000-4000-8000-000000000005", **_MINIMAL_BODY, "setup_type": "Other"}) as mock_create:
                 resp = CLIENT.post("/trade-plans", json=_MINIMAL_BODY)
             assert resp.status_code == 201
             mock_create.assert_called_once()
@@ -77,7 +77,7 @@ class TestSetupTypeServerSideDefault:
         started, patches = _patched_create()
         try:
             body = {**_MINIMAL_BODY, "setup_type": None}
-            with patch("routers.trade_plans.create_trade_plan", return_value={"id": "plan-1", **body, "setup_type": "Other"}) as mock_create:
+            with patch("routers.trade_plans.create_trade_plan", return_value={"id": "00000000-0000-4000-8000-000000000005", **body, "setup_type": "Other"}) as mock_create:
                 resp = CLIENT.post("/trade-plans", json=body)
             assert resp.status_code == 201
             _, plan_data = mock_create.call_args.args
@@ -90,7 +90,7 @@ class TestSetupTypeServerSideDefault:
         started, patches = _patched_create()
         try:
             body = {**_MINIMAL_BODY, "setup_type": "Breakout"}
-            with patch("routers.trade_plans.create_trade_plan", return_value={"id": "plan-1", **body}) as mock_create:
+            with patch("routers.trade_plans.create_trade_plan", return_value={"id": "00000000-0000-4000-8000-000000000005", **body}) as mock_create:
                 resp = CLIENT.post("/trade-plans", json=body)
             assert resp.status_code == 201
             _, plan_data = mock_create.call_args.args
@@ -106,7 +106,7 @@ class TestSetupTypeServerSideDefault:
         started, patches = _patched_create()
         try:
             body = {**_MINIMAL_BODY, "setup_type": ""}
-            with patch("routers.trade_plans.create_trade_plan", return_value={"id": "plan-1", **body, "setup_type": "Other"}) as mock_create:
+            with patch("routers.trade_plans.create_trade_plan", return_value={"id": "00000000-0000-4000-8000-000000000005", **body, "setup_type": "Other"}) as mock_create:
                 resp = CLIENT.post("/trade-plans", json=body)
             assert resp.status_code == 201
             _, plan_data = mock_create.call_args.args
@@ -130,8 +130,8 @@ class TestSetupTypePutDoesNotDefault:
     def test_null_setup_type_in_put_body_does_not_touch_existing_value(self):
         with patch("routers.trade_plans.ensure_trade_plans_table"), \
              patch("routers.trade_plans.get_portfolio", return_value={"id": "portfolio-1"}), \
-             patch("routers.trade_plans.update_trade_plan", return_value={"id": "plan-1", "setup_type": "Breakout"}) as mock_update:
-            resp = CLIENT.put("/trade-plans/plan-1", json={"setup_type": None})
+             patch("routers.trade_plans.update_trade_plan", return_value={"id": "00000000-0000-4000-8000-000000000005", "setup_type": "Breakout"}) as mock_update:
+            resp = CLIENT.put("/trade-plans/00000000-0000-4000-8000-000000000005", json={"setup_type": None})
         assert resp.status_code == 200
         mock_update.assert_called_once()
         _, _, update_data = mock_update.call_args.args
@@ -146,8 +146,8 @@ class TestSetupTypePutDoesNotDefault:
         that value passes through untouched -- same as any other field."""
         with patch("routers.trade_plans.ensure_trade_plans_table"), \
              patch("routers.trade_plans.get_portfolio", return_value={"id": "portfolio-1"}), \
-             patch("routers.trade_plans.update_trade_plan", return_value={"id": "plan-1", "setup_type": "Other"}) as mock_update:
-            resp = CLIENT.put("/trade-plans/plan-1", json={"setup_type": "Other"})
+             patch("routers.trade_plans.update_trade_plan", return_value={"id": "00000000-0000-4000-8000-000000000005", "setup_type": "Other"}) as mock_update:
+            resp = CLIENT.put("/trade-plans/00000000-0000-4000-8000-000000000005", json={"setup_type": "Other"})
         assert resp.status_code == 200
         _, _, update_data = mock_update.call_args.args
         assert update_data["setup_type"] == "Other"

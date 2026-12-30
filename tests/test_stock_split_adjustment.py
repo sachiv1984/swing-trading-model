@@ -43,7 +43,7 @@ def _us_position(**overrides):
     """MU: entry_price is stored in GBP (data_model_positions_dictionary.md v0.4),
     fill_price is the native entry, stops are native."""
     base = {
-        "id": "pos-mu", "portfolio_id": "portfolio-1", "ticker": "MU", "market": "US",
+        "id": "00000000-0000-4000-8000-000000000003", "portfolio_id": "portfolio-1", "ticker": "MU", "market": "US",
         "entry_date": DAY_D - timedelta(days=30),
         "entry_price": 160.0, "fill_price": 200.0, "user_fill_price": None, "fx_rate": 1.25,
         "shares": 10.0, "initial_stop": 180.0, "current_stop": 180.0, "previous_stop": None,
@@ -56,7 +56,7 @@ def _us_position(**overrides):
 
 def _uk_position(**overrides):
     base = {
-        "id": "pos-vod", "portfolio_id": "portfolio-1", "ticker": "VOD.L", "market": "UK",
+        "id": "00000000-0000-4000-8000-000000000004", "portfolio_id": "portfolio-1", "ticker": "VOD.L", "market": "UK",
         "entry_date": DAY_D - timedelta(days=30),
         "entry_price": 2.00, "fill_price": 2.00, "user_fill_price": None, "fx_rate": 1.0,
         "shares": 1000.0, "initial_stop": 1.80, "current_stop": 1.80, "previous_stop": None,
@@ -67,13 +67,13 @@ def _uk_position(**overrides):
     return base
 
 
-def _pending(position_id="pos-mu", ratio=2.0, effective=DAY_D):
+def _pending(position_id="00000000-0000-4000-8000-000000000003", ratio=2.0, effective=DAY_D):
     return {"id": "split-1", "position_id": position_id, "ratio": ratio, "effective_date": effective,
             "source": "yahoo", "detected_at": datetime(2026, 11, 23, 22, 30, tzinfo=timezone.utc),
             "confirmed_at": None, "shares_before": None, "shares_after": None}
 
 
-def _confirmed(position_id="pos-mu", ratio=2.0, before=10.0, after=20.0, effective=DAY_D):
+def _confirmed(position_id="00000000-0000-4000-8000-000000000003", ratio=2.0, before=10.0, after=20.0, effective=DAY_D):
     row = _pending(position_id, ratio, effective)
     row.update(confirmed_at=CONFIRMED_AT, shares_before=before, shares_after=after)
     return row
@@ -138,7 +138,7 @@ class TestDetection:
 
     def test_new_split_is_recorded_as_pending_with_ratio_date_and_source(self):
         summary, create = self._run([_us_position()], lambda t, m, since: [{"effective_date": DAY_D, "ratio": 2.0}])
-        create.assert_called_once_with("pos-mu", 2.0, DAY_D, "yahoo")
+        create.assert_called_once_with("00000000-0000-4000-8000-000000000003", 2.0, DAY_D, "yahoo")
         assert summary["detected"] == 1
         assert summary["pending"] == [{"ticker": "MU", "ratio": "2:1", "effective_date": str(DAY_D)}]
 
@@ -148,7 +148,7 @@ class TestDetection:
         assert seen == [("VOD.L", "UK", DAY_D - timedelta(days=30))]
 
     def test_a_split_already_recorded_is_not_recorded_again(self):
-        for row in (_pending("pos-mu"), _confirmed("pos-mu")):
+        for row in (_pending("00000000-0000-4000-8000-000000000003"), _confirmed("00000000-0000-4000-8000-000000000003")):
             pos = adjust_position_for_splits(_us_position(), [row])
             _, create = self._run([pos], lambda t, m, since: [{"effective_date": DAY_D, "ratio": 2.0}])
             create.assert_not_called()
@@ -210,7 +210,7 @@ class TestConfirmedAdjustmentOnRead:
     def test_odd_lot_entry_divides_by_ratio_and_cost_moves(self):
         # 3:2 on 7 shares = 10.5; the user enters 10 (0.5 paid as cash in lieu).
         stored = _uk_position(shares=7.0, entry_price=3.0, fill_price=3.0, total_cost=31.0, fees_paid=10.0, initial_stop=2.7)
-        adjusted = adjust_position_for_splits(stored, [_confirmed("pos-vod", 1.5, 7.0, 10.0)])
+        adjusted = adjust_position_for_splits(stored, [_confirmed("00000000-0000-4000-8000-000000000004", 1.5, 7.0, 10.0)])
         assert adjusted["shares"] == 10.0
         assert adjusted["entry_price"] == pytest.approx(2.0)
         assert adjusted["initial_stop"] == pytest.approx(1.8)
@@ -267,7 +267,7 @@ class TestConfirm:
     def test_rescales_live_stop_and_atr_and_records_share_counts(self):
         result, confirm_db = self._confirm(_with_pending(_us_position(previous_stop=175.0)))
         adj_id, pos_id, before, after, updates = confirm_db.call_args.args
-        assert (adj_id, pos_id, before, after) == ("split-1", "pos-mu", 10.0, 20.0)
+        assert (adj_id, pos_id, before, after) == ("split-1", "00000000-0000-4000-8000-000000000003", 10.0, 20.0)
         # current_price moves with the stop: nothing wrote it while pending.
         assert updates == {"current_stop": 90.0, "previous_stop": 87.5, "atr": 2.0, "current_price": 52.0}
         assert result["shares_after"] == 20.0
@@ -278,14 +278,14 @@ class TestConfirm:
         # 10 stored, 3:1 confirmed (30 shown); sell 10 -> 20 written as 6.6667
         # (DECIMAL(10,4)); re-read must be 20, not 20.0001.
         stored = _uk_position(shares=10.0)
-        adjusted = adjust_position_for_splits(stored, [_confirmed("pos-vod", 3.0, 10.0, 30.0)])
+        adjusted = adjust_position_for_splits(stored, [_confirmed("00000000-0000-4000-8000-000000000004", 3.0, 10.0, 30.0)])
         written = round(stored_units_for_split(adjusted, {"shares": 20.0})["shares"], 4)
         assert written == 6.6667
-        reread = adjust_position_for_splits(dict(stored, shares=written), [_confirmed("pos-vod", 3.0, 10.0, 30.0)])
+        reread = adjust_position_for_splits(dict(stored, shares=written), [_confirmed("00000000-0000-4000-8000-000000000004", 3.0, 10.0, 30.0)])
         assert reread["shares"] == 20.0
 
     def test_fractional_holdings_are_not_snapped(self):
-        adjusted = adjust_position_for_splits(_uk_position(shares=5.125), [_confirmed("pos-vod", 2.0, 5.125, 10.25)])
+        adjusted = adjust_position_for_splits(_uk_position(shares=5.125), [_confirmed("00000000-0000-4000-8000-000000000004", 2.0, 5.125, 10.25)])
         assert adjusted["shares"] == 10.25
 
     def test_entry_fields_are_not_in_the_update(self):
@@ -313,7 +313,7 @@ class TestConfirm:
     def test_nothing_pending_is_a_conflict(self):
         with patch.object(split_service, "get_position_by_id", return_value=_us_position()):
             with pytest.raises(split_service.SplitNotPendingError):
-                split_service.confirm_split("pos-mu")
+                split_service.confirm_split("00000000-0000-4000-8000-000000000003")
 
     def test_already_confirmed_race_is_a_conflict(self):
         with pytest.raises(split_service.SplitNotPendingError):
@@ -399,12 +399,12 @@ class TestNoExitOnDayD(_Patcher):
     def test_risk_off_flag_is_cleared_while_pending(self):
         ps = position_service
         self._patch(ps, "get_portfolio", return_value={"id": "portfolio-1"})
-        self._patch(ps, "get_positions", return_value=[_with_pending(_us_position()), _us_position(id="pos-2")])
+        self._patch(ps, "get_positions", return_value=[_with_pending(_us_position()), _us_position(id="00000000-0000-4000-8000-000000000002")])
         self._patch(ps, "check_market_regime", return_value={"spy_risk_on": False, "ftse_risk_on": True})
         flag = MagicMock()
         with patch("database.update_positions_risk_off_exit", flag):
             result = ps.run_nightly_risk_off_alerts()
-        assert sorted(c.args for c in flag.call_args_list) == [("pos-2", True), ("pos-mu", False)]
+        assert sorted(c.args for c in flag.call_args_list) == [("00000000-0000-4000-8000-000000000002", True), ("00000000-0000-4000-8000-000000000003", False)]
         assert result["us_positions_flagged"] == 1
         assert result["us_positions_cleared"] == 1
 
@@ -414,7 +414,7 @@ class TestNoExitOnDayD(_Patcher):
         self._patch(ps, "get_positions", return_value=[_with_pending(_us_position())])
         trade = self._patch(ps, "create_trade_history")
         with pytest.raises(ValueError, match="waiting for confirmation"):
-            ps.exit_position("pos-mu", exit_price=104.0, exit_fx_rate=1.3)
+            ps.exit_position("00000000-0000-4000-8000-000000000003", exit_price=104.0, exit_fx_rate=1.3)
         trade.assert_not_called()
 
 
@@ -442,8 +442,8 @@ class TestStopAlertSkipsPending:
         assert "_stop_proximity_pct(pos, split_pending_ids)" in loop
         helper = src[src.index("def _stop_proximity_pct("):src.index("def _stop_approach_threshold(")]
         assert 'if str(pos["id"]) in split_pending_ids:' in helper
-        pos = {"id": "pos-1", "current_stop": 99.0, "current_price": 100.0}
-        assert alerts_service._stop_proximity_pct(pos, {"pos-1"}) is None
+        pos = {"id": "00000000-0000-4000-8000-000000000001", "current_stop": 99.0, "current_price": 100.0}
+        assert alerts_service._stop_proximity_pct(pos, {"00000000-0000-4000-8000-000000000001"}) is None
         assert alerts_service._stop_proximity_pct(pos, set()) == 1.0
 
 
@@ -588,7 +588,7 @@ class TestStopTrail:
              patch.object(main, "get_current_price", return_value=live), \
              patch.object(main, "get_live_fx_rate", return_value=fx), \
              patch("database.log_trailing_stop_recommendation"):
-            return CLIENT.get("/positions/pos-mu/stop-trail")
+            return CLIENT.get("/positions/00000000-0000-4000-8000-000000000003/stop-trail")
 
     def test_409_while_a_split_is_pending(self):
         row = dict(_with_pending(_us_position()), trade_plan_id=None, r_target=None)

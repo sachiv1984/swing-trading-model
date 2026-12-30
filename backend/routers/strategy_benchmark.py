@@ -10,6 +10,7 @@ Endpoints:
   GET  /strategy/benchmark/open-positions  — Panel 0 unrealized open positions
 """
 
+import db_pool
 from fastapi import APIRouter, Request, Query
 from fastapi.responses import JSONResponse
 from typing import List, Optional
@@ -68,7 +69,7 @@ class BacktestImportRequest(BaseModel):
 # ---------------------------------------------------------------------------
 
 @router.post("/strategy/benchmark/import")
-async def import_backtest(request: Request, body: BacktestImportRequest):
+def import_backtest(request: Request, body: BacktestImportRequest):
     """Upsert backtest trade records and yearly performance data.
 
     Called by import_backtest.py after parsing production_strategy.py CSV outputs.
@@ -103,7 +104,8 @@ async def import_backtest(request: Request, body: BacktestImportRequest):
 # ---------------------------------------------------------------------------
 
 @router.get("/strategy/benchmark/summary")
-async def get_benchmark_summary(
+@db_pool.shared_reads()
+def get_benchmark_summary(
     request: Request,
     year: Optional[int] = Query(None, description="Filter to a specific entry year; omit for all years"),
     market: Optional[str] = Query(None, description="Filter by market (US, UK, ALL); omit for all"),
@@ -151,7 +153,8 @@ async def get_benchmark_summary(
 # ---------------------------------------------------------------------------
 
 @router.get("/strategy/benchmark/trades")
-async def get_benchmark_trades(
+@db_pool.shared_reads()
+def get_benchmark_trades(
     request: Request,
     year: Optional[int] = Query(None, description="Filter to a specific entry year"),
     market: Optional[str] = Query(None, description="Filter by market (US, UK, ALL)"),
@@ -222,7 +225,8 @@ async def get_benchmark_trades(
 # ---------------------------------------------------------------------------
 
 @router.get("/strategy/benchmark/open-positions")
-async def get_benchmark_open_positions(
+@db_pool.shared_reads()
+def get_benchmark_open_positions(
     request: Request,
     market: Optional[str] = Query(None, description="Filter by market (US, UK, ALL); omit for all"),
 ):

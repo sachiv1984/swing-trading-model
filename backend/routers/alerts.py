@@ -10,6 +10,7 @@ IMPORTANT — router ordering constraint (spec §Router ordering constraint):
 Contract: docs/specs/api_contracts/alerts_endpoints.md v0.1
 """
 
+import db_pool
 from fastapi import APIRouter, BackgroundTasks, Body, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
@@ -335,6 +336,7 @@ def evaluate_alerts_endpoint(background_tasks: BackgroundTasks):
 
 
 @router.get("/alerts/history")
+@db_pool.shared_reads()
 def get_alert_history_endpoint(last_n_days: Optional[int] = None, last_n_records: Optional[int] = None):
     """
     Return alert evaluation history, newest first.
@@ -363,6 +365,7 @@ def get_alert_history_endpoint(last_n_days: Optional[int] = None, last_n_records
 # ---------------------------------------------------------------------------
 
 @router.get("/notifications")
+@db_pool.shared_reads()
 def get_notifications_endpoint(page: int = 1, since_days: Optional[int] = None, read: Optional[bool] = None):
     """
     Return notification feed, newest first, paginated (50/page).
