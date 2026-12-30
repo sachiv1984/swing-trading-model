@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.94
-**Last Updated:** 2026-12-30 (ST-75, EPIC-05, v9.22, BLG-OPS-247 — DS-18: the 90-day purge runs daily); prior — 2026-12-30 (ST-55, EPIC-03, v9.22, BLG-SPEC-247: DS-52 confirmed on staging and production; §6 live-defaults note removed); prior — 2026-12-29 (EPIC-03, v9.22 — ST-41, BLG-BE-261: DS-39 gains `markets_measured` and `evaluated_market`; ST-53, BLG-BE-210: US lifecycle states from v9.12 to v9.16 are a known issue; ST-54, BLG-BE-212: `entry_delta_pct` described as built; ST-55, BLG-SPEC-247: DS-52 aligns three `settings` defaults); prior history retained — see prior entries in version control
+**Version:** 2.95
+**Last Updated:** 2026-12-30 (ST-117, EPIC-08, v9.22, BLG-SPEC-251 — the roadmap gate query deviation is marked resolved; ST-116 — story IDs moved out of four headings; no schema change); prior — 2026-12-30 (ST-75, EPIC-05, v9.22, BLG-OPS-247 — DS-18: the 90-day purge runs daily); prior — 2026-12-30 (ST-55, EPIC-03, v9.22, BLG-SPEC-247: DS-52 confirmed on staging and production; §6 live-defaults note removed); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -1212,7 +1212,7 @@ In both cases the link is written only if a matching plan is found and its `posi
 - `position_id` is nullable by design: a plan can be drafted before any position exists (`status = 'draft'`), and plans never tied to an actual trade (abandoned, exploratory) are expected to remain unlinked indefinitely.
 - The 11 `trade_plans` rows created before the `BLG-BE-46` fix (v6.8) have `position_id = NULL` and were **not backfilled** — a ticker/date-proximity match against `trade_history` was assessed at the time and judged unreliable (decision recorded in `claude/cycles/2026-07-08__release-v6.8/qa_evidence_EPIC-01.md` and `lessons_learnt_closure.md` LP-12). These rows remain permanently unlinked; only trade plans created after the v6.8 fix accrue toward SI-02's linked-trade-plan count.
 
-### Migration approach: forward-only, no backfill (ST-02, EPIC-01, v9.4)
+### Migration approach: forward-only, no backfill
 
 **Story:** ST-02 (EPIC-01, v9.4) — `BLG-BE-116`
 
@@ -1232,9 +1232,7 @@ Two approaches exist for handling `trade_plans.position_id` nullability against 
 
 ### Known deviation — roadmap gate query
 
-`current_roadmap.md`'s SI-02 gate condition (1) still counts linked trade plans with `JOIN trade_plans tp ON th.id = tp.position_id`. Per the relationship above, `trade_plans.position_id` holds a `positions.id`, so that query compares unrelated ids and always returns 0. The correct join is `tp.position_id = th.position_id`; joining through `positions` gives the same count.
-
-`docs/specs/metrics/si02_drift_score.md` §2.4 is the canonical definition and carries the corrected query since its v1.4 (2026-12-29). `current_roadmap.md` is outside Sprint Execution's write scope, so `BLG-SPEC-251` tracks replacing the query there.
+**Status: Resolved 2026-12-30** (ST-117, EPIC-08, v9.22, `BLG-SPEC-251`). `current_roadmap.md`'s SI-02 gate condition (1) counted linked trade plans with a join on `trade_history.id`. Per the relationship above, `trade_plans.position_id` holds a `positions.id`, so that query compared unrelated ids and always returned 0. The gate text now carries the query of `docs/specs/metrics/si02_drift_score.md` §2.4, which joins on `tp.position_id = th.position_id`, and marks the earlier readings as wrong-join readings.
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: Accepted — 2026-07-27 (agent-mediated; documentation-only, no schema change, behaviour verified against `backend/services/position_service.py` and `tests/test_position_trade_plan_link.py`)
@@ -2167,7 +2165,9 @@ Reversible: drops the constraint only; no column/table changes to reverse.
 - Data Model & Domain Schema Owner: Accepted — 2026-08-12 (agent-mediated; single new CHECK constraint, `NOT VALID` so no risk to existing rows, no existing column/table structure touched)
 - Product Owner (design + risk acceptance): Accepted — 2026-08-12. Explicitly accepts the `NOT VALID`/going-forward-only design and the disclosed staging-verification gap (`BLG-BE-96`, elevated P1) as a reasonable trade-off, not a silently-ignored risk — full reasoning in `qa_evidence_EPIC-02.md`'s Product Owner Decision block. **This is not the same thing as the PR's merge-gate Product Owner acceptance** (`CLAUDE.md` §2, always-human, satisfied only by an actual human clicking accept on the PR) — that remains outstanding. (This entry briefly and incorrectly stated a bare "Accepted" for the merge-gate sense on 2026-08-11; corrected 2026-08-12 after an independent agent-mediated review of PR #1362 flagged the discrepancy, before being re-recorded here in its narrower, correct sense.)
 
-### Verification note (ST-07, EPIC-02, v8.7, BLG-BE-96 — best-available-proxy execution)
+### Verification note: best-available-proxy execution
+
+**Story:** ST-07 (EPIC-02, v8.7) — `BLG-BE-96`
 
 No new migration. `BLG-BE-96` (ST-07) required staging/production verification of the linkage default and this constraint's live state; staging/live-Postgres access remains unavailable in this sandbox (unchanged since v8.6 — no `DATABASE_URL`, no `psql`, no outbound reachability to a live Postgres host). Product Owner (agent-mediated, 2026-08-12, `sprint_planning_notes.md`) authorised proceeding via best-available proxy rather than deferring again. Findings:
 
@@ -3811,7 +3811,9 @@ Expect 6 columns, none nullable; `idx_momentum_signal_runs_portfolio_date` and t
 - **Live Confirmation — production, read 2026-12-22 and 2026-12-23 (ST-22, v9.21):** 6 columns, none nullable, with the names and types above; `idx_momentum_signal_runs_portfolio_date` and `momentum_signal_runs_pkey` present; the row for 2026-12-04 ranks MRNA, CRL, PAYC, EPAM and PANW, the tickers of that day's signals. Read-only queries through the Supabase MCP connection, with the user's approval. The `evaluated_month_end` column and its unique index (`BLG-BE-251`) are added on the first momentum run after 2026-12-23's deploy, so they were not there yet.
 - **Live Confirmation — staging: open.** Staging has no `momentum_signal_runs` table: `daily-snapshot.yml` runs on production only, so no momentum run has created it. Tracked by `BLG-OPS-212`.
 
-### Addendum — `evaluated_month_end` (v2.79, 2026-12-23, BLG-BE-251)
+### Addendum — `evaluated_month_end` (v2.79, 2026-12-23)
+
+**Story:** `BLG-BE-251`
 
 The month-end job sets this, on the run whose ranking it used, to the month-end it evaluated. NULL means the run was not used for one. The unique index allows one evaluation per portfolio and month-end, so a late job can catch up a missed month-end and a later run cannot evaluate it twice. When one run supplies two month-ends (UK and US last sessions differ; ST-45, v9.21), the job adds a copy of the run's row for the second, because a row holds one.
 
@@ -3826,7 +3828,9 @@ ALTER TABLE momentum_signal_runs DROP COLUMN IF EXISTS evaluated_month_end;
 
 **Verification:** the DS-39 column query then returns 7 columns, of which only `evaluated_month_end` is nullable, and the index query also returns `uq_momentum_signal_runs_month_end`. Existing rows are not backfilled: no past month-end is within the 7-day catch-up window at deploy.
 
-### Addendum — `markets_measured` and `evaluated_market` (v2.91, 2026-12-29, ST-41, BLG-BE-261)
+### Addendum — `markets_measured` and `evaluated_market` (v2.91, 2026-12-29)
+
+**Story:** ST-41 (v9.22) — `BLG-BE-261`
 
 A run whose SPY or FTSE download failed used to look the same as a risk-off market with nothing to rank, so the month-end job could recommend exiting every holding in that market. `markets_measured` lists the markets whose regime the run measured (`US`, `UK`; empty when neither was). A run supplies a ranking only to those markets. NULL, on rows written before v2.91, counts as both.
 
@@ -4509,6 +4513,6 @@ ORDER BY column_name;
 
 ---
 
-**Document Version:** 2.94
+**Document Version:** 2.95
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-30 (EPIC-05, v9.22 — ST-75 (v2.94))
+**Last Review:** 2026-12-30 (EPIC-08, v9.22 — ST-117 (v2.95))

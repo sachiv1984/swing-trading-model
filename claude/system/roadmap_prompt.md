@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 9.43
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — §7.3 reports P3-parked beside the ready-pool gap); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — history rows are computed read-only and appended at STEP 9; the effort-weighted script takes `--window`); prior history retained — see prior entries in version control
+**Version:** 9.44
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-112, ST-119: exclusions re-confirmation check; the §7.1 sustained-failure clause keys on direction, with a 60% limit); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — §7.3 reports P3-parked beside the ready-pool gap); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -173,6 +173,12 @@ Read `.claude_current_state.json`'s `last_scheduled_rebalance_utc`. If this run'
 This is an **advisory, not a hard gate** — it does not halt the run. Record the advisory (fired or not, and elapsed time if fired) under "Recent-Rebalance Recency Advisory" in the run manifest. Gives the invoking user/PO a chance to confirm intent before STEP 0 runs, rather than discovering the collision only after `cycle_id` has already been auto-suffixed.
 
 Does not apply to item-completion-triggered rebalances (`--item-id`) — only `--reason "scheduled"` invocations key off `last_scheduled_rebalance_utc`.
+
+---
+
+#### -1.5.6 Product-Scope Exclusions Re-confirmation (Non-Blocking, BLG-GOV-412)
+
+Run `python3 scripts/check_exclusions_review_due.py`. It reads the next-due cycle count from the latest `docs/product/decisions/*strategic-exclusions-reconfirmation*.md` and prints nothing until it is reached. If it prints a line: record it in the run manifest and put the re-confirmation of the §2 exclusions to the Strategy Rules & System Intent Owner in STEP 5. The new decision record must say "the next is due at **<n>**".
 
 ---
 
@@ -566,7 +572,7 @@ Classify each initiative: **Governance-heavy** (PO, Strategy Owner, Head of Spec
 
 Governance story % = (G + D + P stories from STEP 2.4) ÷ total stories delivered in last 3 cycles × 100, refined per the workload-composition note above when Owner-field data is available. Use story count, not FTE hours — this is a solo-developer context where FTE is not a meaningful unit.
 
-**Aggregation method: pooled, and only pooled (ST-42, BLG-GOV-367, v9.12).** The rolling 3-cycle figure is the sum of G + D + P stories across the 3 cycles ÷ the sum of all their stories × 100, not the mean of the per-cycle percentages. `scripts/compute_rebalance_diagnostics.py` computes it (`method: pooled`). **Take the reading and trend from the script, not decision-log prose (ST-34, BLG-GOV-200, v9.20):** run `python3 scripts/skill_silo_trend.py claude/economics/skill_silo_history.md --changelog docs/product/changelog.md --append <rebalance_id> --date <YYYY-MM-DD>`. It appends this rebalance's pooled reading to the record and prints the reading, its direction from the prior reading and the count of consecutive readings above 40%; record those in `## STEP 8` and `last_skill_silo_rolling_avg` as printed. Every reading in `## STEP 8` and every improving / worsening / unresolved judgement in this section compares pooled readings only. Readings recorded before DL-084 were plain means: compare against the restated pooled figures in the appendix (Part B "Core wording moved at v9.35", STEP 7.1 aggregation method), not the recorded ones.
+**Aggregation method: pooled, and only pooled (ST-42, BLG-GOV-367, v9.12).** The rolling 3-cycle figure is the sum of G + D + P stories across the 3 cycles ÷ the sum of all their stories × 100, not the mean of the per-cycle percentages. `scripts/compute_rebalance_diagnostics.py` computes it (`method: pooled`). **Take the reading and trend from the script, not decision-log prose (ST-34, BLG-GOV-200, v9.20):** run `python3 scripts/skill_silo_trend.py claude/economics/skill_silo_history.md --changelog docs/product/changelog.md --append <rebalance_id> --date <YYYY-MM-DD>`. It appends this rebalance's pooled reading to the record and prints the reading, its direction from the prior reading and the two counts of the sustained-failure clause below; record those in `## STEP 8` and `last_skill_silo_rolling_avg` as printed. Every reading in `## STEP 8` and every improving / worsening / unresolved judgement in this section compares pooled readings only. Readings recorded before DL-084 were plain means: compare against the restated pooled figures in the appendix (Part B "Core wording moved at v9.35", STEP 7.1 aggregation method), not the recorded ones.
 
 **> 40% Ceiling:** Skill-Silo Alert. Scan the backlog for the highest-priority U-classified item with no blockers and within capacity, and present it as a pull-forward candidate; the PO decides. The check is mandatory; record the result in `## STEP 8`. If the alert has fired for 2+ consecutive cycles despite a pull-forward, the PO should consider more than one U-item.
 
@@ -574,7 +580,7 @@ Governance story % = (G + D + P stories from STEP 2.4) ÷ total stories delivere
 
 **Candidate live-status cross-check (v9.7):** confirm the candidate is still open in `backlog.md` (not archived or `✅ COMPLETE`, including by a `groom backlog`/post-ship action earlier this session); otherwise name the next-highest-priority ungated U-item.
 
-**Mandatory pull-forward on sustained failure (v8.3):** if the rolling 3-cycle Skill-Silo average has worsened or remained unresolved for 3 or more consecutive readings, the Product Owner must commit **at least 2 build-and-ship-shaped U-items** at the next release (acceptance criteria require a shipped, user-visible change; an audit/investigation-shaped story does not count even if labelled user-facing — same content test as STEP 2.4). **Definition (v9.35, Head of Specs Team ruling `ESC-RB-20261008-01`):** a reading counts as "worsened or remained unresolved" when the pooled rolling average is above the 40% ceiling at that reading, whatever its direction from the prior reading. Only a reading at or below 40% resets the consecutive count. The script's consecutive count is that count.
+**Mandatory pull-forward on sustained failure (v8.3; keyed on direction, with a limit, by the ruling of 2026-12-30, BLG-GOV-440):** the Product Owner must commit **at least 2 build-and-ship-shaped U-items** at the next release (acceptance criteria require a shipped, user-visible change; an audit/investigation-shaped story does not count even if labelled user-facing — same content test as STEP 2.4) after 3 or more consecutive pooled readings that are each **either** (a) above 40% and not at least 1 point below the prior reading, **or** (b) above 60%, whatever the direction. Count (a) and (b) separately: 3 of one kind trigger the clause. A reading that does not meet a condition resets that count. The script prints both counts and whether the clause applies. This replaces the `ESC-RB-20261008-01` definition, under which any reading above 40% counted. The 40% alert above is unchanged. Ruling: appendix Part B §STEP 7.1.
 
 **Optional acceleration (ST-25, v9.9, BLG-GOV-352):** the same script gives the U/G/D/P-proxy Governance story %. It does not apply the Owner-field refinement; when that refinement is in use, the manual procedure is authoritative and the script output is the proxy baseline only.
 

@@ -5,14 +5,15 @@
 **Governance alignment:** Head of Specs Team (documentation lifecycle, document classes, headers, naming conventions); Frontend Specifications & UX Documentation Owner (canonical source of truth for all UI behaviour)
 **Scope:** Producing precise, complete prompts for the Base44 code generation platform to implement frontend changes; reviewing and integrating Base44-generated code into the codebase
 **Status:** Canonical
-**Version:** 1.4
-**Last Updated:** 2026-09-10 (ST-25, BLG-GOV-181, EPIC-05, v9.3 — §5 Integration Rules rule 2 now references base44_prompt_template_library.md §17's Regeneration Diff Checklist for component regenerations); prior — 2026-07-02
+**Version:** 1.5
+**Last Updated:** 2026-12-30 (ST-109, BLG-GOV-416, EPIC-08, v9.22 — §7 requires the `**Story:**` header line; §12 lists the Base44 prompt file field); prior — 2026-09-10 (ST-25, BLG-GOV-181, EPIC-05, v9.3 — §5 Integration Rules rule 2 now references base44_prompt_template_library.md §17's Regeneration Diff Checklist for component regenerations); prior — 2026-07-02
 **Version history index:** `docs/specs/frontend/base44_prompt_changelog.md` (ST-24, BLG-GOV-180, v9.3) indexes this Changelog alongside `docs/specs/frontend/base44_prompt_template_library.md`'s own Change Log — the two documents together cover Base44 prompt versioning; that index explains which governs which kind of change.
 
 ### Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.5 | 2026-12-30 | ST-109 (BLG-GOV-416, EPIC-08, v9.22): §7 — a filed prompt carries a `**Story:**` header line; §12 — the `Base44 prompt file` delegation field added. |
 | 1.4 | 2026-09-10 | ST-25 (BLG-GOV-181, EPIC-05, v9.3): §5 Integration Rules rule 2 now references `base44_prompt_template_library.md` §17's Regeneration Diff Checklist for component regenerations — closes the AC gap that the checklist existed (added v9.2) but was never referenced from this charter. |
 | 1.3 | 2026-07-02 | Added Playwright strict-mode advisory to Section 3 "6. Expected outcome" — require Base44 to add a unique `data-testid` and state its exact value in the prompt when a generated element could match more than one Playwright locator. Resolves FI-P3-01 (2nd recurrence, v6.1/v6.2), folded into BLG-GOV-152 (v6.4 ST-06) per Head of Specs Team re-targeting decision. |
 | 1.2 | 2026-03-06 | Added Section 12 (Delegation Requirements) — mandatory "Target branch" field for delegation records. Immediate lessons learnt action from 2026-03-04__release-v1.8 friction item 1 (EX-LL): ST-03 committed to main bypassing EPIC branch due to missing "Target branch" field in delegation. |
@@ -135,6 +136,8 @@ Every Base44 prompt that produces integrated code must be filed at:
 
 `docs/frontend/prompts/{feature-slug}-{version}.md`
 
+Its header block must carry a `**Story:** ST-xx (BLG-xx, EPIC-xx, vX.Y)` line. A regenerated prompt (`-v2`, `-v3`, …) names the story that asked for the regeneration. When the prompt is filed, set `**Base44 prompt file:**` in the delegation record to its path, so that each points to the other.
+
 The filed prompt is the record of what was asked. If the generated code needs to be regenerated in future (e.g. after a refactor), the prompt is the starting point.
 
 ---
@@ -211,6 +214,7 @@ When the Sprint Execution Engine (PMO Lead) creates a delegation record to this 
 | Target branch | `exec/<cycle_id>/EPIC-xx` | The exact branch name; commits must go here, not to `main` |
 | Commit format | `[EPIC-xx][ST-xx] <imperative description>` | Must appear in every commit message |
 | Spec reference | Path to canonical spec | The spec section governing this change |
+| Base44 prompt file | `docs/frontend/prompts/{feature-slug}-{version}.md` | Reads `pending — not yet filed` until the prompt is filed (§7). Schema: `shared_standards.md` §16.3 |
 
 **Target branch is non-negotiable.** All commits for a delegated frontend item must go to the designated EPIC branch. Direct commits to `main` bypass the PR review gate and break the EPIC-per-PR governance model. If no target branch is specified in the delegation record, request it before beginning work.
 

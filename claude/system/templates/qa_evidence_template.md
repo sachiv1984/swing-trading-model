@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.21
-**Last Updated:** 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — Part 1 "Scenarios run" names every `test_scenarios` path or a full-suite CI run ID (LL-v9.20-P4-01)); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-35, BLG-GOV-201 — split into Part 1, a log skeleton with only EPIC-specific fields, and Part 2, the guidance logs cite instead of repeating; guidance text moved unchanged); prior — 2026-12-17 (post-ship closure `2026-12-10__release-v9.19` STEP 8 — Result column note: a story whose only open ACs are seal-marked post-merge is graded `Pass`, with no qualifier (LL-v9.19-P4-01)); prior history retained — see prior entries in version control
+**Version:** 1.22
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-99, ST-104, ST-105: §25 sign-off line, row style, fixed words for a criterion not met as written); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — Part 1 "Scenarios run" names every `test_scenarios` path or a full-suite CI run ID (LL-v9.20-P4-01)); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-35, BLG-GOV-201 — split into Part 1, a log skeleton with only EPIC-specific fields, and Part 2, the guidance logs cite instead of repeating; guidance text moved unchanged); prior history retained — see prior entries in version control
 
 # QA Evidence Template
 
@@ -40,6 +40,7 @@ Last Updated: <date>
 - [ ] Regression areas checked
 - [ ] Direct URL construction (not via api.*) exposes its URL-base variable: <N/A or confirmed>
 - [ ] Strategy values checked: <N/A — no stop/grace/ATR/exit/sizing logic touched, or ST-xx — §n>
+- [ ] §25 checks (`shared_standards.md` §25): <`25.1: …`, `25.2: …`, `25.3: …` for each that applies, or `§25: not applicable`>
 - [ ] Autonomous class (BLG-GOV-19, only when used): C1 all stories autonomous, no live interaction ✓ · C2 AC verifiable by code review and tests ✓ · C3 no `src/pages`/`src/components` change ✓ · C4 signer ✓
 - Signed off by: <exact format from Part 2, Sign-Off Rules>
 - Date: <YYYY-MM-DD, non-blank before the PR opens>
@@ -81,13 +82,28 @@ The consolidation block is everything in Part 1 above `## DoQ Sign-Off`: EPIC, c
 
 > **Wording-only AC exception citation (ST-15, EPIC-03, v9.2, BLG-QA-109):** When an individual AC is wording-only (text content, no visual rendering/colour/layout claim) and its `Result` is marked `Pass` on the strength of code review alone rather than Playwright coverage or a recorded staging run, name the exception explicitly rather than leaving the evidence column silent on why no staging/Playwright evidence is attached — e.g. `"Pass — text/data-source-only change, no rendered-output difference; verified by code review per CLAUDE.md §2's FI-P3-02 exception."` This mirrors phrasing already used ad hoc in prior EPICs (e.g. `qa_evidence_EPIC-02.md`, `2026-08-05__release-v8.3`) before this note existed to standardise it. **This is narrower than, and independent of, the BLG-GOV-19 Autonomous Class block below:** FI-P3-02 applies per-AC, inside a story that may otherwise contain visual/layout/interaction ACs still requiring Playwright or staging evidence — it does not exempt the rest of that story's or EPIC's observable ACs, and does not by itself make the EPIC eligible for the Autonomous Class Sign-Off Block (Criterion 3's frontend-file detection rule still applies independently). Any AC involving visual rendering, colour, layout, or interaction timing is never eligible for this substitution, regardless of how small the change looks.
 
+### Row Style
+
+One story, one short row (BLG-GOV-436). "What was built" is one line and the commit. The acceptance criteria column gives, for each AC, a pointer to its evidence: a test name, a run ID, or "met (read back)". It is not a narrative: how the work was done belongs in the commit message, and a finding belongs in `Comments` or a backlog item.
+
+- **Good:** `| ST-41 | data_model.md DS-39 | Failed index downloads no longer count as a ranking. a1b2c3d4 | AC 1: test_failed_download_is_not_valid. AC 2: met (read back) | Pass | None |`
+- **Bad:** `| ST-41 | data_model.md | We first looked at how the ranking was stored and found that the download could fail without an error. After trying two approaches we … (600 characters) | All criteria are met, as described above | Pass | None |`
+
+`python3 scripts/report_qa_log_size.py claude/cycles/<cycle_id>` prints bytes per story for each log and compares the cycle with v9.19 (target: at least 30% fewer). It is advisory; run it before sign-off and shorten a log that it marks.
+
+### Criteria Not Met as Written
+
+When an AC is not met, is met only in part, or is met in another form than its text says, use these words, so that the close finds it (`execution_prompt_appendix.md` §5.1 row 4):
+- before sign-off: grade the row `Pass_with_deviation` (or `Fail`) and start the `Deviations` cell with `AC <n>`;
+- after the merge, in a post-merge line: `- **ST-xx AC <n>: not met as written.** <what is true instead>. Ruling: <who, date, decision>. Tracker: <ID or none>`.
+
 **QA test coverage** carries three fields: scenarios run, regression areas checked, and known deviations.
 
 > **Wording note (ST-24, EPIC-06, v8.6, BLG-GOV-296):** the line above reads "Known deviations" (checks performed), not "Known deviations filed" — `execution_state.json`'s per-story `deviations_filed: true` means the deviation *check* completed, not that a deviation was necessarily found/filed (see `shared_standards.md` §16.15). Using "None found — all deviation checks completed" instead of a bare "Known deviations filed: None" avoids reading as contradictory next to every story row's `deviations_filed: true`.
 
 ### Standard Sign-Off Block
 
-The DoQ sign-off in Part 1 is the standard block. The three checkboxes Delivery Verification STEP 2.3 counts are the first three; the URL-base and Strategy values lines are conditional and are never deleted (write N/A).
+The DoQ sign-off in Part 1 is the standard block. The three checkboxes Delivery Verification STEP 2.3 counts are the first three; the URL-base, Strategy values and §25 lines are conditional and are never deleted (write N/A, or `§25: not applicable`).
 
 **Sign-Off Rules**
 

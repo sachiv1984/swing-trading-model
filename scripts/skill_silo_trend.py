@@ -9,9 +9,14 @@ pooled rolling 3-cycle governance share, with its counts) and prints:
   - the latest reading: pooled % over its 3-cycle window, and its counts
   - its direction from the prior reading (improved / worsened / unchanged)
   - the consecutive above-ceiling count: how many readings in a row, newest
-    backwards, sit above the 40% ceiling. Under §7.1's v9.35 definition each
-    such reading counts as "worsened or remained unresolved", so a count of 3
-    or more triggers the sustained-failure clause (>= 2 build-and-ship U-items)
+    backwards, sit above the 40% ceiling (information only)
+  - the two counts of the sustained-failure clause (>= 2 build-and-ship
+    U-items), as ruled on 2026-12-30 (ST-119, BLG-GOV-440). A count of 3 or
+    more in either triggers it:
+      not improving: above 40% and less than 1 point below the prior reading
+      above the limit: above 60%, whatever its direction
+    The record's first reading has no prior one, so it never counts as not
+    improving
 
 The rolling figure is the reading itself, pooled over 3 cycles (§7.1, ST-42).
 Readings are never averaged with each other: their windows overlap, so a mean
@@ -50,6 +55,8 @@ import sys
 from pathlib import Path
 
 CEILING = 40.0
+LIMIT = 60.0
+MIN_IMPROVEMENT = 1.0
 SUSTAINED = 3
 HEADER = "| Rebalance | Date | Window | Governance stories (G+D+P) | Total stories | Pooled % | Source |"
 ROW_RE = re.compile(r"^\|(?!-)(.+)\|\s*$")
@@ -98,11 +105,22 @@ def parse_record(text: str):
     return rows
 
 
+def _run_length(flags):
+    """How many of the newest flags in a row are true."""
+    count = 0
+    for flag in reversed(flags):
+        if not flag:
+            break
+        count += 1
+    return count
+
+
 def trend(rows):
     """The STEP 7.1 trend report for rows (oldest first)."""
     if not rows:
         return {"readings": 0, "latest": None, "prior_pct": None, "direction": None,
-                "consecutive_above_ceiling": 0, "sustained_failure": False, "skill_silo_alert": False,
+                "consecutive_above_ceiling": 0, "consecutive_not_improving": 0,
+                "consecutive_above_limit": 0, "sustained_failure": False, "skill_silo_alert": False,
                 "last_skill_silo_rolling_avg": None, "ceiling": CEILING, "method": "pooled"}
     latest = rows[-1]
     direction = None
@@ -110,18 +128,21 @@ def trend(rows):
         prior = rows[-2]["pooled_pct"]
         direction = ("improved" if latest["pooled_pct"] < prior else
                      "worsened" if latest["pooled_pct"] > prior else "unchanged")
-    count = 0
-    for row in reversed(rows):
-        if row["pooled_pct"] <= CEILING:
-            break
-        count += 1
+    pcts = [row["pooled_pct"] for row in rows]
+    above = _run_length([p > CEILING for p in pcts])
+    # the drop is rounded because 41.2 - 40.2 is not exactly 1.0 in floating point
+    not_improving = _run_length([i > 0 and p > CEILING and round(pcts[i - 1] - p, 1) < MIN_IMPROVEMENT
+                                 for i, p in enumerate(pcts)])
+    above_limit = _run_length([p > LIMIT for p in pcts])
     return {
         "readings": len(rows),
         "latest": latest,
         "prior_pct": rows[-2]["pooled_pct"] if len(rows) > 1 else None,
         "direction": direction,
-        "consecutive_above_ceiling": count,
-        "sustained_failure": count >= SUSTAINED,
+        "consecutive_above_ceiling": above,
+        "consecutive_not_improving": not_improving,
+        "consecutive_above_limit": above_limit,
+        "sustained_failure": max(not_improving, above_limit) >= SUSTAINED,
         "skill_silo_alert": latest["pooled_pct"] > CEILING,
         "last_skill_silo_rolling_avg": round(latest["pooled_pct"] / 100, 3),
         "ceiling": CEILING,
@@ -180,9 +201,10 @@ def render(report, current=None) -> str:
             out.append("  Direction: n/a (only one reading)")
         out.append(f"  last_skill_silo_rolling_avg: {report['last_skill_silo_rolling_avg']} (pooled % / 100)")
         out.append(f"  Consecutive readings above {CEILING:g}%: {report['consecutive_above_ceiling']} "
-                   f"of {report['readings']} recorded"
-                   + (" — sustained-failure clause applies (>= 2 build-and-ship U-items)"
-                      if report["sustained_failure"] else ""))
+                   f"of {report['readings']} recorded")
+        out.append(f"  Sustained-failure clause: {report['consecutive_not_improving']} not improving, "
+                   f"{report['consecutive_above_limit']} above {LIMIT:g}% (either at {SUSTAINED} triggers it) — "
+                   + ("applies: >= 2 build-and-ship U-items" if report["sustained_failure"] else "does not apply"))
     if current is not None:
         out.append(f"  Changelog reading now: {current['pooled_pct']}% pooled "
                    f"({current['governance']}/{current['total']}, {current['window']})")

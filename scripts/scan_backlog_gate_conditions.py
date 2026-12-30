@@ -103,13 +103,12 @@ pool. They are now treated as ungated and counted separately as
 
 Known non-gate dates (ST-36, EPIC-06, v9.13, BLG-GOV-373): some gate
 conditions embed a date that does not govern the gate, such as a counting
-start or a provenance note. BLG-OPS-53 (the v4.0 ship date, 2026-05-22) and
-BLG-FEAT-92 (a 2026-09-03 decision date) were reported as date-lapsed at
-every rebalance from 2026-09-28 to 2026-10-06 and excluded by hand each
-time. KNOWN_NON_GATE_DATES lists those items, each with a reason and a
+start or a provenance note. BLG-FEAT-92 (a 2026-09-03 decision date) was
+reported as date-lapsed at every rebalance from 2026-09-28 to 2026-10-06
+and excluded by hand each time. KNOWN_NON_GATE_DATES lists those items, each with a reason and a
 review date. An entry with a `date` ignores only that date when deciding
-whether the gate has lapsed, so any other date in the same condition
-(BLG-OPS-53's `clears 2026-11-22`) still counts. An entry with `date: None`
+whether the gate has lapsed, so any other date in the same condition (a
+`clears YYYY-MM-DD`) still counts. An entry with `date: None`
 ignores every date in the item's gate, for a gate that has no date of its
 own (BLG-FEAT-92 inherits BLG-FEAT-30's gate, and its provenance notes
 carried three different dates). The entries are reported in their own
@@ -209,12 +208,6 @@ ALREADY_RESOLVED_RE = re.compile(
 # gate. Each needs a reason and a review date. "date": None ignores every
 # date in that item's gate; review the entry by its review_by date.
 KNOWN_NON_GATE_DATES = [
-    {
-        "id": "BLG-OPS-53",
-        "date": "2026-05-22",
-        "reason": "v4.0 ship date: the start of the 6-month claude_audit_log age count, not the gate date",
-        "review_by": "2026-11-22",
-    },
     {
         "id": "BLG-FEAT-92",
         "date": None,

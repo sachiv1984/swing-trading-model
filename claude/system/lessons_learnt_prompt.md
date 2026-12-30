@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.18
-**Last Updated:** 2026-12-22 (AUD-2026-12-22-002, Head of Specs Team ruling, user-directed — §3.7 scope-gap rule: "section" is the top-level STEP; fold suggestions in Recurrence Notes get a closure disposition); prior — 2026-11-03 (AUD-2026-11-03-004 — §3.7 scope-gap recurrence rule: friction tracing to a patch applied in the last 3 cycles is a recurrence; the second gap escalates for a mechanism design review); prior — 2026-10-08 (AUD-2026-10-08-004 — §3.7 gains a row-completeness reconciliation for the prior cycle's Outstanding deferred patches table); prior history retained — see prior entries in version control
+**Version:** 1.19
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103: a batchable patch is queued for post-ship closure); prior — 2026-12-22 (AUD-2026-12-22-002, Head of Specs Team ruling, user-directed — §3.7 scope-gap rule: "section" is the top-level STEP; fold suggestions in Recurrence Notes get a closure disposition); prior — 2026-11-03 (AUD-2026-11-03-004 — §3.7 scope-gap recurrence rule: friction tracing to a patch applied in the last 3 cycles is a recurrence; the second gap escalates for a mechanism design review); prior history retained — see prior entries in version control
 
 ---
 
@@ -24,7 +24,7 @@ Generate a structured, filed lessons learnt record that:
 - Classifies each friction item by type so patterns are visible across cycles
 - Requires a blast radius analysis for every friction item (what breaks if this goes uncaught?)
 - Produces concrete, file-specific process patches — not commentary
-- Classifies every patch as action-now or defer, with Head of Specs Team sign-off required for action-now
+- Classifies every patch as action-now, queued or defer, with Head of Specs Team sign-off required for action-now
 - Records every applied patch in the prompt change log so every prompt version is traceable to its triggering friction
 - Detects recurrence against the prior cycle's lessons learnt
 
@@ -233,7 +233,7 @@ Each phase append uses this structure:
 
 | friction_item | phase | type | classification | action | owner | target_date |
 |---------------|-------|------|----------------|--------|-------|-------------|
-| <description> | Phase 3/4/Amendment | A/B/C/D/E | action-now / defer / decision | <action taken, or change required if deferred> | <role> | <date or cycle ID> |
+| <description> | Phase 3/4/Amendment | A/B/C/D/E | action-now / queued / defer / decision | <action taken, or change required if deferred> | <role> | <date or cycle ID> |
 
 **Recurrence Notes:**
 [Any recurrence items identified for this phase. If none: "None."]
@@ -243,10 +243,10 @@ Each phase append uses this structure:
 - `friction_item`: brief description (one line); enough to identify the friction without the full prose record
 - `phase`: `Phase 3`, `Phase 4`, or `Amendment — <AMD-id>`
 - `type`: exactly one of A–E (Type A through Type E per §5 classification)
-- `classification`: `action-now` (applied this run), `defer` (target owner/cycle required), or `decision` (named authority required). A cycle with zero friction items must not file a placeholder row using any other value (e.g. "monitor") — write "No friction items identified this run" as prose in the Friction Log section instead, per the existing v7.2 Phase 4 precedent. (AUD-2026-07-20-005)
+- `classification`: `action-now` (urgent, applied this run), `queued` (batchable; waits for post-ship closure STEP 8, §6.2), `defer` (target owner/cycle required), or `decision` (named authority required). A cycle with zero friction items must not file a placeholder row using any other value (e.g. "monitor") — write "No friction items identified this run" as prose in the Friction Log section instead, per the existing v7.2 Phase 4 precedent. (AUD-2026-07-20-005)
 - `action`: the specific change made or required — file and section where possible
 - `owner`: role name (required; no owner = escalation to Head of Specs Team)
-- `target_date`: date or cycle ID (required for `defer` and `decision`; `—` for `action-now` already applied)
+- `target_date`: date or cycle ID (required for `defer` and `decision`; `—` for `action-now` already applied; the next post-ship closure for `queued`)
 
 For `action-now` rows: the change must be applied during this run, version-bumped, and logged in `prompt_change_log.md`. Record the log entry reference in the `action` column.
 
@@ -358,6 +358,10 @@ Prior cycle checked: <prior_cycle_id | "None — first cycle" | "File not found"
   - Confirmed by: Head of Specs Team
   - Prompt change log entry: Yes — appended to claude/system/prompt_change_log.md
 
+→ Queued patch (batchable; post-ship closure STEP 8 applies it):
+  - File, Section, Change: <as for an immediate patch, with the exact text>
+  - Queue row: Yes — in claude/system/prompt_patch_queue.md | No — this routine may not write there
+
 → Deferred patch (cannot apply this run):
   - File: <exact file path>
   - Section: <§ reference or "New section required">
@@ -452,16 +456,17 @@ If none: leave table empty (0 rows) — do not omit the section.
 Do not argue whether roadmap outcomes, sprint scope selections, delegation decisions, deviation severity calls, or closure document updates were "right". Focus only on process quality and governance integrity.
 
 **6.2 Every friction item requires a process patch with valid fields**
-Every friction item must have a process patch entry. There are only two valid states:
+Every friction item must have a process patch entry. There are three valid states:
+- **Queued patch:** batchable (`shared_standards.md` §11), so it waits for the next post-ship closure. Requires a row in `claude/system/prompt_patch_queue.md`, or, where this routine may not write there, the file, section and exact change in this record. Owner: Head of Specs Team; target: the next post-ship closure STEP 8. It is not a deferred patch, and the overdue rules do not apply until that closure has passed.
 - **Immediate patch:** applied this run. Requires: file, section, change, version — all four fields. Requires Head of Specs Team explicit confirmation. Requires a prompt change log entry in `claude/system/prompt_change_log.md`.
 - **Deferred patch:** not applied this run. Requires: file, section, change, named owner (role), target date — all five fields. A deferred patch missing owner or target date is not a valid deferred patch.
 
-"We should improve X" with no file and section is not a valid entry in either category. It is an escalation to the Head of Specs Team. Record it under Escalations.
+"We should improve X" with no file and section is not a valid entry in any of them. It is an escalation to the Head of Specs Team. Record it under Escalations.
 
 A deferred patch with no named owner is an escalation. A deferred patch with no target date is an escalation. Record both under Escalations, not in the outstanding deferred patches table.
 
 **6.3 Apply immediate patches now — with sign-off**
-If a friction point can be resolved by updating a template or governance prompt during this run: apply the change immediately, but only after the Head of Specs Team explicitly confirms the patch. Lifecycle compliance is required:
+If a friction point can be resolved by updating a template or governance prompt, first classify the patch (`shared_standards.md` §11). Queue a batchable one. Apply an urgent one now, but only after the Head of Specs Team explicitly confirms it. Post-ship closure applies both kinds, because it is the batch step. Lifecycle compliance is required:
 - correct owner
 - correct status
 - version increment when meaning changes

@@ -15,23 +15,30 @@ such items reached sprint close without one. This check fails when all hold:
     executing belongs to it unless it says otherwise;
   - no `P1/P2 found ...` line (or the list or table under it) in a
     `## Merge Gate Confirmations` section of that cycle's qa_evidence_EPIC-*.md
-    names its ID.
+    says of that ID either that it was accepted, by the Product Owner and the
+    Director of Quality, with a date, or that it is fixed (ST-98, BLG-GOV-449).
 
 Override, for an item filed before its QA evidence log exists: add this line to
-the item, then add the row when the log is created (STEP 5.3 still checks it):
+the item, then add the row when the log is created (STEP 5.1 row 6 still checks it):
     **Merge Gate row pending:** YYYY-MM-DD - <why there is no row yet>
 
 It applies only while the cycle's status is `Executing`. After sprint close,
 Delivery Verification section 7 takes the acceptance, and Post-Ship Closure
 files process items that are not found defects.
 
-It checks that the ID is named there, not that both acceptances are
-written there: a person still reads the row.
+How a statement is matched to an ID: a sentence is about the first ID it names,
+plus any joined to it by commas or "and" (`BLG-A (P2) and BLG-B (P2): accepted
+by ...`); a sentence that names no ID, or that starts with "Accepted" or
+"Fixed", is about the sentence before it. An ID mentioned later in a sentence
+gets nothing from it. A table row is about the ID in its first cell, and its
+column headings count ("PO acceptance", "DoQ acceptance").
+
+It reads the words, not whether they are true: a person still reads the row.
 
 Usage:
   python3 scripts/check_p1p2_acceptance.py --staged          (pre-commit: index against HEAD)
   python3 scripts/check_p1p2_acceptance.py --base <git ref>  (CI: HEAD against its merge base with the ref)
-Exit 0 = pass; 1 = an item with no acceptance row; 2 = the git ref cannot be read.
+Exit 0 = pass; 1 = an item with no complete acceptance; 2 = the git ref cannot be read.
 """
 import argparse
 import json
@@ -53,6 +60,28 @@ DOC_VERSION = re.compile(r"\.[a-z]{2,5}`?[ \t]+v\d+(?:\.\d+)+")
 VERSION = re.compile(r"\bv\d+(?:\.\d+)+")
 BLG = re.compile(r"\bBLG-[A-Z]+-[A-Z]?\d+\b")
 ROW = re.compile(r"^(\s*)(?:[-*]\s+)?\**P1/P2 found[^:]*:\**\s*(.*)$")
+PARENS = re.compile(r"\([^()]*\)")
+# The first ID of a sentence and any joined to it by commas or "and", each with an optional "(...)" after it.
+SUBJECT = re.compile(rf"{BLG.pattern}(?:(?:\s*\([^()]*\))?(?:,?\s+and\s+|,\s+){BLG.pattern})*")
+SENTENCE = re.compile(r"(?<=\.)\s+(?=[A-Z(*])|(?<=;)\s+(?=\**BLG-)")
+ACCEPTED = re.compile(r"\baccepted\b", re.IGNORECASE)
+# The defect itself is said to be fixed: the word opens the clause that follows the item's ID, so
+# "found after the login bug was fixed" and "should get fixed in v9.23" are not claims. It is followed by
+# punctuation or a joining word, so "Fixed 2R line is wrong" is not one either.
+FIXED = re.compile(r"[\s*:,.–—-]*(?:(?:and|it|is|was|are|were|has|have|been|now|both|all|also|already|since|later|then|"
+                   r"filed|found)\s+)*(?:fixed|resolved|completed?)\b(?=\W*$|\s*[.,;:()]|\s+(?:in|by|on|here|with|at|"
+                   r"during|before|after|outside|since|and|this)\b)", re.IGNORECASE)
+NEGATED = re.compile(r"(?:\b(?:not|never|cannot|until|unless|once|when|if|be|being|partly|partially)|n't)[ \t]+"
+                     r"(?:\w+[ \t]+){0,2}$", re.IGNORECASE)
+PO = re.compile(r"\bProduct Owner\b|\bPO\b")
+DOQ = re.compile(r"\bDirector of Quality\b|\bDoQ\b")
+DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}")
+# A role that has not decided yet: "Product Owner acceptance pending", "awaiting the Product Owner".
+UNDECIDED_AFTER = re.compile(r"[ \t]*(?:'s[ \t]+)?(?:\w+[ \t]+){0,2}(?:is[ \t]+)?(?:not|never|pending|awaited|outstanding|"
+                             r"undecided|to[ \t]+\w+|still|hasn't|required|needed|missing|declined|refused|rejected)\b",
+                             re.IGNORECASE)
+UNDECIDED_BEFORE = re.compile(r"\b(?:pending|await\w*|needs?|without|waiting[ \t]+(?:for|on)|not(?:[ \t]+yet)?[ \t]+by|"
+                              r"subject[ \t]+to)[ \t]+(?:the[ \t]+)?$", re.IGNORECASE)
 SECTION = re.compile(r"^## Merge Gate Confirmations\b.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
 
 
@@ -75,40 +104,99 @@ def in_scope(source, cycle, releases):
     return names_cycle(source, cycle) or not (CYCLE_ID.search(source) or releases.intersection(VERSION.findall(source)))
 
 
-def accepted_ids(qa_logs):
-    """
-    IDs on a `P1/P2 found ...:` line of a Merge Gate Confirmations section, in the
-    lines indented under it, or in the first cell of the table under it. An ID
-    elsewhere in the section, or after "none", is only a mention.
-    """
-    ids = set()
-    for section in (m.group(0) for log in qa_logs for m in SECTION.finditer(log)):
-        indent = None  # of the open P1/P2 line; None = outside one
-        for line in section.splitlines():
-            row = ROW.match(line)
-            if row:
-                indent = len(row.group(1))
-                if not row.group(2).lower().startswith("none"):
-                    ids.update(BLG.findall(row.group(2)))
-            elif indent is not None and line.strip():
-                if line.lstrip().startswith("|"):
-                    ids.update(BLG.findall(line.strip().strip("|").split("|")[0]))
-                elif len(line) - len(line.lstrip()) > indent:
-                    ids.update(BLG.findall(line))
-                else:
-                    indent = None
+def _says(word, text):
+    """True when text says the word and does not negate it or put it in the future ("not yet accepted", "to be fixed")."""
+    return any(not NEGATED.search(text[:m.start()]) for m in word.finditer(text))
+
+
+def _decided(role, text):
+    """True when text names the role somewhere without saying that its decision is still open."""
+    return any(not UNDECIDED_AFTER.match(text[m.end():]) and not UNDECIDED_BEFORE.search(text[:m.start()])
+               for m in role.finditer(text))
+
+
+def _is_fixed(sentence, subject):
+    """True when a clause about the subject itself opens with "fixed"."""
+    rest = sentence[subject.end():] if subject else sentence
+    rest = PARENS.sub("", rest)
+    return any(FIXED.match(clause) for clause in re.split(r"[:;]\s+", rest))
+
+
+def _missing(clause):
+    """What an acceptance in this clause leaves out; empty when it is complete."""
+    if not _says(ACCEPTED, clause):
+        return ['the word "accepted"']
+    return ([name for name, role in (("the Product Owner", PO), ("the Director of Quality", DOQ))
+             if not _decided(role, clause)] + ([] if DATE.search(clause) else ["a date"]))
+
+
+def _judge(result, ids, clauses, fixed):
+    """Record for each ID the fewest missing parts any of these clauses leaves; none when the text says it is fixed."""
+    def rank(parts):  # no acceptance at all is worse than an incomplete one
+        return any("accepted" in p for p in parts), len(parts)
+
+    missing = [] if fixed else min((_missing(c) for c in clauses), key=rank)
+    for blg in ids:
+        if blg not in result or rank(missing) < rank(result[blg]):
+            result[blg] = missing
+
+
+def _sentences(text, ids, result):
+    """Judge each sentence of a P1/P2 line; returns the IDs the next sentence is about when it names none."""
+    for sentence in SENTENCE.split(text.replace("`", "")):
+        subject = SUBJECT.search(sentence)
+        if re.match(r"\W*(none|no P1)\b", sentence, re.IGNORECASE):
+            ids = []
+            continue
+        if subject and not re.match(r"\W*(accepted|fixed|resolved)\b", sentence, re.IGNORECASE):
+            ids = BLG.findall(PARENS.sub("", subject.group(0)))
+        # "filed 2026-12-23: accepted by ..." - a date before the colon is not the acceptance's.
+        about = None if re.match(r"\W*(accepted|fixed|resolved)\b", sentence, re.IGNORECASE) else subject
+        _judge(result, ids, re.split(r":\s+", sentence), _is_fixed(sentence, about))
     return ids
 
 
+def acceptances(qa_logs):
+    """
+    {id: missing parts} for every ID that a `P1/P2 found ...:` line of a Merge Gate
+    Confirmations section is about, or the lines indented under it, or the table
+    under it. An empty list = accepted or fixed. An ID elsewhere in the section, or
+    after "none", is only a mention.
+    """
+    result = {}
+    for section in (m.group(0) for log in qa_logs for m in SECTION.finditer(log)):
+        indent, ids, header = None, [], None  # indent of the open P1/P2 line; None = outside one
+        for line in section.splitlines():
+            row = ROW.match(line)
+            if row:
+                indent, header = len(row.group(1)), None
+                ids = _sentences(row.group(2), [], result)
+            elif indent is not None and line.strip():
+                if line.lstrip().startswith("|"):
+                    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                    if header is None:
+                        header = cells
+                        continue
+                    accepted = [f"{h} {c}" for h, c in zip(header, cells) if _says(ACCEPTED, c)]
+                    _judge(result, BLG.findall(cells[0]), [", ".join(accepted)],
+                           any(_is_fixed(c, None) for c in cells[1:]))
+                elif len(line) - len(line.lstrip()) > indent:
+                    ids = _sentences(line, ids, result)
+                else:
+                    indent = None
+    return result
+
+
 def unaccepted(new_backlog, known_ids, cycle, qa_logs, releases):
-    """[(id, priority)] of new P0-P2 items for the cycle with no row and no override."""
-    accepted = accepted_ids(qa_logs)
+    """[(id, priority, missing)] of new P0-P2 items for the cycle not accepted, fixed or overridden.
+    missing is None when no row is about the item."""
+    rows = acceptances(qa_logs)
     out = []
     for blg, body in items(new_backlog).items():
         priority, source = PRIORITY.search(body), SOURCE.search(body)
         if (blg not in known_ids and priority and in_scope(source.group(1) if source else "", cycle, releases)
-                and blg not in accepted and not PENDING.search(body)):
-            out.append((blg, priority.group(1)))
+                and rows.get(blg) != [] and not PENDING.search(body)):
+            out.append((blg, priority.group(1), rows.get(blg)))
     return out
 
 
@@ -168,12 +256,15 @@ def main(argv=None):
     known = {blg for rev in [old] + ["MERGE_HEAD"] * merging for path in (BACKLOG, ARCHIVE)
              for blg in items(_show(rev, path))}
     problems = unaccepted(backlog, known, cycle, _qa_logs(new, cycle), _releases(new))
-    for blg, priority in problems:
-        print(f"[P1/P2 acceptance] {blg} ({priority}) is new for {cycle} and no Merge Gate row names it. Add it to "
-              f"the 'P1/P2 found defects' line under '## Merge Gate Confirmations' in the finding EPIC's "
-              f"claude/cycles/{cycle}/qa_evidence_EPIC-xx.md, with the Product Owner and Director of Quality "
-              "acceptance and why. If that log does not exist yet, add this line to the item: "
-              "**Merge Gate row pending:** YYYY-MM-DD - <reason>", file=sys.stderr)
+    for blg, priority, missing in problems:
+        why = ("no Merge Gate row is about it" if missing is None
+               else f"its Merge Gate row does not say it is fixed, and the acceptance is missing {', '.join(missing)}")
+        print(f"[P1/P2 acceptance] {blg} ({priority}) is new for {cycle} and {why}. On the 'P1/P2 found defects' "
+              f"line under '## Merge Gate Confirmations' in the finding EPIC's "
+              f"claude/cycles/{cycle}/qa_evidence_EPIC-xx.md, write '{blg} ({priority}): accepted by the Product "
+              "Owner and Director of Quality, YYYY-MM-DD, <why>', or '... fixed in <commit>'. If that log does not "
+              "exist yet, add this line to the item: **Merge Gate row pending:** YYYY-MM-DD - <reason>",
+              file=sys.stderr)
     return 1 if problems else 0
 
 

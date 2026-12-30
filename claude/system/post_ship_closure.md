@@ -1,11 +1,10 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.60
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65, BLG-GOV-447 — new STEP 12.9, CI check review); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — archive file staged at STEP 13); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-88, BLG-GOV-394 — new STEP 12.8 appends the closed cycle's role-share row); prior history retained — see prior entries in version control
+**Version:** 2.61
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-103, ST-106, ST-114: commit counts, prompt patch batch step, escalations carried before a banner, arc-close velocity report); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65, BLG-GOV-447 — new STEP 12.9, CI check review); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — archive file staged at STEP 13); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/post_ship_closure_appendix.md` — the full wording of the parts cited as "appendix §…". §5.1 and §6 are mandatory reading when their condition is met; the rest is background. Where the two differ, this file governs.
-**Process Reference:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); this prompt is the sole authority for the Post-Ship Closure Engine.
 
 ---
 
@@ -114,6 +113,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 - `docs/specs/Specs_Index.md` (mark resolved items; add new gaps identified during delivery)
 - Templates and prompt files where a lessons learnt action specifies an immediate fix (version bump required)
 - `claude/cycles/<cycle_id>/lessons_learnt_closure.md` (create via STEP 8.5)
+- `docs/governance/arc_velocity_report_arc<N>.md` (STEP 2 item 5b, arc close only)
 - `claude/cycles/<cycle_id>/closure_record.md` (create at close)
 - `claude/cycles/<cycle_id>/closure_state.json` (create at STEP 0; update at batch checkpoints)
 - `.claude_current_state.json` (status update only)
@@ -333,10 +333,11 @@ Update `claude/roadmap/current_roadmap.md`:
 4. Update the "Next planned release" header to the next version (if known; leave as `[TBD]` if not).
 5. If the release contained P0/P1 quality gate items (confirmed in `verification_report.md`): mark those complete within their roadmap section.
 5a. **Programme phase rows with an open remainder (LL-v9.17-Release-01, applied v9.17 post-ship closure):** when this step marks a programme-plan phase shipped while one of its items stays open under STEP 3.1 case (i), write the row as "✅ shipped except `<item>`", and add any item that remainder waits on to the row's item list, not only its prose.
+5b. **Arc close (BLG-GOV-415):** when this step completes an arc's last release, run `python3 scripts/arc_velocity_report.py --arc "Arc <N>" --from <first release> --to <last release>`, write its output to `docs/governance/arc_velocity_report_arc<N>.md` (model: that folder's Arc 2 report). Run it after STEP 6 has added this cycle's velocity row.
 6. Update the release summary table if present.
 7. Update `Last Updated` to today's date.
 
-**Note (STEP 2 / STEP 11 boundary):** Do not write a `*RA:<release> retired — see roadmap_archive.md...*` annotation line at this step, even though prior cycles' roadmap entries show one immediately adjacent to the Current Version section. That line is written by STEP 11 (`roadmap_management_prompt.md`, invoked later in this same routine) when the item is actually archived — it does not yet exist at STEP 2. Writing it here records an archival that has not happened.
+**STEP 2 / STEP 11 boundary:** do not write an `*RA:<release> retired …*` annotation here. STEP 11 writes it when the item is archived.
 
 **Failure condition (hard gate in `strict` mode; flag in `standard`):** Roadmap entry still shows Planned or In Progress after this step. Stale roadmap status will cause Phase 1 (Roadmap Rebalance) to misread the current state.
 
@@ -356,14 +357,14 @@ For every ST item in `execution_state.json` with status `done` or `merged`:
 - If the item is not in `backlog.md`: record the gap in the closure record (permitted to add a note; do not silently skip).
 - **Split-achievability carve-out (LL-v8.9-P-Closure-01; cases split by BLG-GOV-413, v2.46):** Before marking a backlog item ✅ COMPLETE, check whether the ST item's `execution_state.json` notes record a partial outcome (only part of the item's scope landed), or whether `sprint_close.md`/`verification_report.md` carries an open, carried-forward escalation naming the item. If so, check where each unmet AC is now tracked:
   - **(i) Keep open** when any unmet AC is tracked only by an escalation or only by the source item itself. Leave the status as-is and record the disposition under the closure record's §6 Outstanding Actions, naming the outstanding scope and its tracking escalation/reference. Otherwise STEP 12 (`groom backlog`) could archive the item the same session and drop the escalation from tracking (`BLG-GOV-264`/`ESC-EXEC-20260818-02`, `BLG-GOV-178`/`ESC-EXEC-20260910-01`).
-  - **(ii) Banner the source** when every unmet AC has moved to a named follow-up backlog item filed this cycle: mark it ✅ COMPLETE, naming each follow-up item and the AC it carries, so no AC is tracked twice. Example: `BLG-AI-23` (v9.15 ST-24), whose whole remainder moved to `BLG-AI-27`.
+  - **(ii) Banner the source** when every unmet AC has moved to a named follow-up backlog item filed this cycle, **and every open escalation that names the source is carried over first (BLG-GOV-417):** the follow-up item that takes its AC cites the escalation ID, or the escalation's `open_escalations` entry names the follow-up. If one is not carried over, case (i) applies. Then mark it ✅ COMPLETE, naming each follow-up item and the AC it carries, so no AC is tracked twice. Example: `BLG-AI-23` (v9.15 ST-24), whose whole remainder moved to `BLG-AI-27`.
   - If follow-up items cover only some unmet ACs, case (i) applies; record which ACs they cover.
   - **Owner ruling (LL-v9.20-Closure-01):** where the source item's owner has recorded a dated ruling to keep it open until a follow-up ships, follow the ruling: apply case (i), and name the follow-up in the remainder note.
-  - **Remainder estimate (LL-v9.17-Release-02, applied v9.17 post-ship closure):** for every item kept open under case (i), add a dated note directly under its `**Effort:**` field giving the estimate for the open remainder only (for example `*Remainder estimate 2026-11-17: ~0.5d (TL-09/TL-10 only), post-ship closure <cycle_id>.*`). Leave the original Effort value in place. Release Planning and `workforce_capacity.md`'s "the item's own day figure wins" rule use this note as the item's day figure.
+  - **Remainder estimate (LL-v9.17-Release-02):** for every item kept open under case (i), add a dated note directly under its `**Effort:**` field with the estimate for the open remainder only, and leave the Effort value in place. Release Planning uses the note as the item's day figure. (Example: appendix §3.1.)
 
 - **Planning-deferred items with no work left (LL-v9.15-Release-02, applied v9.15 post-ship closure):** for every `execution_state.json.deferred_at_planning` entry whose recorded reason is that the item is already met, or is superseded by a story that merged this cycle, add the ✅ COMPLETE banner to its backlog item as well, naming the reason and the superseding story. Otherwise the item re-enters the next Release Planning ready pool (`BLG-GOV-185` precedent). Leave an item open if the deferral was for any other reason.
 
-- **Banner on a Known Deviations backlog reference (LL-v9.16-Closure-01, applied v9.16 post-ship closure):** whenever this step banners an item ✅ COMPLETE without a story that fixed it (a planning-deferred item above, or a split-achievability case (ii) source item), grep `docs/` and `claude/strategy/` for the item ID. If it is the backlog reference of a Known Deviations entry that is still open, record a closure record §6 action for that spec's owner to mark the entry resolved, citing the banner. A story that fixes a deviation updates its spec in the same commit, but a banner touches only `backlog.md`, so nothing else updates the spec.
+- **Banner on a Known Deviations backlog reference (LL-v9.16-Closure-01):** when this step banners an item that no story fixed (a planning-deferred item, or a case (ii) source), grep `docs/` and `claude/strategy/` for its ID. If it is the backlog reference of an open Known Deviations entry, record a closure record §6 action for that spec's owner to mark the entry resolved, citing the banner.
 
 ### 3.2 Confirm Phase 4 additions are present
 
@@ -482,7 +483,7 @@ For each of the following documents, check for stale references to this release'
 
 - `docs/System_status_report.md` — confirmed current by Phase 4, but verify the section for this `cycle_id` reflects the final verified status (not "pending verification"). Correct if needed.
 - `docs/operations/validation_system.md` — check metric counts, expected values, and example outputs. Update any entries that reference "planned" or "backlog" behaviour that has now shipped.
-- `claude/cycles/velocity_metrics.md` — **before appending (AUD-2026-08-21-007):** confirm the document's own `**Last Updated:**` header was actually advanced at the most recent prior append (compare against the table's own most recent row); if it was not, correct the header honestly first (do not fabricate missing intermediate entries). Then append a row for this cycle. Values from `execution_state.json`: Planned = count of ST items at sprint-plan seal; Completed = count of items with `status: done` at post-ship (delegated items that were delivered count as Completed). Update the rolling 6-cycle average. Do not re-derive from cycle artefacts — always write the row here.
+- `claude/cycles/velocity_metrics.md` — **before appending (AUD-2026-08-21-007):** confirm the document's own `**Last Updated:**` header was actually advanced at the most recent prior append (compare against the table's own most recent row); if it was not, correct the header honestly first (do not fabricate missing intermediate entries). Then append a row for this cycle. Values from `execution_state.json`: Planned = count of ST items at sprint-plan seal; Completed = count of items with `status: done` at post-ship (delegated items that were delivered count as Completed). Update the rolling 6-cycle average. Also run `python3 scripts/count_process_commits.py --release v<X.Y>` and append its row to "Process and Code Commits per Release" (BLG-GOV-425).
 
 If other operational documents are referenced in `execution_state.json` spec references: check those too for stale notes.
 
@@ -557,13 +558,15 @@ For each action item in all records, classify it:
 
 **Size budget (ST-23, BLG-GOV-421, v9.18):** stage an immediate change to a `claude/system/` prompt and run `python3 scripts/check_prompt_size_budget.py --staged` before committing it. If it fails, apply `shared_standards.md` §11's headroom rule in the same commit (move an equal amount of rationale or history to the file's changelog or appendix), so no later PR raises the baseline. `.githooks/pre-commit` and a CI run on pushes to `main` repeat the check.
 
+**Batch step for prompt patches (BLG-GOV-427):** this STEP 8 is where batchable patches land (`shared_standards.md` §11). Gather the rows of `claude/system/prompt_patch_queue.md` and the queued and immediate patches of all records above. Group them by file, apply each file's patches together with **one** bump, and remove the applied rows from the queue. Record a patch not applied in `closure_record.md` §6 with its reason. At the end the queue holds only those.
+
 **Existing tracking item (LL-v9.18-Release-02):** when a deferred action is assigned to an existing backlog item, set that item's `Provisional-Target` to the action's target and append the `LL-*` ID to its `**Source:**`, as for a new item, so Release Planning §1.4c step 1a reaches it.
 
 **Filing without reviewing is equivalent to skipping.** Every action item must have a recorded disposition (`immediate`, `deferred`, or `decision_required`) in the closure record. Blank or unreviewed items are non-compliant.
 
-**Same-cycle application (v2.32):** when a Phase 3 or Phase 4 friction item's recommended fix is unambiguous, apply it at this STEP 8. That is the default and needs no justification. Defer only when it needs design input, a named-authority decision or context only the next cycle will have. An item that says it "needs design input" already given in its own recommendation is not deferred.
+**Same-cycle application (v2.32):** apply an unambiguous Phase 3 or Phase 4 fix here. That is the default. Defer only when it needs design input that its own recommendation does not give, a named-authority decision, or context only the next cycle will have.
 
-**No "before `plan release`" deadline on a deferred prompt change (LL-v9.12-Release-01):** Release Planning cannot write `claude/system/`, and no engine with that write scope runs between this closure and the next `plan release`. A deferred action that needs a governance prompt change, given a deadline of "before `plan release`", therefore arrives open and leaves open. For each such action, either apply it at this STEP 8 under the immediate-action rule, or record it in §6 with a backlog item (via `/backlog-add`) and a sprint target. Do not give it a "before `plan release`" deadline.
+**No "before `plan release`" deadline on a deferred prompt change (LL-v9.12-Release-01):** no engine that may write `claude/system/` runs between this closure and the next `plan release`. Apply the change at this STEP 8, or record it in §6 with a backlog item (via `/backlog-add`) and a sprint target.
 
 Produce a consolidated action summary:
 - Immediate actions applied: `N` (list each: document updated, version bumped)
@@ -789,6 +792,8 @@ git add <any template or prompt files updated by lessons learnt actions>
 git add claude/ideas/ideas_register.md
 git add claude/roadmap/role_share_history.md
 git add claude/ideas/ideas_register_archive.md   (if modified or created)
+git add claude/cycles/velocity_metrics.md
+git add claude/system/prompt_patch_queue.md docs/governance/arc_velocity_report_arc*.md (if modified)
 git add claude/cycles/<cycle_id>/lessons_learnt_closure.md
 git add claude/cycles/<cycle_id>/closure_record.md
 git add claude/cycles/<cycle_id>/closure_state.json

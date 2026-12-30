@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T17:31:29Z",
+  "last_updated_utc": "2026-12-30T18:07:20Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -2525,7 +2525,7 @@
     },
     "EPIC-08": {
       "title": "Governance Process and Record Fixes",
-      "status": "not_started",
+      "status": "in_progress",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
       "pr_number": null,
       "pr_status": "none",
@@ -2536,7 +2536,7 @@
         "ST-98": {
           "title": "Make the P1/P2 commit check require a written acceptance, not only the item's ID",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2616,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2552,12 +2552,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-99": {
           "title": "Review sprint close reconciliation as one mechanism, and list every criterion not met as written",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2617,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2573,12 +2573,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-100": {
           "title": "Ask for the first-time-right line before the first code edit, not at commit",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2618,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2594,12 +2594,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-101": {
           "title": "Measure per-story ceremony and reserve sprint capacity for it",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2619,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2615,12 +2615,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-102": {
           "title": "Write each story's routine records in one commit",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2620,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2636,12 +2636,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-103": {
           "title": "Apply non-urgent governance prompt patches in one batch at post-ship closure",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2621,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2657,12 +2657,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-104": {
           "title": "Add the §25 DoQ checks as checkbox lines in the QA evidence template",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2622,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2678,12 +2678,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-105": {
           "title": "QA evidence template: make the row-concision part of the 30% saving enforceable",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2623,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2699,12 +2699,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-106": {
           "title": "Split-achievability case (ii): carry an open escalation onto the follow-up item before bannering the source",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2624,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2720,12 +2720,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-107": {
           "title": "Sprint Execution: a fix that clears a recorded known false positive updates that record in the same commit",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2625,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2741,12 +2741,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-108": {
           "title": "Align Sprint Planning's execution_state.json ownership rule with the sprint-start commit on main",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2626,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2762,12 +2762,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-109": {
           "title": "Add the Base44 prompt file field to the delegation record schema and the Base44 owner charter",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2627,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2783,17 +2783,17 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-110": {
           "title": "Settle whether a non-blocking escalation open 72h halts under the SLA Breach Rule",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2628,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261230-08",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -2804,17 +2804,17 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code. Ruled by the user 2026-12-30 (DEL-20261230-08)."
         },
         "ST-111": {
           "title": "Use one disposition set across the three escalation SLA checks",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2629,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261230-09",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -2825,12 +2825,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code. Ruled by the user 2026-12-30 (DEL-20261230-09)."
         },
         "ST-112": {
           "title": "Give the 10-cycle product-scope exclusions re-confirmation a trigger",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2630,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2846,12 +2846,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-113": {
           "title": "Wire the spec debt aging report into Release Planning §1.1 or `groom backlog`",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2631,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2867,12 +2867,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-114": {
           "title": "Make the arc velocity report an arc-close output and a Release Planning input for arc-boundary cycles",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2632,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2888,17 +2888,17 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-115": {
           "title": "Settle the clash between the no-IDs-in-headings rule and DEV-xxx deviation headings",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2633,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261230-10",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -2909,17 +2909,17 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code. Ruled by the user 2026-12-30 (DEL-20261230-10)."
         },
         "ST-116": {
           "title": "Decide whether data_model.md migration headings may carry their DS-nn identifier",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2634,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261230-10",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -2930,12 +2930,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code. Ruled by the user 2026-12-30 (DEL-20261230-10)."
         },
         "ST-117": {
           "title": "Replace the SI-02 gate query in the roadmap with the corrected join",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2635,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2951,17 +2951,17 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         },
         "ST-118": {
           "title": "Re-rate the 12 gated Arc 5 items held at P1 since 2026-07-28",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2636,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261230-11",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -2972,17 +2972,17 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code. Ruled by the user 2026-12-30 (DEL-20261230-11)."
         },
         "ST-119": {
           "title": "Review whether the 40% Skill-Silo ceiling still discriminates",
           "classification": "delegated_decision",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2637,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
           "commit_sha": null,
-          "delegation_record_id": null,
+          "delegation_record_id": "DEL-20261230-12",
           "blocked_since_utc": null,
           "unblock_criteria": null,
           "completed_utc": null,
@@ -2993,12 +2993,12 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code. Ruled by the user 2026-12-30 (DEL-20261230-12)."
         },
         "ST-120": {
           "title": "Remove the expired BLG-OPS-53 entry from the backlog gate scan's allow-list",
           "classification": "autonomous",
-          "status": "not_started",
+          "status": "in_progress",
           "assigned_to": "engine",
           "github_issue": 2638,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -3014,7 +3014,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 not applicable — governance, tooling or record change; no src/ or backend/ code."
         }
       }
     }
@@ -3142,7 +3142,8 @@
     "EPIC-03: orphaned post-merge commit check run 2026-12-30 after PR #2640 merged; none found.",
     "2026-12-30T09:44:15Z: EPIC-01: CI green at 45554eb5e (Playwright run 52722815416, CI Pytest run 52722815275).",
     "EPIC-01: orphaned post-merge commit check run 2026-12-30 after PR #2641 merged; none found.",
-    "2026-12-30T14:29:28Z: EPIC-06 started on main 2eb1ba227. EPIC-05: orphaned post-merge commit check after PR #2643 merged; none found."
+    "2026-12-30T14:29:28Z: EPIC-06 started on main 2eb1ba227. EPIC-05: orphaned post-merge commit check after PR #2643 merged; none found.",
+    "2026-12-30T18:07:20Z: EPIC-08 started on main 46b91fa21. EPIC-07: orphaned post-merge commit check after PR #2645 merged; none found."
   ],
   "sealed": false,
   "sealed_utc": null

@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Governance Document (Class 6)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — autonomous sign-off limits restored; STEP 8 stages the escalation archive); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — created: STEP 3.2, STEP 4 onward and the full wording of cited rules, moved from `execution_prompt.md` v3.106); prior history retained — see prior entries in version control
+**Version:** 1.2
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-98, ST-99, ST-102: written P1/P2 acceptance, one close reconciliation step, one merge-record commit); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — autonomous sign-off limits restored; STEP 8 stages the escalation archive); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — created: STEP 3.2, STEP 4 onward and the full wording of cited rules, moved from `execution_prompt.md` v3.106); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -130,24 +130,10 @@ A PR may only be merged when **all** of the following are true:
 
 If all conditions pass:
 1. Merge the PR (squash or merge as configured).
-2. Update `execution_state.json`: EPIC `pr_status` = `merged`, `status` = `merged`. In the same write, set every story in that EPIC whose `status` is `done` to `merged` (LL-v9.17-P3-05, applied v9.17 post-ship closure). Apply the same rule at the session-resume merge-gate sync above.
-3. Update `merge_gate.epics_merged`.
-3a0. **Branch checkout before state-sync commits (LL-v6.8-P3-02 — supersedes committing to the EPIC branch post-merge):** Immediately run `git checkout main && git pull origin main` (same branch-check pattern used at session resume, above). Steps 3a and 3b below commit onto `main`, not the just-merged `exec/<cycle_id>/<epic_id>` branch. The orphaned post-merge commit check above stays as the safety net.
-3a. **Persist state before halt (LL-v5.5-EX-02 — third recurrence: v5.3/v5.4/v5.5):** Immediately commit `execution_state.json` on `main` NOW — before outputting the halt message. An uncommitted state write is lost if the session ends, requiring stale-state correction on the next resume. Run: `git add claude/cycles/<cycle_id>/execution_state.json && git commit -m "[EPIC-xx] Persist merged state before session close" && git push origin main`. This is a hard requirement; the halt message must not be the last action in the session if execution_state.json is unstaged.
+3a0. **Branch checkout before state-sync commits (LL-v6.8-P3-02 — supersedes committing to the EPIC branch post-merge):** Immediately run `git checkout main && git pull origin main` (same branch-check pattern used at session resume, above). Step 3a below commits onto `main`, not the just-merged `exec/<cycle_id>/<epic_id>` branch. The orphaned post-merge commit check above stays as the safety net.
+3a. **One merge-record commit before the halt (BLG-GOV-426; LL-v5.5-EX-02, AUD-2026-06-22-002):** write the QA sign-off, Product Owner acceptance and P1/P2 lines of `## Merge Gate Confirmations` in `qa_evidence_EPIC-xx.md`, then run `python3 scripts/write_story_records.py claude/cycles/<cycle_id> --merged EPIC-xx --pr <n> --merged-by "<who>"` (who merged: the user, or Claude Code at the user's request). It writes the rest from the PR record: the EPIC's `status` and `pr_status`, every `done` story to `merged`, `merge_gate`, the `Merge:` line and the escalation mirror. Commit all of it together with any other `claude/` file changed for this EPIC (check `git status --short`), as `[EPIC-xx] Record the merge of PR #<n>`, and push `main`. Do this before the halt message; an uncommitted write is lost if the session ends. The session-resume sync above uses the same command.
 
-> **Same-step self-verification read-back (LL-v9.2-P3-01, v3.74):** Immediately after the persist commit above, run `gh pr view <pr_number> --json state` and re-read `execution_state.json`'s own `pr_status`/`status` fields for this EPIC — confirm both now read `merged` before emitting the halt message.If either field does not read `merged`/`pr_status: merged` after the read-back, do not proceed to the halt message — correct the write first.
-3b. **Pre-halt governance commit (AUD-2026-06-22-002):** Before outputting the halt message, run:
-```
-git status --short
-```
-If any tracked governance files are modified or unstaged — in particular `claude/backlog/backlog.md`, `claude/cycles/<cycle_id>/qa_evidence_EPIC-xx.md`, or any other `claude/` file written during this EPIC's execution — stage and commit them now on `main` (per 3a0 above):
-```
-git add claude/backlog/backlog.md claude/cycles/<cycle_id>/qa_evidence_EPIC-xx.md
-git commit -m "[EPIC-xx] Commit governance file updates before merge halt"
-git push origin main
-```
-Do not leave governance files unstaged. An unstaged backlog.md or qa_evidence file at session close requires `git stash` on next resume and risks stash-pop conflicts. This step fires after step 3a (execution_state.json persist) and before the halt output.
-
+> **Same-step self-verification read-back (LL-v9.2-P3-01, v3.74):** Immediately after the persist commit above, run `gh pr view <pr_number> --json state` and re-read `execution_state.json`'s own `pr_status`/`status` fields for this EPIC — confirm both now read `merged` before emitting the halt message. If either field does not read `merged`/`pr_status: merged` after the read-back, do not proceed to the halt message — correct the write first.
 3c. **Proactive sibling-branch `execution_state.json` sync (structural fix, OA-4 post-ship closure 2026-07-24__release-v7.8):** For every EPIC branch still in `merge_gate.epics_pending` after this merge, propagate this merge's `execution_state.json` change to that branch now, instead of letting every pending branch accumulate an independently-diverging copy until its own eventual merge gate:
 ```
 git checkout exec/<cycle_id>/<epic_id>
@@ -165,9 +151,9 @@ If any condition fails: do not merge. Record which condition is unmet. If QA or 
 
 **The engine may not self-approve a merge.** QA sign-off and Product Owner acceptance are always required and must come from the relevant authority.
 
-**Merge Gate Confirmations section (LL-v9.14-P3-02, applied v9.14 post-ship closure):** Every `qa_evidence_EPIC-xx.md` carries a `## Merge Gate Confirmations` section, written by the time the merge is recorded in `execution_state.json` (step 2 above, or the resume-sync). It names the human Director of Quality QA sign-off and the human Product Owner acceptance (who, where, when), and the merge (who, when, merge commit). If a human merged the PR with no separately recorded QA sign-off or PO acceptance, the section says so in those words; it does not infer a confirmation from the merge. Write it on `main` once the PR has merged (see the merge-gate records note above). **Confirmation by merge (`ESC-CLOSE-20261103-01` ruling, option (a), Head of Specs Team with the Product Owner, agent-mediated per §5.3, user-directed, 2026-11-03):** a PR merge by the human who holds the Director of Quality and Product Owner roles counts as that person's QA sign-off and PO acceptance for the always-human rows. Record it in the section as "QA sign-off and PO acceptance: confirmed by merge — <who>, <when>, merge commit <sha>". An agent-mediated review or sign-off never counts, nor does a merge by anyone who does not hold both roles; in that case the section says no confirmation was recorded, and the gap is a process deviation noted in the QA evidence log. **P1/P2 found defects at the merge gate (LL-v9.16-P3-05, applied v9.16 post-ship closure):** when asking for the human DoQ sign-off and PO acceptance, list every P1 or P2 found defect filed during this EPIC. Record each one's PO and DoQ acceptance and its rationale in this section, so that the STEP 5.3 acceptance-record check only confirms it. The section always carries this P1/P2 line, reading "none" when there are none. **After the merge (LL-v9.19-P3-02):** when a post-merge AC check files a P1 or P2, ask for its PO and DoQ acceptance in that session and add the row to the EPIC's section on `main`. **Checked (BLG-GOV-437):** `scripts/check_p1p2_acceptance.py` (pre-commit and CI) fails a new P0–P2 item whose `**Source:**` names the active cycle until a row here names its ID, or the item carries a dated `**Merge Gate row pending:**` line because the EPIC's log does not exist yet. STEP 5.3 stays the backstop.
+**Merge Gate Confirmations section (LL-v9.14-P3-02, applied v9.14 post-ship closure):** Every `qa_evidence_EPIC-xx.md` carries a `## Merge Gate Confirmations` section, written by the time the merge is recorded in `execution_state.json` (step 3a above, or the resume-sync). It names the human Director of Quality QA sign-off and the human Product Owner acceptance (who, where, when), and the merge (who, when, merge commit). If a human merged the PR with no separately recorded QA sign-off or PO acceptance, the section says so in those words; it does not infer a confirmation from the merge. Write it on `main` once the PR has merged (see the merge-gate records note above). **Confirmation by merge (`ESC-CLOSE-20261103-01` ruling, option (a), Head of Specs Team with the Product Owner, agent-mediated per §5.3, user-directed, 2026-11-03):** a PR merge by the human who holds the Director of Quality and Product Owner roles counts as that person's QA sign-off and PO acceptance for the always-human rows. Record it in the section as "QA sign-off and PO acceptance: confirmed by merge — <who>, <when>, merge commit <sha>". An agent-mediated review or sign-off never counts, nor does a merge by anyone who does not hold both roles; in that case the section says no confirmation was recorded, and the gap is a process deviation noted in the QA evidence log. **P1/P2 found defects at the merge gate (LL-v9.16-P3-05, applied v9.16 post-ship closure):** when asking for the human DoQ sign-off and PO acceptance, list every P1 or P2 found defect filed during this EPIC. Record each one's PO and DoQ acceptance and its rationale in this section, so that the STEP 5.1 acceptance check (row 6) only confirms it. The section always carries this P1/P2 line, reading "none" when there are none. **After the merge (LL-v9.19-P3-02):** when a post-merge AC check files a P1 or P2, ask for its PO and DoQ acceptance in that session and add the row to the EPIC's section on `main`. **Checked (BLG-GOV-437):** `scripts/check_p1p2_acceptance.py` (pre-commit and CI) fails a new P0–P2 item whose `**Source:**` names the active cycle until a row here says that it is "accepted" by the "Product Owner" and the "Director of Quality", with a "date", or that the defect is "fixed" (an ID alone is not enough; the failure names the missing part), or the item carries a dated `**Merge Gate row pending:**` line because the EPIC's log does not exist yet. STEP 5.1 row 6 stays the backstop.
 
-> **Session-close advisory (AUD-2026-06-10-002, superseded by step 3b for governance files):** Step 3b above now enforces a mandatory pre-halt commit of governance files (backlog.md, qa_evidence). This advisory remains active for any non-governance working-tree changes not covered by step 3b (e.g. source code edits left open). If `git status --short` shows any remaining changes after step 3b: commit or stash before closing.
+> **Session-close advisory (AUD-2026-06-10-002, superseded by step 3a for governance files):** Step 3a above commits the governance files before the halt. This advisory remains active for any non-governance working-tree changes not covered by step 3a (e.g. source code edits left open). If `git status --short` shows any remaining changes after step 3a: commit or stash before closing.
 
 > **Merge order note (LL-v2.0-P3-5):** If more than one EPIC branch modifies a shared governance file (e.g. `execution_state.json`, `.claude_current_state.json`, `backlog.md`, `delegation_log.md`), establish a merge order at the start of STEP 3. Later EPIC branches **must rebase onto `main`** after the first EPIC merges — before running their final QA review and opening a PR. This prevents merge conflicts at the merge gate and avoids the need to rebase mid-merge-sequence.
 >
@@ -192,8 +178,6 @@ For each entry still `Pending` or `In Progress`:
 - If the item is `done` or `merged`: update the delegation log entry status to `Unblocked` (noting the commit SHA).
 - If the item is `returned_to_backlog`: update the delegation log entry status to `Cancelled` (noting the backlog return reason).
 - If the item is still blocked: record the outcome as `In Progress — carried to post-sprint` with a note.
-
-**Planned delegations (LL-v9.18-P4-01):** also read the planned Human-Delegation rows in the sealed `sprint_backlog.md` sign-off table. Each needs a terminal `delegation_log.md` outcome or a named backlog tracker before `Sprint_Complete`; file a backlog item at close for any with neither.
 
 **Hard gate:** Do not proceed to STEP 5.0A if any delegation log entry has an unrecorded outcome for an item that reached a terminal sprint state. The sprint close record must faithfully account for every delegated item.
 
@@ -226,17 +210,28 @@ for each EPIC in merge_gate.epics_merged:
 
 This step is idempotent — re-running does not alter already-correct values. Do not proceed to STEP 5.1 until all EPICs in `epics_merged` have `pr_status = "merged"` or `"not_created"`. This prevents misleading `"open"` or `"none"` values in sealed artefacts visible at delivery verification.
 
-### 5.1 Acceptance Summary
+### 5.1 Close Reconciliation (one step — BLG-GOV-450)
 
-For each ST item: confirm `acceptance_verified = true`. If any are false and the item is `merged`: this is a quality gap — file an escalation.
+Every fact in the close record is copied from the record that owns it, never from memory. Work down the table on `main` and make each row true before STEP 5.2. STEP 5.3 and 5.3A then copy from it.
 
-**Item-count reconciliation check (AUD-2026-08-21-004):** Before proceeding, count the total ST items declared across the full `sprint_backlog.md` (including any gated/Sprint-2 sections), using the Product Owner Sign-Off section's own "Scope confirmed" count as the authoritative total. Compare against the count of story entries actually present in `execution_state.json`. If they do not match: halt and flag Sprint Close — do not write `Sprint_Complete` until every declared item (including gated items not yet unblocked) has a corresponding `execution_state.json` entry or an explicit "not yet unblocked, gated on <ST-xx>" note.
+| # | Fact | Owned by (written at) | Passes through | True when |
+|---|------|-----------------------|----------------|-----------|
+| 1 | Story outcome | `execution_state.json` (§3.1) | sealed slice and `sprint_backlog.md` → `sprint_close.md` Items Done or Returned → System Status Report | Every `### ST-xx` in the authoritative slice (the amended one if set), and every story in the "Scope confirmed" count, has a state entry. A planning deferral has `status: deferred_at_planning` and its reason. A `merged` story has `acceptance_verified: true`; if not, file an escalation. A count that does not match is a halt |
+| 2 | Delegated work | `delegation_log.md` (§3.1.B, §3.1.D) | sealed Human-Delegation rows → Items Delegated | Every planned row has a terminal log outcome or a named backlog tracker. File an item for one with neither |
+| 3 | Carried check or post-merge AC | sealed `sprint_backlog.md`; its result in the QA log's post-merge lines (the session that ran the check, on `main`) | tracker in `backlog.md` → Items Delegated | Each carry-forward row and each seal-named tracker has a line with its outcome, this cycle and the ACs shipped. Where every AC is recorded as met with a date, its item has the §7 ✅ COMPLETE banner citing that record. The same holds for a conditional story's tracker that the story met |
+| 4 | Criterion not met as written | QA log: a row graded `Pass_with_deviation` or `Fail`, or a post-merge line that says "not met as written" (§3.2.A; the session that ran the check) | `sprint_close.md` Deviations → System Status Report Deviations | `python3 scripts/list_unmet_criteria.py claude/cycles/<cycle_id>` lists them. Each one is in both places with its ruling (who, when) and its tracker, **even when a ruling accepted it**. A criterion met in another form than its text says counts |
+| 5 | Spec deviation (`DEV-*`) | the canonical spec (§3.1.A step 10) | QA log → `sprint_close.md` Deviations | Listed with spec file, reference, priority and BLG ID. The severity matches the QA log |
+| 6 | Found defect at P0–P2 | `backlog.md` (§7 new item) | QA log Merge Gate Confirmations (STEP 4) → `sprint_close.md` Deviations | Every P0–P2 item whose `**Source:**` names this cycle, and every one named in a QA `Comments` field, has a row, whatever its story's grade. The row cites the Product Owner and Director of Quality acceptance (who, when, why). Ask for a missing one before the seal. If a story merged this cycle fixed it, write `Fixed by ST-xx (<sha>)` and leave it out of the open count and the Carry-Forward |
+| 7 | Merge and human confirmations | QA log `## Merge Gate Confirmations` (STEP 4) | `execution_state.json` `merge_gate` → `sprint_close.md` | Every EPIC in `epics_merged` has the section. Write a missing one from the PR record, and state any confirmation that cannot be found |
+| 8 | Spec sections shipped | each story's `spec_references` | `sprint_close.md` → System Status Report cell | The cell is the union of the stories' canonical spec entries, without test files; a version shown comes from the signed QA row |
 
-**Slice-item record check (LL-v9.14-P4-01, applied v9.14 post-ship closure):** The item-count check above compares declared sprint stories with recorded ones, so an item missing from both sides passes. Also list every `### ST-xx` in the authoritative backlog slice (the amended slice when `amended_backlog_slice_path` is set) and confirm each has an `execution_state.json` story entry, including any item deferred at Sprint Planning, which is recorded with `status: deferred_at_planning` and its reason. Any slice item with no entry: add it before the seal.
+**Two priorities (rows 4 and 6):** show the deviation's severity and the tracking item's own `**Priority:**`, read from `backlog.md`, in separate columns. If they straddle P2/P3, one column would hide a hard block at Delivery Verification STEP 7.
 
-**Merge Gate Confirmations check (LL-v9.14-P3-02):** For every EPIC in `merge_gate.epics_merged`, confirm `qa_evidence_EPIC-xx.md` has the `## Merge Gate Confirmations` section required at STEP 4. If one is missing, write it now from the PR record, stating any confirmation that cannot be found.
+**After writing STEP 5.3 and 5.3A**, run `python3 scripts/list_unmet_criteria.py claude/cycles/<cycle_id> --close`. It fails for a listed story that the Deviations section or the System Status Report section does not name. The rules this table replaced, by ID, are in the changelog (v3.109).
 
-**`spec_references` path-existence check (LL-v9.10-P4-01, applied v9.10 post-ship closure):** For each ST item, check that every file-path entry in `spec_references` exists on disk at sprint close. Use the part before any `#anchor`. Paths with no file component, such as a bare `strategy_rules.md#11` resolved by the spec index, are checked against the file they name. Populated is not the same as resolving. If a path does not resolve, usually because a file was moved by a later commit such as a post-open CI fix, correct the entry to the live path in `execution_state.json` before the seal, and correct the same path in the `sprint_close.md` spec-reference table and the System Status Report row. Record each correction in `execution_state.json` `process_notes`. This applies the STEP 3.1.A step 2 Case A path-verify rule again at close, the same way the `LL-v8.4-P4-01a` post-seal re-trigger re-runs the `test_scenarios` roll-up.
+**Then check the records themselves:**
+
+**`spec_references` path-existence check (LL-v9.10-P4-01):** every file path in `spec_references` (the part before any `#anchor`) exists on disk at close. If one does not resolve, usually because a later commit moved the file, correct it to the live path in `execution_state.json` before the seal, and in the `sprint_close.md` table and the System Status Report row. Record each correction in `process_notes`.
 
 **Deviations filed enforcement check (OA-03 / ST-08):** For each ST item with `status: done`, verify `deviations_filed = true`:
 - If `deviations_filed = false` and no deviation record exists in the spec or `qa_evidence_EPIC-xx.md`: set `deviations_filed = true` and append a log note to `execution_state.json` notes field: `"No spec deviation found — deviations_filed corrected at sprint close"`.
@@ -276,12 +271,10 @@ Must include:
 - Sprint goal
 - Items Done (with commit SHAs and spec references)
 - Items Returned to Backlog (with reason)
-- Items Delegated and outstanding (with delegation record IDs). **Carried checks (LL-v9.20-P4-02, v9.20 post-ship closure):** list each sealed `sprint_backlog.md` carry-forward row with its outcome, and banner (§7 ✅ COMPLETE, citing the evidence) a carried item whose check was met. Give each seal-named post-merge tracker a line naming this cycle and the ACs shipped.
+- Items Delegated and outstanding (with delegation record IDs; §5.1 rows 2 and 3)
 - QA evidence logs produced (list: `qa_evidence_EPIC-xx.md` per EPIC)
 - Process notes (roll up `execution_state.json.process_notes`, if any — orphaned post-merge commit checks per LL-v6.8-P3-01)
-- Deviations filed this sprint (list: spec file, deviation ref, priority — or "None") — **spec deviations only** (implementation diverges from what the spec requires; filed via `/dev-file`). Process notations, execution observations, and deferred items belong in `execution_state.json` notes column or `execution_escalations.md`, not this register. **Two priorities for `Pass_with_deviation` rows (LL-v9.12-P4-01):** when this section also lists `Pass_with_deviation` results, show the deviation's severity (the STEP 2.1 P3 default, or the found-defect priority) and the tracking backlog item's own `**Priority:**` as separate columns. Read the second from `backlog.md` before writing it. If the two straddle P2/P3, one column would hide a §7 hard block. **Found defects under any grade (LL-v9.13-P4-01, applied v9.13 post-ship closure):** also list in this table any story whose QA `Comments` name a found pre-existing defect filed at P1 or P2, whatever its grade (including `Pass with notes`), with the defect's filed priority as its severity. `delivery_verification_prompt.md` STEP 2.1 then routes it to §7's PO + DoQ path. **Acceptance record for each P1/P2 found defect (LL-v9.15-P4-02, applied v9.15 post-ship closure):** each such row must cite a Product Owner **and** a Director of Quality acceptance record with a rationale, in the format `qa_evidence_EPIC-05.md` used at `2026-11-03__release-v9.15` (Decisions and Escalations: who accepted, when, and why). If either acceptance or the rationale is missing, flag the row in this section and ask for it before the seal, so that Delivery Verification does not discover the gap. Also list the `backlog.md` items at P1/P2 whose `**Source:**` names this cycle, and confirm each has a row (LL-v9.19-P3-02). **Fixed in-cycle (LL-v9.19-P4-02):** before marking a found P1/P2 `Open`, check whether it is the `**Source:**` of a story merged this cycle. If it is, mark it `Fixed by ST-xx (<sha>)` and leave it out of the open count and the Carry-Forward.
-  - **Deviation severity consistency check (LL-v3.3-CF-01):** Before writing this section, verify deviation priorities here match the DoQ assessment in `qa_evidence_EPIC-xx.md` sign-off blocks. If they diverge, correct one or both documents before closing. Severity must be consistent between `sprint_close.md` and the QA evidence.
-  - **Backlog ID completeness check (LL-v3.3-CF-02):** Every deviation listed as "backlog item filed" must include the BLG ID in the table row. A "backlog item filed" note without a BLG ID is incomplete — query `backlog.md` for the assigned ID and record it before writing `sprint_close.md`.
+- Deviations filed this sprint, or "None": §5.1 rows 4, 5 and 6, each its own table. Only a row 5 entry is a spec deviation. Process notes and deferred items belong in `execution_state.json` notes or `execution_escalations.md`
 - Open escalations (if any). **Backlog cross-reference check (AUD-2026-08-21-006):** for every ST item closing with an open, carried-forward escalation, confirm the escalation's originating backlog item (via its `Source:` field in `sprint_backlog.md`) already references the current `cycle_id` and the escalation ID before this record is sealed — backfill if missing.
 - Net outcome vs sprint goal
 - **Verification readiness statement** (STRUCTURAL — AUD-2026-04-11-004): Write the following block verbatim in `sprint_close.md`. Each field must be `Yes` before writing — resolve any `No` items first. The Delivery Verification Engine reads this block at STEP -1.2; an absent or malformed block causes a preflight failure.
@@ -296,7 +289,6 @@ Must include:
   ```
 
   Do not write `No` in any field. If a field cannot be `Yes`, resolve the gap first, then write the block.
-- **Met post-merge trackers bannered before the seal (LL-v9.16-P3-06, applied v9.16 post-ship closure):** for every post-merge tracker filed for this cycle whose ACs are all recorded as met, with a date, in `qa_evidence_EPIC-xx.md` before the seal (for example a secret deleted or a console check done by the human), add the §7 ✅ COMPLETE banner to its backlog item, citing the QA evidence record. Do the same for a conditional story's tracking item that the story itself met.
 
 ### 5.3A System Status Report Update (required)
 
@@ -306,7 +298,7 @@ This is the living record of what is deployed and verified. The Delivery Verific
 
 **Sub-step — cycle_id section check (LL-v5.2-P4-02):** Before writing the section below, check whether `docs/System_status_report.md` already contains a `## Sprint: <cycle_id>` heading for the current cycle_id. If it does not exist: create it now using the template below. If it already exists (e.g. from a prior partial sprint close attempt): update it in-place — do not create a duplicate section. This check prevents duplicate sprint sections and ensures the SSR has a section for every cycle before the file is committed.
 
-**Spec sections cell is derived, not hand-written (LL-v9.17-P4-01, applied v9.17 post-ship closure):** build each EPIC's "Spec sections implemented" cell from the union of its stories' `spec_references` in `execution_state.json`. Include canonical spec files and sections only, and leave out test files. Where a version is shown, take it from the QA evidence log's signed row.
+**Copied, not hand-written:** the "Spec sections implemented" cell comes from §5.1 row 8, and the "Deviations" cell names every row 4 and row 5 entry of that EPIC.
 
 For this sprint, add or update a section:
 
@@ -318,7 +310,7 @@ For this sprint, add or update a section:
 ### Capabilities now live (merged this sprint)
 | EPIC | Capability | Spec sections implemented | Deviations |
 |------|-----------|--------------------------|------------|
-| EPIC-xx | <description> | <spec file#section(s)> | None / <ref> |
+| EPIC-xx | <description> | <spec file#section(s)> | None / <DEV ref> / <ST-xx AC n not met as written: ruling, tracker> |
 
 ### Capabilities deferred or returned
 | ST Item | Reason | Backlog reference |
@@ -361,7 +353,7 @@ The shared prompt governs the structured table block format (§4.2), idempotency
 - Acceptance criteria gaps (items that lacked criteria and had to be parked as `delegated_decision`)
 - Governance process friction (gates that fired unexpectedly, SLA misses)
 
-The prompt's §6.2 rule applies: if any friction can be resolved by updating a template or prompt during this run, apply it immediately and record it.
+The prompt's §6.2 and §6.3 rules apply to friction that a template or prompt change can resolve: queue a batchable patch for post-ship closure and apply only an urgent one now (`shared_standards.md` §11).
 
 **Idempotency guard (IMP-35 gap 2 — now active):** Before appending, check for existing section header `## Phase 3 — <cycle_id>` in `lessons_learnt_cycle.md`. If present: skip append (already complete for this cycle).
 
@@ -476,7 +468,7 @@ If git operations are unavailable: output the exact files to stage and the commi
 
 ## §7 — Same-branch fix banner
 
-- `claude/backlog/backlog.md` — **same-branch fix banner (LL-v9.15-P3-01, applied v9.15 post-ship closure).** Permitted only under §3.2.A's same-branch fix banner rule: one bold ✅ COMPLETE line (date, cycle ID, the ST-xx whose work found the defect, "resolved in-sprint", EPIC-xx and the fixing commit) directly under the heading of an item filed during this cycle's execution or PR review whose whole Acceptance Criteria are met by a commit on this EPIC's branch. The same banner is also permitted on a post-merge tracker filed for this cycle (at Sprint Planning STEP 6.2 or during execution) whose ACs are all recorded as met, with a date, in `qa_evidence_EPIC-xx.md` before the seal; the banner cites that record instead of a fixing commit (LL-v9.16-P3-06, STEP 5.3). Nothing else in the item may change.
+- `claude/backlog/backlog.md` — **same-branch fix banner (LL-v9.15-P3-01, applied v9.15 post-ship closure).** Permitted only under §3.2.A's same-branch fix banner rule: one bold ✅ COMPLETE line (date, cycle ID, the ST-xx whose work found the defect, "resolved in-sprint", EPIC-xx and the fixing commit) directly under the heading of an item filed during this cycle's execution or PR review whose whole Acceptance Criteria are met by a commit on this EPIC's branch. The same banner is also permitted on a post-merge tracker filed for this cycle (at Sprint Planning STEP 6.2 or during execution) whose ACs are all recorded as met, with a date, in `qa_evidence_EPIC-xx.md` before the seal; the banner cites that record instead of a fixing commit (LL-v9.16-P3-06, STEP 5.1 row 3). Nothing else in the item may change.
 
 ## §7 — Plan-authorised named-file rule
 

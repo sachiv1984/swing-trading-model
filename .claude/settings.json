@@ -21,6 +21,10 @@
           {
             "type": "command",
             "command": "/root/swing-trading-model/.claude/hooks/check-sealed-artefact.sh"
+          },
+          {
+            "type": "command",
+            "command": "/root/swing-trading-model/.claude/hooks/check-first-edit.sh"
           }
         ]
       },

@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 3.27 | 2026-12-30 | ST-101, ST-108 (v9.22, EPIC-08): STEP 1.1 ceremony reserve; STEP 5.2 and 6.1: `execution_state.json` starts on `main` and every EPIC branch updates that copy. |
 | 3.26 | 2026-12-29 | LL-v9.21-P3-03: §4.3 checks that each page an AC names shows the field, and re-runs each figure an AC quotes, before the seal. Found when v9.21 ST-12 AC 2 named a page that never showed the field and ST-87 AC 2 quoted two superseded figures. |
 | 3.25 | 2026-12-29 | ST-80 (BLG-QA-293): §6.1 requires a `## Production-only ACs` section in `sprint_backlog.md` (story, AC, read-only check, owner, when), and §6.2 blocks the seal if it or a row is missing. |
 | 3.24 | 2026-10-29 | `ESC-CLOSE-20261029-02` ruling, option (b): Head of Specs Team with the Strategy Rules & System Intent Owner, agent-mediated per §5.3, user-directed, 2026-10-29: STEP 3.1 named-file write check and §6.2 Named-file write disclosure cover `strategy_rules.md` by exact section; each such line needs an explicit Strategy Rules & System Intent Owner confirmation and date before seal. |
