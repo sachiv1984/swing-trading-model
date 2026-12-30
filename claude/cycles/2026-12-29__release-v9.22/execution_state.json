@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T09:05:04Z",
+  "last_updated_utc": "2026-12-30T09:31:48Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -432,12 +432,12 @@
           "completed_utc": null,
           "acceptance_verified": false,
           "spec_references": [],
-          "spec_reference_not_applicable": false,
-          "spec_reference_not_applicable_reason": null,
+          "spec_reference_not_applicable": true,
+          "spec_reference_not_applicable_reason": "Tooling only: a CI warning and a lint rule; no product behaviour or spec changes",
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-30 pass A — 24 done (warning job installs nothing, never fails; rule proved on a probe file with a scratch copy of the config: 2 hits, src/ clean); 23 n/a; others n/a (tooling)"
+          "notes": "First-time-right: 2026-12-30 pass A — 24 done (warning job installs nothing, never fails; rule proved on a probe file with a scratch copy of the config: 2 hits, src/ clean); 23 n/a; others n/a (tooling) | First-time-right: 2026-12-30 pass B — 24 done (rule proved in the real config: 2 hits on a probe file, 0 in src/); 9 done; Product Owner approved the protected-file change in session, 2026-12-30, and unlocked it"
         }
       }
     },
