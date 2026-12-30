@@ -108,9 +108,20 @@ def test_briefing_us_price_in_dollars(database_stub):
     assert "Market regime: Risk-Off (both markets below MA200)" in context
 
 
+def test_exit_buy_or_hold_questions_are_answered_with_the_rule(database_stub):
+    # ST-78 (BLG-AI-46, v9.22)
+    system = _chat_system(database_stub, [_BARC], _RISK_OFF)
+    assert ("If the user asks whether to exit, buy or hold, report what the strategy rule says and whether the "
+            "position is flagged") in system
+    assert 'Do not answer "yes" or "no", or say "you should", in your own voice' in system
+    # The rest of what the answer relies on is still there.
+    assert "Do not suggest changing stops, position sizing, setups or any other strategy setting." in system
+    assert "market risk-off exit (strategy_rules.md §8.2): flagged" in system
+
+
 def test_versions_bumped():
     from services import ai_service
-    assert ai_service.CHAT_PROMPT_VERSION == "v1.4"
+    assert ai_service.CHAT_PROMPT_VERSION == "v1.5"
     assert ai_service.BRIEFING_PROMPT_VERSION == "v1.5"
 
 

@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.52
-**Last Updated:** 2026-12-30 (ST-77, EPIC-06, v9.22, BLG-AI-43 — §13.2 trading-change check rebuilt on a sentence and clause split); prior — 2026-12-29 (ST-51, EPIC-03, v9.22, BLG-BE-206 — `GET /ai/journal-summary/history` returns `trade_ids` as documented); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — retired generate-thesis endpoint removed from live lists; monthly P&L narrative listed); prior history retained — see prior entries in version control
+**Version:** 1.53
+**Last Updated:** 2026-12-30 (ST-78, EPIC-06, v9.22, BLG-AI-46 — chat reports what the rule says when asked whether to exit, buy or hold); prior — 2026-12-30 (ST-77, EPIC-06, v9.22, BLG-AI-43 — §13.2 trading-change check rebuilt on a sentence and clause split); prior — 2026-12-29 (ST-51, EPIC-03, v9.22, BLG-BE-206 — `GET /ai/journal-summary/history` returns `trade_ids` as documented); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -347,6 +347,8 @@ Each call is independent — the backend loads fresh portfolio and signal state 
 - Per-position: ticker, market, current price and trailing stop in the market's own currency (`$` for US, `£` for UK; *v1.43* — before v9.20 both were written with `£`), the stop's last recalculation time (`stop_calculated_at`, or "not recalculated since entry" when NULL — ST-08, v9.11), P&L in GBP, and the risk-off flag as "market risk-off exit (strategy_rules.md §8.2): flagged / not flagged, as of the last risk-off run" (*v1.43*; before, a raw `risk_off=True/False`). The flag is `positions.risk_off_exit`, set by the nightly risk-off job (`POST /positions/risk-off-alerts`), so a position in a risk-off market can still read "not flagged" until that job runs; the regime line above lets the two be told apart. `CHAT_PROMPT_VERSION` v1.4
 - Latest top-5 momentum signals
 - Optional: focused ticker from `context.ticker`
+
+**Questions about exiting, buying or holding (v1.53, ST-78, BLG-AI-46).** The system prompt tells the model to report what the strategy rule says and whether the position is flagged ("Strategy rule §8.2 calls for an exit while SPY is below its 200-day average; WDC is flagged."), and not to answer "yes", "no" or "you should" in its own voice. This is an instruction to the model, not a check on its answer. `CHAT_PROMPT_VERSION` v1.5.
 
 ### Post-generation stop-time check (ST-04, v9.12)
 
@@ -1015,6 +1017,7 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.53 | 2026-12-30 | ST-78 (EPIC-06, v9.22, BLG-AI-46): the chat is told that a question about whether to exit, buy or hold is answered with what the strategy rule says and whether the position is flagged, not "yes" or "you should". The §13.2 check and the regime and flag lines are unchanged. `CHAT_PROMPT_VERSION` v1.4 → v1.5. |
 | 1.52 | 2026-12-30 | ST-77 (EPIC-06, v9.22, BLG-AI-43; also closes BLG-AI-32, 33, 34 and 40): the §13.2 trading-change check splits the text into sentences and clauses once and runs every form per clause (`backend/services/trading_change_check.py`). Ruled results unchanged; the 36 labelled sentences that were known misses or false positives now get their labelled result in every check. No schema, prompt or `openapi.yaml` change. |
 | 1.51 | 2026-12-29 | ST-51 (EPIC-03, v9.22, BLG-BE-206): `GET /ai/journal-summary/history` `records[].trade_ids` is an array of UUID strings (or `null`), as documented. It was returned as one string, `"{...}"`. ST-40 (BLG-BE-258): `POST /ai/chat/{answer_id}/rating` answers 404, not 422, for an ID that is not a UUID. |
 | 1.50 | 2026-12-29 | ST-71 (EPIC-07, v9.21, BLG-SPEC-211): the retired `generate-thesis` endpoint is out of the anomaly check, the cost example and the sampling table; the monthly P&L narrative, live since v9.11, is listed in its place. Wording only: the check already reads whatever endpoints the audit log holds. |

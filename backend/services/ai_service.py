@@ -91,7 +91,7 @@ MODEL_BRIEFING = CLAUDE_SONNET_4_6
 # and stop carry the market's own symbol ($ for US), not "£"; the chat also
 # gets the market regime and a labelled risk-off flag in place of "risk_off=".
 BRIEFING_PROMPT_VERSION = "v1.5"
-CHAT_PROMPT_VERSION = "v1.4"
+CHAT_PROMPT_VERSION = "v1.5"
 # Journal summary v1.0 (ST-06, BLG-OPS-183, v9.12): first recorded version of
 # the existing, unchanged prompt, now that its calls are logged to
 # claude_audit_log.
@@ -1140,6 +1140,11 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
         "Whenever you mention a position's stop or a stop breach, state when that stop was last "
         "recalculated, using the time given for that position in the snapshot. "
         "Do not suggest changing stops, position sizing, setups or any other strategy setting. "
+        # ST-78 (BLG-AI-46, v9.22): the rule's answer, never the assistant's own.
+        "If the user asks whether to exit, buy or hold, report what the strategy rule says and whether the "
+        "position is flagged, for example: \"Strategy rule §8.2 calls for an exit while SPY is below its "
+        "200-day average; WDC is flagged.\" Do not answer \"yes\" or \"no\", or say \"you should\", in your own voice: "
+        "the decision is the user's. "
         "Keep responses to 2-4 sentences unless more detail is genuinely needed.\n\n"
         f"Portfolio context:\n{portfolio_context}"
     )

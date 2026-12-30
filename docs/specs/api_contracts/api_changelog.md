@@ -40,14 +40,15 @@ Rules:
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
 
-### ai_endpoints.md — v1.52 (UPDATED)
+### ai_endpoints.md — v1.53 (UPDATED)
 
 **EPIC:** EPIC-06
-**ST:** ST-77
+**ST:** ST-77, ST-78
 
 | Change | Details |
 |--------|---------|
 | Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary | The §13.2 trading-change check is rebuilt on a sentence and clause split. More advice phrasings are withheld and fewer refusals are. No schema change (BLG-AI-43). |
+| Updated endpoint: POST /ai/chat | Asked whether to exit, buy or hold, the chat is told to report what the strategy rule says and whether the position is flagged. No schema change (BLG-AI-46). |
 
 ### ops_endpoints.md — v1.7 (UPDATED)
 

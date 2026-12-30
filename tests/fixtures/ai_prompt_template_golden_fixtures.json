@@ -13,8 +13,8 @@
     "chat (POST /ai/chat)": {
       "file": "backend/services/ai_service.py",
       "function": "ai_chat",
-      "prompt_version": "v1.4",
-      "sha256": "bc417e63f7b884914531d42edf3028c6d99c18b612fff130a4a35a05ae0f8b9b"
+      "prompt_version": "v1.5",
+      "sha256": "67440fe4c7a6a7663f3294c8d2e4a2d7b9ec322cd22be332b1289f06153f6c75"
     },
     "generate-plan system (POST /trade-plans/generate-plan)": {
       "file": "backend/services/gemini_service.py",
