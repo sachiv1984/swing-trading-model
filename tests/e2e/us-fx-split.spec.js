@@ -171,6 +171,8 @@ for (const theme of ['light', 'dark']) {
     await gotoPerformance(page, {
       us_price_effect_gbp: 160.0, us_fx_effect_gbp: -36.92, us_fees_gbp: 9.0, us_split_trade_count: 1, us_split_excluded_count: 2,
     });
+    // The ?section= jump comes once the page is idle; centring before it is undone by it.
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('section#analytics')), { timeout: 10000 }).toBe(true);
     // Centre it: at the top edge the sticky page header overlaps it and axe cannot
     // decide contrast (elmPartiallyObscuring). The Summary block fades in, so wait
     // for full opacity first.
