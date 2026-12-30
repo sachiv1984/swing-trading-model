@@ -24,14 +24,14 @@ const POSITIONS = [
   {
     id: 'pos-wcag-us', ticker: 'WDC', market: 'US', entry_price: 100.0, current_price: 92.31,
     current_price_native: 120.0, initial_stop: 80.0, current_trailing_stop: 76.92,
-    current_trailing_stop_native: 100.0, stop_price: 76.92, stop_price_native: 100.0, shares: 10,
+    current_trailing_stop_native: 100.0, stop_distance_pct: 16.67, stop_price: 76.92, stop_price_native: 100.0, shares: 10,
     pnl: 153.85, pnl_percent: 20.0, holding_days: 15, grace_days_remaining: null, status: 'open',
     entry_date: '2026-07-25', tags: null,
   },
   {
     id: 'pos-wcag-uk', ticker: 'VOD.L', market: 'UK', entry_price: 120.0, current_price: 100.0,
     current_price_native: 100.0, initial_stop: 95.0, current_trailing_stop: 95.0,
-    current_trailing_stop_native: 95.0, stop_price: 95.0, stop_price_native: 95.0, shares: 10,
+    current_trailing_stop_native: 95.0, stop_distance_pct: 5.0, stop_price: 95.0, stop_price_native: 95.0, shares: 10,
     pnl: -200.0, pnl_percent: -16.67, holding_days: 3, grace_days_remaining: 2, status: 'open',
     entry_date: '2026-11-05', tags: null, grace_period: true, grace_end_date: '2026-11-12',
   },
