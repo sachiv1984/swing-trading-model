@@ -51,7 +51,7 @@ Written by `python3 scripts/playwright_spec_index.py --write`. Run it in the sam
 | `dashboard-heading-outline.spec.js` | 4 | Dashboard heading outline — ST-07 (EPIC-01, v9.19, BLG-FE-313) |
 | `dashboard-quiet-day.spec.js` | 8 | Quiet-day Dashboard — ST-09 (EPIC-02, v9.18, BLG-UX-11) |
 | `dashboard-request-dedup.spec.js` | 4 | Dashboard: one request per resource — ST-14 (EPIC-02, v9.19, BLG-FE-316) |
-| `dashboard-today-list.spec.js` | 37 | Dashboard "Today" list — ST-06 (BLG-FE-254, EPIC-02, v9.16) |
+| `dashboard-today-list.spec.js` | 39 | Dashboard "Today" list — ST-06 (BLG-FE-254, EPIC-02, v9.16) |
 | `dialog-classname-override-fixes.spec.js` | 5 | Dialog className-override collision fixes |
 | `earnings-calendar.spec.js` | 9 | Earnings calendar UI |
 | `earnings-unknown.spec.js` | 12 | Earnings Unknown — ST-33 (BLG-FE-294, EPIC-06, v9.18) |
@@ -87,7 +87,7 @@ Written by `python3 scripts/playwright_spec_index.py --write`. Run it in the sam
 | `local-date-prefill.spec.js` | 3 | Trade, exit and cash dates default to the user's local date — ST-04 (BLG-FE-243, EPIC-01, v9.15) |
 | `market-correlation.spec.js` | 8 | Market correlation panel |
 | `market-regime-unknown.spec.js` | 2 | Unknown market regime — ST-03 (EPIC-01, v9.14, BLG-BE-193) |
-| `modal-theming-token-conversion.spec.js` | 4 | Modal theming token conversion (ST-06, BLG-FE-156, v8.7) — WatchlistModal/ExportModal/WidgetLibrary shadcn tokens |
+| `modal-theming-token-conversion.spec.js` | 5 | Modal theming token conversion (ST-06, BLG-FE-156, v8.7) — WatchlistModal/ExportModal/WidgetLibrary shadcn tokens |
 | `monitor-exit-queue.spec.js` | 4 | v9.13 ST-01 (BLG-FE-226, EPIC-01) — the Daily Position Monitor's exits open the real exit flow |
 | `monitor-grace-aware-suggestions.spec.js` | 4 | v9.14 ST-11 (BLG-FE-231, EPIC-02) — the Daily Position Monitor's suggestions follow the grace period |
 | `monthly-pnl-avg-per-trade.spec.js` | 5 | Avg P&L/Trade column, Monthly P&L report |
@@ -116,7 +116,7 @@ Written by `python3 scripts/playwright_spec_index.py --write`. Run it in the sam
 | `phone-dashboard-deep-link.spec.js` | 3 | A Telegram link opens the Dashboard on a phone (project "phone-320") — ST-20 (EPIC-02, v9.19, BLG-QA-272) |
 | `phone-reflow.spec.js` | 1 | Every route reflows at 320 × 640 (project "phone-320") — ST-20 (EPIC-02, v9.19, BLG-QA-272) |
 | `plain-language-copy.spec.js` | 6 | Plain-language copy fixes — ST-05 (EPIC-01, v9.19, BLG-FE-310) |
-| `plan-this.spec.js` | 9 | "Plan this" from Signals and Screener — ST-07 (BLG-FE-255, EPIC-02, v9.16) |
+| `plan-this.spec.js` | 14 | "Plan this" from Signals and Screener — ST-07 (BLG-FE-255, EPIC-02, v9.16) |
 | `plan-vs-reality.spec.js` | 16 | Plan vs reality comparison |
 | `position-review-cadence-nudge.spec.js` | 10 | Position review cadence nudge |
 | `position-sizing-concentration.spec.js` | 3 | Concentration-aware position sizing display (ST-04, BLG-BE-104, v8.9) — correlation/sector-concentration-aware sizing |
@@ -228,7 +228,7 @@ Written by `python3 scripts/playwright_spec_index.py --write`. Run it in the sam
 | `what-if-sizing-preview.spec.js` | 9 | What-If sizing preview (ST-05, BLG-FEAT-91, v8.9) — pre-commit what-if sizing/risk simulator on trade-plan form |
 | `whats-new-panel.spec.js` | 6 | In-app "what's new" panel |
 
-**Total: 206 spec files, 1724 test scenarios** (`test(` calls; one inside a loop counts once).
+**Total: 206 spec files, 1732 test scenarios** (`test(` calls; one inside a loop counts once).
 
 ---
 
