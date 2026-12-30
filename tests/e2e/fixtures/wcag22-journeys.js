@@ -13,6 +13,7 @@
 
 const { expect } = require('./api-status-guard');
 const routed = require('./routed-pages-populated');
+const { limitStatusBody } = require('./limit-status');
 const { mockAnalyticsMetrics } = require('./analytics-metrics');
 const { ALL_TRADES, ANALYTICS_SETTINGS } = require('../mocks/analytics-mock-data');
 
@@ -60,6 +61,8 @@ async function mockCore(page) {
     }
     if (url.includes('/settings')) return route.fulfill(json({ status: 'ok', data: [{ id: 'settings-1', default_risk_percent: 1.0 }] }));
     if (/\/positions(\?|$)/.test(url)) return route.fulfill(json([]));
+    const limit = limitStatusBody(url);
+    if (limit) return route.fulfill(json(limit));
     return route.fulfill(json({ status: 'ok', data: [] }));
   });
   await page.route(new RegExp(`${API}/positions(\\?|$)`), (route) => route.fulfill(json(POSITIONS)));

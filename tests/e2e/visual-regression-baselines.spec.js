@@ -48,6 +48,7 @@
 'use strict';
 
 const { test, expect } = require('./fixtures/api-status-guard');
+const { limitStatusBody } = require('./fixtures/limit-status');
 const { mockAnalyticsMetrics } = require('./fixtures/analytics-metrics');
 const { ALL_TRADES, ANALYTICS_SETTINGS } = require('./mocks/analytics-mock-data');
 
@@ -93,17 +94,13 @@ async function mockRoutes(page) {
       });
     }
     // No limit reached. Without a data object the Positions strip says the check failed (ST-11, v9.22).
-    if (/\/portfolio\/(drawdown|concentration)-status/.test(url)) {
-      return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ status: 'ok', data: { threshold_breached: false, any_breach: false, breaching_positions: [], breaching_sectors: [] } }),
-      });
-    }
+    const limit = limitStatusBody(url);
+    if (limit) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(limit) });
     if (url.includes('/positions/compliance')) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) });
     }
-    if (/\/positions(\?|$)/.test(url)) {
+    // GET /positions and GET /signals return bare arrays; any other shape is a failed source (ST-15, v9.22).
+    if (/\/(positions|signals)(\?|$)/.test(url)) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) });
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: [] }) });

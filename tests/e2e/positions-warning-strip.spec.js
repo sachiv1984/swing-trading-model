@@ -91,6 +91,8 @@ async function gotoWithWarnings(page, {
   await page.getByRole('heading', { name: 'Positions', level: 1 }).waitFor({ timeout: 10000 });
 }
 
+const SERVER_ERROR = { status: 'error', message: 'Internal server error' };
+
 const strip = (page) => page.getByTestId('positions-warning-strip');
 const entry = (page, kind) => page.getByTestId(`warning-entry-${kind}`);
 const toggleOf = (page, kind) => entry(page, kind).getByRole('button', { name: /^(Show|Hide) details$/ });
@@ -191,7 +193,7 @@ test.describe('Positions warning strip (ST-03, BLG-FE-262)', () => {
 
   test('SC-POSWS-08 — while GET /positions fails, alerts with a day or more left show the grace entry', async ({ page }) => {
     await stubPositionsPage(page, []);
-    await page.route(/\/positions(\?.*)?$/, (r) => r.fulfill({ ...json({ detail: 'down' }), status: 500 }));
+    await page.route(/\/positions(\?.*)?$/, (r) => r.fulfill({ ...json(SERVER_ERROR), status: 500 }));
     await page.route('**/positions/grace-period-alerts*', (r) =>
       r.fulfill(json({ status: 'ok', data: [
         { ...GRACE_ALERT, grace_days_remaining: 2 },
@@ -219,7 +221,7 @@ test.describe('Positions warning strip (ST-03, BLG-FE-262)', () => {
 
   // ST-11 (BLG-SPEC-244, v9.22): a check that could not run says so.
   for (const [label, response] of [
-    ['a 500', { ...json({ detail: 'down' }), status: 500 }],
+    ['a 500', { ...json(SERVER_ERROR), status: 500 }],
     ['no data object', json({ status: 'ok' })],
   ]) {
     test(`SC-POSWS-11 — failed checks (${label}) show their entries, and Retry asks only its own source`, async ({ page }) => {
@@ -244,10 +246,12 @@ test.describe('Positions warning strip (ST-03, BLG-FE-262)', () => {
       const before = { ...calls };
       up = true;
       hold = new Promise((resolve) => { release = resolve; });
-      await drawdown.getByRole('button', { name: 'Retry drawdown check' }).click();
+      const retry = drawdown.getByRole('button', { name: 'Retry drawdown check' });
+      await retry.focus();
+      await page.keyboard.press('Enter');
       // While the retry runs, the failed line stays: an empty strip would read as "no warning".
       await expect.poll(() => calls.drawdown).toBe(before.drawdown + 1);
-      await expect(drawdown).toBeVisible();
+      await expect(retry).toBeFocused();
       release();
       // The retried check answers: its entry becomes the real warning, in the same place.
       await expect(entry(page, 'drawdown')).toBeVisible();
@@ -280,7 +284,7 @@ test.describe('Positions warning strip (ST-03, BLG-FE-262)', () => {
       await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
       await stubPositionsPage(page, [OTHER]);
       for (const path of ['drawdown-status', 'concentration-status']) {
-        await page.route(`**/portfolio/${path}`, (r) => r.fulfill({ ...json({ detail: 'down' }), status: 500 }));
+        await page.route(`**/portfolio/${path}`, (r) => r.fulfill({ ...json(SERVER_ERROR), status: 500 }));
       }
       await page.goto('/#/Positions');
       await expect(page.getByTestId('warning-entry-concentration-failed')).toBeVisible({ timeout: 10000 });
