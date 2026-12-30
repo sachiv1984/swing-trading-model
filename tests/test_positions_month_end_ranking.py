@@ -147,3 +147,9 @@ def test_latest_run_query_result_shape():
         assert database.get_latest_momentum_signal_run("p-1", "US") == {
             "run_date": "2026-12-22", "tickers_ranked": ["NVDA"]}
     assert "ORDER BY run_date DESC, completed_at DESC" in " ".join(cur.execute.call_args[0][0].split())
+
+
+def test_a_month_end_before_the_position_was_opened_is_not_its_next_rebalance():
+    rows = [{"ticker": "NVDA", "market": "US", "entry_date": day} for day in ("2026-11-30", "2026-12-02")]
+    _add(rows, now=datetime(2026, 12, 3, 12, tzinfo=timezone.utc), evaluated=False)
+    assert [r["next_rebalance_date"] for r in rows] == ["2026-11-30", "2026-12-31"]

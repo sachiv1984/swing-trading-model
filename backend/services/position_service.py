@@ -44,7 +44,7 @@ from database import (
     mark_position_reviewed as db_mark_position_reviewed,
     create_position_audit_log_entry,
 )
-from utils.split_adjustments import snap_shares, stored_units_for_split, valuation_price
+from utils.split_adjustments import snap_shares, split_factors, stored_units_for_split, valuation_price
 from utils.exit_idempotency import EXIT_KEY_REUSED_ERROR, ExitAlreadyRecorded, replay_matches
 from strategy_version_registry import get_current_strategy_version
 
@@ -1608,12 +1608,14 @@ def exit_position(
         ensure_planned_entry_price_column()
         plans = get_trade_plans_by_position(position_id, portfolio_id)
         if plans:
-            planned = choose_trade_plan(plans).get('planned_entry_price')
-            if planned:
-                # entry_price is already divided by a confirmed split's ratio (§9.1);
-                # the plan was written before it, so divide it the same way.
-                factor = (position.get('split_factors') or {}).get('price_factor', 1.0)
-                planned_entry_price = float(planned) / factor
+            plan = choose_trade_plan(plans)
+            if plan.get('planned_entry_price'):
+                # entry_price is already divided by each confirmed split's ratio (§9.1).
+                # Divide the plan's price by those that came after the plan was written.
+                written = str(plan.get('created_at') or '')[:10]
+                later_splits = [a for a in position.get('split_adjustments') or []
+                                if str(a['effective_date'])[:10] > written]
+                planned_entry_price = float(plan['planned_entry_price']) / split_factors(later_splits)['price_factor']
     except Exception:
         pass  # best-effort; null is acceptable for pre-arc4 trades
 

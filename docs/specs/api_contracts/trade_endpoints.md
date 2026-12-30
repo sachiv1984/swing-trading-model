@@ -340,7 +340,7 @@ Returns the plan vs reality comparison for a closed trade that has a linked trad
 
 **Stored figures:** nothing is stored. The endpoint computes on every read; `trade_history.plan_vs_reality` (added by `ensure_plan_vs_reality_columns()`) has no writer or reader, and production held no non-null value on 2026-12-21 (26 rows, read-only check). Existing trades show the new basis with no recompute.
 
-**`entry_delta_pct`** (v2.14.2, ST-54, BLG-BE-212) compares the entry with `trade_history.planned_entry_price`, which the exit copies from the linked plan's `planned_entry_price`, divided by the ratio of any confirmed stock split, as `entry_price` is. It is null when no plan was linked at exit or the plan had no planned entry. Trades closed before v9.22 keep what was stored then: the ticker's signal price at exit.
+**`entry_delta_pct`** (v2.14.2, ST-54, BLG-BE-212) compares the entry with `trade_history.planned_entry_price`, which the exit copies from the linked plan's `planned_entry_price`, divided by the ratio of any confirmed stock split that took effect after the plan was created, so it is in the same units as `entry_price`. It is null when no plan was linked at exit or the plan had no planned entry. Trades closed before v9.22 keep what was stored then: the ticker's signal price at exit.
 
 ### Response (200) — position still open
 

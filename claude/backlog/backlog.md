@@ -8012,7 +8012,8 @@ After a confirmed stock split, a trade's entry price is divided by the split rat
 
 **Scope**
 - Divide the plan's planned entry and planned stop by the position's confirmed split ratio before the debrief and R basis use them
-- Do it in one shared place, so the debrief and Plan vs Reality cannot differ
+- Do it in one shared place, so the debrief and Plan vs Reality cannot differ, and only for splits that took effect after the plan was created, as `exit_position` does
+- Handle a plan whose price was edited after the split: nothing records when the price was last changed, so `exit_position` divides it as if it were pre-split
 - Update `trade_endpoints.md` and `metrics_definitions.md` §Debrief R Achieved Against the Plan Target
 
 **Acceptance Criteria**

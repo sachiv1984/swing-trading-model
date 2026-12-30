@@ -235,3 +235,16 @@ def test_a_measured_market_with_an_empty_ranking_exits_every_holding():
     store.ranked = []
     result = _job(store, datetime(2026, 11, 30, 22, 45), positions=(US_POS, UK_POS))
     assert "screener_run_missing" not in result and result["signals_created"] == 2
+
+
+def test_an_unmeasured_market_with_nothing_held_is_not_a_failure():
+    run = datetime(2026, 11, 30, 20, 0)
+    store = Store(run)
+    store.measured[run] = ["US"]
+    result = _job(store, datetime(2026, 11, 30, 22, 45), positions=(US_POS,))
+    assert "screener_run_missing" not in result and result["signals_created"] == 1
+
+
+def test_no_finished_run_is_a_failure_even_with_nothing_held():
+    result = _job(Store(), datetime(2026, 11, 30, 22, 45), positions=())
+    assert result["screener_run_missing"] is True

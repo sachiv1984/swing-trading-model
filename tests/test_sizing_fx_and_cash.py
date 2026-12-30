@@ -98,7 +98,7 @@ class TestFxHandling:
 
     @pytest.mark.parametrize("fx_rate", [0, 0.0, -1.25])
     def test_non_positive_us_override_is_invalid(self, fx_rate):
-        """C4.1.4-01, ST-46 (BLG-BE-199): 0 divided by zero, a negative gave negative shares."""
+        """C4.1.4-01, ST-46 (BLG-BE-199): the service itself divided by 0 or gave negative shares."""
         result, live = _size(market="US", fx_rate=fx_rate)
         assert result == {
             "valid": False, "reason": "INVALID_FX_RATE", "reason_detail": "fx_rate must be greater than 0",

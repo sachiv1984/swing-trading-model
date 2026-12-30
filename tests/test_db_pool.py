@@ -122,6 +122,23 @@ def test_no_more_than_max_idle_are_kept():
 
 
 @needs_postgres
+def test_connections_not_needed_for_ten_minutes_are_closed(monkeypatch):
+    database = _database()
+    clock = [1000.0]
+    monkeypatch.setattr(db_pool.time, "monotonic", lambda: clock[0])
+    held = [database.get_db() for _ in range(4)]
+    conns = [h.__enter__() for h in held]
+    for h in held:
+        h.__exit__(None, None, None)
+    for _ in range(3):   # light traffic keeps one in use
+        clock[0] += db_pool.MAX_IDLE_SECONDS / 2
+        with database.get_db():
+            pass
+    assert len(db_pool._idle) == 1
+    assert sum(not c.closed for c in conns) == 1
+
+
+@needs_postgres
 def test_shared_reads_use_one_connection_and_an_error_does_not_poison_it():
     database = _database()
     with db_pool.shared_reads():

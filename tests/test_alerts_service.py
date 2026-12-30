@@ -361,9 +361,11 @@ class TestMarketRegimeChangeTrigger(unittest.TestCase):
 
     def test_second_market_turning_risk_off_fires_too(self):
         self._run_check(True, True)
-        self.assertIsNotNone(self._run_check(False, True))
+        first = self._run_check(False, True)["message"]
         self.assertIsNone(self._run_check(False, True))
-        self.assertIsNotNone(self._run_check(False, False))
+        second = self._run_check(False, False)["message"]
+        self.assertEqual(("SPY" in first, "FTSE" in first), (True, False))
+        self.assertEqual(("SPY" in second, "FTSE" in second), (False, True))
 
     def test_market_api_failure_returns_none(self):
         """If check_market_regime() raises, no notification is returned."""

@@ -467,7 +467,8 @@ async def test_all_endpoints(request: Request):
                     
             except httpx.TimeoutException:
                 result["status"] = "error"
-                result["error"] = "Request timeout (>30s)"
+                left = ". Its test row may still be added" if test.get("cleanup_delete") else ""
+                result["error"] = f"Request timeout (>30s){left}"
                 errors += 1
                 
             except httpx.ConnectError as e:

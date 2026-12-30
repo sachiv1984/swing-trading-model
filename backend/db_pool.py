@@ -98,11 +98,16 @@ def release(dsn: str, conn) -> None:
     except psycopg2.Error:
         _close(conn)
         return
+    now = time.monotonic()
     with _lock:
-        if not conn.closed and len(_idle) < MAX_IDLE:
-            _idle.append((time.monotonic(), dsn, conn))
-            return
-    _close(conn)
+        # The newest is always reused first, so unneeded ones age at the front.
+        expired = [entry[2] for entry in _idle if now - entry[0] > MAX_IDLE_SECONDS]
+        del _idle[:len(expired)]
+        kept = not conn.closed and len(_idle) < MAX_IDLE
+        if kept:
+            _idle.append((now, dsn, conn))
+    for unwanted in expired + ([] if kept else [conn]):
+        _close(unwanted)
 
 
 def close_all() -> None:

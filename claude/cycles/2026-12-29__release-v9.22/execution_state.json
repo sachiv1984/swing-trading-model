@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-29T23:50:45Z",
+  "last_updated_utc": "2026-12-30T00:01:14Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -888,7 +888,7 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "Owner approved deploying the EPIC-03 branch to staging before merge, 2026-12-29. | First-time-right: 2026-12-29 pass A — 7 done (premise 'slower since April' is false: the April re-run timed failed connections, ?pgbouncer=true rejected by libpq until ac74fb6f0); 14 done (causes told apart: connect cost, blocking async endpoints; per-request table creation checked and ruled out, already once per process); 15 done (get_db callers: pooled connection keeps commit/rollback/close semantics; exit_transaction keeps its own connection); 25 done (pool failure falls back to a new connection); 26 done (shared reads are autocommit and used on read endpoints only); 5 high review; 1-4,6,8,11,17-21,23,24 N/A (no value, unit or copy changes). | Staging timed 2026-12-29: p50 of 7 /health 0.48s, /positions 1.06s, /portfolio 1.08s; three pages under 5s in 3 of 3 loads (second round). Pooler host not yet checked: owner will look in Render later (BLG-BE-257). | First-time-right: 2026-12-29 pass B — tests, specs and contracts in the same commit; code review high, finding fixed; full suite failures fixed; CI green at c035f8aa0."
+          "notes": "Owner approved deploying the EPIC-03 branch to staging before merge, 2026-12-29. | First-time-right: 2026-12-29 pass A — 7 done (premise 'slower since April' is false: the April re-run timed failed connections, ?pgbouncer=true rejected by libpq until ac74fb6f0); 14 done (causes told apart: connect cost, blocking async endpoints; per-request table creation checked and ruled out, already once per process); 15 done (get_db callers: pooled connection keeps commit/rollback/close semantics; exit_transaction keeps its own connection); 25 done (pool failure falls back to a new connection); 26 done (shared reads are autocommit and used on read endpoints only); 5 high review; 1-4,6,8,11,17-21,23,24 N/A (no value, unit or copy changes). | Staging timed 2026-12-29: p50 of 7 /health 0.48s, /positions 1.06s, /portfolio 1.08s; three pages under 5s in 3 of 3 loads (second round). Pooler host not yet checked: owner will look in Render later (BLG-BE-257). | First-time-right: 2026-12-29 pass B — tests, specs and contracts in the same commit; code review high, finding fixed; full suite failures fixed; CI green at c035f8aa0. | BLG-BE-257 check after the merge: also time one page load after more than 10 idle minutes, when connections have been closed; and compare the pooler's client limit for production too."
         },
         "ST-39": {
           "title": "Keep stored P&L in step with the price in the nightly job",

@@ -5,6 +5,7 @@ other fast tests checked only a few of them: a wrong cash balance, cost share or
 trade row field passed. The Postgres tests cover the transaction itself.
 """
 import sys
+from datetime import datetime
 from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -178,15 +179,19 @@ class TestIdempotencyKey:
         db.create_trade_history.assert_not_called()
 
 
-def test_the_planned_entry_follows_a_confirmed_split(db):
-    """ST-54: the plan was written before the split and the exit's entry price is
-    after it, so both must be in the same units or an on-plan entry reads as -50%."""
+@pytest.mark.parametrize("written, planned", [
+    (datetime(2026, 9, 30, 9, 0), "200"),    # before the split: pre-split price
+    (datetime(2026, 10, 20, 9, 0), "100"),   # on the day it took effect, or later
+    (datetime(2026, 10, 25, 9, 0), "100"),
+])
+def test_the_planned_entry_is_in_the_entry_prices_units_after_a_split(db, written, planned):
+    """ST-54: in different units, an on-plan entry would read as -50% or +100%."""
     stored = {**POSITION, "entry_price": 200.0, "fill_price": 200.0, "user_fill_price": 200.0, "shares": 5}
     split = {"ratio": 2, "effective_date": "2026-10-20", "confirmed_at": "2026-10-21",
              "shares_before": 5, "shares_after": 10}
     db.get_positions.return_value = [adjust_position_for_splits(stored, [split])]
     db.get_trade_plans_by_position.return_value = [
-        {"id": "plan-1", "status": "active", "planned_entry_price": Decimal("200")}]
+        {"id": "plan-1", "status": "active", "planned_entry_price": Decimal(planned), "created_at": written}]
     ps.exit_position(**EXIT)
     trade = db.create_trade_history.call_args.args[1]
     assert (trade["entry_price"], trade["planned_entry_price"]) == (100.0, 100.0)

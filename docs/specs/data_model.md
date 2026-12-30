@@ -1526,7 +1526,7 @@ ALTER TABLE trade_plans ADD COLUMN IF NOT EXISTS planned_stop_price NUMERIC(20, 
 | r_achieved | float \| null | Actual R-multiple achieved: (exit - entry) / (entry - initial_stop) |
 | r_target | float \| null | Planned R target from trade plan |
 | r_delta | float \| null | r_achieved - r_target |
-| entry_delta_pct | float \| null | Entry timing accuracy: (actual - planned) / planned * 100. `planned` is `trade_history.planned_entry_price`, copied at exit from the linked plan's `trade_plans.planned_entry_price`, divided by the ratio of any confirmed split as `entry_price` is (native currency; v9.22, ST-54, BLG-BE-212). Null when no plan is linked or the plan has none. Trades closed before v9.22 keep the ticker's signal price at exit, which is not the plan's. |
+| entry_delta_pct | float \| null | Entry timing accuracy: (actual - planned) / planned * 100. `planned` is `trade_history.planned_entry_price`, copied at exit from the linked plan's `trade_plans.planned_entry_price`, divided by the ratio of any confirmed split that took effect after the plan was created, to match `entry_price` (native currency; v9.22, ST-54, BLG-BE-212). Null when no plan is linked or the plan has none. Trades closed before v9.22 keep the ticker's signal price at exit, which is not the plan's. |
 | stop_discipline | string | "on_plan" / "minor_deviation" / "deviation" / "not_captured" |
 | exit_reason_actual | string \| null | Actual exit reason |
 | exit_reason_planned | string \| null | Planned early exit conditions (free text) |

@@ -1360,23 +1360,24 @@ def _check_regime_change(portfolio_id: str) -> Optional[Dict]:
         return None
 
     last = _last_known_regime.setdefault(portfolio_id, {})
-    turned_off = False
-    for market in ("spy_risk_on", "ftse_risk_on"):
+    turned_off = []
+    for market, index in (("spy_risk_on", "SPY"), ("ftse_risk_on", "FTSE 100")):
         risk_on = regime.get(market)
         if risk_on is None:
             continue
         # A market's first reading after startup only sets its baseline (ST-03
         # pre-condition #3: a cold start must not raise a spurious alert).
-        turned_off = turned_off or (last.get(market) is True and not risk_on)
+        if last.get(market) is True and not risk_on:
+            turned_off.append(index)
         last[market] = bool(risk_on)
 
     if turned_off:
         # Transition: risk_on → risk_off
         return {
             "title": "Market Regime Change — Risk Off",
-            "message": (
-                "The market regime has transitioned to risk-off. "
-                "SPY and/or FTSE 100 is now below its 200-day moving average."
+            "message": " ".join(
+                ["The market regime has transitioned to risk-off."]
+                + [f"{index} is now below its 200-day moving average." for index in turned_off]
             ),
             "context": {
                 "spy_risk_on": regime.get("spy_risk_on"),

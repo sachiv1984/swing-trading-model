@@ -153,7 +153,7 @@ Generates `exit_rebalance` signals on the last trading day of each calendar mont
    - a position whose `current_price ≤ current_stop`: §8.1 governs it.
 5. Saves the signals and records the month-end as evaluated (`momentum_signal_runs.evaluated_month_end`, DS-39) in one transaction. If either fails, neither is kept and the next run evaluates the month-end again.
 
-While a market's month-end has no completed momentum run that measured it, every run in the 7 days returns 503, so a missed month-end keeps alerting.
+While a market's month-end has no completed momentum run that measured it, every run in the 7 days returns 503, so a missed month-end keeps alerting. The exception is a market with no position held at that month-end, when the other market was measured: nothing was missed, so it is not reported (v1.18).
 
 **Inv-vol sizing note:** `exit_rebalance` signals do not include share sizing fields (`suggested_shares = 0`). These are exit signals, not entries.
 
@@ -379,7 +379,7 @@ Errors use the standard error envelope from **conventions.md**.
 
 | Version | Date | Change |
 |---------|------|--------|
-| 1.18 | 2026-12-29 | ST-41 (EPIC-03, v9.22, BLG-BE-261): `POST /signals/rebalance-exit` uses, for each market, the latest run in the window that measured its regime, and records each market's evaluation separately. A failed SPY or FTSE download gives a 503 naming the market and no exits for it, and later runs try again; the other market is still evaluated. A measured risk-off market is unchanged. |
+| 1.18 | 2026-12-29 | ST-41 (EPIC-03, v9.22, BLG-BE-261): `POST /signals/rebalance-exit` uses, for each market, the latest run in the window that measured its regime, and records each market's evaluation separately. A failed SPY or FTSE download gives a 503 naming the market and no exits for it, and later runs try again; the other market is still evaluated. If no position is held in the unmeasured market and the other one was measured, nothing was missed and the response is 200. A measured risk-off market is unchanged. |
 | 1.17 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): `POST /signals/generate` — the `market_regime` flags can be `null`; an unknown market gets no entry signals. No behaviour change. |
 | 1.16 | 2026-12-24 | ST-45 (EPIC-05, v9.21, BLG-BE-187): `POST /signals/rebalance-exit` uses the NYSE and London Stock Exchange calendars, holidays included, to find each market's last trading day of the month; it skipped weekends only. No schema change |
 | 1.15 | 2026-12-23 | ST-01 (EPIC-01, v9.21, BLG-BE-207): `POST /signals/generate` writes the completion marker only for a run with the default `lookback_days` and `top_n`. |

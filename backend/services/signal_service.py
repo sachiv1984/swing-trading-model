@@ -528,7 +528,9 @@ def add_month_end_ranking_fields(positions: List[Dict]) -> None:
         pos["in_top_ranking"] = in_ranking if run else None
         pos["momentum_rank"] = ranking.index(ticker) + 1 if in_ranking else None
         pos["ranking_run_date"] = run["run_date"] if run else None
-        pos.update(next_rebalance(rebalance_from.get(pos["market"], now), pos["market"]))
+        due = rebalance_from.get(pos["market"])
+        # A month-end before the position was opened is not its next rebalance.
+        pos.update(next_rebalance(now if due is None or _opened_after(pos, due) else due, pos["market"]))
 
 
 def _ranking_window(month_end: datetime):
@@ -660,8 +662,20 @@ def _evaluate_month_end(portfolio_id: str, today: datetime, market: str, now: da
     # does a marker without this market among those measured (ST-41). A marker
     # with no tickers is a completed run in which nothing qualified: the ranking
     # is empty and every eligible position gets a §8.4 signal.
-    run = get_momentum_signal_run(portfolio_id, *_ranking_window(today), market)
+    window = _ranking_window(today)
+    run = get_momentum_signal_run(portfolio_id, *window, market)
     if run is None:
+        # A run that measured the other market did finish: with nothing held in
+        # this one, there is nothing to miss.
+        finished = any(get_momentum_signal_run(portfolio_id, *window, m) for m in MARKETS if m != market)
+        if finished and not any(p["market"] == market and not _opened_after(p, today)
+                                for p in get_positions(portfolio_id, status='open')):
+            return {
+                "run_date": month_end_str,
+                "is_last_trading_day": True,
+                "signals_created": 0,
+                "message": f"The {market} regime was not measured for {month_end_str}; no {market} positions held",
+            }
         return {
             "run_date": month_end_str,
             "is_last_trading_day": True,
