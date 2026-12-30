@@ -1,8 +1,8 @@
 **Owner:** FinOps & Resource Architect; Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §2: retired endpoint listed as historical rows only); prior — 2026-12-14 (ST-31, BLG-OPS-201, EPIC-04, v9.19 — November 2026 figures recorded (§6); production is on Render's free plan, so the dyno charge is $0 (§3, §4); §5 command uses the backend virtualenv); prior — 2026-10-30 (ST-39, BLG-OPS-85, EPIC-06, v9.14 — created: method, allocation rule and generator; monthly figures pending, BLG-OPS-201); prior history retained — see prior entries in version control
+**Version:** 1.3
+**Last Updated:** 2026-12-30 (ST-76, EPIC-05, v9.22, BLG-OPS-229 — signal generation is its own area; §6 says how to compare November); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §2: retired endpoint listed as historical rows only); prior — 2026-12-14 (ST-31, BLG-OPS-201, EPIC-04, v9.19 — November 2026 figures recorded (§6); production is on Render's free plan, so the dyno charge is $0 (§3, §4); §5 command uses the backend virtualenv); prior history retained — see prior entries in version control
 **Cycle:** 2026-10-29__release-v9.14 (ST-39)
 
 ---
@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-No view partitioned the system's cost by feature area (BLG-OPS-85). This report does, monthly, for three areas: **AI endpoints**, the **screener** and **core CRUD**. It reads the per-call data `claude_audit_log` (BLG-OPS-74, v6.8) and `api_call_log` (BLG-OPS-19, v9.13) now provide, and states how the shared Render dyno's cost is allocated.
+No view partitioned the system's cost by feature area (BLG-OPS-85). This report does, monthly, for four areas: **AI endpoints**, the **screener**, **signal generation** and **core CRUD**. It reads the per-call data `claude_audit_log` (BLG-OPS-74, v6.8) and `api_call_log` (BLG-OPS-19, v9.13) now provide, and states how the shared Render dyno's cost is allocated.
 
 **Gate (verified at Release Planning, `run_manifest.md`, 2026-10-29):** `BLG-OPS-74` shipped in v6.8.
 
@@ -23,8 +23,11 @@ No view partitioned the system's cost by feature area (BLG-OPS-85). This report 
 |------|--------|-------|
 | AI endpoints | `/ai/*`; `POST /trade-plans/generate-plan`; `/reports/monthly-pnl/narrative`; `POST /trades/{trade_id}/debrief` | Every `claude_audit_log` row is in this area, including older rows from `generate-thesis`, retired in v9.14. Market-data calls these routes make (e.g. the daily briefing's prices) count here too. |
 | Screener | `/screener/*`; `/ticker-universe/*` | Mostly the weeknight `POST /screener/run` batch. |
-| Core CRUD | Every other route | Positions, portfolio, signals, trade plans, reports, settings, market, research, ops. |
+| Signal generation | `POST /signals/generate` | The nightly signal batch. Its own area since 2026-12-30 (decision below). |
+| Core CRUD | Every other route | Positions, portfolio, reading signals, trade plans, reports, settings, market, research, ops. |
 | Unattributed | `feature = 'unattributed'` | Calls made outside a request (start-up, threads that did not copy the request context). Shown separately rather than guessed. |
+
+**Decision (2026-12-30, FinOps & Resource Architect and Product Owner, the user, in session; ST-76, BLG-OPS-229):** signal generation is its own area. In core CRUD it hid what the rest of core uses: it made 12,140 of core's 13,712 market-data calls in November 2026.
 
 ## 3. Cost Sources
 
@@ -61,6 +64,8 @@ Paste the printed table into §6 under its month, with the date it was read. Mon
 
 ## 6. Monthly Figures
 
+**Comparing months:** the November 2026 table was made before signal generation had its own area, so its core CRUD row includes it. Split the new way, November's work units are signal generation 12,140 (46.6%) and core CRUD 1,572 (6.0%); the other rows do not change. Failed calls were not recorded separately for signal generation.
+
 ### 2026-11
 
 Data read 2026-12-14 (production, read-only Supabase connection, §5). Render dyno charge allocated: $0.00 (free plan).
@@ -76,13 +81,13 @@ Data read 2026-12-14 (production, read-only Supabase connection, §5). Render dy
 What the month shows:
 
 - **The whole month cost $0.01.** Every provider's unit cost is $0, Render and Supabase are on free plans, and the only billed spend was 12 Claude calls (10 trade debriefs, 2 trade plans). The AI share rounds to 0.0% of work units (12 of 26,052).
-- **Core CRUD's volume is mostly signal generation.** `POST /signals/generate` made 12,140 of core's 13,712 market-data calls. It sits in core under §2's mapping, but it is the same nightly batch pattern as the screener; with it counted as screener work, the screener would carry about 94% of work units.
+- **Core CRUD's volume is mostly signal generation.** `POST /signals/generate` made 12,140 of core's 13,712 market-data calls. It sat in core under the mapping of the time, but it is the same nightly batch pattern as the screener; with it counted as screener work, the screener would carry about 94% of work units.
 - **Failures cluster on three Yahoo-backed routes:** `GET /earnings/{ticker}` (393 of 448 failed), `GET /positions` (301 of 468) and `GET /positions/{position_id}/gap-risk` (68 of 76). Together they make 762 of November's 858 failures, so they are the first place to look for the weekly Yahoo exceedance in BLG-OPS-226.
 - **Nothing was unattributed:** every market-data call ran inside a request.
 
 ## 7. Sign-Off
 
-- [x] Report partitions cost by feature area (AI endpoints, screener, core CRUD) from `claude_audit_log` and the API-call attribution data (§2, §3, §5)
+- [x] Report partitions cost by feature area (AI endpoints, screener, signal generation, core CRUD) from `claude_audit_log` and the API-call attribution data (§2, §3, §5)
 - [x] Shared Render dyno allocation stated (§4)
 - [x] Populated for at least one complete month of production data: November 2026, read 2026-12-14 (§6; ST-31, BLG-OPS-201)
 - Prepared by: Sprint Execution Engine (ST-39; §6 populated ST-31)

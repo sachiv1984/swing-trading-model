@@ -2,8 +2,8 @@
 """
 Cost by feature area for one calendar month (ST-39, BLG-OPS-85, EPIC-06, v9.14).
 
-Partitions the month's cost into three feature areas, AI endpoints, screener
-and core CRUD, plus "unattributed" for calls made outside any request. The
+Partitions the month's cost into four feature areas, AI endpoints, screener,
+signal generation and core CRUD, plus "unattributed" for calls made outside any request. The
 method and its limits are in docs/ops/cost_by_feature_area.md; this script
 produces that report's populated tables.
 
@@ -32,10 +32,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
-AREAS = ("ai", "screener", "core", "unattributed")
+AREAS = ("ai", "screener", "signals", "core", "unattributed")
 AREA_LABELS = {
     "ai": "AI endpoints",
     "screener": "Screener",
+    "signals": "Signal generation",
     "core": "Core CRUD",
     "unattributed": "Unattributed (outside a request)",
 }
@@ -55,6 +56,8 @@ SCREENER_ROUTE_PATTERNS = (
     r"^[A-Z]+ /screener(/|$)",
     r"^[A-Z]+ /ticker-universe(/|$)",
 )
+# The nightly signal batch: its own area since 2026-12-30 (ST-76, BLG-OPS-229).
+SIGNAL_ROUTE_PATTERNS = (r"^POST /signals/generate$",)
 
 
 def classify(feature):
@@ -65,6 +68,8 @@ def classify(feature):
         return "ai"
     if any(re.search(p, feature) for p in SCREENER_ROUTE_PATTERNS):
         return "screener"
+    if any(re.search(p, feature) for p in SIGNAL_ROUTE_PATTERNS):
+        return "signals"
     return "core"
 
 

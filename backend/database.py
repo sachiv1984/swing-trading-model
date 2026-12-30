@@ -3863,6 +3863,22 @@ def count_gemini_audit_log_older_than_90_days() -> int:
         return 0
 
 
+def count_ai_output_boundary_samples_older_than_90_days() -> int:
+    """Read-only count of ai_output_boundary_samples rows past the 90-day
+    retention window -- silent-purge-failure counterpart to
+    purge_ai_output_boundary_samples_older_than_90_days() (ST-75, BLG-OPS-247).
+    The table is created by the first sample, so a missing table counts as 0."""
+    try:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT COUNT(*) AS c FROM ai_output_boundary_samples WHERE sampled_at < NOW() - INTERVAL '90 days'"
+                )
+                return int(cur.fetchone()["c"])
+    except Exception:
+        return 0
+
+
 def count_claude_audit_log_older_than_730_days() -> int:
     """Read-only count of claude_audit_log rows past its 730-day retention
     window -- silent-purge-failure counterpart to

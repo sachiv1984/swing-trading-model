@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.93
-**Last Updated:** 2026-12-30 (ST-55, EPIC-03, v9.22, BLG-SPEC-247: DS-52 confirmed on staging and production; §6 live-defaults note removed); prior — 2026-12-29 (EPIC-03, v9.22 — ST-41, BLG-BE-261: DS-39 gains `markets_measured` and `evaluated_market`; ST-53, BLG-BE-210: US lifecycle states from v9.12 to v9.16 are a known issue; ST-54, BLG-BE-212: `entry_delta_pct` described as built; ST-55, BLG-SPEC-247: DS-52 aligns three `settings` defaults); prior — 2026-12-29 (ST-67, EPIC-07, v9.21, BLG-SPEC-249 — roadmap gate query deviation tracked by BLG-SPEC-251); prior history retained — see prior entries in version control
+**Version:** 2.94
+**Last Updated:** 2026-12-30 (ST-75, EPIC-05, v9.22, BLG-OPS-247 — DS-18: the 90-day purge runs daily); prior — 2026-12-30 (ST-55, EPIC-03, v9.22, BLG-SPEC-247: DS-52 confirmed on staging and production; §6 live-defaults note removed); prior — 2026-12-29 (EPIC-03, v9.22 — ST-41, BLG-BE-261: DS-39 gains `markets_measured` and `evaluated_market`; ST-53, BLG-BE-210: US lifecycle states from v9.12 to v9.16 are a known issue; ST-54, BLG-BE-212: `entry_delta_pct` described as built; ST-55, BLG-SPEC-247: DS-52 aligns three `settings` defaults); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -2476,7 +2476,7 @@ Reversible: `DROP TABLE IF EXISTS ai_output_boundary_samples;`
 
 **Gating (not a schema concern, noted here for completeness):** writes only ever happen via `backend/services/ai_output_sampling_service.py::maybe_sample_output()` — opt-in (`AI_OUTPUT_SAMPLING_ENABLED`, default off) and rate-bounded (`AI_OUTPUT_SAMPLING_RATE`, default `0.1`, clamped `[0, 1]`). `create_ai_output_boundary_sample()`/`ensure_ai_output_boundary_samples_table()` do not themselves enforce this gate — same division of responsibility as `create_gemini_audit_entry()` vs. its callers. Wired into all 6 real AI-generation call sites — see `docs/specs/api_contracts/ai_endpoints.md`'s "AI Output Boundary-Language Sampling Hook" section for the full call-site table.
 
-**Retention:** `purge_ai_output_boundary_samples_older_than_90_days()` exists and is unit-tested, matching `purge_gemini_audit_log_older_than_90_days`'s window, but is not yet wired to a scheduled job — out of this story's scope; wiring it up later is mechanical.
+**Retention:** `purge_ai_output_boundary_samples_older_than_90_days()` exists and is unit-tested, matching `purge_gemini_audit_log_older_than_90_days`'s window, and runs daily through `POST /ops/purge-audit-logs` (`daily-snapshot.yml`) since v9.22 (ST-75, BLG-OPS-247). Before the first sample the table does not exist and the purge deletes nothing.
 
 **Sign-off:**
 - Data Model & Domain Schema Owner: Accepted — 2026-09-15 (agent-mediated, §5.3, 3rd pass after 2 Blocked retries). Both prior passes correctly caught the same factual-accuracy defect class (this document and `claude_api_log_hygiene_policy.md` claiming `claude_audit_log` stores "hashes" when it actually stores no prompt/response representation at all — 4 locations fixed on the 1st retry, 1 further missed instance fixed on the 2nd). Schema, DDL/documentation parity, header/footer version bump, and all four call-site/consumer ACs (1/2/3/5) confirmed sound throughout; the underlying migration content was never in question, only this cross-reference's accuracy.
@@ -4509,6 +4509,6 @@ ORDER BY column_name;
 
 ---
 
-**Document Version:** 2.93
+**Document Version:** 2.94
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-30 (EPIC-03, v9.22 — ST-55 confirmed live (v2.93))
+**Last Review:** 2026-12-30 (EPIC-05, v9.22 — ST-75 (v2.94))

@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.74.0
+  version: 3.75.0
+  # v3.75.0 (2026-12-30, ST-75, EPIC-05, v9.22, BLG-OPS-247): POST /ops/purge-audit-logs gains
+  # ai_output_boundary_samples_rows_deleted. No new path.
   # v3.74.0 (2026-12-30, ST-21/ST-22/ST-28, EPIC-02, v9.22): POST /reports/monthly-pnl/narrative gains kept_previous;
   # planned_entry_price, planned_stop_price and planned_quantity documented on trade plans. No new path.
   # v3.73.0 (2026-12-30, ST-06, EPIC-01, v9.22, BLG-SPEC-232): GET /positions gains stop_distance_pct. No new path.
@@ -4323,14 +4325,14 @@ paths:
       summary: Delete AI audit log rows past their retention window
       description: |
         Deletes gemini_audit_log rows older than 90 days, claude_audit_log
-        rows older than 730 days (24 months), and api_call_log rows older
-        than 90 days, enforcing the retention windows in
+        rows older than 730 days (24 months), and api_call_log and
+        ai_output_boundary_samples rows older than 90 days, enforcing the retention windows in
         docs/ops/ai_audit_log_retention_policy.md. Idempotent -- safe to
         call repeatedly (e.g. from a daily scheduled workflow); deletes
         nothing when no rows qualify. Also returns possible_silent_failure,
         flagging any table where 0 rows were deleted despite an independent
         count finding stale rows still present.
-        Canonical contract: docs/specs/api_contracts/ops_endpoints.md v1.2 §POST /ops/purge-audit-logs
+        Canonical contract: docs/specs/api_contracts/ops_endpoints.md v1.7 §POST /ops/purge-audit-logs
       responses:
         "200":
           description: Purge completed (possibly deleting 0 rows)
@@ -4349,6 +4351,8 @@ paths:
                           claude_audit_log_rows_deleted:
                             type: integer
                           api_call_log_rows_deleted:
+                            type: integer
+                          ai_output_boundary_samples_rows_deleted:
                             type: integer
                           possible_silent_failure:
                             type: array
