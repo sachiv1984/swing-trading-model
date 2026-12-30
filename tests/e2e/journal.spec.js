@@ -19,7 +19,8 @@
  *   SC-JNL-12  JA-12, JA-18  old routes redirect (replace), keeping the query string
  *   SC-JNL-13  JA-13, JA-21  Positions: no journal view, heading "Positions", "Position notes" link
  *   SC-JNL-15  JA-15         no /ai/ request from any tab
- *   SC-JNL-17  JA-17         red flags refetch 300 ms after typing stops, at once on Enter;
+ *   SC-JNL-17  JA-17         red flags refetch 300 ms after typing stops (each key restarts the
+ *                            wait: one request, for the full ticker), at once on Enter;
  *                            a saved ticker in localStorage is ignored
  *   SC-JNL-19  JA-19         a section's data is requested only when its tab is first opened
  *   SC-JNL-20  JA-20         at 375 px: tabs scroll, filter full width, no page-level horizontal scroll
@@ -529,14 +530,24 @@ test('SC-JNL-17: red flags refetch 300 ms after typing stops, or at once on Ente
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 1000);
   const flagCalls = (ticker) => requests.filter((r) => r.path === '/portfolio/red-flag-journal' && new URLSearchParams(r.search).get('ticker') === ticker);
+  const typed = ['A', 'AA', 'AAP', 'AAPL'];
 
-  await filter(page).fill('AAPL');
-  await page.clock.runFor(250);
+  // ST-93 (BLG-QA-266, v9.22): one key at a time, 200 ms apart. The four keys take
+  // 600 ms, so a wait that did not restart on each key would have fired by now.
+  for (const key of 'AAPL') {
+    await filter(page).pressSequentially(key);
+    await page.clock.runFor(200);
+  }
+  await expect(filter(page)).toHaveValue('AAPL');
+  await page.clock.runFor(50);
   // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
   await page.waitForTimeout(200);
-  expect(flagCalls('AAPL')).toHaveLength(0);
+  expect(typed.map((t) => flagCalls(t).length)).toEqual([0, 0, 0, 0]);
   await page.clock.runFor(100);
   await expect.poll(() => flagCalls('AAPL').length).toBe(1);
+  await page.clock.runFor(1000);
+  await page.waitForTimeout(200);
+  expect(typed.map((t) => flagCalls(t).length)).toEqual([0, 0, 0, 1]);
 
   await filter(page).fill('LGEN.L');
   await filter(page).press('Enter');
