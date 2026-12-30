@@ -2,7 +2,7 @@
 **Class:** Canonical (Class 1)
 **Status:** Canonical
 **Version:** 1.54
-**Last Updated:** 2026-12-30 (ST-79, EPIC-06, v9.22, BLG-AI-51 — chat states stop breaches and the gap to the stop; `stop_breach` note); prior — 2026-12-30 (ST-78, EPIC-06, v9.22, BLG-AI-46 — chat reports what the rule says when asked whether to exit, buy or hold); prior — 2026-12-30 (ST-77, EPIC-06, v9.22, BLG-AI-43 — §13.2 trading-change check rebuilt on a sentence and clause split); prior — prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (ST-79, EPIC-06, v9.22, BLG-AI-51 — chat states stop breaches and the gap to the stop; `stop_breach` note); prior — 2026-12-30 (ST-78, EPIC-06, v9.22, BLG-AI-46 — chat reports what the rule says when asked whether to exit, buy or hold); prior — 2026-12-30 (ST-77, EPIC-06, v9.22, BLG-AI-43 — §13.2 trading-change check rebuilt on a sentence and clause split); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -358,7 +358,7 @@ The same code-authored check as `POST /ai/daily-briefing` check 2, applied to `r
 
 ### Post-generation stop-breach check (v1.54, ST-79)
 
-Runs on an answer that passed the §13.2 check. The answer is about every open position it names (whole word, `.L` folded), or, when it names no ticker at all, about the held `context.ticker`, else the open positions the question names. If such a position's stored price is at or below its stop and the answer does not say so, `response_notes` gains a `stop_breach` note. "Says so" means wording such as "breached", "below its stop" or "stop was hit" that belongs to that ticker and is not denied ("has not breached"), conditional ("if it falls below") or past ("but recovered"). When unsure, the note is added: it states a stored fact. Each note is logged as a warning (ticker and state only); `compliance_check_result` is unchanged. The check fails open.
+Runs on an answer that passed the §13.2 check. The answer is about every open position it names (whole word, `.L` folded), or, when it names no open position, about the held `context.ticker`, else the open positions the question names, in upper or lower case (a one-letter ticker, or one that is also an everyday word such as `IT`, counts only in capitals). If such a position's stored price is at or below its stop and the answer does not say so, `response_notes` gains a `stop_breach` note. "Says so" means wording such as "breached", "below its stop" or "stop was hit" that belongs to that ticker and is not denied ("has not breached"), conditional ("if it falls below") or past ("but recovered"). When unsure, the note is added: it states a stored fact. Each note is logged as a warning (ticker and state only); `compliance_check_result` is unchanged. The check fails open.
 
 ### Post-generation §13.2 parameter-change check
 

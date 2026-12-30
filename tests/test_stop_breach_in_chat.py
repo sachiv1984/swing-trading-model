@@ -126,6 +126,13 @@ def test_chat_prompt_instructions(db):
     ("WDC's stop was hit.", []),
     ("Breached stops: WDC.", []),
     ("NVDA and WDC are both below their stops.", []),
+    # Playing the breach down is not saying it.
+    ("WDC is far from breaching its stop.", ["WDC"]),
+    ("WDC is $2.55 away from breaching its stop.", ["WDC"]),
+    ("A breach is unlikely for WDC.", ["WDC"]),
+    ("WDC is safe from a breach.", ["WDC"]),
+    ("WDC hit its stop last month and has since rallied.", ["WDC"]),
+    ("WDC has breached its stop and is no longer protected by the grace period.", []),
     ("NVDA is above its stop.", []),
     ("Your cash is £5,000.", []),
 ])
@@ -171,6 +178,19 @@ def test_question_that_names_the_position_when_the_answer_does_not(db):
     assert kinds("One is below its stop.", "How are WDC and BARC doing?") == [
         BREACHED.format("WDC"), BREACHED.format("BARC.L")]
     assert kinds("It is up.", "How is NVDA doing?") == []
+    # In any case, and whatever acronym the answer holds.
+    for answer, question in (("It is down 5%.", "how is wdc doing?"), ("It is down 5%.", "should i exit wdc?"),
+                             ("It is down 5% since the FDA news.", "How is WDC doing?"),
+                             ("TSLA is below its stop.", "how are wdc and tsla?"),
+                             ("TSLA is down 3%. It is below its stop.", "how are wdc and tsla?")):
+        assert kinds(answer, question) == [BREACHED.format("WDC")], answer
+    it = {**_WDC, "ticker": "IT"}
+    assert _stop_breach_notes("Cash is fine.", [it], None, "how is it going?") == []
+    assert len(_stop_breach_notes("Down 5%.", [it], None, "How is IT doing?")) == 1
+    for ticker, question in (("T", "why don't you know my cash?"), ("MET", "has my target been met?"),
+                             ("PM", "any news at 3 pm?"), ("MA", "is it over the 200-day ma?"),
+                             ("LL", "what'll happen?")):
+        assert _stop_breach_notes("Cash is fine.", [{**_WDC, "ticker": ticker}], None, question) == [], ticker
 
 
 @pytest.mark.parametrize("days, wording", [(14, BREACHED), (3, IN_GRACE)])

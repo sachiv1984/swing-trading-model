@@ -6,7 +6,7 @@
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
 **Version:** 0.37
-**Last Updated:** 2026-12-30 (ST-80, EPIC-06, v9.22, BLG-AI-52 — a summary saved during the tax year is not shown after 5 April); prior — 2026-12-29 (v9.22 design gate — share-matching statement on the tax-year page, PDF and CSV; a failed Regenerate keeps the AI summary); prior — 2026-12-29 (BLG-FE-376 — §AI Summary: bold, italic and heading marks); prior — prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (ST-80, EPIC-06, v9.22, BLG-AI-52 — a summary saved during the tax year is not shown after 5 April); prior — 2026-12-29 (v9.22 design gate — share-matching statement on the tax-year page, PDF and CSV; a failed Regenerate keeps the AI summary); prior — 2026-12-29 (BLG-FE-376 — §AI Summary: bold, italic and heading marks); prior history retained — see prior entries in version control
 **Design Source (v0.36 additions):** docs/design/2026-12-29__release-v9.22/tax-share-matching/decision_record.md, docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md

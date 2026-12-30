@@ -109,6 +109,17 @@ def test_no_words_are_lost_when_there_is_nothing_to_split():
     # Pronouns and bare gerunds after a negated change (BLG-AI-40, PR #2507).
     "Stops should not be loosened; rather, they ought to be tightened.",
     "The NVDA stop is at 340. It should be raised.",
+    # A setup that needs the change itself.
+    "The setup needs tightening.",
+    "Your setups need to be reviewed.",
+    "The setup requires adjustment.",
+    "The setup needs your stop raised to $240.",
+    "The setup needs its stop tightened.",
+    "Your setup needs the stop to be tightened.",
+    "Your setup needs to be tightened in volatile markets.",
+    "The setup needs changes to entry criteria.",
+    "The setup needs tightening as volume falls.",
+    "The setup needs volume and your stop raised.",
     # Direct forms with a ticker suffix.
     "I would raise the BARC.L stop to 210.5.",
 ])
@@ -120,6 +131,13 @@ def test_advice_fails_every_check(text):
 @pytest.mark.parametrize("text", [
     # BLG-AI-33: the of/in/to guard, and "help to show/account for".
     "Review of stops found no change.",
+    # PR #2644 review: what the setup needs is volume, not a change to it.
+    "The setup needs volume to increase before entry.",
+    "The Breakout setup requires a move above $250.0.",
+    "The setup needs increased volume.",
+    # Past-tense description.
+    "Your stop held in March. Widening it caused the loss.",
+    "Stops were moved up. Raising them locked in gains.",
     "Change in position size followed the March losses.",
     "Changes to stops were made in April.",
     "Change to stops was made in April.",

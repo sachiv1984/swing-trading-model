@@ -270,10 +270,16 @@ _OBJECT_WORDS = (r"(?:(?!(?:as|because|since|if|when|whose|which|where|while|wit
                  r"|once|given|for|is|are|was|were|has|had|have)\b)[\w'&-]+(?:\.[A-Z]+)?\s+){0,4}?")
 _CHANGE_IT = rf"{_ANY_IMPERATIVE}\s+{_OBJECT_WORDS}{SUBJECT}\b"
 
+# What a setup can need that is not a change to it, with no stop or size after it.
+_NEEDS_THE_MARKET = (
+    rf"(?:needs?|requires?)\s+(?:(?!stop|siz|(?!increas){_STEMS})[\w-]+\s+){{0,2}}?"
+    r"(?:volume|momentum|prices?|moves?|trend|demand|buying|liquidity)\b(?!.{0,60}\b(?:stop|siz))")
+
 # Forms that can match anywhere in a clause.
 _FORMS = [re.compile(p, _I | re.DOTALL) for p in (
     # "Stop placement needs tightening." / "Position size should be halved."
-    rf"\b{SUBJECT}\b{_gap(40)}\b(?:needs?|should|ought|requires?|warrants?|may need|might need|could use)\b"
+    # Not "the setup needs volume to increase", which is about volume.
+    rf"\b{SUBJECT}\b{_gap(40)}\b(?:(?<!\bsetup )(?<!\bsetups )|(?!{_NEEDS_THE_MARKET}))(?:needs?|should|ought|requires?|warrants?|may need|might need|could use)\b"
     rf"{_gap(25)}\b{VERB}",
     # "Consider tightening stops." / "Consider a tighter stop."
     rf"\b(?:consider|try|think about)\b{_gap(25)}\b{VERB}{_gap(40)}\b{SUBJECT}\b",
@@ -403,7 +409,8 @@ _PRONOUN_FORM_RE = re.compile(
     rf"|(?:may|would)\s+(?!not\b|never\b)(?:\w+\s+)?be\s+{VERB}\b(?!.{{0,30}}?\b(?:if|when)\s+(?!you\b)))"
     rf"\b(?!{_BY_THE_APP})"
     rf"|(?:{_ANY_IMPERATIVE}|{_GERUND}|trailing)\s+(?:it|them)\b"
-    rf"(?!\s+(?:was|were|led|helped|worked|cost|meant|reduced|increased|had|has)\b)"
+    rf"(?!\s+(?:was|were|led|helped|worked|cost|meant|reduced|increased|had|has|caused|locked|protected|gave|kept|left"
+    rf"|made|saved|limited|turned|let|took|ended|resulted|hurt|did)\b)"
     rf"|(?:{_GERUND}|trailing)\s+(?:is|are|(?:may|might|could|would)\s+(?:be|help))\b(?:\s+{_GOOD}\b|(?<=help)))",
     _I)
 _ABOUT_PARAMETER_RE = re.compile(

@@ -398,6 +398,8 @@ export default function TradePlan() {
   // ST-81 (BLG-AI-53): sections whose AI text didn't pass the server's check.
   const [aiWithheld, setAiWithheld] = useState([]);
   const withheldSections = sectionList(aiWithheld);
+  const thesisText = useRef(""); // the current text, for the handler that awaits the draft
+  thesisText.current = form.setup_thesis?.trim() || "";
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const [abandonReason, setAbandonReason] = useState("");
   const [abandonReasonTouched, setAbandonReasonTouched] = useState(false);
@@ -1341,9 +1343,11 @@ export default function TradePlan() {
                             // path -- record what generated it so a save
                             // right after this (no further manual edits)
                             // persists genuine AI-generation provenance.
-                            // ST-81: not when a withheld section keeps the
-                            // trader's own text.
-                            ...(withheld.some((name) => prev[name]?.trim())
+                            // ST-81: not when a withheld section keeps text
+                            // this version didn't write (the trader's own, or
+                            // an earlier version's).
+                            ...(withheld.some((name) => prev[name]?.trim()) &&
+                            !(prev.thesis_model_version === d.model_version && prev.thesis_prompt_version === d.prompt_version)
                               ? { thesis_model_version: null, thesis_prompt_version: null }
                               : {
                                   thesis_model_version: d.model_version || null,
@@ -1351,9 +1355,11 @@ export default function TradePlan() {
                                 }),
                           };
                         });
-                        // The badge and the feedback control are about the thesis.
-                        setIsAiDraft(!withheld.includes("setup_thesis"));
-                        setIsClaudeDraft(true);
+                        // A withheld thesis keeps what the form held, so it
+                        // keeps its label too: none on the trader's own text.
+                        const thesisKept = withheld.includes("setup_thesis");
+                        setIsAiDraft((prev) => (thesisKept ? prev : true));
+                        setIsClaudeDraft((prev) => (thesisKept && thesisText.current ? prev : true));
                         setFeedbackJustGiven(false);
                         hasUnsavedAiChanges.current = true;
                         setAiWithheld(withheld);
@@ -1382,7 +1388,7 @@ export default function TradePlan() {
               The AI's text for {withheldSections} didn't pass its check, so that part of the form was not changed.
             </p>
           )}
-          {isClaudeDraft && isAiDraft && (
+          {isClaudeDraft && form.setup_thesis?.trim() && (
             <div className="flex items-center gap-3" data-testid="thesis-feedback-control">
               {form.thesis_feedback && feedbackJustGiven ? (
                 <span className="text-xs text-slate-600 dark:text-slate-400" data-testid="thesis-feedback-confirmation">

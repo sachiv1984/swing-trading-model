@@ -2,7 +2,7 @@
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
 **Version:** 2.5.0
-**Last Updated:** 2026-12-30 (ST-82, EPIC-06, v9.22, BLG-AI-54 — §13 review recorded; the §13.2 trading-change check runs on each section); prior — 2026-12-30 (ST-81, EPIC-06, v9.22, BLG-AI-53 — each drafted section is checked; `withheld_fields` added); prior — 2026-12-29 (BLG-BE-256, v9.21 — JSON format enforced by the API; regime and R-target only as sent; unreadable replies logged and costed); prior — prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (ST-82, EPIC-06, v9.22, BLG-AI-54 — §13 review recorded; the §13.2 trading-change check runs on each section); prior — 2026-12-30 (ST-81, EPIC-06, v9.22, BLG-AI-53 — each drafted section is checked; `withheld_fields` added); prior — 2026-12-29 (BLG-BE-256, v9.21 — JSON format enforced by the API; regime and R-target only as sent; unreadable replies logged and costed); prior history retained — see prior entries in version control
 **Shipped:** v4.0 — ST-12, EPIC-03, cycle 2026-05-22__release-v4.0
 **Supersedes:** docs/specs/api_contracts/gemini_thesis_generation.md v2.0.0 (renamed in v4.2 ST-08; the superseded file was deleted in v9.14 ST-22)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md

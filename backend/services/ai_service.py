@@ -227,6 +227,27 @@ def _stop_time_date(position: dict) -> Optional[str]:
     return _as_utc(ts).strftime("%Y-%m-%d")
 
 
+# Tickers that are also everyday words: in a question these count only in capitals.
+_WORD_TICKERS = frozenset("""
+    ACT AGE AIR ALL ALLY AM AN ANY ARE AS AT BE BEST BIG BILL BOOT BOX BY CAN CAR CARE CASH CAT COIN COST DASH DATE DAY
+    DO DUE EAT EVER FAST FIVE FLOW FOR FUN GAP GLAD GO GOOD HAND HAS HE HEAR HI HOLD HOME HOOD HOPE IF IN IS IT KEY
+    LAND LIFE LOAD LOVE LOW MA MAIN MAN MAR MAT ME MET MIND MY NET NEWS NEXT NICE NO NOTE NOW OF ON ONE OPEN OR OUT
+    PATH PEAK PEN PINS PLAY PM POOL POST PUMP REAL RISK ROCK ROOT RUN SAFE SEE SELL SHOP SITE SNAP SO SPOT STOP TAP TEAM
+    TELL THE TO TRADE TRUE TWO UP VERY WE WELL WIN WOOD WORK YOU""".split())
+
+
+def _asked_about(ticker: str, question: Optional[str]) -> bool:
+    """True when the user's question names the ticker, in any case: "how is
+    wdc doing?". One letter, or an everyday word, counts only in capitals."""
+    if _ticker_in(ticker, question or ""):
+        return True
+    bare = _normalise_ticker(ticker)
+    if not bare or len(bare) < 2 or bare in _WORD_TICKERS or bare in _NON_TICKER_WORDS:
+        return False
+    return any(question[max(0, m.start() - 1):m.start()] not in ("'", "\u2019")
+               for m in _ticker_matches(ticker, (question or "").upper()))
+
+
 def _ticker_matches(ticker: str, sentence: str) -> list:
     """Whole-word matches of the ticker's normalised form, with or without a
     ".L" suffix (ST-15): a held `VOD.L` is cited by "VOD" and the reverse."""
@@ -357,7 +378,8 @@ def _stop_gap_label(position: dict, symbol: str) -> str:
     if price == stop:
         return "price is exactly at its stop"
     gap = abs(price - stop)
-    return (f"price is {symbol}{gap:.2f} ({gap / stop * 100:.1f}% of the stop) "
+    amount = f"{symbol}{gap:.2f}" if gap >= 0.005 else f"less than {symbol}0.01"
+    return (f"price is {amount} ({gap / stop * 100:.1f}% of the stop) "
             f"{'above' if price > stop else 'below'} its stop")
 
 
@@ -374,10 +396,11 @@ _SAYS_BREACH_RE = re.compile(
 # note is then added.
 _NOT_A_BREACH_BEFORE_RE = re.compile(
     r"(?:\b(?:not|no|never|none|nor|cannot|without|if|unless|until|should|would|could|may|might|when|whether|above|near"
-    r"|any|approach\w*|avoid\w*|toward\w*|potential|possible|out\s+of|risk\s+of|clos(?:e|er|ing)\s+(?:to|in))\b|n't\b)"
+    r"|any|approach\w*|avoid\w*|toward\w*|potential|possible|out\s+of|risk\s+of"
+    r"|(?:far|away|safe|clear|protected)\s+(?:from|of)|unlikely|rarely|zero|previously|clos(?:e|er|ing)\s+(?:to|in))\b|n't\b)"
     r"[^,;:]{0,40}$", re.IGNORECASE)
 _NOT_A_BREACH_AFTER_RE = re.compile(
-    r"[^;:]{0,60}?\b(?:recover\w*|no\s+longer|(?:not|never)\s+(?:yet\s+)?(?:occurred|happened|taken\s+place"
+    r"[^;:]{0,60}?\b(?:recover\w*|rallied|rebounded|unlikely|last\s+(?:week|month|quarter|year)|no\s+longer(?!\s+protected)|(?:not|never)\s+(?:yet\s+)?(?:occurred|happened|taken\s+place"
     r"|been\s+(?:hit|breached|reached|crossed|triggered)))\b", re.IGNORECASE)
 _TICKER_LIST_GAP_RE = re.compile(r"(?:'s)?(?:\s*\([A-Z]{2}\))?(?:\s*,)?\s*(?:(?:and|or|&)\s+)?")
 _ABOUT_NEXT_TICKER_RE = re.compile(r"\s+(?:on|in|for|at|of)\s+(?:the\s+)?")
@@ -431,7 +454,7 @@ def _stop_breach_notes(text, positions: list, focus_ticker: Optional[str] = None
                        question: Optional[str] = None) -> list:
     """One stop_breach note for each ticker with a breached position that the
     chat answer is about without saying so. It is about every held ticker it
-    names. When it names no ticker at all, it is about `focus_ticker`
+    names. When it names no held ticker, it is about `focus_ticker`
     (context.ticker), or else the held tickers the question names. Wording
     ruled in DEL-20261230-02. Fails open."""
     if not isinstance(text, str) or not text:
@@ -444,13 +467,19 @@ def _stop_breach_notes(text, positions: list, focus_ticker: Optional[str] = None
                 rows.setdefault(_normalise_ticker(p["ticker"]), []).append(p)
         held = {n: ps[0]["ticker"] for n, ps in rows.items()}
         about = {t for t in held.values() if _ticker_in(t, plain)}
-        if about or any(_tickers_named(s, []) for s in _SENTENCE_SPLIT_RE.split(plain)):
+        if about:
             said = _tickers_said_breached(plain, list(held.values()))
         else:
             focus = held.get(_normalise_ticker(focus_ticker))
-            about = {focus} if focus else {t for t in held.values() if _ticker_in(t, question or "")}
-            # "It is below its stop" says so only when one position is asked about.
-            said = about if len(about) == 1 and any(_breach_wording(s) for s in _SENTENCE_SPLIT_RE.split(plain)) else set()
+            about = {focus} if focus else {t for t in held.values() if _asked_about(t, question)}
+            # "It is below its stop" says so only when one position is asked
+            # about, and no other ticker has been named by then.
+            said = set()
+            for sentence in _SENTENCE_SPLIT_RE.split(plain) if len(about) == 1 else ():
+                if _tickers_named(sentence, []):
+                    break
+                if _breach_wording(sentence):
+                    said = about
         notes = []
         for n, ticker in held.items():
             states = {_stop_breach(p) for p in rows[n]} - {None}

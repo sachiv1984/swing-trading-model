@@ -907,6 +907,64 @@ for (const [name, ownText, version] of [["keeps the trader's own text", 'My own 
   });
 }
 
+test('SC-TP-42: a withheld thesis keeps the label of the text the form holds, also in the saved plan', async ({ page }) => {
+  const withheldThesis = {
+    ...GENERATE_PLAN_RESPONSE,
+    data: {
+      ...GENERATE_PLAN_RESPONSE.data,
+      fields: { ...GENERATE_PLAN_RESPONSE.data.fields, setup_thesis: null },
+      withheld_fields: ['setup_thesis'],
+    },
+  };
+  await gotoTradePlanForAi(page, { improveWithAi: true });
+  const badge = page.getByTestId('ai-draft-badge');
+  const feedback = page.getByTestId('thesis-feedback-control');
+  const thesis = page.getByTestId('setup-thesis-textarea');
+
+  // An earlier AI draft, unedited: still labelled.
+  await page.getByTestId('improve-with-ai-btn').click();
+  await expect(badge).toBeVisible();
+  await mockImproveWithAi(page, withheldThesis);
+  await page.getByTestId('improve-with-ai-btn').click();
+  await expect(page.getByTestId('ai-draft-withheld')).toBeVisible();
+  await expect(thesis).toHaveValue(GENERATE_PLAN_RESPONSE.data.fields.setup_thesis);
+  await expect(badge).toBeVisible();
+  await expect(feedback).toBeVisible();
+
+  // The trader's own text: never labelled, on the form or in the saved plan.
+  await thesis.fill('My own thesis.');
+  await page.getByTestId('improve-with-ai-btn').click();
+  await expect(page.getByTestId('improve-with-ai-btn')).toHaveText('Improve with AI');
+  await expect(page.getByTestId('ai-draft-withheld')).toBeVisible();
+  await expect(badge).toHaveCount(0);
+  await expect(feedback).toHaveCount(0);
+  let savedPayload = null;
+  await page.route(`${API}/trade-plans`, (route) => {
+    if (route.request().method() === 'POST') savedPayload = route.request().postDataJSON();
+    route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(TRADE_PLAN_SAVED) });
+  });
+  await page.getByRole('button', { name: /save plan/i }).click();
+  await expect.poll(() => savedPayload).not.toBeNull();
+  expect(savedPayload.setup_thesis).toBe('My own thesis.');
+  expect(savedPayload.is_ai_draft).toBe(false);
+  expect(savedPayload.thesis_model_version).toBeNull();
+});
+
+test('SC-TP-43: reopening a saved AI plan still offers the feedback control', async ({ page }) => {
+  const plan = {
+    id: 'plan-tp43', ticker: 'AAPL', market: 'US', status: 'draft', position_id: null, checklist_items: [],
+    setup_thesis: 'Drafted by the AI.', is_ai_draft: true, thesis_model_version: 'claude-haiku-4-5', thesis_prompt_version: 'v3.3',
+  };
+  await mockFallback(page);
+  await mockMarketStatus(page);
+  await page.route(`${API}/trade-plans/${plan.id}`, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: plan }) })
+  );
+  await page.goto(`/#/TradePlan?edit=${plan.id}`);
+  await expect(page.getByTestId('setup-thesis-textarea')).toHaveValue(plan.setup_thesis);
+  await expect(page.getByTestId('thesis-feedback-control')).toBeVisible();
+});
+
 for (const theme of ['dark', 'light']) {
   test(`SC-TP-40 (${theme}): the withheld-section message has enough contrast`, async ({ page }) => {
     await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);

@@ -4,7 +4,7 @@
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
 **Version:** 0.27
-**Last Updated:** 2026-12-30 (ST-80, EPIC-06, v9.22, BLG-AI-52 — the AI summary of a finished tax year is not described as "to date"); prior — 2026-12-30 (ST-28, EPIC-02, v9.22, BLG-FE-272 — a failed Regenerate keeps the stored AI summary); prior — 2026-12-30 (ST-02, EPIC-01, v9.22, BLG-FE-366 — share-matching statement in the tax-year PDF and CSV); prior — prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (ST-80, EPIC-06, v9.22, BLG-AI-52 — the AI summary of a finished tax year is not described as "to date"); prior — 2026-12-30 (ST-28, EPIC-02, v9.22, BLG-FE-272 — a failed Regenerate keeps the stored AI summary); prior — 2026-12-30 (ST-02, EPIC-01, v9.22, BLG-FE-366 — share-matching statement in the tax-year PDF and CSV); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview

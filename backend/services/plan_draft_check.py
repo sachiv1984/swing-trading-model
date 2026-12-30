@@ -20,7 +20,7 @@ _LEVEL_NOUN = r"(?:levels?|points?|prices?|zones?|areas?|lines?|thresholds?|trig
 _ARTICLES = r"(?:(?:a|an|the|key|prior|recent|major|strong)\s+){0,3}"
 # "a Breakout setup" names the setup type, not a level.
 _NOT_THE_TYPE = r"\b(?!\s+(?:setups?|trades?|plans?|strateg\w+|types?|patterns?|entry|entries|label)\b)(?!-(?:style|type))"
-_MAKES_IT = (r"(?:marks?|initiat\w+|triggers?|represents?|confirms?|signals?|starts?|begins?|defines?|forms?"
+_MAKES_IT = (r"(?:marks?|initiat\w+|anticipat\w+|clears?|triggers?|represents?|confirms?|signals?|starts?|begins?|defines?|forms?"
              r"|acts\s+as|serv\w+\s+as|coincid\w+\s+with|aligns?\s+with)")
 _NUMBER = r"\d[\d.,]*"
 # From the entry or price to the verb. "Entry needs volume that confirms the
@@ -32,6 +32,7 @@ _LEVEL_RE = re.compile(
     rf"|\b{_LEVEL_NOUN}\s+of\s+{_LEVEL}\b"
     rf"|\b(?:at|above|through|near|from|over|below|on|past)\s+{_ARTICLES}{_LEVEL}{_NOT_THE_TYPE}"
     rf"|\b{_LEVEL}\s+(?:above|through|from|over|past|at)\b"
+    r"|\b(?:breaks?|broken?|breaking)\s+out\s+(?:above|over|through|past|from)\b|\bwhere\s+(?:a|the)\s+breakout\b"
     rf"|{_TO_THE_VERB}{_MAKES_IT}\s+{_ARTICLES}{_LEVEL}{_NOT_THE_TYPE}"
     rf"|{_TO_THE_VERB}(?:is|as)\s+{_ARTICLES}(?:support|resistance){_NOT_THE_TYPE}"
     # "is a Breakout" and "as a Breakout" name the type; "is the breakout", or
@@ -41,12 +42,20 @@ _LEVEL_RE = re.compile(
     _I)
 _ENTRY_RE = re.compile(r"\b(?:entry|entries|enter(?:s|ed|ing)?|planned\s+price|this\s+(?:level|price))\b", _I)
 
+# "Check volume on the breakout before entry": the entry is only the time.
+_WHEN_RE = re.compile(r"\b(?:before|after|prior\s+to|ahead\s+of|upon|until)\s+(?:the\s+|your\s+)?"
+                      r"(?:entry|entering)\b(?!\s+(?:at|is|as|price|level|point)\b)", _I)
+
 _BELOW = r"(?:at\s+or\s+below|below|beneath|under|lower\s+than|through|past)"
 _FIRMLY = r"(?:(?:decisively|firmly|clearly|back|the\s+(?:day|session|week))\s+){0,2}"
+# "below the $235.0 stop"; not "volume is below average".
+_BELOW_THE_STOP = rf"{_BELOW}\s+(?:(?:the|its|your|this|that|planned)\s+){{0,2}}(?:[$£]\d[\d.,]*(?:\s+stop)?|stops?|level|it)\b"
 _CLOSING_RE = re.compile(
     rf"\b(?<!sits\s)(?<!is\s)(?<!set\s)(?<!placed\s)clos(?:e|es|ed|ing)\s+(?:is\s+)?{_FIRMLY}{_BELOW}\b"
     r"|\bclos(?:e|es|ed|ing)\s+at\s+(?:\S+\s+){1,4}?or\s+(?:lower|below|less|under)\b"
     rf"|\b(?:ends?|ended|ending|finish(?:es|ed|ing)?)\s+(?:the\s+)?(?:day|session|week)\s+{_FIRMLY}{_BELOW}\b"
+    rf"|\b(?:finish(?:es|ed|ing)?|settl(?:es?|ed|ing)|ends?|ended)\s+{_FIRMLY}{_BELOW_THE_STOP}"
+    rf"|\b{_BELOW_THE_STOP}(?:\s+price)?\s+at\s+the\s+close\b"
     r"|\b(?:on|by)\s+(?:a|the)\s+(?:daily\s+|weekly\s+)?clos(?:e|ing\s+basis)\b"
     r"|\b(?:closing[- ]basis|closing\s+prices?|(?:daily|weekly)\s+close)\b", _I)
 _STOP_RE = re.compile(r"\bstops?(?:[- ]loss)?\b", _I)
@@ -58,7 +67,15 @@ _THAT_STOP_RE = re.compile(rf"\b(?:this|that)\s+(?:level|price)\b|\b{_BELOW}\s+i
 _DENIED_RE = re.compile(
     r"(?:\b(?:no|not|nor|neither|never|without|rather\s+than|instead\s+of)\b|n't\b)"
     r"(?:\s+(?:an?|the|any|on|at|by|as|for|or|nor|known|clear|given|key|prior|recent|major|strong|daily|weekly"
-    r"|support|resistance|breakout|levels?|mark|represent|wait(?:ing)?|depend(?:ing|ent)?|based))*\s*$", _I)
+    r"|support|resistance|breakout|levels?|mark|represent|wait(?:ing)?|depend(?:ing|ent)?|based|triggered|activated))*\s*$"
+    # "do not say whether $250.0 is a breakout level", "do not treat it as one"
+    r"|(?:\bnot|n't)\s+(?:say|state|show|specify|indicate)\s+(?:whether|if)\b[^,;]{0,40}$"
+    r"|(?:\bnot|n't)\s+(?:treat|describe|call|regard)\b[^,;]{0,40}\b(?:as|an?|the)\s+$"
+    # "whether hit intraday or on a daily close"
+    r"|\bwhether\b[^.;]{0,20}\bintraday\s+or\s+$", _I)
+# "Support and resistance levels are not set."
+_NOT_GIVEN_RE = re.compile(r"\s+(?:is|are|was|were|has|have)(?:\s+not|n't)\s+(?:been\s+)?"
+                           r"(?:set|given|provided|specified|available|known|defined|identified|supplied|stated)\b", _I)
 
 
 def _price_re(price: Optional[float]):
@@ -72,7 +89,8 @@ def _price_re(price: Optional[float]):
 
 
 def _found(pattern, sentence: str) -> bool:
-    return any(not _DENIED_RE.search(sentence[:m.start()]) for m in pattern.finditer(sentence))
+    return any(not _DENIED_RE.search(sentence[:m.start()]) and not _NOT_GIVEN_RE.match(sentence, m.end())
+               for m in pattern.finditer(sentence))
 
 
 def draft_wording_failures(text: Optional[str], entry_price: Optional[float] = None,
@@ -87,7 +105,7 @@ def draft_wording_failures(text: Optional[str], entry_price: Optional[float] = N
     failures = set()
     after_stop = False
     for sentence in (s.text for s in split_sentences(without_marks(text))):
-        if (_ENTRY_RE.search(sentence) or (entry and entry.search(sentence))) and _found(_LEVEL_RE, sentence):
+        if (_ENTRY_RE.search(_WHEN_RE.sub(" ", sentence)) or (entry and entry.search(sentence))) and _found(_LEVEL_RE, sentence):
             failures.add("entry_level")
         names_stop = bool(_STOP_RE.search(sentence) or (stop and stop.search(sentence)))
         if (names_stop or (after_stop and _THAT_STOP_RE.search(sentence))) and _found(_CLOSING_RE, sentence):

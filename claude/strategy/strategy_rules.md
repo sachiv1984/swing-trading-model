@@ -3,7 +3,7 @@
 **Owner:** Strategy Rules & System Intent Owner  
 **Status:** Canonical  
 **Version:** 1.34
-**Last Updated:** 2026-12-30 (ST-82, EPIC-06, v9.22, BLG-AI-54 — §13.5 roster row for AI trade-plan generation cites its own §13 review; documentation only); prior — 2026-12-29 (ST-46, EPIC-03, v9.22, BLG-BE-199 — §4.1.4 lists a user-supplied US FX rate of zero or less as invalid; no valid sizing result changes); prior — 2026-12-29 (ST-56, EPIC-03, v9.22, BLG-SPEC-243 — §8.3 names the split exception to manual exit; documentation only); prior — prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (ST-82, EPIC-06, v9.22, BLG-AI-54 — §13.5 roster row for AI trade-plan generation cites its own §13 review; documentation only); prior — 2026-12-29 (ST-46, EPIC-03, v9.22, BLG-BE-199 — §4.1.4 lists a user-supplied US FX rate of zero or less as invalid; no valid sizing result changes); prior — 2026-12-29 (ST-56, EPIC-03, v9.22, BLG-SPEC-243 — §8.3 names the split exception to manual exit; documentation only); prior history retained — see prior entries in version control
 **Applies to:** Production backtests, live system, and documentation  
 
 ---
