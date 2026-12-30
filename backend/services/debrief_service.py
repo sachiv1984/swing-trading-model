@@ -140,8 +140,14 @@ _IN_SENTENCE = r"(?:(?!\b(?:(?:limit|capp|contain|reduc|avoid)\w*|before|despite
 # "after the entry", "after the exit" are times, not subjects.
 _SAME_SUBJECT = (r"(?:(?!\b(?:and|after|as|when|while|because|since|but)\s+"
                  r"(?!(?:(?:the|a|an|its|your|this|that)\s+)?(?:entry|purchase|exit|peak|open|grace)\b)"
+                 # "and so allowed" and "and the fixed setting allowed" are still the stop (ST-77).
+                 r"(?:(?:so|thus|therefore|then|also)\s+)?"
+                 r"(?!(?:(?:the|a|an|its|your|this|that)\s+)?"
+                 r"(?:(?:fixed|own|current|unchanged|same|initial|trailing|wide|loose|tight)\s+)?setting\b)"
                  r"(?:(?:the|a|an|its|your|this|that)\s+)?"
-                 r"(?:(?!(?:and|or|which|that|this|it|its|stops?|distance|width|level|placement|inaction)\b)[\w'-]+\s+){1,4}?" + _BLAME_VERB + r"\b)"
+                 r"(?:(?!(?:and|or|which|that|this|it|its|stops?|distance|width|level|placement|inaction"
+                 r"|so|thus|therefore|then|also)\b)[\w'-]+\s+){1,4}?"
+                 r"(?:(?:so|thus|therefore|then|also)\s+)?" + _BLAME_VERB + r"\b)"
                  r"(?!\b(?:(?:limit|capp|contain|reduc|avoid)\w*|before|despite|no|without)\b)"
                  r"(?:[^.!?;\n]|\.(?=\d))){0,120}?")
 # "allowed you to keep most of the gain when the price dropped"

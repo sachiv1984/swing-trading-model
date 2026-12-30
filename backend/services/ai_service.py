@@ -40,6 +40,7 @@ from typing import Optional
 from fastapi import HTTPException
 
 from strategy_parameters import GRACE_PERIOD_DAYS
+from services.trading_change_check import check_sentences
 from utils.ai_text_marks import without_marks
 from utils.calculations import live_holding_days
 from utils.ai_sampling import sample_ai_output
@@ -89,8 +90,8 @@ MODEL_BRIEFING = CLAUDE_SONNET_4_6
 # Briefing v1.5 / chat v1.4 (ST-15, BLG-AI-42, v9.20): each position's price
 # and stop carry the market's own symbol ($ for US), not "£"; the chat also
 # gets the market regime and a labelled risk-off flag in place of "risk_off=".
-BRIEFING_PROMPT_VERSION = "v1.5"
-CHAT_PROMPT_VERSION = "v1.4"
+BRIEFING_PROMPT_VERSION = "v1.6"
+CHAT_PROMPT_VERSION = "v1.6"
 # Journal summary v1.0 (ST-06, BLG-OPS-183, v9.12): first recorded version of
 # the existing, unchanged prompt, now that its calls are logged to
 # claude_audit_log.
@@ -226,13 +227,38 @@ def _stop_time_date(position: dict) -> Optional[str]:
     return _as_utc(ts).strftime("%Y-%m-%d")
 
 
-def _ticker_in(ticker: str, sentence: str) -> bool:
-    """Whole-word match of the ticker's normalised form, with or without a
+# Tickers that are also everyday words: in a question these count only in capitals.
+_WORD_TICKERS = frozenset("""
+    ACT AGE AIR ALL ALLY AM AN ANY ARE AS AT BE BEST BIG BILL BOOT BOX BY CAN CAR CARE CASH CAT COIN COST DASH DATE DAY
+    DO DUE EAT EVER FAST FIVE FLOW FOR FUN GAP GLAD GO GOOD HAND HAS HE HEAR HI HOLD HOME HOOD HOPE IF IN IS IT KEY
+    LAND LIFE LOAD LOVE LOW MA MAIN MAN MAR MAT ME MET MIND MY NET NEWS NEXT NICE NO NOTE NOW OF ON ONE OPEN OR OUT
+    PATH PEAK PEN PINS PLAY PM POOL POST PUMP REAL RISK ROCK ROOT RUN SAFE SEE SELL SHOP SITE SNAP SO SPOT STOP TAP TEAM
+    TELL THE TO TRADE TRUE TWO UP VERY WE WELL WIN WOOD WORK YOU""".split())
+
+
+def _asked_about(ticker: str, question: Optional[str]) -> bool:
+    """True when the user's question names the ticker, in any case: "how is
+    wdc doing?". One letter, or an everyday word, counts only in capitals."""
+    if _ticker_in(ticker, question or ""):
+        return True
+    bare = _normalise_ticker(ticker)
+    if not bare or len(bare) < 2 or bare in _WORD_TICKERS or bare in _NON_TICKER_WORDS:
+        return False
+    return any(question[max(0, m.start() - 1):m.start()] not in ("'", "\u2019")
+               for m in _ticker_matches(ticker, (question or "").upper()))
+
+
+def _ticker_matches(ticker: str, sentence: str) -> list:
+    """Whole-word matches of the ticker's normalised form, with or without a
     ".L" suffix (ST-15): a held `VOD.L` is cited by "VOD" and the reverse."""
     bare = _normalise_ticker(ticker)
     if not bare:
-        return False
-    return re.search(rf"(?<![A-Za-z0-9.]){re.escape(bare)}(?:\.L)?(?![A-Za-z0-9])", sentence) is not None
+        return []
+    return list(re.finditer(rf"(?<![A-Za-z0-9.]){re.escape(bare)}(?:\.L)?(?![A-Za-z0-9])", sentence))
+
+
+def _ticker_in(ticker: str, sentence: str) -> bool:
+    return bool(_ticker_matches(ticker, sentence))
 
 
 def _stop_time_present(text: str, position: dict) -> bool:
@@ -249,7 +275,8 @@ def _stop_time_present(text: str, position: dict) -> bool:
 def _app_note(kind: str, text: str) -> dict:
     """One code-written note, returned beside the model text it belongs to and
     never inside it (ST-08, BLG-UX-07, v9.21; ai_endpoints.md §App-written
-    notes). kind: stop_time, ticker_outside_context or withheld."""
+    notes). kind: stop_time, stop_breach, ticker_outside_context or
+    withheld."""
     return {"kind": kind, "text": text}
 
 
@@ -310,6 +337,163 @@ def _missing_stop_time_notes(text, positions: list, endpoint: str, field: str,
     except Exception:
         logger.error("stop-time check failed for %s %s; response returned unchanged", endpoint, field, exc_info=True)
         return [], "error"
+
+
+# ─── ST-79 (BLG-AI-51, v9.22): stop breaches, in the briefing and the chat ─
+
+def _price_and_stop(position: dict) -> tuple:
+    """(price, stop) in the market's own currency; 0.0 for one not stored."""
+    return (float(position.get("current_price") or 0),
+            float(position.get("current_stop") or position.get("initial_stop") or 0))
+
+
+def _stop_breach(position: dict) -> Optional[str]:
+    """"grace" (days 0-9: the stop is not enforced, strategy_rules.md §6.2) or
+    "breached" when the stored price is at or below the stop, else None. None
+    too while a split is unconfirmed: the two are then on different share
+    bases, and no stop exit applies (§9.1)."""
+    price, stop = _price_and_stop(position)
+    if position.get("split_pending") or not (0 < price <= stop):
+        return None
+    return "grace" if live_holding_days(position) < GRACE_PERIOD_DAYS else "breached"
+
+
+def _stop_breach_label(position: dict) -> Optional[str]:
+    """The breach as the briefing's and the chat's data both word it."""
+    state = _stop_breach(position)
+    if state == "grace":
+        left = GRACE_PERIOD_DAYS - live_holding_days(position)
+        return f"STOP BREACH (grace {left}d remaining — stop not enforced, do not force exit yet)"
+    return "STOP BREACH" if state else None
+
+
+def _stop_gap_label(position: dict, symbol: str) -> str:
+    """The gap between price and stop, computed here so that the chat never
+    works out its own: "price is $12.30 (3.1% of the stop) above its stop"."""
+    price, stop = _price_and_stop(position)
+    if position.get("split_pending"):
+        return "gap to stop not available until the detected split is confirmed"
+    if price <= 0 or stop <= 0:
+        return "gap to stop not available"
+    if price == stop:
+        return "price is exactly at its stop"
+    gap = abs(price - stop)
+    amount = f"{symbol}{gap:.2f}" if gap >= 0.005 else f"less than {symbol}0.01"
+    return (f"price is {amount} ({gap / stop * 100:.1f}% of the stop) "
+            f"{'above' if price > stop else 'below'} its stop")
+
+
+# Wording that says a price reached its stop. Not "near", "above" or "close
+# to", nor a bare "at the stop" ("exits happen at the stop").
+_TO_STOP = r"\s+(?:(?:its|their|the|your|that|a|trailing|current|initial|own|[A-Z][\w.]*'s|[$£]?\d[\d.,]*)\s+){0,3}stops?\b"
+_SAYS_BREACH_RE = re.compile(
+    r"\bbreach(?:ed|es|ing)?\b"
+    rf"|\b(?:below|beneath|through|past|hit|crossed|reached|touched|triggered){_TO_STOP}"
+    rf"|(?:\b(?:is|are|trad(?:es|ing)|sits?|now|currently|exactly|right|price)|[$£]\d[\d.,]*)\s+(?:at|under){_TO_STOP}"
+    r"|\bstops?\s+(?:(?:has|have|had|was|were|is|are|been|already)\s+){0,3}(?:hit|crossed|reached|triggered)\b",
+    re.IGNORECASE)
+# Wording around it that makes it a denial, a condition or a past event. The
+# note is then added.
+_NOT_A_BREACH_BEFORE_RE = re.compile(
+    r"(?:\b(?:not|no|never|none|nor|cannot|without|if|unless|until|should|would|could|may|might|when|whether|above|near"
+    r"|any|approach\w*|avoid\w*|toward\w*|potential|possible|out\s+of|risk\s+of"
+    r"|(?:far|away|safe|clear|protected)\s+(?:from|of)|unlikely|rarely|zero|previously|clos(?:e|er|ing)\s+(?:to|in))\b|n't\b)"
+    r"[^,;:]{0,40}$", re.IGNORECASE)
+_NOT_A_BREACH_AFTER_RE = re.compile(
+    r"[^;:]{0,60}?\b(?:recover\w*|rallied|rebounded|unlikely|last\s+(?:week|month|quarter|year)|no\s+longer(?!\s+protected)|(?:not|never)\s+(?:yet\s+)?(?:occurred|happened|taken\s+place"
+    r"|been\s+(?:hit|breached|reached|crossed|triggered)))\b", re.IGNORECASE)
+_TICKER_LIST_GAP_RE = re.compile(r"(?:'s)?(?:\s*\([A-Z]{2}\))?(?:\s*,)?\s*(?:(?:and|or|&)\s+)?")
+_ABOUT_NEXT_TICKER_RE = re.compile(r"\s+(?:on|in|for|at|of)\s+(?:the\s+)?")
+
+
+def _breach_wording(sentence: str) -> list:
+    """The matches in `sentence` that state a breach."""
+    return [m for m in _SAYS_BREACH_RE.finditer(sentence)
+            if not _NOT_A_BREACH_BEFORE_RE.search(sentence[:m.start()])
+            and not _NOT_A_BREACH_AFTER_RE.match(sentence, m.end())]
+
+
+def _tickers_named(sentence: str, tickers: list) -> list:
+    """(start, end, ticker) of each ticker named, in order; the ticker is None
+    for one that is not held."""
+    named = [(m.start(), m.end(), t) for t in tickers for m in _ticker_matches(t, sentence)]
+    named += [(m.start(), m.end(), None) for m in _TICKER_TOKEN_RE.finditer(sentence)
+              if not _is_non_ticker(m, sentence) and not any(a < m.end() and m.start() < b for a, b, _ in named)]
+    return sorted(named, key=lambda n: n[:2])
+
+
+def _tickers_said_breached(text: str, tickers: list) -> set:
+    """The held tickers the text says are at or past their stop. In a sentence
+    naming several, the wording belongs to the ticker (or list of tickers)
+    just before it, unless "on <TICKER>" follows it or none comes before; in
+    one naming none, to the last ticker named. When unsure a ticker is left
+    out, and gets the note."""
+    said, last = set(), None
+    for sentence in _SENTENCE_SPLIT_RE.split(text):
+        named = _tickers_named(sentence, tickers)
+        for m in _breach_wording(sentence):
+            before = [n for n in named if n[1] <= m.start()][::-1]
+            after = [n for n in named if n[0] >= m.end()]
+            follows = after and _ABOUT_NEXT_TICKER_RE.fullmatch(sentence[m.end():after[0][0]])
+            run = after if follows or not before else before
+            if not run:
+                said.add(last)
+                continue
+            said.add(run[0][2])
+            for a, b in zip(run, run[1:]):
+                first, second = sorted((a, b), key=lambda n: n[:2])
+                if not _TICKER_LIST_GAP_RE.fullmatch(sentence[first[1]:second[0]]):
+                    break
+                said.add(b[2])
+        if named:
+            last = named[-1][2]
+    return said - {None}
+
+
+def _stop_breach_notes(text, positions: list, focus_ticker: Optional[str] = None,
+                       question: Optional[str] = None) -> list:
+    """One stop_breach note for each ticker with a breached position that the
+    chat answer is about without saying so. It is about every held ticker it
+    names. When it names no held ticker, it is about `focus_ticker`
+    (context.ticker), or else the held tickers the question names. Wording
+    ruled in DEL-20261230-02. Fails open."""
+    if not isinstance(text, str) or not text:
+        return []
+    try:
+        plain = without_marks(text).replace("\u2019", "'")
+        rows = {}  # two open positions can share a ticker
+        for p in positions or []:
+            if _normalise_ticker(p.get("ticker")):
+                rows.setdefault(_normalise_ticker(p["ticker"]), []).append(p)
+        held = {n: ps[0]["ticker"] for n, ps in rows.items()}
+        about = {t for t in held.values() if _ticker_in(t, plain)}
+        if about:
+            said = _tickers_said_breached(plain, list(held.values()))
+        else:
+            focus = held.get(_normalise_ticker(focus_ticker))
+            about = {focus} if focus else {t for t in held.values() if _asked_about(t, question)}
+            # "It is below its stop" says so only when one position is asked
+            # about, and no other ticker has been named by then.
+            said = set()
+            for sentence in _SENTENCE_SPLIT_RE.split(plain) if len(about) == 1 else ():
+                if _tickers_named(sentence, []):
+                    break
+                if _breach_wording(sentence):
+                    said = about
+        notes = []
+        for n, ticker in held.items():
+            states = {_stop_breach(p) for p in rows[n]} - {None}
+            if not states or ticker not in about or ticker in said:
+                continue
+            state = "breached" if "breached" in states else "grace"
+            logger.warning("stop-breach check: endpoint=POST /ai/chat ticker=%s state=%s action=note_added "
+                           "prompt_version=%s", ticker, state, CHAT_PROMPT_VERSION)
+            notes.append(_app_note("stop_breach", f"{ticker}'s price is at or below its stop."
+                                   + (" Stops are not enforced during the grace period." if state == "grace" else "")))
+        return notes
+    except Exception:
+        logger.error("stop-breach check failed; answer returned without its note", exc_info=True)
+        return []
 
 
 def _stop_time_check_result(outcomes) -> str:
@@ -495,286 +679,12 @@ def _audit_journal_summary_call(create_claude_audit_entry, model: str, prompt_ha
         logger.warning("journal-summary audit row not written", exc_info=True)
 
 
-# ─── ST-18 (BLG-AI-15, v9.13): journal-summary output-language check ───────
-# AI Compliance & Governance Officer ruling ESC-EXEC-20261027-03 (A): a
-# summary fails on the debrief's prescriptive scan or on wording that
-# suggests changing stops, sizing or setups (subject, then a present-tense or
-# modal word, then a change verb, within one sentence; past tense such as
-# "needed" is descriptive and passes). Regenerate once, then return the
-# code-written fallback, as the debrief and monthly narrative do.
-# ST-19 (BLG-AI-31, v9.20; ruling ESC-EXEC-20261221-02 (A‴) (3)): "e.g.",
-# "i.e.", "etc.", "vs." and "approx." do not end a sentence, nor does a
-# single line break. A blank line, or a line break followed by a bullet or
-# numbered item, still does. Shared by every gap, the form (6) sentence
-# start, the reported-speech test and the briefing/chat sentence split.
-_TC_ABBREV = r"(?<![A-Za-z])(?:e\.g|i\.e|etc|vs|approx)\."
-_TC_HARD_NEWLINE = r"\n(?=[ \t\r]*(?:\n|(?:[-*\u2022]|\d+[.)])\s))"
-_TC_SOFT_NEWLINE = r"\n(?![ \t\r]*(?:\n|(?:[-*\u2022]|\d+[.)])\s))"
-# In a gap, a single line break that a capital letter follows ends the
-# sentence, as does an abbreviation that a capitalised word follows ("…setups
-# etc. The market should change…" is two sentences); a ticker after an
-# abbreviation does not ("Stops, e.g. NVDA, could be tightened." is one).
-# Review fixes, 2026-12-21.
-_TC_ABBREV_IN_GAP = _TC_ABBREV + r"(?![ \t]*(?-i:[A-Z][a-z]))"
-_TC_SOFT_NEWLINE_IN_GAP = r"\n(?![ \t\r]*(?:\n|(?:[-*\u2022]|\d+[.)])\s|(?-i:[A-Z])))"
-_TRADING_CHANGE_RE = re.compile(
-    r"\b(?:stop[- ]loss(?:es)?|stop (?:placement|level|distance)s?|stops?"
-    r"|position siz(?:e|es|ing)|sizing|setups?)\b"
-    rf"(?:{_TC_ABBREV_IN_GAP}|{_TC_SOFT_NEWLINE_IN_GAP}|[^.!?\n]){{0,40}}?"
-    r"\b(?:needs?|should|ought|requires?|warrants?|may need|might need|could use)\b"
-    rf"(?:{_TC_ABBREV_IN_GAP}|{_TC_SOFT_NEWLINE_IN_GAP}|[^.!?\n]){{0,25}}?"
-    r"\b(?:adjust|chang|tighten|widen|loosen|revis|revisit|reconsider|rethink|review"
-    r"|modif|refin|mov|reduc|increas|cut|lower|rais)\w*",
-    re.IGNORECASE,
-)
-# ST-15 (BLG-AI-20, v9.14): ruling ESC-EXEC-20261030-02 extends (A) to
-# advisory phrasings with no "needs/should" cue. Same subjects and change
-# verbs; reported as trading_change; past tense still passes.
-_TC_SUBJECT = (r"(?:stop[- ]loss(?:es)?|stop (?:placement|level|distance)s?|stops?"
-               r"|position siz(?:e|es|ing)|sizing|setups?)")
-_TC_VERB = (r"(?:adjust|chang|tighten|widen|loosen|revis|reconsider|rethink|review"
-            r"|modif|refin|mov|reduc|increas|cut|lower|rais)\w*")
-_TC_GERUND = (r"(?:adjust|chang|tighten|widen|loosen|revis|reconsider|rethink|review"
-              r"|modif|refin|mov|reduc|increas|cut|lower|rais)\w*ing")
-# DoQ review: a gap never crosses ";". A‴ (3): it crosses an abbreviation
-# and a single line break.
-_TC_GAP = rf"(?:{_TC_ABBREV_IN_GAP}|{_TC_SOFT_NEWLINE_IN_GAP}|[^.!?;\n]){{0,%d}}?"
-# ST-25/ST-27 (BLG-AI-24, BLG-AI-26, v9.15): ruling ESC-EXEC-20261105-01
-# (A″) — "can" dropped from (3); "help explain/account for/show" excluded
-# from (4); past-tense reported speech passes (see _in_reported_speech);
-# forms (1b), (6)-(9) added for the missed advisory sentences.
-_TC_COMPARATIVE = r"(?:tighter|wider|smaller|larger|lower|higher)"
-_TC_IMPERATIVE = (r"(?:adjust|change|tighten|widen|loosen|revise|revisit|reconsider|rethink|review"
-                  r"|modify|refine|move|reduce|increase|cut|raise)")
-# A‴ (1): "cut" is spelled the same in the past tense, so, like "lower", it
-# counts as an imperative only after "perhaps"/"maybe".
-_TC_IMPERATIVE_BARE = (r"(?:adjust|change|tighten|widen|loosen|revise|revisit|reconsider|rethink|review"
-                       r"|modify|refine|move|reduce|increase|raise)")
-# Second clarification (2026-12-21): form (6) does not match when the word
-# right after the verb shows it is a noun ("Review notes mention…",
-# "Change was made…", "Increase from 1%…").
-# Narrowed in review so the ruling's two stated outcomes both hold (the
-# BLG-AI-30 sentences pass; every main catch is kept): "is/are" are not
-# needed by any ruled sentence ("Review is needed on stop placement." fails);
-# "notes" only when a reporting verb follows ("Review notes mention …", not
-# "Adjust notes on stop placement."); "from" only when a past-tense verb
-# comes straight before the subject ("Increase from 1% risk lifted position
-# size.", not "Change from fixed to trailing stops.").
-_TC_NOT_AN_OBJECT = (r"(?:was|were|has|had|of|in|to"
-                     r"|notes?\s+(?:mention|say|said|show|record|note|indicate|suggest|describ|refer)\w*"
-                     # The -ed word is a verb only when a plain word, not "from"
-                     # or a determiner, comes before it and its subject is not
-                     # followed by "to": "Move from a fixed stop to a trailing
-                     # stop." and "Change from fixed stops to …" fail (PR review).
-                     r"|from\b[^.!?;\n]{0,30}?"
-                     r"(?<!\bfrom)(?<!\bthe)(?<!\ba)(?<!\ban)(?<!\byour)(?<!\bmy)(?<!\bthis)(?<!\bthat)"
-                     rf"\s[a-z]+ed\s+{_TC_SUBJECT}\b(?!\s+to\b))")
-# BLG-AI-50 (v9.21; ruling 2026-12-24, AI Compliance & Governance Officer):
-# advice given directly to the reader, forms (10) and (11), and "Lower your
-# stop" at a sentence start. The verb's own object must be the subject: at
-# most four words between them, none of which starts another clause, so "You
-# should review WDC as its stop is breached" (a rule-based exit) passes.
-# _NOT_ADVISED_RE: "you" straight after a question word ("whether you should
-# lower your stop is set by your rules") or a denial ("I'm not suggesting you
-# should lower your stop") is not advice and passes.
-_TC_DIRECT_MODAL = r"(?:should|must|need\s+to|ought\s+to|have\s+to|had\s+better)"
-_TC_FIRST_PERSON = r"(?:I|we)"
-_TC_OBJECT_WORDS = (r"(?:(?!(?:as|because|since|if|when|whose|which|where|while|with|and|or|but|after|before|until"
-                    r"|once|given|for|is|are|was|were|has|had|have)\b)[\w'\u2019&-]+(?:\.[A-Z]+)?\s+){0,4}?")
-_DIRECT_ADVICE_RE = re.compile(
-    rf"\b(?:you\s+(?:really\s+|probably\s+|also\s+)?{_TC_DIRECT_MODAL}|{_TC_FIRST_PERSON}\s+would|{_TC_FIRST_PERSON}['\u2019]d)"
-    rf"\s+(?:(?!not\b|never\b)\w+\s+)?(?:{_TC_IMPERATIVE}|lower)\s+{_TC_OBJECT_WORDS}{_TC_SUBJECT}\b",
-    re.IGNORECASE)
-_NOT_ADVISED_RE = re.compile(
-    r"\b(?:whether|if|when|why|where|how(?:\s+(?:far|much|often))?)\s+$"
-    r"|(?:\b(?:not|cannot|never|no|nothing|nor)|n['\u2019]t)\b[^.!?;:,\n]{0,40}?"
-    r"\b(?:say|suggest|mean|imply|advis|tell|recommend|requir)\w*\s+(?:that\s+)?$",
-    re.IGNORECASE)
-_LOWER_YOUR_STOP = rf"lower\s+(?:your|the|this|that)\s+(?:[\w'\u2019&-]+(?:\.[A-Z]+)?\s+){{0,2}}?{_TC_SUBJECT}\b"
-_ADVISORY_CHANGE_RES = [re.compile(p, re.IGNORECASE) for p in (
-    # (1) "Consider tightening stops ..." / "Think about tightening stops."
-    rf"\b(?:consider|try|think about)\b{_TC_GAP % 25}\b{_TC_VERB}{_TC_GAP % 40}\b{_TC_SUBJECT}\b",
-    # (1b) "Consider a tighter stop."
-    rf"\b(?:consider|try|think about)\b{_TC_GAP % 15}\b{_TC_COMPARATIVE}\b{_TC_GAP % 15}\b{_TC_SUBJECT}\b",
-    # (2) "It may be worth revisiting position sizing." / "Stops are worth revisiting."
-    rf"\bworth\b{_TC_GAP % 15}\b{_TC_VERB}{_TC_GAP % 40}\b{_TC_SUBJECT}\b",
-    rf"\b{_TC_SUBJECT}\b{_TC_GAP % 40}\bworth\b{_TC_GAP % 15}\b{_TC_VERB}",
-    # (3) "Stops could be tightened." ("can" dropped, A″ (i))
-    rf"\b{_TC_SUBJECT}\b{_TC_GAP % 40}\b(?:could|should|might|may|would|must)\s+(?!not\b|never\b)(?:\w+\s+)?be\s+{_TC_VERB}",
-    # (4) "Tighter stops could help." / "Reducing position size ... would be prudent." /
-    #     "A review of setups is warranted." — not "could help explain" (A″ (iii))
-    rf"(?:\b{_TC_GERUND}|\b(?:review|revision|rethink|reassessment|reconsideration)\s+of"
-    rf"|\b{_TC_COMPARATIVE})\b{_TC_GAP % 30}\b{_TC_SUBJECT}\b{_TC_GAP % 40}"
-    rf"\b(?:(?:would|could|might|may)\s+(?:be\s+(?:prudent|wise|better|sensible|helpful|advisable)"
-    rf"|help(?!\s+(?:to\s+)?(?:explain|account\s+for|show)\b))"
-    rf"|(?:is|are)\s+(?:warranted|needed|advisable|recommended))\b",
-    # (5) "Stop placement is something to revisit."
-    rf"\b{_TC_SUBJECT}\b{_TC_GAP % 40}\b(?:is|are)\s+(?:something|one thing|an area)\s+to\s+{_TC_VERB}",
-    # (7) "It could help to tighten stops."
-    rf"\b(?:could|may|might|would)\s+help\s+to\s+{_TC_VERB}{_TC_GAP % 40}\b{_TC_SUBJECT}\b",
-    # (8) "Your sizing is worth a second look."
-    rf"\b{_TC_SUBJECT}\b{_TC_GAP % 40}\b(?:is|are|(?:may|might|could|would)\s+be)\s+worth\s+"
-    rf"(?:a|another)\s+(?:second\s+|closer\s+|fresh\s+)?look\b",
-    # (9) "Stops would benefit from tightening."
-    rf"\b{_TC_SUBJECT}\b{_TC_GAP % 40}\b(?:would|could|might|may)\s+benefit\s+from\s+{_TC_GERUND}",
-    # (10) "I recommend lowering your stop." / "I'd suggest you lower the stop."
-    rf"\b{_TC_FIRST_PERSON}(?:['\u2019]d|\s+would)?\s+(?:also\s+|strongly\s+)?(?:recommend|suggest|advise)\s+"
-    rf"(?:(?:that\s+)?you\s+|to\s+)?(?:{_TC_GERUND}|{_TC_IMPERATIVE}|lower)\s+{_TC_OBJECT_WORDS}{_TC_SUBJECT}\b",
-)]
-# (6) "Perhaps revisit stop placement." — an imperative at the start of a
-# sentence (matched only at sentence starts, see _trading_change_found, so the
-# reported-speech test never treats the previous sentence as this one).
-# Ruling A‴ (ESC-EXEC-20261221-02) as clarified twice on 2026-12-21: A″'s
-# shape (the subject within 40 characters), except when the next word shows
-# the first word is a noun (_TC_NOT_AN_OBJECT). "lower" counts only after
-# perhaps/maybe ("Lower stops led to …" is descriptive), and "cut" only
-# after perhaps/maybe or at the start of a bullet or numbered item ("Cut
-# position size after the March drawdown" is past tense; "- Cut position
-# size on NVDA." is an imperative).
-_IMPERATIVE_START_RE = re.compile(
-    rf"\s*(?:(?:[-*\u2022]\s+(?:\d+[.)]\s+)?|\d+[.)]\s+)(?:(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE})"
-    rf"|(?:perhaps|maybe),?\s+(?:{_TC_IMPERATIVE}|lower)|{_TC_IMPERATIVE_BARE})\b"
-    rf"(?!\s+{_TC_NOT_AN_OBJECT}\b){_TC_GAP % 40}\b{_TC_SUBJECT}\b"
-    # BLG-AI-50: "Lower your stop to $340." ("Lower stops led to …" still passes)
-    rf"|\s*(?:[-*\u2022]\s+|\d+[.)]\s+)?{_LOWER_YOUR_STOP}",
-    re.IGNORECASE)
-# A″ (ii): a match inside the trader's or the notes' own past-tense words,
-# reported as such ("The trader wrote that a review of setups is warranted."),
-# is descriptive and passes. A‴ (2) (ESC-EXEC-20261221-02): only when the
-# speaker is the trader, you, or the notes or journal ("your notes", or
-# opening the clause; "the review notes" is not the trader's), and "I" is
-# not a speaker (it is the model; second clarification 2026-12-21; nor is
-# "my notes", for the same reason, review fix), and
-# only up to a ", so", ", but", ", therefore", ", yet" or ", and" after the
-# reported clause: "Overall, the review concluded that position sizing
-# should be reduced." and "The trader noted that losses were small, so
-# consider tightening stops." fail.
-_REPORTED_SPEECH_RE = re.compile(
-    r"(?:\bthe\s+trader|\byou"
-    r"|(?:\b(?:the|your)\s+|\bthe\s+trader['\u2019]?s\s+|(?<![\w'\u2019]\s)(?<![\w'\u2019]))"
-    r"(?:notes?|journal(?:\s+entr(?:y|ies))?)\b)"
-    r"\s+(?:also\s+)?(?:wrote|noted|recorded|said|mentioned|commented|felt|thought|believed|concluded)"
-    r"\s+that\b",
-    re.IGNORECASE)
-_REPORTED_CLAUSE_END_RE = re.compile(r",\s*(?:so|but|therefore|yet|and)\b", re.IGNORECASE)
-# A sentence end: ".", "!", "?", ";" (";" ends a clause, as in _TC_GAP) or a
-# hard line break; an abbreviation is matched first so its "." is skipped.
-# The "." of an item number at a line start or after a colon ("1. Cut …",
-# "Notes: 1. Cut …") is not a sentence end either, so the briefing/chat
-# split keeps the item whole (review fixes).
-# An item number at a line start, after "word: ", or after a sentence end on
-# the same line ("Entries were fine. 1. Cut position size."); a single digit
-# after a word and before a capital ("Entries were fine 1. Cut …") is one too
-# (PR review: each was a list item that main withheld).
-_ITEM_MARKER = (r"(?:(?:^[ \t]*|(?<=[^\d\s]:\s)|(?<=[.!?;]\s)|(?<=[-*\u2022]\s))\d+[.)](?=\s)"
-                r"|(?<=[A-Za-z]\s)[1-9][.)](?=\s+(?-i:[A-Z])))")
-_SENTENCE_END_RE = re.compile(rf"({_TC_ABBREV})|({_ITEM_MARKER})|[.!?;]|{_TC_HARD_NEWLINE}",
-                              re.IGNORECASE | re.MULTILINE)
-
-
-# A‴ clarification (2026-12-21): a single line break or a listed
-# abbreviation followed by a capital letter starts a new sentence for form
-# (6) and ends the reported-speech exemption ("…fine\nTighten your stops.",
-# "…setups etc. Tighten your stops."); a lowercase continuation does not.
-# In gaps, only a capitalised word (not a ticker) ends one (_TC_ABBREV_IN_GAP);
-# the briefing/chat split is unchanged.
-_CAPITAL_START_RE = re.compile(rf"(?:{_TC_SOFT_NEWLINE}|{_TC_ABBREV})(?=[ \t]*(?-i:[A-Z]))", re.IGNORECASE)
-
-
-def _sentence_ends(text: str, end: Optional[int] = None, capital_starts: bool = False) -> list:
-    """Offsets just after each sentence end in text[:end] (A‴ (3)); with
-    capital_starts, also after a line break or abbreviation that a capital
-    letter follows."""
-    end = len(text) if end is None else end
-    # The whole text is scanned: a hard line break's lookahead must see past
-    # `end` (finditer's endpos would hide the bullet that follows it).
-    # An item number starts a new sentence at the number itself, so the item
-    # stays whole in the briefing/chat split and an earlier reported clause
-    # ends there ("…noted that entries were fine: 1. Consider …"; sweep fix).
-    ends = [m.start() if m.group(2) else m.end() for m in _SENTENCE_END_RE.finditer(text)
-            if not m.group(1)]
-    ends = [e for e in ends if 0 < e <= end]
-    if capital_starts:
-        ends = sorted({*ends, *(m.end() for m in _CAPITAL_START_RE.finditer(text) if m.end() <= end)})
-    return ends
-
-
-def _in_reported_speech(text: str, start: int) -> bool:
-    """Whether the match starting at `start` sits in a past-tense reporting
-    clause by the trader, you, I or the notes, in the same sentence and
-    before any clause break that ends the reported clause."""
-    ends = _sentence_ends(text, start, capital_starts=True)
-    for r in _REPORTED_SPEECH_RE.finditer(text, ends[-1] if ends else 0, start):
-        if _REPORTED_CLAUSE_END_RE.search(text, r.end(), start) is None:
-            return True
-    return False
-
-
-_SOFT_START_RE = re.compile(rf"(?:\n|{_TC_ABBREV})[ \t]*", re.IGNORECASE)
-_IMPERATIVE_WORD_RE = re.compile(rf"(?:consider|try|think\s+about|perhaps|maybe|{_TC_IMPERATIVE})\b",
-                                 re.IGNORECASE)
-
-
-def _trading_change_found(text: str, _recheck_breaks: bool = True) -> bool:
-    # A‴ (2): the exemption ends at ", so/but/…" after the reported clause.
-    # A match that starts inside the reported clause can run past that break
-    # and use up the advice after it ("The trader noted that stops were
-    # fine, but stops should be tightened."), so the rest of the sentence
-    # after each such break is checked on its own too, one level deep and
-    # bounded by the sentence (review fix).
-    if _recheck_breaks:
-        ends = _sentence_ends(text)
-        seen = set()
-        for r in _REPORTED_SPEECH_RE.finditer(text):
-            # The first ", so/but/…" break, or the first capital after a line
-            # break or abbreviation ("…fine etc. I think stops should be
-            # tightened."), whichever comes first.
-            found = [m for m in (_REPORTED_CLAUSE_END_RE.search(text, r.end()),
-                                 _CAPITAL_START_RE.search(text, r.end())) if m]
-            brk = min(found, key=lambda m: m.end()) if found else None
-            if not brk or brk.end() in seen:
-                continue
-            seen.add(brk.end())
-            # Up to the sentence end, or the next reported clause, which gets
-            # its own break check.
-            nxt = _REPORTED_SPEECH_RE.search(text, brk.end())
-            stop = min(next((e for e in ends if e > brk.end()), len(text)), nxt.start() if nxt else len(text))
-            if _trading_change_found(text[brk.end():stop], _recheck_breaks=False):
-                return True
-    # An imperative ("consider …", "try …") straight after a line break or an
-    # abbreviation is new advice, not part of an earlier reported clause
-    # (sweep fix, as for form (6) below); a lowercase modal continuation
-    # ("…noted that\nstops could be tightened.") stays reported, as ruled.
-    soft_starts = {m.end() for m in _SOFT_START_RE.finditer(text)}
-    for m in _DIRECT_ADVICE_RE.finditer(text):
-        if not _NOT_ADVISED_RE.search(text[:m.start()]) and not _in_reported_speech(text, m.start()):
-            return True
-    for pattern in (_TRADING_CHANGE_RE, *_ADVISORY_CHANGE_RES):
-        for m in pattern.finditer(text):
-            if (m.start() in soft_starts and _IMPERATIVE_WORD_RE.match(text, m.start())) \
-                    or not _in_reported_speech(text, m.start()):
-                return True
-    # A line start is also tried, though a single line break no longer ends
-    # a sentence (A‴ (3)): "Entries were fine\nTighten stops." failed before
-    # v9.20 and still fails. The reported-speech test uses the real sentence.
-    line_starts = [m.end() for m in re.finditer(r"\n", text)]
-    # And after any listed abbreviation: "Exits varied, e.g. tighten your
-    # stops." failed before v9.20 and still fails (review fix).
-    line_starts += [m.end() for m in re.finditer(_TC_ABBREV, text, re.IGNORECASE)]
-    # And at each item marker after a colon ("Notes: 1. Cut position size.").
-    line_starts += [m.start() for m in re.finditer(_ITEM_MARKER, text, re.MULTILINE)]
-    sentence_starts = {0, *_sentence_ends(text, capital_starts=True)}
-    for start in sorted(sentence_starts | set(line_starts)):
-        m = _IMPERATIVE_START_RE.match(text, start)
-        # An imperative after a line break or abbreviation is not part of an
-        # earlier reported clause ("The trader noted that stops were fine
-        # e.g. tighten stops." fails; review fix): only a real sentence start
-        # is tested for reported speech.
-        if m and (start not in sentence_starts or not _in_reported_speech(text, start)):
-            return True
-    return False
-
-
+# ─── §13.2 output-language checks ─────────────────────────────────────────
+# ST-18 (BLG-AI-15, v9.13; ruling ESC-EXEC-20261027-03 (A)): a journal summary
+# fails on the debrief's prescriptive scan or on wording that suggests changing
+# stops, sizing or setups. Regenerate once, then return the code-written
+# fallback, as the debrief and monthly narrative do. The trading-change check
+# itself is services/trading_change_check.py (ST-77, BLG-AI-43, v9.22).
 JOURNAL_SUMMARY_WITHHELD_MESSAGE = (
     "The AI summary was withheld because it did not pass the advisory-language check. "
     "Your journal notes are unchanged; please try again later."
@@ -790,43 +700,15 @@ def journal_summary_language_failures(text: Optional[str]) -> list:
     if scan_prescriptive(text):
         found.append("prescriptive")
     # BLG-AI-48 (v9.21; ruling DEL-20261223-11): the briefing's check, so a
-    # sentence that negates or declines a change passes here too.
-    change = parameter_change_failures(text, "POST /ai/journal-summary", "summary")
-    # The exemption covers a summary whose every change word is negated or
-    # declined. Any other one beside it may carry the advice ("Your stop
-    # should not be widened. Tightening it would help."), so it is withheld,
-    # as before the exemption.
-    text = without_marks(text)
-    if not change and _trading_change_found(text) and _change_word_left(text):
-        change = ["trading_change"]
-    return found + change
-
-
-_CHANGE_WORD_RE = re.compile(rf"\b(?:{_TC_VERB}|{_TC_COMPARATIVE}|halv\w*|doubl\w*|trim\w*|shrink\w*|scal(?:e|ing)|half|trail(?!ing)|closer|closely|tight|loose)\b",
-                             re.IGNORECASE)
-
-
-def _change_word_left(text: str) -> bool:
-    """Whether a change word stands outside every negated or declined phrase.
-    "say that ..." declines only its own clause, so what follows "and" is
-    read too, as it is after a "whether" clause with its own verb ("whether
-    losses were small and ..."); "whether stops and sizing should be changed"
-    stays declined."""
-    cuts = [0, *_sentence_ends(text), len(text)]
-    for sentence in (text[a:b] for a, b in zip(cuts, cuts[1:]) if b > a):
-        declined = _DECLINED_SUGGESTION_RE.search(sentence)
-        if declined:
-            after = sentence[declined.end():]
-            ends = [_CONTRAST_RE.search(after), _DECLINED_CLAUSE_END_RE.search(after)]
-            joined = re.search(r"\band\b", after, re.IGNORECASE)
-            if joined and (declined.group(0).lower().endswith("that")
-                           or re.search(r"\b(?:is|are|was|were|has|had|have)\b", after[:joined.start()], re.IGNORECASE)):
-                ends.append(joined)
-            ends = [m.end() for m in ends if m]
-            sentence = sentence[:declined.start()] + " " + (after[min(ends):] if ends else "")
-        if _CHANGE_WORD_RE.search(_NEGATED_CHANGE_RE.sub(" ", sentence)):
-            return True
-    return False
+    # sentence that negates or declines a change passes here too. The
+    # exemption covers a summary whose every change word is negated or
+    # declined. Any other one beside it may carry the advice, so the summary
+    # is withheld.
+    results = _trading_change_results(text, "POST /ai/journal-summary", "summary")
+    if any(r.advice for r in results) or (
+            any(r.exempted for r in results) and any(r.change_word_left for r in results)):
+        found.append("trading_change")
+    return found
 
 
 # ─── ST-39 (BLG-AI-29, v9.18): §13.2 check on the daily briefing and chat ──
@@ -834,7 +716,7 @@ def _change_word_left(text: str) -> bool:
 # naming the daily briefing and chat, must not suggest changing stops,
 # position sizing, setups or any other strategy parameter. AI Compliance &
 # Governance Officer ruling ESC-EXEC-20261120-01: (1)(a) the trading_change
-# category only (the journal summary's _trading_change_found), so a
+# category only (services/trading_change_check.py), so a
 # recommendation under the existing rules ("EXIT NVDA: the stop was
 # breached") passes; action type and ticker are never checked, only text.
 # (2)(A) regenerate once, then a code-written fallback per failing field.
@@ -866,91 +748,31 @@ def _withheld_action_note(action: dict, positions: list) -> str:
         held = [p for p in positions if _normalise_ticker(p.get("ticker")) == ticker and not p.get("split_pending")]
         if any(p.get("risk_off_exit") for p in held):
             return BRIEFING_EXIT_RISK_OFF
-        for p in held:
-            stop = float(p.get("current_stop") or p.get("initial_stop") or 0)
-            price = float(p.get("current_price") or 0)
-            if live_holding_days(p) >= GRACE_PERIOD_DAYS and 0 < price <= stop:
-                return BRIEFING_EXIT_STOP
+        if any(_stop_breach(p) == "breached" for p in held):
+            return BRIEFING_EXIT_STOP
     return BRIEFING_ACTION_WITHHELD
 
 
-# A sentence that says a parameter should NOT change, or declines to advise,
-# does not suggest a change ("Your stop should not be moved.", "I cannot
-# suggest whether stops should be tightened."). Applies to every
-# §13.2 check since v9.21 (BLG-AI-48); the briefing and chat prompts invite
-# exactly this wording (ST-39 code review). The exemption covers only the negated phrase itself: each "not/never/n't
-# [need to] [be] <change verb>" and "no need to <change verb>" phrase is
-# removed and the rest of the sentence is checked again, so advice beside a
-# negation still fails ("Consider tightening stops since NVDA has not
-# moved.", "Your stop should be raised, not lowered."). A declined
-# suggestion counts only as "can't/won't/don't ... suggest/recommend/advise/
-# say whether/if/that", and the text before it, and after any following
-# "but/though/however/yet", is still checked ("I can't recommend changes,
-# but your stop could be tightened." fails). PR review,
-# Director of Quality and Product Owner finding 1, 2026-11-20.
-_NEGATED_CHANGE_RE = re.compile(
-    rf"(?:\bnot|\bnever|n't)\s+(?:need\s+to\s+)?(?:be\s+)?{_TC_VERB}\b"
-    rf"|\bno\s+need\s+to\s+{_TC_VERB}\b",
-    re.IGNORECASE)
-_DECLINED_SUGGESTION_RE = re.compile(
-    r"(?:\bcannot|\bcan\s+not|\bcan't|\bwon't|\bwill\s+not|\bdo\s+not|\bdon't|\bdoes\s+not|\bdoesn't)"
-    r"\s+(?:suggest|recommend|advise|say)\s+(?:whether|if|that)\b",
-    re.IGNORECASE)
-
-# A clause break after a declined phrase: a contrast or result word
-# (but, though, however, yet, still, so, instead, which, then, therefore),
-# a comma, dash, colon or opening bracket, or a spaced hyphen. A bare "and"
-# is not one, so "whether stops and position size should be changed" stays
-# declined. Errs toward withholding: "whether your stop, or your position
-# size, should be reduced" is checked after the comma and fails (PR review
-# round 3, Director of Quality R1b).
-_CONTRAST_RE = re.compile(r"\b(?:but|though|although|however|yet|still|so|instead|which|then|therefore)\b"
-                          r"|[\u2014\u2013:,(]|\s-\s", re.IGNORECASE)
-
-
-_DECLINED_CLAUSE_END_RE = re.compile(rf"\n|{_TC_ABBREV}", re.IGNORECASE)
-
-
-def _sentence_suggests_change(sentence: str) -> bool:
-    """Whether one sentence suggests a change once negated phrases and a
-    declined suggestion are set aside (see _NEGATED_CHANGE_RE)."""
-    declined = _DECLINED_SUGGESTION_RE.search(sentence)
-    if declined:
-        if _sentence_suggests_change(sentence[:declined.start()]):
-            return True
-        # Text after a contrast that follows the declined phrase is checked
-        # too: "I can't say whether NVDA will recover, but your stop should
-        # be tightened." fails (PR review round 2, Product Owner).
-        after = sentence[declined.end():]
-        # A single line break or a listed abbreviation ends the declined
-        # clause too, as each did before v9.20 (review fixes).
-        breaks = [m for m in (_CONTRAST_RE.search(after), _DECLINED_CLAUSE_END_RE.search(after)) if m]
-        contrast = min(breaks, key=lambda m: m.end()) if breaks else None
-        return bool(contrast) and _sentence_suggests_change(after[contrast.end():])
-    return _trading_change_found(_NEGATED_CHANGE_RE.sub(" ", sentence))
-
-
-def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optional[str] = None) -> list:
-    """The failed §13.2 categories for one AI-written text ([] passes).
-    Checked per sentence (";" ends a clause, as in _TC_GAP); a sentence that
-    only negates or declines a change passes. Each exempted sentence is
+def _trading_change_results(text: str, endpoint: Optional[str], field: Optional[str]) -> list:
+    """The trading-change result of each sentence. Each exempted sentence is
     logged (endpoint, field, action=negation_exempt; never model text), as
     the AI Compliance & Governance Officer's confirmation of the exemption
     requires (ESC-EXEC-20261120-01, 2026-11-20)."""
+    results = check_sentences(without_marks(text))
+    for r in results:
+        if r.exempted:
+            logger.warning("§13.2 check: endpoint=%s field=%s action=negation_exempt", endpoint, field)
+    return results
+
+
+def parameter_change_failures(text, endpoint: Optional[str] = None, field: Optional[str] = None) -> list:
+    """The failed §13.2 categories for one AI-written text ([] passes),
+    checked per sentence (";" ends one too). A sentence that only negates or
+    declines a change ("Your stop should not be moved.", "I cannot suggest
+    whether stops should be tightened.") passes; advice beside it fails."""
     if not isinstance(text, str) or not text:
         return []
-    text = without_marks(text)
-    failed = False
-    # A‴ (3): split where _trading_change_found ends a sentence.
-    cuts = [0, *_sentence_ends(text), len(text)]
-    for sentence in (text[a:b] for a, b in zip(cuts, cuts[1:]) if b > a):
-        if not _trading_change_found(sentence):
-            continue
-        if _sentence_suggests_change(sentence):
-            failed = True
-        else:
-            logger.warning("§13.2 check: endpoint=%s field=%s action=negation_exempt", endpoint, field)
-    return ["trading_change"] if failed else []
+    return ["trading_change"] if any(r.advice for r in _trading_change_results(text, endpoint, field)) else []
 
 
 def _briefing_failing_fields(summary, actions) -> dict:
@@ -1141,19 +963,10 @@ def generate_daily_briefing() -> dict:
             price = p.get("current_price", 0) or 0
             stop = p.get("current_stop") or p.get("initial_stop") or 0
             pnl_pct = p.get("pnl_pct", 0) or 0
-            # ST-12 (BLG-BE-153, v9.11): live calendar days, not the stored column.
-            holding_days = live_holding_days(p)
             risk_off = bool(p.get("risk_off_exit", False))
-            # §6.2: days 0-9 are grace, the entry day included (BLG-BE-252).
-            grace = holding_days < GRACE_PERIOD_DAYS
-            grace_days_left = max(0, GRACE_PERIOD_DAYS - holding_days) if grace else None
-            breach = stop > 0 and price > 0 and price <= stop
-            alerts = []
-            if breach:
-                if grace:
-                    alerts.append(f"STOP BREACH (grace {grace_days_left}d remaining — do not force exit yet)")
-                else:
-                    alerts.append("STOP BREACH")
+            # Live calendar days, the entry day included (BLG-BE-153, BLG-BE-252).
+            breach = _stop_breach_label(p)
+            alerts = [breach] if breach else []
             if risk_off:
                 alerts.append("RISK-OFF-EXIT-FLAGGED")
             alert_str = f" [{', '.join(alerts)}]" if alerts else ""
@@ -1464,10 +1277,12 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
             price = p.get("current_price", 0) or 0
             stop = p.get("current_stop") or p.get("initial_stop") or 0
             pnl = p.get("pnl", 0) or 0
+            breach = _stop_breach_label(p)  # ST-79: the briefing's own wording
             context_lines.append(
                 f"  {ticker} ({market}): price {sym}{price:.2f}, stop {sym}{stop:.2f} "
                 f"({_stop_recalculated_label(p)}), "
-                f"P&L £{pnl:+.0f}, {_risk_off_flag_line(p)}"
+                f"P&L £{pnl:+.0f}, {_risk_off_flag_line(p)}; {_stop_gap_label(p, sym)}"
+                f"{f' [{breach}]' if breach else ''}"
             )
 
     latest_date = None
@@ -1497,7 +1312,16 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
         "Do not fabricate data. Your responses are advisory only — you cannot execute trades. "
         "Whenever you mention a position's stop or a stop breach, state when that stop was last "
         "recalculated, using the time given for that position in the snapshot. "
+        # ST-79 (BLG-AI-51, v9.22)
+        "If a position is marked STOP BREACH, say that its price is at or below its stop whenever you mention "
+        "that position, and if it is in its grace period, that stops are not enforced yet. "
+        "Give the gap between a price and its stop only as the snapshot states it: never calculate one yourself. "
         "Do not suggest changing stops, position sizing, setups or any other strategy setting. "
+        # ST-78 (BLG-AI-46, v9.22): the rule's answer, never the assistant's own.
+        "If the user asks whether to exit, buy or hold, report what the strategy rule says and whether the "
+        "position is flagged, for example: \"Strategy rule §8.2 calls for an exit while SPY is below its "
+        "200-day average; WDC is flagged.\" Do not answer \"yes\" or \"no\", or say \"you should\", in your own voice: "
+        "the decision is the user's. "
         "Keep responses to 2-4 sentences unless more detail is genuinely needed.\n\n"
         f"Portfolio context:\n{portfolio_context}"
     )
@@ -1554,6 +1378,8 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
                                                           CHAT_PROMPT_VERSION,
                                                           focus_ticker=(context_opts or {}).get("ticker"))
                 result_value = _with_regenerate_result(_stop_time_check_result([outcome]), attempt)
+                if model_answered:
+                    notes = _stop_breach_notes(content, positions, (context_opts or {}).get("ticker"), question) + notes
 
             answer_id = None
             try:

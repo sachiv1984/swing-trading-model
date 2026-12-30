@@ -56,6 +56,7 @@ MONTHS = [
 YEAR = 2025
 TODAY = date(2026, 7, 1)  # the 2025/26 tax year has ended
 INPUTS = build_inputs(YEAR, MONTHS, today=TODAY)
+AFTER_YEAR_END = datetime(2026, 7, 1, tzinfo=timezone.utc)
 
 GOOD_TEXT = (
     "In the 2025/26 tax year you closed 9 trades with realised P&L of £259.85 across 3 months. "
@@ -231,6 +232,33 @@ class TestFallback:
         assert check_output(build_fallback_text(INPUTS), YEAR, INPUTS) == []
 
 
+class TestFinishedYearWording:
+    """ST-80 (BLG-AI-52, v9.22)."""
+    RUNNING = build_inputs(YEAR, MONTHS, today=date(2026, 4, 5))  # the year's last day
+
+    @pytest.mark.parametrize("text", [
+        "Your realised P&L to date is £259.85.",
+        "You closed 9 trades so far in 2025/26.",
+        "**Year-to-date** realised P&L is £259.85.",
+        "Realised P&L is £259.85 YTD.",
+    ])
+    def test_unfinished_wording_fails_for_a_finished_year_only(self, text):
+        assert check_output(text, YEAR, INPUTS) == ["finished_year_language"]
+        assert check_output(text, YEAR, self.RUNNING) == []
+
+    def test_other_uses_of_date_pass(self):
+        assert check_output("Fees are recorded up to date for all 9 trades.", YEAR, INPUTS) == []
+
+    def test_code_written_text_passes_for_both(self):
+        for inputs in (INPUTS, self.RUNNING):
+            assert check_output(build_fallback_text(inputs), YEAR, inputs) == []
+
+    def test_prompt_says_how_to_describe_each(self):
+        assert 'If tax_year_in_progress is true, describe the year only as "so far".' in svc._SYSTEM
+        assert 'never write "to date", "so far" or "year to date"' in svc._SYSTEM
+        assert svc.PROMPT_VERSION == "v1.1"
+
+
 # ─── generate_narrative flow ──────────────────────────────────────────────
 
 REPORT = {"months": MONTHS, "estimated_unrealised_pnl": None, "unrealised_note": ""}
@@ -294,7 +322,7 @@ class TestGenerateFlow:
         flow["count"].assert_not_called()
 
     def test_regenerate_ignores_the_stored_narrative(self, flow):
-        flow["get_stored"].return_value = {"narrative_text": "stored", "source": "ai", "generated_at": None}
+        flow["get_stored"].return_value = {"narrative_text": "stored", "source": "ai", "generated_at": AFTER_YEAR_END}
         with patch.object(svc, "_call_claude", return_value=(GOOD_TEXT, _usage())) as call:
             out = generate_narrative(YEAR, regenerate=True)
         assert call.call_count == 1 and out["narrative"] == GOOD_TEXT
@@ -379,8 +407,8 @@ class TestGenerateFlow:
 
     @pytest.mark.parametrize("stored", [
         None,  # none stored for these figures (or the figures have changed)
-        {"narrative_text": "Standard text.", "source": "fallback", "generated_at": None},
-        {"narrative_text": "Next month will be better.", "source": "ai", "generated_at": None},
+        {"narrative_text": "Standard text.", "source": "fallback", "generated_at": AFTER_YEAR_END},
+        {"narrative_text": "Next month will be better.", "source": "ai", "generated_at": AFTER_YEAR_END},
     ])
     def test_failed_regenerate_falls_back_when_nothing_can_be_kept(self, flow, stored):
         flow["get_stored"].return_value = stored
@@ -389,8 +417,25 @@ class TestGenerateFlow:
         assert out["source"] == "fallback" and "kept_previous" not in out
         flow["upsert"].assert_called_once()
 
+    @pytest.mark.parametrize("written, text, usable", [
+        (datetime(2026, 4, 5, 23, 59, tzinfo=timezone.utc), GOOD_TEXT, False),  # saved during the year
+        ("2026-01-10T09:00:00+00:00", GOOD_TEXT, False),
+        (datetime(2026, 4, 6, 0, 0, tzinfo=timezone.utc), GOOD_TEXT, True),
+        (AFTER_YEAR_END, GOOD_TEXT.replace("across", "to date across"), False),  # saved after it, before v1.1
+    ])
+    def test_a_summary_saved_during_the_year_is_not_shown_after_it(self, flow, written, text, usable):
+        # ST-80 (BLG-AI-52): 2025/26 ended on 5 April 2026.
+        flow["get_stored"].return_value = {"narrative_text": text, "source": "ai", "generated_at": written}
+        assert (get_stored_narrative(YEAR)["narrative"] == text) is usable
+        with patch.object(svc, "_call_claude", return_value=(GOOD_TEXT, _usage())) as call:
+            generate_narrative(YEAR)
+        assert call.called is not usable
+        with patch.object(svc, "_call_claude", side_effect=self._fails_twice):
+            out = generate_narrative(YEAR, regenerate=True)
+        assert out.get("kept_previous", False) is usable
+
     def test_regenerate_first_call_error_changes_nothing(self, flow):
-        flow["get_stored"].return_value = {"narrative_text": GOOD_TEXT, "source": "ai", "generated_at": None}
+        flow["get_stored"].return_value = {"narrative_text": GOOD_TEXT, "source": "ai", "generated_at": AFTER_YEAR_END}
         with patch.object(svc, "_call_claude", side_effect=RuntimeError("boom")), \
              pytest.raises(NarrativeUnavailable):
             generate_narrative(YEAR, regenerate=True)
@@ -625,7 +670,7 @@ class TestUsageCountRule:
         assert not any(svc.is_generation_row(r["endpoint"], r["compliance_check_result"]) for r in rows)
 
     def test_a_stored_return_writes_no_row(self, flow):
-        flow["get_stored"].return_value = {"narrative_text": "stored", "source": "ai", "generated_at": None}
+        flow["get_stored"].return_value = {"narrative_text": "stored", "source": "ai", "generated_at": AFTER_YEAR_END}
         generate_narrative(YEAR)
         flow["audit"].assert_not_called()
 
@@ -666,6 +711,6 @@ class TestRestatementUnknown:
             flow[name].assert_not_called()
 
     def test_get_returns_no_summary(self, flow):
-        flow["get_stored"].return_value = {"narrative": "old", "source": "ai", "generated_at": None}
+        flow["get_stored"].return_value = {"narrative": "old", "source": "ai", "generated_at": AFTER_YEAR_END}
         with patch.object(svc, "get_monthly_pnl_report", return_value={"months": self._MONTHS}):
             assert get_stored_narrative(YEAR)["narrative"] is None

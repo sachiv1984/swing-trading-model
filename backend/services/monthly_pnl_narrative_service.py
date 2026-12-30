@@ -30,6 +30,8 @@ Flow for POST (generate):
    failure type. A Regenerate that ends there keeps the stored AI summary
    instead, if it was written from the same figures and passes today's checks
    (kept_previous, ST-28, v9.22): nothing is stored.
+   A stored summary is not used once its tax year has ended if it was written
+   before the end, or describes the year as unfinished (ST-80, v9.22).
 5. Every model call is logged to claude_audit_log with its check outcome
    (§13 Condition 8). The result is stored in monthly_pnl_narratives only —
    never in monthly_pnl_snapshots, an export or any figure (Condition 5).
@@ -39,7 +41,7 @@ import json
 import os
 import re
 import time
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from database import (
@@ -59,7 +61,7 @@ from utils.upstream_call import anthropic_retryable_exceptions, bounded_upstream
 # Pinned directly (ai_models.py, EPIC-01 ST-09) so a change to the debrief's
 # model cannot silently change this feature's model or its cost rates below.
 MODEL_VERSION = CLAUDE_HAIKU_4_5
-PROMPT_VERSION = "v1.0"
+PROMPT_VERSION = "v1.1"
 ENDPOINT = "POST /reports/monthly-pnl/narrative"
 DAILY_CALL_CAP = 40
 MAX_OUTPUT_TOKENS = 400
@@ -174,6 +176,9 @@ _INSTRUMENT_DIRECTIVE_RE = re.compile(
     + r"|\b" + _DIRECTIVE_CUE + r" " + _GERUND + r" " + _DIRECTIVE_OBJECT
     + r"|\b" + _GERUND + r" (?!(?:UK|US)\b)[A-Z]{1,5}\b"
 )
+# ST-80 (BLG-AI-52, v9.22): wording that says a tax year is still running. It
+# fails for a finished year only.
+_UNFINISHED_YEAR_RE = re.compile(r"(?<!\bup )\bto[- ]date\b|\b(?:so|thus)\s+far\b|\bytd\b", re.IGNORECASE)
 _FORWARD_RE = re.compile("|".join(_FORWARD_PATTERNS), re.IGNORECASE)
 _TAX_RE = re.compile("|".join(_TAX_PATTERNS), re.IGNORECASE)
 
@@ -388,7 +393,8 @@ def build_fallback_text(inputs: dict) -> str:
 _SYSTEM = """You write a short, plain-language description of a trader's own monthly realised P&L figures for one UK tax year. The figures are given to you as JSON in the user message.
 
 Rules (non-negotiable):
-- Describe only what already happened in these months. Never forecast, project, extrapolate a trend, set a target or say what is likely to happen. If the tax year is in progress, describe it only as "so far".
+- Describe only what already happened in these months. Never forecast, project, extrapolate a trend, set a target or say what is likely to happen.
+- If tax_year_in_progress is true, describe the year only as "so far". If it is false, the tax year has ended: describe it as a complete year in the past tense, and never write "to date", "so far" or "year to date".
 - Never give advice or instructions of any kind: nothing about what to do, change, try, reduce, increase or consider.
 - Never discuss tax beyond naming the tax year as a label: no liabilities, allowances, gains, reliefs or anything to do with HMRC.
 - Every number you write must appear exactly in the JSON. Do not compute, add up, average, round differently, estimate or restate any other number. Write money as it appears, with a £ sign, and write a negative amount with a minus sign (for example -£120.40) or describe it as a loss.
@@ -442,6 +448,8 @@ def check_output(text: str, year: int, inputs: dict) -> list:
     if not direction_check(text, signed_money_values(inputs)):
         failures.append("direction_check_failed")
     failures += [f"{c}_language" for c in scan_language(text)]
+    if not inputs["tax_year_in_progress"] and _UNFINISHED_YEAR_RE.search(without_marks(text)):
+        failures.append("finished_year_language")
     return failures
 
 
@@ -471,15 +479,34 @@ def _load(year: int):
     return str(portfolio["id"]), inputs, input_hash(inputs)
 
 
+def _stored_narrative(portfolio_id: str, year: int, inputs: dict, h: str) -> Optional[dict]:
+    """The stored narrative for the current figures, or None. Once the tax
+    year has ended, one written before 6 April, or describing the year as
+    unfinished, is not used (ST-80)."""
+    stored = get_monthly_pnl_narrative(portfolio_id, year, h)
+    if not stored or inputs["tax_year_in_progress"]:
+        return stored
+    written = stored["generated_at"]
+    if isinstance(written, str):
+        written = datetime.fromisoformat(written.replace("Z", "+00:00"))
+    if written is None:
+        return None
+    if written.tzinfo:
+        written = written.astimezone(timezone.utc)
+    if written.date() <= date(year + 1, 4, 5) or _UNFINISHED_YEAR_RE.search(without_marks(stored["narrative_text"])):
+        return None
+    return stored
+
+
 def get_stored_narrative(year: int) -> dict:
     """GET: the stored narrative for the current figures, or nulls. Never
     calls the model. Nulls too while restatement status is unknown (ST-47):
     whether the stored text matches the current figures cannot be told."""
     try:
-        portfolio_id, _inputs, h = _load(year)
+        portfolio_id, inputs, h = _load(year)
     except (NoMonthsInRange, NarrativeUnavailable):
         return _serialize(year, None)
-    return _serialize(year, get_monthly_pnl_narrative(portfolio_id, year, h))
+    return _serialize(year, _stored_narrative(portfolio_id, year, inputs, h))
 
 
 def generate_narrative(year: int, regenerate: bool = False) -> dict:
@@ -491,7 +518,7 @@ def generate_narrative(year: int, regenerate: bool = False) -> dict:
     portfolio_id, inputs, h = _load(year)
 
     if not regenerate:
-        stored = get_monthly_pnl_narrative(portfolio_id, year, h)
+        stored = _stored_narrative(portfolio_id, year, inputs, h)
         if stored:
             return _serialize(year, stored)
 
@@ -547,7 +574,7 @@ def generate_narrative(year: int, regenerate: bool = False) -> dict:
     if narrative_text is None and regenerate:
         # ST-28 (BLG-FE-272, EPIC-02, v9.22): a failed Regenerate keeps the AI
         # summary already stored for the same figures, if it passes today's checks.
-        stored = get_monthly_pnl_narrative(portfolio_id, year, h)
+        stored = _stored_narrative(portfolio_id, year, inputs, h)
         if stored and stored["source"] == "ai" and not check_output(stored["narrative_text"], year, inputs):
             return {**_serialize(year, stored), "kept_previous": True}
 

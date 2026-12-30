@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.66.0
-**Last Updated:** 2026-12-30 (ST-75, EPIC-05, v9.22 — v9.22.0 entry: ops); prior — 2026-12-30 (ST-21, ST-22 and ST-28, EPIC-02, v9.22 — v9.22.0 entries: reports, trade plans, research); prior — 2026-12-30 (ST-02 and ST-06, EPIC-01, v9.22 — v9.22.0 entries: reports, positions); prior history retained — see prior entries in version control
+**Version:** 1.67.0
+**Last Updated:** 2026-12-30 (ST-77, EPIC-06, v9.22 — v9.22.0 entry: AI); prior — 2026-12-30 (ST-75, EPIC-05, v9.22 — v9.22.0 entry: ops); prior — 2026-12-30 (ST-21, ST-22 and ST-28, EPIC-02, v9.22 — v9.22.0 entries: reports, trade plans, research); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,35 @@ Rules:
 ---
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
+
+### ai_thesis_generation.md — v2.5.0 (UPDATED)
+
+**EPIC:** EPIC-06
+**ST:** ST-81, ST-82
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /trade-plans/generate-plan | Gains `withheld_fields`. A drafted section that misdescribes the entry or the stop is asked for once more, then returned as `null` and named there (BLG-AI-53). So is one that suggests changing stops, sizing or setups (BLG-AI-54). |
+
+### reports_endpoints.md — v0.27 (UPDATED)
+
+**EPIC:** EPIC-06
+**ST:** ST-80
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: GET and POST /reports/monthly-pnl/narrative | Once a tax year has ended, a summary saved during it is no longer returned, and new text saying "to date" or "so far" fails its check. No schema change (BLG-AI-52). |
+
+### ai_endpoints.md — v1.54 (UPDATED)
+
+**EPIC:** EPIC-06
+**ST:** ST-77, ST-78, ST-79
+
+| Change | Details |
+|--------|---------|
+| Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary | The §13.2 trading-change check is rebuilt on a sentence and clause split. More advice phrasings are withheld and fewer refusals are. No schema change (BLG-AI-43). |
+| Updated endpoint: POST /ai/chat | Asked whether to exit, buy or hold, the chat is told to report what the strategy rule says and whether the position is flagged. No schema change (BLG-AI-46). |
+| Updated endpoint: POST /ai/chat | `response_notes` can hold the new kind `stop_breach`: the answer is about a position whose price is at or below its stop and does not say so. The chat also receives the breach flag and the computed gap to the stop (BLG-AI-51). |
 
 ### ops_endpoints.md — v1.7 (UPDATED)
 

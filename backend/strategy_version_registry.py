@@ -122,6 +122,7 @@ DOCUMENTATION_ONLY_VERSIONS = frozenset({
     "1.31",  # Change Log rows 1.17 and 1.20 dated to their deploy dates (ST-50, EPIC-03, v9.22, BLG-BE-203)
     "1.32",  # §8.3 cross-references §9.1's exit refusal (ST-56, EPIC-03, v9.22, BLG-SPEC-243)
     "1.33",  # §4.1.4 lists a non-positive user FX rate as invalid; no valid size changes (ST-46, EPIC-03, v9.22, BLG-BE-199)
+    "1.34",  # §13.5 roster row: plan generation cites its own §13 review (ST-82, EPIC-06, v9.22, BLG-AI-54)
 })
 
 
