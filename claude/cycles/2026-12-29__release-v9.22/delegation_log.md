@@ -60,3 +60,45 @@ Last Updated: 2026-12-29
 - **Spec reference:** `docs/ops/render_log_retention_policy.md` §2
 - **Unblock criteria:** the figure for both services.
 - **Status:** Unblocked in-session. Cleared 2026-12-30: the owner read 7 days on both
+
+## DEL-20261230-02
+
+- **ST Item:** ST-79 — Chat: always say when a position's stop has been breached
+- **EPIC:** EPIC-06
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2597
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-06
+- **Delegated at:** 2026-12-30T14:33:49Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** confirm the wording of the `stop_breach` note.
+- **Spec reference:** `pages/positions.md` §App-Written Notes; design record `ai-notes-and-drafts/decision_record.md` §2
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Status:** Unblocked in-session. Ruled 2026-12-30: wording confirmed as designed. After grace: "{TICKER}'s price is at or below its stop." In grace: the same, then "Stops are not enforced during the grace period."
+
+## DEL-20261230-03
+
+- **ST Item:** ST-82 — Give AI trade-plan generation its own §13 review and decide whether it needs an output check
+- **EPIC:** EPIC-06
+- **Classification:** delegated_decision
+- **Assigned to:** Strategy Rules & System Intent Owner; AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2600
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-06
+- **Delegated at:** 2026-12-30T14:33:49Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** the §13 determination for `POST /trade-plans/generate-plan`, and yes or no on running the shared §13.2 trading-change check on its reply.
+- **Spec reference:** `strategy_rules.md` §13.1 to §13.3, §13.5
+- **Unblock criteria:** a dated ruling, recorded before the code change.
+- **Status:** Unblocked in-session. Ruled 2026-12-30: compliant with conditions, and yes: each drafted section passes the shared check, reusing the ST-81 retry and withhold path
+
+## DEL-20261230-04
+
+- **ST Item:** ST-81 — Stop "Improve with AI" describing the planned entry as a breakout level
+- **EPIC:** EPIC-06
+- **Classification:** autonomous (go-ahead for a paid check)
+- **Assigned to:** Product Owner (the user)
+- **GitHub Issue:** #2599
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-06
+- **Delegated at:** 2026-12-30T14:33:49Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** go-ahead for the 10 paid model calls of AC 2 on staging.
+- **Spec reference:** `ai_thesis_generation.md`
+- **Unblock criteria:** a yes or no.
+- **Status:** Unblocked in-session. Go-ahead given 2026-12-30: run them once the EPIC is merged and deployed to staging (about 2 US cents). Tracked by BLG-AI-53 until then
