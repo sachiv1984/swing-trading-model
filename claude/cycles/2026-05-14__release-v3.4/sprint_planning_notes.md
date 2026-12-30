@@ -136,7 +136,7 @@ Merge order (per cycle_summary Key Decision 4): EPIC-04 → EPIC-03 → EPIC-01 
 | Risk ID | Associated Item | Mitigation Status |
 |---------|----------------|------------------|
 | RISK-01 | EPIC-02 | **Resolved** — design gate passed 2026-05-14; UX specs produced for IT-04 and IT-05 |
-| RISK-02 | EPIC-01 | Valid — TEST-GAP-EPIC-01/02-v33 Playwright scenarios must be authored alongside implementation; scenario IDs listed in AC (SC-LS-01–04, SC-GP-01–03, SC-TS-01–03) |
+| RISK-02 | EPIC-01 | Valid — TEST-GAP-EPIC-01/02-v33 Playwright scenarios must be authored alongside implementation; scenario IDs listed in AC (SC-LSB-01–04 (SC-LS-* before v9.22 ST-83), SC-GP-01–03, SC-TS-01–03) |
 | RISK-03 | EPIC-02 ST-06 | Valid (Low) — DS-03 sector data quality; ST-06 AC includes graceful degradation for missing sector data |
 | RISK-04 | Release-level | Valid (Medium) — capacity WARN; acknowledged by PO; EPIC-02 slip-to-v3.5 is the risk buffer if Sprint 2 over-runs |
 
@@ -148,7 +148,7 @@ The following `delegated_frontend` stories introduce new pages or user-facing co
 
 | Story | New control type | Notes |
 |-------|-----------------|-------|
-| ST-01 | Lifecycle state badge (per row on positions page) | AC includes specific Playwright scenario IDs: SC-LS-01–04 |
+| ST-01 | Lifecycle state badge (per row on positions page) | AC includes specific Playwright scenario IDs: SC-LSB-01–04 |
 | ST-02 | Grace period alert card (dismissible) | AC includes SC-GP-01–03 |
 | ST-03 | Stop trail guided panel (confirm/cancel) | AC includes SC-TS-01–03 |
 | ST-05 | Drawdown review prompt (dismissible) | Playwright E2E or human staging sign-off required (AC) |

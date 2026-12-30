@@ -1,9 +1,9 @@
 **Owner:** Director of Quality
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Version:** 1.5
-**Last Updated:** 2026-09-16 (ST-18, BLG-QA-167, v9.5 — §2 Spec File Index fully re-derived, 39→104 files corrected); prior — 2026-09-09 (ST-05, BLG-QA-82, v9.3 — SignalCard rows consolidated to signal-card.spec.js; stale total-count gap filed as BLG-QA-167); prior history retained — see prior entries in version control.
-**Cycle:** 2026-06-01__release-v4.8 (ST-06 — BLG-QA-39); 2026-09-09__release-v9.3 (ST-05 — BLG-QA-82); 2026-09-15__release-v9.5 (ST-18 — BLG-QA-167)
+**Version:** 1.6
+**Last Updated:** 2026-12-30 (ST-84, BLG-QA-259, v9.22 — §2 Spec File Index is now written by a script and checked in CI, 104→206 files); prior — 2026-09-16 (ST-18, BLG-QA-167, v9.5 — §2 re-derived, 39→104 files); prior — 2026-09-09 (ST-05, BLG-QA-82, v9.3 — SignalCard rows consolidated to signal-card.spec.js); prior history retained — see prior entries in version control
+**Cycle:** 2026-06-01__release-v4.8 (ST-06 — BLG-QA-39); 2026-09-09__release-v9.3 (ST-05 — BLG-QA-82); 2026-09-15__release-v9.5 (ST-18 — BLG-QA-167); 2026-12-29__release-v9.22 (ST-84 — BLG-QA-259)
 
 ---
 
@@ -17,114 +17,218 @@ This matrix maps delivered features and stories (v3.7–v4.2) to their Playwrigh
 
 ## 2. Spec File Index
 
+Written by `python3 scripts/playwright_spec_index.py --write`. Run it in the same commit that adds, renames or removes a spec file: `tests/test_playwright_spec_index.py` fails in CI when a file has no row. A description may be edited by hand and is kept.
+
 | Spec File | Scenarios | Primary Features Covered |
 |-----------|----------|--------------------------|
-| `accessibility-axe-scan.spec.js` | 4 | Standalone axe-core WCAG accessibility CI scan (ST-21, BLG-QA-83, v9.0) — 4 representative pages, serious/critical violations block |
-| `ai-briefing-progressive-disclosure.spec.js` | 7 | AI daily briefing card expand/collapse progressive disclosure |
+| `accessibility-axe-scan.spec.js` | 29 | Standalone axe-core WCAG accessibility CI scan (ST-21, BLG-QA-83, v9.0) — 4 representative pages, serious/critical violations block |
+| `ai-app-notes.spec.js` | 6 | App-written notes beside AI answers — ST-08 (BLG-UX-07, EPIC-01, v9.21) |
+| `ai-briefing-progressive-disclosure.spec.js` | 8 | AI daily briefing card expand/collapse progressive disclosure |
 | `ai-usage-costs.spec.js` | 9 | AI cost view (single-provider Claude total) |
-| `alert-nav-badge.spec.js` | 8 | Alert navigation badge |
-| `alert-thresholds-empty-state.spec.js` | 13 | Alert thresholds empty state |
+| `alert-history-empty-state.spec.js` | 2 | Alert History Empty State — v9.7 ST-06 (BLG-FE-179) |
+| `alert-history-values.spec.js` | 6 | Alert History compact values (ST-04, BLG-FE-228, EPIC-01, v9.18) |
+| `alert-nav-badge.spec.js` | 9 | Alert navigation badge |
+| `alert-thresholds-empty-state.spec.js` | 14 | Alert thresholds empty state |
 | `analytics-mobile-responsive.spec.js` | 7 | PerformanceAnalytics mobile responsive audit (ST-12, BLG-FE-94, v8.5) — against analytics.md §Responsive Behavior |
-| `arc5-compliance-section.spec.js` | 16 | Arc 5 compliance UI section |
+| `analytics-section-link.spec.js` | 10 | Analytics Section Link — ST-04 (EPIC-01, v9.16, BLG-FE-253) |
+| `api-status-guard.spec.js` | 5 | E2E: API status guard self-test — ST-24 (EPIC-04, v9.13, BLG-QA-227) |
+| `arc2-happy-path.spec.js` | 1 | Arc 2 (Pre-Trade Research & Planning) — arc-level happy path (ST-24, BLG-QA-21, EPIC-06, v9.16) |
+| `arc5-compliance-section.spec.js` | 18 | Arc 5 compliance UI section |
 | `backtest-rule-change.spec.js` | 5 | Backtest Rule Change tab (ST-07, BLG-FEAT-89, v8.9) — in-app backtesting engine for strategy rule changes |
+| `browser-tab-title.spec.js` | 8 | v9.15 ST-13 (BLG-FE-249, EPIC-02) — a browser-tab title for each page |
 | `bulk-actions-toolbar.spec.js` | 12 | Bulk actions on list/table views (`BLG-FE-117`) |
+| `cash-management-global-trigger.spec.js` | 7 | Global Cash Management trigger (P1 hotfix) |
 | `chart-interactivity.spec.js` | 21 | Chart interaction behaviours |
-| `command-palette.spec.js` | 16 | Global command palette / cross-page search (`BLG-FE-115`) |
+| `chart-text-alternatives.spec.js` | 7 | Chart text alternatives — ST-03 (EPIC-01, v9.20, BLG-FE-350) |
+| `chat-answer-rating.spec.js` | 6 | AI Chat Answer Rating — ST-22 (EPIC-03, v9.13) — BLG-FE-208 |
+| `coloured-button-fills.spec.js` | 12 | E2E: Coloured Button fills render as authored — ST-25 (EPIC-04, v9.13, BLG-FE-221) |
+| `command-palette.spec.js` | 17 | Global command palette / cross-page search (`BLG-FE-115`) |
 | `compliance-panel.spec.js` | 7 | Compliance panel |
 | `compliance-recheck.spec.js` | 11 | On-demand SI-01 compliance recheck for open positions |
+| `csp-script-policy.spec.js` | 2 | Content-Security-Policy script-src in the real built page (BLG-FE-325, 2026-11-19) |
 | `custom-price-alerts.spec.js` | 11 | User-defined custom price alerts (`BLG-FE-116`) |
-| `dialog-classname-override-fixes.spec.js` | 6 | Dialog className-override collision fixes |
+| `dashboard-grace-definition.spec.js` | 4 | One grace definition across the Dashboard — ST-10 (EPIC-02, v9.18, BLG-FE-308) |
+| `dashboard-heading-outline.spec.js` | 4 | Dashboard heading outline — ST-07 (EPIC-01, v9.19, BLG-FE-313) |
+| `dashboard-quiet-day.spec.js` | 8 | Quiet-day Dashboard — ST-09 (EPIC-02, v9.18, BLG-UX-11) |
+| `dashboard-request-dedup.spec.js` | 4 | Dashboard: one request per resource — ST-14 (EPIC-02, v9.19, BLG-FE-316) |
+| `dashboard-today-list.spec.js` | 39 | Dashboard "Today" list — ST-06 (BLG-FE-254, EPIC-02, v9.16) |
+| `dialog-classname-override-fixes.spec.js` | 5 | Dialog className-override collision fixes |
 | `earnings-calendar.spec.js` | 9 | Earnings calendar UI |
-| `entry-checklist.spec.js` | 11 | Pre-entry checklist |
-| `epic01-v34-lifecycle.spec.js` | 10 | v3.4 EPIC-01 lifecycle scenarios |
-| `epic01-v62-stops-alerts.spec.js` | 16 | SignalCard exit_rebalance status / stops & alerts |
-| `epic01-v70-grid-badge-parity.spec.js` | 9 | Grid View badge parity |
+| `earnings-unknown.spec.js` | 12 | Earnings Unknown — ST-33 (BLG-FE-294, EPIC-06, v9.18) |
+| `empty-state-next-action.spec.js` | 8 | Every empty state names one primary next action (ST-05, EPIC-01, v9.6, BLG-FE-181) |
+| `entry-checklist.spec.js` | 16 | Pre-entry checklist |
+| `epic01-v34-lifecycle.spec.js` | 16 | v3.4 EPIC-01 lifecycle scenarios |
+| `epic01-v62-stops-alerts.spec.js` | 18 | SignalCard exit_rebalance status / stops & alerts |
+| `epic01-v70-grid-badge-parity.spec.js` | 10 | Grid View badge parity |
 | `epic02-v34-risk-prompts.spec.js` | 10 | v3.4 EPIC-02 risk prompts |
-| `epic02-v62-ai-briefing-chat.spec.js` | 11 | AI Daily Briefing card & AI Chat widget |
+| `epic02-v62-ai-briefing-chat.spec.js` | 15 | AI Daily Briefing card & AI Chat widget |
 | `epic03-v34-frontend.spec.js` | 21 | v3.4 EPIC-03 frontend |
+| `exit-condition-surfacing.spec.js` | 9 | v9.10 ST-08 / ST-09 (BLG-FE-198 / BLG-FE-199, EPIC-02) — exit-condition surfacing |
+| `exit-reason-badges.spec.js` | 5 | v9.13 ST-03 (BLG-FE-227, EPIC-01) — one shared exit-reason module |
 | `fee-drag-trade-history.spec.js` | 7 | Fee drag in trade history |
+| `focus-ring-and-reduced-motion.spec.js` | 12 | Shared focus ring and reduced motion — ST-08 (EPIC-01, v9.19, BLG-FE-314) |
+| `form-error-summary.spec.js` | 6 | Form error summary — ST-05 (EPIC-01, v9.20, BLG-FE-342, P2 part) |
 | `form-validation-error-color-fixes.spec.js` | 6 | Form-validation error text dark-token contrast fixes |
+| `fx-rate-source.spec.js` | 4 | FX rate source indicator — ST-04 / ST-05 (EPIC-01, v9.14, BLG-BE-194 / BLG-BE-169) |
 | `gap-risk-flag.spec.js` | 8 | Overnight/weekend gap risk flag |
 | `gate-progress.spec.js` | 4 | Gate proximity indicator |
+| `grace-panel-position-link.spec.js` | 7 | Risk Dashboard Grace Period panel → Positions deep link — ST-22 (BLG-FE-207, EPIC-03, v9.12) |
 | `heading-light-theme-contrast.spec.js` | 4 | Dashboard/StrategyBenchmark heading contrast |
-| `keyboard-shortcuts.spec.js` | 13 | Keyboard shortcuts |
-| `loading-states.spec.js` | 13 | Loading state indicators |
+| `help-page.spec.js` | 8 | "How this works" help page — ST-01 and ST-02 (EPIC-01, v9.19, BLG-UX-16, BLG-FE-309) |
+| `input-text-colours.spec.js` | 2 | Input Text Colours — ST-10 (EPIC-03, v9.16) — BLG-FE-223 |
+| `journal.spec.js` | 23 | Journal page — ST-05 (EPIC-02, v9.17, BLG-FE-258) |
+| `keyboard-operable-controls.spec.js` | 5 | Keyboard-operable controls (ST-01, BLG-FE-311, EPIC-01, v9.18) |
+| `keyboard-shortcuts.spec.js` | 12 | Keyboard shortcuts |
+| `keyboard-sortable-headers.spec.js` | 5 | Keyboard-operable sortable column headers — ST-01 (EPIC-01, v9.20, BLG-FE-345) |
+| `legacy-dashboard-redirect.spec.js` | 5 | v9.15 ST-12 (BLG-FE-247, EPIC-02) — the legacy widget Dashboard route is removed |
+| `legacy-storage-cleanup.spec.js` | 3 | Legacy placeholder data removed from browser storage — ST-17 (EPIC-02, v9.19, BLG-FE-319) |
+| `lifecycle-badge-grace-calendar-days.spec.js` | 6 | Lifecycle badge agrees with the grace period in calendar days — ST-12 (EPIC-03, v9.10, BLG-FE-196) |
+| `loading-states.spec.js` | 12 | Loading state indicators |
+| `local-date-prefill.spec.js` | 3 | Trade, exit and cash dates default to the user's local date — ST-04 (BLG-FE-243, EPIC-01, v9.15) |
 | `market-correlation.spec.js` | 8 | Market correlation panel |
-| `modal-theming-token-conversion.spec.js` | 6 | Modal theming token conversion (ST-06, BLG-FE-156, v8.7) — WatchlistModal/ExportModal/WidgetLibrary shadcn tokens |
+| `market-regime-unknown.spec.js` | 2 | Unknown market regime — ST-03 (EPIC-01, v9.14, BLG-BE-193) |
+| `modal-theming-token-conversion.spec.js` | 5 | Modal theming token conversion (ST-06, BLG-FE-156, v8.7) — WatchlistModal/ExportModal/WidgetLibrary shadcn tokens |
+| `monitor-exit-queue.spec.js` | 4 | v9.13 ST-01 (BLG-FE-226, EPIC-01) — the Daily Position Monitor's exits open the real exit flow |
+| `monitor-grace-aware-suggestions.spec.js` | 4 | v9.14 ST-11 (BLG-FE-231, EPIC-02) — the Daily Position Monitor's suggestions follow the grace period |
 | `monthly-pnl-avg-per-trade.spec.js` | 5 | Avg P&L/Trade column, Monthly P&L report |
 | `monthly-pnl-csv-export.spec.js` | 5 | Monthly CSV export (alongside tax-year export) |
+| `monthly-pnl-exit-condition-breakdown.spec.js` | 8 | Monthly P&L — Realised P&L by exit condition card — ST-24 (BLG-FEAT-99, EPIC-04, v9.14) |
+| `monthly-pnl-fees-not-recorded.spec.js` | 7 | NULL-fee visibility — Monthly P&L Report — ST-03 (BLG-FE-187, EPIC-02, v9.7) |
+| `monthly-pnl-narrative.spec.js` | 14 | AI summary on the Monthly P&L report — ST-25 (BLG-FEAT-59, EPIC-04, v9.11) |
 | `monthly-pnl-realized-unrealized.spec.js` | 5 | Unrealised P&L Card & Combined Total |
+| `monthly-pnl-restatement.spec.js` | 10 | Month-end restatement surfacing — Monthly P&L + Tax Year summary — ST-04 (BLG-FE-188, EPIC-02, v9.7) |
 | `morning-briefing.spec.js` | 11 | Trader's Morning Briefing dashboard |
 | `nav-notification-digest-consolidation.spec.js` | 7 | Nav duplication removal / digest-notification unification |
 | `net-r-trade-history.spec.js` | 5 | Net-of-costs performance tracking |
 | `notification-badge-contrast.spec.js` | 2 | Nav alert-badge contrast fix |
+| `notification-delivery-truth.spec.js` | 4 | Notification delivery truth (ST-03, BLG-FE-318, EPIC-01, v9.18) |
+| `notification-inputs-light-theme.spec.js` | 3 | Notification Preferences inputs — typed text visible in the light theme — ST-23 (BLG-FE-200, EPIC-03, v9.12) — agent-mediated Director of Quality review must-fix 1 |
 | `notifications.spec.js` | 12 | Notifications UI |
+| `number-format-helper.spec.js` | 7 | Shared number/currency formatting helper — unit tests (ST-06, EPIC-01, v9.6, BLG-FE-182) |
+| `number-format-tables.spec.js` | 6 | Identical number/currency conventions across Positions, Trade History and Trade Plans — ST-06, EPIC-01, v9.6, BLG-FE-182 |
+| `onward-links.spec.js` | 13 | Onward Links on Dead-End Pages — ST-03 (EPIC-01, v9.16, BLG-FE-252) |
 | `page-header-dark-gradient-contrast.spec.js` | 2 | PageHeader dark-mode gradient contrast fix |
+| `page-header-no-motion.spec.js` | 3 | Page header starts visible — ST-15 (EPIC-02, v9.19, BLG-FE-317) |
+| `page-labels-single-source.spec.js` | 4 | v9.15 ST-11 (BLG-FE-248, EPIC-02) — one name per page across sidebar, heading and palette |
 | `paper-account.spec.js` | 5 | Paper trading account |
-| `plan-vs-reality.spec.js` | 12 | Plan vs reality comparison |
-| `position-review-cadence-nudge.spec.js` | 8 | Position review cadence nudge |
+| `parent-links.spec.js` | 3 | Parent Links on Detail Pages — ST-02 (EPIC-01, v9.16, BLG-FE-251) |
+| `performance.spec.js` | 14 | Performance page — ST-06 (EPIC-02, v9.17, BLG-FE-259) |
+| `phone-dashboard-deep-link.spec.js` | 3 | A Telegram link opens the Dashboard on a phone (project "phone-320") — ST-20 (EPIC-02, v9.19, BLG-QA-272) |
+| `phone-reflow.spec.js` | 1 | Every route reflows at 320 × 640 (project "phone-320") — ST-20 (EPIC-02, v9.19, BLG-QA-272) |
+| `plain-language-copy.spec.js` | 6 | Plain-language copy fixes — ST-05 (EPIC-01, v9.19, BLG-FE-310) |
+| `plan-this.spec.js` | 14 | "Plan this" from Signals and Screener — ST-07 (BLG-FE-255, EPIC-02, v9.16) |
+| `plan-vs-reality.spec.js` | 16 | Plan vs reality comparison |
+| `position-review-cadence-nudge.spec.js` | 10 | Position review cadence nudge |
 | `position-sizing-concentration.spec.js` | 3 | Concentration-aware position sizing display (ST-04, BLG-BE-104, v8.9) — correlation/sector-concentration-aware sizing |
+| `position-sizing-widget-behaviours.spec.js` | 8 | Position Sizing Calculator — §4.1.7 UI behaviours — ST-19 (BLG-QA-206, EPIC-03, v9.12) |
 | `position-stop-currency-basis.spec.js` | 4 | Trailing stop currency basis, card & table view (ST-02, BLG-BE-103, v8.9) — US-market position currency fix |
+| `positions-decision-cards.spec.js` | 7 | Decision cards for Positions on narrow screens — ST-02 (BLG-FE-261, EPIC-01, v9.17) |
+| `positions-decision-first.spec.js` | 12 | Decision-first Positions table — ST-01 (BLG-FE-260, EPIC-01, v9.17) |
+| `positions-exit-modal.spec.js` | 6 | Positions-page Exit Modal Submit — ST-29 (BLG-QA-237, EPIC-05, v9.14) |
+| `positions-grace-view.spec.js` | 12 | Single grace view — ST-04 (BLG-FE-257, EPIC-01, v9.17) |
+| `positions-outside-ranking.spec.js` | 7 | Positions month-end ranking: "Outside ranking" marker, header date and expanded-row line — ST-01 (EPIC-01, v9.21, BLG-FEAT-105) |
 | `positions-pnl-columns.spec.js` | 4 | Positions P&L column display |
+| `positions-split-detected.spec.js` | 9 | Split detected on an open position — ST-27 (BLG-BE-223, EPIC-05, v9.18) |
+| `positions-warning-strip.spec.js` | 13 | Positions warning strip — ST-03 (BLG-FE-262, EPIC-01, v9.17) |
 | `pre-entry-panel-badge.spec.js` | 3 | Pre-entry panel badge |
 | `pre-trade-research.spec.js` | 16 | Pre-trade research view |
 | `price-alert-trade-plan-linkage.spec.js` | 2 | Price-alert-to-trade-plan linkage round trip (ST-09, BLG-BE-84, v8.8) |
+| `primary-button-solid.spec.js` | 4 | One solid primary button — ST-09 (EPIC-01, v9.19, BLG-FE-321) |
 | `print-export-pdf.spec.js` | 6 | Print/PDF export — WeeklyDigest, TradePlan (`BLG-FE-119`) |
 | `r-multiple-reflection.spec.js` | 5 | R-multiple display fix, Reflection page |
 | `red-flag-journal-filter-persistence.spec.js` | 2 | Red Flag Journal filter-state persistence |
+| `red-flag-journal-recorded-types.spec.js` | 4 | v9.13 ST-04 (BLG-BE-182, EPIC-01) — checklist_skipped events and recorded event types |
 | `red-flag-journal.spec.js` | 6 | Red flag journal |
+| `reflection-reminder.spec.js` | 6 | Reflection Reminder — Notification feed, re-entry to Trade History, and preference — ST-04, EPIC-01, v9.6, BLG-FEAT-98 |
+| `replay-mode.spec.js` | 13 | PO-05 Lightweight Replay Mode — ST-01c (EPIC-01, v9.7, BLG-FEAT-74) |
 | `reports-performance-tab.spec.js` | 13 | Reports performance tab |
 | `reports-realised-pnl-zero-colour-convention.spec.js` | 5 | Realised P&L exact-zero colour convention (ST-08, BLG-FE-144, v8.5) — Tax Year Trades Table |
 | `reports-reconciliation.spec.js` | 5 | P&L / tax record reconciliation report |
 | `reports-si02-gate-status.spec.js` | 11 | SI-02 gate visibility indicator, Reports page |
 | `reports-theme-fix-si02-unrealised-pnl.spec.js` | 4 | SI-02 gate status section + unrealised P&L card light/dark theme fix (ST-04/ST-05, BLG-FE-151/152, v8.7) |
+| `reports-unrealised-live-basis.spec.js` | 4 | Reports Unrealised P&L — live basis and stale-price line — ST-30, BLG-SPEC-203, EPIC-05, v9.18 |
+| `request-auth-headers.spec.js` | 2 | API requests carry no Authorization header — ST-12 (EPIC-02, v9.20, BLG-FE-230) |
+| `research-create-plan-market.spec.js` | 4 | Research View → Trade Plan carries the market (ST-13, BLG-FE-281, EPIC-05, v9.17) |
 | `research-trade-plan-status-badge.spec.js` | 2 | Research page Trade Plan Status Badge (ST-14, BLG-FE-162, v8.8) — Trade Plan Panel |
 | `research-typography.spec.js` | 5 | Research view typography |
-| `research-view-signal-type.spec.js` | 4 | Research view signal type |
-| `risk-dashboard.spec.js` | 17 | Risk dashboard |
+| `research-view-signal-type.spec.js` | 5 | Research view signal type |
+| `risk-dashboard.spec.js` | 22 | Risk dashboard |
+| `risk-price-integrity.spec.js` | 8 | Risk Dashboard and Dashboard price integrity |
+| `route-loading.spec.js` | 9 | Routes load as separate chunks, with one loading state, chunk-failure line and toast system — ST-13 (EPIC-02, v9.19, BLG-FE-315) |
+| `rules-filter.spec.js` | 10 | Trade History rules filter — ST-13 (EPIC-02, v9.18, BLG-FE-320) |
 | `saved-filters-calendar-view.spec.js` | 10 | Saved filter views and calendar view (`BLG-FE-118`) |
 | `screener-quality.spec.js` | 5 | Screener data quality telemetry |
 | `screener-uk-suffix.spec.js` | 4 | Screener UK suffix handling |
+| `screener-watchlist-csv-export.spec.js` | 9 | CSV export for Screener results and Watchlist (ST-03, EPIC-01, v9.6, BLG-FEAT-97) |
 | `screener.spec.js` | 24 | Screener full suite |
 | `secondary-text-contrast.spec.js` | 4 | Dark-theme secondary-text contrast fix |
+| `section-index.spec.js` | 11 | In-page section index — ST-07 (EPIC-02, v9.17, BLG-FE-263) |
 | `sector-heatmap.spec.js` | 4 | Sector heat-map |
-| `sector-regime-exposure-trend.spec.js` | 3 | Historical sector/regime exposure trend, Risk Dashboard |
+| `sector-regime-exposure-trend.spec.js` | 4 | Historical sector/regime exposure trend, Risk Dashboard |
 | `settings-heading-order-and-aria-labelledby-regression.spec.js` | 4 | Settings heading-order and TradePlan/Settings aria-labelledby pinned regression tests (ST-08, BLG-QA-164, v9.4) |
+| `settings-last-change.spec.js` | 5 | v9.12 ST-26 (BLG-SEC-41, EPIC-04): the Settings save bar shows the last logged change |
+| `settings-strategy-parameters-fixed.spec.js` | 6 | v9.10 ST-01 (BLG-BE-138, EPIC-01): Settings shows the fixed §11 strategy parameters |
+| `settings-typing-keeps-focus.spec.js` | 4 | Settings keeps focus while typing (hotfix, BLG-FE-371) |
 | `setup-quality-score.spec.js` | 9 | Setup Quality Score display (Research/TradePlan) |
 | `setup-thesis-digest.spec.js` | 4 | SetupThesisDigestPanel (ST-02, BLG-FEAT-56, v8.6) |
-| `shadcn-token-remaining-families.spec.js` | 5 | Remaining shadcn token call-site families (ST-08/ST-17, BLG-FE-157/160, v8.7/v8.8) — coverage left untested by v8.6/ST-04 |
+| `shadcn-token-remaining-families.spec.js` | 4 | Remaining shadcn token call-site families (ST-08/ST-17, BLG-FE-157/160, v8.7/v8.8) — coverage left untested by v8.6/ST-04 |
 | `si01-si03-integration.spec.js` | 10 | SI-01/SI-03 integration |
 | `si04-version-comparison.spec.js` | 5 | SI-04 strategy-version performance comparison |
-| `sidebar-nav-groups.spec.js` | 8 | Sidebar navigation groups |
-| `signal-card.spec.js` | 12 | SignalCard: watchlist add, cash balance, allocation-insufficient badge (consolidated v9.3, BLG-QA-82; was 3 files: signals-add-to-watchlist v5.3, signals-allocation-insufficient v5.0, signals-cash-balance v5.0). Runtime evidence: §"SignalCard Consolidation Runtime Evidence" below (v9.5, BLG-QA-169). |
+| `sidebar-chrome.spec.js` | 5 | v9.15 ST-14 (BLG-FE-266, EPIC-02) — three chrome defects: version label, What's New heading, sidebar height |
+| `sidebar-nav-groups.spec.js` | 14 | Sidebar navigation groups |
+| `signal-card.spec.js` | 14 | SignalCard: watchlist add, cash balance, allocation-insufficient badge (consolidated v9.3, BLG-QA-82; was 3 files: signals-add-to-watchlist v5.3, signals-allocation-insufficient v5.0, signals-cash-balance v5.0). Runtime evidence: §"SignalCard Consolidation Runtime Evidence" below (v9.5, BLG-QA-169). |
 | `slippage-tracking.spec.js` | 8 | Slippage tracking |
 | `smoke-critical-paths.spec.js` | 3 | Smoke — critical paths |
+| `split-to-confirm-notice.spec.js` | 7 | Split to confirm — notification row, preference and the Positions ?split= deep link — ST-32, EPIC-05, v9.19, BLG-BE-231 |
+| `st01-v98-formatting-migration.spec.js` | 2 | Formatting-helper migration — ST-01 (BLG-FE-184, EPIC-01, v9.8) |
+| `stale-price-marker.spec.js` | 6 | Stale price marker on Positions, and its accessible explanation — ST-07 / ST-08 (EPIC-01, v9.14, BLG-BE-168 / BLG-FE-214) |
 | `staleness-indicator.spec.js` | 5 | Data staleness indicator |
 | `standing-alert.spec.js` | 6 | Shared "standing alert" component |
-| `strategy-benchmark.spec.js` | 18 | Strategy Benchmark page |
-| `system-status.spec.js` | 21 | System status page |
-| `tax-year-csv-export.spec.js` | 5 | Tax-year CSV export (Download CSV button order) |
+| `start-trade-after-save.spec.js` | 4 | "Start Trade from Plan" right after a new plan is saved (ST-22, BLG-FE-284, EPIC-02, v9.22) |
+| `state-changing-actions.spec.js` | 14 | State-changing actions with no other Playwright coverage — ST-31 (BLG-QA-230, EPIC-05, v9.20) |
+| `stop-cell-provenance.spec.js` | 12 | Stop Provenance Line and Per-Row Stop Details — ST-06 (BLG-FE-193, EPIC-02, v9.10) |
+| `strategy-benchmark.spec.js` | 20 | Strategy Benchmark page |
+| `system-status.spec.js` | 36 | System status page |
+| `tabular-numerals.spec.js` | 5 | Tabular (fixed-width) numerals — ST-10 (EPIC-01, v9.19, BLG-FE-322) |
+| `tax-year-csv-export.spec.js` | 6 | Tax-year CSV export (Download CSV button order) |
+| `tax-year-restated-notice-year-scoped-link.spec.js` | 3 | Tax Year restated-months notice links to a Monthly view that shows those months — ST-03 (EPIC-01, v9.8, BLG-FE-190) |
 | `theme-persistence.spec.js` | 4 | Theme-toggle persistence across sessions (ST-11, BLG-FE-93, v8.5) — audit-only story verifying already-correct behaviour |
-| `ticker-universe.spec.js` | 31 | Ticker universe management |
-| `trade-debrief.spec.js` | 6 | Automated AI post-trade debrief (ST-06, BLG-FEAT-90, v8.9) — §13 conditional review |
-| `trade-history-ai-journal-summary.spec.js` | 3 | AI journal summary error states |
+| `ticker-universe.spec.js` | 34 | Ticker universe management |
+| `trade-debrief.spec.js` | 17 | Automated AI post-trade debrief (ST-06, BLG-FEAT-90, v8.9) — §13 conditional review |
+| `trade-entry-atr-preview.spec.js` | 10 | Trade Entry — ATR preview before save — ST-17 (BLG-BE-146, EPIC-03, v9.12) |
+| `trade-entry-atr-unit-validation.spec.js` | 4 | Trade Entry — ATR unit label and implausible typed ATR — ST-18 (BLG-FE-203, EPIC-03, v9.12) |
+| `trade-entry-fx-rate.spec.js` | 7 | Trade Entry — FX rate pre-filled from the live rate — ST-02 (BLG-FE-245, EPIC-01, v9.15) |
+| `trade-entry-pre-entry-checks.spec.js` | 19 | Trade Entry — Pre-Entry Checks on every route — ST-01 (BLG-FE-244, EPIC-01, v9.15) |
+| `trade-entry-system-stop.spec.js` | 6 | Trade Entry — System Initial Stop — ST-07 (BLG-FE-197, EPIC-02, v9.10) |
+| `trade-history-ai-journal-summary.spec.js` | 5 | AI journal summary error states |
+| `trade-history-row-toggle-keyboard.spec.js` | 3 | Trade History rows expand from the keyboard — ST-02 (EPIC-01, v9.20, BLG-FE-351) |
+| `trade-history-win-rate.spec.js` | 4 | Trade History summary win rate — break-even trades — ST-15 (EPIC-03, v9.15) — BLG-FE-239 |
+| `trade-null-pnl.spec.js` | 4 | Trade History: a trade with no stored P&L |
+| `trade-plan-ack-reset.spec.js` | 14 | Trade Plan — the pre-entry acknowledgement resets when the check result changes — ST-12 (BLG-FE-278, EPIC-05, v9.17) |
+| `trade-plan-clone.spec.js` | 9 | Clone as New Plan — Trade Plans list + form (ST-01, EPIC-01, v9.6, BLG-FEAT-96) |
 | `trade-plan-completion-rate.spec.js` | 9 | TradePlanCompletionRateSection (ST-01, BLG-FEAT-32, v8.6) |
 | `trade-plan-invalidation-link-toast-ai-badge.spec.js` | 6 | Invalidation condition field, link-confirmation toast, AI-draft badge (ST-01/ST-02/ST-03, BLG-FEAT-84/BLG-FE-158/BLG-BE-95, v8.7) |
+| `trade-plan-lifecycle.spec.js` | 1 | Trade plan lifecycle, end to end (ST-26, BLG-QA-23, EPIC-06, v9.16) |
 | `trade-plan-linkage-advisory.spec.js` | 3 | Trade Plan Linkage Advisory (ST-28, BLG-FEAT-95, v9.4) — per position_form.md §Trade Plan Linkage Advisory |
 | `trade-plan-signal-context.spec.js` | 4 | Trade plan signal context |
+| `trade-plan-stale-marker.spec.js` | 5 | Stale marker for unactioned trade plans — Trade Plans list (ST-02, EPIC-01, v9.6, BLG-FE-180) |
+| `trade-plan-stop-prefill.spec.js` | 10 | Trade Plan — Stop pre-fill from the signal and the stored-stop line — ST-14 (BLG-FE-282, EPIC-05, v9.17) |
+| `trade-plan-suggested-size.spec.js` | 7 | Trade Plan — suggested size before shares — ST-08 (BLG-FE-256, EPIC-02, v9.16) |
 | `trade-plan-tag-filter.spec.js` | 5 | Trade plan tagging & tag-based performance filtering |
-| `trade-plan.spec.js` | 41 | Trade plan full suite |
+| `trade-plan.spec.js` | 56 | Trade plan full suite |
 | `trailing-stop-explainer-tooltip.spec.js` | 5 | "Why is my stop moving" explainer tooltip |
+| `us-fx-split.spec.js` | 7 | US trades: price and currency effect — ST-18 (EPIC-02, v9.19, BLG-FEAT-102) |
 | `v7.2-dashboard-tradeplan-ux-hardening.spec.js` | 15 | Dashboard/trade-plan UX hardening |
-| `visual-regression-baselines.spec.js` | 5 | First pixel-level toHaveScreenshot() baselines in this app (ST-18, BLG-QA-81, v9.0) |
-| `visual-snapshots.spec.js` | 15 | Visual snapshot regression |
+| `visual-regression-baselines.spec.js` | 6 | First pixel-level toHaveScreenshot() baselines in this app (ST-18, BLG-QA-81, v9.0) |
+| `visual-snapshots.spec.js` | 14 | Visual snapshot regression |
 | `watchlist-staleness-review.spec.js` | 5 | Watchlist staleness tracking & Keep/Remove action |
 | `watchlist.spec.js` | 6 | Watchlist.js baseline coverage |
-| `weekly-digest.spec.js` | 5 | Weekly digest |
-| `what-if-sizing-preview.spec.js` | 8 | What-If sizing preview (ST-05, BLG-FEAT-91, v8.9) — pre-commit what-if sizing/risk simulator on trade-plan form |
+| `wcag22-journeys.spec.js` | 8 | WCAG 2.2 AA journey checks (v9.19 ST-12, BLG-QA-270) |
+| `weekly-digest.spec.js` | 15 | Weekly digest |
+| `what-if-sizing-preview.spec.js` | 9 | What-If sizing preview (ST-05, BLG-FEAT-91, v8.9) — pre-commit what-if sizing/risk simulator on trade-plan form |
 | `whats-new-panel.spec.js` | 6 | In-app "what's new" panel |
 
-**Total: 104 spec files, 874 test scenarios** (re-derived 2026-09-16, ST-18, BLG-QA-167, v9.5 — full re-inventory against `tests/e2e/` directly, `test(`/`test.only(`/`test.skip(` occurrence counting convention matching `regression_test_suite_baseline.md`'s established method)
+**Total: 206 spec files, 1732 test scenarios** (`test(` calls; one inside a loop counts once).
 
 ---
 
@@ -318,6 +422,7 @@ Signed: Sprint Execution Engine (autonomous class) — 2026-06-09
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 1.6 | 2026-12-30 | Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3) | ST-84 (EPIC-07, v9.22, BLG-QA-259): §2 lists all 206 spec files (102 were missing). The table is now written by `scripts/playwright_spec_index.py --write`, and `tests/test_playwright_spec_index.py` fails in CI when a file has no row or a row has no file. Existing descriptions kept; §3 onward unchanged. |
 | 1.5 | 2026-09-16 | Sprint Execution Engine (agent-mediated, QA & Testing Owner role — §5.3) | ST-18 (EPIC-03, v9.5, BLG-QA-167): §2 Spec File Index fully re-derived against `tests/e2e/` directly — corrected from the stale 39-file claim to the actual 104 files, 874 total scenarios. See §6 sign-off for sourcing methodology. |
 | 1.3 | 2026-07-20 | Sprint Execution Engine | ST-05 (EPIC-05, v7.6, BLG-QA-114): Added §3A documenting `tests/e2e/fixtures/api-mocks.js`, the new shared OpenAPI-derived mock fixture library, as the preferred pattern for new Playwright tests. Covers the 9 endpoints touched by `BLG-SPEC-95`'s v7.4 UI-heavy release readiness bundle. `custom-price-alerts.spec.js` refactored as the working example (byte-identical mock output verified, all 11 scenarios still passing). |
 | 1.2 | 2026-06-09 | Sprint Execution Engine | v5.3 ST-20 (BLG-QA-54): v5.2+v5.3 coverage sections added. SI-05 digest delivery spec (ST-19, 4 scenarios) + tax year P&L unit tests (ST-18, 6 scenarios) + system-status SC-SS-01b updated ('62'→'65'). Total: 41 spec files. Coverage gaps identified. Director of Quality sign-off. |

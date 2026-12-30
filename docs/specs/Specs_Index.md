@@ -754,8 +754,8 @@ Identified during delivery verification (verification_report.md §6 — TSG-v33-
 **Identified:** 2026-05-13 (delivery verification 2026-05-09__release-v3.3)
 **Status:** ✅ RESOLVED — 2026-05-14 (v3.4, ST-01 EPIC-01)
 **Owner:** QA & Testing Owner
-**Gap:** ST-03 (lifecycle badge frontend) returned to backlog. When implemented, SC-LS-01 to SC-LS-04 must be authored: lifecycle badge visibility (GRACE/PROFITABLE/LOSING/EXIT ZONE/UNKNOWN), arc3_lifecycle_display flag OFF (no badge), GRACE days_in_state display, EXIT ZONE colour rendering.
-**Resolution:** ST-01 (EPIC-01, v3.4) implemented LifecycleBadge and authored SC-LS-01–04 in `tests/e2e/epic01-v34-lifecycle.spec.js`. 4/4 scenarios pass. TEST-GAP-EPIC-01-v33 closed.
+**Gap:** ST-03 (lifecycle badge frontend) returned to backlog. When implemented, SC-LSB-01 to SC-LSB-04 (SC-LS-* before v9.22 ST-83) must be authored: lifecycle badge visibility (GRACE/PROFITABLE/LOSING/EXIT ZONE/UNKNOWN), arc3_lifecycle_display flag OFF (no badge), GRACE days_in_state display, EXIT ZONE colour rendering.
+**Resolution:** ST-01 (EPIC-01, v3.4) implemented LifecycleBadge and authored SC-LSB-01–04 in `tests/e2e/epic01-v34-lifecycle.spec.js`. 4/4 scenarios pass. TEST-GAP-EPIC-01-v33 closed.
 
 ---
 
@@ -948,7 +948,7 @@ Identified during delivery verification (verification_report.md §6 — TSG-v61-
 |--------|------|-------------|-------------|
 | TSG-v61-01 | EPIC-01 | Governance prompts (release_planning_prompt.md STEP 4.1, sprint_planning_prompt.md STEP -1.3) — no Playwright coverage applicable | not_applicable — prompt-only changes; no frontend-visible ACs; no automated test scenarios applicable |
 | TSG-v61-02 | EPIC-02 | CI registration (playwright.yml) and api_performance_baseline.md update | not_applicable — infrastructure and docs only; no observable UI changes; CI itself validates the registered specs |
-| TSG-v61-03 | EPIC-03 | Sector heat-map (SC-SHM-01..04) and gate proximity indicator (SC-GP-01..04) | not_applicable — full Playwright coverage delivered in sprint (8 scenarios across 2 features); no residual gap |
+| TSG-v61-03 | EPIC-03 | Sector heat-map (SC-SHM-01..04) and gate proximity indicator (SC-GTP-01..04 (SC-GP-* before v9.22 ST-83)) | not_applicable — full Playwright coverage delivered in sprint (8 scenarios across 2 features); no residual gap |
 | TSG-v61-04 | EPIC-04 | Setup Quality Score frontend (SC-SQS-01..06) | not_applicable — full Playwright coverage delivered in sprint (6 scenarios); no residual gap |
 
 No open TSG items for v6.1. All observable ACs have Playwright coverage confirmed in CI.

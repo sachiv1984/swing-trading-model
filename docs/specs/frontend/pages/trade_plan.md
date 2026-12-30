@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.45
-**Last Updated:** 2026-12-30 (ST-81, ST-82, EPIC-06, v9.22, BLG-AI-53, BLG-AI-54 — §5b.2: what the draft check covers); prior — 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior — 2026-12-30 (ST-24, EPIC-02, v9.22, BLG-SPEC-229 — §5b: when the "Improve with AI" button shows); prior history retained — see prior entries in version control
+**Version:** 1.46
+**Last Updated:** 2026-12-30 (ST-87, EPIC-07, v9.22, BLG-QA-254 — §2: "Plan this" keeps the stored ticker form); prior — 2026-12-30 (ST-81, ST-82, EPIC-06, v9.22, BLG-AI-53, BLG-AI-54 — §5b.2: what the draft check covers); prior — 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior history retained — see prior entries in version control
 **Design Source (v1.42 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md, docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
@@ -61,6 +61,8 @@ Users should be able to:
 | `/TradePlan?ticker={ticker}&market={market}&entry_price={price}[&signal_id={id}]` | "Plan this" from Signals or Screener (v1.22, ST-07). Pre-fills Ticker, Market and Planned Entry Price. `signal_id` selects the Signal Context signal (§5a.1). Applies to the new-plan form only, and never overwrites a typed value. The live route is `/TradePlan` (`navigation.md` v2.0 §Page Placement), and these parameters are read by `TradePlan.js` `useSearchParams`. |
 | `/trade-plans/{id}` | Trade plan detail view |
 | `/trade-plans/{id}/edit` | Edit trade plan |
+
+**Ticker form (v1.46, ruling 2026-12-30, Frontend Specifications & UX Documentation Owner).** "Plan this" passes `ticker` exactly as the signal or screener row stores it. A UK share therefore keeps its `.L` suffix (`ticker=BP.L&market=UK`), the form's title reads "BP.L — UK", and the plan is saved under that ticker. Signals and Screener show the share without the suffix. The Signal Context match (§5a.1) uses the stored form.
 
 - Top-level nav item: **"Trade Plans"**
 - Page title (list): **"Trade Plans"**
@@ -829,6 +831,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.46 | 2026-12-30 | ST-87 (EPIC-07, v9.22, BLG-QA-254, `DEL-20261230-05`): §2 states the ticker form "Plan this" passes for a UK share (`.L` kept). It records what the page already does; no behaviour change. Playwright: SC-PT-08, SC-PT-09, SC-PT-09b. |
 | 1.45 | 2026-12-30 | ST-81 and ST-82 (EPIC-06, v9.22): §5b.2 built. The draft check also covers wording that suggests changing stops, sizing or setups (`DEL-20261230-03`), with the same message. Playwright: SC-TP-39 to SC-TP-43. |
 | 1.44 | 2026-12-30 | ST-18 (EPIC-02, v9.22, PR #2642 review): §5e: a new ticker or market clears the pre-entry tick, with its own note |
 | 1.43 | 2026-12-30 | ST-24 (EPIC-02, v9.22, BLG-SPEC-229): §5b says the "Improve with AI" button shows whenever a ticker is set; `DEV-v9.16-ST12-01` resolved. (ST-30) §5g: a user who scrolls before the `?section=` jump keeps their place. No other change. |

@@ -14,12 +14,12 @@
  * Spec: docs/specs/frontend/pages/reports.md §Page Header Controls, §Download CSV Button States
  *
  * Coverage:
- *   SC-CSV-01  "Download CSV" button visible, positioned right of "Download PDF"
- *   SC-CSV-02  Clicking "Download CSV" fires GET /reports/tax-year?format=csv&year=YYYY
+ *   SC-TYC-01  "Download CSV" button visible, positioned right of "Download PDF"
+ *   SC-TYC-02  Clicking "Download CSV" fires GET /reports/tax-year?format=csv&year=YYYY
  *              and triggers a browser download with the expected filename
- *   SC-CSV-03  Button shows "Generating…" spinner state while the request is pending
- *   SC-CSV-04  Error toast shown on failure — "The CSV was not created. Try again in a moment."
- *   SC-CSV-05  Empty year (zero closed trades) — button still enabled, download still fires
+ *   SC-TYC-03  Button shows "Generating…" spinner state while the request is pending
+ *   SC-TYC-04  Error toast shown on failure — "The CSV was not created. Try again in a moment."
+ *   SC-TYC-05  Empty year (zero closed trades) — button still enabled, download still fires
  *   SC-TYSM-01  Share-matching statement in the disclaimer banner, with and without trades,
  *              and when the report fails to load (ST-02, v9.22, BLG-FE-366)
  *
@@ -102,7 +102,7 @@ async function gotoTaxYearTab(page) {
   await expect(page.getByRole('button', { name: /download csv/i })).toBeVisible({ timeout: 10000 });
 }
 
-test('SC-CSV-01: "Download CSV" button visible, positioned right of "Download PDF"', async ({ page }) => {
+test('SC-TYC-01: "Download CSV" button visible, positioned right of "Download PDF"', async ({ page }) => {
   await mockFallback(page);
   await mockTaxYearReport(page);
   await gotoTaxYearTab(page);
@@ -117,7 +117,7 @@ test('SC-CSV-01: "Download CSV" button visible, positioned right of "Download PD
   expect(csvBox.x).toBeGreaterThan(pdfBox.x);
 });
 
-test('SC-CSV-02: Clicking "Download CSV" fires the format=csv request and triggers a download', async ({ page }) => {
+test('SC-TYC-02: Clicking "Download CSV" fires the format=csv request and triggers a download', async ({ page }) => {
   await mockFallback(page);
   await mockTaxYearReport(page);
   await gotoTaxYearTab(page);
@@ -133,7 +133,7 @@ test('SC-CSV-02: Clicking "Download CSV" fires the format=csv request and trigge
   expect(download.suggestedFilename()).toMatch(/tax-year-\d{4}-pnl\.csv/);
 });
 
-test('SC-CSV-03: Button shows "Generating…" while the CSV request is pending', async ({ page }) => {
+test('SC-TYC-03: Button shows "Generating…" while the CSV request is pending', async ({ page }) => {
   await mockFallback(page);
   await page.route(new RegExp(`${API}/reports/tax-year`), async (route) => {
     const url = route.request().url();
@@ -152,7 +152,7 @@ test('SC-CSV-03: Button shows "Generating…" while the CSV request is pending',
   await expect(page.getByText('Generating…')).toHaveCount(0, { timeout: 5000 });
 });
 
-test('SC-CSV-04: Error toast shown on CSV generation failure', async ({ page }) => {
+test('SC-TYC-04: Error toast shown on CSV generation failure', async ({ page }) => {
   await mockFallback(page);
   await mockTaxYearReport(page, { csvFails: true });
   await gotoTaxYearTab(page);
@@ -162,7 +162,7 @@ test('SC-CSV-04: Error toast shown on CSV generation failure', async ({ page }) 
   await expect(page.getByText('The CSV was not created. Try again in a moment.')).toBeVisible({ timeout: 5000 });
 });
 
-test('SC-CSV-05: Empty year (zero closed trades) — CSV button still enabled, download still fires', async ({ page }) => {
+test('SC-TYC-05: Empty year (zero closed trades) — CSV button still enabled, download still fires', async ({ page }) => {
   await mockFallback(page);
   await mockTaxYearReport(page, { reportData: TAX_YEAR_REPORT_EMPTY });
   await gotoTaxYearTab(page);

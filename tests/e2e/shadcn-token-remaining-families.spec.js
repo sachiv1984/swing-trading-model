@@ -75,7 +75,9 @@
  *              call site once the Radix toast went; now checks the PDF
  *              download failure shows as a sonner error toast
  *   SC-TOK-04  (WidgetLibrary border) v9.15 ST-12 (BLG-FE-247): removed
- *              with the legacy widget Dashboard and WidgetLibrary.js.
+ *              with the legacy widget Dashboard and WidgetLibrary.js. Border and
+ *              popover are now covered on two live dialogs by SC-MTC-07
+ *              (modal-theming-token-conversion.spec.js, v9.22 ST-85).
  *   SC-TOK-05  secondary — TickerUniverse.js "Clear filters" badge:
  *              background/text colour resolve to the --secondary /
  *              --secondary-foreground tokens (non-transparent)

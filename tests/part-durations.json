@@ -181,7 +181,6 @@
  "test_null_fee_trade_audit.py": 0.3,
  "test_openapi_drift_gate.py": 0.48,
  "test_openapi_drift_inverse_case.py": 0.1,
- "test_page_colour_tokens.py": 0.23,
  "test_pagination.py": 0.17,
  "test_pilot_contract_schemas.py": 0.18,
  "test_plan_vs_reality.py": 0.66,

@@ -8371,3 +8371,93 @@ The browser suite has 1,980 tests in 206 files (run 52731347963), and nobody has
 - Each stop and price field in the table states the currency the code returns, with the check recorded in the QA evidence log of the cycle that executes the item
 
 ---
+
+### BLG-QA-303 — Seed staging with fee rates as fractions, not percentages
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** QA / Test Data
+**Owner:** QA & Testing Owner
+**Source:** Unexpected result of the ST-91 staging run, EPIC-07 (cycle `2026-12-29__release-v9.22`) — 2026-12-30
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+Staging's settings row stores `fx_fee_rate` and `stamp_duty_rate` as 0.5. The code and `data_model.md` read both as fractions, so staging charges a 50% FX fee on US trades and would charge 50% stamp duty on UK buys. On 2026-12-30 a US buy worth £371.70 was given a £185.85 fee, and its two exits, both above the entry price, were stored as losses. The values come from `backend/test_data/seed_chart_test_data.sql` and `seed_chart_test_data.py`. Any staging check of fees, realised P&L or cash is misleading. The documented defaults are 0.0015 and 0.005.
+
+**Scope**
+- Correct both rates in the two seed files
+- Correct the staging settings row, through the Settings page
+- Production needs no change: a read-only query on 2026-12-30 showed 0.0015 and 0.005
+
+**Acceptance Criteria**
+- Both seed files give `fx_fee_rate` 0.0015 and `stamp_duty_rate` 0.005
+- A US test buy on staging shows an FX fee of 0.15% of its value
+
+---
+
+### BLG-QA-304 — Stop `test_replay_router.py` breaking later tests when it imports the app first
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** QA / Test Reliability
+**Owner:** QA & Testing Owner
+**Source:** Found while running part of the backend suite for EPIC-07 (cycle `2026-12-29__release-v9.22`) — 2026-12-30
+**Effort:** S (1-3h)
+**Provisional-Target:** TBD
+
+**Problem**
+`tests/test_replay_router.py` imports `main` inside `real_database_imports()`. When no earlier test file has imported `main`, the app stays bound to the real `database` module, and later tests that expect the stubs try to reach a database. Running it before `tests/test_reports_integration.py` gives 41 failures; that file passes alone. Running the last third of the suite gave 53. The full suite passes in CI only because earlier files import `main` first, so a different CI split or a chosen subset can fail for no real reason.
+
+**Scope**
+- Make the import leave the stubbed app in place whatever the order
+- Check every other test file that uses `real_database_imports()` for the same effect
+
+**Acceptance Criteria**
+- `pytest tests/test_replay_router.py tests/test_reports_integration.py` passes
+- Each other test file that uses `real_database_imports()` passes when run directly before `tests/test_reports_integration.py`
+
+---
+
+### BLG-QA-305 — Make a failing Jest check block a merge
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** QA / CI
+**Owner:** QA & Testing Owner; Infrastructure & Operations Documentation Owner
+**Source:** Product Owner review of PR #2645, EPIC-07 (cycle `2026-12-29__release-v9.22`) — 2026-12-30
+**Effort:** S (1-3h)
+**Provisional-Target:** TBD
+
+**Problem**
+"Jest unit tests (src/)" is not a required check on `main`, so a pull request can merge while it fails. ST-94 moved the page colour token check from pytest, which is required, to Jest, so a page that breaks light-theme readability no longer blocks a merge. The Jest workflow runs only when certain paths change, so making it required as it stands would leave other pull requests waiting for a check that never reports.
+
+**Scope**
+- Make the workflow report a result on every pull request, skipping the tests when no relevant path changed
+- Ask the repository owner to add the check to the required list for `main`
+
+**Acceptance Criteria**
+- A pull request that changes no frontend path shows the check as passed or skipped and can merge
+- A pull request with a failing Jest test cannot merge
+
+---
+
+### BLG-GOV-453 — Name the defect table and the evidence-log check in the governance prompts
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Governance
+**Owner:** Head of Specs Team
+**Source:** Both reviews of PR #2645, EPIC-07 (cycle `2026-12-29__release-v9.22`) — 2026-12-30
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`post_ship_closure.md` STEP 6 tells the engine to read only the last row of `velocity_metrics.md` and does not mention the Accepted Defects per Release table that ST-95 added, so a closure can miss its row. `execution_prompt.md` §9.2 lists what `check_execution_state_consistency.py` checks and leaves out the evidence-log rule that ST-97 added.
+
+**Scope**
+- Add the table to STEP 6 of `post_ship_closure.md`
+- Add the evidence-log rule to §9.2 of `execution_prompt.md` and to its appendix where the script is described
+- Follow the governance file edit checklist (`CLAUDE.md` §6)
+
+**Acceptance Criteria**
+- STEP 6 tells the engine to add the release's row to Accepted Defects per Release
+- §9.2 names the evidence-log rule and what makes a log pass
+
+---

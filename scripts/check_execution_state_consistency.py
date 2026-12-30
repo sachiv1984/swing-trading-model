@@ -32,6 +32,10 @@ plus the per-record rules §9.2 names alongside them:
   - an EPIC with pr_status merged has status merged, and so does each of its
     stories except returned_to_backlog and deferred_at_planning ones
     (execution_prompt.md STEP 4 step 2; ST-33, BLG-GOV-435, EPIC-06, v9.20)
+  - a merged EPIC's QA evidence log names every file in its test_scenarios, or
+    its "Scenarios run" gives a full-suite CI run ID (LL-v9.20-P4-01; ST-97,
+    BLG-QA-300, EPIC-07, v9.22). "Every path in test_scenarios" is not enough:
+    a file that did not run would read the same
 
 and two timestamp checks (§9.2 "timestamps are clock reads"; ST-39,
 BLG-GOV-432, EPIC-06, v9.19):
@@ -60,6 +64,14 @@ from pathlib import Path
 DONE = {"done", "merged"}
 NOT_SHIPPED = {"returned_to_backlog", "deferred_at_planning"}
 ESC_HEADING = re.compile(r"^## (ESC-EXEC-\d{8}-\d+)\b", re.MULTILINE)
+SCENARIOS_RUN = re.compile(r"Scenarios run:(.*?)(?:·|$)", re.MULTILINE)
+FULL_SUITE_RUN = re.compile(r"\bfull\b.*?\bsuites?\b.*?\brun\W+\d{8,}\b", re.IGNORECASE)
+# File ending -> the words that name its suite. A full suite with none of them means every suite.
+SUITE_WORDS = {
+    ".py": re.compile(r"\b(backend|pytest)\b", re.IGNORECASE),
+    ".spec.js": re.compile(r"\b(playwright|e2e)\b", re.IGNORECASE),
+    ".test.js": re.compile(r"\b(jest|frontend)\b", re.IGNORECASE),
+}
 TIMESTAMP = re.compile(r"^\s*(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?)?(?!\d)")
 
 
@@ -123,6 +135,41 @@ def check_state(state: dict, escalations_md: str = None, index_epics=None) -> li
                     and rec.get("cycle") == cycle and esc_id not in filed):
                 problems.append(f"open_escalations.{esc_id}: this cycle's escalation has no "
                                 f"'## {esc_id}' heading in execution_escalations.md")
+    return problems
+
+
+def _covered_by_full_run(file_name: str, runs: list) -> bool:
+    """True when one clause of "Scenarios run" gives a CI run of the full suite this file belongs to."""
+    for clause in (c for run in runs for c in run.split(";")):
+        m = FULL_SUITE_RUN.search(clause)
+        if not m or re.search(r"\bnot\b", m.group(), re.IGNORECASE):
+            continue
+        named = [ending for ending, words in SUITE_WORDS.items() if words.search(m.group())]
+        if not named or any(file_name.endswith(ending) for ending in named):
+            return True
+    return False
+
+
+def check_evidence_logs(state: dict, cycle_dir: Path) -> list:
+    """One problem per merged EPIC whose log does not show that its scenario files ran."""
+    problems = []
+    for eid, epic in sorted((state.get("epics") or {}).items()):
+        files = sorted({Path(re.split(r"::| \(", str(f))[0]).name for f in epic.get("test_scenarios") or []})
+        if epic.get("pr_status") != "merged" or not files:
+            continue
+        name = Path(epic.get("qa_evidence_log") or f"qa_evidence_{eid}.md").name
+        try:
+            log = (cycle_dir / name).read_text(encoding="utf-8")
+        except OSError:
+            problems.append(f"{eid}.qa_evidence_log: {name} cannot be read, but {eid} is merged")
+            continue
+        # A longer name that ends in this one (x-a.spec.js for a.spec.js) is another file.
+        unnamed = [f for f in files if not re.search(rf"(?<![\w.-]){re.escape(f)}(?!\w)", log)]
+        runs = SCENARIOS_RUN.findall(log)
+        unnamed = [f for f in unnamed if not _covered_by_full_run(f, runs)]
+        if unnamed:
+            problems.append(f"{eid}.test_scenarios: {name} does not name {unnamed}, and its \"Scenarios run\" gives no "
+                            "CI run ID of their full suite (name each file, or write \"full suite, CI run <ID>\")")
     return problems
 
 
@@ -219,7 +266,7 @@ def main(argv=None) -> int:
         except (OSError, ValueError, AttributeError) as exc:
             print(f"error: cannot read {index_path}: {exc}", file=sys.stderr)
             return 2
-    problems = check_state(state, escalations_md, index_epics)
+    problems = check_state(state, escalations_md, index_epics) + check_evidence_logs(state, path.parent)
     ts_problems, ts_warnings = check_timestamps(state, datetime.now(timezone.utc), git_times(path.parent))
     problems += ts_problems
     for p in problems:

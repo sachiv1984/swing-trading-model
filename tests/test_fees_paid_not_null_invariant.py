@@ -10,6 +10,11 @@ default, justified by every write path supplying a numeric value).
   - Seeds: every `INSERT INTO positions` in a *.sql file under backend/ or
     scripts/ names fees_paid and supplies as many values as columns.
 
+ST-86 (BLG-QA-249, EPIC-07, v9.22) adds the other two NOT NULL columns with no
+default that a write path must supply, portfolio_id and total_cost (DS-38):
+every seed insert and database.create_position()'s own insert names both, and
+no literal row supplies NULL for them.
+
 The database layer is mocked throughout (stub DATABASE_URL convention, no
 live DB access). The real calculations module is loaded from its file, for
 the same suite-order reason as tests/test_atr_provenance.py.
@@ -232,3 +237,69 @@ def test_select_form_counts_expressions():
     bad = "INSERT INTO positions (ticker, fees_paid) SELECT pos.ticker FROM t;"
     assert positions_insert_problems(good, "x") == []
     assert "SELECT lists 1 expressions for 2 columns" in positions_insert_problems(bad, "x")[0]
+
+
+# ── portfolio_id and total_cost (ST-86, BLG-QA-249) ─────────────────────────
+
+NOT_NULL_COLUMNS = ("portfolio_id", "total_cost")
+
+
+def not_null_problems(sql, label):
+    """Return a problem for each insert that omits a NOT_NULL_COLUMNS column or gives it NULL."""
+    sql = _strip_comments(sql)
+    problems = []
+    for m in INSERT_RE.finditer(sql):
+        cols_text, end = _balanced(sql, m.end() - 1)
+        cols = [c.strip().lower() for c in _split_top_level(cols_text)]
+        where = f"{label}: INSERT INTO positions at offset {m.start()}"
+        problems += [f"{where}: column list omits {c}" for c in NOT_NULL_COLUMNS if c not in cols]
+        rest = sql[end:].lstrip()
+        if rest[:6].upper() != "VALUES":
+            continue
+        rest = rest[6:].lstrip()
+        while rest.startswith("("):
+            values_text, pos = _balanced(rest, 0)
+            row = dict(zip(cols, _split_top_level(values_text)))
+            problems += [f"{where}: {c} is NULL" for c in NOT_NULL_COLUMNS if row.get(c, "").upper() == "NULL"]
+            rest = rest[pos:].lstrip()
+            rest = rest[1:].lstrip() if rest.startswith(",") else ""
+    return problems
+
+
+def _create_position_source():
+    # Read from the file: conftest stubs the `database` module.
+    source = (BACKEND / "database.py").read_text()
+    start = source.index("def create_position(")
+    return source[start:source.index("\ndef ", start)]
+
+
+def test_repo_seeds_supply_portfolio_id_and_total_cost():
+    files = [p for p in _seed_files() if INSERT_RE.search(_strip_comments(p.read_text()))]
+    assert files, "expected at least one SQL file inserting into positions"
+    assert [x for p in files for x in not_null_problems(p.read_text(), str(p.relative_to(ROOT)))] == []
+
+
+def test_create_position_names_portfolio_id_and_total_cost():
+    source = _create_position_source()
+    assert len(INSERT_RE.findall(source)) == 1
+    assert not_null_problems(source, "create_position") == []
+
+
+@pytest.mark.parametrize("column", NOT_NULL_COLUMNS)
+def test_insert_omitting_a_not_null_column_fails(column, tmp_path):
+    cols = [c for c in ("portfolio_id", "ticker", "total_cost", "fees_paid") if c != column]
+    seed = tmp_path / "bad_seed.sql"
+    seed.write_text(f"INSERT INTO positions ({', '.join(cols)}) VALUES ({', '.join(['1'] * len(cols))});")
+    assert not_null_problems(seed.read_text(), "bad") == [
+        f"bad: INSERT INTO positions at offset 0: column list omits {column}"]
+    broken = re.sub(rf"\b{column}, ", "", _create_position_source(), count=1) if column == "portfolio_id" else (
+        re.sub(rf",\s*{column}\b", "", _create_position_source(), count=1))
+    assert any(p.endswith(f"omits {column}") for p in not_null_problems(broken, "create_position"))
+
+
+def test_null_in_any_row_fails():
+    sql = ("INSERT INTO positions (portfolio_id, ticker, total_cost) VALUES "
+           "('p', 'NULL', 1.0), (NULL, 'B', 2.0), ('p', 'C', null);")
+    assert not_null_problems(sql, "x") == [
+        "x: INSERT INTO positions at offset 0: portfolio_id is NULL",
+        "x: INSERT INTO positions at offset 0: total_cost is NULL"]

@@ -15,6 +15,9 @@
  *
  * Infrastructure: page.route() network interception, clock fixed at NOW. No live backend.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/…').
+ *
+ * SC-TL-09d/09e (ST-92, BLG-QA-263, EPIC-07, v9.22): the Stops moved window on Tuesday, Saturday
+ * and Sunday clocks, and on clocks where the local date is not the UTC date. One theme only.
  */
 
 'use strict';
@@ -672,6 +675,47 @@ for (const theme of ['dark', 'light']) {
       await page.reload();
       await expect(page.getByTestId('today-quiet')).toBeVisible();
       await expect(group(page, 'rebalance')).toHaveCount(0);
+    });
+  });
+}
+
+// ST-92 (BLG-QA-263, v9.22): the window is today and the previous weekday, by UTC date.
+const WINDOW_DATES = ['2026-11-05', '2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15'];
+
+async function expectStopsShown(page, clock, dates) {
+  await page.clock.setFixedTime(new Date(clock));
+  await mockSources(page, { positions: { body: WINDOW_DATES.map((d) => moved(`D${d.slice(5)}`, d, 80, 85)) } });
+  await gotoDashboard(page);
+  const rows = group(page, 'stops').locator('[data-testid^="today-item-stops-"]');
+  // Exact set: every dated move that is not listed is asserted absent.
+  await expect(rows).toHaveCount(dates.length);
+  expect(await rows.evaluateAll((els) => els.map((el) => el.dataset.testid))).toEqual(
+    dates.map((d) => `today-item-stops-D${d.slice(5)}`)
+  );
+}
+
+for (const [day, clock, dates] of [
+  ['Tuesday: Monday and today, not Friday', '2026-11-10T12:00:00Z', ['2026-11-09', '2026-11-10']],
+  ['Saturday: Friday and today, not Thursday', '2026-11-14T12:00:00Z', ['2026-11-13', '2026-11-14']],
+  ['Sunday: Friday and today, not Saturday', '2026-11-15T12:00:00Z', ['2026-11-13', '2026-11-15']],
+]) {
+  test(`SC-TL-09d: stops moved on a ${day}`, async ({ page }) => {
+    await expectStopsShown(page, clock, dates);
+  });
+}
+
+for (const [timezoneId, clock, localDay, dates] of [
+  // UTC is already Wednesday 11 Nov while New York is still on Tuesday 10.
+  ['America/New_York', '2026-11-11T00:30:00Z', 10, ['2026-11-10', '2026-11-11']],
+  // UTC is still Tuesday 10 Nov while Tokyo is already on Wednesday 11.
+  ['Asia/Tokyo', '2026-11-10T23:30:00Z', 11, ['2026-11-09', '2026-11-10']],
+]) {
+  test.describe(`near UTC midnight in ${timezoneId}`, () => {
+    test.use({ timezoneId });
+
+    test(`SC-TL-09e (${timezoneId}): stops moved uses the UTC date, not the local one`, async ({ page }) => {
+      await expectStopsShown(page, clock, dates);
+      expect(await page.evaluate(() => new Date().getDate())).toBe(localDay);
     });
   });
 }

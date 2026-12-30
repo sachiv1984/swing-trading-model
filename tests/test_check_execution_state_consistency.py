@@ -19,6 +19,9 @@ ST-33 (BLG-GOV-435, EPIC-06, v9.20): an ESC-EXEC-* key in open_escalations whose
 cycle is this cycle needs a `## <ID>` heading in execution_escalations.md; an
 EPIC with pr_status merged needs status merged on itself and on every story
 other than returned_to_backlog and deferred_at_planning ones.
+
+ST-97 (BLG-QA-300, EPIC-07, v9.22): a merged EPIC's evidence log names every
+test_scenarios file, or its "Scenarios run" gives a full-suite CI run ID.
 """
 import copy
 import importlib.util
@@ -371,3 +374,89 @@ def test_sealed_v9_19_state_passes():
     state = json.loads(path.read_text(encoding="utf-8"))
     md = (path.parent / "execution_escalations.md").read_text(encoding="utf-8")
     assert ckstate.check_state(state, md) == []
+
+
+# ── Evidence log names its scenario files (ST-97, BLG-QA-300) ───────────────
+
+SCENARIOS = ["tests/e2e/a.spec.js", "tests/test_b.py::TestB", "src/lib/c.test.js"]
+
+
+def _log_problems(tmp_path, log, pr_status="merged", scenarios=SCENARIOS):
+    if log is not None:
+        (tmp_path / "qa_evidence_EPIC-01.md").write_text(log)
+    epic = {"pr_status": pr_status, "test_scenarios": scenarios,
+            "qa_evidence_log": "claude/cycles/x/qa_evidence_EPIC-01.md"}
+    return ckstate.check_evidence_logs({"epics": {"EPIC-01": epic}}, tmp_path)
+
+
+def _line(run):
+    return f"**QA test coverage:** Scenarios run: {run} · Regression areas: all · Known deviations: none\n"
+
+
+@pytest.mark.parametrize("run", [
+    "every path in `test_scenarios`",
+    "the files above",
+    "full suite in CI (all passed)",                       # no run ID
+    "`a.spec.js`, CI run 52728695738",                     # a run ID, not of the full suite
+    "SC-A-01 to SC-A-09, full backend suite locally",
+])
+def test_log_missing_a_file_and_a_full_run_id_fails(tmp_path, run):
+    problems = _log_problems(tmp_path, "`tests/e2e/a.spec.js` `tests/test_b.py`\n" + _line(run))
+    assert len(problems) == 1
+    assert problems[0].startswith("EPIC-01.test_scenarios:") and "['c.test.js']" in problems[0]
+
+
+def test_full_run_id_outside_scenarios_run_does_not_count(tmp_path):
+    log = "Full suite, CI run 52728695738.\n" + _line("the files above") + "full suite, CI run 52728695738\n"
+    assert len(_log_problems(tmp_path, log)) == 1
+
+
+def test_a_longer_file_name_does_not_stand_in_for_a_shorter_one(tmp_path):
+    log = "x-a.spec.js test_b.py c.test.js\n" + _line("the files above")
+    assert "['a.spec.js']" in _log_problems(tmp_path, log)[0]
+
+
+@pytest.mark.parametrize("log", [
+    "`tests/e2e/a.spec.js`, `test_b.py`, c.test.js\n" + _line("the files above"),
+    _line("full suite, CI run 52728695738 (head `77a547cd3`)"),
+    _line("full backend suite at `4f3138be3`: CI run 52784935164 passed; full Playwright suite, CI run 52784935097; "
+          "full Jest suite, CI run 52784935098"),
+    _line("full suite, [CI run 52728695738](https://example.invalid/runs/52728695738)"),
+])
+def test_log_naming_every_file_or_a_full_run_passes(tmp_path, log):
+    assert _log_problems(tmp_path, log) == []
+
+
+@pytest.mark.parametrize("run, unnamed", [
+    ("full suite not run; only b.spec.js, CI run 52728695738", ["a.spec.js", "c.test.js", "test_b.py"]),
+    ("full suite not run, b.spec.js in CI run 52728695738", ["a.spec.js", "c.test.js", "test_b.py"]),
+    ("full backend suite locally; b.spec.js, CI run 52728695738", ["a.spec.js", "c.test.js", "test_b.py"]),
+    ("full backend suite, CI run 52728695738", ["a.spec.js", "c.test.js"]),
+    ("full Playwright suite, CI run 52728695738", ["c.test.js", "test_b.py"]),
+])
+def test_a_full_run_covers_only_its_own_suite(tmp_path, run, unnamed):
+    problems = _log_problems(tmp_path, _line(run))
+    assert len(problems) == 1 and str(unnamed) in problems[0]
+
+
+def test_a_note_after_the_file_name_is_ignored(tmp_path):
+    log = "a.spec.js\n" + _line("the files above")
+    assert _log_problems(tmp_path, log, scenarios=["tests/e2e/a.spec.js (SC-A-01)"]) == []
+
+
+def test_only_merged_epics_with_scenarios_are_checked(tmp_path):
+    assert _log_problems(tmp_path, None, pr_status="open") == []
+    assert _log_problems(tmp_path, None, scenarios=[]) == []
+    assert "cannot be read" in _log_problems(tmp_path, None)[0]
+
+
+def test_the_command_reports_a_log_problem(tmp_path, capsys):
+    state = copy.deepcopy(CONSISTENT)
+    state["epics"]["EPIC-01"]["test_scenarios"] = SCENARIOS
+    (tmp_path / "execution_escalations.md").write_text("## ESC-EXEC-20261013-01\n")
+    (tmp_path / "execution_state.json").write_text(json.dumps(state))
+    (tmp_path / "qa_evidence_EPIC-01.md").write_text(_line("the files above"))
+    assert ckstate.main([str(tmp_path / "execution_state.json")]) == 1
+    assert "EPIC-01.test_scenarios" in capsys.readouterr().out
+    (tmp_path / "qa_evidence_EPIC-01.md").write_text(_line("full suite, CI run 52728695738"))
+    assert ckstate.main([str(tmp_path / "execution_state.json")]) == 0

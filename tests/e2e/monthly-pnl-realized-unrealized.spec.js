@@ -5,12 +5,12 @@
  * Spec: docs/specs/frontend/pages/reports.md §Unrealised P&L Card (v7.0 — ST-14)
  *
  * Coverage:
- *   SC-MRU-01  Unrealised P&L Card shown below the Monthly Financial Table when
+ *   SC-RUP-01  Unrealised P&L Card shown below the Monthly Financial Table when
  *              estimated_unrealised_pnl is present
- *   SC-MRU-02  Combined Total line = sum(displayed months' realised_pnl_gbp) + estimated_unrealised_pnl
- *   SC-MRU-03  Positive unrealised P&L renders emerald; negative renders rose
- *   SC-MRU-04  Card absent when estimated_unrealised_pnl is null (no portfolio yet)
- *   SC-MRU-05  Monthly Financial Table rows unchanged — still realised-only per row (AC regression)
+ *   SC-RUP-02  Combined Total line = sum(displayed months' realised_pnl_gbp) + estimated_unrealised_pnl
+ *   SC-RUP-03  Positive unrealised P&L renders emerald; negative renders rose
+ *   SC-RUP-04  Card absent when estimated_unrealised_pnl is null (no portfolio yet)
+ *   SC-RUP-05  Monthly Financial Table rows unchanged — still realised-only per row (AC regression)
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/Performance?section=reports'), then click
@@ -55,7 +55,7 @@ async function gotoMonthlyTab(page) {
   await page.getByRole('tab', { name: 'Monthly' }).click();
 }
 
-test('SC-MRU-01: Unrealised P&L Card shown below the Monthly Financial Table', async ({ page }) => {
+test('SC-RUP-01: Unrealised P&L Card shown below the Monthly Financial Table', async ({ page }) => {
   await mockFallback(page);
   await mockMonthlyPnl(page, monthlyPnlResponse({ months: MONTHS }));
   await gotoMonthlyTab(page);
@@ -66,7 +66,7 @@ test('SC-MRU-01: Unrealised P&L Card shown below the Monthly Financial Table', a
   await expect(card).toContainText('£340.50');
 });
 
-test('SC-MRU-02: Combined Total line sums displayed months + estimated unrealised P&L', async ({ page }) => {
+test('SC-RUP-02: Combined Total line sums displayed months + estimated unrealised P&L', async ({ page }) => {
   await mockFallback(page);
   // 250.00 + (-80.50) = 169.50 realised; + 340.50 unrealised = 510.00
   await mockMonthlyPnl(page, monthlyPnlResponse({ months: MONTHS, estimatedUnrealisedPnl: 340.50 }));
@@ -78,7 +78,7 @@ test('SC-MRU-02: Combined Total line sums displayed months + estimated unrealise
   await expect(total).toContainText('£510.00');
 });
 
-test('SC-MRU-03: Positive unrealised P&L renders emerald; negative renders rose', async ({ page }) => {
+test('SC-RUP-03: Positive unrealised P&L renders emerald; negative renders rose', async ({ page }) => {
   await mockFallback(page);
   await mockMonthlyPnl(page, monthlyPnlResponse({ months: MONTHS, estimatedUnrealisedPnl: 340.50 }));
   await gotoMonthlyTab(page);
@@ -94,7 +94,7 @@ test('SC-MRU-03: Positive unrealised P&L renders emerald; negative renders rose'
   await expect(negativeFigure).toHaveClass(/text-app-negative/);
 });
 
-test('SC-MRU-04: Card absent when estimated_unrealised_pnl is null', async ({ page }) => {
+test('SC-RUP-04: Card absent when estimated_unrealised_pnl is null', async ({ page }) => {
   await mockFallback(page);
   await mockMonthlyPnl(page, monthlyPnlResponse({ months: MONTHS, estimatedUnrealisedPnl: null }));
   await gotoMonthlyTab(page);
@@ -102,7 +102,7 @@ test('SC-MRU-04: Card absent when estimated_unrealised_pnl is null', async ({ pa
   await expect(page.getByTestId('monthly-unrealised-pnl-card')).not.toBeVisible({ timeout: 5000 });
 });
 
-test('SC-MRU-05: Monthly Financial Table rows remain realised-only (regression)', async ({ page }) => {
+test('SC-RUP-05: Monthly Financial Table rows remain realised-only (regression)', async ({ page }) => {
   await mockFallback(page);
   await mockMonthlyPnl(page, monthlyPnlResponse({ months: MONTHS }));
   await gotoMonthlyTab(page);

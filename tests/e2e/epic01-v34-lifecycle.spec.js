@@ -2,10 +2,10 @@
  * EPIC-01 v3.4 — Position Lifecycle, Grace Period, Stop Trail Tests
  *
  * ST-01 (IT-01) — Position lifecycle state badge
- *   SC-LS-01  Lifecycle "State" column header present in table view
- *   SC-LS-02  GRACE badge shows the day of grace "GRACE — Day N of 10" (v9.22 ST-08)
- *   SC-LS-03  PROFITABLE, EXIT ZONE, LOSING, UNKNOWN badges render in correct colours
- *   SC-LS-04  No badge rendered when lifecycle_state is null (flag off / legacy position)
+ *   SC-LSB-01  Lifecycle "State" column header present in table view
+ *   SC-LSB-02  GRACE badge shows the day of grace "GRACE — Day N of 10" (v9.22 ST-08)
+ *   SC-LSB-03  PROFITABLE, EXIT ZONE, LOSING, UNKNOWN badges render in correct colours
+ *   SC-LSB-04  No badge rendered when lifecycle_state is null (flag off / legacy position)
  *
  * ST-02 (IT-02) — Grace period alert card
  *   SC-GP-01  Alert card renders when position is GRACE ≥ day 8
@@ -112,7 +112,7 @@ async function goToTableView(page) {
 
 test.describe('ST-01 — Position lifecycle state badge', () => {
   // ST-01 (BLG-FE-260, v9.17): State moved from a column to the expanded row.
-  test('SC-LS-01: "State" field present in the table view expanded row', async ({ page }) => {
+  test('SC-LSB-01: "State" field present in the table view expanded row', async ({ page }) => {
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'PROFITABLE', days_in_state: 3 })]);
     await goToTableView(page);
@@ -120,7 +120,7 @@ test.describe('ST-01 — Position lifecycle state badge', () => {
     await expect(page.getByTestId('position-detail').locator('dt', { hasText: /^State$/ })).toBeVisible();
   });
 
-  test('SC-LS-02: GRACE badge shows the day of grace', async ({ page }) => {
+  test('SC-LSB-02: GRACE badge shows the day of grace', async ({ page }) => {
     // v9.10 ST-12 (BLG-FE-196): the day of grace from grace_days_remaining, not days_in_state.
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'GRACE', days_in_state: 5, holding_days: 5, grace_days_remaining: 5 })]);
@@ -129,7 +129,7 @@ test.describe('ST-01 — Position lifecycle state badge', () => {
     await expect(page.getByText('GRACE — Day 6 of 10')).toBeVisible();
   });
 
-  test('SC-LS-03: PROFITABLE badge renders', async ({ page }) => {
+  test('SC-LSB-03: PROFITABLE badge renders', async ({ page }) => {
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: 'PROFITABLE', days_in_state: 10 })]);
     await goToTableView(page);
@@ -137,7 +137,7 @@ test.describe('ST-01 — Position lifecycle state badge', () => {
     await expect(page.getByText('PROFITABLE')).toBeVisible();
   });
 
-  test('SC-LS-04: No lifecycle badge when lifecycle_state is null', async ({ page }) => {
+  test('SC-LSB-04: No lifecycle badge when lifecycle_state is null', async ({ page }) => {
     await stubCommon(page);
     await setupPositions(page, [makePosition({ lifecycle_state: null, days_in_state: null })]);
     await goToTableView(page);

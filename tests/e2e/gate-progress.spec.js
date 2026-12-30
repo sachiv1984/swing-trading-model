@@ -2,10 +2,10 @@
  * Trade Gate Proximity Indicator — ST-07 (EPIC-03, v6.1)
  *
  * Covers:
- *   SC-GP-01: Gate progress strip renders below session-summary cards on Dashboard
- *   SC-GP-02: Shows "{N}/20 closed trades · {M} more before there are enough to judge results" with progress bar
- *   SC-GP-03: "Enough closed trades to judge results ✓" shown when gate is met (ST-05, v9.19 copy)
- *   SC-GP-04: Component hides silently on API error
+ *   SC-GTP-01: Gate progress strip renders below session-summary cards on Dashboard
+ *   SC-GTP-02: Shows "{N}/20 closed trades · {M} more before there are enough to judge results" with progress bar
+ *   SC-GTP-03: "Enough closed trades to judge results ✓" shown when gate is met (ST-05, v9.19 copy)
+ *   SC-GTP-04: Component hides silently on API error
  *
  * Infrastructure: Playwright page.route() network interception.
  * HashRouter note: use page.goto('/') (root maps to DashboardHome).
@@ -59,14 +59,14 @@ async function navigateToDashboard(page) {
 }
 
 test.describe('Trade Gate Proximity Indicator', () => {
-  test('SC-GP-01: Gate progress strip is present on Dashboard homepage', async ({ page }) => {
+  test('SC-GTP-01: Gate progress strip is present on Dashboard homepage', async ({ page }) => {
     await mockGateMetrics(page, GATE_IN_PROGRESS);
     await navigateToDashboard(page);
 
     await expect(page.getByTestId('gate-progress-strip')).toBeVisible({ timeout: 8000 });
   });
 
-  test('SC-GP-02: Strip shows closed trade count, threshold, and gate label', async ({ page }) => {
+  test('SC-GTP-02: Strip shows closed trade count, threshold, and gate label', async ({ page }) => {
     await mockGateMetrics(page, GATE_IN_PROGRESS);
     await navigateToDashboard(page);
 
@@ -78,7 +78,7 @@ test.describe('Trade Gate Proximity Indicator', () => {
     await expect(page.getByText(/quality insights/i)).toHaveCount(0);
   });
 
-  test('SC-GP-03: "Enough closed trades to judge results" shown when closed trades meet or exceed threshold', async ({ page }) => {
+  test('SC-GTP-03: "Enough closed trades to judge results" shown when closed trades meet or exceed threshold', async ({ page }) => {
     await mockGateMetrics(page, GATE_MET);
     await navigateToDashboard(page);
 
@@ -87,7 +87,7 @@ test.describe('Trade Gate Proximity Indicator', () => {
     await expect(page.getByText(/quality insights/i)).toHaveCount(0);
   });
 
-  test('SC-GP-04: Component hides silently on API error — Dashboard remains usable', async ({ page }) => {
+  test('SC-GTP-04: Component hides silently on API error — Dashboard remains usable', async ({ page }) => {
     await mockGateMetricsError(page);
     await navigateToDashboard(page);
 

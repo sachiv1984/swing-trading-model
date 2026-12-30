@@ -59,7 +59,7 @@ Source: `stage4_backlog_slice.md` (9 stories: ST-01 through ST-09)
 |------|-------|------|------|----------|-------|
 | EPIC-01 | 3 (ST-01/02/03) | 3 | 0 | ✓ Sprint Execution Engine (autonomous class) 2026-06-23 | Autonomous class criteria met: governance/docs only, no frontend-visible changes |
 | EPIC-02 | 2 (ST-04/05) | 2 (1 pending CI note) | 0 | ✓ Sprint Execution Engine (autonomous class) 2026-06-23 | ST-04 AC-04 shows "⏳ Pending CI" — PR merged to main (implying CI passed); QA evidence not updated post-merge. Minor documentation gap, non-blocking. |
-| EPIC-03 | 2 (ST-06/07) | 2 | 0 | ✓ Sprint Execution Engine (autonomous class) 2026-06-23 + **Director of Quality 2026-06-23 (retrospective counter-sign)** | Autonomous class criteria 2 and 3 NOT met (frontend-visible changes, observable UI ACs). Retrospective DoQ counter-sign applied — see Compliance Advisory below. All observable ACs covered by Playwright SC-SHM-01..04, SC-GP-01..04. |
+| EPIC-03 | 2 (ST-06/07) | 2 | 0 | ✓ Sprint Execution Engine (autonomous class) 2026-06-23 + **Director of Quality 2026-06-23 (retrospective counter-sign)** | Autonomous class criteria 2 and 3 NOT met (frontend-visible changes, observable UI ACs). Retrospective DoQ counter-sign applied — see Compliance Advisory below. All observable ACs covered by Playwright SC-SHM-01..04, SC-GTP-01..04 (SC-GP-* before v9.22 ST-83). |
 | EPIC-04 | 2 (ST-08/09) | 2 | 0 | ✓ Sprint Execution Engine (autonomous class) 2026-06-23 + **Director of Quality 2026-06-23 (retrospective counter-sign)** | Same criterion failure as EPIC-03 (ST-09 has frontend-visible changes). Retrospective DoQ counter-sign applied. ST-08 backend: unit tests in test_setup_quality_score.py. ST-09 frontend: Playwright SC-SQS-01..06. |
 
 **Compliance Advisory — EPIC-03 and EPIC-04 retrospective DoQ counter-sign:**
@@ -130,7 +130,7 @@ Not applicable — authoritative backlog slice contains no parked items. All 9 i
 >
 > **Actual test coverage (confirmed in QA evidence):**
 > - `tests/e2e/sector-heatmap.spec.js` — SC-SHM-01..04 (tile rendering, amber alert ≥40%, empty state, silent error)
-> - `tests/e2e/gate-progress.spec.js` — SC-GP-01..04 (strip renders, {N}/20 label, Gate cleared ✓, silent error)
+> - `tests/e2e/gate-progress.spec.js` — SC-GTP-01..04 (strip renders, {N}/20 label, Gate cleared ✓, silent error)
 >
 > All 8 observable ACs for ST-06 and ST-07 are covered by these Playwright tests. The metadata error in `execution_state.json` does not represent a coverage gap.
 
@@ -144,7 +144,7 @@ Disposition: `not_applicable` — coverage gap does not exist. The stale staging
 |--------|------|-------------|-------------------|-------------|
 | TSG-v61-01 | EPIC-01 | No test scenarios — governance/docs only | Autonomous class EPIC; no observable behaviour | not_applicable — governance/docs only sprint stories |
 | TSG-v61-02 | EPIC-02 | No test scenarios — CI/ops only | CI file edit + docs update only | not_applicable — CI/ops only sprint stories |
-| TSG-v61-03 | EPIC-03 | test_scenarios references stale prior-cycle staging scripts; real Playwright coverage SC-SHM-01..04, SC-GP-01..04 confirmed | Metadata error in execution_state.json; coverage is complete per QA evidence | not_applicable — coverage gap does not exist; metadata error only |
+| TSG-v61-03 | EPIC-03 | test_scenarios references stale prior-cycle staging scripts; real Playwright coverage SC-SHM-01..04, SC-GTP-01..04 confirmed | Metadata error in execution_state.json; coverage is complete per QA evidence | not_applicable — coverage gap does not exist; metadata error only |
 | TSG-v61-04 | EPIC-04 | ST-08 gate-met score computation path not exercisable in production (< 20 trades) | Gate condition not met in production at delivery time; unit tests cover gate_met cases synthetically | not_applicable — unit tests cover all three gate-met cases; production gate will clear post-delivery |
 
 **No test scenario gaps identified that require backlog items.** All 4 TSG entries are `not_applicable`.

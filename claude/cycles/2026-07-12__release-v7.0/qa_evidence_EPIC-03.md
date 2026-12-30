@@ -38,7 +38,7 @@ Last Updated: 2026-07-13
 | AC | Result |
 |----|--------|
 | Report shows realized and unrealized gain figures separately | Pass — monthly table rows remain realised-only; new card shows current-snapshot unrealised figure separately |
-| Figures sum to the existing combined total (regression check) | Pass — Combined Total line computed as `sum(displayed months) + estimated_unrealised_pnl`, verified by SC-MRU-02 |
+| Figures sum to the existing combined total (regression check) | Pass — Combined Total line computed as `sum(displayed months) + estimated_unrealised_pnl`, verified by SC-RUP-02 (SC-MRU-* before v9.22 ST-83) |
 
 **Test scenarios:** `tests/e2e/monthly-pnl-realized-unrealized.spec.js` (5 scenarios, all passing); `tests/test_api_contracts.py` (1 new test + 3 updated for the shape change, all passing)
 
