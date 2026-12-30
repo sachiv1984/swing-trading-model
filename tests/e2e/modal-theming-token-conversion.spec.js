@@ -141,8 +141,8 @@ test.describe('Dialog border and background tokens (SC-MTC-07)', () => {
         await mockFallback(page);
         await open(page);
         const seen = await page.getByRole('dialog').evaluate((el) => {
-          // The browser resolves each token itself, so a changed token value is
-          // followed and only a dialog that stops using it fails.
+          // The browser resolves each token itself. EXPECTED pins the values, so
+          // update it when src/index.css changes a token on purpose.
           const probe = document.createElement('div');
           el.appendChild(probe);
           const resolve = (token) => {
