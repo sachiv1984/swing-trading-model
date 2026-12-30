@@ -27,6 +27,7 @@
 const { test, expect } = require('./fixtures/api-status-guard');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { makePosition, stubPositionsPage } = require('./fixtures/positions-table');
+const { waitForEntranceAnimations } = require('./fixtures/entrance-animations');
 
 // Shape from GET /positions (position_service.get_positions_with_prices +
 // split_service.split_preview): native figures, the worked example.
@@ -209,6 +210,7 @@ test.describe('Split detected (ST-27, BLG-BE-223)', () => {
       await routeConfirm(page);
       await gotoTable(page, [SPLIT, ODD]);
       await page.getByRole('button', { name: 'Show details for MU' }).click();
+      await waitForEntranceAnimations(page);
       const tableScan = await new AxeBuilder({ page }).analyze();
       const blocking = (r) => r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id);
       expect(blocking(tableScan)).toEqual([]);

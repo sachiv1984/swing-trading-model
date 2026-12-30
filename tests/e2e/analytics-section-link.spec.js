@@ -19,6 +19,7 @@
  *   SC-SEC-07  If the user scrolls before the section is ready, it does not scroll them (rewritten v9.22 ST-30)
  *   SC-SEC-08  (v9.22 ST-30, BLG-FE-275) A section above Compliance answers last: Compliance is at the top
  *   SC-SEC-09  (v9.22 ST-30) A wheel over the sidebar does not move the page, so it does not cancel the jump
+ *   SC-SEC-10  (v9.22 ST-30) Opening a menu before the jump cancels it, so the page does not move under it
  *
  * ROUTING NOTE: App uses HashRouter — navigate with page.goto('/#/…').
  */
@@ -247,4 +248,23 @@ test('SC-SEC-09: a wheel over the sidebar does not cancel the jump', async ({ pa
 
   release();
   await expect.poll(() => complianceFocused(page), { timeout: 5000 }).toBe(true);
+});
+
+test('SC-SEC-10: opening the period menu before the jump cancels the jump', async ({ page }) => {
+  await mockFallback(page);
+  await mockArc5(page);
+  const release = await holdReports(page);
+  await page.goto('/#/Performance?section=compliance');
+  await expect(arc5Heading(page)).toBeVisible({ timeout: 15000 });
+  await page.locator('main button[role="combobox"]').first().click();
+  const option = page.getByRole('option', { name: 'All Time' });
+  await expect(option).toBeInViewport();
+
+  const settled = page.waitForResponse(/\/reports\/tax-year/);
+  release();
+  await settled;
+  // Fixed wait: proves nothing happens in this window, so there is no event to wait for.
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(option).toBeInViewport();
 });

@@ -63,6 +63,16 @@ const SCROLL_KEYS = new Set(["PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home
 const KEY_CONSUMERS =
   'input, textarea, select, [contenteditable="true"], [role="combobox"], [role="listbox"], [role="menu"], [role="tablist"]';
 
+// Pressing a control on the page also counts: a jump would move the page under
+// an open menu.
+const CONTROLS = 'button, a[href], input, textarea, select, [role="combobox"], [role="option"], [role="tab"]';
+
+export function isControlUse(event) {
+  if (event.type !== "pointerdown" && event.key !== "Enter" && event.key !== " ") return false;
+  const target = event.target?.closest ? event.target : null;
+  return !!target?.closest("main") && !!target.closest(CONTROLS);
+}
+
 // A page scroll this soon after the input is the user's.
 const USER_SCROLL_MS = 1000;
 
@@ -83,8 +93,9 @@ export default function SectionIndex({ sections, ariaLabel = "On this page", cla
   const pinned = useRef(null);
   const idsKey = sections.map((s) => s.id).join("|");
 
-  // A user who scrolls before the ?section= jump keeps their place. Only input
-  // that moves the page counts: not a wheel over the sidebar or a sideways swipe.
+  // A user who scrolls, or uses a control on the page, before the ?section= jump
+  // keeps their place. Scrolling counts only if it moves the page: not a wheel
+  // over the sidebar or a sideways swipe.
   useEffect(() => {
     if (!requested || jumpedFor.current === requested) return undefined;
     let lastInput = -Infinity;
@@ -99,11 +110,18 @@ export default function SectionIndex({ sections, ariaLabel = "On this page", cla
         jumpedFor.current = requested;
       }
     };
+    const onControl = (event) => {
+      if (isControlUse(event) && jumpedFor.current !== requested) jumpedFor.current = requested;
+    };
     const types = ["wheel", "touchmove", "keydown"];
+    const controlTypes = ["pointerdown", "keydown"];
+    // Capture: a menu trigger may stop the event before it reaches window.
+    controlTypes.forEach((type) => window.addEventListener(type, onControl, { capture: true, passive: true }));
     types.forEach((type) => window.addEventListener(type, onInput, { passive: true }));
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       types.forEach((type) => window.removeEventListener(type, onInput));
+      controlTypes.forEach((type) => window.removeEventListener(type, onControl, { capture: true }));
       window.removeEventListener("scroll", onScroll);
     };
   }, [requested]);
