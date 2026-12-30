@@ -8371,3 +8371,27 @@ The browser suite has 1,980 tests in 206 files (run 52731347963), and nobody has
 - Each stop and price field in the table states the currency the code returns, with the check recorded in the QA evidence log of the cycle that executes the item
 
 ---
+
+### BLG-QA-303 — Seed staging with fee rates as fractions, not percentages
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** QA / Test Data
+**Owner:** QA & Testing Owner
+**Source:** Unexpected result of the ST-91 staging run, EPIC-07 (cycle `2026-12-29__release-v9.22`) — 2026-12-30
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+Staging's settings row stores `fx_fee_rate` and `stamp_duty_rate` as 0.5. The code and `data_model.md` read both as fractions, so staging charges a 50% FX fee on US trades and would charge 50% stamp duty on UK buys. On 2026-12-30 a US buy worth £371.70 was given a £185.85 fee, and its two exits, both above the entry price, were stored as losses. The values come from `backend/test_data/seed_chart_test_data.sql` and `seed_chart_test_data.py`. Any staging check of fees, realised P&L or cash is misleading. The documented defaults are 0.0015 and 0.005.
+
+**Scope**
+- Correct both rates in the two seed files
+- Correct the staging settings row, through the Settings page
+- Confirm production's two stored rates are fractions, by a read-only query shown to the user
+
+**Acceptance Criteria**
+- Both seed files give `fx_fee_rate` 0.0015 and `stamp_duty_rate` 0.005
+- A US test buy on staging shows an FX fee of 0.15% of its value
+- Production's two rates are recorded in the QA evidence log of the cycle that executes the item
+
+---

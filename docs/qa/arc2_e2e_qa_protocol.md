@@ -1,8 +1,8 @@
 **Owner:** QA Lead; Director of Quality
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-11-13 (ST-13, EPIC-05, v9.17, BLG-FE-281 — M-09 expects a UK plan; §6 row marked fixed); prior — 2026-11-13 (ST-11, EPIC-05, v9.17, BLG-BE-211 — M-04 expects the plan `closed` after a full exit; §6 row marked fixed); prior — 2026-11-10 (ST-24, EPIC-06, v9.16, BLG-QA-21 — initial arc-level protocol)
+**Version:** 1.2
+**Last Updated:** 2026-12-30 (ST-91, EPIC-07, v9.22, BLG-QA-258 — M-01 to M-06 run on staging; M-06 and the §6 `BLG-BE-212` row updated); prior — 2026-11-13 (ST-13, EPIC-05, v9.17, BLG-FE-281 — M-09 expects a UK plan; §6 row marked fixed); prior — 2026-11-13 (ST-11, EPIC-05, v9.17, BLG-BE-211 — M-04 expects the plan `closed` after a full exit; §6 row marked fixed); prior history retained — see prior entries in version control
 **Cycle:** 2026-11-06__release-v9.16 (ST-24 — BLG-QA-21)
 
 ---
@@ -105,7 +105,9 @@ Run on staging with a test portfolio. Record the date, tester and result per row
 | M-03 | Same as M-02 with **two** unlinked plans for the ticker | Exactly one links: the most recently created pre-entry plan (`ORDER BY created_at DESC LIMIT 1`) |
 | M-04 | Fully exit the linked position | A `trade_history` row exists; Plan vs Reality returns 200. Plan status is `closed` and Trade Plans shows the "Closed" badge (fixed v9.17, ST-11, BLG-BE-211) |
 | M-05 | Partially exit the linked position | A `trade_history` row is written for the exited shares and has its own Plan vs Reality; the position and the plan stay open/`active` |
-| M-06 | Plan vs Reality for the closed trade | R achieved = (exit − entry) / (entry − initial stop); R target from the plan; stop discipline against the plan's stop. Entry delta: **known gap** (§6, BLG-BE-212) |
+| M-06 | Plan vs Reality for the closed trade | R achieved = (exit − entry) / (entry − planned stop), or the initial stop when the plan has no usable stop (v9.20, BLG-BE-245); R target from the plan; stop discipline against the plan's stop. Entry delta = (entry − planned entry) / planned entry, from the linked plan (fixed v9.22, ST-54, BLG-BE-212) |
+
+**Last run:** 2026-12-30 on staging, all six as expected (`claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-07.md`). Staging's fee rates were wrong at the time (`BLG-QA-303`), so the stored P&L of that run's trades is not usable.
 
 ### 5.2 Data conditions
 
@@ -134,7 +136,7 @@ Run on staging with a test portfolio. Record the date, tester and result per row
 |----|---------|-------------------------|
 | `BLG-BE-211` (P2) | No backend code moves a linked plan from `active` to `closed` when its position closes, although `data_model.md` §Trade Plan Lifecycle says it does | Fixed v9.17 (ST-11): a full exit closes the linked plan; M-04 and the lifecycle test (SC-TPL-04) assert `closed` and the "Closed" badge |
 | `BLG-FE-281` (P2) | Research View's "Create Trade Plan" passes only `ticker`, so the plan's market defaults to US; a UK ticker's plan is sized and priced as US | Fixed v9.17 (ST-13): the link carries `market`; M-09 and SC-RCPM-01..03 assert UK and US |
-| `BLG-BE-212` (P3) | `trade_history.planned_entry_price` is snapshotted at exit from the ticker's current signal price, not from the plan's `planned_entry_price`, so Plan vs Reality's entry delta measures the fill against a later signal price (and is null when no signal exists) | M-06 records the gap; the lifecycle test asserts the formula as built |
+| `BLG-BE-212` (P3) | `trade_history.planned_entry_price` is snapshotted at exit from the ticker's current signal price, not from the plan's `planned_entry_price`, so Plan vs Reality's entry delta measures the fill against a later signal price (and is null when no signal exists) | Fixed v9.22 (ST-54): a linked position's trade stores the plan's own planned entry. Confirmed on staging 2026-12-30 (M-06) |
 
 ---
 
@@ -142,4 +144,5 @@ Run on staging with a test portfolio. Record the date, tester and result per row
 
 | Version | Date | Change | Author |
 |---------|------|--------|--------|
+| 1.2 | 2026-12-30 | ST-91 (BLG-QA-258, EPIC-07, v9.22): M-06 and the §6 `BLG-BE-212` row say what the code does since ST-54 and BLG-BE-245; the first staging run of M-01 to M-06 recorded | QA Lead (Sprint Execution Engine) |
 | 1.0 | 2026-11-10 | Initial arc-level protocol (ST-24, BLG-QA-21) | QA Lead (Sprint Execution Engine) |
