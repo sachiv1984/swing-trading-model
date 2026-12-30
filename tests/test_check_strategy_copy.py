@@ -2,7 +2,7 @@
 ST-21 (BLG-GOV-369, EPIC-03, v9.12) — scripts/check_strategy_copy.py, the CI
 strategy-copy lint.
 
-AC 1: no strategy-number literals in TradeEntry.js, Settings.js, Positions.js
+AC 1: no strategy-number literals in TradeEntry.js, Settings.js, Positions.js (and its modules)
 or SignalContextPanel.js outside src/constants/strategy.js.
 AC 2: the lint reports zero contradictions on the current tree.
 Also pins how the lint reads strategy_rules.md §11 and which text it flags.

@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T08:40:28Z",
+  "last_updated_utc": "2026-12-30T08:46:11Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -107,13 +107,16 @@
           "unblock_criteria": null,
           "completed_utc": null,
           "acceptance_verified": false,
-          "spec_references": [],
+          "spec_references": [
+            "docs/specs/frontend/pages/positions.md#Decision-First Table (v2.25)",
+            "docs/specs/position_lifecycle_states_registry.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2026-12-30 pass A — 6 done (path readers of Positions.js: uiCopyRuleReferences.test.js, toast timing test, lifecycle registry doc and module docstring; updated); 21 done (move is line-for-line: a line comparison of old and new shows only wiring, imports and the unused LIFECYCLE_BADGE_COLOURS removed); 23 done (script asserts each moved name occurs once); others n/a (no behaviour change)"
+          "notes": "First-time-right: 2026-12-30 pass A — 6 done (path readers of Positions.js: uiCopyRuleReferences.test.js, toast timing test, lifecycle registry doc and module docstring; updated); 21 done (move is line-for-line: a line comparison of old and new shows only wiring, imports and the unused LIFECYCLE_BADGE_COLOURS removed); 23 done (script asserts each moved name occurs once); others n/a (no behaviour change) | Pass B: 9 done (review found the strategy-copy lint no longer covered the moved text; the four modules are now in LITERAL_PAGES), 10 done (registry path), 15 n/a"
         },
         "ST-05": {
           "title": "Share the breach test and exit pills across the Positions decision-first table",
@@ -365,7 +368,7 @@
           "deviations_filed": false,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": ""
+          "notes": "First-time-right: 2026-12-30 pass A — 1 n/a (no value changes); 7 done (the only 2R test is classify_position in position_lifecycle_service.py; no other writer); 11 done (a plan's r_target is the user-set value of the same idea: the user chose fixed 2R on 2026-12-29); 2 done (entry + 2R exactly is EXIT ZONE, tested at test_lifecycle_transitions.py:294); others n/a (no behaviour change)"
         },
         "ST-17": {
           "title": "Add two source guards: a page-size warning and a shared grace predicate lint",

@@ -62,7 +62,7 @@ Frontend locations inspected (`grep` for each of the 5 state values across `src/
 
 | File | Values found |
 |---|---|
-| `src/pages/Positions.js` | `GRACE`, `LOSING`, `PROFITABLE`, `"EXIT ZONE"`, `UNKNOWN` (all 5, in the `STATE_CONFIG`-equivalent label/colour/tooltip map and in direct equality checks) |
+| `src/components/positions/PositionCells.js` | `GRACE`, `LOSING`, `PROFITABLE`, `"EXIT ZONE"`, `UNKNOWN` (all 5, in the `STATE_CONFIG`-equivalent label/colour/tooltip map and in direct equality checks) |
 | `src/components/positions/PositionCard.js` | `GRACE` (equality check, grace-suppression logic) |
 | `src/components/trades/PlanVsReality.js` | `GRACE`, `LOSING`, `PROFITABLE`, `"EXIT ZONE"`, `UNKNOWN` (all 5, in its own label/colour map) |
 

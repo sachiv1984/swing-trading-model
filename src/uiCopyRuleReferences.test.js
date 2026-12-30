@@ -19,7 +19,7 @@ const { EXIT_REASON_VALUES, EXIT_REASON_ALIASES } = require('./constants/exitRea
 const ALLOWED = [
   { file: 'components/positions/StopProvenance.js', fn: 'StopDetailsContent', reason: 'stop details tooltip content (rendered only in TooltipContent)' },
   { file: 'components/risk/PositionRiskTable.js', ctx: 'var:GRACE_STOP_TEXT', reason: 'title tooltip' },
-  { file: 'pages/Positions.js', ctx: 'prop:tip', reason: 'lifecycle badge tooltip' },
+  { file: 'components/positions/PositionCells.js', ctx: 'prop:tip', reason: 'lifecycle badge tooltip' },
   { file: 'constants/exitReasons.js', ctx: /^var:SECTION_8_/, reason: 'internal category keys, never shown or stored' },
   { ctx: 'attr:title', reason: 'native tooltip' },
 ];
