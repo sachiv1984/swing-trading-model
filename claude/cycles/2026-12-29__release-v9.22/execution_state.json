@@ -2527,8 +2527,8 @@
       "title": "Governance Process and Record Fixes",
       "status": "done",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2646,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-08.md",
       "test_scenarios": [
