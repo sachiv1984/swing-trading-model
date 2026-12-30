@@ -3,8 +3,8 @@ name: "Strategy Copy Lint"
 # [EPIC-03][ST-21] (BLG-GOV-369, v9.12) — UI text in src/ that restates
 # strategy_rules.md §5–§11 (ATR multiples, ATR period, grace length, stop
 # formulas) must agree with the rules, and the pages ST-21 names
-# (TradeEntry.js, Settings.js, Positions.js, SignalContextPanel.js) take those
-# numbers from src/constants/strategy.js, not literals.
+# (TradeEntry.js, Settings.js, Positions.js and its four modules,
+# SignalContextPanel.js) take those numbers from src/constants/strategy.js, not literals.
 # scripts/check_strategy_copy.py reads the expected values from §11 itself.
 # The job runs --strict and fails on any finding (ST-42 ruling (a),
 # BLG-GOV-389: Head of Specs Team with the Frontend Specifications & UX Documentation Owner,

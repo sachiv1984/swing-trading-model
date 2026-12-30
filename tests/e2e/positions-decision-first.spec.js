@@ -8,7 +8,7 @@
  * urgency order; expanding a row shows the rest.
  *
  *   SC-POSDF-01  Rows render in urgency tier order (exit condition → stop reached →
- *                near stop → other), with the in-grace breach in tier 4
+ *                near stop → other), with the in-grace breach first in tier 4
  *   SC-POSDF-02  Header has the expand column, 6 data columns and Actions; caption shown
  *   SC-POSDF-03  "To stop" reads "{x.x}R · {y.y}%" with the Risk Dashboard colour bands;
  *                in grace it reads "Not enforced (grace)"
@@ -18,6 +18,10 @@
  *                several rows may be open; the chevron toggles aria-expanded
  *   SC-POSDF-06  A ?position= deep link opens that row's details
  *   SC-POSDF-07  Within a tier, ties sort by distance then ticker A–Z
+ *   SC-POSDF-13  (v9.22 ST-07) In-grace positions at or below their stop lead tier 4
+ *   SC-POSDF-14  (v9.22 ST-05) The BREACH badge and the tier agree when grace_period is null
+ *   SC-POSDF-15  (v9.22 ST-05) A position that closes leaves the expanded set
+ *   SC-POSDF-16  (v9.22 ST-06) Positions and Risk Dashboard show the same stop distance
  *
  * Mock layer: page.route(). HashRouter: navigate with '/#/…'.
  */
@@ -58,10 +62,9 @@ async function tickerOrder(page) {
 test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
   test('SC-POSDF-01 — rows render in urgency tier order; the in-grace breach is tier 4', async ({ page }) => {
     await gotoTable(page);
-    // Tier 1 RISK, tier 2 BRCH, tier 3 NEAR, then tier 4 by distance %:
-    // WARN 10.0, OTHR 16.7, then GRCB, whose stop is not enforced in grace and so
-    // has no distance (sorts last in its tier) even though its price is below the stop.
-    expect(await tickerOrder(page)).toEqual(['RISK', 'BRCH', 'NEAR', 'WARN', 'OTHR', 'GRCB']);
+    // Tier 1 RISK, tier 2 BRCH, tier 3 NEAR, then tier 4: GRCB first, in grace with its
+    // price below the stop (ST-07, v9.22), then by distance %: WARN 10.0, OTHR 16.7.
+    expect(await tickerOrder(page)).toEqual(['RISK', 'BRCH', 'NEAR', 'GRCB', 'WARN', 'OTHR']);
   });
 
   test('SC-POSDF-02 — header has expand, seven data columns and Actions; caption shown', async ({ page }) => {
@@ -79,7 +82,7 @@ test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
   test('SC-POSDF-03 — To stop shows R and %, colour bands, and the grace wording', async ({ page }) => {
     await gotoTable(page);
     const near = row(page, 'NEAR').getByTestId('stop-distance');
-    await expect(near).toHaveText('0.4R · 3.8%');
+    await expect(near).toHaveText('0.4R · 3.9%');
     await expect(near).toHaveClass(/text-app-negative/);
     const warn = row(page, 'WARN').getByTestId('stop-distance');
     await expect(warn).toHaveText('1.1R · 10.0%');
@@ -130,7 +133,7 @@ test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
     await expect(row(page, 'RISK').getByTestId('action-needed')).toHaveText('RISK OFF');
     await expect(row(page, 'BRCH').getByTestId('action-needed')).toHaveText('STOP REACHED');
     await expect(row(page, 'NEAR').getByTestId('action-needed')).toHaveText('Near stop');
-    await expect(row(page, 'GRCB').getByTestId('action-needed')).toHaveText('Grace ends today');
+    await expect(row(page, 'GRCB').getByTestId('action-needed')).toHaveText('Grace ends today: price at or below stop');
     await expect(row(page, 'OTHR').getByTestId('action-needed')).toHaveText('—');
   });
 
@@ -166,7 +169,7 @@ test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
     await expect(page.locator('#position-detail-pos-oth')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Show details for OTHR' })).toHaveAttribute('aria-expanded', 'true');
     // The order is unchanged by the deep link.
-    expect((await tickerOrder(page))[4]).toBe('OTHR');
+    expect((await tickerOrder(page))[5]).toBe('OTHR');
   });
 
   test('SC-POSDF-07 — ties within a tier sort by distance, then ticker A–Z', async ({ page }) => {
@@ -176,5 +179,88 @@ test.describe('Decision-first Positions table (ST-01, BLG-FE-260)', () => {
     await gotoTable(page, [c, a, b]);
     expect(await tickerOrder(page)).toEqual(['AAAA', 'BBBB', 'CCCC']);
     await expect(row(page, 'CCCC').getByTestId('stop-distance')).toHaveText('—');
+  });
+
+  // ST-07 (BLG-SPEC-233, v9.22): positions.md §Urgency Order.
+  test('SC-POSDF-13 — in-grace positions below their stop lead tier 4, by grace days left', async ({ page }) => {
+    const below = (id, ticker, days, extra = {}) => makePosition({
+      id, ticker, current_price: 98, current_price_native: 98, grace_period: true, grace_days_remaining: days,
+      holding_days: 10 - days, lifecycle_state: 'GRACE', position_state: 'GRACE', ...extra,
+    });
+    await gotoTable(page, [
+      makePosition({ id: 'g0', ticker: 'OKAY' }),
+      below('g1', 'FIVE', 5),
+      below('g2', 'ZLST', 1),
+      below('g3', 'ABOV', 1, { current_price: 105, current_price_native: 105 }),
+      below('g4', 'ATST', 5, { current_price: 100, current_price_native: 100 }),
+    ]);
+    expect(await tickerOrder(page)).toEqual(['ZLST', 'ATST', 'FIVE', 'OKAY', 'ABOV']);
+    const action = (t) => row(page, t).getByTestId('action-needed');
+    await expect(action('ZLST')).toHaveText('Grace ends today: price at or below stop');
+    await expect(action('ATST')).toHaveText('In grace: stop not enforced');
+    await expect(action('FIVE')).toHaveText('In grace: stop not enforced');
+    await expect(action('ABOV')).toHaveText('Grace ends today');
+    // Order and wording only: no breach badge and no exit condition (§13).
+    await expect(row(page, 'FIVE').getByTestId('breach-badge')).toHaveCount(0);
+    await expect(page.getByText('STOP REACHED')).toHaveCount(0);
+  });
+
+  // ST-06 (BLG-SPEC-232, v9.22): bought at 1.05, now 1.35. The GBP fields would give a
+  // different percentage on each page; both show the server's native figure.
+  test('SC-POSDF-16 — a US position whose exchange rate moved shows one stop distance on both pages', async ({ page }) => {
+    const native = { current_price_native: 100, current_trailing_stop_native: 92 };
+    const position = makePosition({ id: 'fx1', ticker: 'FXMV', ...native, current_price: 74.07, current_trailing_stop: 68.15 });
+    expect(position.stop_distance_pct).toBe(8);
+    await stubPositionsPage(page, [position]);
+    await page.route(/\/portfolio(\?.*)?$/, (r) => r.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ status: 'ok', data: {
+        portfolio_heat_percent: 5, current_drawdown_percent: 0, peak_portfolio_value: 10000, position_risks: [],
+        positions: [{
+          id: 'fx1', ticker: 'FXMV', market: 'US', status: 'open', entry_price: 95.24, current_price: 74.07, current_stop: 87.62,
+          shares: 10, grace_period: false, grace_days_remaining: null, display_status: 'PROFITABLE', holding_days: 30,
+          entry_date: '2026-02-01', stop_distance_pct: position.stop_distance_pct,
+        }],
+      } }),
+    }));
+    await page.goto('/#/Positions');
+    await page.locator('[aria-label="Table view"]').click();
+    await expect(row(page, 'FXMV').getByTestId('stop-distance')).toHaveText('0.8R · 8.0%');
+    await page.goto('/#/RiskDashboard');
+    await expect(page.locator('tr', { hasText: 'FXMV' })).toContainText('8.0%', { timeout: 15000 });
+  });
+
+  // ST-05 (BLG-FE-289, v9.22): the badge and the tier use one breach test, and an
+  // unknown grace state is not read as past grace.
+  test('SC-POSDF-14 — the BREACH badge and "Stop reached" agree when grace_period is null', async ({ page }) => {
+    await gotoTable(page, [makePosition({ id: 'n1', ticker: 'NULG', current_price: 95, current_price_native: 95, grace_period: null })]);
+    await expect(row(page, 'NULG').getByTestId('breach-badge')).toHaveCount(0);
+    await expect(row(page, 'NULG').getByTestId('action-needed')).toHaveText('—');
+  });
+
+  // ST-05: an expanded position that closes leaves the expanded set.
+  test('SC-POSDF-15 — a position that closes and returns is not still expanded', async ({ page }) => {
+    const keep = makePosition({ id: 'k1', ticker: 'KEEP' });
+    const gone = makePosition({ id: 'k2', ticker: 'GONE' });
+    const state = { rows: [keep, gone] };
+    await stubPositionsPage(page, state.rows);
+    await page.route(/\/positions(\?.*)?$/, (r) =>
+      r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state.rows) }));
+    await page.route('**/positions/*/mark-reviewed', (r) =>
+      r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: {} }) }));
+    await page.goto('/#/Positions');
+    await page.locator('[aria-label="Table view"]').click();
+    await page.getByRole('button', { name: 'Show details for GONE' }).click();
+    await page.getByRole('button', { name: 'Show details for KEEP' }).click();
+    // Mark reviewed refetches GET /positions.
+    const refresh = () => page.locator('#position-detail-k1').getByTestId('mark-reviewed-button').click();
+    state.rows = [keep];
+    await refresh();
+    await expect(row(page, 'GONE')).toHaveCount(0);
+    state.rows = [keep, gone];
+    await refresh();
+    await expect(row(page, 'GONE')).toBeVisible();
+    await expect(page.locator('#position-detail-k2')).toHaveCount(0);
+    await expect(page.locator('#position-detail-k1')).toBeVisible();
   });
 });

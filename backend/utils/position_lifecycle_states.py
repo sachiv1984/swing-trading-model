@@ -10,7 +10,7 @@ call site would silently diverge from the rest, and from the frontend).
 
 This is the canonical backend registry. Frontend derivation status: see
 `docs/specs/position_lifecycle_states_registry.md` — the frontend's own
-per-component state maps (`src/pages/Positions.js`,
+per-component state maps (`src/components/positions/PositionCells.js`,
 `src/components/positions/PositionCard.js`,
 `src/components/trades/PlanVsReality.js`) were reconciled against this
 registry and found already fully consistent (same 5 values, no drift); see

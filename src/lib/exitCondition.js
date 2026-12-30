@@ -4,6 +4,7 @@
 // and Deep Link. Display-only: nothing here submits an exit.
 
 // The reason strings come from the shared exit-reason module (v9.13 ST-03).
+import { isPastGrace } from "./positionUrgency";
 import { EXIT_REASON_RISK_OFF, EXIT_REASON_STOP } from "../constants/exitReasons";
 
 export { EXIT_REASON_RISK_OFF, EXIT_REASON_STOP, EXIT_REASON_MANUAL } from "../constants/exitReasons";
@@ -15,13 +16,22 @@ export function isSplitPending(position) {
   return position?.split_pending != null && typeof position.split_pending === "object";
 }
 
-// Same GBP-basis comparison as the Positions breach badge.
-export function isPostGraceStopBreach(position) {
-  if (!position || position.grace_period !== false) return false;
-  if (isSplitPending(position)) return false;
+// The price is at or below the trailing stop, whether or not the stop is enforced:
+// both on the GBP basis. False while a split is pending. This says nothing about an
+// exit; isPostGraceStopBreach does.
+export function isAtOrBelowStop(position) {
+  if (!position || isSplitPending(position)) return false;
   const stop = Number(position.current_trailing_stop);
   const price = Number(position.current_price);
   return stop > 0 && price > 0 && price <= stop;
+}
+
+// The one breach test (ST-05, BLG-FE-289, v9.22): the BREACH badge, the "Stop
+// reached" tier and the exit condition all call it. Only an explicit
+// grace_period of false counts as past grace, so an unknown grace state never
+// shows a breach or suggests an exit (positions.md §Exit Dialog Pre-Selection).
+export function isPostGraceStopBreach(position) {
+  return isPastGrace(position) && isAtOrBelowStop(position);
 }
 
 export function getExitCondition(position) {

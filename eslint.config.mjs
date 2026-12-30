@@ -123,6 +123,23 @@ export default [
     },
   },
 
+  // ── One grace test (BLG-TECH-35, v9.22) ─────────────────
+  // positionUrgency.js holds the shared tests, so an unknown
+  // grace_period reads the same way on every page.
+  {
+    files: ['src/**/*.{js,jsx}'],
+    ignores: ['src/lib/positionUrgency.js', 'src/**/*.test.{js,jsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: ':matches(MemberExpression[property.name="grace_period"], MemberExpression[property.value="grace_period"], ObjectPattern > Property[key.name="grace_period"], ObjectPattern > Property[key.value="grace_period"])',
+          message: 'Use isInGrace or isPastGrace from src/lib/positionUrgency.js instead of reading grace_period.',
+        },
+      ],
+    },
+  },
+
   // ── Playwright e2e test files ───────────────────────────
   {
     ...playwright.configs['flat/recommended'],

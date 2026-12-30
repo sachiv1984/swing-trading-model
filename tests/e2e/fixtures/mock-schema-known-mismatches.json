@@ -97,8 +97,6 @@
   "GET /portfolio/gate-metrics 200 /data/initial_cash: field not in schema": "BLG-QA-297",
   "GET /portfolio/paper-positions 200 /data: field not in schema": "BLG-QA-297",
   "GET /portfolio/paper-positions 200 /ok: field not in schema": "BLG-QA-297",
-  "GET /portfolio/prospective-heat 200 /added_risk_gbp: field not in schema": "BLG-FE-378",
-  "GET /portfolio/prospective-heat 200 /projected_heat_percent: field not in schema": "BLG-FE-378",
   "GET /portfolio/prospective-heat 500 /status: required field missing": "BLG-QA-297",
   "GET /portfolio/red-flag-journal 200 /data/items/[]/event_type: value not in enum": "BLG-SPEC-252",
   "GET /positions 200 /: expected object": "BLG-SPEC-252",

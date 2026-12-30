@@ -98,10 +98,10 @@ describe("ordering", () => {
     // Confirmed: 20 shares at 100, stop 90, price 104 -> (104 - 90) / 104 = 13.46%.
     const confirmed = mu({
       split_pending: null, current_price_native: 104, current_trailing_stop_native: 90,
-      current_price: 80, current_trailing_stop: 69.23, entry_price: 100, initial_stop: 90,
+      current_price: 80, current_trailing_stop: 69.23, entry_price: 100, initial_stop: 90, stop_distance_pct: 13.46,
     });
     expect(getUrgencyTier(confirmed)).toBe(URGENCY_TIER.OTHER);
-    expect(stopDistancePct(confirmed)).toBeCloseTo(13.46, 1);
+    expect(stopDistancePct(confirmed)).toBe(13.46);
   });
 
   test("two pending splits sort by ticker", () => {

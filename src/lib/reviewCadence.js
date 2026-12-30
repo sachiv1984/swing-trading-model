@@ -3,24 +3,21 @@
 // Reviewed Column. One helper for both views (ST-14, v9.14, BLG-SPEC-192), so
 // the two cannot drift.
 import { differenceInDays } from "date-fns";
-import { GRACE_PERIOD_DAYS } from "../constants/strategy";
 
 export const REVIEW_STALE_THRESHOLD_DAYS = 14;
 // ST-14 (BLG-BE-147, v9.11): the same predicate as the Grace Period Alert
 // trigger — 2 or fewer calendar days of grace left — not days_in_state.
 export const GRACE_SUPPRESSION_DAYS_REMAINING = 2;
 
-// True while the Grace Period Alert Zone shows the position: stored GRACE with
-// 2 or fewer days left, or (ST-14, v9.14) stored GRACE with grace_days_remaining
-// null and holding_days >= 10, the ended-grace case the Alert Zone shows as
-// "Grace period has ended". holding_days is the calendar-day count GET /positions
-// uses for grace_days_remaining, never days_in_state.
+// True while the grace view already draws attention to the position: stored GRACE with
+// 2 or fewer days left. grace_days_remaining is null once grace has ended, and the
+// grace view no longer lists that position (ST-09, BLG-SPEC-235, v9.22), so its
+// overdue review is highlighted again.
 export function isGraceAlertSuppressed(position) {
   const state = position.lifecycle_state || position.position_state;
   if (state !== "GRACE") return false;
   const daysLeft = position.grace_days_remaining;
-  if (daysLeft != null) return daysLeft <= GRACE_SUPPRESSION_DAYS_REMAINING;
-  return position.holding_days != null && position.holding_days >= GRACE_PERIOD_DAYS;
+  return daysLeft != null && daysLeft <= GRACE_SUPPRESSION_DAYS_REMAINING;
 }
 
 // AC-04: suppress the flagged/amber state when the position is already

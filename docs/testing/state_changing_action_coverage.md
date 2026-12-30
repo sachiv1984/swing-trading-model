@@ -1,8 +1,8 @@
 **Owner:** Director of Quality
 **Class:** Class 2
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-12-29 (ST-57, ST-58, EPIC-06, v9.21, BLG-QA-289, BLG-QA-236 — regenerated from a full CI run; 2 actions added; a test now keeps the call sites in step); prior — 2026-12-22 (ST-31, EPIC-05, v9.20, BLG-QA-230 — the 14 uncovered actions now Covered by `state-changing-actions.spec.js`; partial update from a targeted call log, full regeneration tracked in BLG-QA-289); prior — 2026-11-02 (ST-29, EPIC-05, v9.14, BLG-QA-237 — row 2, the Positions-page Exit modal, now Covered by `positions-exit-modal.spec.js`); prior history retained — see prior entries in version control
+**Version:** 1.4
+**Last Updated:** 2026-12-30 (ST-04, EPIC-01, v9.22, BLG-TECH-34 — Mark reviewed in the table now lives in PositionCells.js); prior — 2026-12-29 (ST-57, ST-58, EPIC-06, v9.21, BLG-QA-289, BLG-QA-236 — regenerated from a full CI run; 2 actions added; a test now keeps the call sites in step); prior — 2026-12-22 (ST-31, EPIC-05, v9.20, BLG-QA-230 — the 14 uncovered actions now Covered by `state-changing-actions.spec.js`; partial update from a targeted call log, full regeneration tracked in BLG-QA-289); prior history retained — see prior entries in version control
 **Sprint Item:** ST-24 (BLG-QA-227, EPIC-04, v9.13)
 
 ---
@@ -33,7 +33,7 @@ None. The first full run with the guard failed 20 tests in 5 specs. Every 404 wa
 | 2 | Confirm exit (Positions page Exit modal) | `POST /positions/{id}/exit` | `pages/Positions.js` → `api/base44Client.js` | Covered | `positions-exit-modal.spec.js` SC-PEM-01..02 (ST-29, BLG-QA-237, 2026-11-02) |
 | 3 | Add position (Trade Entry) | `POST /portfolio/position` | `api/base44Client.js` | Covered | `smoke-critical-paths.spec.js`, `trade-entry-system-stop.spec.js` |
 | 4 | Calculate position size | `POST /portfolio/size` | `api/base44Client.js` | Covered | `position-sizing-widget-behaviours.spec.js`, `smoke-critical-paths.spec.js` |
-| 5 | Mark reviewed (Positions table view) | `PATCH /positions/{id}/mark-reviewed` | `pages/Positions.js` | Covered | `position-review-cadence-nudge.spec.js` SC-RCN-06 |
+| 5 | Mark reviewed (Positions table view) | `PATCH /positions/{id}/mark-reviewed` | `components/positions/PositionCells.js` | Covered | `position-review-cadence-nudge.spec.js` SC-RCN-06 |
 | 6 | Mark reviewed (position card, grid view) | `PATCH /positions/{id}/mark-reviewed` | `components/positions/PositionCard.js` | Covered | `state-changing-actions.spec.js` SC-SCA-01 (ST-31, BLG-QA-230, 2026-12-22) |
 | 7 | Save position note | `PATCH /positions/{id}/note` | `pages/Positions.js` → `api/base44Client.js` | Covered | `state-changing-actions.spec.js` SC-SCA-02 / SC-SCA-03 (ST-31, BLG-QA-230, 2026-12-22) |
 | 8 | Save position tags | `PATCH /positions/{id}/tags` | `pages/Positions.js` → `api/base44Client.js` | Covered | `state-changing-actions.spec.js` SC-SCA-02 / SC-SCA-03 (ST-31, BLG-QA-230, 2026-12-22) |

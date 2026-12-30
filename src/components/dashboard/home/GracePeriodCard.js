@@ -12,7 +12,7 @@ export default function GracePeriodCard() {
   // definition, and the Risk Dashboard grace panel's "next ends" text from the
   // smallest grace_days_remaining. The old line read grace_end_date, which no
   // endpoint returns, so it always said "No expiry date set".
-  const gracePositions = positions.filter(isInGrace);
+  const gracePositions = positions.filter((p) => p.status !== "closed" && isInGrace(p));
   const nextEnds = nextEndsText(minGraceDaysRemaining(gracePositions));
 
   return (

@@ -14,7 +14,7 @@ Two kinds of finding:
                  stop formula the rules do not use ("High − N×ATR"; the §7.2
                  stop is measured from the current price).
   LITERAL        in the pages named by ST-21 AC 1 (TradeEntry.js, Settings.js,
-                 Positions.js, SignalContextPanel.js): a §11 number written as
+                 Positions.js and its four modules, SignalContextPanel.js): a §11 number written as
                  a literal in strategy text instead of read from the constants
                  module.
 
@@ -57,6 +57,11 @@ LITERAL_PAGES = (
     SRC / "pages" / "TradeEntry.js",
     SRC / "pages" / "Settings.js",
     SRC / "pages" / "Positions.js",
+    # Split out of Positions.js (ST-04, BLG-TECH-34, v9.22).
+    SRC / "components" / "positions" / "PositionCells.js",
+    SRC / "components" / "positions" / "PositionsDecisionTable.js",
+    SRC / "components" / "positions" / "PositionsWarningStrip.js",
+    SRC / "components" / "positions" / "TrailStopModal.js",
     SRC / "components" / "trades" / "SignalContextPanel.js",
 )
 

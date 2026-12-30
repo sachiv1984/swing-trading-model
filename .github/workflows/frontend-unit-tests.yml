@@ -11,6 +11,10 @@ name: Frontend Unit Tests
 # Jest config for module paths) are in the path list too, because a change to
 # any of them can break the tests without touching src/**.
 # Dependencies install with `npm ci` from the committed lockfile.
+#
+# ST-17 (BLG-TECH-35, EPIC-01, v9.22): the page-size job names each file under
+# src/pages/ or src/components/ over 1,000 lines as a warning. It never fails. The unit-tests
+# job also fails on a direct read of grace_period (check_grace_predicate_lint.mjs).
 
 on:
   workflow_dispatch: {}
@@ -21,6 +25,9 @@ on:
       - 'package-lock.json'
       - '.npmrc'
       - 'jsconfig.json'
+      - 'scripts/check_page_size.py'
+      - 'scripts/check_grace_predicate_lint.mjs'
+      - 'eslint.config.mjs'
       - '.github/workflows/frontend-unit-tests.yml'
   push:
     branches:
@@ -32,6 +39,9 @@ on:
       - 'package-lock.json'
       - '.npmrc'
       - 'jsconfig.json'
+      - 'scripts/check_page_size.py'
+      - 'scripts/check_grace_predicate_lint.mjs'
+      - 'eslint.config.mjs'
       - '.github/workflows/frontend-unit-tests.yml'
 
 permissions:
@@ -60,3 +70,18 @@ jobs:
       # the job fails instead of passing on zero tests.
       - name: Run unit tests
         run: CI=true npm test -- --watchAll=false
+
+      - name: No direct reads of grace_period
+        run: node scripts/check_grace_predicate_lint.mjs
+
+  page-size:
+    name: Page size warning (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Warn about page and component files over 1,000 lines
+        run: python3 scripts/check_page_size.py

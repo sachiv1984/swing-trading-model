@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { PauseCircle } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../ui/tooltip";
 import { formatCurrency } from "../../lib/format";
+import { isInGrace, isPastGrace } from "../../lib/positionUrgency";
 import { ATR_PERIOD_DAYS, PROFIT_ATR_MULTIPLIER } from "../../constants/strategy";
 
 function formatMultiplier(m) {
@@ -42,7 +43,7 @@ export function stopProvenanceText(position, currency) {
 // of ATR. Spec: positions.md §Frozen Stop Indicator. In grace the stop is frozen by
 // rule (§6.3), which the tooltip's grace line already says, so nothing extra shows.
 export function isStopFrozen(position) {
-  return Boolean(position?.stop_frozen_reason) && !position?.grace_period;
+  return Boolean(position?.stop_frozen_reason) && isPastGrace(position);
 }
 
 export function StopFrozenIndicator() {
@@ -106,7 +107,7 @@ function StopDetailsContent({ position, currency }) {
       {isStopFrozen(position) && (
         <p>Not updated at the last recalculation because ATR was unavailable. The stop stays at its current level until ATR returns.</p>
       )}
-      {position?.grace_period && <p>Grace period: the stop is tracked but not enforced (§6.3).</p>}
+      {isInGrace(position) && <p>Grace period: the stop is tracked but not enforced (§6.3).</p>}
     </>
   );
 }

@@ -31,7 +31,7 @@ const { stubPositionsPage, DECISION_FIXTURES } = require('./fixtures/positions-t
 const PHONE = { width: 390, height: 844 };
 // Same fixtures as SC-POSDF (ST-01), so the expected order matches the table's.
 const { ALL } = DECISION_FIXTURES;
-const URGENCY_ORDER = ['RISK', 'BRCH', 'NEAR', 'WARN', 'OTHR', 'GRCB'];
+const URGENCY_ORDER = ['RISK', 'BRCH', 'NEAR', 'GRCB', 'WARN', 'OTHR'];
 
 async function gotoCards(page, { positions = ALL, hash = '/#/Positions' } = {}) {
   await page.setViewportSize(PHONE);
@@ -94,7 +94,7 @@ test.describe('Positions decision cards on narrow screens (ST-02, BLG-FE-261)', 
     for (const label of ['Price', 'Stop', 'To stop']) {
       await expect(near.locator('dt', { hasText: new RegExp(`^${label}$`) })).toHaveCount(1);
     }
-    await expect(near.getByTestId('stop-distance')).toHaveText('0.4R · 3.8%');
+    await expect(near.getByTestId('stop-distance')).toHaveText('0.4R · 3.9%');
     await expect(near.getByTestId('stop-distance')).toHaveClass(/text-app-negative/);
     await expect(near.getByTestId('stop-value')).toBeVisible();
     await expect(near).toContainText('+4.0%');
@@ -111,7 +111,7 @@ test.describe('Positions decision cards on narrow screens (ST-02, BLG-FE-261)', 
       expect(box.x + box.width).toBeLessThanOrEqual(toStopBox.x);
     }
     await expect(near.getByTestId('action-needed')).toHaveText('Near stop');
-    await expect(card(page, 'GRCB').getByTestId('action-needed')).toHaveText('Grace ends today');
+    await expect(card(page, 'GRCB').getByTestId('action-needed')).toHaveText('Grace ends today: price at or below stop');
     await expect(card(page, 'GRCB').getByTestId('stop-distance')).toHaveText('Not enforced (grace)');
     await expect(card(page, 'OTHR').getByTestId('action-needed')).toHaveText('—');
   });

@@ -641,6 +641,14 @@ _DISCLAIMER = (
     "professional advice before submitting any tax return."
 )
 
+# Also shown on the Tax Year page (SHARE_MATCHING_NOTE in ReportViews.js); a test
+# keeps the two the same (reports.md §Disclaimer Banner; ST-02, v9.22, BLG-FE-366).
+_SHARE_MATCHING_NOTE = (
+    "Each trade's profit is worked out on its own. HMRC's same-day, 30-day and "
+    "share-pooling rules are not applied, so your gains for Capital Gains Tax may "
+    "differ. This does not matter for shares held in an ISA."
+)
+
 
 def build_tax_year_pdf(report_data: dict) -> bytes:
     """
@@ -803,6 +811,8 @@ def build_tax_year_pdf(report_data: dict) -> bytes:
         "Disclaimer", parent=styles["Normal"], fontSize=7, textColor=colors.grey
     )
     story.append(Paragraph(_DISCLAIMER.replace("&", "&amp;"), disclaimer_style))
+    story.append(Spacer(1, 2 * mm))
+    story.append(Paragraph(_SHARE_MATCHING_NOTE, disclaimer_style))
 
     doc.build(story)
     return buffer.getvalue()
@@ -812,11 +822,11 @@ def build_tax_year_csv(report_data: dict) -> str:
     """
     Render a tax-year P&L report dict as a CSV string.
 
-    Structure per spec reports_endpoints.md v0.3:
-      - Section 1: 5-row metadata block (key/value pairs)
-      - Row 6: blank
-      - Row 7: column header row (17 columns)
-      - Rows 8+: trade data rows
+    Structure per spec reports_endpoints.md v0.25:
+      - Section 1: 6-row metadata block (key/value pairs)
+      - Row 7: blank
+      - Row 8: column header row (18 columns)
+      - Rows 9+: trade data rows
 
     Args:
         report_data: Dict returned by get_tax_year_report().
@@ -829,12 +839,13 @@ def build_tax_year_csv(report_data: dict) -> str:
 
     summary = report_data["summary"]
 
-    # Section 1 — Metadata (5 rows)
+    # Section 1 — Metadata (6 rows)
     writer.writerow(["Tax Year", report_data["tax_year_label"]])
     writer.writerow(["Generated At", report_data["generated_at"]])
     writer.writerow(["Total Realised P&L (GBP)", summary["total_realised_pnl"]])
     writer.writerow(["Total Closed Trades", summary["total_closed_trades"]])
     writer.writerow(["Win Rate (%)", summary["win_rate"]])
+    writer.writerow(["Share Matching", _SHARE_MATCHING_NOTE])
 
     # Blank row
     writer.writerow([])

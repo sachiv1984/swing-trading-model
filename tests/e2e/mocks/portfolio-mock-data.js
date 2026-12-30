@@ -405,15 +405,36 @@ const TD_10 = {
 // ---------------------------------------------------------------------------
 
 // SC-RD-16: PAPA at entry=20, stop=14, shares=100 → 21.0% projected
+// Shape and derived figures follow calculate_prospective_heat (portfolio_service.py):
+// risk = (entry − stop) × shares / fx; increase = prospective − current. The panel sends
+// market US for a ticker with no .L, so the rate is not 1.
 const PROSPECTIVE_HEAT_TD10_ABOVE_20 = {
-  projected_heat_percent: 21.0,
-  added_risk_gbp: 600.0,
+  status: 'ok',
+  data: {
+    valid: true,
+    current_heat_percent: 15.0,
+    prospective_heat_percent: 21.0,
+    incremental_heat_percent: 6.0,
+    prospective_risk_gbp: 480.0,
+    portfolio_value_gbp: 8000.0,
+    ticker: 'PAPA',
+    fx_rate_used: 1.25,
+  },
 };
 
 // SC-RD-18: Any valid inputs with current heat 9.0% → 12.0% projected
 const PROSPECTIVE_HEAT_GENERIC = {
-  projected_heat_percent: 12.0,
-  added_risk_gbp: 300.0,
+  status: 'ok',
+  data: {
+    valid: true,
+    current_heat_percent: 9.0,
+    prospective_heat_percent: 12.0,
+    incremental_heat_percent: 3.0,
+    prospective_risk_gbp: 240.0,
+    portfolio_value_gbp: 8000.0,
+    ticker: 'QRST',
+    fx_rate_used: 1.25,
+  },
 };
 
 // ---------------------------------------------------------------------------

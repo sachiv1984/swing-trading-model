@@ -12,8 +12,8 @@
  *   SC-RCN-05  Table View — flag suppressed when portfolio drawdown threshold is breached (AC-04)
  *   SC-RCN-06  Table View — clicking "Mark Reviewed" fires PATCH /positions/{id}/mark-reviewed
  *   SC-RCN-07  Grid View — Last Reviewed row shown in card footer with the same text/flag logic
- *   SC-RCN-09  Table and Grid — flag suppressed for stored GRACE with grace_days_remaining null and
- *              holding_days >= 10, the ended-grace case the Alert Zone shows (v9.14 ST-14, BLG-SPEC-192)
+ *   SC-RCN-09  Table and Grid — flagged for stored GRACE with grace_days_remaining null: grace has ended
+ *              and the grace view no longer lists it (v9.22 ST-09, BLG-SPEC-235; was suppressed in v9.14)
  *   SC-RCN-10  Table and Grid — the same position with position_state LOSING is flagged (v9.14 ST-14)
  *
  * Infrastructure: Playwright page.route() network interception. No live backend.
@@ -292,15 +292,10 @@ async function gridLastReviewedText(page, pos) {
   return gridText;
 }
 
-test('SC-RCN-09: stored GRACE with grace ended (grace_days_remaining null, holding_days 11) is not flagged, table and grid', async ({ page }) => {
+test('SC-RCN-09: stored GRACE with grace ended (grace_days_remaining null, holding_days 11) is flagged, table and grid', async ({ page }) => {
   const pos = endedGracePosition();
-  const tableText = await lastReviewedTexts(page, pos);
-  await expect(tableText).not.toHaveClass(/text-amber-700/);
-  await expect(tableText).toHaveClass(/text-slate-600/);
-
-  const gridText = await gridLastReviewedText(page, pos);
-  await expect(gridText).not.toHaveClass(/text-amber-700/);
-  await expect(gridText).toHaveClass(/text-slate-600/);
+  await expect(await lastReviewedTexts(page, pos)).toHaveClass(/text-amber-700/);
+  await expect(await gridLastReviewedText(page, pos)).toHaveClass(/text-amber-700/);
 });
 
 test('SC-RCN-10: the same position with position_state LOSING is flagged, table and grid', async ({ page }) => {

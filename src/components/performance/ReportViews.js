@@ -22,6 +22,11 @@ import ExitConditionBreakdownCard from "../reports/ExitConditionBreakdownCard";
 import { motion } from "framer-motion";
 import SortableHeader, { sortState } from "../ui/SortableHeader";
 
+// The same words as _SHARE_MATCHING_NOTE in reports_service.py, which the PDF and
+// CSV carry; tests/test_tax_year_share_matching_note.py compares them.
+const SHARE_MATCHING_NOTE =
+  "Each trade's profit is worked out on its own. HMRC's same-day, 30-day and share-pooling rules are not applied, so your gains for Capital Gains Tax may differ. This does not matter for shares held in an ISA.";
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 // ST-30 (BLG-SPEC-203, v9.18, reports.md v0.28 §Unrealised P&L Card): the live
@@ -158,11 +163,14 @@ export function TaxYearReport({ onViewMonthly }) {
       {/* Disclaimer Banner */}
       <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
         <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" />
-        <p className="text-sm text-amber-800 dark:text-amber-200">
-          This report is provided for user reference only. It is not a substitute for qualified tax
-          advice. Users are responsible for verifying figures against their broker records and obtaining
-          appropriate professional advice before submitting any tax return.
-        </p>
+        <div className="space-y-2 text-sm text-amber-800 dark:text-amber-200">
+          <p>
+            This report is provided for user reference only. It is not a substitute for qualified tax
+            advice. Users are responsible for verifying figures against their broker records and obtaining
+            appropriate professional advice before submitting any tax return.
+          </p>
+          <p data-testid="tax-share-matching-note">{SHARE_MATCHING_NOTE}</p>
+        </div>
       </div>
 
       {/* Year Selector + Download buttons */}

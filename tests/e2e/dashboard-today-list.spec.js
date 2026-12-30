@@ -4,6 +4,7 @@
  * Spec: docs/specs/frontend/pages/dashboard.md v4.0 §1B (TL-01..TL-29); TL-30 (v4.4); TL-31 (v4.8, ST-17);
  *       TL-32..TL-34 and the Split to confirm group in TL-02/15/24/26 (v4.14, ST-32, EPIC-05, v9.19, BLG-BE-231)
  *       SC-TL-35..38: the Month-end rebalance group (v4.16, ST-01, EPIC-01, v9.21, BLG-FEAT-105)
+ *       SC-TL-39/40: an answer without the expected shape is a failed source (ST-15, EPIC-01, v9.22, BLG-FE-280)
  * Design brief: docs/design/2026-11-03__release-v9.15/site-structure-phase1/decision_record.md §2.2
  *
  * Every scenario runs in the dark and the light theme. TL-09 and TL-10 (Stops moved) were added by
@@ -399,6 +400,28 @@ for (const theme of ['dark', 'light']) {
       await expect(page.getByTestId('today-error-stops')).toContainText("Couldn't load Stops moved.");
       await expect(page.getByTestId('today-error-regime')).toContainText("Couldn't load Market regime.");
       await expect(group(page, 'signals')).toContainText('SIG');
+    });
+
+    test(`SC-TL-39 (${theme}): an answer that is not a list is a failed source, not a quiet day`, async ({ page }) => {
+      const counts = await mockSources(page, { positions: { body: {} } });
+      await gotoDashboard(page);
+      for (const [g, name] of [['splits', 'Split to confirm'], ['exits', 'Exits due'], ['rebalance', 'Month-end rebalance'], ['grace', 'Grace ends today'], ['stops', 'Stops moved']]) {
+        await expect(page.getByTestId(`today-error-${g}`)).toContainText(`Couldn't load ${name}.`, { timeout: 15000 });
+      }
+      await expect(page.getByTestId('today-quiet')).toHaveCount(0);
+      await expect(page.getByTestId('today-error-regime')).toHaveCount(0);
+      const before = counts.positions;
+      await page.getByTestId('today-error-exits').getByRole('button', { name: 'Retry' }).click();
+      await expect.poll(() => counts.positions).toBeGreaterThan(before);
+    });
+
+    test(`SC-TL-40 (${theme}): GET /signals and GET /market/status without their expected shape are failed sources`, async ({ page }) => {
+      await mockSources(page, { market: { body: {} }, signals: { body: {} } });
+      await gotoDashboard(page);
+      await expect(page.getByTestId('today-error-signals')).toContainText("Couldn't load New signals.", { timeout: 15000 });
+      await expect(page.getByTestId('today-error-regime')).toContainText("Couldn't load Market regime.");
+      await expect(page.getByTestId('today-quiet')).toHaveCount(0);
+      await expect(page.getByTestId('today-error-exits')).toHaveCount(0);
     });
 
     test(`SC-TL-27 (${theme}): at 375px the groups stack full width in order`, async ({ page }) => {

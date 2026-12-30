@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.23
-**Last Updated:** 2026-12-29 (v9.22 design gate — §1B Stops moved rules and TL-09 match how moves are recorded; Recent Activity empty copy); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Card 4: removed in v9.15; unknown-regime text states the ruling in force); prior — 2026-12-29 (BLG-FE-376 — §5: heading lines); prior history retained — see prior entries in version control
+**Version:** 4.24
+**Last Updated:** 2026-12-30 (ST-05, EPIC-01, v9.22, PR #2641 review — the STOP REACHED pill is `#C2410C`); prior — 2026-12-29 (v9.22 design gate — §1B Stops moved rules and TL-09 match how moves are recorded; Recent Activity empty copy); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Card 4: removed in v9.15; unknown-regime text states the ruling in force); prior history retained — see prior entries in version control
 **Design Source (v4.23 additions):** docs/design/2026-12-29__release-v9.22/today-list-copy/decision_record.md, docs/design/2026-12-29__release-v9.22/colour-and-labels/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
@@ -63,7 +63,7 @@ The list has seven groups, always in this order *(v4.9: Split to confirm added a
 |-------|-------|-------------|------|------------|------|
 | 1 | **Market regime** | `GET /market/status` (as Card 4 today) | One row per market: "US (SPY)" and "UK (FTSE)", with the regime badge RISK-ON ✓, RISK-OFF ✗ or UNKNOWN ? (the v3.10 unknown state, its accessible description and tooltip unchanged) | US, then UK | Row links to `/Signals` |
 | 2 | **Split to confirm** *(v4.9, ST-32, BLG-BE-231)* | `GET /positions`: open positions with `split_pending` not null (the shared `isSplitPending`, `src/lib/exitCondition.js`) | Ticker · "{ratio_label} split on {effective_date} — stop paused" · "Review split" link. `effective_date` reads `d MMM yyyy` (e.g. "14 Dec 2026"), as Positions shows it (v4.14, Head of UX & Design ruling 2026-12-14) | A–Z by ticker | "Review split" → `/Positions?split={position_id}` (`positions.md` §Split Deep Link), `aria-label="Review split for {TICKER}"`, `data-testid="today-split-{ticker}"` |
-| 3 | **Exits due** | `GET /positions`, filtered by the shared `getExitCondition` predicate (`positions.md` §Exit Dialog Pre-Selection and Deep Link): a post-grace stop breach or `risk_off_exit` | Ticker · reason pill ("RISK OFF" `#1E40AF` or "STOP REACHED" `#EA580C`, existing pills) · "Review exit" link | Risk-off first, then stop reached (the predicate's own precedence); A–Z by ticker within each | "Review exit" → `/Positions?exit={position_id}`, `aria-label="Review exit for {TICKER}"` |
+| 3 | **Exits due** | `GET /positions`, filtered by the shared `getExitCondition` predicate (`positions.md` §Exit Dialog Pre-Selection and Deep Link): a post-grace stop breach or `risk_off_exit` | Ticker · reason pill ("RISK OFF" `#1E40AF` or "STOP REACHED" `#C2410C`, existing pills) · "Review exit" link | Risk-off first, then stop reached (the predicate's own precedence); A–Z by ticker within each | "Review exit" → `/Positions?exit={position_id}`, `aria-label="Review exit for {TICKER}"` |
 | 4 | **Month-end rebalance** *(v4.16)* | `GET /positions`: open positions for which `isOutsideRanking` holds (`positions.md` §Month-End Ranking) with `trading_days_to_rebalance ≤ 2` and a non-null ranking | One row: "Month-end rebalance on {d MMM}: {N} holding{s} outside the ranking". When the counted holdings' `next_rebalance_date` values differ: "on {d MMM} (UK) and {d MMM} (US)". When `ranking_run_date` is before the previous trading day, " (ranking from {d MMM})" is added | One row | Row links to `/Positions`; its accessible name is its visible text *(v4.17)*, `data-testid="today-item-rebalance"` |
 | 5 | **Grace ends today** | `GET /positions`: open positions in grace with `grace_days_remaining = 1` (Day 10 of 10, `positions.md` §Grace Period Alert Zone day convention) | Ticker · "Grace ends today — the trailing stop applies from the next session" | A–Z by ticker | Row links to `/Positions?position={position_id}` |
 | 6 | **Stops moved** | `GET /positions` field `stop_last_moved_date` and `previous_stop` (read-only). Listed when the date (UTC) is today or the previous weekday, `previous_stop` is set and the current stop is above it *(v4.23, ST-12)* | Ticker · "Stop moved from {previous} to {current}" in the position's native currency | A–Z by ticker | Row links to `/Positions?position={position_id}` |
@@ -213,7 +213,7 @@ Design source: `docs/design/2026-07-15__release-v7.2/dashboard-briefing-hierarch
 - **Placement:** full-width row inside the Morning Briefing section, above the five-card grid (first in the mobile stack). The grid layout is unchanged.
 - **Container:** `DashboardCard` styling with a 4px left border, orange-600 `#EA580C` (existing breach colour); `data-testid="exit-conditions-card"`.
 - **Header:** "Exit Conditions Met" + count. **Sub-line:** "These positions meet a strategy exit condition. Nothing is exited automatically."
-- **Rows (max 5):** ticker · reason pill ("RISK OFF" `#1E40AF`, or "STOP REACHED" `#EA580C`, existing pill styles) · "Review exit" link → `/#/Positions?exit={position_id}` (`aria-label="Review exit for {TICKER}"`). Overflow: "+N more" → `/#/Positions`.
+- **Rows (max 5):** ticker · reason pill ("RISK OFF" `#1E40AF`, or "STOP REACHED" `#C2410C`, existing pill styles) · "Review exit" link → `/#/Positions?exit={position_id}` (`aria-label="Review exit for {TICKER}"`). Overflow: "+N more" → `/#/Positions`.
 - **§13:** display-only. All copy must pass `scripts/check_ui_copy_forbidden_phrases.py`.
 - **Observation (not changed here):** the Cards table below names a "Positions to Act On" card. The shipped card is "Positions to Watch" (`ExitZoneCard.js`, grace-period alerts). This pre-existing drift is outside this row's scope.
 
@@ -696,6 +696,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.24 | 2026-12-30 | (ST-05, PR #2641 review) STOP REACHED pill `#EA580C` → `#C2410C`: white text goes from 3.56:1 to 5.18:1 (AA needs 4.5:1). The card's left border keeps `#EA580C`. |
 | 4.23 | 2026-12-29 | v9.22 design gate. (ST-12) §1B Stops moved: both recompute paths and the today-or-previous-weekday window; TL-09 to match; DEV-EPIC04-ST10-01 resolved. §4 Card 5 and §4A: no stop entries; empty copy "Trades you close will appear here." (ST-33) Card labels are secondary text |
 | 4.22 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): §Card 4 marked as removed in v9.15. Its unknown-regime text states the ruling in force; the branches not chosen are gone. No UI change. |
 | 4.21 | 2026-12-29 | BLG-FE-376 (user report): §5 — a `# ` heading line in the same texts shows as bold without its marks. |

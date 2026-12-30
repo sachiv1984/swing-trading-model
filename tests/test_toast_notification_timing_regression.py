@@ -53,7 +53,7 @@ class TestErrorToastsCarryDuration8000:
         ("hooks/useWatchlistModal.js", "Failed to keep"),
         # ("pages/Positions.js", "Failed to update stop. ...") was removed with the
         # Trail Stop apply action: the modal is read-only since ST-10 (BLG-BE-159, v9.12).
-        ("pages/Positions.js", "Failed to mark position as reviewed. Please try again."),
+        ("components/positions/PositionCells.js", "Failed to mark position as reviewed. Please try again."),
         ("pages/Settings.js", "Please fix the errors below before saving"),
         ("pages/Settings.js", "Failed to save settings"),
         ("pages/Signals.js", "Failed to add to watchlist"),

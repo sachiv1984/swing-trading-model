@@ -117,7 +117,7 @@ export default function RiskDashboard() {
           <SectorRegimeTrend />
 
           {/* Prospective Heat Calculator — manages its own error state */}
-          <ProspectiveHeatPanel currentHeat={heatPercent} />
+          <ProspectiveHeatPanel />
         </div>
       )}
     </div>

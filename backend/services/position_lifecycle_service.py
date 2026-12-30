@@ -40,6 +40,12 @@ from utils.position_lifecycle_states import EXIT_ZONE, PROFITABLE, LOSING, GRACE
 # strategy_rules.md §6.2 / §11: grace is 10 calendar days (days 0-9).
 GRACE_PERIOD_DAYS = 10
 
+# ST-16 (BLG-SPEC-239, v9.22; the user, 2026-12-29): the EXIT ZONE badge starts at
+# a fixed 2R, whatever R target the linked trade plan has. The strategy sets no
+# profit target, so this is a display marker, not a strategy rule, and must mean
+# the same on every position. positions.md §Position Lifecycle State Badge.
+EXIT_ZONE_R_MULTIPLE = 2
+
 # lifecycle_reason value, set only when the state is UNKNOWN (ST-12).
 # ST-11 (v9.10) removed "flat_after_grace": §9 has no neutral post-grace zone.
 REASON_MISSING_DATA = "missing_data"
@@ -209,11 +215,12 @@ def classify_position(position: dict) -> Tuple[str, Optional[str]]:
     if current_price <= entry_price:
         return LOSING, None
 
-    # EXIT ZONE: a PROFITABLE position at or beyond entry + 2R (needs initial_stop).
+    # EXIT ZONE: a PROFITABLE position at or beyond entry + EXIT_ZONE_R_MULTIPLE × R
+    # (needs initial_stop).
     initial_stop = position.get("initial_stop")
     if initial_stop:
         r_value = entry_price - float(initial_stop)
-        if r_value > 0 and current_price >= entry_price + 2 * r_value:
+        if r_value > 0 and current_price >= entry_price + EXIT_ZONE_R_MULTIPLE * r_value:
             return EXIT_ZONE, None
 
     return PROFITABLE, None

@@ -5,7 +5,8 @@ import { CheckCircle2, XCircle, Loader2, AlertTriangle } from "lucide-react";
 import StatusBadge from "../ui/StatusBadge";
 import { cn } from "../../lib/utils";
 import { formatCurrency, currencyForMarket } from "../../lib/format";
-import { getExitCondition, isSplitPending } from "../../lib/exitCondition";
+import { getExitCondition } from "../../lib/exitCondition";
+import { isGraceAtOrBelowStop } from "../../lib/positionUrgency";
 
 const IN_GRACE_BREACH = "In grace: stop not enforced";
 
@@ -40,11 +41,7 @@ export default function MonitorModal({
     const { riskOff, stopBreach } = getExitCondition(position);
     if (riskOff) return { status: "exit", reason: "Market risk off" };
     if (stopBreach) return { status: "exit", reason: "Stop price hit" };
-    const stop = Number(position.current_trailing_stop);
-    const price = Number(position.current_price);
-    if (position.grace_period === true && !isSplitPending(position) && stop > 0 && price > 0 && price <= stop) {
-      return { status: "hold", reason: IN_GRACE_BREACH };
-    }
+    if (isGraceAtOrBelowStop(position)) return { status: "hold", reason: IN_GRACE_BREACH };
     return { status: "hold", reason: "Position OK" };
   };
 

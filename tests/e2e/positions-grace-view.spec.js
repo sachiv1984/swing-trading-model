@@ -8,8 +8,8 @@
  * AC (stage4_backlog_slice.md#ST-04): grace detail renders in one component on
  * one page; the other surfaces link to it.
  *
- *   SC-POSGV-01  GracePeriodView lists every in-grace position (not only ≤ 2 days left),
- *                plus an alert whose grace has just ended (0 days), ordered by
+ *   SC-POSGV-01  GracePeriodView lists exactly the positions in grace (not only ≤ 2 days
+ *                left; an alert whose grace has ended is dropped, ST-09 v9.22), ordered by
  *                grace_days_remaining then ticker, with the day label, body sentence,
  *                trade plan block or "No trade plan linked." and View Trade Plan. Since
  *                ST-30 (v9.20) the page asks for ?all=true, so a row with more than 2
@@ -27,6 +27,8 @@
  *                Plan; one with 5 days left and no plan shows "No trade plan linked."
  *   SC-POSGV-10  (v9.20 ST-30, code review) After an exit the grace alerts are fetched again, so the
  *                closed position leaves the grace view at once, not after the 60 s cache
+ *   SC-POSGV-11  (v9.22 ST-13) Card 3 ignores a closed position and equals the grace view's rows
+ *   SC-POSGV-12  (v9.22 ST-08) Two in-grace positions with one ticker have their own rows
  *
  * Mock layer: page.route(). HashRouter: navigate with '/#/…'.
  */
@@ -45,8 +47,8 @@ const inGrace = (id, ticker, days) => makePosition({
   id, ticker, grace_period: true, grace_days_remaining: days, holding_days: 10 - days,
   lifecycle_state: 'GRACE', position_state: 'GRACE',
 });
-// Expected order: EEEE (0, alert only: grace has just ended), BBBB (1), CCCC (1),
-// DDDD (2), AAAA (6); OTHR is not in grace.
+// Expected order: BBBB (1), CCCC (1), DDDD (2), AAAA (6); OTHR is not in grace, and
+// EEEE is an alert only: its grace has ended, so it is not listed.
 const POSITIONS = [
   inGrace('pos-a', 'AAAA', 6),
   inGrace('pos-c', 'CCCC', 1),
@@ -99,48 +101,45 @@ test.describe('Single grace view (ST-04, BLG-FE-257)', () => {
     const view = await gotoGraceView(page);
     const tickers = await view.locator('[data-testid^="grace-row-"]').evaluateAll(
       (els) => els.filter((el) => el.tagName === 'LI').map((el) => el.getAttribute('data-testid').replace('grace-row-', '')));
-    expect(tickers).toEqual(['EEEE', 'BBBB', 'CCCC', 'DDDD', 'AAAA']);
+    expect(tickers).toEqual(['pos-b', 'pos-c', 'pos-d', 'pos-a']);
 
-    const e = view.getByTestId('grace-row-EEEE');
-    await expect(e.getByTestId('grace-alert-day-label')).toHaveText('Day 10 of 10');
-    await expect(e).toContainText('Grace period has ended. Your position will transition to LOSING or PROFITABLE on next refresh.');
-
-    const b = view.getByTestId('grace-row-BBBB');
+    const b = view.getByTestId('grace-row-pos-b');
     await expect(b.getByTestId('grace-alert-day-label')).toHaveText('Day 10 of 10');
-    await expect(b).toContainText('Your grace period ends in 1 day. Review your original thesis before the window closes.');
+    await expect(b).toContainText('Your grace period ends today. The trailing stop applies from the next session.');
     await expect(b.getByTestId('grace-row-plan')).toContainText('Breakout over the 50-day high');
     await expect(b.getByTestId('grace-row-plan')).toContainText('R-target: 3R');
     await expect(b.getByRole('link', { name: /View Trade Plan/ })).toHaveAttribute('href', '#/TradePlan?edit=tp-9&ticker=BBBB');
 
-    await expect(view.getByTestId('grace-row-DDDD')).toContainText('No trade plan linked.');
+    const d = view.getByTestId('grace-row-pos-d');
+    await expect(d).toContainText('Your grace period ends in 1 day. Review your original thesis before the window closes.');
+    await expect(d).toContainText('No trade plan linked.');
 
     // More than 2 days left: since ST-30 (?all=true) the row has its plan line.
-    const a = view.getByTestId('grace-row-AAAA');
+    const a = view.getByTestId('grace-row-pos-a');
     await expect(a.getByTestId('grace-alert-day-label')).toHaveText('Day 5 of 10');
+    await expect(a).toContainText('Your grace period ends in 5 days.');
     await expect(a.getByTestId('grace-row-plan')).toContainText('Base breakout on volume');
     await expect(a.getByRole('link', { name: /View Trade Plan/ })).toHaveAttribute('href', '#/TradePlan?edit=tp-4&ticker=AAAA');
-    await expect(view.getByTestId('grace-row-OTHR')).toHaveCount(0);
+    await expect(view.getByTestId('grace-row-pos-oth')).toHaveCount(0);
 
-    // The strip counts the five rows: the four in-grace positions plus the alert
-    // whose grace has just ended (EEEE). The Risk Dashboard counts grace_period
-    // positions only, so it reads 4 (SC-POSGV-06; BLG-SPEC-235).
-    await expect(page.getByTestId('warning-entry-grace').getByTestId('warning-summary')).toHaveText(/^5 positions in grace · next ends /);
+    // The strip counts the four rows, as the Risk Dashboard panel does (SC-POSGV-06).
+    await expect(page.getByTestId('warning-entry-grace').getByTestId('warning-summary')).toHaveText(/^4 positions in grace · next ends /);
   });
 
   test('SC-POSGV-02 — ≤ 2 days left keeps the amber accent; more is neutral', async ({ page }) => {
     const view = await gotoGraceView(page);
-    for (const t of ['BBBB', 'CCCC', 'DDDD']) {
+    for (const t of ['pos-b', 'pos-c', 'pos-d']) {
       await expect(view.getByTestId(`grace-row-${t}`)).toHaveClass(/border-l-amber-500/);
       await expect(view.getByTestId(`grace-row-${t}`).getByTestId('grace-alert-day-label')).toHaveClass(/text-app-warning/);
     }
-    await expect(view.getByTestId('grace-row-AAAA')).not.toHaveClass(/border-l-amber-500/);
-    await expect(view.getByTestId('grace-row-AAAA').getByTestId('grace-alert-day-label')).toHaveClass(/text-app-muted/);
+    await expect(view.getByTestId('grace-row-pos-a')).not.toHaveClass(/border-l-amber-500/);
+    await expect(view.getByTestId('grace-row-pos-a').getByTestId('grace-alert-day-label')).toHaveClass(/text-app-muted/);
   });
 
   test('SC-POSGV-03 — no dismiss; an old dismiss key hides nothing', async ({ page }) => {
     await page.addInitScript(() => window.sessionStorage.setItem('grace_alert_dismissed_pos-b', '1'));
     const view = await gotoGraceView(page);
-    await expect(view.getByTestId('grace-row-BBBB')).toBeVisible();
+    await expect(view.getByTestId('grace-row-pos-b')).toBeVisible();
     await expect(view.getByRole('button')).toHaveCount(0);
   });
 
@@ -190,7 +189,7 @@ test.describe('Single grace view (ST-04, BLG-FE-257)', () => {
     await expect(view).toBeVisible({ timeout: 10000 });
     // A retrying assertion, not a one-off count(): the cards can still be
     // rendering when the view first shows (failed once on CI, run 49245013050).
-    const inView = 5;
+    const inView = 4;
     await expect(view.getByText(DAY)).toHaveCount(inView);
     await expect(page.getByText(DAY)).toHaveCount(inView);
     // Table view, rows collapsed: still only the grace view.
@@ -243,7 +242,7 @@ test('SC-POSGV-09 — the grace view asks for every in-grace position and shows 
   expect(alertUrls.length).toBeGreaterThan(0);
   expect(alertUrls.every((u) => new URL(u).searchParams.get('all') === 'true')).toBe(true);
 
-  const p = view.getByTestId('grace-row-PLAN');
+  const p = view.getByTestId('grace-row-pos-p');
   await expect(p.getByTestId('grace-alert-day-label')).toHaveText('Day 5 of 10');
   const plan = p.getByTestId('grace-row-plan');
   await expect(plan).toContainText('Higher low after the earnings gap');
@@ -252,7 +251,7 @@ test('SC-POSGV-09 — the grace view asks for every in-grace position and shows 
   await expect(plan).toContainText('R-target: 2R');
   await expect(p.getByRole('link', { name: /View Trade Plan/ })).toHaveAttribute('href', '#/TradePlan?edit=tp-6&ticker=PLAN');
 
-  const n = view.getByTestId('grace-row-NOPL');
+  const n = view.getByTestId('grace-row-pos-n');
   await expect(n).toContainText('No trade plan linked.');
   await expect(n.getByRole('link', { name: /View Trade Plan/ })).toHaveCount(0);
 });
@@ -279,7 +278,7 @@ test('SC-POSGV-10 — an exited position leaves the grace view at once', async (
 
   await page.goto('/#/Positions?grace=open');
   const view = page.getByTestId('grace-period-view');
-  await expect(view.getByTestId('grace-row-EXIT')).toBeVisible({ timeout: 10000 });
+  await expect(view.getByTestId('grace-row-pos-x')).toBeVisible({ timeout: 10000 });
   const before = alertFetches;
 
   await page.locator('[aria-label="Table view"]').click();
@@ -290,4 +289,35 @@ test('SC-POSGV-10 — an exited position leaves the grace view at once', async (
 
   await expect.poll(() => alertFetches).toBeGreaterThan(before);
   await expect(page.getByTestId('warning-entry-grace').getByTestId('warning-summary')).toHaveText(/^1 position in grace/);
+});
+
+// ST-13 (BLG-FE-291, EPIC-01, v9.22): Card 3 counts by the grace view's rule, on open positions.
+test('SC-POSGV-11 — Card 3 ignores a closed position with a grace_end_date and equals the grace view', async ({ page }) => {
+  const positions = [
+    inGrace('pos-o', 'OPEN', 4),
+    makePosition({ id: 'pos-z', ticker: 'SHUT', status: 'closed', grace_period: true, grace_days_remaining: 1, grace_end_date: '2026-12-31' }),
+  ];
+  await stubAll(page);
+  await page.route(`${API}/positions`, (r) => r.fulfill(json(positions)));
+  await page.route(`${API}/positions?*`, (r) => r.fulfill(json(positions)));
+  await page.route(`${API}/positions/grace-period-alerts*`, (r) => r.fulfill(json({ status: 'ok', data: [] })));
+  await page.goto('/#/DashboardHome');
+  const card = page.locator('a', { has: page.getByText('In Grace Today', { exact: true }) }).first();
+  await expect(card.locator('p.text-4xl')).toHaveText('1', { timeout: 15000 });
+  await expect(card.getByTestId('dashboard-grace-next-ends')).toHaveText('Next ends in 3 days');
+  await card.click();
+  const view = page.getByTestId('grace-period-view');
+  await expect(view.locator('li')).toHaveCount(1, { timeout: 10000 });
+  await expect(view).toContainText('Your grace period ends in 3 days.');
+});
+
+// ST-08 (BLG-SPEC-234, v9.22): two positions can share a ticker.
+test('SC-POSGV-12 — two in-grace positions with one ticker have their own rows', async ({ page }) => {
+  const positions = [inGrace('pos-1', 'SAME', 3), inGrace('pos-2', 'SAME', 7)];
+  await stubAll(page);
+  await page.route(`${API}/positions`, (r) => r.fulfill(json(positions)));
+  await page.route(`${API}/positions?*`, (r) => r.fulfill(json(positions)));
+  await page.goto('/#/Positions?grace=open');
+  await expect(page.getByTestId('grace-row-pos-1').getByTestId('grace-alert-day-label')).toHaveText('Day 8 of 10', { timeout: 10000 });
+  await expect(page.getByTestId('grace-row-pos-2').getByTestId('grace-alert-day-label')).toHaveText('Day 4 of 10');
 });

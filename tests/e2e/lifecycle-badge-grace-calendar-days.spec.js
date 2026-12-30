@@ -5,7 +5,7 @@
  * Design source: docs/design/2026-10-06__release-v9.10/lifecycle-badge-grace-calendar-days/decision_record.md §5
  * Spec: docs/specs/frontend/pages/positions.md §Grace Precedence and UNKNOWN Reasons
  *
- *   SC-LBG-01  In-grace position more than 0.5 ATR below entry shows "GRACE — 4d left"
+ *   SC-LBG-01  In-grace position more than 0.5 ATR below entry shows "GRACE — Day 7 of 10"
  *              (the backend's grace-first classification is unit-tested in
  *              tests/test_position_lifecycle.py; this asserts the rendering)
  *   SC-LBG-02  GRACE tooltip and aria-label use calendar days
@@ -95,10 +95,10 @@ async function setup(page, positions, alerts = []) {
 }
 
 test.describe('ST-12 — lifecycle badge grace window in calendar days', () => {
-  test('SC-LBG-01: in-grace position below entry shows "GRACE — 4d left"', async ({ page }) => {
+  test('SC-LBG-01: in-grace position below entry shows "GRACE — Day 7 of 10"', async ({ page }) => {
     await setup(page, [makePosition()]);
     const badge = page.getByTestId('lifecycle-badge');
-    await expect(badge).toHaveText('GRACE — 4d left');
+    await expect(badge).toHaveText('GRACE — Day 7 of 10');
     await expect(page.getByTestId('lifecycle-badge').filter({ hasText: 'LOSING' })).toHaveCount(0);
   });
 
@@ -107,9 +107,9 @@ test.describe('ST-12 — lifecycle badge grace window in calendar days', () => {
     const badge = page.getByTestId('lifecycle-badge');
     await expect(badge).toHaveAttribute(
       'title',
-      'Grace period: 4 calendar days left. The stop is tracked but not enforced until the grace period ends (10 calendar days, §6).'
+      'Grace period: Day 7 of 10. The stop is tracked but not enforced until the grace period ends (10 calendar days, §6).'
     );
-    await expect(badge).toHaveAttribute('aria-label', 'Position state: GRACE, 4 calendar days of grace left');
+    await expect(badge).toHaveAttribute('aria-label', 'Position state: GRACE, Day 7 of 10');
   });
 
   test('SC-LBG-03: no "trading day" wording for the grace period', async ({ page }) => {
@@ -120,7 +120,7 @@ test.describe('ST-12 — lifecycle badge grace window in calendar days', () => {
     await setup(page, [makePosition({ grace_days_remaining: 2, days_in_state: 8, holding_days: 8 })], [alert]);
     // ST-03 (BLG-FE-262, v9.17): the grace copy sits in the warning strip's grace entry.
     await openPositionsWarning(page, 'grace');
-    await expect(page.getByText(/grace period ends in 2 days\./i)).toBeVisible();
+    await expect(page.getByText(/grace period ends in 1 day\./i)).toBeVisible();
     await expect(page.getByText(/trading day/i)).toHaveCount(0);
     await expect(page.locator('[title*="trading day" i]')).toHaveCount(0);
     await expect(page.locator('[aria-label*="trading day" i]')).toHaveCount(0);

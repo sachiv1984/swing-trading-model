@@ -138,9 +138,9 @@ export default function Research() {
   const canCalculateHeat = sigEntry !== null && sigStop !== null && sigEntry > sigStop;
 
   const { data: heatData, isError: heatError } = useQuery({
-    queryKey: ["prospective-heat", ticker, sigEntry, sigStop],
+    queryKey: ["prospective-heat", ticker, planMarket, sigEntry, sigStop],
     queryFn: async () => {
-      const params = new URLSearchParams({ ticker, shares: 1, entry_price: sigEntry, stop_price: sigStop });
+      const params = new URLSearchParams({ ticker, shares: 1, entry_price: sigEntry, stop_price: sigStop, market: planMarket });
       const r = await apiFetch(`${API_BASE}/portfolio/prospective-heat?${params}`);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const j = await r.json();

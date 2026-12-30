@@ -1,8 +1,6 @@
 // ST-19 (BLG-QA-262, EPIC-04, v9.18): table-driven unit tests for the urgency
 // order (positions.md §Decision-First Table). Each input is tried as null,
 // missing, a numeric string, a non-numeric string, 0 and a negative number.
-// Known bugs are recorded with knownFailing (src/test-utils/knownFailing.js)
-// and the backlog item that fixes them.
 import {
   URGENCY_TIER,
   NEAR_STOP_PCT,
@@ -14,14 +12,22 @@ import {
   compareByUrgency,
   stopDistanceClass,
   formatStopDistance,
+  graceDayNumber,
+  isGraceAtOrBelowStop,
+  isPastGrace,
 } from "./positionUrgency";
-import { knownFailing } from "../test-utils/knownFailing";
+import { isPostGraceStopBreach } from "./exitCondition";
 
-// A US position out of grace: GBP fields on the breach/percentage basis, native
-// fields on the R basis (current_trailing_stop = native ÷ 1.30 FX). Price is 10%
-// above the stop; stop_distance_r = (130 − 117) ÷ (120 − 110) = 1.3.
+// A US position out of grace: GBP fields for the breach test, and the server's
+// stop_distance_pct and stop_distance_r (native ÷ 1.30 FX = GBP). Unless a case sets
+// it, stop_distance_pct follows the case's price and stop, as the server's would.
+function serverPct(price, stop) {
+  const [p, s] = [Number(price), Number(stop)];
+  return p > 0 && s > 0 ? Math.round(((p - s) / p) * 10000) / 100 : null;
+}
+
 function pos(overrides = {}) {
-  return {
+  const p = {
     ticker: "AAA",
     market: "US",
     grace_period: false,
@@ -35,6 +41,7 @@ function pos(overrides = {}) {
     stop_distance_r: 1.3,
     ...overrides,
   };
+  return { stop_distance_pct: serverPct(p.current_price, p.current_trailing_stop), ...p };
 }
 
 function without(field) {
@@ -43,37 +50,27 @@ function without(field) {
   return p;
 }
 
+// ST-06 (BLG-SPEC-232, v9.22): the server's figure as sent
+// (tests/test_positions_open_r.py covers the calculation).
 describe("stopDistancePct", () => {
-  test("base case: (100 − 90) ÷ 100 × 100 = 10", () => {
-    expect(stopDistancePct(pos())).toBeCloseTo(10);
-  });
-
   test.each([
-    ["current_price", null, null],
-    ["current_price", undefined, null],
-    ["current_price", "", null],
-    ["current_price", "100", 10],
-    ["current_price", "abc", null],
-    ["current_price", 0, null],
-    ["current_price", -5, null],
-    ["current_trailing_stop", null, null],
-    ["current_trailing_stop", "", null],
-    ["current_trailing_stop", "90", 10],
-    ["current_trailing_stop", "abc", null],
-    ["current_trailing_stop", 0, null],
-    ["current_trailing_stop", -1, null],
-  ])("%s = %p → %p", (field, value, expected) => {
-    const result = stopDistancePct(pos({ [field]: value }));
-    if (expected === null) expect(result).toBeNull();
-    else expect(result).toBeCloseTo(expected);
+    [10, 10],
+    [0, 0],
+    [-2.04, -2.04],
+    [null, null],
+    [undefined, null],
+    ["10", null],
+    [NaN, null],
+  ])("stop_distance_pct = %p → %p", (value, expected) => {
+    expect(stopDistancePct(pos({ stop_distance_pct: value }))).toBe(expected);
   });
 
-  test.each([["current_price"], ["current_trailing_stop"]])("missing %s → null", (field) => {
-    expect(stopDistancePct(without(field))).toBeNull();
+  test("is never worked out from the GBP prices", () => {
+    expect(stopDistancePct(pos({ stop_distance_pct: 4.2, current_price: 100, current_trailing_stop: 90 }))).toBe(4.2);
   });
 
-  test("price below the stop is negative", () => {
-    expect(stopDistancePct(pos({ current_price: 80 }))).toBeCloseTo(-12.5);
+  test("split pending → null", () => {
+    expect(stopDistancePct(pos({ split_pending: { ratio_label: "2:1" } }))).toBeNull();
   });
 
   test.each([[null], [undefined], [{}]])("position %p → null", (p) => {
@@ -102,9 +99,10 @@ describe("isInGrace", () => {
   ])("grace_period = %p → %p", (value, expected) => {
     expect(isInGrace(pos({ grace_period: value }))).toBe(expected);
   });
-  // Any other value (null, missing, "true", 1) is not pinned here: BLG-FE-289
-  // decides how a non-boolean grace_period reads. The getUrgencyTier cases
-  // below check that the tier and the cells agree on it.
+  // Only true is "in grace" (ST-05, v9.22). GET /positions always sends a boolean.
+  test.each([[null], [undefined], ["true"], [1]])("grace_period = %p → false", (value) => {
+    expect(isInGrace(pos({ grace_period: value }))).toBe(false);
+  });
 });
 
 describe("getUrgencyTier", () => {
@@ -143,28 +141,17 @@ describe("getUrgencyTier", () => {
     expect(getUrgencyTier(p)).toBe(URGENCY_TIER.OTHER);
   });
 
-  // AC (ST-19): a null or missing grace_period is tiered the way the cells show
-  // it. The Stop and To stop cells (Positions.js StopValue, StopDistance) branch
-  // on isInGrace, which reads null as out of grace, so they show the stop, the
-  // distance in red and, for a breach, the BREACH badge. The tier tests
-  // grace_period === false, so the same row ranks tier 4 with "—" in Action
-  // needed. Each case asserts the null row gets the tier of the state isInGrace
-  // gives it, so it starts failing whichever way BLG-FE-289 settles null.
-  const tierAsCellsShowIt = (p) => getUrgencyTier({ ...p, grace_period: isInGrace(p) });
-  const nullGraceCases = [
-    ["grace_period null, breached (BREACH badge shown)", pos({ grace_period: null, current_price: 80 })],
-    ["grace_period missing, breached", (() => { const p = without("grace_period"); p.current_price = 80; return p; })()],
-    ["grace_period null, 3% above the stop (red distance shown)", pos({ grace_period: null, current_price: 92.78 })],
-  ];
-  for (const [label, p] of nullGraceCases) {
-    knownFailing(`${label} → the tier its cells show`, ["BLG-FE-289"], () => {
-      expect(getUrgencyTier(p)).toBe(tierAsCellsShowIt(p));
-    });
-  }
-
-  test("grace_period null, 10% above the stop: cells and tier agree (no condition)", () => {
-    const p = pos({ grace_period: null });
-    expect(getUrgencyTier(p)).toBe(tierAsCellsShowIt(p));
+  // ST-05 (BLG-FE-289, v9.22): the BREACH badge and the tier both call
+  // isPostGraceStopBreach, which needs grace_period === false. An unknown grace state
+  // shows no breach and ranks tier 4, so it never suggests an exit.
+  test.each([
+    ["null, breached", { grace_period: null, current_price: 80 }],
+    ["missing, breached", { grace_period: undefined, current_price: 80 }],
+    ["null, 3% above the stop", { grace_period: null, current_price: 92.78 }],
+    ["null, 10% above the stop", { grace_period: null }],
+  ])("grace_period %s → no breach, tier 4", (_label, overrides) => {
+    expect(isPostGraceStopBreach(pos(overrides))).toBe(false);
+    expect(getUrgencyTier(pos(overrides))).toBe(URGENCY_TIER.OTHER);
   });
 
   test.each([
@@ -200,6 +187,25 @@ describe("sortByUrgency and compareByUrgency", () => {
       "HEALTHY",
       "GRACE",
       "NOPRICE",
+    ]);
+  });
+
+  // ST-07 (BLG-SPEC-233, v9.22): design record positions-stop-cells §5 examples.
+  test("in tier 4, in-grace positions at or below their stop come first, fewest days first", () => {
+    const grace = (ticker, days, current_price) => pos({ ticker, grace_period: true, grace_days_remaining: days, current_price });
+    const rows = [
+      pos({ ticker: "OK", current_price: 110 }),
+      grace("ABOVE", 1, 95),
+      grace("NODAYS", null, 85),
+      grace("FIVEB", 5, 85),
+      grace("FIVEA", 5, 90),
+      grace("LAST", 1, 85),
+      grace("RISK", 1, 85),
+      pos({ ticker: "NEAR", current_price: 93 }),
+    ];
+    rows[6].risk_off_exit = true;
+    expect(sortByUrgency(rows).map((p) => p.ticker)).toEqual([
+      "RISK", "NEAR", "LAST", "FIVEA", "FIVEB", "NODAYS", "OK", "ABOVE",
     ]);
   });
 
@@ -241,7 +247,7 @@ describe("formatStopDistance", () => {
   test.each([
     ["both parts", {}, "1.3R · 10.0%"],
     ["no R", { stop_distance_r: null }, "— · 10.0%"],
-    ["no percentage (GBP price missing)", { current_price: null }, "1.3R · —"],
+    ["no percentage", { stop_distance_pct: null }, "1.3R · —"],
     ["neither part", { current_price: null, stop_distance_r: null }, "—"],
     ["breached", { current_price: 80, stop_distance_r: -1.3 }, "-1.3R · -12.5%"],
   ])("%s → %s", (_label, overrides, text) => {
@@ -251,5 +257,33 @@ describe("formatStopDistance", () => {
   // BLG-FE-292 AC. The server sends a 0 stop only when there is no initial stop either.
   test("a 0 stop shows \"—\"", () => {
     expect(formatStopDistance(pos({ current_trailing_stop: 0, stop_distance_r: null }))).toBe("—");
+  });
+});
+
+describe("isPastGrace", () => {
+  test.each([[false, true], [true, false], [null, false], [undefined, false], [0, false], ["false", false]])("grace_period = %p → %p", (value, expected) => {
+    expect(isPastGrace(pos({ grace_period: value }))).toBe(expected);
+  });
+  test.each([[null], [undefined]])("position %p → false", (p) => {
+    expect(isPastGrace(p)).toBe(false);
+  });
+});
+
+describe("graceDayNumber", () => {
+  test.each([[10, 1], [3, 8], [2, 9], [1, 10], [0, 10], [null, null], [undefined, null]])("%p left → %p", (days, n) => {
+    expect(graceDayNumber(days)).toBe(n);
+  });
+});
+
+describe("isGraceAtOrBelowStop", () => {
+  test.each([
+    ["in grace, below", { grace_period: true, current_price: 80 }, true],
+    ["in grace, exactly at the stop", { grace_period: true, current_price: 90 }, true],
+    ["in grace, above", { grace_period: true }, false],
+    ["past grace, below", { current_price: 80 }, false],
+    ["in grace, below, split pending", { grace_period: true, current_price: 80, split_pending: { ratio_label: "2:1" } }, false],
+    ["in grace, no stop", { grace_period: true, current_trailing_stop: null }, false],
+  ])("%s → %p", (_label, overrides, expected) => {
+    expect(isGraceAtOrBelowStop(pos(overrides))).toBe(expected);
   });
 });
