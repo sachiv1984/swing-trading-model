@@ -307,14 +307,14 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
   return (
     <Dialog open={open} onOpenChange={onClose}>
       {/* GRID SHELL so the body row always scrolls */}
-      <DialogContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white max-w-md max-h-[90vh] grid grid-rows-[auto_1fr_auto]">
+      <DialogContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-app-fg max-w-md max-h-[90vh] grid grid-rows-[auto_1fr_auto]">
         {/* Row 1: Header */}
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
+          <DialogTitle className="flex items-center gap-2 text-app-negative">
             <AlertTriangle className="w-5 h-5" />
             Exit Position
           </DialogTitle>
-          <DialogDescription className="text-slate-600 dark:text-slate-400">
+          <DialogDescription className="text-app-muted">
             {position && queue && queue.total > 1 ? (
               <span data-testid="exit-queue-progress">
                 Exit {queue.index} of {queue.total} from the Daily Position Monitor. You are about to close your position in {position.ticker}.
@@ -335,7 +335,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                 <div
                   role="alert"
                   data-testid="exit-error"
-                  className="flex items-start gap-2 p-3 rounded-lg border text-sm text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30"
+                  className="flex items-start gap-2 p-3 rounded-lg border text-sm text-app-negative bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30"
                 >
                   <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
                   <div>
@@ -356,18 +356,18 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
               <ErrorSummary errors={summaryErrors} summaryRef={summaryRef} testId="exit-error-summary" />
 
               {/* Top summary */}
-              <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 grid grid-cols-3 gap-3 text-center">
+              <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/50 border border-app-line grid grid-cols-3 gap-3 text-center">
                 <div>
-                  <div className="text-xs text-slate-600 dark:text-slate-400">Ticker</div>
-                  <div className="font-medium text-slate-900 dark:text-white">{position.ticker}</div>
+                  <div className="text-xs text-app-muted">Ticker</div>
+                  <div className="font-medium text-app-fg">{position.ticker}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-600 dark:text-slate-400">Total Shares</div>
-                  <div className="font-medium text-slate-900 dark:text-white">{position.shares}</div>
+                  <div className="text-xs text-app-muted">Total Shares</div>
+                  <div className="font-medium text-app-fg">{position.shares}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-600 dark:text-slate-400">Entry Price</div>
-                  <div className="font-medium text-slate-900 dark:text-white">
+                  <div className="text-xs text-app-muted">Entry Price</div>
+                  <div className="font-medium text-app-fg">
                     {formatCurrency(Number(position.entry_price || 0), { currency: exitCurrency })}
                   </div>
                 </div>
@@ -377,7 +377,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <Label htmlFor={`${fieldId}-shares`} className="text-xs text-slate-600 dark:text-slate-400">Shares to Exit</Label>
+                    <Label htmlFor={`${fieldId}-shares`} className="text-xs text-app-muted">Shares to Exit</Label>
                     <Input
                       id={sharesId}
                       {...fieldErrorProps(sharesId, shownError(sharesId))}
@@ -389,12 +389,12 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                       onChange={(e) =>
                         setExitData({ ...exitData, shares: e.target.value })
                       }
-                      className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9"
+                      className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg h-9"
                     />
                     <FieldError fieldId={sharesId} message={shownError(sharesId)} />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`${fieldId}-price`} className="text-xs text-slate-600 dark:text-slate-400">
+                    <Label htmlFor={`${fieldId}-price`} className="text-xs text-app-muted">
                       Exit Price ({currencySymbol})
                     </Label>
                     <Input
@@ -407,7 +407,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                       onChange={(e) =>
                         setExitData({ ...exitData, exit_price: e.target.value })
                       }
-                      className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9"
+                      className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg h-9"
                     />
                     <FieldError fieldId={priceId} message={shownError(priceId)} />
                   </div>
@@ -415,7 +415,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <Label htmlFor={`${fieldId}-date`} className="text-xs text-slate-600 dark:text-slate-400">Exit Date</Label>
+                    <Label htmlFor={`${fieldId}-date`} className="text-xs text-app-muted">Exit Date</Label>
                     <Input
                       id={`${fieldId}-date`}
                       type="date"
@@ -423,13 +423,13 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                       onChange={(e) =>
                         setExitData({ ...exitData, exit_date: e.target.value })
                       }
-                      className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9"
+                      className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg h-9"
                     />
                   </div>
                   {position.market === "US" ? (
                     <div className="space-y-1">
                       {/* ST-03 (BLG-FE-246, v9.15): one FX label and hint on every FX input */}
-                      <Label htmlFor={`${fieldId}-fx-rate`} className="text-xs text-slate-600 dark:text-slate-400">FX rate — USD per £1 (GBP/USD)</Label>
+                      <Label htmlFor={`${fieldId}-fx-rate`} className="text-xs text-app-muted">FX rate — USD per £1 (GBP/USD)</Label>
                       <Input
                         id={fxId}
                         {...fieldErrorProps(fxId, shownError(fxId), `${fieldId}-fx-rate-hint`)}
@@ -443,23 +443,23 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                             exit_fx_rate: e.target.value,
                           })
                         }
-                        className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9"
+                        className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg h-9"
                       />
-                      <p id={`${fieldId}-fx-rate-hint`} data-testid="fx-rate-hint" className="text-xs text-slate-600 dark:text-slate-400">How many US dollars £1 buys.</p>
+                      <p id={`${fieldId}-fx-rate-hint`} data-testid="fx-rate-hint" className="text-xs text-app-muted">How many US dollars £1 buys.</p>
                       <FieldError fieldId={fxId} message={shownError(fxId)} />
                     </div>
                   ) : null}
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor={`${fieldId}-reason`} className="text-xs text-slate-600 dark:text-slate-400">Exit Reason</Label>
+                  <Label htmlFor={`${fieldId}-reason`} className="text-xs text-app-muted">Exit Reason</Label>
                   <Select
                     value={exitData.exit_reason}
                     onValueChange={(value) =>
                       setExitData({ ...exitData, exit_reason: value })
                     }
                   >
-                    <SelectTrigger id={`${fieldId}-reason`} data-testid="exit-reason-select" className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9">
+                    <SelectTrigger id={`${fieldId}-reason`} data-testid="exit-reason-select" className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg h-9">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
@@ -471,7 +471,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                   {preselectedReason && exitData.exit_reason === preselectedReason && (
                     <p
                       data-testid="exit-reason-preselect-note"
-                      className="flex items-start gap-1 text-xs text-slate-600 dark:text-slate-400"
+                      className="flex items-start gap-1 text-xs text-app-muted"
                     >
                       <Info className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />
                       <span>{preselectNote}</span>
@@ -481,7 +481,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
 
                 {/* ✅ NEW: Exit Note Field */}
                 <div className="space-y-1">
-                  <Label htmlFor={`${fieldId}-note`} className="text-xs text-slate-600 dark:text-slate-400">Exit Note (Optional)</Label>
+                  <Label htmlFor={`${fieldId}-note`} className="text-xs text-app-muted">Exit Note (Optional)</Label>
                   <Textarea
                     id={`${fieldId}-note`}
                     value={exitData.exit_note}
@@ -491,13 +491,13 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                       }
                     }}
                     placeholder="How did the trade play out? What did you learn?"
-                    className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-cyan-500/50 resize-none"
+                    className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted focus:border-cyan-500/50 resize-none"
                     rows={3}
                   />
                   <div className="flex justify-end">
                     <span className={cn(
                       "text-xs",
-                      exitData.exit_note.length > 450 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"
+                      exitData.exit_note.length > 450 ? "text-app-negative" : "text-app-muted"
                     )}>
                       {exitData.exit_note.length}/500
                     </span>
@@ -507,7 +507,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
 
               {/* Breakdown */}
               {exitData.exit_price && exitData.shares ? (
-                <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/50 space-y-2">
+                <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-app-line space-y-2">
                   {/* ST-34 (BLG-QA-281): solid in dark (was slate-800/50) so axe can decide
                       the fee text when it is scrolled out of view (slate-400 5.71:1). */}
                   <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
@@ -516,18 +516,18 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
 
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-slate-600 dark:text-slate-400">
+                      <span className="text-app-muted">
                         Gross Value {position.market === "US" ? "(USD)" : ""}
                       </span>
-                      <span className="text-slate-900 dark:text-white">
+                      <span className="text-app-fg">
                         {formatCurrency(grossProceeds, { currency: exitCurrency })}
                       </span>
                     </div>
 
                     {/* ALWAYS show commission (even if $0.00) */}
                     <div className="flex justify-between">
-                      <span className="text-slate-600 dark:text-slate-400">Commission</span>
-                      <span className={commission > 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"}>
+                      <span className="text-app-muted">Commission</span>
+                      <span className={commission > 0 ? "text-app-negative" : "text-app-muted"}>
                         {commission > 0 ? "-" : ""}
                         {formatCurrency(commission, { currency: exitCurrency })}
                       </span>
@@ -536,8 +536,8 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                     {/* Show FX fee for US stocks */}
                     {position.market === "US" && (
                       <div className="flex justify-between">
-                        <span className="text-slate-600 dark:text-slate-400">FX Fee (0.15%)</span>
-                        <span className="text-rose-700 dark:text-rose-400">
+                        <span className="text-app-muted">FX Fee (0.15%)</span>
+                        <span className="text-app-negative">
                           -{formatCurrency(fxFee, { currency: "USD" })}
                         </span>
                       </div>
@@ -547,19 +547,19 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                     {position.market === "US" && (
                       <>
                         <div className="flex justify-between">
-                          <span className="text-slate-600 dark:text-slate-400">
+                          <span className="text-app-muted">
                             Net Proceeds (USD)
                           </span>
-                          <span className="text-slate-900 dark:text-white">
+                          <span className="text-app-fg">
                             {formatCurrency(netProceeds, { currency: "USD" })}
                           </span>
                         </div>
                         {/* ST-34 review: no opacity (opacity-75 put this row at 3.8:1 in both themes). */}
                         <div className="flex justify-between text-xs">
-                          <span className="text-slate-600 dark:text-slate-400">
+                          <span className="text-app-muted">
                             @ 1.{(exitFxRate - 1).toFixed(4).substring(2)}
                           </span>
-                          <span className="text-slate-600 dark:text-slate-400">
+                          <span className="text-app-muted">
                             ÷ {exitFxRate.toFixed(4)} = GBP
                           </span>
                         </div>
@@ -568,7 +568,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
                     
                     <div className="flex justify-between pt-1.5 border-t border-slate-200 dark:border-slate-700 font-medium">
                       <span className="text-slate-700 dark:text-slate-300">Net Proceeds (GBP)</span>
-                      <span className="text-slate-900 dark:text-white">
+                      <span className="text-app-fg">
                         {formatCurrency(netProceedsGBP)}
                       </span>
                     </div>
@@ -576,16 +576,16 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
 
                   <div className="space-y-1.5 pt-2 border-t-2 border-slate-200 dark:border-slate-700 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-slate-600 dark:text-slate-400">Entry Cost (incl. fees)</span>
-                      <span className="text-slate-900 dark:text-white">
+                      <span className="text-app-muted">Entry Cost (incl. fees)</span>
+                      <span className="text-app-fg">
                         {formatCurrency(entryCostForExitShares)}
                       </span>
                     </div>
                     <div className="flex justify-between font-bold pt-1.5 border-t border-slate-200 dark:border-slate-700">
-                      <span className={pnl > 0 ? "text-emerald-700 dark:text-emerald-400" : pnl < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-700 dark:text-slate-300"}>
+                      <span className={pnl > 0 ? "text-app-positive" : pnl < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300"}>
                         Realized P&L
                       </span>
-                      <span className={pnl > 0 ? "text-emerald-700 dark:text-emerald-400" : pnl < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-700 dark:text-slate-300"}>
+                      <span className={pnl > 0 ? "text-app-positive" : pnl < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300"}>
                         {formatCurrency(pnl, { signed: true })} ({formatPercent(pnlPercent, { signed: true })})
                       </span>
                     </div>
@@ -601,7 +601,7 @@ export default function ExitModal({ position, open, onClose, onConfirm, preselec
           <Button
             variant="ghost"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             Cancel
           </Button>

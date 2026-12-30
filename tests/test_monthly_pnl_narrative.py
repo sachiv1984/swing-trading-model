@@ -347,6 +347,55 @@ class TestGenerateFlow:
         assert results[1] == "fail_fallback:model_call_failed"
         assert len(results) == 2  # one audit row per model call (the cap counts calls)
 
+    @staticmethod
+    def _fails_twice(*_a, **_k):
+        return "You should trade less. £300.25", _usage()
+
+    @staticmethod
+    def _fails_then_errors():
+        calls = iter([("You should trade less. £300.25", _usage()), RuntimeError("timeout")])
+
+        def call(*_a, **_k):
+            r = next(calls)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        return call
+
+    @pytest.mark.parametrize("second_call_errors", [False, True])
+    def test_failed_regenerate_keeps_the_stored_ai_summary(self, flow, second_call_errors):
+        """ST-28 (BLG-FE-272, v9.22): nothing is written except the audit rows."""
+        flow["get_stored"].return_value = {"narrative_text": GOOD_TEXT, "source": "ai",
+                                           "generated_at": "2026-07-01T00:00:00+00:00"}
+        effect = self._fails_then_errors() if second_call_errors else self._fails_twice
+        with patch.object(svc, "_call_claude", side_effect=effect):
+            out = generate_narrative(YEAR, regenerate=True)
+        assert out["kept_previous"] is True
+        assert out["narrative"] == GOOD_TEXT and out["source"] == "ai"
+        assert out["generated_at"] == "2026-07-01T00:00:00+00:00"
+        assert flow["get_stored"].call_args.args == ("p1", YEAR, input_hash(INPUTS))
+        flow["upsert"].assert_not_called()
+        assert flow["audit"].call_count == 2
+
+    @pytest.mark.parametrize("stored", [
+        None,  # none stored for these figures (or the figures have changed)
+        {"narrative_text": "Standard text.", "source": "fallback", "generated_at": None},
+        {"narrative_text": "Next month will be better.", "source": "ai", "generated_at": None},
+    ])
+    def test_failed_regenerate_falls_back_when_nothing_can_be_kept(self, flow, stored):
+        flow["get_stored"].return_value = stored
+        with patch.object(svc, "_call_claude", side_effect=self._fails_twice):
+            out = generate_narrative(YEAR, regenerate=True)
+        assert out["source"] == "fallback" and "kept_previous" not in out
+        flow["upsert"].assert_called_once()
+
+    def test_regenerate_first_call_error_changes_nothing(self, flow):
+        flow["get_stored"].return_value = {"narrative_text": GOOD_TEXT, "source": "ai", "generated_at": None}
+        with patch.object(svc, "_call_claude", side_effect=RuntimeError("boom")), \
+             pytest.raises(NarrativeUnavailable):
+            generate_narrative(YEAR, regenerate=True)
+        flow["upsert"].assert_not_called()
+
     def test_audit_row_carries_condition_8_fields(self, flow):
         """Condition 8: every model call's audit row carries the prompt version,
         tokens, cost, check result, prompt hash and response length."""

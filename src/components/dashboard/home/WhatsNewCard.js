@@ -38,13 +38,13 @@ export default function WhatsNewCard() {
 
   return (
     <div
-      className="rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 backdrop-blur-sm p-6"
+      className="rounded-2xl bg-app-raised border border-app-line backdrop-blur-sm p-6"
       id="dashboard-whats-new"
       data-testid="whats-new-card"
     >
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="w-4 h-4 text-slate-500" />
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <h2 className="text-sm font-semibold text-app-fg">
           {/* ST-14 (BLG-FE-266, v9.15): no suffix when the version is absent (dashboard.md §6A). */}
           {formatReleaseVersion(entry?.version) ? `What's New — ${formatReleaseVersion(entry.version)}` : "What's New"}
         </h2>
@@ -60,13 +60,13 @@ export default function WhatsNewCard() {
       >
         <ul className="space-y-2">
           {visible.map((description, i) => (
-            <li key={i} className="flex gap-2 text-sm text-slate-600 dark:text-slate-400">
-              <span className="text-slate-600 dark:text-slate-400 shrink-0">•</span>
+            <li key={i} className="flex gap-2 text-sm text-app-muted">
+              <span className="text-app-muted shrink-0">•</span>
               <span>{description}</span>
             </li>
           ))}
           {overflowCount > 0 && (
-            <li className="text-xs text-slate-600 dark:text-slate-400 pl-4">+{overflowCount} more</li>
+            <li className="text-xs text-app-muted pl-4">+{overflowCount} more</li>
           )}
         </ul>
       </DataState>

@@ -35,7 +35,7 @@ const SHARE_MATCHING_NOTE =
 function UnrealisedStaleNotice({ count, testId }) {
   if (!(count > 0)) return null;
   return (
-    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1" data-testid={testId}>
+    <p className="text-xs text-app-warning mt-1" data-testid={testId}>
       ⚠ {count} position price{count === 1 ? "" : "s"} stale
     </p>
   );
@@ -162,7 +162,7 @@ export function TaxYearReport({ onViewMonthly }) {
     <div className="space-y-6">
       {/* Disclaimer Banner */}
       <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-        <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" />
+        <AlertTriangle className="w-5 h-5 text-app-warning mt-0.5 shrink-0" />
         <div className="space-y-2 text-sm text-amber-800 dark:text-amber-200">
           <p>
             This report is provided for user reference only. It is not a substitute for qualified tax
@@ -176,13 +176,13 @@ export function TaxYearReport({ onViewMonthly }) {
       {/* Year Selector + Download buttons */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Calendar className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-          <span className="text-sm text-slate-600 dark:text-slate-400">Tax Year</span>
+          <Calendar className="w-4 h-4 text-app-muted" />
+          <span className="text-sm text-app-muted">Tax Year</span>
           <Select
             value={String(selectedYear)}
             onValueChange={(v) => setSelectedYear(Number(v))}
           >
-            <SelectTrigger aria-label="Tax year" className="w-36 bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9">
+            <SelectTrigger aria-label="Tax year" className="w-36 bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
@@ -200,7 +200,7 @@ export function TaxYearReport({ onViewMonthly }) {
             onClick={handlePdfDownload}
             disabled={pdfGenerating}
             variant="outline"
-            className="border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-500 h-9"
+            className="border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-300 hover:text-app-fg hover:border-slate-300 dark:hover:border-slate-500 h-9"
           >
             {pdfGenerating ? (
               <>
@@ -219,7 +219,7 @@ export function TaxYearReport({ onViewMonthly }) {
             onClick={handleCsvDownload}
             disabled={csvGenerating}
             variant="outline"
-            className="border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-500 h-9"
+            className="border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-300 hover:text-app-fg hover:border-slate-300 dark:hover:border-slate-500 h-9"
           >
             {csvGenerating ? (
               <>
@@ -251,10 +251,10 @@ export function TaxYearReport({ onViewMonthly }) {
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-slate-800/50 p-4"
+              className="rounded-xl border border-app-line bg-app-raised p-4"
             >
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Total Realised P&L</p>
-              <p className={`text-xl font-bold ${(reportData?.summary?.total_realised_pnl ?? 0) > 0 ? "text-emerald-700 dark:text-emerald-400" : (reportData?.summary?.total_realised_pnl ?? 0) < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"}`}>
+              <p className="text-xs text-app-muted mb-1">Total Realised P&L</p>
+              <p className={`text-xl font-bold ${(reportData?.summary?.total_realised_pnl ?? 0) > 0 ? "text-app-positive" : (reportData?.summary?.total_realised_pnl ?? 0) < 0 ? "text-app-negative" : "text-app-muted"}`}>
                 {formatGBP(reportData?.summary?.total_realised_pnl)}
               </p>
             </motion.div>
@@ -262,10 +262,10 @@ export function TaxYearReport({ onViewMonthly }) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05, duration: 0.3 }}
-              className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-slate-800/50 p-4"
+              className="rounded-xl border border-app-line bg-app-raised p-4"
             >
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Gross Profit</p>
-              <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
+              <p className="text-xs text-app-muted mb-1">Gross Profit</p>
+              <p className="text-xl font-bold text-app-positive">
                 {formatGBP(reportData?.summary?.total_gross_profit)}
               </p>
             </motion.div>
@@ -273,10 +273,10 @@ export function TaxYearReport({ onViewMonthly }) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.3 }}
-              className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-slate-800/50 p-4"
+              className="rounded-xl border border-app-line bg-app-raised p-4"
             >
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Gross Loss</p>
-              <p className="text-xl font-bold text-rose-700 dark:text-rose-400">
+              <p className="text-xs text-app-muted mb-1">Gross Loss</p>
+              <p className="text-xl font-bold text-app-negative">
                 {formatGBP(reportData?.summary?.total_gross_loss)}
               </p>
             </motion.div>
@@ -284,10 +284,10 @@ export function TaxYearReport({ onViewMonthly }) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, duration: 0.3 }}
-              className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-slate-800/50 p-4"
+              className="rounded-xl border border-app-line bg-app-raised p-4"
             >
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Win Rate</p>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">
+              <p className="text-xs text-app-muted mb-1">Win Rate</p>
+              <p className="text-xl font-bold text-app-fg">
                 {formatPct(reportData?.summary?.win_rate)}
               </p>
             </motion.div>
@@ -295,10 +295,10 @@ export function TaxYearReport({ onViewMonthly }) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.3 }}
-              className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-slate-800/50 p-4"
+              className="rounded-xl border border-app-line bg-app-raised p-4"
             >
-              <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Trades</p>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">
+              <p className="text-xs text-app-muted mb-1">Trades</p>
+              <p className="text-xl font-bold text-app-fg">
                 {reportData?.summary?.total_closed_trades ?? 0}
               </p>
             </motion.div>
@@ -308,7 +308,7 @@ export function TaxYearReport({ onViewMonthly }) {
               The count is API-supplied (summary.restated_month_count) — the frontend does not
               derive it. reports.md v0.19 §Summary Bar. */}
           {(reportData?.summary?.restated_month_count ?? 0) >= 1 && (
-            <p data-testid="taxyear-restated-notice" className="text-xs text-slate-600 dark:text-slate-400">
+            <p data-testid="taxyear-restated-notice" className="text-xs text-app-muted">
               Includes {reportData.summary.restated_month_count} restated month
               {reportData.summary.restated_month_count === 1 ? "" : "s"} — see the{" "}
               <button
@@ -324,17 +324,17 @@ export function TaxYearReport({ onViewMonthly }) {
 
           {/* Trades Table */}
           {sortedTrades.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-slate-800/50 py-12 text-center">
+            <div className="rounded-xl border border-app-line bg-app-raised py-12 text-center">
               <FileText className="w-10 h-10 text-app-muted mx-auto mb-3" />
-              <p className="text-slate-600 dark:text-slate-400">
+              <p className="text-app-muted">
                 No closed trades recorded for the {taxYearLabel} tax year.
               </p>
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-white dark:bg-slate-800/50 overflow-x-auto">
+            <div className="rounded-xl border border-app-line bg-app-raised overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700/50">
+                  <tr className="border-b border-app-line">
                     {[
                       { key: "ticker", label: "Ticker" },
                       { key: "market", label: "Market" },
@@ -356,7 +356,7 @@ export function TaxYearReport({ onViewMonthly }) {
                         label={label}
                         state={sortState(sortField === key, sortDir)}
                         onActivate={() => handleSort(key)}
-                        className="text-left text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap"
+                        className="text-left text-xs font-medium text-app-muted uppercase tracking-wider whitespace-nowrap"
                         buttonClassName="px-3 py-3"
                         icon={<SortIcon field={key} />}
                       />
@@ -371,7 +371,7 @@ export function TaxYearReport({ onViewMonthly }) {
                     // neutral for exact-zero, not red) per the Design Gate
                     // decision record -- a breakeven trade is not a loss.
                     // Resolves DEV-REPORTS-ST01-02.
-                    const pnlColor = pnl > 0 ? "text-emerald-700 dark:text-emerald-400" : pnl < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400";
+                    const pnlColor = pnl > 0 ? "text-app-positive" : pnl < 0 ? "text-app-negative" : "text-app-muted";
                     // decision_record.md §5 Scope boundary: "Applies to the
                     // Realised P&L column in both tables only. Does not
                     // touch P&L %..." -- kept on the original binary rule,
@@ -380,14 +380,14 @@ export function TaxYearReport({ onViewMonthly }) {
                     // Deliberately two-way (not the three-way zero-neutral rule used for Realised P&L
                     // above): DEV-REPORTS-ST01-02 / decision_record.md §5 scopes the zero-P&L neutral-tone
                     // convention to the Realised P&L column only -- P&L % keeps the original rule.
-                    const pnlPctColor = trade.pnl_pct > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400";
+                    const pnlPctColor = trade.pnl_pct > 0 ? "text-app-positive" : "text-app-negative";
                     const currency = trade.currency === "USD" ? "USD" : "GBP";
                     return (
                       <tr
                         key={trade.id ?? i}
                         className="border-b border-slate-200 dark:border-slate-700/30 hover:bg-slate-100 dark:hover:bg-slate-700/20 transition-colors"
                       >
-                        <td className="px-3 py-3 font-medium text-slate-900 dark:text-white">{trade.ticker}</td>
+                        <td className="px-3 py-3 font-medium text-app-fg">{trade.ticker}</td>
                         <td className="px-3 py-3">
                           <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${trade.market === "US" ? "bg-violet-500/20 text-violet-800 dark:text-violet-300" : "bg-cyan-500/20 text-cyan-800 dark:text-cyan-300"}`}>
                             {trade.market}
@@ -398,11 +398,11 @@ export function TaxYearReport({ onViewMonthly }) {
                         <td className="px-3 py-3 text-slate-800 dark:text-slate-300">{trade.holding_days}</td>
                         <td className="px-3 py-3 text-slate-800 dark:text-slate-300">
                           {formatCurrency(trade.entry_price_native ?? 0, { currency })}
-                          <span className="text-xs text-slate-600 dark:text-slate-400 ml-1">{currency}</span>
+                          <span className="text-xs text-app-muted ml-1">{currency}</span>
                         </td>
                         <td className="px-3 py-3 text-slate-800 dark:text-slate-300">
                           {formatCurrency(trade.exit_price_native ?? 0, { currency })}
-                          <span className="text-xs text-slate-600 dark:text-slate-400 ml-1">{currency}</span>
+                          <span className="text-xs text-app-muted ml-1">{currency}</span>
                         </td>
                         <td className="px-3 py-3 text-slate-800 dark:text-slate-300">{trade.shares}</td>
                         <td className="px-3 py-3 text-slate-800 dark:text-slate-300">{formatGBP(trade.total_cost_gbp)}</td>
@@ -435,10 +435,10 @@ export function TaxYearReport({ onViewMonthly }) {
               <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
                 Indicative Unrealised P&L (current positions)
               </h3>
-              <p className={`text-2xl font-bold mb-3 ${(reportData.summary.estimated_unrealised_pnl ?? 0) > 0 ? "text-emerald-700 dark:text-emerald-400" : (reportData.summary.estimated_unrealised_pnl ?? 0) < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"}`}>
+              <p className={`text-2xl font-bold mb-3 ${(reportData.summary.estimated_unrealised_pnl ?? 0) > 0 ? "text-app-positive" : (reportData.summary.estimated_unrealised_pnl ?? 0) < 0 ? "text-app-negative" : "text-app-muted"}`}>
                 {formatGBP(reportData.summary.estimated_unrealised_pnl)}
               </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-app-muted leading-relaxed">
                 {reportData.summary.unrealised_note}
               </p>
               <UnrealisedStaleNotice count={reportData.summary.unrealised_price_stale_count} testId="tax-year-unrealised-stale-notice" />
@@ -449,7 +449,7 @@ export function TaxYearReport({ onViewMonthly }) {
           <SI02GateStatusSection />
 
           {/* Scope Note */}
-          <p className="text-xs text-slate-600 dark:text-slate-400 text-center pb-2">
+          <p className="text-xs text-app-muted text-center pb-2">
             UK tax year only (6 April to 5 April). Verify all figures against your broker records and seek qualified tax advice before filing.
           </p>
         </>
@@ -525,7 +525,7 @@ function SI02GateStatusSection() {
         aria-controls="si02-gate-status-body"
         className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-slate-200/60 dark:hover:bg-slate-700/20 transition-colors"
       >
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Trades needed to judge results</h3>
+        <h3 className="text-sm font-semibold text-app-fg">Trades needed to judge results</h3>
         {collapsed ? <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400" /> : <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400" />}
       </button>
 
@@ -534,17 +534,17 @@ function SI02GateStatusSection() {
           {isLoading ? (
             <div className="h-16 rounded-lg bg-slate-200/60 dark:bg-slate-800/50 animate-pulse" />
           ) : isError ? (
-            <p className="text-sm text-slate-600 dark:text-slate-400">Unable to load gate status</p>
+            <p className="text-sm text-app-muted">Unable to load gate status</p>
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1">Total Closed Trades</p>
-                  <p className="text-lg font-semibold text-slate-900 dark:text-white">{data.totalClosedTrades} total closed trades</p>
+                  <p className="text-xs text-app-muted uppercase tracking-wide mb-1">Total Closed Trades</p>
+                  <p className="text-lg font-semibold text-app-fg">{data.totalClosedTrades} total closed trades</p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1">Linked to a Trade Plan</p>
-                  <p className="text-lg font-semibold text-slate-900 dark:text-white">{data.linkedClosedTrades} linked to a trade plan</p>
+                  <p className="text-xs text-app-muted uppercase tracking-wide mb-1">Linked to a Trade Plan</p>
+                  <p className="text-lg font-semibold text-app-fg">{data.linkedClosedTrades} linked to a trade plan</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -568,14 +568,14 @@ function SI02GateStatusSection() {
                   className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-300 dark:border-slate-700/50"
                 >
                   <div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1">Insufficient-Data Streak</p>
-                    <p className="text-lg font-semibold text-slate-900 dark:text-white" data-testid="si02-streak-days">
+                    <p className="text-xs text-app-muted uppercase tracking-wide mb-1">Insufficient-Data Streak</p>
+                    <p className="text-lg font-semibold text-app-fg" data-testid="si02-streak-days">
                       {data.driftStreakDays}{data.driftStreakCapped ? "+" : ""} days
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1">Trade Count Trend</p>
-                    <p className="text-lg font-semibold text-slate-900 dark:text-white capitalize" data-testid="si02-trend">
+                    <p className="text-xs text-app-muted uppercase tracking-wide mb-1">Trade Count Trend</p>
+                    <p className="text-lg font-semibold text-app-fg capitalize" data-testid="si02-trend">
                       {data.driftTrend ?? "—"}
                     </p>
                   </div>
@@ -631,13 +631,13 @@ export function ReconciliationReport() {
     <div className="space-y-6" data-testid="reconciliation-report">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Calendar className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-          <span className="text-sm text-slate-600 dark:text-slate-400">Tax Year</span>
+          <Calendar className="w-4 h-4 text-app-muted" />
+          <span className="text-sm text-app-muted">Tax Year</span>
           <Select
             value={String(selectedYear)}
             onValueChange={(v) => setSelectedYear(Number(v))}
           >
-            <SelectTrigger aria-label="Tax year" className="w-36 bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9">
+            <SelectTrigger aria-label="Tax year" className="w-36 bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
@@ -653,34 +653,34 @@ export function ReconciliationReport() {
 
       <div
         data-testid="reconciliation-content"
-        className="bg-white dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700/50 px-6 py-5"
+        className="bg-app-raised rounded-lg border border-app-line px-6 py-5"
       >
         {isLoading ? (
           <div className="h-16 rounded-lg bg-slate-300/60 dark:bg-slate-800/50 animate-pulse" data-testid="reconciliation-loading" />
         ) : isError ? (
-          <p className="text-sm text-slate-600 dark:text-slate-400" data-testid="reconciliation-error">
+          <p className="text-sm text-app-muted" data-testid="reconciliation-error">
             Unable to load reconciliation data
           </p>
         ) : data.total_closed_trades === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-400" data-testid="reconciliation-empty">
+          <p className="text-sm text-app-muted" data-testid="reconciliation-empty">
             No trade data available for {data.tax_year_label} — reconciliation not applicable
           </p>
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1">System-Computed Total</p>
+                <p className="text-xs text-app-muted uppercase tracking-wide mb-1">System-Computed Total</p>
                 <p
-                  className={`text-lg font-semibold ${data.system_total_pnl_gbp > 0 ? "text-emerald-700 dark:text-emerald-400" : data.system_total_pnl_gbp < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"}`}
+                  className={`text-lg font-semibold ${data.system_total_pnl_gbp > 0 ? "text-app-positive" : data.system_total_pnl_gbp < 0 ? "text-app-negative" : "text-app-muted"}`}
                   data-testid="reconciliation-system-total"
                 >
                   {formatGBP(data.system_total_pnl_gbp)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-1">Trade Export Total</p>
+                <p className="text-xs text-app-muted uppercase tracking-wide mb-1">Trade Export Total</p>
                 <p
-                  className={`text-lg font-semibold ${data.export_total_pnl_gbp > 0 ? "text-emerald-700 dark:text-emerald-400" : data.export_total_pnl_gbp < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"}`}
+                  className={`text-lg font-semibold ${data.export_total_pnl_gbp > 0 ? "text-app-positive" : data.export_total_pnl_gbp < 0 ? "text-app-negative" : "text-app-muted"}`}
                   data-testid="reconciliation-export-total"
                 >
                   {formatGBP(data.export_total_pnl_gbp)}
@@ -691,14 +691,14 @@ export function ReconciliationReport() {
               matched={data.matched}
               diff={Math.abs(data.system_total_pnl_gbp - data.export_total_pnl_gbp)}
             />
-            <p className="text-xs text-slate-600 dark:text-slate-400" data-testid="reconciliation-sign-off-note">
+            <p className="text-xs text-app-muted" data-testid="reconciliation-sign-off-note">
               Reviewed and confirmed matching by the Financial Reporting & Records Owner on 2026-08-04
             </p>
           </div>
         )}
       </div>
 
-      <p className="text-xs text-slate-600 dark:text-slate-400 text-center pb-2">
+      <p className="text-xs text-app-muted text-center pb-2">
         Compares the system-computed realised P&L total for the selected tax year against an
         independently re-derived sum of the individual trade export rows.
       </p>
@@ -794,13 +794,13 @@ export function MonthlyPnlTable({ initialYear }) {
           position (above the table) as the Tax Year tab's own §Year Selector.
           reports.md §Monthly Financial Table Tax Year Filter. */}
       <div className="flex items-center gap-3">
-        <Calendar className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-        <span className="text-sm text-slate-600 dark:text-slate-400">Tax Year</span>
+        <Calendar className="w-4 h-4 text-app-muted" />
+        <span className="text-sm text-app-muted">Tax Year</span>
         <Select
           value={String(selectedYear)}
           onValueChange={(v) => setSelectedYear(Number(v))}
         >
-          <SelectTrigger data-testid="monthly-tax-year-filter" aria-label="Tax year" className="w-36 bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white h-9">
+          <SelectTrigger data-testid="monthly-tax-year-filter" aria-label="Tax year" className="w-36 bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg h-9">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
@@ -818,12 +818,12 @@ export function MonthlyPnlTable({ initialYear }) {
           per monthly-csv-export/ux_spec.md §2. Drops below the section
           header full-width on narrow screens (flex-wrap). */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Monthly P&L Report</h2>
+        <h2 className="text-sm font-semibold text-app-fg">Monthly P&L Report</h2>
         <Button
           onClick={handleCsvDownload}
           disabled={csvGenerating}
           variant="outline"
-          className="border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-500 h-9"
+          className="border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-300 hover:text-app-fg hover:border-slate-300 dark:hover:border-slate-500 h-9"
         >
           {csvGenerating ? (
             <>
@@ -839,10 +839,10 @@ export function MonthlyPnlTable({ initialYear }) {
         </Button>
       </div>
 
-      <div className="bg-white dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700/50 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700/50">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Monthly Realised P&L</h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Tax year {taxYearFilterLabel}. Only months with closed trades shown.</p>
+      <div className="bg-app-raised rounded-lg border border-app-line overflow-hidden">
+        <div className="px-6 py-4 border-b border-app-line">
+          <h3 className="text-sm font-semibold text-app-fg">Monthly Realised P&L</h3>
+          <p className="text-xs text-app-muted mt-0.5">Tax year {taxYearFilterLabel}. Only months with closed trades shown.</p>
         </div>
         {nullFeeTotal >= 1 && (
           <div data-testid="monthly-fees-missing-notice" className="px-4 pt-4">
@@ -858,37 +858,37 @@ export function MonthlyPnlTable({ initialYear }) {
           </div>
         )}
         {rows.length === 0 ? (
-          <div className="px-6 py-10 text-center text-slate-600 dark:text-slate-400 text-sm">No closed trades in scope.</div>
+          <div className="px-6 py-10 text-center text-app-muted text-sm">No closed trades in scope.</div>
         ) : (
           // BLG-FE-237 (absorbed by ST-06, performance.md §9): the table scrolls
           // inside its card at phone width instead of being clipped.
           <div className="overflow-x-auto" data-testid="monthly-pnl-table-scroll">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-700/50">
-                <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Month</th>
-                <th className="px-6 py-3 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Realised P&L</th>
-                <th className="px-6 py-3 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Trades</th>
+              <tr className="border-b border-app-line">
+                <th className="px-6 py-3 text-left text-xs font-semibold text-app-muted uppercase tracking-wider">Month</th>
+                <th className="px-6 py-3 text-right text-xs font-semibold text-app-muted uppercase tracking-wider">Realised P&L</th>
+                <th className="px-6 py-3 text-right text-xs font-semibold text-app-muted uppercase tracking-wider">Trades</th>
                 {/* ST-01 (BLG-FE-141, EPIC-01, v8.4): Avg P&L/Trade — client-side derived
                     display column, per reports.md §Monthly Financial Table (v0.14). */}
-                <th data-testid="monthly-avg-pnl-header" className="px-6 py-3 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Avg P&L/Trade</th>
+                <th data-testid="monthly-avg-pnl-header" className="px-6 py-3 text-right text-xs font-semibold text-app-muted uppercase tracking-wider">Avg P&L/Trade</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-700/30">
               {rows.map((row) => {
                 const pnl = row.realised_pnl_gbp ?? 0;
-                const pnlColor = pnl > 0 ? "text-emerald-700 dark:text-emerald-400" : pnl < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400";
+                const pnlColor = pnl > 0 ? "text-app-positive" : pnl < 0 ? "text-app-negative" : "text-app-muted";
                 // ST-01: derived from already-fetched row values, not a P&L recalculation.
                 // trade_count = 0 shows "—" (no colour) rather than a fabricated £0.00.
                 const avgPnl = row.trade_count > 0 ? pnl / row.trade_count : null;
                 const nullFeeCount = row.null_fee_trade_count ?? 0;
-                const avgPnlColor = avgPnl == null ? "text-slate-600 dark:text-slate-400" : avgPnl > 0 ? "text-emerald-700 dark:text-emerald-400" : avgPnl < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400";
+                const avgPnlColor = avgPnl == null ? "text-app-muted" : avgPnl > 0 ? "text-app-positive" : avgPnl < 0 ? "text-app-negative" : "text-app-muted";
                 const monthKey = `${row.year}-${row.month}`;
                 const detailId = `monthly-restatement-detail-${monthKey}`;
                 const isRestated = row.restated === true;
                 const isExpanded = expandedMonths.has(monthKey);
                 const restatedDiff = row.restated_diff_gbp ?? 0;
-                const diffColor = restatedDiff > 0 ? "text-emerald-700 dark:text-emerald-400" : restatedDiff < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400";
+                const diffColor = restatedDiff > 0 ? "text-app-positive" : restatedDiff < 0 ? "text-app-negative" : "text-app-muted";
                 return (
                   <Fragment key={monthKey}>
                   <tr className="hover:bg-slate-100 dark:hover:bg-slate-700/20 transition-colors">
@@ -903,7 +903,7 @@ export function MonthlyPnlTable({ initialYear }) {
                           aria-expanded={isExpanded}
                           aria-controls={detailId}
                           onClick={() => toggleMonth(monthKey)}
-                          className="ml-3 inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded"
+                          className="ml-3 inline-flex items-center gap-1 text-xs font-medium text-app-warning hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded"
                         >
                           <History className="w-3.5 h-3.5" aria-hidden="true" />
                           Restated
@@ -919,12 +919,12 @@ export function MonthlyPnlTable({ initialYear }) {
                       <td
                         data-testid="monthly-fees-missing-count"
                         aria-label={`${row.trade_count} trades, ${nullFeeCount} without fees recorded`}
-                        className="px-6 py-3 text-right text-slate-600 dark:text-slate-400"
+                        className="px-6 py-3 text-right text-app-muted"
                       >
                         {row.trade_count} · {nullFeeCount} no fees
                       </td>
                     ) : (
-                      <td className="px-6 py-3 text-right text-slate-600 dark:text-slate-400">{row.trade_count}</td>
+                      <td className="px-6 py-3 text-right text-app-muted">{row.trade_count}</td>
                     )}
                     <td data-testid="monthly-avg-pnl-cell" className={`px-6 py-3 text-right font-medium ${avgPnlColor}`}>
                       {formatGBP(avgPnl)}
@@ -933,24 +933,24 @@ export function MonthlyPnlTable({ initialYear }) {
                   {isRestated && isExpanded && (
                     <tr id={detailId} data-testid="monthly-restatement-detail" className="bg-white dark:bg-slate-900/40">
                       <td colSpan={4} className="px-6 py-3">
-                        <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Realised P&L</p>
+                        <p className="text-xs font-semibold text-app-muted uppercase tracking-wider mb-2">Realised P&L</p>
                         <dl className="grid grid-cols-3 gap-4 text-sm">
                           <div>
-                            <dt className="text-xs text-slate-600 dark:text-slate-400">As reviewed</dt>
+                            <dt className="text-xs text-app-muted">As reviewed</dt>
                             <dd data-testid="monthly-restatement-as-reviewed" className="text-slate-800 dark:text-slate-200">{formatCurrency(row.snapshot_realised_pnl_gbp)}</dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-slate-600 dark:text-slate-400">Now</dt>
+                            <dt className="text-xs text-app-muted">Now</dt>
                             <dd data-testid="monthly-restatement-now" className="text-slate-800 dark:text-slate-200">{formatCurrency(row.realised_pnl_gbp)}</dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-slate-600 dark:text-slate-400">Change</dt>
+                            <dt className="text-xs text-app-muted">Change</dt>
                             <dd data-testid="monthly-restatement-change" className={`font-medium ${diffColor}`}>{formatCurrency(row.restated_diff_gbp, { signed: true })}</dd>
                           </div>
                         </dl>
                         {/* Trade-count-only restatement (§2.3): the month restated but the P&L total did not move. */}
                         {restatedDiff === 0 && (
-                          <p data-testid="monthly-restatement-trade-count-note" className="text-xs text-slate-600 dark:text-slate-400 mt-2">
+                          <p data-testid="monthly-restatement-trade-count-note" className="text-xs text-app-muted mt-2">
                             Trade count for this month has also changed since it was reviewed.
                           </p>
                         )}
@@ -965,13 +965,13 @@ export function MonthlyPnlTable({ initialYear }) {
           </div>
         )}
         {restatementCheckUnavailable && (
-          <p data-testid="monthly-restatement-unavailable" className="px-6 py-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700/30">
+          <p data-testid="monthly-restatement-unavailable" className="px-6 py-2 text-xs text-app-muted border-t border-slate-200 dark:border-slate-700/30">
             Restatement check unavailable.
           </p>
         )}
         {/* ST-03 (BLG-FE-187): basis caption — never omitted (an undocumented basis is the defect
             being fixed). "net" per the v9.6 ST-07 audit: metrics_definitions.md §Fee-Netting Basis. */}
-        <p data-testid="monthly-basis-caption" className="px-6 py-3 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700/30">
+        <p data-testid="monthly-basis-caption" className="px-6 py-3 text-xs text-app-muted border-t border-slate-200 dark:border-slate-700/30">
           Realised P&L is net of recorded fees.
         </p>
       </div>
@@ -990,15 +990,15 @@ export function MonthlyPnlTable({ initialYear }) {
           <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
             Indicative Unrealised P&L (current positions)
           </h3>
-          <p className={`text-2xl font-bold mb-3 ${(estimatedUnrealisedPnl ?? 0) > 0 ? "text-emerald-700 dark:text-emerald-400" : (estimatedUnrealisedPnl ?? 0) < 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"}`}>
+          <p className={`text-2xl font-bold mb-3 ${(estimatedUnrealisedPnl ?? 0) > 0 ? "text-app-positive" : (estimatedUnrealisedPnl ?? 0) < 0 ? "text-app-negative" : "text-app-muted"}`}>
             {formatGBP(estimatedUnrealisedPnl)}
           </p>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-app-muted leading-relaxed">
             {unrealisedNote}
           </p>
           <UnrealisedStaleNotice count={response?.unrealised_price_stale_count} testId="monthly-unrealised-stale-notice" />
           {/* Combined Total line (satisfies AC-02 regression check) */}
-          <p data-testid="monthly-combined-total" className="text-sm font-semibold text-slate-900 dark:text-white mt-4 pt-3 border-t border-slate-300 dark:border-slate-700/50">
+          <p data-testid="monthly-combined-total" className="text-sm font-semibold text-app-fg mt-4 pt-3 border-t border-slate-300 dark:border-slate-700/50">
             Total (Realised + Unrealised): {formatGBP(combinedTotal)}
           </p>
         </div>

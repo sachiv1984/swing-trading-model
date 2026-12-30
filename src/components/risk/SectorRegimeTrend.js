@@ -78,7 +78,7 @@ function regimeSegment(value) {
 function RegimeRow({ label, weeks, field }) {
   return (
     <div className="flex items-center gap-2" data-testid={`regime-row-${field}`}>
-      <span className="text-xs text-slate-600 dark:text-slate-400 w-8 shrink-0">{label}</span>
+      <span className="text-xs text-app-muted w-8 shrink-0">{label}</span>
       <div className="flex gap-0.5 flex-1">
         {weeks.map((w) => {
           const segment = regimeSegment(w[field]);
@@ -199,7 +199,7 @@ export default function SectorRegimeTrend() {
   if (isError) {
     return (
       <CardShell>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Unable to load exposure trend.</p>
+        <p className="text-sm text-app-muted">Unable to load exposure trend.</p>
       </CardShell>
     );
   }
@@ -208,7 +208,7 @@ export default function SectorRegimeTrend() {
     const weeksAvailable = data?.weeks_available ?? 0;
     return (
       <CardShell>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-app-muted">
           Not enough history yet to show a trend (8 weeks of data required; {weeksAvailable} available).
         </p>
       </CardShell>

@@ -56,7 +56,7 @@ export default function ReflectionsSection({ ticker, onCount, onClearFilter }) {
         <BookOpen className="w-10 h-10 text-app-muted mx-auto mb-3" />
         {filteredOut ? (
           <>
-            <p className="text-slate-600 dark:text-slate-400">
+            <p className="text-app-muted">
               No closed trades match {ticker.trim().toUpperCase()}.
             </p>
             <Button variant="outline" size="sm" className="mt-3" onClick={onClearFilter}>
@@ -64,7 +64,7 @@ export default function ReflectionsSection({ ticker, onCount, onClearFilter }) {
             </Button>
           </>
         ) : (
-          <p className="text-slate-600 dark:text-slate-400">
+          <p className="text-app-muted">
             No closed trades yet — close a trade to write your first reflection.
           </p>
         )}
@@ -94,7 +94,7 @@ export default function ReflectionsSection({ ticker, onCount, onClearFilter }) {
                     <span className="text-lg font-bold text-app-fg group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors">
                       {r.ticker}
                     </span>
-                    <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                    <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-app-muted border border-slate-200 dark:border-slate-700">
                       {r.market || "—"}
                     </span>
                   </div>
@@ -105,19 +105,19 @@ export default function ReflectionsSection({ ticker, onCount, onClearFilter }) {
 
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   <div>
-                    <div className="text-xs text-slate-600 dark:text-slate-400">P&L</div>
+                    <div className="text-xs text-app-muted">P&L</div>
                     <div data-testid="reflection-card-pnl" className={cn("text-sm font-semibold", pnl > 0 ? "text-app-positive" : pnl < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300")}>
                       {formatCurrency(pnl, { signed: true })}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-slate-600 dark:text-slate-400">R-Multiple</div>
-                    <div className={cn("text-sm font-semibold", r.r_multiple == null ? "text-slate-600 dark:text-slate-400" : r.r_multiple > 0 ? "text-app-positive" : r.r_multiple < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300")}>
+                    <div className="text-xs text-app-muted">R-Multiple</div>
+                    <div className={cn("text-sm font-semibold", r.r_multiple == null ? "text-app-muted" : r.r_multiple > 0 ? "text-app-positive" : r.r_multiple < 0 ? "text-app-negative" : "text-slate-700 dark:text-slate-300")}>
                       {r.r_multiple != null ? formatR(r.r_multiple) : "N/A"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-slate-600 dark:text-slate-400">Hold</div>
+                    <div className="text-xs text-app-muted">Hold</div>
                     <div className="text-sm font-medium text-slate-700 dark:text-slate-300">
                       {r.hold_days != null ? `${r.hold_days}d` : "—"}
                     </div>

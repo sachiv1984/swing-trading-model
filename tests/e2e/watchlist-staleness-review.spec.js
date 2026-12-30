@@ -99,8 +99,7 @@ test('SC-WLS-01: not-stale entry shows days-since-added, no Keep action', async 
   // the canonical secondary-text token pair. This closes the colour-
   // rendering gap this file's own header noted as "not covered here" for
   // this specific element.
-  await expect(daysText).toHaveClass(/text-slate-600/);
-  await expect(daysText).toHaveClass(/dark:text-slate-400/);
+  await expect(daysText).toHaveClass(/text-app-muted/);
 });
 
 test('SC-WLS-02: stale entry shows "no action" text and is flagged', async ({ page }) => {

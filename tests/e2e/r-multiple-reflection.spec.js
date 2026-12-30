@@ -187,7 +187,7 @@ test.describe('SC-RM-03 — R-multiple colour coding', () => {
     const shelCard = page.locator('button').filter({ hasText: 'SHEL' }).first();
     const rCell = shelCard.getByText('N/A');
     await expect(rCell).toBeVisible({ timeout: 3000 });
-    await expect(rCell).toHaveClass(/text-slate-400/);
+    await expect(rCell).toHaveClass(/text-app-muted/);
     await expect(rCell).not.toHaveClass(/text-app-positive/);
     await expect(rCell).not.toHaveClass(/text-app-negative/);
   });

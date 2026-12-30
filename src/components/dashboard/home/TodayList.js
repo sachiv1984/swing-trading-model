@@ -45,8 +45,8 @@ const GROUP_NAMES = {
 };
 
 const BADGE = "text-xs font-semibold px-2 py-0.5 rounded-full";
-const TEXT = "text-slate-900 dark:text-white";
-const MUTED = "text-slate-600 dark:text-slate-400";
+const TEXT = "text-app-fg";
+const MUTED = "text-app-muted";
 const LINK = "text-cyan-700 hover:text-cyan-800 dark:text-cyan-400 dark:hover:text-cyan-300 underline underline-offset-2";
 
 function RegimeBadge({ market, status, descriptionId }) {
@@ -477,7 +477,7 @@ export default function TodayList() {
     <section
       data-testid="today-list"
       aria-labelledby="today-list-title"
-      className="rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 p-6"
+      className="rounded-2xl bg-app-raised border border-app-line p-6"
     >
       <h2 id="today-list-title" className={`text-sm font-semibold mb-3 ${TEXT}`}>
         Due today

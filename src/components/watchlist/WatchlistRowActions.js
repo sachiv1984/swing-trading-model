@@ -10,7 +10,7 @@ export default function WatchlistRowActions({ ticker, isStale, onResearch, onAdd
           variant="outline"
           size="sm"
           onClick={onKeep}
-          className="bg-app-raised border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:border-emerald-500/30 text-xs h-7 px-2.5"
+          className="bg-app-raised border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-app-positive hover:border-emerald-500/30 text-xs h-7 px-2.5"
         >
           Keep
         </Button>
@@ -27,7 +27,7 @@ export default function WatchlistRowActions({ ticker, isStale, onResearch, onAdd
         variant="outline"
         size="sm"
         onClick={onAddToPosition}
-        className="bg-app-raised border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 text-xs h-7 px-2.5"
+        className="bg-app-raised border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-app-fg hover:bg-slate-200 dark:hover:bg-slate-700 text-xs h-7 px-2.5"
       >
         Add to Position
       </Button>
@@ -36,7 +36,7 @@ export default function WatchlistRowActions({ ticker, isStale, onResearch, onAdd
         size="icon"
         onClick={onDeleteConfirm}
         aria-label={ticker ? `Remove ${ticker} from watchlist` : "Remove from watchlist"}
-        className="h-7 w-7 text-slate-600 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-500/10"
+        className="h-7 w-7 text-app-muted hover:text-app-negative hover:bg-rose-500/10"
       >
         <Trash2 className="w-4 h-4" />
       </Button>

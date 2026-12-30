@@ -103,7 +103,7 @@ function PositionEarningsValue({ ticker, market }) {
   const isNear = days <= 5;
   return (
     <span
-      className={`text-xs font-medium px-2 py-0.5 rounded ${isNear ? "bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/25" : "text-slate-600 dark:text-slate-400"}`}
+      className={`text-xs font-medium px-2 py-0.5 rounded ${isNear ? "bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/25" : "text-app-muted"}`}
       title={data.next_earnings_date}
     >
       {isNear ? `⚠ ${days}d` : `${days}d`}
@@ -203,9 +203,9 @@ function LastReviewedValue({ position, drawdownActive }) {
 
   return (
     <div className="flex items-center gap-1.5" data-testid="last-reviewed-cell">
-      {flagged && <Clock className="w-3 h-3 text-amber-700 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />}
+      {flagged && <Clock className="w-3 h-3 text-app-warning flex-shrink-0" aria-hidden="true" />}
       <span
-        className={cn("text-xs", flagged ? "text-amber-700 dark:text-amber-400" : "text-slate-600 dark:text-slate-400")}
+        className={cn("text-xs", flagged ? "text-app-warning" : "text-app-muted")}
         aria-label={ariaLabel}
       >
         {label}
@@ -216,7 +216,7 @@ function LastReviewedValue({ position, drawdownActive }) {
         title="Mark Reviewed"
         aria-label={`Mark ${position.ticker} as reviewed`}
         data-testid="mark-reviewed-button"
-        className="text-app-muted hover:text-emerald-700 dark:hover:text-emerald-400 disabled:opacity-40 flex-shrink-0"
+        className="text-app-muted hover:text-app-positive disabled:opacity-40 flex-shrink-0"
       >
         <Check className="w-3.5 h-3.5" />
       </button>
@@ -348,7 +348,7 @@ export function PnlPercent({ position }) {
 
 export function MarketPill({ market }) {
   return (
-    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-app-muted border border-slate-200 dark:border-slate-700">
       {market}
     </span>
   );
@@ -429,7 +429,7 @@ export function PositionActions({ position, onEdit, onExit, onTrail, onRecheck, 
       <Button
         variant="ghost"
         size="icon"
-        className={cn(buttonClassName, "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800")}
+        className={cn(buttonClassName, "text-app-muted hover:text-app-fg hover:bg-slate-100 dark:hover:bg-slate-800")}
         aria-label={`Edit ${position.ticker}`}
         onClick={() => onEdit(position)}
       >
@@ -477,7 +477,7 @@ export function PositionActions({ position, onEdit, onExit, onTrail, onRecheck, 
       <Button
         variant="ghost"
         size="icon"
-        className={cn(buttonClassName, "text-rose-700 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-rose-500/10")}
+        className={cn(buttonClassName, "text-app-negative hover:text-rose-800 dark:hover:text-rose-300 hover:bg-rose-500/10")}
         aria-label={`Exit ${position.ticker}`}
         onClick={() => onExit(position)}
       >

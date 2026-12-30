@@ -84,14 +84,14 @@ test('SC-MRU-03: Positive unrealised P&L renders emerald; negative renders rose'
   await gotoMonthlyTab(page);
 
   const positiveFigure = page.getByTestId('monthly-unrealised-pnl-card').locator('p.text-2xl');
-  await expect(positiveFigure).toHaveClass(/text-emerald-400/);
+  await expect(positiveFigure).toHaveClass(/text-app-positive/);
 
   await mockMonthlyPnl(page, monthlyPnlResponse({ months: MONTHS, estimatedUnrealisedPnl: -120.00 }));
   await page.reload();
   await page.getByRole('tab', { name: 'Monthly' }).click();
 
   const negativeFigure = page.getByTestId('monthly-unrealised-pnl-card').locator('p.text-2xl');
-  await expect(negativeFigure).toHaveClass(/text-rose-400/);
+  await expect(negativeFigure).toHaveClass(/text-app-negative/);
 });
 
 test('SC-MRU-04: Card absent when estimated_unrealised_pnl is null', async ({ page }) => {

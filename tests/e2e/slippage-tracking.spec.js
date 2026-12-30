@@ -154,13 +154,13 @@ test.describe('SC-SLIP-02 — Slippage column colour-coded values', () => {
   test('SC-SLIP-02b: Negative slippage renders with emerald (favourable) colour class', async ({ page }) => {
     // LGEN has slippage_pct: -0.25 — formatSlippage → "−0.25%" (typographic minus U+2212, ST-06/BLG-FE-182
     // shared number-format convention; was an ASCII hyphen), slippageColour → text-emerald-700 dark:text-emerald-400 (pair since ST-09, v9.16)
-    const slippageCell = page.locator('.text-emerald-700').filter({ hasText: '\u22120.25%' });
+    const slippageCell = page.locator('.text-app-positive').filter({ hasText: '\u22120.25%' });
     await expect(slippageCell).toBeVisible();
   });
 
   test('SC-SLIP-02c: Positive slippage renders with rose (unfavourable) colour class', async ({ page }) => {
     // BARC has slippage_pct: 0.50 — formatSlippage → "+0.50%", slippageColour → text-rose-700 dark:text-rose-400
-    const slippageCell = page.locator('.text-rose-700').filter({ hasText: '+0.50%' });
+    const slippageCell = page.locator('.text-app-negative').filter({ hasText: '+0.50%' });
     await expect(slippageCell).toBeVisible();
   });
 
@@ -220,7 +220,7 @@ test.describe('SC-SLIP-04 — Null fill price shows em dash', () => {
     await expect(vodRow).toBeVisible();
     // VOD has null slippage, fee_drag, and R-multiple — all show '—' in text-slate-600 (light) / dark:text-slate-400 (dark).
     // Use .first() since all three are valid evidence that null renders as em-dash in slate.
-    const slippageCell = vodRow.locator('.text-slate-600').filter({ hasText: '—' }).first();
+    const slippageCell = vodRow.locator('.text-app-muted').filter({ hasText: '—' }).first();
     await expect(slippageCell).toBeVisible();
   });
 

@@ -40,7 +40,7 @@ function Section({ label, sectionKey, collapsed, onToggle, children }) {
     <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
       <button
         onClick={() => onToggle(sectionKey)}
-        className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-app-muted hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         aria-expanded={!collapsed}
         data-testid={`section-toggle-${sectionKey}`}
       >
@@ -139,10 +139,10 @@ export default function AiDailyBriefing() {
     >
       {/* Header */}
       <div className="flex items-center justify-between">
-        <TitleHeading className="text-sm font-semibold text-slate-900 dark:text-white">Today's Briefing</TitleHeading>
+        <TitleHeading className="text-sm font-semibold text-app-fg">Today's Briefing</TitleHeading>
         <div className="flex items-center gap-3">
           {generatedTime && (
-            <span className="text-xs text-slate-600 dark:text-slate-400">Generated {generatedTime}</span>
+            <span className="text-xs text-app-muted">Generated {generatedTime}</span>
           )}
           <button
             onClick={regenerate}
@@ -176,7 +176,7 @@ export default function AiDailyBriefing() {
       )}
 
       {!loading && error && (
-        <p className="text-sm text-rose-400" data-testid="briefing-error">{error}</p>
+        <p className="text-sm text-app-negative" data-testid="briefing-error">{error}</p>
       )}
 
       {!loading && !error && !briefing && (
@@ -184,7 +184,7 @@ export default function AiDailyBriefing() {
           <DataState
             compact
             empty
-            emptyIcon={<MessageSquare className="w-8 h-8 text-slate-600 dark:text-slate-400" />}
+            emptyIcon={<MessageSquare className="w-8 h-8 text-app-muted" />}
             emptyHeading="No briefing for today"
             emptyBody="Regenerate to get today's summary."
           />
@@ -206,7 +206,7 @@ export default function AiDailyBriefing() {
             )}
             <AppNote notes={briefing.summary_notes} />
             {!briefing.summary && !briefing.summary_notes?.length && (
-              <p className="text-xs text-slate-600 dark:text-slate-400 italic pt-2">No market context available.</p>
+              <p className="text-xs text-app-muted italic pt-2">No market context available.</p>
             )}
           </Section>
 
@@ -227,7 +227,7 @@ export default function AiDailyBriefing() {
                       {action.type}
                     </span>
                     <div>
-                      <span className="font-semibold text-slate-900 dark:text-white">{action.ticker}</span>
+                      <span className="font-semibold text-app-fg">{action.ticker}</span>
                       {action.description && <> — <AiText text={action.description} /></>}
                       <AppNote notes={action.description_notes} />
                     </div>
@@ -235,7 +235,7 @@ export default function AiDailyBriefing() {
                 ))}
               </ol>
             ) : (
-              <p className="text-xs text-slate-600 dark:text-slate-400 italic pt-2" data-testid="briefing-no-actions">
+              <p className="text-xs text-app-muted italic pt-2" data-testid="briefing-no-actions">
                 No specific actions required today.
               </p>
             )}
@@ -270,7 +270,7 @@ export default function AiDailyBriefing() {
                 </button>
               </div>
               {chatError && (
-                <p className="text-xs text-rose-400" data-testid="briefing-chat-error">{chatError}</p>
+                <p className="text-xs text-app-negative" data-testid="briefing-chat-error">{chatError}</p>
               )}
               {chatResponse && (
                 <div data-testid="briefing-chat-response">

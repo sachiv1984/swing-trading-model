@@ -13,6 +13,8 @@
  *   SC-RCPM-02  US ticker (AAPL) → Create Trade Plan → market US, unchanged
  *   SC-RCPM-03  UK ticker with a stored plan → View full plan → edit mode shows the stored
  *               market UK (no market parameter needed)
+ *   SC-RCPM-04  (v9.22 ST-21, BLG-FE-283) A new or watchlisted signal's entry price and ID go with the
+ *               link; a signal with any other status carries only ticker and market
  *
  * Infrastructure: page.route() network interception — no live backend.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/…').
@@ -25,12 +27,12 @@ const { test, expect } = require('./fixtures/api-status-guard');
 const API = 'http://localhost:8000';
 const UK_PLAN_ID = '00000000-0000-0000-0000-000000000013';
 
-const research = (ticker, market) => ({
+const research = (ticker, market, signal = null) => ({
   status: 'ok',
   data: {
     ticker,
     market,
-    signal: null,
+    signal,
     regime: { label: 'risk_on', spy_risk_on: true, ftse_risk_on: true },
     sector: { sector: 'Communication Services', industry: 'Telecom Services' },
     screener: null,
@@ -115,3 +117,28 @@ test('SC-RCPM-03: View full plan opens the stored plan in its stored market', as
   await expect(page).toHaveURL(new RegExp(`#/TradePlan\\?edit=${UK_PLAN_ID}&ticker=VOD\\.L$`), { timeout: 5000 });
   await expect(marketField(page)).toHaveValue('UK', { timeout: 8000 });
 });
+
+for (const [status, carried] of [['new', true], ['watchlisted', true], ['dismissed', false], ['entered', false]]) {
+  test(`SC-RCPM-04: a ${status} signal ${carried ? 'goes' : 'does not go'} with Create Trade Plan`, async ({ page }) => {
+    const signal = { signal_id: 'sig-rcpm', direction: 'long', signal_date: '2026-12-28', status, rank: 1, atr: 3.4, entry_price: 182.3, stop_price: 165.05, r_target: 3 };
+    await mockApp(page, { ticker: 'AAPL', market: 'US' });
+    await page.route(new RegExp(`${API}/research/`), (r) => r.fulfill(json(research('AAPL', 'US', signal))));
+    // GET /signals row (signals_endpoints.md); a different id would leave the panel out.
+    await page.route(new RegExp(`${API}/signals(\\?|$)`), (r) => r.fulfill(json({ status: 'ok', data: [{
+      id: 'sig-rcpm', ticker: 'AAPL', market: 'US', signal_date: '2026-12-28', rank: 1, momentum_percent: 18.5,
+      current_price: 182.3, price_gbp: 143.0, atr_value: 2.67, volatility: 0.012, initial_stop: 165.05,
+      suggested_shares: 10, allocation_gbp: 1430.0, total_cost: 1430.0, status,
+    }] })));
+    await openResearch(page, 'AAPL');
+
+    await page.getByRole('button', { name: 'Create Trade Plan' }).click();
+    await expect(page).toHaveURL(/#\/TradePlan\?/, { timeout: 5000 });
+    const params = new URL(page.url().replace('#/', '')).searchParams;
+    expect(params.get('ticker')).toBe('AAPL');
+    expect(params.get('market')).toBe('US');
+    expect(params.get('signal_id')).toBe(carried ? 'sig-rcpm' : null);
+    expect(params.get('entry_price')).toBe(carried ? '182.3' : null);
+    await expect(page.getByTestId('planned-entry-price-input')).toHaveValue(carried ? '182.3' : '', { timeout: 8000 });
+    if (carried) await expect(page.getByTestId('signal-context-panel')).toContainText('#1', { timeout: 8000 });
+  });
+}

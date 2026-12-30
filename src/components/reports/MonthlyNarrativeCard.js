@@ -55,6 +55,7 @@ export default function MonthlyNarrativeCard({ year }) {
   const [generated, setGenerated] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
+  const [keptPrevious, setKeptPrevious] = useState(false); // this answer only, never stored
   const yearRef = useRef(year);
   const queryClient = useQueryClient();
 
@@ -63,6 +64,7 @@ export default function MonthlyNarrativeCard({ year }) {
     setGenerated(null);
     setPending(false);
     setError(null);
+    setKeptPrevious(false);
   }, [year]);
 
   const { data: stored } = useQuery({
@@ -86,6 +88,7 @@ export default function MonthlyNarrativeCard({ year }) {
     const requestedYear = year;
     setPending(true);
     setError(null);
+    setKeptPrevious(false);
     try {
       const res = await apiFetch(`${base44.baseUrl}/reports/monthly-pnl/narrative`, {
         method: "POST",
@@ -98,11 +101,13 @@ export default function MonthlyNarrativeCard({ year }) {
         setError(res.status === 429 && body && body.message ? body.message : FAILURE_MESSAGE);
         return;
       }
-      const data = narrativeFor(body, requestedYear);
-      if (!data || !data.narrative) {
+      const answer = narrativeFor(body, requestedYear);
+      if (!answer || !answer.narrative) {
         setError(FAILURE_MESSAGE);
         return;
       }
+      const { kept_previous: kept, ...data } = answer;
+      setKeptPrevious(kept === true);
       setGenerated(data);
       // ST-27 (EPIC-04, v9.14, BLG-FE-216): keep the generated summary as this
       // year's stored one, so switching tax year and back shows it at once
@@ -133,7 +138,7 @@ export default function MonthlyNarrativeCard({ year }) {
           size="sm"
           onClick={show}
           data-testid="monthly-narrative-show"
-          className="text-slate-600 dark:text-slate-400"
+          className="text-app-muted"
         >
           Show AI summary
         </Button>
@@ -166,7 +171,7 @@ export default function MonthlyNarrativeCard({ year }) {
           onClick={hide}
           aria-label="Hide AI summary"
           data-testid="monthly-narrative-hide"
-          className="text-slate-600 dark:text-slate-400 shrink-0"
+          className="text-app-muted shrink-0"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </Button>
@@ -180,8 +185,13 @@ export default function MonthlyNarrativeCard({ year }) {
         </div>
       ) : current ? (
         <div className="space-y-2">
+          {keptPrevious && (
+            <p data-testid="monthly-narrative-kept-note" role="status" className="text-xs text-app-muted">
+              A new summary couldn't be checked against your figures, so your previous one is still shown.
+            </p>
+          )}
           {current.source === "fallback" && (
-            <p data-testid="monthly-narrative-fallback-note" className="text-xs text-slate-600 dark:text-slate-400">
+            <p data-testid="monthly-narrative-fallback-note" className="text-xs text-app-muted">
               The AI summary couldn't be checked against your figures, so a standard summary is shown.
             </p>
           )}
@@ -193,7 +203,7 @@ export default function MonthlyNarrativeCard({ year }) {
           </p>
         </div>
       ) : (
-        <p className="text-sm text-slate-600 dark:text-slate-400">Get a short written summary of these months.</p>
+        <p className="text-sm text-app-muted">Get a short written summary of these months.</p>
       )}
 
       <div className="flex items-center justify-between gap-3 mt-4">
@@ -201,7 +211,7 @@ export default function MonthlyNarrativeCard({ year }) {
           <span
             data-testid="monthly-narrative-generated-at"
             title={generatedAt.toLocaleString()}
-            className="text-xs text-slate-600 dark:text-slate-400"
+            className="text-xs text-app-muted"
           >
             Generated {formatDistanceToNow(generatedAt, { addSuffix: true })}
           </span>
@@ -223,7 +233,7 @@ export default function MonthlyNarrativeCard({ year }) {
       </div>
 
       {error && (
-        <p data-testid="monthly-narrative-error" role="status" className="text-xs text-rose-700 dark:text-rose-400 mt-2">
+        <p data-testid="monthly-narrative-error" role="status" className="text-xs text-app-negative mt-2">
           {error}
         </p>
       )}

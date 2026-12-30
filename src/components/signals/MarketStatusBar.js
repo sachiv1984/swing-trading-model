@@ -34,7 +34,7 @@ function RegimeStatus({ status, region }) {
       </ExplainedMarker>
     );
   }
-  return <span className="font-bold text-slate-600 dark:text-slate-400">—</span>;
+  return <span className="font-bold text-app-muted">—</span>;
 }
 
 function RegimeTile({ name, flag, region, index, currency }) {
@@ -42,13 +42,13 @@ function RegimeTile({ name, flag, region, index, currency }) {
   return (
     <div className="p-4 rounded-xl bg-app-raised border border-app-line" data-testid={`signals-regime-${region}`}>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm text-slate-600 dark:text-slate-400">{name}</span>
+        <span className="text-sm text-app-muted">{name}</span>
         <span className="text-lg">{flag}</span>
       </div>
       <div className="flex items-center gap-2">
         <RegimeStatus status={index?.status} region={region} />
       </div>
-      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+      <p className="text-xs text-app-muted mt-1">
         {measured && index?.price != null
           ? `${formatCurrency(index.price, currency ? { currency } : undefined)} vs MA200`
           : index?.status === REGIME_UNKNOWN ? "Price unavailable" : "—"}
@@ -59,7 +59,7 @@ function RegimeTile({ name, flag, region, index, currency }) {
 
 function FxSourceLine({ fx }) {
   if (fx?.source === FX_SOURCE_LIVE) {
-    return <p className="text-xs text-slate-600 dark:text-slate-400 mt-1" data-testid="signals-fx-source">Live</p>;
+    return <p className="text-xs text-app-muted mt-1" data-testid="signals-fx-source">Live</p>;
   }
   const notice = fxSourceNotice(fx?.source, fx?.rate, fx?.asOf);
   if (!notice) return null;
@@ -67,7 +67,7 @@ function FxSourceLine({ fx }) {
     <ExplainedMarker
       description={notice.description}
       testId="signals-fx-source"
-      className="text-xs text-amber-700 dark:text-amber-400 ring-amber-500 mt-1"
+      className="text-xs text-app-warning ring-amber-500 mt-1"
     >
       {notice.shortText}
     </ExplainedMarker>
@@ -81,7 +81,7 @@ export default function MarketStatusBar({ spyStatus, ftseStatus, fx, availableCa
       <RegimeTile name="FTSE (UK)" flag="🇬🇧" region="UK" index={ftseStatus} />
 
       <div className="p-4 rounded-xl bg-app-raised border border-app-line">
-        <span className="text-sm text-slate-600 dark:text-slate-400 block mb-2">FX Rate</span>
+        <span className="text-sm text-app-muted block mb-2">FX Rate</span>
         <p className="text-lg font-bold text-app-fg" data-testid="signals-fx-rate">
           {fx?.rate != null ? `1 GBP = $${formatFxRate(fx.rate)} USD` : "—"}
         </p>
@@ -89,7 +89,7 @@ export default function MarketStatusBar({ spyStatus, ftseStatus, fx, availableCa
       </div>
 
       <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-500/10 to-violet-500/10 border border-cyan-500/30">
-        <span className="text-sm text-slate-600 dark:text-slate-400 block mb-2">Available Cash</span>
+        <span className="text-sm text-app-muted block mb-2">Available Cash</span>
         <p className="text-lg font-bold text-app-fg">{formatCurrency(availableCash)}</p>
       </div>
     </div>

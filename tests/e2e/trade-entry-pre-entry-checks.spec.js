@@ -30,6 +30,14 @@
  *   SC-TEPC-14  No snapshot: panel and no reason line (also SC-TEPC-08)
  *   SC-TEPC-15  Plan-linked by prefill ("Start Trade from Plan"): unacknowledged WARN shows the panel
  *
+ * v9.22, EPIC-02 (position_form.md v1.19):
+ *   SC-TEPC-16  (ST-18) A changed result clears the tick with the note, and the save is blocked with the
+ *               message again; the same result with new detail keeps the tick
+ *   SC-TEPC-17  (ST-18) The panel has no close button until the acknowledgement is ticked
+ *   SC-TEPC-18  (ST-19) Numbers more than 5% from the linked plan show the panel and name the fields;
+ *               exactly 5% does not, and going back hides it
+ *   SC-TEPC-19  (v9.22 ST-18) Another ticker with the same result clears the tick and blocks the save
+ *
  * Infrastructure: Playwright page.route() network interception. No live backend.
  * ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/TradeEntry').
  */
@@ -390,4 +398,120 @@ test('SC-TEPC-15: a plan linked by prefill with an unacknowledged WARN shows the
   await expect(page.getByTestId('pre-entry-rerun-reason')).toHaveText(UNACK_REASON, { timeout: 10000 });
   await expect(page.getByTestId('pre-entry-checks-panel')).toHaveCount(1);
   await expect(page.getByTestId('pre-entry-checks-on-plan')).toHaveCount(0);
+});
+
+const ackBox = (page) => page.getByTestId('override-acknowledgement-checkbox');
+const sharesInput = (page) => page.getByPlaceholder('0', { exact: true });
+
+test('SC-TEPC-16: a changed result clears the tick and blocks the save again; new detail alone does not', async ({ page }) => {
+  let body = null;
+  await mockFallback(page);
+  await mockAddPosition(page, (b) => { body = b; });
+  // Up to 200 shares the cash check warns (its detail names the shares); above that it fails.
+  await page.route(new RegExp(`${API}/portfolio/pre-entry-validation`), (route) => {
+    const quantity = Number(new URL(route.request().url()).searchParams.get('quantity'));
+    const status = quantity > 200 ? 'fail' : 'warn';
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ status: 'ok', data: { advisory_status: status, checks: [
+        PASS_CHECKS[0], { rule: 'cash_constraint', status, detail: `Cash check for ${quantity} shares` },
+      ] } }),
+    });
+  });
+  await page.goto('/#/TradeEntry');
+  await fillUkEntry(page);
+  const cash = page.getByTestId('pre-entry-check-cash_constraint');
+  await expect(cash).toContainText('for 10 shares', { timeout: 10000 });
+  await ackBox(page).check();
+
+  await sharesInput(page).fill('11');
+  await expect(cash).toContainText('for 11 shares');
+  await expect(ackBox(page)).toBeChecked();
+  await expect(page.getByTestId('acknowledgement-reset-note')).toHaveCount(0);
+
+  await sharesInput(page).fill('500');
+  await expect(cash).toHaveAttribute('data-status', 'fail');
+  await expect(ackBox(page)).not.toBeChecked();
+  await expect(page.getByTestId('acknowledgement-reset-note')).toHaveText(
+    'The check results changed, so your tick was cleared. Review them and tick again to acknowledge.'
+  );
+  await expect(submit(page)).toBeEnabled();
+  await submit(page).click();
+  await expect(page.getByTestId('trade-entry-error-summary').getByRole('link')).toHaveText(['Confirm you have read the pre-entry checks.']);
+  expect(body).toBeNull();
+
+  await ackBox(page).check();
+  await expect(page.getByTestId('acknowledgement-reset-note')).toHaveCount(0);
+  await submit(page).click();
+  await expect.poll(() => body).not.toBeNull();
+  expect(body.pre_entry_override_acknowledged).toBe(true);
+});
+
+test('SC-TEPC-17: the panel cannot be closed until the acknowledgement is ticked', async ({ page }) => {
+  await mockFallback(page);
+  await mockValidation(page, { checks: RISK_OFF_CHECKS, advisory: 'fail' });
+  await page.goto('/#/TradeEntry');
+  await fillUkEntry(page);
+  await expect(ackBox(page)).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId('pre-entry-panel-toggle')).toHaveCount(0);
+
+  await ackBox(page).check();
+  const toggle = page.getByTestId('pre-entry-panel-toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(ackBox(page)).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(ackBox(page)).toHaveCount(0);
+});
+
+test('SC-TEPC-18: numbers more than 5% from the linked plan run the checks again and name the fields', async ({ page }) => {
+  const plan = { ...PLAN_BASE, id: 'plan-tepc-diff', pre_entry_validation_snapshot: { ...snapshot('pass'), inputs: { quantity: 100, entry_price: 100, stop_price: 90 } } };
+  await page.clock.setFixedTime(NOW);
+  await mockFallback(page);
+  await mockValidation(page, { checks: PASS_CHECKS, advisory: 'pass' });
+  await mockPlans(page, plan);
+  await page.goto('/#/TradeEntry');
+  await expect(page.getByTestId('link-trade-plan-select')).toBeVisible({ timeout: 10000 });
+  await fillUkEntry(page, { shares: '100' });
+  await linkPlan(page, plan);
+  const onPlan = page.getByTestId('pre-entry-checks-on-plan');
+  const reason = page.getByTestId('pre-entry-rerun-reason');
+  await expect(onPlan).toHaveCount(1, { timeout: 10000 });
+
+  await sharesInput(page).fill('106');
+  await expect(reason).toHaveText('Your shares differ from the linked plan by more than 5%, so the checks have been run again.');
+  await expect(page.getByTestId('pre-entry-checks-panel')).toHaveCount(1);
+  await expect(onPlan).toHaveCount(0);
+
+  // Exactly 5% is not a difference.
+  await sharesInput(page).fill('105');
+  await expect(onPlan).toHaveCount(1);
+  await expect(page.getByTestId('pre-entry-checks-panel')).toHaveCount(0);
+
+  // The entry price moves the calculated stop too: 120 - 5 x 2 = 110, against 90.
+  await page.getByPlaceholder('0.00').first().fill('120');
+  await expect(reason).toHaveText('Your entry price and stop differ from the linked plan by more than 5%, so the checks have been run again.');
+});
+
+test('SC-TEPC-19: another ticker with the same result clears the tick and blocks the save', async ({ page }) => {
+  let body = null;
+  await mockFallback(page);
+  await mockAddPosition(page, (b) => { body = b; });
+  await mockValidation(page, { checks: RISK_OFF_CHECKS, advisory: 'fail' });
+  await page.goto('/#/TradeEntry');
+  await fillUkEntry(page);
+  await expectPanelResults(page);
+  await ackBox(page).check();
+
+  await tickerInput(page).fill('BARC');
+  await expect(ackBox(page)).not.toBeChecked();
+  await expectPanelResults(page);
+  await expect(page.getByTestId('acknowledgement-reset-note')).toHaveText('You changed the ticker or market, so your tick was cleared. Review the results and tick again to acknowledge.');
+  await submit(page).click();
+  await expect(page.getByTestId('trade-entry-error-summary').getByRole('link')).toHaveText(['Confirm you have read the pre-entry checks.']);
+  expect(body).toBeNull();
+
+  await ackBox(page).check();
+  await expect(page.getByTestId('acknowledgement-reset-note')).toHaveCount(0);
 });

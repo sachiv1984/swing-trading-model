@@ -40,7 +40,7 @@ export default function DashboardCard({
       "relative rounded-2xl bg-app-raised border border-app-line backdrop-blur-sm p-6 transition-all hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-600/70 dark:hover:bg-slate-800/70 cursor-pointer h-full",
       className
     )}>
-      <Heading className="text-xs text-app-fg uppercase tracking-wider mb-3">{title}</Heading>
+      <Heading className="text-xs text-app-muted uppercase tracking-wider mb-3">{title}</Heading>
 
       {isLoading && (
         <div className="flex justify-center py-4">

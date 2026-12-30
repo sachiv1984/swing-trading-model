@@ -171,7 +171,7 @@ def _get_signal(ticker: str, portfolio_id: str) -> Optional[dict]:
         # Prefer most recent signal by date; within same date prefer 'new' over other statuses
         matches.sort(key=lambda x: (
             str(x.get("signal_date") or ""),
-            0 if x.get("status") == "new" else 1
+            1 if x.get("status") == "new" else 0,
         ), reverse=True)
         s = matches[0]
         entry_price = float(s["current_price"]) if s.get("current_price") is not None else None

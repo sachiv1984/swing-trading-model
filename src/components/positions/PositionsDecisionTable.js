@@ -57,7 +57,7 @@ function PositionDecisionCard({ position, expanded, highlighted, onToggle, drawd
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-900 dark:text-white">{position.ticker}</span>
+              <span className="font-semibold text-app-fg">{position.ticker}</span>
               <MarketPill market={position.market} />
             </div>
             <OutsideRankingMarker position={position} />
@@ -205,7 +205,7 @@ export default function PositionsDecisionTable({
 
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900 dark:text-white">
+                    <span className="font-semibold text-app-fg">
                       {position.ticker}
                     </span>
                     <MarketPill market={position.market} />

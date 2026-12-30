@@ -12,7 +12,7 @@ export function UsFxSplit({ split }) {
   const tone = (v) => (Math.abs(v) < 0.005 ? "text-app-fg" : v > 0 ? "text-app-positive" : "text-app-negative");
   return (
     <div data-testid="perf-us-fx-split" className="mt-4 p-3 rounded-xl bg-app-raised dark:bg-slate-800 border border-slate-200 dark:border-slate-700/30">
-      <p className="text-xs text-slate-600 dark:text-slate-400">US trades: price and currency</p>
+      <p className="text-xs text-app-muted">US trades: price and currency</p>
       {figures && (
         <p data-testid="perf-us-fx-split-figures" className="text-sm font-semibold tabular-nums text-app-fg">
           Price move <span className={tone(split.price)}>{formatCurrency(split.price, { signed: true })}</span>
@@ -65,7 +65,7 @@ export default function PerformanceSummary({ metrics, period }) {
       label: "Total Fees",
       value: formatCurrency(metrics.totalFees),
       icon: DollarSign,
-      color: "text-slate-600 dark:text-slate-400"
+      color: "text-app-muted"
     },
     {
       label: "Net P&L",
@@ -84,7 +84,7 @@ export default function PerformanceSummary({ metrics, period }) {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="text-lg font-semibold text-app-fg">Performance Summary</h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400">{period}</p>
+          <p className="text-sm text-app-muted">{period}</p>
         </div>
       </div>
 
@@ -100,7 +100,7 @@ export default function PerformanceSummary({ metrics, period }) {
                 <Icon className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs text-slate-600 dark:text-slate-400">{item.label}</p>
+                <p className="text-xs text-app-muted">{item.label}</p>
                 <p className={`text-sm font-semibold ${item.color}`}>{item.value}</p>
               </div>
             </div>

@@ -159,7 +159,7 @@ function EventRow({ event }) {
   const config = EVENT_TYPE_CONFIG[event.event_type] || {
     label: event.event_type,
     icon: AlertTriangle,
-    className: "text-slate-600 dark:text-slate-400",
+    className: "text-app-muted",
   };
   const Icon = config.icon;
   const displayTicker = stripLSuffix(event.ticker);
@@ -190,13 +190,13 @@ function EventRow({ event }) {
           </span>
         </div>
         {summary && (
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 truncate">{summary}</p>
+          <p className="text-xs text-app-muted mt-0.5 truncate">{summary}</p>
         )}
       </div>
       <div className="shrink-0 text-right flex flex-col items-end gap-1">
         <span
           data-testid="event-date"
-          className="text-xs text-slate-600 dark:text-slate-400"
+          className="text-xs text-app-muted"
           title={absDate}
         >
           {relTime}
@@ -333,7 +333,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
         {/* min-w-0/max-w-full: a native select is as wide as its longest
             option ("… — not yet recorded"), which overflowed 375 px (JA-20). */}
         <div className="flex flex-col gap-1 min-w-0 max-w-full">
-          <label htmlFor="red-flag-event-type-filter" className="text-xs text-slate-600 dark:text-slate-400">Event type</label>
+          <label htmlFor="red-flag-event-type-filter" className="text-xs text-app-muted">Event type</label>
           <select
             id="red-flag-event-type-filter"
             data-testid="event-type-filter"
@@ -350,7 +350,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="red-flag-since-filter" className="text-xs text-slate-600 dark:text-slate-400">From date</label>
+          <label htmlFor="red-flag-since-filter" className="text-xs text-app-muted">From date</label>
           <input
             id="red-flag-since-filter"
             type="date"
@@ -361,7 +361,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
         </div>
 
         {hasFilters && (
-          <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs text-slate-600 dark:text-slate-400 mt-5">
+          <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs text-app-muted mt-5">
             Clear filters
           </Button>
         )}
@@ -407,7 +407,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
               </p>
               <button
                 onClick={clearFilters}
-                className="text-xs text-slate-600 dark:text-slate-400 underline hover:text-slate-700 dark:hover:text-slate-300"
+                className="text-xs text-app-muted underline hover:text-slate-700 dark:hover:text-slate-300"
               >
                 Clear filters
               </button>
@@ -415,7 +415,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
           ) : (
             <p className="text-slate-700 dark:text-slate-300">No strategy deviations recorded yet</p>
           )}
-          <p data-testid="recorded-types-note" className="text-sm text-slate-600 dark:text-slate-400 max-w-sm">
+          <p data-testid="recorded-types-note" className="text-sm text-app-muted max-w-sm">
             {recordedTypesNote()}
           </p>
         </div>
@@ -424,7 +424,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
       {/* Event list */}
       {!isLoading && !isError && items.length > 0 && (
         <>
-          <p className="text-xs text-slate-600 dark:text-slate-400">{total} event{total === 1 ? "" : "s"} recorded</p>
+          <p className="text-xs text-app-muted">{total} event{total === 1 ? "" : "s"} recorded</p>
           <div className="space-y-2">
             {items.map((event) => (
               <EventRow key={event.id} event={event} />
@@ -442,7 +442,7 @@ export default function RedFlagsSection({ ticker = "", onCount, onClearTicker })
               <ChevronLeft className="w-4 h-4 mr-1" />
               Previous
             </Button>
-            <span className="text-xs text-slate-600 dark:text-slate-400">
+            <span className="text-xs text-app-muted">
               Page {page} of {totalPages}
             </span>
             <Button

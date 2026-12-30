@@ -11,7 +11,7 @@ const EARNINGS_UPCOMING_DAYS = 14;
 const SIGNAL_BADGE_CONFIG = {
   active: { label: "Active", cls: "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border-emerald-500/30" },
   watch: { label: "Watch", cls: "bg-amber-500/20 text-amber-800 dark:text-amber-400 border-amber-500/30" },
-  no_signal: { label: "No Signal", cls: "bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-600/30" },
+  no_signal: { label: "No Signal", cls: "bg-slate-100 dark:bg-slate-700/50 text-app-muted border-slate-300 dark:border-slate-600/30" },
 };
 
 export function signalLabel(status) {
@@ -19,7 +19,7 @@ export function signalLabel(status) {
 }
 
 export function SignalBadge({ status }) {
-  const cfg = SIGNAL_BADGE_CONFIG[status] || { label: status, cls: "bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-600/30" };
+  const cfg = SIGNAL_BADGE_CONFIG[status] || { label: status, cls: "bg-slate-100 dark:bg-slate-700/50 text-app-muted border-slate-300 dark:border-slate-600/30" };
   return (
     <span className={cn("inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border", cfg.cls)}>
       {cfg.label}
@@ -58,7 +58,7 @@ export function WatchlistEarningsBadge({ ticker, market }) {
     ? "text-app-warning font-medium"
     : days <= EARNINGS_UPCOMING_DAYS
       ? "text-yellow-700 dark:text-yellow-500"
-      : "text-slate-600 dark:text-slate-400";
+      : "text-app-muted";
   return <span className={`text-xs ${cls}`} title={data.next_earnings_date}>{days}d</span>;
 }
 WatchlistEarningsBadge.propTypes = { ticker: PropTypes.string, market: PropTypes.string };

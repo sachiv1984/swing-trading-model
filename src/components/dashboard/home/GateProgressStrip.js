@@ -24,8 +24,8 @@ export default function GateProgressStrip() {
         className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-4 py-2 flex items-center gap-2"
         data-testid="gate-progress-strip"
       >
-        <span className="text-sm text-emerald-700 dark:text-emerald-400 font-medium">Enough closed trades to judge results ✓</span>
-        <span className="text-xs text-slate-600 dark:text-slate-400">
+        <span className="text-sm text-app-positive font-medium">Enough closed trades to judge results ✓</span>
+        <span className="text-xs text-app-muted">
           {closed} closed trades
         </span>
       </div>
@@ -38,10 +38,10 @@ export default function GateProgressStrip() {
       data-testid="gate-progress-strip"
     >
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-xs text-slate-600 dark:text-slate-400">
+        <span className="text-xs text-app-muted">
           {closed}/{threshold} closed trades · {threshold - closed} more before there are enough to judge results
         </span>
-        <span className="text-xs text-slate-600 dark:text-slate-400">{Math.round(progressPct)}%</span>
+        <span className="text-xs text-app-muted">{Math.round(progressPct)}%</span>
       </div>
       <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
         <div

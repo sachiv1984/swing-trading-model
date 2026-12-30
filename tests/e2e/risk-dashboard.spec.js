@@ -465,8 +465,7 @@ test.describe('Group E — API Error States (partial)', () => {
     const apiErrorText = page.getByTestId('heat-error');
     await expect(apiErrorText).toBeVisible({ timeout: 10000 });
     await expect(apiErrorText).toHaveText('Unable to calculate — please try again');
-    await expect(apiErrorText).toHaveClass(/text-rose-700/);
-    await expect(apiErrorText).toHaveClass(/dark:text-rose-400/);
+    await expect(apiErrorText).toHaveClass(/text-app-negative/);
     // No projected heat value shown
     await expect(page.getByTestId('heat-result')).toHaveCount(0);
     // Page has not crashed — heading still visible

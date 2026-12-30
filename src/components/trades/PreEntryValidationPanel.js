@@ -16,16 +16,17 @@ export const RULE_LABELS = {
 // trade_plan.md §5e reset note (BLG-FE-298, v9.17).
 const RESET_NOTE_TEXT = {
   changed: "The check results changed, so your tick was cleared. Review them and tick again to acknowledge.",
+  stock: "You changed the ticker or market, so your tick was cleared. Review the results and tick again to acknowledge.",
   "no-snapshot":
     "This plan was saved before check results were kept, so your tick was cleared. Review the results and tick again to acknowledge.",
 };
 
 const STATUS_ICON = { pass: "✓", warn: "⚠", fail: "✗", skipped: "—" };
 const STATUS_COLOR = {
-  pass: "text-emerald-700 dark:text-emerald-400",
-  warn: "text-amber-700 dark:text-amber-400",
+  pass: "text-app-positive",
+  warn: "text-app-warning",
   fail: "text-red-700 dark:text-red-400",
-  skipped: "text-slate-600 dark:text-slate-400",
+  skipped: "text-app-muted",
 };
 const ADVISORY_BADGE = {
   pass: "bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border-emerald-500/30",
@@ -50,8 +51,10 @@ const ADVISORY_BADGE = {
  *   result (no shares, loading, or endpoint error). ST-05, BLG-FE-271, v9.16.
  * - acknowledgementResetReason: "changed" | "no-snapshot" | null — render
  *   trade_plan.md §5e's reset note under the acknowledgement box. The caller
- *   decides when (ST-12, BLG-FE-278; wording BLG-FE-298, v9.17: the Trade Plan
- *   form only; Trade Entry does not pass it).
+ *   decides when, through usePreEntryAckReset ("no-snapshot": Trade Plan only).
+ *
+ * While a WARN/FAIL is not acknowledged the panel is open with no collapse
+ * toggle (ST-18, BLG-FE-269, v9.22); ticking brings the toggle back.
  */
 export default function PreEntryValidationPanel({
   ticker,
@@ -67,12 +70,11 @@ export default function PreEntryValidationPanel({
   acknowledgementResetReason = null,
   // ST-05 (BLG-FE-342, v9.20): Trade Entry names the acknowledgement in its
   // error summary; the box gets this id and, while ackError is set, the
-  // message and aria-invalid. The panel opens so the box can take focus.
+  // message and aria-invalid.
   ackId,
   ackError = null,
 }) {
   const [collapsedState, setCollapsed] = useState(false);
-  const collapsed = collapsedState && !ackError;
   const hasInputs = !!ticker && !!quantity && Number(quantity) > 0;
 
   const { data, isLoading, isError, dataUpdatedAt } = useQuery({
@@ -94,6 +96,13 @@ export default function PreEntryValidationPanel({
 
   const checks = hasInputs && !isError ? data?.checks || [] : [];
   const hasWarnings = checks.some((c) => c.status === "warn" || c.status === "fail");
+
+  const needsAnswer = !isLoading && hasWarnings && !overrideAcknowledged;
+  const collapsed = collapsedState && !needsAnswer;
+  // Stays open once answered, whatever it was before the warning arrived.
+  useEffect(() => {
+    if (needsAnswer) setCollapsed(false);
+  }, [needsAnswer]);
 
   useEffect(() => {
     if (onWarningsChange) onWarningsChange(hasInputs && !isLoading && !isError && hasWarnings);
@@ -126,51 +135,60 @@ export default function PreEntryValidationPanel({
   const warnCount = checks.filter((c) => c.status === "warn").length;
   const failCount = checks.filter((c) => c.status === "fail").length;
 
+  const title = (
+    <div className="flex items-center gap-2">
+      <ShieldCheck className="w-3.5 h-3.5 text-app-muted" />
+      <span className="text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wide">Pre-Entry Checks</span>
+      {advisory && (
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${ADVISORY_BADGE[advisory] || ADVISORY_BADGE.warn}`}>
+          {advisory === "pass" ? "Pass" : advisory === "warn" ? "Warn" : "Fail"}
+        </span>
+      )}
+      {collapsed && (advisory === "warn" || advisory === "fail") && (
+        <span data-testid="pre-entry-issue-count" className="text-xs text-app-muted">
+          {[failCount > 0 && `${failCount} fail`, warnCount > 0 && `${warnCount} warn`].filter(Boolean).join(", ")}
+        </span>
+      )}
+      {hasInputs && isLoading && <span className="text-xs text-app-muted">Checking…</span>}
+    </div>
+  );
+
   return (
-    <div data-testid="pre-entry-checks-panel" className="rounded-xl border border-slate-200 dark:border-slate-700/50 bg-slate-100 dark:bg-slate-800/30 overflow-hidden">
-      <button
-        type="button"
-        data-testid="pre-entry-panel-toggle"
-        className="w-full flex items-center justify-between px-4 py-3"
-        onClick={() => setCollapsed((c) => !c)}
-      >
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wide">Pre-Entry Checks</span>
-          {advisory && (
-            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${ADVISORY_BADGE[advisory] || ADVISORY_BADGE.warn}`}>
-              {advisory === "pass" ? "Pass" : advisory === "warn" ? "Warn" : "Fail"}
-            </span>
-          )}
-          {collapsed && (advisory === "warn" || advisory === "fail") && (
-            <span data-testid="pre-entry-issue-count" className="text-xs text-slate-600 dark:text-slate-400">
-              {[failCount > 0 && `${failCount} fail`, warnCount > 0 && `${warnCount} warn`].filter(Boolean).join(", ")}
-            </span>
-          )}
-          {hasInputs && isLoading && <span className="text-xs text-slate-600 dark:text-slate-400">Checking…</span>}
-        </div>
-        {collapsed ? <ChevronDown className="w-4 h-4 text-slate-500" /> : <ChevronUp className="w-4 h-4 text-slate-500" />}
-      </button>
+    <div data-testid="pre-entry-checks-panel" className="rounded-xl border border-app-line bg-slate-100 dark:bg-slate-800/30 overflow-hidden">
+      {needsAnswer ? (
+        <div className="flex items-center px-4 py-3">{title}</div>
+      ) : (
+        <button
+          type="button"
+          data-testid="pre-entry-panel-toggle"
+          aria-expanded={!collapsed}
+          className="w-full flex items-center justify-between px-4 py-3"
+          onClick={() => setCollapsed((c) => !c)}
+        >
+          {title}
+          {collapsed ? <ChevronDown className="w-4 h-4 text-slate-500" /> : <ChevronUp className="w-4 h-4 text-slate-500" />}
+        </button>
+      )}
       {!hasInputs && (
-        <p data-testid="pre-entry-checks-waiting" className="px-4 pb-3 text-xs text-slate-600 dark:text-slate-400">
+        <p data-testid="pre-entry-checks-waiting" className="px-4 pb-3 text-xs text-app-muted">
           Enter shares to run the pre-entry checks.
         </p>
       )}
       {hasInputs && !collapsed && (
-        <div className="px-4 pb-4 space-y-2 border-t border-slate-200 dark:border-slate-700/50 pt-3">
-          {isError && <p className="text-xs text-slate-600 dark:text-slate-400">Validation unavailable — proceed with manual checks</p>}
+        <div className="px-4 pb-4 space-y-2 border-t border-app-line pt-3">
+          {isError && <p className="text-xs text-app-muted">Validation unavailable — proceed with manual checks</p>}
           {!isLoading && !isError && checks.length === 0 && (
-            <p className="text-xs text-slate-600 dark:text-slate-400">No checks available</p>
+            <p className="text-xs text-app-muted">No checks available</p>
           )}
           {!isLoading && !isError && checks.map((check) => (
             <div key={check.rule} data-testid={`pre-entry-check-${check.rule}`} data-status={check.status} className="flex items-start gap-2 text-xs">
-              <span className={`mt-0.5 font-mono w-3 shrink-0 ${STATUS_COLOR[check.status] || "text-slate-600 dark:text-slate-400"}`}>
+              <span className={`mt-0.5 font-mono w-3 shrink-0 ${STATUS_COLOR[check.status] || "text-app-muted"}`}>
                 {STATUS_ICON[check.status] || "?"}
               </span>
               <div className="flex-1 min-w-0">
                 <span className="text-slate-700 dark:text-slate-300">{RULE_LABELS[check.rule] || check.rule}</span>
                 {check.detail && (
-                  <span className="text-slate-600 dark:text-slate-400"> — {check.detail}</span>
+                  <span className="text-app-muted"> — {check.detail}</span>
                 )}
               </div>
             </div>
@@ -187,11 +205,11 @@ export default function PreEntryValidationPanel({
                 onChange={(e) => onOverrideChange(e.target.checked)}
                 className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-amber-500 focus:ring-amber-500/30"
               />
-              <span className="text-xs text-amber-700 dark:text-amber-400">I acknowledge the advisory warnings</span>
+              <span className="text-xs text-app-warning">I acknowledge the advisory warnings</span>
             </label>
           )}
           {hasWarnings && ackError && ackId && (
-            <p id={`${ackId}-error`} className="mt-1 text-xs text-rose-700 dark:text-rose-400">{ackError}</p>
+            <p id={`${ackId}-error`} className="mt-1 text-xs text-app-negative">{ackError}</p>
           )}
           {hasWarnings && RESET_NOTE_TEXT[acknowledgementResetReason] && !overrideAcknowledged && (
             <p

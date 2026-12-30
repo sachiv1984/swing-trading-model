@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-30 (session — 1 new item added: BLG-SPEC-254); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` EPIC-03 — 1 new item added: BLG-BE-262); prior — 2026-12-29 (session — 3 new items added: BLG-FE-380, BLG-FE-381, BLG-FE-382; decisions recorded on BLG-FE-274 and BLG-SPEC-246); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (session — 2 new items added: BLG-OPS-251, BLG-QA-301; BLG-QA-241 updated); prior — 2026-12-30 (session — 1 new item added: BLG-SPEC-254); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` EPIC-03 — 1 new item added: BLG-BE-262); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2595,19 +2595,21 @@ ST-21 added `database.ensure_once` and made 28 of 34 `ensure_*`-before-write cal
 
 ### BLG-QA-241 — Rebalance the Playwright shards: shard 1 sets the E2E critical path
 *Post-merge tracker 2026-12-29: `2026-12-22__release-v9.21` (ST-62, EPIC-06) shipped AC 2. Still open: AC 1, two more `main` Playwright runs; the first (52542996597) was 27% over the mean.*
+*Update 2026-12-30: `main` run 52731347963 was 21% over the mean (198s against 164s), still outside the 20% limit.*
 **Priority:** P3 (Low)
 **Type:** QA / Test Infrastructure
 **Owner:** QA & Testing Owner; Head of Engineering
 **Source:** ST-40 (BLG-OPS-105), EPIC-06, cycle `2026-10-29__release-v9.14` — CI runtime audit `docs/ops/ci_runtime_audit_2026-10-30.md` §5 candidate 2 — 2026-10-30
 **Effort:** S (~0.5d)
 *Remainder estimate 2026-12-29: ~0.15d (AC 1 only: two more `main` Playwright runs; more if the slowest shard stays over 20%, as the first run did at 27%), post-ship closure `2026-12-22__release-v9.21`.*
-**Provisional-Target:** TBD
+**Provisional-Target:** v9.23 (set 2026-12-30 from TBD, the user in session)
 
 **Problem**
 Playwright shards by file, and shard 1 holds `accessibility-axe-scan.spec.js` (73s), `chart-interactivity.spec.js` (60s) and `arc5-compliance-section.spec.js` (45s). Its summed test time was 385s against 202–338s for the other shards, and its test phase was 131s against a 68–90s mean elsewhere. Shard 1 (224s job) is therefore the critical path of the 235s E2E workflow.
 
 **Scope**
 - Split the two largest shard-1 specs (for example the axe scan's light and dark describe blocks into separate files), or turn on `fullyParallel` if the suite tolerates it
+- Refresh `tests/e2e/shard-durations.json` from recent passing runs (added 2026-12-30)
 - Re-measure per-shard test time on 3 `main` runs
 
 **Acceptance Criteria**
@@ -7515,6 +7517,28 @@ Phase B is also not a required check on `main`, so a pull request can merge whil
 
 ---
 
+### BLG-OPS-251 — Stop a Playwright shard after 10 failures
+**Priority:** P2 (Medium)
+**Type:** Operations / CI
+**Owner:** Infrastructure & Operations Owner; QA & Testing Owner
+**Source:** User question during EPIC-02 (v9.22), filed at the user's request — 2026-12-30
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.23
+
+**Problem**
+On 2026-12-30 one bug in the Performance page made the browser suite take 19 minutes instead of the usual 5–9 (run 52741730876). Every failing test ran to its time limit and was then retried. There is no failure limit, so a badly broken change is slow to report.
+
+**Scope**
+- Set a limit of 10 failures per shard in CI
+- Say in the job log when a shard stopped early, because later failures are then not shown
+
+**Acceptance Criteria**
+- A test branch with a deliberate, widespread failure finishes the browser suite in under 8 minutes and still fails the check; the run ID is recorded in the QA evidence log of the cycle that executes this item
+- The log of a shard that stopped early says so
+- A passing run executes the same number of tests as before the change
+
+---
+
 ### BLG-BE-253 — GET /health always reports the AI journal as unavailable
 **Priority:** P3 (Low)
 **P3-tier:** parked
@@ -8130,6 +8154,29 @@ The notes of 14 v9.21 stories say that the first-time-right check was recorded a
 **Acceptance Criteria**
 - pytest: a merged EPIC's log fails when a `test_scenarios` file name is missing and "Scenarios run" gives no full-suite CI run ID
 - pytest: a log passes when it names every file, or gives the run ID
+
+---
+
+### BLG-QA-301 — Review the Playwright suite and merge the overlapping scans
+**Priority:** P3 (Low)
+**Type:** QA / Test Automation
+**Owner:** QA & Testing Owner
+**Source:** User question during EPIC-02 (v9.22), filed at the user's request — 2026-12-30
+**Effort:** M (~1–2 days)
+**Provisional-Target:** v9.23
+
+**Problem**
+The browser suite has 1,980 tests in 206 files (run 52731347963), and nobody has checked which overlap. Four accessibility and colour specs (`accessibility-axe-scan`, `wcag22-journeys`, `coloured-button-fills`, `primary-button-solid`) take 491s, 19% of the recorded test time. Many tests check colour class names, so they break when nothing on screen has changed, as they did in ST-34 (v9.22). Removing tests saves little time on a passing run, so the main gain is easier upkeep.
+
+**Scope**
+- Give every spec file a keep, merge or remove verdict, with the canonical spec section it protects
+- Merge the overlapping accessibility and contrast scans
+- Replace class-name colour checks with checks of the displayed colour where the colour matters
+
+**Acceptance Criteria**
+- The verdict list covers every file in `tests/e2e/`, and the Product Owner has approved it before any test is removed
+- Every page and theme scanned for accessibility before the change is still scanned after it
+- The total test time before and after is recorded in the QA evidence log of the cycle that executes this item
 
 ---
 

@@ -13,7 +13,7 @@ export default function StaleMarker({ explanation }) {
       label="Price stale"
       description={explanation}
       testId="price-stale-marker"
-      className="ml-1.5 align-middle text-amber-700 dark:text-amber-400 ring-amber-500"
+      className="ml-1.5 align-middle text-app-warning ring-amber-500"
     >
       <Clock className="w-3.5 h-3.5" aria-hidden="true" />
       <span className="text-xs">stale</span>

@@ -24,7 +24,7 @@ function SummaryCards({ plansCreated, completionRate, plansAbandoned, abandonedP
           <div className="p-2 rounded-lg bg-cyan-500/20">
             <ClipboardCheck className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider">Plans Created</p>
+          <p className="text-xs text-app-muted uppercase tracking-wider">Plans Created</p>
         </div>
         <p className="text-2xl font-bold text-app-fg">{plansCreated}</p>
       </div>
@@ -34,7 +34,7 @@ function SummaryCards({ plansCreated, completionRate, plansAbandoned, abandonedP
           <div className="p-2 rounded-lg bg-emerald-500/20">
             <TrendingUp className="w-4 h-4 text-app-positive" />
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider">Completion Rate</p>
+          <p className="text-xs text-app-muted uppercase tracking-wider">Completion Rate</p>
         </div>
         <p className={cn("text-2xl font-bold", rateColour(completionRate ?? 0))}>
           {formatPercent(completionRate)}
@@ -46,11 +46,11 @@ function SummaryCards({ plansCreated, completionRate, plansAbandoned, abandonedP
           <div className="p-2 rounded-lg bg-rose-500/20">
             <XCircle className="w-4 h-4 text-app-negative" />
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider">Plans Abandoned</p>
+          <p className="text-xs text-app-muted uppercase tracking-wider">Plans Abandoned</p>
         </div>
         <p className="text-2xl font-bold text-app-fg">
           {plansAbandoned}{" "}
-          <span className="text-sm font-normal text-slate-600 dark:text-slate-400">({abandonedPct}%)</span>
+          <span className="text-sm font-normal text-app-muted">({abandonedPct}%)</span>
         </p>
       </div>
     </div>
@@ -99,7 +99,7 @@ export default function TradePlanCompletionRateSection() {
           plansAbandoned={plansAbandoned}
           abandonedPct={abandonedPct}
         />
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-4">
+        <p className="text-sm text-app-muted mt-4">
           {plansCompleted} of {plansCreated} plans completed
         </p>
       </DataState>

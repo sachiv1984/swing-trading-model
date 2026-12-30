@@ -9,10 +9,10 @@ import { fxSourceNotice } from "../../../lib/fxSource";
 import { STALE_EXPLANATION_RISK } from "../../ui/StaleMarker";
 
 function heatColor(pct) {
-  if (pct == null) return "text-slate-900 dark:text-white";
-  if (pct < 15) return "text-emerald-700 dark:text-emerald-400";
-  if (pct <= 25) return "text-amber-700 dark:text-amber-400";
-  return "text-rose-700 dark:text-rose-400";
+  if (pct == null) return "text-app-fg";
+  if (pct < 15) return "text-app-positive";
+  if (pct <= 25) return "text-app-warning";
+  return "text-app-negative";
 }
 
 export default function PortfolioHeatCard() {
@@ -51,16 +51,16 @@ export default function PortfolioHeatCard() {
       <p className={cn("text-4xl font-bold mb-2", heatColor(heat))}>
         {heat != null ? formatPercent(heat) : ""}
       </p>
-      <p className="text-sm text-slate-600 dark:text-slate-400">
+      <p className="text-sm text-app-muted">
         {heat != null && (heat < 15 ? "Heat within safe range" : heat <= 25 ? "Heat elevated — monitor closely" : "Heat critical — review positions")}
       </p>
       {staleCount > 0 && (
-        <p className="text-xs text-amber-700 dark:text-amber-400 mt-1" data-testid="dashboard-price-stale-notice">
+        <p className="text-xs text-app-warning mt-1" data-testid="dashboard-price-stale-notice">
           ⚠ {staleCount} position price{staleCount === 1 ? "" : "s"} stale
         </p>
       )}
       {fxNotice && (
-        <p className="text-xs text-amber-700 dark:text-amber-400 mt-1" data-testid="dashboard-fx-source-notice">
+        <p className="text-xs text-app-warning mt-1" data-testid="dashboard-fx-source-notice">
           {fxNotice.text}
         </p>
       )}

@@ -73,7 +73,7 @@ export default function CashManagementModal({ open, onClose, portfolio, transact
         </DialogHeader>
 
         <div className="mb-4 p-4 rounded-xl bg-app-raised border border-slate-200 dark:border-slate-700">
-          <p className="text-sm text-slate-600 dark:text-slate-400">Current Cash Balance</p>
+          <p className="text-sm text-app-muted">Current Cash Balance</p>
           <p className="text-2xl font-bold text-app-fg">
             {formatCurrency(portfolio?.cash_balance || 0)}
           </p>
@@ -81,11 +81,11 @@ export default function CashManagementModal({ open, onClose, portfolio, transact
 
         <Tabs value={type} onValueChange={setType}>
           <TabsList className="grid grid-cols-2 bg-slate-100 dark:bg-slate-800">
-            <TabsTrigger value="deposit" className="text-slate-600 dark:text-slate-400 data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-800 dark:data-[state=active]:text-emerald-400">
+            <TabsTrigger value="deposit" className="text-app-muted data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-800 dark:data-[state=active]:text-emerald-400">
               <PlusCircle className="w-4 h-4 mr-2" />
               Deposit
             </TabsTrigger>
-            <TabsTrigger value="withdrawal" className="text-slate-600 dark:text-slate-400 data-[state=active]:bg-rose-500/20 data-[state=active]:text-rose-800 dark:data-[state=active]:text-rose-400">
+            <TabsTrigger value="withdrawal" className="text-app-muted data-[state=active]:bg-rose-500/20 data-[state=active]:text-rose-800 dark:data-[state=active]:text-rose-400">
               <MinusCircle className="w-4 h-4 mr-2" />
               Withdraw
             </TabsTrigger>
@@ -105,7 +105,7 @@ export default function CashManagementModal({ open, onClose, portfolio, transact
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 mt-1"
+                  className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted mt-1"
                 />
               </div>
               <div>
@@ -115,7 +115,7 @@ export default function CashManagementModal({ open, onClose, portfolio, transact
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="e.g., Monthly deposit"
-                  className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 mt-1"
+                  className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted mt-1"
                 />
               </div>
               <Button 
@@ -137,7 +137,7 @@ export default function CashManagementModal({ open, onClose, portfolio, transact
 
         {recentTransactions.length > 0 && (
           <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-3">Recent Transactions</p>
+            <p className="text-sm font-medium text-app-muted mb-3">Recent Transactions</p>
             <div className="space-y-2">
               {recentTransactions.map((tx) => (
                 <div key={tx.id} className="flex items-center justify-between text-sm">

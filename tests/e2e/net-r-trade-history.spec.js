@@ -170,7 +170,7 @@ test.describe('SC-NR-03 — Backward-compat: "—" when no cost data (AC-04)', (
     await expect(page.getByText('Net R')).toBeVisible({ timeout: 10000 });
     // The "—" placeholder is rendered; use a more targeted selector to avoid
     // collisions with other "—" cells (Days, Slippage, etc.)
-    const netRCells = page.locator('td span.text-slate-600');
+    const netRCells = page.locator('td span.text-app-muted');
     await expect(netRCells.first()).toBeVisible({ timeout: 5000 });
   });
 });
@@ -185,7 +185,7 @@ test.describe('SC-NR-04 — Net R colour coding (AC-02)', () => {
     await mockTrades(page, [TRADE_WITH_COSTS]);
     await gotoTradeHistory(page);
 
-    const positiveNetR = page.locator('td span.text-emerald-700', { hasText: /R$/ });
+    const positiveNetR = page.locator('td span.text-app-positive', { hasText: /R$/ });
     await expect(positiveNetR.first()).toBeVisible({ timeout: 10000 });
   });
 
@@ -194,7 +194,7 @@ test.describe('SC-NR-04 — Net R colour coding (AC-02)', () => {
     await mockTrades(page, [TRADE_NEGATIVE_NET_R]);
     await gotoTradeHistory(page);
 
-    const negativeNetR = page.locator('td span.text-rose-700', { hasText: /R$/ });
+    const negativeNetR = page.locator('td span.text-app-negative', { hasText: /R$/ });
     await expect(negativeNetR.first()).toBeVisible({ timeout: 10000 });
   });
 });

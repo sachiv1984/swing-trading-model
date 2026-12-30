@@ -27,7 +27,9 @@ Flow for POST (generate):
    prescriptive/forward/tax scan — §13 Conditions 3 and 4). On failure,
    regenerate once and re-check; a second failure falls back to a summary
    written by code from the same figures. One regeneration covers every
-   failure type.
+   failure type. A Regenerate that ends there keeps the stored AI summary
+   instead, if it was written from the same figures and passes today's checks
+   (kept_previous, ST-28, v9.22): nothing is stored.
 5. Every model call is logged to claude_audit_log with its check outcome
    (§13 Condition 8). The result is stored in monthly_pnl_narratives only —
    never in monthly_pnl_snapshots, an export or any figure (Condition 5).
@@ -541,6 +543,13 @@ def generate_narrative(year: int, regenerate: bool = False) -> dict:
         _audit(usage, compliance, int((time.time() - t0) * 1000), prompt_text, text)
         if narrative_text is not None:
             break
+
+    if narrative_text is None and regenerate:
+        # ST-28 (BLG-FE-272, EPIC-02, v9.22): a failed Regenerate keeps the AI
+        # summary already stored for the same figures, if it passes today's checks.
+        stored = get_monthly_pnl_narrative(portfolio_id, year, h)
+        if stored and stored["source"] == "ai" and not check_output(stored["narrative_text"], year, inputs):
+            return {**_serialize(year, stored), "kept_previous": True}
 
     if narrative_text is None:
         narrative_text = build_fallback_text(inputs)

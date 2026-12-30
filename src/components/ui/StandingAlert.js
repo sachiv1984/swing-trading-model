@@ -105,7 +105,7 @@ export function StandingAlertStack({ alerts = [], onDismiss, onAction, expanded,
           type="button"
           onClick={onToggleExpanded}
           data-testid="standing-alert-overflow"
-          className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+          className="text-xs text-app-muted hover:text-app-fg transition-colors"
         >
           +{overflowCount} more
         </button>

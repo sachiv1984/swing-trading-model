@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.25
-**Last Updated:** 2026-12-30 (ST-02, EPIC-01, v9.22, BLG-FE-366 — share-matching statement in the tax-year PDF and CSV); prior — 2026-12-24 (ST-47, EPIC-05, v9.21, BLG-BE-191 — the monthly narrative refuses while restatement status is unknown); prior — 2026-12-23 (ST-39, EPIC-04, v9.21, BLG-AI-37 — the monthly P&L narrative runs the §13.2 stop, sizing and setup check); prior history retained — see prior entries in version control
+**Version:** 0.26
+**Last Updated:** 2026-12-30 (ST-28, EPIC-02, v9.22, BLG-FE-272 — a failed Regenerate keeps the stored AI summary); prior — 2026-12-30 (ST-02, EPIC-01, v9.22, BLG-FE-366 — share-matching statement in the tax-year PDF and CSV); prior — 2026-12-24 (ST-47, EPIC-05, v9.21, BLG-BE-191 — the monthly narrative refuses while restatement status is unknown); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -657,7 +657,7 @@ Returns the stored summary for the tax year's current figures, or generates one.
 
 **Idempotency**
 
-- With `regenerate: false`, repeating the request returns the same stored summary (no model call). With `regenerate: true`, each request may call the model and overwrites the stored summary. A double-submit can make up to two model calls; both count toward the daily cap.
+- With `regenerate: false`, repeating the request returns the same stored summary (no model call). With `regenerate: true`, each request may call the model and overwrites the stored summary, except when a previous AI summary is kept (Behaviour 4, v0.26). A double-submit can make up to two model calls; both count toward the daily cap.
 
 ### Request
 
@@ -668,7 +668,7 @@ Returns the stored summary for the tax year's current figures, or generates one.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `year` | integer | Yes | UK tax-year start year, four digits |
-| `regenerate` | boolean | No (default `false`) | `true` always generates a new summary |
+| `regenerate` | boolean | No (default `false`) | `true` asks for a new summary even when one is stored |
 
 ### Behaviour
 
@@ -676,13 +676,17 @@ Returns the stored summary for the tax year's current figures, or generates one.
    If any month has no `restated` value (the snapshot store could not be read, so `GET /reports/monthly-pnl` omits the restatement fields), the request ends with `503` *(v0.24, ST-47; ruling `DEL-20261224-02`)*: no model call, nothing stored, nothing counted toward the cap. A missing value is not read as "not restated".
 2. **Stored summary:** if one exists for the current figures and `regenerate` is `false`, it is returned. No model call, no cap check.
 3. **Daily cap:** 40 model calls per UTC day, counted from `claude_audit_log` rows for `POST /reports/monthly-pnl/narrative`. At the cap: `429`, no model call. If the count cannot be read: `503` (fails closed).
-4. **Output checks (§13 Conditions 3 and 4):** every number must be one of the given figures (0–2 dp, sign-agnostic value check); signed money figures must be described in the right direction; no prescriptive, forward-looking or tax-advice wording; and, from v0.23 (ST-39, BLG-AI-37; ruling `DEL-20261223-10`), no suggestion to change stops, sizing or setups (`trading_change`, the check in `ai_endpoints.md` `POST /ai/daily-briefing` check 4). On a failure the model is called once more and re-checked; a second failure stores and returns the code-written summary (`source: "fallback"`). One regeneration covers every failure type. If the regeneration call itself fails (the model raises after attempt 1 failed its checks), the code-written summary is also stored and returned (`source: "fallback"`), and that call's audit row is `fail_fallback:model_call_failed` (v0.20, ST-21, BLG-BE-172). The daily cap and audit rules still apply.
+4. **Output checks (§13 Conditions 3 and 4):** every number must be one of the given figures (0–2 dp, sign-agnostic value check); signed money figures must be described in the right direction; no prescriptive, forward-looking or tax-advice wording; and, from v0.23 (ST-39, BLG-AI-37; ruling `DEL-20261223-10`), no suggestion to change stops, sizing or setups (`trading_change`, the check in `ai_endpoints.md` `POST /ai/daily-briefing` check 4). On a failure the model is called once more and re-checked; a second failure stores and returns the code-written summary (`source: "fallback"`). One regeneration covers every failure type. If the regeneration call itself fails (the model raises after attempt 1 failed its checks), the code-written summary is also stored and returned (`source: "fallback"`), and that call's audit row is `fail_fallback:model_call_failed` (v0.20, ST-21, BLG-BE-172). The daily cap and audit rules still apply. **A failed Regenerate keeps the AI summary (v0.26, ST-28, BLG-FE-272):** with `regenerate: true`, when either route above would end in the code-written summary, a stored `source: "ai"` summary for the same figures that passes the checks above as they stand today is returned instead, with `kept_previous: true`. Nothing is stored; the audit rows are written as before. If the stored text is a code-written one, belongs to other figures or fails today's checks, the code-written summary is stored and returned.
 5. **Audit (§13 Condition 8):** every model call writes a `claude_audit_log` row with the check result (`pass`, `pass_on_regenerate`, `fail_regenerate:<reasons>`, `fail_fallback:<reasons>`, `model_call_failed`). `model_call_failed` is written only when the first call fails; a failed regeneration call writes `fail_fallback:model_call_failed`, the request's terminal row (v0.20).
 6. **Never part of the financial record (§13 Condition 5):** the summary is not included in any export (Monthly CSV, Tax Year CSV, Tax Year PDF), never written to `monthly_pnl_snapshots`, and never used to compute, alter or annotate any figure.
 
 ### Response (200)
 
-Same shape as `GET /reports/monthly-pnl/narrative`, with `narrative`, `source` and `generated_at` always populated.
+Same shape as `GET /reports/monthly-pnl/narrative`, with `narrative`, `source` and `generated_at` always populated, and one optional field *(v0.26)*:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `data.kept_previous` | boolean | Present and `true` only when a Regenerate failed and the previous AI summary was kept; `generated_at` is then that summary's own time. Absent otherwise, and never sent by the `GET`. |
 
 ### Error Responses
 
@@ -841,6 +845,7 @@ GET /reports/reconciliation?year=2025
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.26 | 2026-12-30 | ST-28 (EPIC-02, v9.22, BLG-FE-272): `POST /reports/monthly-pnl/narrative` with `regenerate: true` returns the stored AI summary with `kept_previous: true` when the new text cannot be used and the stored one is for the same figures and passes today's checks. Additive |
 | 0.25 | 2026-12-30 | ST-02 (EPIC-01, v9.22, BLG-FE-366): the tax-year PDF and CSV say that HMRC's share-matching rules are not applied. The CSV gains a sixth metadata row, `Share Matching`, so its headings move from row 7 to row 8 |
 | 0.24 | 2026-12-24 | ST-47 (EPIC-05, v9.21, BLG-BE-191; ruling `DEL-20261224-02`): `POST /reports/monthly-pnl/narrative` returns `503`, with no model call, when the restatement fields are missing; `GET` returns a null summary. Both treated them as "not restated". No schema change |
 | 0.23 | 2026-12-23 | ST-39 (EPIC-04, v9.21, BLG-AI-37; ruling `DEL-20261223-10`): `POST /reports/monthly-pnl/narrative` output also fails when it suggests changing stops, sizing or setups (`trading_change` in `compliance_check_result`), inside the existing regenerate-once step. No schema or `openapi.yaml` change. |

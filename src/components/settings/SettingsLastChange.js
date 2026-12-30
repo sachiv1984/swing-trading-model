@@ -54,7 +54,7 @@ export default function SettingsLastChange({ lastChange }) {
     <p
       data-testid="settings-last-change"
       title={title}
-      className="w-full sm:w-auto text-xs text-slate-600 dark:text-slate-400"
+      className="w-full sm:w-auto text-xs text-app-muted"
     >
       {text}
     </p>

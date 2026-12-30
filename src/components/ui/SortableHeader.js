@@ -51,7 +51,7 @@ export default function SortableHeader({
         className={cn(
           "flex w-full items-center gap-1 rounded-sm cursor-pointer select-none",
           "[text-transform:inherit] [letter-spacing:inherit]",
-          "hover:text-slate-900 dark:hover:text-white transition-colors",
+          "hover:text-app-fg transition-colors",
           align === "right" ? "justify-end text-right" : "justify-start text-left",
           FOCUS_RING,
           buttonClassName

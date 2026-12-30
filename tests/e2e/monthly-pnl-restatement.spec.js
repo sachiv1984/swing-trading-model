@@ -150,12 +150,12 @@ test('SC-MPR-03: detail row shows As reviewed / Now / Change with signed, toned 
   await expect(up.getByTestId('monthly-restatement-as-reviewed')).toHaveText('£150.00');
   await expect(up.getByTestId('monthly-restatement-now')).toHaveText('£175.00');
   await expect(up.getByTestId('monthly-restatement-change')).toHaveText('+£25.00');
-  await expect(up.getByTestId('monthly-restatement-change')).toHaveClass(/text-emerald-400/);
+  await expect(up.getByTestId('monthly-restatement-change')).toHaveClass(/text-app-positive/);
 
   await expect(down.getByTestId('monthly-restatement-as-reviewed')).toHaveText('£100.00');
   await expect(down.getByTestId('monthly-restatement-now')).toHaveText('£60.00');
   await expect(down.getByTestId('monthly-restatement-change')).toHaveText('−£40.00'); // typographic minus (U+2212)
-  await expect(down.getByTestId('monthly-restatement-change')).toHaveClass(/text-rose-400/);
+  await expect(down.getByTestId('monthly-restatement-change')).toHaveClass(/text-app-negative/);
 });
 
 test('SC-MPR-04: trade-count-only fallback line shows when restated with a zero P&L change — and only then', async ({ page }) => {

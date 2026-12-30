@@ -17,6 +17,8 @@ import { INITIAL_ATR_MULTIPLIER } from "../constants/strategy";
 import SetupQualityScorePanel from "../components/trades/SetupQualityScorePanel";
 import WhatIfSizingPreview, { isStopLevelValid } from "../components/trades/WhatIfSizingPreview";
 import PreEntryValidationPanel from "../components/trades/PreEntryValidationPanel";
+import { usePreEntryAckReset } from "../hooks/usePreEntryAckReset";
+import { preEntrySubject } from "../lib/preEntryChecks";
 import PlanSuggestedSize from "../components/trades/PlanSuggestedSize";
 import { BookOpen, Save, ArrowLeft, AlertTriangle, ChevronDown, ChevronUp, Newspaper, Sparkles, X as XIcon, ThumbsUp, ThumbsDown, Tag as TagIcon, Rocket, Printer, Copy } from "lucide-react";
 import { TradePlanStatusBadge, isStartTradeEligible } from "./TradePlans";
@@ -220,17 +222,6 @@ const EMPTY_FORM = {
 const TRADE_TAG_MAX_LENGTH = 20;
 const TRADE_TAG_MAX_COUNT = 10;
 
-// ST-12 (BLG-FE-278, v9.17): trade_plan.md v1.25 §5e — the Pre-Entry Validation
-// result key is advisory_status plus the set of {rule, status} pairs; detail and
-// captured_at are not part of it, so a refetch with the same outcome is no change.
-function preEntryResultKey(snapshot) {
-  if (!snapshot || !snapshot.advisory_status) return null;
-  const pairs = (Array.isArray(snapshot.checks) ? snapshot.checks : [])
-    .map((c) => `${c.rule}:${c.status}`)
-    .sort();
-  return `${snapshot.advisory_status}|${pairs.join(",")}`;
-}
-
 // ST-14 (BLG-FE-282, v9.17): trade_plan.md §5f stored-stop line. The §5 stop is
 // Planned Entry − INITIAL_ATR_MULTIPLIER × the linked signal's ATR in its own currency
 // (getSignalAtr: a US signal's atr_value is GBP, so its ATR is derived from initial_stop). Shown under the
@@ -359,40 +350,25 @@ export default function TradePlan() {
   const [isClaudeDraft, setIsClaudeDraft] = useState(false);
   // ST-05 (BLG-FE-271, v9.16): the panel's dated result, sent on save (trade_plan.md §5e).
   const [preEntrySnapshot, setPreEntrySnapshot] = useState(null);
-  // ST-12 (BLG-FE-278, v9.17): §5e acknowledgement reset, option (a) clear on change
-  // (RISK-05, Strategy Rules & System Intent Owner, 2026-11-12). lastResultKey is the
-  // key the acknowledgement was given against: undefined on a new form until the first
-  // result arrives, or the stored snapshot's key ("none" without one) in edit mode.
-  const lastResultKey = useRef(undefined);
-  // BLG-FE-298 (v9.17, Head of UX & Design recommendation, user ruling 2026-11-16): the
-  // reset note shows only when the reset clears a tick the trader gave (or a stored tick),
-  // and says why: "changed" (the result key changed) or "no-snapshot" (an edited plan saved
-  // before check results were kept). null = no note.
-  const [ackResetReason, setAckResetReason] = useState(null);
-  // Mirrors the box so the result handler knows whether a reset clears a real tick.
-  const ackTicked = useRef(false);
-  ackTicked.current = !!form.pre_entry_override_acknowledged;
-  // A tick cleared by a PASS result still counts as cleared when WARN/FAIL returns.
-  const tickClearedByPass = useRef(false);
+  // §5e acknowledgement reset, shared with Trade Entry.
+  const clearPreEntryAck = useCallback(
+    () => setForm((prev) => (prev.pre_entry_override_acknowledged ? { ...prev, pre_entry_override_acknowledged: false } : prev)),
+    [],
+  );
+  const {
+    resetReason: ackResetReason,
+    onResult: onAckResult,
+    onTicked: onAckTicked,
+    startFrom: startAckFrom,
+  } = usePreEntryAckReset({
+    ticked: form.pre_entry_override_acknowledged,
+    subject: preEntrySubject(form.ticker, form.market),
+    clearTick: clearPreEntryAck,
+  });
   const handlePreEntryResult = useCallback((snapshot) => {
     setPreEntrySnapshot(snapshot);
-    const key = preEntryResultKey(snapshot);
-    if (key == null) return; // no shares, loading or endpoint error: not a result
-    const previous = lastResultKey.current;
-    lastResultKey.current = key;
-    if (snapshot.advisory_status === "pass") {
-      // The box is hidden on pass and saved as false.
-      if (ackTicked.current) tickClearedByPass.current = true;
-      setForm((prev) => (prev.pre_entry_override_acknowledged ? { ...prev, pre_entry_override_acknowledged: false } : prev));
-      setAckResetReason(null);
-      return;
-    }
-    if (previous === undefined || previous === key) return;
-    const clearsATick = ackTicked.current || tickClearedByPass.current;
-    tickClearedByPass.current = false;
-    setForm((prev) => (prev.pre_entry_override_acknowledged ? { ...prev, pre_entry_override_acknowledged: false } : prev));
-    setAckResetReason(clearsATick ? (previous === "none" ? "no-snapshot" : "changed") : null);
-  }, []);
+    onAckResult(snapshot);
+  }, [onAckResult]);
   // ST-08 (BLG-FE-256, v9.16): §5f — the suggestion pre-fills Planned Shares only until
   // the user types there. In edit mode a stored planned_quantity counts as typed.
   const [sharesTyped, setSharesTyped] = useState(false);
@@ -501,9 +477,10 @@ export default function TradePlan() {
       });
       // ST-12: the stored acknowledgement stands only if the first result has the
       // stored snapshot's key (§5e); a plan saved without a snapshot never matches.
-      lastResultKey.current = preEntryResultKey(existingPlan.pre_entry_validation_snapshot) ?? "none";
-      setAckResetReason(null);
-      tickClearedByPass.current = false;
+      startAckFrom(
+        existingPlan.pre_entry_validation_snapshot,
+        preEntrySubject(existingPlan.ticker || ticker, existingPlan.market || market),
+      );
       setIsClaudeDraft(!!existingPlan.is_ai_draft);
       if (existingPlan.planned_quantity != null) setSharesTyped(true);
     }
@@ -714,6 +691,18 @@ export default function TradePlan() {
   // successful create the page switches to updating that plan.
   const submitInFlight = useRef(false);
   const [createdId, setCreatedId] = useState(null);
+  // §10.1 (ST-22, BLG-FE-284, v9.22): "Start Trade from Plan" hands over the saved
+  // plan: the last update's answer, else the plan as loaded. A plan just created on
+  // this page is loaded for it; no button while that runs or if it fails.
+  const [updatedPlan, setUpdatedPlan] = useState(null);
+  const { data: createdPlan } = useQuery({
+    queryKey: ["tradePlanCreated", createdId], // own key: the edit form must not open from this copy
+    queryFn: () => apiFetch(`${API_BASE}/trade-plans/${createdId}`).then(jsonOrThrow).then((res) => res.data),
+    enabled: !!createdId && !editId,
+    retry: false,
+  });
+  const savedPlan =
+    updatedPlan?.id === (editId || createdId) ? updatedPlan : editId ? existingPlan : createdPlan;
   const [saveAttempted, setSaveAttempted] = useState(false);
   const [saveError, setSaveError] = useState(null);
   const [focusSummary, setFocusSummary] = useState(0);
@@ -750,9 +739,10 @@ export default function TradePlan() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }).then(jsonOrThrow),
-    onSuccess: () => {
+    onSuccess: (res, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
       queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
+      if (res?.data?.id === id) setUpdatedPlan(res.data);
       hasUnsavedAiChanges.current = false;
       setSaveError(null);
       setSaved(true);
@@ -889,7 +879,7 @@ export default function TradePlan() {
         }
         actions={
           <div className="flex items-center gap-2">
-            {editId && existingPlan && isStartTradeEligible(existingPlan) && (
+            {savedPlan?.id && isStartTradeEligible(savedPlan) && !isAbandoned && (
               <Button
                 variant="outline"
                 size="sm"
@@ -898,12 +888,12 @@ export default function TradePlan() {
                   navigate("/TradeEntry", {
                     state: {
                       trade_plan_prefill: {
-                        id: existingPlan.id,
-                        ticker: existingPlan.ticker,
-                        market: existingPlan.market || "US",
-                        entry_price: existingPlan.planned_entry_price,
-                        stop_price: existingPlan.planned_stop_price,
-                        quantity: existingPlan.planned_quantity,
+                        id: savedPlan.id,
+                        ticker: savedPlan.ticker,
+                        market: savedPlan.market || "US",
+                        entry_price: savedPlan.planned_entry_price,
+                        stop_price: savedPlan.planned_stop_price,
+                        quantity: savedPlan.planned_quantity,
                       },
                     },
                   })
@@ -1230,10 +1220,7 @@ export default function TradePlan() {
           overrideAcknowledged={form.pre_entry_override_acknowledged}
           onOverrideChange={(val) => {
             setForm((prev) => ({ ...prev, pre_entry_override_acknowledged: val }));
-            if (val) {
-              setAckResetReason(null);
-              tickClearedByPass.current = false;
-            }
+            if (val) onAckTicked();
           }}
           onResultChange={handlePreEntryResult}
           acknowledgementResetReason={ackResetReason}

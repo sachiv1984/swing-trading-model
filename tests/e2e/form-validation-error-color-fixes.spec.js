@@ -42,8 +42,8 @@ async function mockFallback(page) {
 
 async function expectCanonicalErrorClasses(locator) {
   await expect(locator).toBeVisible({ timeout: 5000 });
-  await expect(locator).toHaveClass(/text-rose-700/);
-  await expect(locator).toHaveClass(/dark:text-rose-400/);
+  // The token, or the same two colours written as a pair (pages; ST-34, v9.22).
+  await expect(locator).toHaveClass(/text-app-negative|text-rose-700 dark:text-rose-400/);
 }
 
 // ---------------------------------------------------------------------------

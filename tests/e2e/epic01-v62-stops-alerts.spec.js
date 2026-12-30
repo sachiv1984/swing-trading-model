@@ -27,6 +27,8 @@
  *   SC-RB-04  v9.13 ST-05: rebalance exits are strategy_rules.md §8.4 (v1.17), so the card keeps
  *             "Month-End Exit" and shows no interim "Outside §8 — informational" label
  *
+ *   SC-RB-05  (v9.22 ST-31, BLG-FE-267) The badge passes axe color-contrast in both themes
+ *
  * Visual assertions use CSS class checks (not pixel screenshots) — consistent with
  * visual-snapshots.spec.js. Reliable across platforms in CI; no snapshot baselines needed.
  *
@@ -37,6 +39,7 @@
 'use strict';
 
 const { test, expect } = require('./fixtures/api-status-guard');
+const { waitForEntranceAnimations } = require('./fixtures/entrance-animations');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { expandAllPositionRows } = require('./fixtures/positions-table');
 
@@ -349,6 +352,30 @@ test('SC-RB-01: exit_rebalance signal shows "Month-End Exit" label', async ({ pa
   await page.waitForSelector('text=TSLA', { timeout: 8000 });
   await expect(page.locator('text=Month-End Exit').first()).toBeVisible({ timeout: 5000 });
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`SC-RB-05: the Month-End Exit badge passes axe color-contrast (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
+    await stubSignalsPage(page, [makeSignal({ ticker: 'TSLA', status: 'exit_rebalance', suggested_shares: 0, allocation_gbp: 0, total_cost: 0 })]);
+    await page.goto('/#/Signals');
+    const badge = page.getByText('Month-End Exit', { exact: true }).first();
+    await expect(badge).toBeVisible({ timeout: 8000 });
+    await waitForEntranceAnimations(page);
+    await badge.evaluate((el) => el.setAttribute('data-axe-target', 'month-end-exit'));
+    // axe cannot judge text over the card's gradient, so the badge is measured on
+    // each colour the gradient runs through, as a plain fill.
+    const card = page.locator('[class*="bg-gradient-to-br"]', { has: badge }).first();
+    const stops = await card.evaluate((el) => getComputedStyle(el).backgroundImage.match(/rgba?\([^)]*\)/g));
+    expect(stops.length).toBeGreaterThanOrEqual(2);
+    for (const stop of stops) {
+      await card.evaluate((el, colour) => { el.style.backgroundImage = 'none'; el.style.backgroundColor = colour; el.style.transition = 'none'; }, stop);
+      const results = await new AxeBuilder({ page }).include('[data-axe-target="month-end-exit"]').withRules(['color-contrast']).analyze();
+      expect(results.violations, stop).toEqual([]);
+      expect(results.incomplete, stop).toEqual([]);
+      expect(results.passes.map((r) => r.id), stop).toContain('color-contrast');
+    }
+  });
+}
 
 test('SC-RB-04: §8.4 rebalance exit keeps "Month-End Exit" with no interim "Outside §8" label', async ({ page }) => {
   // v9.13 ST-05 (BLG-GOV-391): the Strategy Rules & System Intent Owner ruled the

@@ -66,19 +66,19 @@ test('SC-TNP-01: a trade with no P&L shows "—" in a neutral tone, not as a pro
   await expect(cell).toHaveText('—');
   await expect(cell.locator('svg')).toHaveCount(0);
   await expect(cell).not.toHaveClass(/text-emerald|text-rose/);
-  await expect(cell).toHaveClass(/text-slate-600/);
+  await expect(cell).toHaveClass(/text-app-muted/);
   // The % cell shows "—" too, also neutral.
   const pctCell = rowOf(page, 'NOPNL').getByTestId('trade-pnl-pct-cell');
   await expect(pctCell).toHaveText('—');
-  await expect(pctCell).toHaveClass(/text-slate-600/);
+  await expect(pctCell).toHaveClass(/text-app-muted/);
 });
 
 test('SC-TNP-02: a known profit and loss keep their colours and arrows', async ({ page }) => {
   const win = pnlCell(page, 'WINNR');
-  await expect(win).toHaveClass(/text-emerald-700/);
+  await expect(win).toHaveClass(/text-app-positive/);
   await expect(win.locator('svg')).toHaveCount(1);
   const loss = pnlCell(page, 'LOSER');
-  await expect(loss).toHaveClass(/text-rose-700/);
+  await expect(loss).toHaveClass(/text-app-negative/);
   await expect(loss.locator('svg')).toHaveCount(1);
 });
 

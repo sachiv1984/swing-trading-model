@@ -405,8 +405,7 @@ test.describe('ST-10 — Trade plan status badges and abandonment UI', () => {
 
     const error = page.getByText('Enter a reason of at least 10 characters.');
     await expect(error).toBeVisible({ timeout: 5000 });
-    await expect(error).toHaveClass(/text-rose-700/);
-    await expect(error).toHaveClass(/dark:text-rose-400/);
+    await expect(error).toHaveClass(/text-app-negative/);
   });
 
   test('SC-E03-16: Abandoned plan hides Abandon and Save buttons', async ({ page }) => {

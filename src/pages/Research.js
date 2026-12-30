@@ -12,6 +12,7 @@ import SetupQualityScorePanel from "../components/trades/SetupQualityScorePanel"
 import { ArrowLeft, TrendingUp, TrendingDown } from "lucide-react";
 import { cn } from "../lib/utils";
 import { formatCurrency, formatPercent } from "../lib/format";
+import { planThisUrl, PLAN_THIS_SIGNAL_STATUSES } from "../lib/planThis";
 import { TradePlanStatusBadge } from "./TradePlans";
 
 const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
@@ -133,6 +134,12 @@ export default function Research() {
       ? researchData.market
       : (ticker || "").toUpperCase().endsWith(".L") ? "UK" : "US";
 
+  // research_view.md §4.7 (ST-21, BLG-FE-283, v9.22): a new or watchlisted signal
+  // goes with the link, as from the Signals card; any other carries only the ticker.
+  const planSignal = PLAN_THIS_SIGNAL_STATUSES.includes(researchData?.signal?.status) ? researchData.signal : null;
+  const createPlanUrl = planThisUrl({
+    ticker, market: planMarket, price: planSignal?.entry_price, signalId: planSignal?.signal_id,
+  });
   const sigEntry = researchData?.signal?.entry_price ?? null;
   const sigStop = researchData?.signal?.stop_price ?? null;
   const canCalculateHeat = sigEntry !== null && sigStop !== null && sigEntry > sigStop;
@@ -377,7 +384,7 @@ export default function Research() {
             <p className="text-sm text-slate-600 dark:text-slate-400">No trade plan for {ticker}.</p>
             <Button
               size="sm"
-              onClick={() => navigate(`/TradePlan?ticker=${encodeURIComponent(ticker)}&market=${planMarket}`)}
+              onClick={() => navigate(createPlanUrl)}
               className="text-xs"
             >
               Create Trade Plan

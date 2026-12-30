@@ -147,7 +147,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
         className="rounded-2xl bg-app-card border border-app-line p-12 text-center"
       >
         <NotebookPen className="w-10 h-10 text-app-muted mx-auto mb-3" />
-        <p className="text-slate-600 dark:text-slate-400 mb-4">
+        <p className="text-app-muted mb-4">
           No positions yet. Notes and tags you add to a position appear here.
         </p>
         <Link to="/TradeEntry">
@@ -280,7 +280,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
             data-testid="notes-no-match"
             className="rounded-2xl bg-app-card border border-app-line p-12 text-center"
           >
-            <p className="text-slate-600 dark:text-slate-400">No positions match your filters.</p>
+            <p className="text-app-muted">No positions match your filters.</p>
             <Button variant="outline" size="sm" className="mt-3" onClick={clearFilters}>
               Clear filters
             </Button>
@@ -310,7 +310,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className="text-lg font-bold text-app-fg">{position.ticker}</h3>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-app-muted border border-slate-200 dark:border-slate-700">
                           {position.market}
                         </span>
                         {isClosed && (
@@ -319,7 +319,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                      <p className="text-sm text-app-muted">
                         {position.entry_date ? format(new Date(position.entry_date), "MMM d, yyyy") : "—"}
                       </p>
                     </div>
@@ -368,12 +368,12 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
                   <div className="border-t border-app-line pt-3 mt-3">
                     <button
                       onClick={() => setExpandedEntry(isExpanded ? null : position.key)}
-                      className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors w-full"
+                      className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-app-fg transition-colors w-full"
                     >
                       {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       Exit Details
                       {position.exit_date && (
-                        <span className="text-xs text-slate-600 dark:text-slate-400 ml-auto">
+                        <span className="text-xs text-app-muted ml-auto">
                           {format(new Date(position.exit_date), "MMM d, yyyy")}
                         </span>
                       )}
@@ -418,7 +418,7 @@ export default function PositionNotesSection({ ticker = "", onCount, onClearTick
       </div>
 
       {filteredPositions.length > 0 && (
-        <p className="text-center text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-center text-sm text-app-muted">
           Showing {filteredPositions.length} of {positions.length} entries
         </p>
       )}

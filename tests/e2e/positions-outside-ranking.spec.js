@@ -16,6 +16,7 @@
 const { test, expect } = require('./fixtures/api-status-guard');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { expandPositionRow, makePosition, stubPositionsPage } = require('./fixtures/positions-table');
+const { waitForEntranceAnimations } = require('./fixtures/entrance-animations');
 
 const RANKING = { ranking_run_date: '2026-12-29', next_rebalance_date: '2026-12-31', trading_days_to_rebalance: 2 };
 const row = (ticker, overrides) => makePosition({ id: `pos-${ticker}`, ticker, ...RANKING, ...overrides });
@@ -102,6 +103,7 @@ for (const theme of ['dark', 'light']) {
     await page.addInitScript((t) => window.localStorage.setItem('theme', t), theme);
     await openPositions(page, ALL, 'Table');
     await expectOnlyOutsideMarked(page);
+    await waitForEntranceAnimations(page);
     const { violations } = await new AxeBuilder({ page }).include('[data-testid="outside-ranking-OUTS"]').analyze();
     expect(violations).toEqual([]);
   });

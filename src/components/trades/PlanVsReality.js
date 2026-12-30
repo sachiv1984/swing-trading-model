@@ -39,9 +39,9 @@ function StateBadge({ state }) {
 function rColourClass(rAchieved, rTarget) {
   if (rAchieved == null) return "text-slate-700 dark:text-slate-300";
   if (rTarget == null)   return "text-slate-700 dark:text-slate-300";
-  if (rAchieved >= rTarget)              return "text-emerald-700 dark:text-emerald-400";
-  if (rAchieved >= rTarget * 0.8)        return "text-amber-700 dark:text-amber-400";
-  return "text-rose-700 dark:text-rose-400";
+  if (rAchieved >= rTarget)              return "text-app-positive";
+  if (rAchieved >= rTarget * 0.8)        return "text-app-warning";
+  return "text-app-negative";
 }
 
 // ST-16 (PR review): trade_history.market is nullable; with no market the
@@ -65,8 +65,8 @@ function Skeleton() {
 function CompRow({ label, planned, actual, actualClass }) {
   return (
     <div className="grid grid-cols-3 gap-2 text-xs items-baseline">
-      <span className="text-slate-600 dark:text-slate-400 font-medium">{label}</span>
-      <span className="text-slate-600 dark:text-slate-400 truncate">{planned ?? "—"}</span>
+      <span className="text-app-muted font-medium">{label}</span>
+      <span className="text-app-muted truncate">{planned ?? "—"}</span>
       <span className={cn("font-semibold truncate", actualClass || "text-slate-800 dark:text-slate-200")}>{actual ?? "—"}</span>
     </div>
   );
@@ -139,7 +139,7 @@ export default function PlanVsReality({ tradeId, market }) {
       <div className="w-full bg-slate-100 dark:bg-slate-800/50 rounded-xl border-l-4 border-l-[#2563EB] border border-slate-200 dark:border-slate-700/30 shadow-lg">
         <div className="p-4 space-y-3">
           {/* Column headers */}
-          <div className="grid grid-cols-3 gap-2 text-xs text-slate-600 dark:text-slate-400 font-medium pb-1 border-b border-slate-200 dark:border-slate-700/30">
+          <div className="grid grid-cols-3 gap-2 text-xs text-app-muted font-medium pb-1 border-b border-slate-200 dark:border-slate-700/30">
             <span>Metric</span>
             <span>Planned</span>
             <span>Actual</span>
@@ -173,18 +173,18 @@ export default function PlanVsReality({ tradeId, market }) {
               label="Entry Delta"
               planned="—"
               actual={formatPercent(entry_delta_pct, { signed: true, dp: 2 })}
-              actualClass={entry_delta_pct <= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}
+              actualClass={entry_delta_pct <= 0 ? "text-app-positive" : "text-app-negative"}
             />
           ) : (
             <div className="grid grid-cols-3 gap-2 text-xs items-baseline" data-testid="entry-delta-historical">
-              <span className="text-slate-600 dark:text-slate-400 font-medium">Entry Delta</span>
-              <span className="col-span-2 text-slate-600 dark:text-slate-400 italic">data not available for historical trades</span>
+              <span className="text-app-muted font-medium">Entry Delta</span>
+              <span className="col-span-2 text-app-muted italic">data not available for historical trades</span>
             </div>
           )}
 
           {/* Lifecycle State at Exit */}
           <div className="grid grid-cols-3 gap-2 text-xs items-center">
-            <span className="text-slate-600 dark:text-slate-400 font-medium">State at Exit</span>
+            <span className="text-app-muted font-medium">State at Exit</span>
             <span />
             <span>
               <StateBadge state={lifecycle_state_at_exit || "UNKNOWN"} />
@@ -193,9 +193,9 @@ export default function PlanVsReality({ tradeId, market }) {
 
           {/* R delta summary */}
           {r_delta != null && (
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-700/30 text-xs text-slate-600 dark:text-slate-400">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-700/30 text-xs text-app-muted">
               R delta:{" "}
-              <span className={r_delta > 0 ? "text-emerald-700 dark:text-emerald-400 font-semibold" : r_delta < 0 ? "text-rose-700 dark:text-rose-400 font-semibold" : "text-slate-700 dark:text-slate-300 font-semibold"}>
+              <span className={r_delta > 0 ? "text-app-positive font-semibold" : r_delta < 0 ? "text-app-negative font-semibold" : "text-slate-700 dark:text-slate-300 font-semibold"}>
                 {formatR(r_delta)} vs target
               </span>
             </div>

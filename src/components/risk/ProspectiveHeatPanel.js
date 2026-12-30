@@ -92,7 +92,7 @@ export default function ProspectiveHeatPanel() {
 
   const field = (id, label, placeholder, type = "text") => (
     <div className="space-y-1">
-      <Label htmlFor={id} className="text-xs text-slate-600 dark:text-slate-400">{label}</Label>
+      <Label htmlFor={id} className="text-xs text-app-muted">{label}</Label>
       <Input
         id={id}
         type={type === "number" ? "number" : "text"}
@@ -111,7 +111,7 @@ export default function ProspectiveHeatPanel() {
         className={cn("bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm h-9",
           errors[id] && "border-rose-500/70")}
       />
-      {errors[id] && <p className="text-xs text-rose-700 dark:text-rose-400">{errors[id]}</p>}
+      {errors[id] && <p className="text-xs text-app-negative">{errors[id]}</p>}
     </div>
   );
 
@@ -135,7 +135,7 @@ export default function ProspectiveHeatPanel() {
           <form onSubmit={handleSubmit} className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-4">
             {field("ticker", "Ticker", "e.g. AAPL")}
             <div className="space-y-1">
-              <Label htmlFor="heat-market" className="text-xs text-slate-600 dark:text-slate-400">Market</Label>
+              <Label htmlFor="heat-market" className="text-xs text-app-muted">Market</Label>
               <select
                 id="heat-market"
                 data-testid="heat-market"
@@ -168,13 +168,13 @@ export default function ProspectiveHeatPanel() {
               </Button>
 
               {errorText && (
-                <p role="alert" data-testid="heat-error" className="text-sm text-rose-700 dark:text-rose-400">{errorText}</p>
+                <p role="alert" data-testid="heat-error" className="text-sm text-app-negative">{errorText}</p>
               )}
 
               {heat != null && (
                 <div className="flex items-center gap-4 text-sm" data-testid="heat-result">
                   <div>
-                    <span className="text-slate-600 dark:text-slate-400 text-xs">Projected heat</span>
+                    <span className="text-app-muted text-xs">Projected heat</span>
                     <div className="flex items-center gap-2">
                       <p className="font-bold text-app-fg">{formatPercent(heat)}</p>
                       {level && (
@@ -186,7 +186,7 @@ export default function ProspectiveHeatPanel() {
                   </div>
                   {increase != null && (
                     <div>
-                      <span className="text-slate-600 dark:text-slate-400 text-xs">Heat increase</span>
+                      <span className="text-app-muted text-xs">Heat increase</span>
                       <p className={cn("font-bold", increase > 0 ? "text-app-negative" : "text-app-fg")}>
                         {formatPercent(increase, { signed: true })}
                       </p>

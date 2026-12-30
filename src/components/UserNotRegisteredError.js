@@ -11,13 +11,13 @@ export default function UserNotRegisteredError() {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-slate-950">
-      <div className="max-w-md p-8 rounded-xl bg-slate-900 border border-slate-800 text-center">
+    <div className="dark fixed inset-0 flex items-center justify-center bg-app-surface">
+      <div className="max-w-md p-8 rounded-xl bg-app-card border border-app-line text-center">
         <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-rose-500/20 flex items-center justify-center">
-          <AlertCircle className="w-8 h-8 text-rose-400" />
+          <AlertCircle className="w-8 h-8 text-app-negative" />
         </div>
-        <h2 className="text-2xl font-bold text-white mb-2">User Not Registered</h2>
-        <p className="text-slate-600 dark:text-slate-400 mb-6">
+        <h2 className="text-2xl font-bold text-app-fg mb-2">User Not Registered</h2>
+        <p className="text-app-muted mb-6">
           Your account exists but hasn't been set up in this application yet. 
           Please contact support to complete your registration.
         </p>
@@ -25,7 +25,7 @@ export default function UserNotRegisteredError() {
           <Button
             onClick={handleRetry}
             variant="outline"
-            className="flex-1 border-slate-700 text-slate-300 hover:bg-slate-800"
+            className="flex-1 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             Retry
           </Button>

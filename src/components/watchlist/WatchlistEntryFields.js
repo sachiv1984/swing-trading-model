@@ -13,14 +13,14 @@ const PRICE_FIELDS = [
 function PriceField({ label, value, onChange }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-slate-600 dark:text-slate-400 text-xs">{label}</Label>
+      <Label className="text-app-muted text-xs">{label}</Label>
       <Input
         type="number"
         step="0.01"
         value={value}
         onChange={onChange}
         placeholder="Optional"
-        className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9"
+        className="bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9"
       />
     </div>
   );
@@ -35,7 +35,7 @@ PriceField.propTypes = {
 function MarketToggle({ market, isEdit, onSelect }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-slate-600 dark:text-slate-400 text-xs">Market</Label>
+      <Label className="text-app-muted text-xs">Market</Label>
       <div className="grid grid-cols-2 gap-2">
         {MARKETS.map((m) => (
           <button
@@ -48,7 +48,7 @@ function MarketToggle({ market, isEdit, onSelect }) {
               "py-2 rounded-lg text-sm font-medium border transition-all",
               market === m
                 ? "bg-secondary text-secondary-foreground border-primary"
-                : "bg-app-raised border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400",
+                : "bg-app-raised border-slate-200 dark:border-slate-700 text-app-muted",
               isEdit && "opacity-50 cursor-not-allowed"
             )}
           >
@@ -70,20 +70,20 @@ export default function WatchlistEntryFields({ form, setForm, tickerError, isEdi
   return (
     <div className="space-y-4 py-2">
       <div className="space-y-1.5">
-        <Label className="text-slate-600 dark:text-slate-400 text-xs">Ticker Symbol</Label>
+        <Label className="text-app-muted text-xs">Ticker Symbol</Label>
         <Input
           value={form.ticker}
           onChange={(e) => onTickerChange(e.target.value)}
           disabled={isEdit}
           placeholder="e.g. AAPL"
           className={cn(
-            "bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-slate-600 dark:placeholder:text-slate-400 h-9",
+            "bg-app-raised border-slate-200 dark:border-slate-700 text-app-fg placeholder:text-app-muted h-9",
             isEdit && "opacity-50 cursor-not-allowed",
             tickerError && "border-rose-500/60"
           )}
         />
         {tickerError && (
-          <p className="text-xs text-rose-700 dark:text-rose-400">{tickerError}</p>
+          <p className="text-xs text-app-negative">{tickerError}</p>
         )}
       </div>
 

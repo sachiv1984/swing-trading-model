@@ -121,7 +121,7 @@ export default function CalendarView({ hasAnyClosedTrades, onDaySelect }) {
             month_caption: "flex justify-center items-center py-2 text-sm font-medium text-app-fg",
             nav: "flex items-center justify-between absolute inset-x-0 top-0 px-2",
             weekdays: "flex",
-            weekday: "text-slate-600 dark:text-slate-400 w-9 font-normal text-xs text-center",
+            weekday: "text-app-muted w-9 font-normal text-xs text-center",
             week: "flex w-full mt-1",
             month_grid: "w-full border-collapse",
           }}
@@ -137,7 +137,7 @@ export default function CalendarView({ hasAnyClosedTrades, onDaySelect }) {
         />
       )}
 
-      {loading && <p className="text-xs text-slate-600 dark:text-slate-400">Loading…</p>}
+      {loading && <p className="text-xs text-app-muted">Loading…</p>}
     </div>
   );
 }

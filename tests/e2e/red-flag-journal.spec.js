@@ -237,7 +237,7 @@ test.describe('Red Flag Journal', () => {
     // drawdown_prompt_dismissed deepens from rose-400 to red-500 — distinct
     // from stop_prompt_dismissed's red-400 under the light-daltonized theme.
     await expect(labels.nth(3)).toHaveClass(/text-red-500/);
-    await expect(labels.nth(3)).not.toHaveClass(/text-rose-400/);
+    await expect(labels.nth(3)).not.toHaveClass(/text-app-negative|text-rose-400/);
   });
 
   // SC-RFJ-06 — Skeleton rows shown while loading (ST-25, EPIC-06, v9.4,

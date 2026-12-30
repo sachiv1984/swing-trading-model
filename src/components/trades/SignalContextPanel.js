@@ -76,19 +76,19 @@ export default function SignalContextPanel({ signal, market }) {
       data-testid="signal-context-panel"
       aria-label="Signal Context"
     >
-      <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide flex items-center gap-2">
+      <h3 className="text-xs font-semibold text-app-muted uppercase tracking-wide flex items-center gap-2">
         <BarChart2 className="w-3.5 h-3.5" />
         Signal Context
       </h3>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-0.5">Rank</p>
+          <p className="text-xs text-app-muted mb-0.5">Rank</p>
           <p className="text-sm font-semibold text-app-fg">#{signal.rank}</p>
         </div>
 
         <div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mb-0.5">Momentum</p>
+          <p className="text-xs text-app-muted mb-0.5">Momentum</p>
           <p className={cn(
             "text-sm font-semibold flex items-center gap-1",
             signal.momentum_percent >= 0 ? "text-app-positive" : "text-red-700 dark:text-red-400"
@@ -100,7 +100,7 @@ export default function SignalContextPanel({ signal, market }) {
 
         {showMA && (
           <div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mb-0.5">vs 200-day MA</p>
+            <p className="text-xs text-app-muted mb-0.5">vs 200-day MA</p>
             <p className={cn(
               "text-sm font-semibold",
               maPercent >= 0 ? "text-app-positive" : "text-app-warning"
@@ -112,7 +112,7 @@ export default function SignalContextPanel({ signal, market }) {
 
         {signal.regime != null && (
           <div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mb-0.5">Regime</p>
+            <p className="text-xs text-app-muted mb-0.5">Regime</p>
             <span className={cn(
               "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
               regimeOn
@@ -126,7 +126,7 @@ export default function SignalContextPanel({ signal, market }) {
 
         {signalAtr != null && (
           <div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mb-0.5">ATR ({ATR_PERIOD_DAYS}d)</p>
+            <p className="text-xs text-app-muted mb-0.5">ATR ({ATR_PERIOD_DAYS}d)</p>
             <p className="text-sm font-semibold text-app-fg" data-testid="signal-context-atr">
               {formatCurrency(signalAtr, { currency: panelCurrency })}
             </p>
@@ -135,7 +135,7 @@ export default function SignalContextPanel({ signal, market }) {
 
         {suggestedStop != null && (
           <div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mb-0.5">Suggested stop</p>
+            <p className="text-xs text-app-muted mb-0.5">Suggested stop</p>
             <p className="text-sm font-semibold text-app-negative">
               {formatCurrency(suggestedStop, { currency: panelCurrency })}
             </p>

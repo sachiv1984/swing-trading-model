@@ -123,6 +123,9 @@ test('SC-PEP-BADGE-01a: collapsed warn panel shows warn count badge', async ({ p
   // Wait for checks to load
   await expect(page.locator('[data-testid="pre-entry-checks-panel"]')).toBeVisible({ timeout: 8000 });
 
+  // While the acknowledgement is unticked the panel cannot be closed (ST-18, v9.22)
+  await page.getByTestId('override-acknowledgement-checkbox').check();
+
   // Collapse the panel
   await page.click('[data-testid="pre-entry-panel-toggle"]');
 
@@ -140,6 +143,9 @@ test('SC-PEP-BADGE-01b: collapsed fail panel shows fail+warn count badge', async
   await page.getByPlaceholder('e.g. 50').fill('10');
 
   await expect(page.locator('[data-testid="pre-entry-checks-panel"]')).toBeVisible({ timeout: 8000 });
+
+  // While the acknowledgement is unticked the panel cannot be closed (ST-18, v9.22)
+  await page.getByTestId('override-acknowledgement-checkbox').check();
 
   // Collapse the panel
   await page.click('[data-testid="pre-entry-panel-toggle"]');

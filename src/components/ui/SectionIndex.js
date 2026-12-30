@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useHref, useLocation, useSearchParams } from "react-router-dom";
 import { cn } from "../../lib/utils";
+import { isControlUse, isUserScroll } from "../../lib/sectionJump";
 
 // In-page section index (long-page-section-index decision record §2;
 // trade_plan.md §5g, strategy_benchmark.md §3a; ST-07, BLG-FE-263, EPIC-02,
@@ -15,7 +16,8 @@ import { cn } from "../../lib/utils";
 // ?section=, never a second "#". Loading with ?section={id} jumps there once
 // that section has rendered and the page says its content is `ready` (so
 // late data does not shift the section away after the jump); an unknown id
-// does nothing.
+// does nothing. If the user scrolls the page or uses a control on it first,
+// that jump is dropped (analytics.md §19.1; ST-30, BLG-FE-275, v9.22).
 //
 // Current section: the one whose heading most recently crossed the top
 // quarter. A section near the end of the page cannot scroll that high, so
@@ -57,6 +59,9 @@ function jumpTo(id) {
   return true;
 }
 
+// A page scroll this soon after the input is the user's.
+const USER_SCROLL_MS = 1000;
+
 export default function SectionIndex({ sections, ariaLabel = "On this page", className, ready = true }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get("section");
@@ -64,6 +69,39 @@ export default function SectionIndex({ sections, ariaLabel = "On this page", cla
   const jumpedFor = useRef(null);
   const pinned = useRef(null);
   const idsKey = sections.map((s) => s.id).join("|");
+
+  // A user who scrolls, or uses a control on the page, before the ?section= jump
+  // keeps their place. Scrolling counts only if it moves the page: not a wheel
+  // over the sidebar or a sideways swipe.
+  useEffect(() => {
+    if (!requested || jumpedFor.current === requested) return undefined;
+    let lastInput = -Infinity;
+    let lastY = window.scrollY;
+    const onInput = (event) => {
+      if (isUserScroll(event)) lastInput = event.timeStamp;
+    };
+    const onScroll = (event) => {
+      const moved = window.scrollY !== lastY;
+      lastY = window.scrollY;
+      if (moved && event.timeStamp - lastInput < USER_SCROLL_MS && jumpedFor.current !== requested) {
+        jumpedFor.current = requested;
+      }
+    };
+    const onControl = (event) => {
+      if (isControlUse(event) && jumpedFor.current !== requested) jumpedFor.current = requested;
+    };
+    const types = ["wheel", "touchmove", "keydown"];
+    const controlTypes = ["pointerdown", "keydown"];
+    // Capture: a menu trigger may stop the event before it reaches window.
+    controlTypes.forEach((type) => window.addEventListener(type, onControl, { capture: true, passive: true }));
+    types.forEach((type) => window.addEventListener(type, onInput, { passive: true }));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      types.forEach((type) => window.removeEventListener(type, onInput));
+      controlTypes.forEach((type) => window.removeEventListener(type, onControl, { capture: true }));
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [requested]);
 
   // ?section= on load: jump once the section exists. A later change to the
   // param made by this component (a click) has already jumped.

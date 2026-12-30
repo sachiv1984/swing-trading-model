@@ -91,8 +91,8 @@ test('SC-RPZ-01: Tax Year table — positive Realised P&L renders emerald', asyn
 
   const cell = page.getByTestId('tax-year-realised-pnl-cell');
   await expect(cell).toBeVisible({ timeout: 8000 });
-  await expect(cell).toHaveClass(/text-emerald-400/);
-  await expect(cell).not.toHaveClass(/text-rose-400/);
+  await expect(cell).toHaveClass(/text-app-positive/);
+  await expect(cell).not.toHaveClass(/text-app-negative/);
 });
 
 test('SC-RPZ-02: Tax Year table — negative Realised P&L renders rose', async ({ page }) => {
@@ -105,8 +105,8 @@ test('SC-RPZ-02: Tax Year table — negative Realised P&L renders rose', async (
 
   const cell = page.getByTestId('tax-year-realised-pnl-cell');
   await expect(cell).toBeVisible({ timeout: 8000 });
-  await expect(cell).toHaveClass(/text-rose-400/);
-  await expect(cell).not.toHaveClass(/text-emerald-400/);
+  await expect(cell).toHaveClass(/text-app-negative/);
+  await expect(cell).not.toHaveClass(/text-app-positive/);
 });
 
 test('SC-RPZ-03: Tax Year table — exactly-zero Realised P&L renders neutral, not rose (DEV-REPORTS-ST01-02)', async ({ page }) => {
@@ -119,9 +119,9 @@ test('SC-RPZ-03: Tax Year table — exactly-zero Realised P&L renders neutral, n
 
   const cell = page.getByTestId('tax-year-realised-pnl-cell');
   await expect(cell).toBeVisible({ timeout: 8000 });
-  await expect(cell).not.toHaveClass(/text-rose-400/);
-  await expect(cell).not.toHaveClass(/text-emerald-400/);
-  await expect(cell).toHaveClass(/text-slate-600/);
+  await expect(cell).not.toHaveClass(/text-app-negative/);
+  await expect(cell).not.toHaveClass(/text-app-positive/);
+  await expect(cell).toHaveClass(/text-app-muted/);
 });
 
 test('SC-RPZ-05: Tax Year table — exactly-zero P&L % stays rose (unaffected by the Realised P&L fix)', async ({ page }) => {
@@ -135,14 +135,14 @@ test('SC-RPZ-05: Tax Year table — exactly-zero P&L % stays rose (unaffected by
   // The Realised P&L cell converges on neutral (SC-RPZ-03) ...
   const pnlCell = page.getByTestId('tax-year-realised-pnl-cell');
   await expect(pnlCell).toBeVisible({ timeout: 8000 });
-  await expect(pnlCell).toHaveClass(/text-slate-600/);
+  await expect(pnlCell).toHaveClass(/text-app-muted/);
 
   // ... but the P&L % cell must NOT share that colour -- decision_record.md
   // §5 explicitly scopes this story to the Realised P&L column only.
   const pctCell = page.getByTestId('tax-year-pnl-pct-cell');
   await expect(pctCell).toBeVisible();
-  await expect(pctCell).toHaveClass(/text-rose-400/);
-  await expect(pctCell).not.toHaveClass(/text-slate-600/);
+  await expect(pctCell).toHaveClass(/text-app-negative/);
+  await expect(pctCell).not.toHaveClass(/text-app-muted/);
 });
 
 test('SC-RPZ-04: Monthly table — exactly-zero Realised P&L renders neutral (no regression)', async ({ page }) => {
@@ -155,7 +155,7 @@ test('SC-RPZ-04: Monthly table — exactly-zero Realised P&L renders neutral (no
 
   const cell = page.getByTestId('monthly-realised-pnl-cell');
   await expect(cell).toBeVisible({ timeout: 8000 });
-  await expect(cell).not.toHaveClass(/text-rose-400/);
-  await expect(cell).not.toHaveClass(/text-emerald-400/);
-  await expect(cell).toHaveClass(/text-slate-600/);
+  await expect(cell).not.toHaveClass(/text-app-negative/);
+  await expect(cell).not.toHaveClass(/text-app-positive/);
+  await expect(cell).toHaveClass(/text-app-muted/);
 });

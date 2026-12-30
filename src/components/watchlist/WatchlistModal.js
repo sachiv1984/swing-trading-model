@@ -18,7 +18,7 @@ export default function WatchlistModal({ mode, entry, onClose, onAdded, onUpdate
           <DialogTitle className="text-foreground">
             {isEdit ? `Edit ${entry.ticker}` : "Add Ticker to Watchlist"}
           </DialogTitle>
-          <DialogDescription className="text-slate-600 dark:text-slate-400">
+          <DialogDescription className="text-app-muted">
             {isEdit ? "Update price levels for this ticker." : "Track a new ticker for entry opportunities."}
           </DialogDescription>
         </DialogHeader>

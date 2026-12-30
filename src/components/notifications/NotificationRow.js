@@ -5,16 +5,16 @@ import { createPageUrl } from "../../utils";
 import { formatDistanceToNow } from "date-fns";
 
 const ICON_MAP = {
-  stop_loss_approach: { Icon: ShieldAlert, color: "text-rose-700 dark:text-rose-400", bg: "bg-rose-500/10" },
-  grace_period_warning: { Icon: Clock, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-500/10" },
+  stop_loss_approach: { Icon: ShieldAlert, color: "text-app-negative", bg: "bg-rose-500/10" },
+  grace_period_warning: { Icon: Clock, color: "text-app-warning", bg: "bg-amber-500/10" },
   market_regime_change: { Icon: TrendingDown, color: "text-violet-700 dark:text-violet-400", bg: "bg-violet-500/10" },
   daily_portfolio_summary: { Icon: BarChart2, color: "text-cyan-700 dark:text-cyan-400", bg: "bg-cyan-500/10" },
-  custom_price_alert: { Icon: Bell, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-500/10" },
+  custom_price_alert: { Icon: Bell, color: "text-app-warning", bg: "bg-amber-500/10" },
   // ST-04 (EPIC-01, v9.6, BLG-FEAT-98): journal/pencil glyph in the existing icon slot.
-  reflection_reminder: { Icon: NotebookPen, color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-500/10" },
+  reflection_reminder: { Icon: NotebookPen, color: "text-app-positive", bg: "bg-emerald-500/10" },
   // ST-32 (EPIC-05, v9.19, BLG-BE-231): a detected split pauses the stop; the amber slot
   // the grace and price alerts already use.
-  split_to_confirm: { Icon: Split, color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-500/10" },
+  split_to_confirm: { Icon: Split, color: "text-app-warning", bg: "bg-amber-500/10" },
 };
 
 function relativeTime(iso) {
@@ -28,7 +28,7 @@ function relativeTime(iso) {
 export default function NotificationRow({ notification, onMarkRead }) {
   const { Icon, color, bg } = ICON_MAP[notification.alert_type] || {
     Icon: ShieldAlert,
-    color: "text-slate-600 dark:text-slate-400",
+    color: "text-app-muted",
     bg: "bg-slate-500/10",
   };
 
@@ -49,8 +49,8 @@ export default function NotificationRow({ notification, onMarkRead }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{notification.title}</p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 truncate">{notification.message}</p>
+            <p className="text-sm font-medium text-app-fg truncate">{notification.title}</p>
+            <p className="text-xs text-app-muted mt-0.5 truncate">{notification.message}</p>
             {/* ST-03 (BLG-FE-318, v9.18): only a not_sent row says so (notifications.md v0.13);
                 sent, not_requested and pending show nothing. */}
             {notification.delivery_status === "not_sent" && (
@@ -66,7 +66,7 @@ export default function NotificationRow({ notification, onMarkRead }) {
             )}
           </div>
           <span
-            className="text-xs text-slate-600 dark:text-slate-400 shrink-0 mt-0.5 cursor-default"
+            className="text-xs text-app-muted shrink-0 mt-0.5 cursor-default"
             title={notification.created_at}
           >
             {relativeTime(notification.created_at)}
@@ -128,7 +128,7 @@ export default function NotificationRow({ notification, onMarkRead }) {
             </Link>
           )}
           {notification._error && (
-            <span className="text-xs text-rose-700 dark:text-rose-400">Failed to mark as read.</span>
+            <span className="text-xs text-app-negative">Failed to mark as read.</span>
           )}
         </div>
       </div>

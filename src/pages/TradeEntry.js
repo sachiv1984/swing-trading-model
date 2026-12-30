@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { base44, apiFetch, api } from "../api/base44Client";
 import { INITIAL_ATR_MULTIPLIER, ATR_PERIOD_DAYS } from "../constants/strategy";
@@ -22,6 +22,8 @@ import { INPUT_DEBOUNCE_MS } from "../hooks/usePositionSizingFetch";
 import { format } from "date-fns";
 import SetupThesisDigestPanel from '../components/trades/SetupThesisDigestPanel';
 import PreEntryValidationPanel from '../components/trades/PreEntryValidationPanel';
+import { usePreEntryAckReset } from "../hooks/usePreEntryAckReset";
+import { getPlanPreEntryRow, preEntrySubject } from "../lib/preEntryChecks";
 import { isStartTradeEligible, STATUS_CONFIG } from "./TradePlans";
 import { FX_SOURCE_LAST_KNOWN, FX_SOURCE_CONSTANT, formatFxAge, formatFxRate } from "../lib/fxSource";
 import { todayLocal } from "../lib/localDate";
@@ -44,32 +46,6 @@ const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 // ST-31 (BLG-FE-225, v9.18): how long a fetched ATR preview is reused for the
 // same ticker and market before Trade Entry asks GET /market/atr again.
 export const ATR_PREVIEW_STALE_TIME_MS = 5 * 60 * 1000;
-
-// ST-05 (BLG-FE-271, EPIC-02, v9.16): position_form.md v1.14 §Pre-Entry Checks
-// "When it shows" table for a linked plan. `linkedAtMs` is when the plan was
-// linked; the snapshot is stale when captured more than 24 hours before it.
-export const PLAN_SNAPSHOT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-export function getPlanPreEntryRow(plan, linkedAtMs) {
-  const panel = (reason) => ({ showPanel: true, reason, onPlanText: null });
-  if (!plan) return panel(null);
-  const snap = plan.pre_entry_validation_snapshot;
-  const capturedMs = snap && snap.captured_at ? Date.parse(snap.captured_at) : NaN;
-  if (!snap || isNaN(capturedMs)) return panel(null);
-  if (linkedAtMs - capturedMs > PLAN_SNAPSHOT_MAX_AGE_MS) {
-    return panel("The linked plan's checks are more than a day old, so they have been run again.");
-  }
-  if (snap.advisory_status === "pass") {
-    return { showPanel: false, reason: null, onPlanText: "Pre-entry checks were run on the linked plan." };
-  }
-  if (plan.pre_entry_override_acknowledged === true) {
-    return {
-      showPanel: false,
-      reason: null,
-      onPlanText: "Pre-entry checks were run on the linked plan, and their warnings were acknowledged there.",
-    };
-  }
-  return panel("The linked plan's checks had warnings that were not acknowledged.");
-}
 
 export default function TradeEntry() {
   const navigate = useNavigate();
@@ -227,15 +203,22 @@ export default function TradeEntry() {
   // judged at the moment the plan was linked) and either passed or had its
   // warnings acknowledged on the plan (position_form.md v1.14).
   const [preEntryAck, setPreEntryAck] = useState(false);
+  // ST-18 (BLG-FE-269, v9.22): a new WARN/FAIL result clears the tick, as on Trade Plan.
+  const clearPreEntryAck = useCallback(() => setPreEntryAck(false), []);
+  const {
+    resetReason: ackResetReason,
+    onResult: onAckResult,
+    onTicked: onAckTicked,
+  } = usePreEntryAckReset({
+    ticked: preEntryAck,
+    subject: preEntrySubject(formData.ticker, formData.market),
+    clearTick: clearPreEntryAck,
+  });
   const [preEntryNeedsAck, setPreEntryNeedsAck] = useState(false);
   const [planLinkedAt, setPlanLinkedAt] = useState(() => Date.now());
   useEffect(() => {
     setPlanLinkedAt(Date.now());
   }, [linkedPlanId]);
-  const planCheckRow = getPlanPreEntryRow(linkedPlanId ? linkedPlan : null, planLinkedAt);
-  const showPreEntryChecks = planCheckRow.showPanel;
-  const preEntryAckRequired = showPreEntryChecks && preEntryNeedsAck && !preEntryAck;
-
   const [tagInput, setTagInput] = useState("");
   const [showTagSuggestions, setShowTagSuggestions] = useState(false);
 
@@ -469,6 +452,24 @@ export default function TradeEntry() {
   };
 
   const costs = estimateCosts();
+
+  // ST-19 (BLG-SPEC-228, v9.22): numbers more than 5% from the plan's run the
+  // checks again. Compared once typing stops, so a half-typed number does not
+  // flash the panel.
+  const [settledInputs, setSettledInputs] = useState({
+    quantity: formData.shares, entry_price: formData.entry_price, stop_price: costs.systemStop,
+  });
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setSettledInputs({ quantity: formData.shares, entry_price: formData.entry_price, stop_price: costs.systemStop }),
+      INPUT_DEBOUNCE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [formData.shares, formData.entry_price, costs.systemStop]);
+  const planCheckRow = getPlanPreEntryRow(linkedPlanId ? linkedPlan : null, planLinkedAt, settledInputs);
+  const showPreEntryChecks = planCheckRow.showPanel;
+  const preEntryAckRequired = showPreEntryChecks && preEntryNeedsAck && !preEntryAck;
+
   const isFormValid = formData.ticker && formData.shares && formData.entry_price;
   // ST-02 (position_form.md §FX Rate, §Validation Errors): a US entry needs an
   // FX rate. With no live rate the field stays empty and save is refused with
@@ -564,12 +565,12 @@ export default function TradeEntry() {
         <div className="space-y-6">
           {!planPrefill && linkablePlans.length > 0 && (
             <div className="space-y-2">
-              <Label className="text-slate-600 dark:text-slate-400">Link to Trade Plan (optional)</Label>
+              <Label htmlFor="trade-entry-plan" className="text-slate-600 dark:text-slate-400">Link to Trade Plan (optional)</Label>
               <Select
                 value={linkedPlanId || "none"}
                 onValueChange={(value) => setLinkedPlanId(value === "none" ? null : value)}
               >
-                <SelectTrigger data-testid="link-trade-plan-select" className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                <SelectTrigger id="trade-entry-plan" data-testid="link-trade-plan-select" className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
@@ -599,12 +600,12 @@ export default function TradeEntry() {
               <FieldError fieldId={F.ticker} message={shown(F.ticker)} />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-600 dark:text-slate-400">Market</Label>
+              <Label htmlFor="trade-entry-market" className="text-slate-600 dark:text-slate-400">Market</Label>
               <Select
                 value={formData.market}
                 onValueChange={handleMarketChange}
               >
-                <SelectTrigger className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                <SelectTrigger id="trade-entry-market" className="bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
@@ -617,8 +618,9 @@ export default function TradeEntry() {
 
           {/* Entry Date */}
           <div className="space-y-2">
-            <Label className="text-slate-600 dark:text-slate-400">Entry Date</Label>
+            <Label htmlFor="trade-entry-date" className="text-slate-600 dark:text-slate-400">Entry Date</Label>
             <Input
+              id="trade-entry-date"
               type="date"
               value={formData.entry_date}
               onChange={(e) => handleChange("entry_date", e.target.value)}
@@ -644,8 +646,9 @@ export default function TradeEntry() {
 
           {/* Fill Price (optional) */}
           <div className="space-y-2">
-            <Label className="text-slate-600 dark:text-slate-400">Fill Price (optional)</Label>
+            <Label htmlFor="trade-entry-fill-price" className="text-slate-600 dark:text-slate-400">Fill Price (optional)</Label>
             <Input
+              id="trade-entry-fill-price"
               type="number"
               step="0.01"
               value={formData.fill_price}
@@ -797,8 +800,9 @@ export default function TradeEntry() {
 
           {/* Entry Note */}
           <div className="space-y-2">
-            <Label className="text-slate-600 dark:text-slate-400">Entry Note (Optional)</Label>
+            <Label htmlFor="trade-entry-note" className="text-slate-600 dark:text-slate-400">Entry Note (Optional)</Label>
             <Textarea
+              id="trade-entry-note"
               value={formData.entry_note}
               onChange={(e) => {
                 if (e.target.value.length <= 500) {
@@ -821,7 +825,7 @@ export default function TradeEntry() {
 
           {/* Tags */}
           <div className="space-y-2">
-            <Label className="text-slate-600 dark:text-slate-400">Tags (Optional)</Label>
+            <Label htmlFor="trade-entry-tags" className="text-slate-600 dark:text-slate-400">Tags (Optional)</Label>
             <div className="space-y-2">
               {formData.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
@@ -832,6 +836,8 @@ export default function TradeEntry() {
                     >
                       {tag}
                       <button
+                        type="button"
+                        aria-label={`Remove tag ${tag}`}
                         onClick={() => handleRemoveTag(tag)}
                         className="hover:text-cyan-950 dark:hover:text-cyan-300 transition-colors"
                       >
@@ -845,6 +851,7 @@ export default function TradeEntry() {
               {formData.tags.length < 5 && (
                 <div className="relative">
                   <Input
+                    id="trade-entry-tags"
                     value={tagInput}
                     onChange={(e) => {
                       setTagInput(e.target.value);
@@ -942,7 +949,7 @@ export default function TradeEntry() {
         </motion.div>
       )}
 
-      {/* Pre-Entry Checks (ST-01, BLG-FE-244, v9.15; ST-05, BLG-FE-271, v9.16) — position_form.md v1.14 §Pre-Entry Checks */}
+      {/* Pre-Entry Checks (ST-01, BLG-FE-244, v9.15; ST-05, BLG-FE-271, v9.16; ST-18/ST-19, v9.22) — position_form.md v1.19 §Pre-Entry Checks */}
       {showPreEntryChecks && planCheckRow.reason && (
         <p data-testid="pre-entry-rerun-reason" className="text-xs text-slate-600 dark:text-slate-400">
           {planCheckRow.reason}
@@ -956,8 +963,13 @@ export default function TradeEntry() {
           entryPrice={formData.entry_price}
           stopPrice={costs.systemStop}
           overrideAcknowledged={preEntryAck}
-          onOverrideChange={setPreEntryAck}
+          onOverrideChange={(val) => {
+            setPreEntryAck(val);
+            if (val) onAckTicked();
+          }}
           onWarningsChange={setPreEntryNeedsAck}
+          onResultChange={onAckResult}
+          acknowledgementResetReason={ackResetReason}
           showWaiting
           ackId={F.ack}
           ackError={shown(F.ack)}

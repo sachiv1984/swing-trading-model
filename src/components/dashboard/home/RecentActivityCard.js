@@ -52,9 +52,9 @@ export default function RecentActivityCard() {
           return (
             <li key={t.id ?? i} className="flex items-start justify-between gap-2">
               <span className="text-sm text-slate-800 dark:text-slate-200 truncate">
-                {label} <span className="text-slate-600 dark:text-slate-400">{detail}</span>
+                {label} <span className="text-app-muted">{detail}</span>
               </span>
-              <span className="text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap shrink-0">{ago}</span>
+              <span className="text-xs text-app-muted whitespace-nowrap shrink-0">{ago}</span>
             </li>
           );
         })}

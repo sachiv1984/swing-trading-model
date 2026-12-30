@@ -2,7 +2,9 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.73.0
+  version: 3.74.0
+  # v3.74.0 (2026-12-30, ST-21/ST-22/ST-28, EPIC-02, v9.22): POST /reports/monthly-pnl/narrative gains kept_previous;
+  # planned_entry_price, planned_stop_price and planned_quantity documented on trade plans. No new path.
   # v3.73.0 (2026-12-30, ST-06, EPIC-01, v9.22, BLG-SPEC-232): GET /positions gains stop_distance_pct. No new path.
   # v3.72.2 (2026-12-30, ST-02, EPIC-01, v9.22, BLG-FE-366): GET /reports/tax-year CSV has 6 metadata rows. No new path.
   # v3.72.1 (2026-12-30, ST-01, EPIC-01, v9.22, BLG-FE-378): GET /portfolio/prospective-heat documents its `market`
@@ -1233,10 +1235,11 @@ paths:
         regenerate is false (no model call). Otherwise calls the model, checks the
         output (numbers, direction, prescriptive/forward/tax language), regenerates
         once on failure, and falls back to a code-written summary, including when
-        the regeneration call itself fails (ST-21, v9.15). Rate limit:
+        the regeneration call itself fails (ST-21, v9.15). A failed Regenerate keeps a
+        stored AI summary of the same figures instead (ST-28, v9.22). Rate limit:
         10 requests/minute/IP. Daily cap: 40 model calls (UTC day); fails closed (503)
         if the cap cannot be checked. Canonical contract:
-        docs/specs/api_contracts/reports_endpoints.md v0.20. ST-25 (v9.11, BLG-FEAT-59).
+        docs/specs/api_contracts/reports_endpoints.md v0.26. ST-25 (v9.11, BLG-FEAT-59).
       requestBody:
         required: true
         content:
@@ -1286,6 +1289,9 @@ paths:
                         type: boolean
                         example: true
                         description: Always true (§13 SRB-v1.7 advisory-only constraint).
+                      kept_previous:
+                        type: boolean
+                        description: Present and true only when a Regenerate failed and the previous AI summary was kept (ST-28, v9.22).
         "400":
           description: year not a four-digit integer, or the tax year has not started
         "401":
@@ -5949,6 +5955,9 @@ paths:
                 entry_rationale: { type: string, nullable: true }
                 regime_context_at_entry: { type: string, nullable: true }
                 r_target: { type: number, nullable: true }
+                planned_entry_price: { type: number, nullable: true }
+                planned_stop_price: { type: number, nullable: true }
+                planned_quantity: { type: integer, nullable: true }
                 early_exit_conditions: { type: string, nullable: true }
                 confirmation_criteria: { type: string, nullable: true }
                 checklist_completed: { type: boolean, default: false }
@@ -6029,6 +6038,9 @@ paths:
                 setup_type: { type: string, nullable: true, enum: [Breakout, "Pullback to MA", "Momentum Continuation", "Mean Reversion", "Catalyst-driven", Other] }
                 setup_thesis: { type: string, nullable: true }
                 entry_rationale: { type: string, nullable: true }
+                planned_entry_price: { type: number, nullable: true }
+                planned_stop_price: { type: number, nullable: true }
+                planned_quantity: { type: integer, nullable: true }
                 status: { type: string, enum: [draft, research_pending, research_complete, entry_conditions_set, active, closed, abandoned] }
                 pre_entry_override_acknowledged: { type: boolean, nullable: true }
                 pre_entry_validation_snapshot:
@@ -8359,6 +8371,9 @@ components:
         entry_rationale: { type: string, nullable: true }
         regime_context_at_entry: { type: string, nullable: true }
         r_target: { type: number, nullable: true }
+        planned_entry_price: { type: number, nullable: true }
+        planned_stop_price: { type: number, nullable: true }
+        planned_quantity: { type: integer, nullable: true }
         early_exit_conditions: { type: string, nullable: true }
         confirmation_criteria: { type: string, nullable: true }
         checklist_completed: { type: boolean }

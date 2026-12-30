@@ -29,8 +29,8 @@ export default function ExitZoneCard() {
       emptyHeading="No positions to watch"
       emptyBody="Positions in their grace period will show here."
     >
-      <p className="text-4xl font-bold text-amber-700 dark:text-amber-400 mb-2">{total}</p>
-      <p className="text-sm text-slate-600 dark:text-slate-400" data-testid="positions-to-watch-subtext">{subtext}</p>
+      <p className="text-4xl font-bold text-app-warning mb-2">{total}</p>
+      <p className="text-sm text-app-muted" data-testid="positions-to-watch-subtext">{subtext}</p>
     </DashboardCard>
   );
 }
