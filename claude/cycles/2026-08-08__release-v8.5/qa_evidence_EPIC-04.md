@@ -8,7 +8,7 @@ Last Updated: 2026-08-10
 **EPIC:** EPIC-04 — Design System & Contrast Consistency Audit
 **Cycle:** 2026-08-08__release-v8.5
 **Sprint goal:** Clear the full ready frontend-correctness, design-consistency, and security-hardening slate across all 25 scoped stories — see `sprint_goal.md`
-**Test scenarios used:** `tests/e2e/theme-persistence.spec.js` (SC-TP-01..04, new), `tests/e2e/analytics-mobile-responsive.spec.js` (SC-PA-M01..06, new), `tests/e2e/saved-filters-calendar-view.spec.js` (SC-SFC-09, updated selector), `tests/e2e/command-palette.spec.js` (SC-CP-13/14, this EPIC's own sibling EPIC-03 dependency, cross-referenced)
+**Test scenarios used:** `tests/e2e/theme-persistence.spec.js` (SC-THP-01..04 (SC-TP-* before v9.22 ST-83), new), `tests/e2e/analytics-mobile-responsive.spec.js` (SC-PA-M01..06, new), `tests/e2e/saved-filters-calendar-view.spec.js` (SC-SFC-09, updated selector), `tests/e2e/command-palette.spec.js` (SC-CP-13/14, this EPIC's own sibling EPIC-03 dependency, cross-referenced)
 
 | ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
 |---------|----------------|-----------------|----------------------|--------|------------|
@@ -23,7 +23,7 @@ Last Updated: 2026-08-10
 
 **QA test coverage:**
 - Playwright coverage added this EPIC (could not execute locally — Chromium unsupported on this sandbox's OS; real CI (`playwright.yml`) is the verification path per LL-v8.3-P3-02):
-  - `tests/e2e/theme-persistence.spec.js` SC-TP-01..04 (ST-11)
+  - `tests/e2e/theme-persistence.spec.js` SC-THP-01..04 (ST-11)
   - `tests/e2e/analytics-mobile-responsive.spec.js` SC-PA-M01..06 (ST-12)
   - `tests/e2e/saved-filters-calendar-view.spec.js` SC-SFC-09 selector update (ST-10)
 - Regression areas checked: `TimeBasedCharts`/`MonthlyHeatmap`/`RMultipleAnalysis`/`PerformanceAnalytics` desktop-width behaviour confirmed unchanged (SC-PA-M05/M06 explicit desktop-regression tests); no backend changes this EPIC

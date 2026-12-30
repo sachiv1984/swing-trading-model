@@ -66,7 +66,7 @@ Generated at: post-ship closure 2026-06-23
 
 **Item:** test_scenarios in execution_state.json for EPIC-03 contained stale prior-cycle staging scripts (v2.3 and v2.5) instead of v6.1 Playwright E2E specs. STEP 12 post-story test file check not applied correctly.
 
-**Resolution applied this cycle:** Documented in QA evidence; actual coverage was complete (no quality gap) — Playwright specs (SC-SHM-01..04, SC-GP-01..04) confirmed in CI.
+**Resolution applied this cycle:** Documented in QA evidence; actual coverage was complete (no quality gap) — Playwright specs (SC-SHM-01..04, SC-GTP-01..04 (SC-GP-* before v9.22 ST-83)) confirmed in CI.
 
 **Backlog action:** BLG-GOV-136 filed — add validation step in execution_prompt STEP 12 (or STEP 3.2.A) that cross-checks test_scenarios file paths against current cycle_id and rejects prior-cycle staging script paths. Target: v6.2.
 

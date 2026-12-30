@@ -13,12 +13,12 @@
  * state directly from localStorage instead of defaulting and correcting.
  *
  * Coverage:
- *   SC-TP-01  Persisted "light" theme applies with no dark flash --
+ *   SC-THP-01  Persisted "light" theme applies with no dark flash --
  *             correct immediately after navigation, before any settling wait
- *   SC-TP-02  Persisted "dark" theme applies with no light flash
- *   SC-TP-03  Fresh session (no persisted value, i.e. a storage-clearing
+ *   SC-THP-02  Persisted "dark" theme applies with no light flash
+ *   SC-THP-03  Fresh session (no persisted value, i.e. a storage-clearing
  *             event) falls back to the "dark" default cleanly
- *   SC-TP-04  A value set by the in-app toggle survives a full page reload
+ *   SC-THP-04  A value set by the in-app toggle survives a full page reload
  *             (long-gap-session persistence, simulated via reload)
  *
  * Theme toggle: Layout.js reads localStorage["theme"] (default "dark") via
@@ -49,7 +49,7 @@ function themeWrapper(page) {
   return page.locator('.min-h-screen.transition-colors').first();
 }
 
-test('SC-TP-01: persisted "light" theme applies immediately, no dark flash', async ({ page }) => {
+test('SC-THP-01: persisted "light" theme applies immediately, no dark flash', async ({ page }) => {
   await mockFallback(page);
   await page.addInitScript(() => window.localStorage.setItem('theme', 'light'));
   await page.goto('/#/DashboardHome');
@@ -62,7 +62,7 @@ test('SC-TP-01: persisted "light" theme applies immediately, no dark flash', asy
   expect(bg).toBe(SLATE_100_RGB);
 });
 
-test('SC-TP-02: persisted "dark" theme applies immediately, no light flash', async ({ page }) => {
+test('SC-THP-02: persisted "dark" theme applies immediately, no light flash', async ({ page }) => {
   await mockFallback(page);
   await page.addInitScript(() => window.localStorage.setItem('theme', 'dark'));
   await page.goto('/#/DashboardHome');
@@ -74,7 +74,7 @@ test('SC-TP-02: persisted "dark" theme applies immediately, no light flash', asy
   expect(bg).toBe(SLATE_950_RGB);
 });
 
-test('SC-TP-03: no persisted value (storage-clearing event) falls back to "dark" default', async ({ page }) => {
+test('SC-THP-03: no persisted value (storage-clearing event) falls back to "dark" default', async ({ page }) => {
   await mockFallback(page);
   // Deliberately no addInitScript setting "theme" -- simulates a fresh
   // session after localStorage/site-data was cleared.
@@ -87,7 +87,7 @@ test('SC-TP-03: no persisted value (storage-clearing event) falls back to "dark"
   expect(bg).toBe(SLATE_950_RGB);
 });
 
-test('SC-TP-04: a value set by the in-app toggle survives a full page reload', async ({ page }) => {
+test('SC-THP-04: a value set by the in-app toggle survives a full page reload', async ({ page }) => {
   await mockFallback(page);
   await page.goto('/#/DashboardHome');
 

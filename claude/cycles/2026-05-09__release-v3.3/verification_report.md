@@ -183,10 +183,10 @@ Acceptance criteria not covered by existing scenarios:
   - arc3_lifecycle_display feature flag ON/OFF toggle
   - days_in_state displayed alongside badge
 Recommended new scenarios:
-  - SC-LS-01: Positions page loads with state badge visible — tests: badge renders for at least one position — spec: ux_spec.md §3
-  - SC-LS-02: Feature flag OFF → no badge renders — spec: feature_flags.md; ux_spec.md
-  - SC-LS-03: GRACE badge shows days_in_state — spec: ux_spec.md §4
-  - SC-LS-04: EXIT ZONE badge purple colour — spec: ux_spec.md §5 colour spec
+  - SC-LSB-01 (SC-LS-* before v9.22 ST-83): Positions page loads with state badge visible — tests: badge renders for at least one position — spec: ux_spec.md §3
+  - SC-LSB-02: Feature flag OFF → no badge renders — spec: feature_flags.md; ux_spec.md
+  - SC-LSB-03: GRACE badge shows days_in_state — spec: ux_spec.md §4
+  - SC-LSB-04: EXIT ZONE badge purple colour — spec: ux_spec.md §5 colour spec
 Action required: QA & Testing Owner to create scenarios before ST-03 frontend sprint.
 ```
 
@@ -231,7 +231,7 @@ SC-RV-18 and SC-RV-19: Explicitly noted in research_view_protocol.md as requirin
 
 | gap_id | EPIC | Description | Qualifying reason | Disposition |
 |--------|------|-------------|-------------------|-------------|
-| TSG-v33-01 | EPIC-01 | Lifecycle badge Playwright E2E scenarios (SC-LS-01 through SC-LS-04) | Frontend not implemented; badge rendering, flag toggling, colour spec not covered | deferred — target v3.4, before ST-03 frontend sprint (TEST-GAP-EPIC-01-v33 in backlog) |
+| TSG-v33-01 | EPIC-01 | Lifecycle badge Playwright E2E scenarios (SC-LSB-01 through SC-LSB-04) | Frontend not implemented; badge rendering, flag toggling, colour spec not covered | deferred — target v3.4, before ST-03 frontend sprint (TEST-GAP-EPIC-01-v33 in backlog) |
 | TSG-v33-02 | EPIC-02 | Grace period alert + trail stop Playwright scenarios (SC-GP-01/02/03, SC-TS-01/02/03) | Frontend not implemented; alert card, dismiss, trail stop panel, §13 confirm interaction not covered | deferred — target v3.4, before ST-05/ST-07 frontend sprint (TEST-GAP-EPIC-02-v33 in backlog) |
 | TSG-v33-03 | EPIC-03 | SC-RV-18 (regime null) and SC-RV-19 (all fields null) explicit Playwright scenarios | Protocol states backlog item was filed — it was not. Core null-handling user journey uncovered. | backlog_item_created — TEST-GAP-EPIC-03-v33 (created this run) |
 | TSG-v33-04 | EPIC-04 | No test scenarios for governance patches | Not applicable — governance prompts and backend infra; no observable UI behaviour | not_applicable — governance patches are code-review-verifiable; no UI scenarios warranted |

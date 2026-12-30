@@ -155,7 +155,7 @@ AC coverage: Earnings display (negative/zero), UK suffix strip, signal page defa
 ### EPIC-01 — Scenarios available and run
 
 **Test file:** `tests/e2e/epic01-v34-lifecycle.spec.js`
-**Scenarios:** 10 scenarios (ST-01: SC-LS-01–04, ST-02: SC-GP-01–03, ST-03: SC-TS-01–03)
+**Scenarios:** 10 scenarios (ST-01: SC-LSB-01–04 (SC-LS-* before v9.22 ST-83), ST-02: SC-GP-01–03, ST-03: SC-TS-01–03)
 **Status:** All 10 Playwright scenarios pass ✅
 
 AC coverage: Lifecycle badge states (GRACE/PROFITABLE/null), grace period alert card (render/dismiss), trail stop modal (show/modal/hide-for-GRACE).
