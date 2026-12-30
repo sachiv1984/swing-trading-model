@@ -57,7 +57,7 @@ All stories are delivered by commit `8993cef8f`. "Read back" means that the text
 
 **Checks:** AC coverage: all 23 stories, every AC named in its row or as post-merge · Frontend testing gate: N/A — no `src/` or `backend/` change · Testing-gap consistency: none filed · Governance self-consistency: `OPERATIONAL_GUIDE.md` 4.294 header, §14 self-row and Change Log agree; all 32 files in §14 match their headers
 
-**QA test coverage:** Scenarios run: full backend suite, CI run 52815381768, at `8993cef8f`; it holds every file listed above · Regression areas: commit hooks, sprint records, escalation reminder, roadmap and planning prompts · Known deviations: none found; the roadmap gate query deviation in `data_model.md` is marked resolved
+**QA test coverage:** Scenarios run: full backend suite, CI run 52817374931, at `3ad680c1a`; it holds every file listed above. Later commits change records only · Regression areas: commit hooks, sprint records, escalation reminder, roadmap and planning prompts · Known deviations: none found; the roadmap gate query deviation in `data_model.md` is marked resolved
 
 ## DoQ Sign-Off
 
@@ -69,7 +69,7 @@ All stories are delivered by commit `8993cef8f`. "Read back" means that the text
 - [x] §25 checks (`shared_standards.md` §25): §25: not applicable
 - Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
 - Date: 2026-12-30
-- Comments: Signed at `8993cef8f`: CI Pytest 52815381768 and Playwright smoke 52815381854 passed. Rulings by the user, in session, 2026-12-30: ST-110 (DEL-20261230-08), ST-111 (DEL-20261230-09), ST-115 and ST-116 (DEL-20261230-10), ST-118 (DEL-20261230-11), ST-119 (DEL-20261230-12). Post-merge: ST-101 AC 1 and 2 (BLG-GOV-425), ST-102 AC 2 (BLG-GOV-426), ST-103 AC 2 (BLG-GOV-427), ST-105 AC 2 for the next release (BLG-GOV-436), ST-108 AC 2 (BLG-GOV-434), ST-113 AC 2 (BLG-GOV-403), ST-117 AC 2 (BLG-SPEC-251). BLG-GOV-428 also stays open until the ST-118 priorities are written.
+- Comments: Signed at `8993cef8f`: CI Pytest 52815381768 and Playwright smoke 52815381854 passed. Re-checked at `3ad680c1a` after the review fixes: CI Pytest 52817374931 passed. Rulings by the user, in session, 2026-12-30: ST-110 (DEL-20261230-08), ST-111 (DEL-20261230-09), ST-115 and ST-116 (DEL-20261230-10), ST-118 (DEL-20261230-11), ST-119 (DEL-20261230-12). Post-merge: ST-101 AC 1 and 2 (BLG-GOV-425), ST-102 AC 2 (BLG-GOV-426), ST-103 AC 2 (BLG-GOV-427), ST-105 AC 2 for the next release (BLG-GOV-436), ST-108 AC 2 (BLG-GOV-434), ST-113 AC 2 (BLG-GOV-403), ST-117 AC 2 (BLG-SPEC-251). BLG-GOV-428 also stays open until the ST-118 priorities are written.
 
 ## Merge Gate Confirmations
 
