@@ -12,6 +12,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 SCRIPT_PATH = Path(__file__).parent.parent / "scripts" / "check_dependency_vuln_rescan.py"
 
 spec = importlib.util.spec_from_file_location("check_dependency_vuln_rescan", SCRIPT_PATH)
@@ -48,7 +50,7 @@ def test_load_json_returns_parsed_data_for_valid_json(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_pip_audit_findings_returns_empty_list_for_none():
-    assert rescan.pip_audit_findings(None) == []
+    assert rescan.pip_audit_findings(None) == ([], set())
 
 
 def test_pip_audit_findings_extracts_package_version_advisory():
@@ -58,20 +60,20 @@ def test_pip_audit_findings_extracts_package_version_advisory():
             {"name": "safe-pkg", "version": "1.0.0", "vulns": []},
         ]
     }
-    findings = rescan.pip_audit_findings(data)
-    assert findings == [("requests", "2.28.0", "PYSEC-2023-1")]
+    findings, _ = rescan.pip_audit_findings(data, rate=lambda ids: "high")
+    assert findings == [("requests", "2.28.0", "PYSEC-2023-1", "high")]
 
 
 def test_pip_audit_findings_handles_list_shaped_data():
     data = [{"name": "urllib3", "version": "1.26.0", "vulns": [{"id": "PYSEC-2024-1"}]}]
-    findings = rescan.pip_audit_findings(data)
-    assert findings == [("urllib3", "1.26.0", "PYSEC-2024-1")]
+    findings, _ = rescan.pip_audit_findings(data, rate=lambda ids: "low")
+    assert findings == [("urllib3", "1.26.0", "PYSEC-2024-1", "low")]
 
 
 def test_pip_audit_findings_defaults_advisory_id_to_unknown():
     data = {"dependencies": [{"name": "pkg", "version": "1.0", "vulns": [{}]}]}
-    findings = rescan.pip_audit_findings(data)
-    assert findings == [("pkg", "1.0", "UNKNOWN")]
+    findings, _ = rescan.pip_audit_findings(data, rate=lambda ids: "unknown")
+    assert findings == [("pkg", "1.0", "UNKNOWN", "unknown")]
 
 
 # ---------------------------------------------------------------------------
@@ -114,7 +116,7 @@ def test_npm_audit_findings_labels_no_via_at_all():
 # main() end-to-end — baseline-hit and new-finding scenarios
 # ---------------------------------------------------------------------------
 
-def _run_main(tmp_path, pip_data, npm_data, baseline_data):
+def _run_main(tmp_path, pip_data, npm_data, baseline_data, severity="high"):
     pip_path = tmp_path / "pip.json"
     npm_path = tmp_path / "npm.json"
     baseline_path = tmp_path / "baseline.json"
@@ -136,7 +138,7 @@ def _run_main(tmp_path, pip_data, npm_data, baseline_data):
         "--github-output", str(github_output_path),
     ]
     try:
-        exit_code = rescan.main()
+        exit_code = rescan.main(rate=lambda ids: severity)
     finally:
         sys.argv = old_argv
 
@@ -189,3 +191,33 @@ def test_malformed_input_scenario_treated_as_zero_findings_not_crash(tmp_path):
     assert exit_code == 0
     assert outputs["new_finding_count"] == "0"
     assert outputs["pip_finding_count"] == "0"
+
+
+# ---------------------------------------------------------------------------
+# ST-72 (BLG-OPS-237, EPIC-05, v9.22) -- the pull request gate's severity rule
+# ---------------------------------------------------------------------------
+
+EMPTY_BASELINE = {"pip_audit": {"advisory_ids": []}, "npm_audit": {"advisory_ids": []}}
+
+
+@pytest.mark.parametrize("severity, new", [
+    ("critical", "1"), ("high", "1"), ("unknown", "1"), ("medium", "0"), ("low", "0")])
+def test_only_high_critical_and_unrated_findings_are_new(tmp_path, severity, new):
+    pip_data = {"dependencies": [{"name": "pkg", "version": "1.0", "vulns": [{"id": "GHSA-x"}]}]}
+    _, summary, outputs = _run_main(tmp_path, pip_data, {"vulnerabilities": {}}, EMPTY_BASELINE, severity)
+    assert outputs["new_finding_count"] == new
+    assert f"| `GHSA-x` | {severity} |" in summary
+
+
+def test_accepted_risks_are_ignored_and_listed(tmp_path):
+    pip_data = {"dependencies": [{"name": "pillow", "version": "13.0.0", "vulns": [
+        {"id": "GHSA-rr9w-vmjp-9cg9", "aliases": ["CVE-2026-137940"]}]}]}
+    _, summary, outputs = _run_main(tmp_path, pip_data, {"vulnerabilities": {}}, EMPTY_BASELINE)
+    assert outputs["pip_finding_count"] == outputs["new_finding_count"] == "0"
+    assert "| `CVE-2026-137940` | `pillow` | BLG-OPS-236 | yes |" in summary
+
+
+@pytest.mark.parametrize("pip_data", [{}, {"error": "x"}, "text"])
+def test_json_that_is_not_a_scan_result_is_a_failed_scan(tmp_path, pip_data):
+    _, _, outputs = _run_main(tmp_path, pip_data, {"vulnerabilities": {}}, EMPTY_BASELINE)
+    assert outputs["pip_audit_status"] == "failed"

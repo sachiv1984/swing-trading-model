@@ -10,6 +10,12 @@ name: Dependency Vulnerability Re-scan (Monthly)
 # CVE unnoticed indefinitely. See claude/system/shared_standards.md §20 for
 # the full three-tier cadence this job completes.
 #
+# Severity (ST-72, BLG-OPS-237, v9.22): the same rule as vulnerability-scan.yml,
+# for both tools. A new high or critical finding, or a Python one with no known
+# severity, files an issue; medium and low Python findings are listed in the run
+# summary only. Accepted Python risks (docs/security/accepted_dependency_risks.json)
+# are ignored and listed.
+#
 # New-vs-known dedup: docs/security/dependency_vuln_baseline.json records
 # advisory IDs already surfaced and tracked (BLG-SEC-18 at baseline capture,
 # 2026-08-10). Only advisory IDs absent from that file are treated as "new"
@@ -60,16 +66,7 @@ jobs:
             --requirement backend/requirements-dev.txt \
             --format json \
             --output pip_audit_results.json \
-            --skip-editable \
-            --ignore-vuln CVE-2026-4539 \
-            --ignore-vuln CVE-2026-137940
-          # CVE-2026-4539 and CVE-2026-137940 (pillow ImageMath, via
-          # reportlab; BLG-OPS-236) ignore rationale: see vulnerability-scan.yml's
-          # "Run pip-audit" step (ST-20, BLG-OPS-137, EPIC-06, v8.6) --
-          # transitive pygments ReDoS in AdlLexer, never invoked by our
-          # application/test suite. Same ignore, same rationale, applied
-          # here too so this independent scheduled cadence doesn't
-          # re-surface an already-assessed, accepted finding every run.
+            --skip-editable
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           set -e
 
@@ -110,7 +107,7 @@ jobs:
           echo "::error::pip_audit_status=${{ steps.analyse.outputs.pip_audit_status }} npm_audit_status=${{ steps.analyse.outputs.npm_audit_status }} — this run is INCONCLUSIVE, not a clean 0-finding scan. See the job summary for details."
           exit 1
 
-      - name: File/update GitHub issue for new HIGH/CRITICAL findings
+      - name: File/update GitHub issue for new high, critical or unrated findings
         if: steps.analyse.outputs.new_finding_count != '0'
         uses: actions/github-script@v7
         with:
