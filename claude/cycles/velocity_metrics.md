@@ -2,8 +2,8 @@
 **Owner:** PMO Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 — v9.21 row added, rolling average window advanced to v9.16–v9.21); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 — v9.20 row added, rolling average window advanced to v9.15–v9.20); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 — v9.19 row added, rolling average window advanced to v9.14–v9.19); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-30 (ST-95, BLG-QA-273, v9.22 — Accepted Defects per Release table added, v9.13–v9.21); prior — 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 — v9.21 row added, rolling average window advanced to v9.16–v9.21); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 — v9.20 row added, rolling average window advanced to v9.15–v9.20); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Created by:** ST-13 (BLG-GOV-09, v2.4)
 ---
@@ -142,12 +142,37 @@
 
 ---
 
+## Accepted Defects per Release (ST-95, EPIC-07, v9.22, BLG-QA-273)
+
+Shows whether releases ship with fewer known defects over time. Both counts come from the Deviation Register of the cycle's `verification_report.md`.
+
+- **Accepted P2:** P2 backlog items that the Product Owner and Director of Quality accepted and that were still open at Delivery Verification. Each item counts once, also when one register row names several. Items fixed before the merge or resolved in the cycle do not count.
+- **`DEV-*`:** canonical-spec deviation records filed in the sprint, at any priority.
+- **Accepted P1** is shown beside them, so that a release with an accepted P1 does not read as clean.
+
+| Release | Accepted P2 | `DEV-*` | Accepted P1 | Stories completed | Accepted P2 per 10 stories |
+|---------|-------------|---------|-------------|-------------------|----------------------------|
+| v9.13 | 1 | 0 | 0 | 40 | 0.2 |
+| v9.14 | 3 | 0 | 0 | 53 | 0.6 |
+| v9.15 | 2 | 0 | 1 | 43 | 0.5 |
+| v9.16 | 5 | 3 | 0 | 30 | 1.7 |
+| v9.17 | 1 | 2 | 0 | 20 | 0.5 |
+| v9.18 | 11 | 2 | 0 | 40 | 2.8 |
+| v9.19 | 13 | 0 | 0 | 41 | 3.2 |
+| v9.20 | 6 | 0 | 1 | 36 | 1.7 |
+| v9.21 | 11 | 0 | 2 | 86 | 1.3 |
+
+Most accepted P2s were already in the product and were found by the sprint's own checks, so a rise can mean better detection as well as worse quality. Read it with the escaped-defect count in `docs/testing/escaped_defect_and_follow_on_ratio_tracker.md`, which covers defects first seen after the merge.
+
+---
+
 ## Update Rule
 
 Append a row after each post-ship closure. Values come from the cycle's `execution_state.json`:
 - Planned = count of stories in execution_state at sprint-plan seal
 - Completed = count of stories with `status: done` at post-ship
 - Update rolling average to cover the most recent 6 completed cycles
+- Add the release's row to Accepted Defects per Release, from the Deviation Register of its `verification_report.md`
 
 ---
 
