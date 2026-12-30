@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T11:36:35Z",
+  "last_updated_utc": "2026-12-30T13:01:21Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -443,10 +443,10 @@
     },
     "EPIC-02": {
       "title": "Trade Plan, Trade History, Reports and Theme",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
       "pr_number": 2642,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-02.md",
       "test_scenarios": [
@@ -499,7 +499,7 @@
         "ST-18": {
           "title": "Reset the pre-entry acknowledgement when the checks change",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2536,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -523,7 +523,7 @@
         "ST-19": {
           "title": "position_form.md: decide whether Trade Entry inputs that differ from the plan snapshot make it stale",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2537,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -546,7 +546,7 @@
         "ST-20": {
           "title": "Label the Trade Entry Risk % and date inputs and the market Select",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2538,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -569,7 +569,7 @@
         "ST-21": {
           "title": "Carry entry price and signal from Research View's \"Create Trade Plan\"",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2539,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -593,7 +593,7 @@
         "ST-22": {
           "title": "Offer \"Start Trade from Plan\" right after a new plan is saved",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2540,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -617,7 +617,7 @@
         "ST-23": {
           "title": "Review \"Plan this\" placement on watchlisted cards and the \"§4.1\" wording in the suggested-size line",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2541,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -640,7 +640,7 @@
         "ST-24": {
           "title": "trade_plan.md §5b: drop the `HAS_AI` gate from the \"Improve with AI\" description",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2542,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -663,7 +663,7 @@
         "ST-25": {
           "title": "trade_history.md: document the `?ticker=` URL filter",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2543,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -686,7 +686,7 @@
         "ST-26": {
           "title": "Trade History: show the `?ticker=` banner only where the filter applies",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2544,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -709,7 +709,7 @@
         "ST-27": {
           "title": "Give the Trade History filters, AI summary and view toggle light-theme colours",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2545,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -732,7 +732,7 @@
         "ST-28": {
           "title": "Decide whether a failed Regenerate should keep the existing AI monthly summary",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2546,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -756,7 +756,7 @@
         "ST-29": {
           "title": "Decide whether the portfolio value and allocation charts removed with the legacy Dashboard should return",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2547,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -777,7 +777,7 @@
         "ST-30": {
           "title": "Analytics section link: keep the section in view while sections above it finish loading",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2548,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -800,7 +800,7 @@
         "ST-31": {
           "title": "Make the Signals \"Rebalance Exit\" badge meet WCAG AA contrast",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2549,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -823,7 +823,7 @@
         "ST-32": {
           "title": "Build or retire the Strategy vs backtest P&L bar chart in strategy_benchmark.md §5.2",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2550,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -846,7 +846,7 @@
         "ST-33": {
           "title": "Decide whether the DashboardCard label should stay primary text or return to secondary",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2551,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -869,7 +869,7 @@
         "ST-34": {
           "title": "Move the remaining shared components onto the semantic colour tokens",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2552,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -892,7 +892,7 @@
         "ST-35": {
           "title": "Replace moment with date-fns on System Status and remove moment",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2553,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -915,7 +915,7 @@
         "ST-36": {
           "title": "navigation.md §Default Expansion: state when the sidebar collapse state resets",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2554,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -938,7 +938,7 @@
         "ST-37": {
           "title": "Align dashboard.md §1A Earnings Alert click target with the shipped card",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2555,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-02",
@@ -2973,10 +2973,10 @@
     "epics_merged": [
       "EPIC-04",
       "EPIC-03",
-      "EPIC-01"
+      "EPIC-01",
+      "EPIC-02"
     ],
     "epics_pending": [
-      "EPIC-02",
       "EPIC-05",
       "EPIC-06",
       "EPIC-07",

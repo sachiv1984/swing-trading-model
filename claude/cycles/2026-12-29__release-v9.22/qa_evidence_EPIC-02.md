@@ -49,7 +49,8 @@ Last Updated: 2026-12-30
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** no confirmation recorded
-- **Product Owner acceptance:** no confirmation recorded
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2642 at head `ea0d48f4b`
+- **Product Owner acceptance:** Product Owner (the user, human), given in the same message for ST-18 to ST-37
 - **Head of UX & Design:** the user, human, in session 2026-12-30: accepted the two ST-34 light-theme colour changes and the section-jump control rule (ST-30)
+- **Merge:** PR #2642 at head `ea0d48f4b`, sachiv1984 (the user), 2026-12-30T13:00:47Z, merge commit `448e33adf`. CI on that head: 82 checks passed, 5 skipped; the 2 shown as failed belong to a cancelled duplicate Lighthouse run whose replacement passed
 - **P1/P2 found defects filed during this EPIC:** BLG-OPS-251 (P2, v9.23), a CI speed gap: accepted by the user as Product Owner and Director of Quality, in session 2026-12-30, as a known issue to fix in v9.23
