@@ -626,7 +626,7 @@ A **within-sprint date gate** is a gate whose clearing date falls on or after sp
 1d. **Closure-named items:** each ready item, of any priority, that the prior closure names for this release in a `closure_record.md` §6 row or a `lessons_learnt_closure.md` Carry-Forward row (a deadline of this version, or "next Release Planning run"). Cite the row.
 2. **Category-balanced round-robin:** among the remaining ready items, one item per type category (Backend, QA, Ops/Security, Spec/Documentation, Governance/Process, Frontend/UX/Product and so on) per pass.
 3. **Oldest first within a category:** by `Source`/filing date, not by ID.
-4. **Stop at capacity:** stop when the cumulative days reach the top of the confirmed band or the pool runs out.
+4. **Stop at capacity:** stop when the cumulative days reach the top of the confirmed band less the ceremony reserve (STEP 4.5), or the pool runs out. The reserve grows with the story count, so recompute it as stories are added.
 
 **Already-met check (LL-v9.21-Release-01):** before seating an item under step 1c or 1d, read its whole entry for a ✅ COMPLETE banner or a note that its ACs are met. A met item is not seated, whatever the committed table or closure row says: record it with its evidence, and list it for `groom backlog` to archive.
 

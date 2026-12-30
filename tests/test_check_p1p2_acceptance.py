@@ -312,6 +312,8 @@ def test_the_prompt_states_the_same_rule():
 @pytest.mark.parametrize("text, lacking", [
     ("found after the login bug was fixed in ST-12; still open", ['the word "accepted"']),
     ("still open; a related typo was fixed in abc123", ['the word "accepted"']),
+    ("fixed in the next release", ['the word "accepted"']),
+    ("fixed, but only on staging", ['the word "accepted"']),
     ("should get fixed in v9.23", ['the word "accepted"']),
     ("accepted by the Director of Quality, 2026-12-30; Product Owner acceptance pending", ["the Product Owner"]),
     ("accepted by the Product Owner, 2026-12-30, awaiting the Director of Quality", ["the Director of Quality"]),

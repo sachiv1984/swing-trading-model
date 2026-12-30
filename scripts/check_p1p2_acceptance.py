@@ -70,7 +70,8 @@ ACCEPTED = re.compile(r"\baccepted\b", re.IGNORECASE)
 # punctuation or a joining word, so "Fixed 2R line is wrong" is not one either.
 FIXED = re.compile(r"[\s*:,.–—-]*(?:(?:and|it|is|was|are|were|has|have|been|now|both|all|also|already|since|later|then|"
                    r"filed|found)\s+)*(?:fixed|resolved|completed?)\b(?=\W*$|\s*[.,;:()]|\s+(?:in|by|on|here|with|at|"
-                   r"during|before|after|outside|since|and|this)\b)", re.IGNORECASE)
+                   r"during|before|after|outside|since|and|this)\b)(?!\s+(?:in|by|on|with)\s+(?:the\s+|a\s+)?(?:next|later|"
+                   r"future|coming)\b)(?!,?\s+but\b)", re.IGNORECASE)
 NEGATED = re.compile(r"(?:\b(?:not|never|cannot|until|unless|once|when|if|be|being|partly|partially)|n't)[ \t]+"
                      r"(?:\w+[ \t]+){0,2}$", re.IGNORECASE)
 PO = re.compile(r"\bProduct Owner\b|\bPO\b")

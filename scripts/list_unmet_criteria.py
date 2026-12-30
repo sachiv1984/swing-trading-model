@@ -11,12 +11,14 @@ criterion in two places:
   - a line outside the table that names `ST-xx AC n` and says the criterion was
     not met, was met only in part, or was accepted or ruled on in another form
 
-The list is deliberately wide: read each line before copying it. The words
-"not met as written" (qa_evidence_template.md Part 2) are always found.
+The list is deliberately wide: read each line before copying it. A line
+with a story ID and the words "not met as written" (qa_evidence_template.md
+Part 2) is always found, without its AC number if that is not clear.
 
 With --close, also reads the cycle's sprint_close.md (its Deviations section)
 and its section of docs/System_status_report.md, and fails for a listed story
-that either does not name.
+that either does not name. It looks for the story ID only: check by hand that each
+of the story's criteria is stated there.
 
 Usage: python3 scripts/list_unmet_criteria.py <cycle_dir> [--close]
 Exit 0 = listed (or nothing found); 1 = --close found one missing; 2 = read error.
@@ -30,7 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STORY = r"ST-\d+"
 AC_REF = re.compile(r"\b(ST-\d+)(?:'s)?(?:,?\s*\(?|\s+)AC[\s-]?(\d+(?:(?:,| and| &)\s*(?:AC[\s-]?)?\d+)*)")
 AC_IN_ROW = re.compile(r"\bAC[\s-]?(\d+)")
-GRADED = re.compile(r"^(Pass_with_deviation|Fail)\b", re.I)
+GRADED = re.compile(r"^(Pass[_ ]with[_ ]deviations?|Fail(?:ed)?)\b", re.I)
+FIXED_WORDS = re.compile(r"\bnot met as written\b", re.I)
 NOT_MET = re.compile(
     r"\bnot (?:been )?met\b|\bunmet\b|\bpart(?:ly|ially)[ -]met\b|\bmet (?:only )?in part\b|\bnarrowed\b"
     r"|\bruling\b[^.]*\baccept|\bmet on (?:the|a) .{0,40}\bpage\b|\bmet (?:instead|another way)\b"
@@ -75,11 +78,20 @@ def from_prose(text):
         if line.lstrip().startswith("|"):
             continue
         refs = list(AC_REF.finditer(line))
+        listed = len(found)
         for i, ref in enumerate(refs):
             end = refs[i + 1].start() if i + 1 < len(refs) else len(line)
             own = line[ref.start():end]
             if NOT_MET.search(own):
-                found.append((ref.group(1), f"AC {ref.group(2)}", own.strip(" *-")))
+                said = FIXED_WORDS.search(own)
+                nearest = AC_IN_ROW.findall(own[:said.start()]) if said else []
+                acs = nearest[-1] if len(nearest) > 1 else ref.group(2)
+                found.append((ref.group(1), f"AC {acs}", own.strip(" *-")))
+        if FIXED_WORDS.search(line) and len(found) == listed:
+            story = re.search(STORY, line)
+            if story:
+                criterion = f"AC {refs[0].group(2)}" if len(refs) == 1 else ""
+                found.append((story.group(), criterion, line.strip(" *-")))
     return found
 
 

@@ -199,7 +199,7 @@ Last Updated: 2026-12-29
 - **What is needed:** a priority for each of the 12 items, or a reason to keep P1.
 - **Spec reference:** `claude/backlog/backlog.md`, the 12 items named in BLG-GOV-428
 - **Unblock criteria:** a dated ruling, recorded before the text is changed.
-- **Status:** Unblocked in-session. Ruled 2026-12-30: back to their levels of July: BLG-FE-43 to P2; BLG-FE-45, 54, 58, 59, 62, 63, 68, 69, 70 and 71 to P3; BLG-FEAT-73 to P2 while parked. Grooming writes the fields
+- **Status:** Unblocked in-session. Ruled 2026-12-30: back to their levels of July: BLG-FE-43 to P2; BLG-FE-45, 54, 58, 59, 62, 63, 68, 69, 70 and 71 to P3; BLG-FEAT-73 to P2 while parked (a new level: it has been P1 since it was filed on 2026-07-12). `groom backlog` may not change a priority, so a rebalance or an edit that the Product Owner directs writes the fields
 
 ## DEL-20261230-12
 

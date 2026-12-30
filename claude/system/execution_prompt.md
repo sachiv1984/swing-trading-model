@@ -701,7 +701,7 @@ Once the PR is open, run `gh pr view <pr_number> --json state` before every late
 
 ## STEP 4 — Merge Gate (Hard Gate, Per EPIC)
 
-**Full text: `claude/system/execution_prompt_appendix.md` Part A, STEP 4. Read it before evaluating, recording or acting on any merge, and at every resume while any EPIC is in `merge_gate.epics_pending`.** It is mandatory process, not background. It covers the resume and mid-session sync, the orphaned-commit check, the condition table, steps 1–4 after a merge (3a0, 3a, 3b, 3c), the `## Merge Gate Confirmations` section and the P1/P2 acceptance rows that `scripts/check_p1p2_acceptance.py` checks.
+**Full text: `claude/system/execution_prompt_appendix.md` Part A, STEP 4. Read it before evaluating, recording or acting on any merge, and at every resume while any EPIC is in `merge_gate.epics_pending`.** It is mandatory process, not background. It covers the resume and mid-session sync, the orphaned-commit check, the condition table, the steps after a merge (1, 3a0, 3a, 3c, 4), the `## Merge Gate Confirmations` section and the P1/P2 acceptance rows that `scripts/check_p1p2_acceptance.py` checks.
 
 These hold even before it is read:
 - **The engine may not self-approve a merge.** QA sign-off and Product Owner acceptance come from the human who holds the role.
@@ -722,7 +722,7 @@ Use `ESC-EXEC-YYYYMMDD-nn` as the ID prefix (to distinguish from Release Plannin
 
 After processing escalations: update `execution_state.json.open_escalations`.
 
-**Global state mirror (LL-v9.11-P3-02, applied v9.11 post-ship closure):** when an `ESC-EXEC-*` record is filed, also write it to `.claude_current_state.json.open_escalations.<ESC-ID>` with `cycle`, `summary`, `trigger_type`, `owning_authority`, `raised_utc`, `sla_due_utc`, `blocks_execution` and `disposition`. It goes into the story's records commit (step 4a). If the escalation is still `Open` when that commit is made, also commit the entry to `main` in the same session, so that STEP -1.2A and `.github/workflows/escalation-sla-reminder.yml` can see it. When the escalation resolves, update the same entry's `disposition`, add `resolved_utc`, `resolved_by` and `resolution_summary`, and run `python3 scripts/archive_resolved_escalations.py` in the same commit. It moves the record to the resolved archive (BLG-GOV-424).
+**Global state mirror (LL-v9.11-P3-02, applied v9.11 post-ship closure):** when an `ESC-EXEC-*` record is filed, also write it to `.claude_current_state.json.open_escalations.<ESC-ID>` with `cycle`, `summary`, `trigger_type`, `owning_authority`, `raised_utc`, `sla_due_utc`, `blocks_execution` and `disposition`. It goes into the story's records commit (step 4a). If the escalation blocks the story, or is still `Open` when that commit is made, commit the entry to `main` in the same session (run the step 4a script without `--done`), so that STEP -1.2A and `.github/workflows/escalation-sla-reminder.yml` can see it. When the escalation resolves, update the same entry's `disposition`, add `resolved_utc`, `resolved_by` and `resolution_summary`, and run `python3 scripts/archive_resolved_escalations.py` in the same commit. It moves the record to the resolved archive (BLG-GOV-424).
 
 If any escalations remain `Open` with `Blocks execution: Yes`: set cycle status to `Blocked` and output the halt report per `claude/system/shared_standards.md` §5.
 

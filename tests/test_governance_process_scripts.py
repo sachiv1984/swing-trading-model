@@ -63,6 +63,14 @@ def test_a_pipe_in_code_is_part_of_the_cell_and_a_broken_row_is_an_error():
         unmet.from_rows(head + "| ST-01 | a | b | x | Fail | AC 1 open |")
 
 
+@pytest.mark.parametrize("line, criterion", [
+    ("- Not met as written: ST-07 AC 2", "AC 2"), ("- ST-07 AC 1 met; AC 2 not met as written", "AC 2"),
+    ("- ST-07: the second criterion was not met as written", ""),
+])
+def test_the_fixed_words_are_always_found(line, criterion):
+    assert [i[:2] for i in unmet.from_prose(line)] == [("ST-07", criterion)]
+
+
 def test_a_full_pass_row_is_not_listed():
     head = "| ST Item | Result | Deviations |\n|---|---|---|\n"
     assert unmet.from_rows(head + "| ST-01 | Pass | None |\n| ST-02 | Pass with notes | None |\n") == []
@@ -234,13 +242,23 @@ def test_a_recorded_merge_line_is_kept_and_never_replaced_by_another(cycle):
     assert _write(cycle, *MERGED)[0] == 1
 
 
-@pytest.mark.parametrize("change", [{"status": "blocked_qa"}, {"sign_off_record": {"status": "blocked"}}])
+@pytest.mark.parametrize("change", [{"status": "blocked_qa"}, {"status": "returned_to_backlog"},
+                                    {"status": "deferred_at_planning"}, {"sign_off_record": {"status": "blocked"}}])
 def test_done_refuses_a_blocked_story_and_an_uncleared_sign_off(cycle, change):
     path = cycle / "execution_state.json"
     state = json.loads(path.read_text())
     state["epics"]["EPIC-01"]["stories"]["ST-01"].update(change)
     path.write_text(json.dumps(state))
     assert _write(cycle, "--done", "ST-01", "--commit", "HEAD")[0] == 1
+
+
+def test_the_mirror_does_not_reopen_a_resolved_escalation_or_hide_a_record_without_a_cycle(capsys):
+    done = {"cycle": "c1", "disposition": "Resolved"}
+    pointer = {"open_escalations": {"E": done}}
+    state = {"cycle_id": "c1", "open_escalations": {"E": {**done, "disposition": "Open"}, "F": {"disposition": "Open"}}}
+    assert records.mirror(state, pointer, {}) == [] and pointer["open_escalations"] == {"E": done}
+    err = capsys.readouterr().err
+    assert "E is Resolved" in err and "F has no cycle" in err
 
 
 def test_a_deferred_escalation_moves_out_of_the_open_map():

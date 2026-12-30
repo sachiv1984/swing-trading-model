@@ -70,6 +70,8 @@ def mark_done(state, ids, sha, completed):
             raise Refused(f"{sid}: run the deviation check and set deviations_filed first (step 10a)")
         if stories[sid].get("status") == "merged":
             raise Refused(f"{sid} is already merged")
+        if stories[sid].get("status") in STAYS:
+            raise Refused(f"{sid} left the sprint ({stories[sid]['status']})")
         if str(stories[sid].get("status")).startswith("blocked_"):
             raise Refused(f"{sid} is {stories[sid]['status']}: clear the block and set it in_progress first")
         record = stories[sid].get("sign_off_record")
@@ -128,7 +130,14 @@ def mirror(state, pointer, archived):
     maps = {name: pointer.setdefault(name, {}) for name in ("open_escalations", "deferred_escalations")}
     changed = []
     for esc_id, rec in sorted((state.get("open_escalations") or {}).items()):
-        if not isinstance(rec, dict) or rec.get("cycle") != state.get("cycle_id") or esc_id in archived:
+        if not isinstance(rec, dict) or not rec.get("cycle"):
+            print(f"warning: {esc_id} has no cycle field and was not mirrored", file=sys.stderr)
+            continue
+        if rec["cycle"] != state.get("cycle_id") or esc_id in archived:
+            continue
+        if (maps["open_escalations"].get(esc_id) or {}).get("disposition") == "Resolved" != rec.get("disposition"):
+            print(f"warning: {esc_id} is Resolved in .claude_current_state.json but {rec.get('disposition')} in "
+                  "execution_state.json; not mirrored, correct execution_state.json", file=sys.stderr)
             continue
         home, other = ("deferred_escalations", "open_escalations") if rec.get("disposition") == "Deferred" else (
             "open_escalations", "deferred_escalations")

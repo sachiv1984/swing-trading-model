@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
 **Version:** 2.61
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-103, ST-106, ST-114: commit counts, prompt patch batch step, escalations carried before a banner, arc-close velocity report); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65, BLG-GOV-447 — new STEP 12.9, CI check review); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — archive file staged at STEP 13); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-103, ST-106, ST-114: commit counts, patch batch step, carried escalations, arc-close report); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65, BLG-GOV-447 — new STEP 12.9, CI check review); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — archive file staged at STEP 13); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/post_ship_closure_appendix.md` — the full wording of the parts cited as "appendix §…". §5.1 and §6 are mandatory reading when their condition is met; the rest is background. Where the two differ, this file governs.
@@ -113,7 +113,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 - `docs/specs/Specs_Index.md` (mark resolved items; add new gaps identified during delivery)
 - Templates and prompt files where a lessons learnt action specifies an immediate fix (version bump required)
 - `claude/cycles/<cycle_id>/lessons_learnt_closure.md` (create via STEP 8.5)
-- `docs/governance/arc_velocity_report_arc<N>.md` (STEP 2 item 5b, arc close only)
+- `docs/governance/arc_velocity_report_arc<N>.md` (arc close only); `claude/system/prompt_patch_queue.md`
 - `claude/cycles/<cycle_id>/closure_record.md` (create at close)
 - `claude/cycles/<cycle_id>/closure_state.json` (create at STEP 0; update at batch checkpoints)
 - `.claude_current_state.json` (status update only)
@@ -333,7 +333,7 @@ Update `claude/roadmap/current_roadmap.md`:
 4. Update the "Next planned release" header to the next version (if known; leave as `[TBD]` if not).
 5. If the release contained P0/P1 quality gate items (confirmed in `verification_report.md`): mark those complete within their roadmap section.
 5a. **Programme phase rows with an open remainder (LL-v9.17-Release-01, applied v9.17 post-ship closure):** when this step marks a programme-plan phase shipped while one of its items stays open under STEP 3.1 case (i), write the row as "✅ shipped except `<item>`", and add any item that remainder waits on to the row's item list, not only its prose.
-5b. **Arc close (BLG-GOV-415):** when this step completes an arc's last release, run `python3 scripts/arc_velocity_report.py --arc "Arc <N>" --from <first release> --to <last release>`, write its output to `docs/governance/arc_velocity_report_arc<N>.md` (model: that folder's Arc 2 report). Run it after STEP 6 has added this cycle's velocity row.
+5b. **Arc close (BLG-GOV-415):** when this step completes an arc's last release, run `python3 scripts/arc_velocity_report.py --arc "Arc <N>" --from <first release> --to <last release>`, write its output to `docs/governance/arc_velocity_report_arc<N>.md` (model: that folder's Arc 2 report). Run it at STEP 6.
 6. Update the release summary table if present.
 7. Update `Last Updated` to today's date.
 
@@ -483,7 +483,7 @@ For each of the following documents, check for stale references to this release'
 
 - `docs/System_status_report.md` — confirmed current by Phase 4, but verify the section for this `cycle_id` reflects the final verified status (not "pending verification"). Correct if needed.
 - `docs/operations/validation_system.md` — check metric counts, expected values, and example outputs. Update any entries that reference "planned" or "backlog" behaviour that has now shipped.
-- `claude/cycles/velocity_metrics.md` — **before appending (AUD-2026-08-21-007):** confirm the document's own `**Last Updated:**` header was actually advanced at the most recent prior append (compare against the table's own most recent row); if it was not, correct the header honestly first (do not fabricate missing intermediate entries). Then append a row for this cycle. Values from `execution_state.json`: Planned = count of ST items at sprint-plan seal; Completed = count of items with `status: done` at post-ship (delegated items that were delivered count as Completed). Update the rolling 6-cycle average. Also run `python3 scripts/count_process_commits.py --release v<X.Y>` and append its row to "Process and Code Commits per Release" (BLG-GOV-425).
+- `claude/cycles/velocity_metrics.md` — **before appending (AUD-2026-08-21-007):** confirm the document's own `**Last Updated:**` header was actually advanced at the most recent prior append (compare against the table's own most recent row); if it was not, correct the header honestly first (do not fabricate missing intermediate entries). Then append a row for this cycle. Values from `execution_state.json`: Planned = count of ST items at sprint-plan seal; Completed = count of items with `status: done` at post-ship (delegated items that were delivered count as Completed). Update the rolling 6-cycle average. Also run `python3 scripts/count_process_commits.py --release v<X.Y>` and append its row to "Process and Code Commits per Release" (BLG-GOV-425). At an arc close, run STEP 2 item 5b now.
 
 If other operational documents are referenced in `execution_state.json` spec references: check those too for stale notes.
 

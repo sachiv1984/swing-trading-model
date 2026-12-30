@@ -210,9 +210,9 @@ for each EPIC in merge_gate.epics_merged:
 
 This step is idempotent — re-running does not alter already-correct values. Do not proceed to STEP 5.1 until all EPICs in `epics_merged` have `pr_status = "merged"` or `"not_created"`. This prevents misleading `"open"` or `"none"` values in sealed artefacts visible at delivery verification.
 
-### 5.1 Close Reconciliation (one step — BLG-GOV-450)
+### 5.1 Close Reconciliation
 
-Every fact in the close record is copied from the record that owns it, never from memory. Work down the table on `main` and make each row true before STEP 5.2. STEP 5.3 and 5.3A then copy from it.
+This is the one reconciliation step (BLG-GOV-450). Every fact in the close record is copied from the record that owns it, never from memory. Work down the table on `main` and make each row true before STEP 5.2. STEP 5.3 and 5.3A then copy from it.
 
 | # | Fact | Owned by (written at) | Passes through | True when |
 |---|------|-----------------------|----------------|-----------|
@@ -371,7 +371,7 @@ After sprint close:
 # global state update (.claude_current_state.json):
 status: Sprint_Complete
 last_sync_utc: <ISO-8601 UTC now>
-blocked_sla_breached: true   # only if any execution_escalations.md entry open ≥72h; else omit
+blocked_sla_breached: true   # only if a blocking escalation is Open ≥72h (shared_standards.md §4); else omit
 release_complete: true       # only if all roadmap items for this release complete; else omit
 ```
 
