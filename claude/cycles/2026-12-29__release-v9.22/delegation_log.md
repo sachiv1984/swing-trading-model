@@ -46,3 +46,17 @@ Last Updated: 2026-12-29
 - **Spec reference:** `docs/specs/data_model.md` DS-52
 - **Unblock criteria:** the verification query returns 10, 5.0 and 2.0 on both, and `check_data_model_drift.py` reports no `settings` default mismatch. Post-merge (BLG-SPEC-247); it does not block the merge.
 - **Status:** Unblocked. Cleared 2026-12-30: the owner ran DS-52 and its verification query on staging, then production; both returned 10, 5.0 and 2.0
+
+## DEL-20261230-01
+
+- **ST Item:** ST-74 — Confirm Render's log retention on the free plan
+- **EPIC:** EPIC-05
+- **Classification:** delegated_backend (owner's Render dashboard)
+- **Assigned to:** Infrastructure & Operations Owner (the user)
+- **GitHub Issue:** #2592
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-05
+- **Delegated at:** 2026-12-30 (asked in session, about 13:08 UTC; logged 2026-12-30T13:21:56Z)
+- **What is needed:** read the log retention shown for the production and staging services in the Render dashboard.
+- **Spec reference:** `docs/ops/render_log_retention_policy.md` §2
+- **Unblock criteria:** the figure for both services.
+- **Status:** Unblocked in-session. Cleared 2026-12-30: the owner read 7 days on both
