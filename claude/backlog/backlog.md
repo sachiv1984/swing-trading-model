@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-30 (session — 2 new items added: BLG-OPS-252, BLG-SEC-56); prior — 2026-12-30 (session — 2 new items added: BLG-OPS-251, BLG-QA-301; BLG-QA-241 updated); prior — 2026-12-30 (session — 1 new item added: BLG-SPEC-254); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-30 (session — 1 new item added: BLG-QA-302; BLG-GOV-382 targeted to v9.23); prior — 2026-12-30 (session — 2 new items added: BLG-OPS-252, BLG-SEC-56); prior — 2026-12-30 (session — 2 new items added: BLG-OPS-251, BLG-QA-301; BLG-QA-241 updated); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2243,7 +2243,7 @@ The read-only credential available to sprint-execution sessions is for **staging
 **Owner:** Metrics Definitions & Analytics Owner; Product Owner
 **Source:** ST-28 (BLG-GOV-366), EPIC-04, cycle `2026-10-08__release-v9.11` — new gated tracking item; `BLG-FEAT-60` is not edited — 2026-10-08
 **Effort:** S (~0.5d)
-**Provisional-Target:** TBD
+**Provisional-Target:** v9.23
 **Gate criteria:** AI feature usage review due 2027-01-03 (90 days after the 2026-10-05 baseline review, `docs/ops/ai_feature_usage_review_2026-09-24.md`). Not actionable before that date.
 
 **Problem**
@@ -8232,6 +8232,32 @@ The browser suite has 1,980 tests in 206 files (run 52731347963), and nobody has
 - The verdict list covers every file in `tests/e2e/`, and the Product Owner has approved it before any test is removed
 - Every page and theme scanned for accessibility before the change is still scanned after it
 - The total test time before and after is recorded in the QA evidence log of the cycle that executes this item
+
+---
+
+### BLG-QA-302 — Run the overdue quarterly Playwright and staging re-run
+**Priority:** P2 (Medium)
+**Type:** QA / Test Automation
+**Owner:** Director of Quality
+**Source:** User request in session, after the re-run was found overdue while checking recurring duties; priority and target ruled by the user — 2026-12-30
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+`docs/testing/quarterly_playwright_staging_reseed_procedure.md` sets a quarterly re-run of the full Playwright suite and a reset, reseed and check of the staging database. Both parts were due 2026-12-22, and its Run Log has no entry after the first run on 2026-09-22. Until the re-run is done, a fault in the seed script or the staging schema could go unnoticed. `BLG-OPS-252` will prompt later runs, but does not do this one.
+
+**Scope**
+- Part 1: run `playwright.yml` on `main` by hand and record the result
+- Part 2: the user approves the reset at the time, because it wipes the staging data; then run `reset-and-seed-staging.yml`
+- Check the seeded tables with read-only queries, each approved by the user first
+- Record both parts in the procedure's Run Log and set the next due date in every place the procedure states it
+- Fix or file any real failure found
+
+**Acceptance Criteria**
+- The Run Log has a dated entry for each part, with the run links, the result, and the checked row counts against the counts the workflow reports
+- The user's approval of the staging reset is recorded before the run, in the executing cycle's QA evidence log
+- Every "Next scheduled run" line in the procedure gives the same new date, three months after the run
+- Each real failure is fixed or has a backlog item
 
 ---
 
