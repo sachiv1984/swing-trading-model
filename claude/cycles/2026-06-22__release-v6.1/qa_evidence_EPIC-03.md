@@ -10,7 +10,7 @@
 **EPIC:** EPIC-03 — User Value Features
 **Cycle:** 2026-06-22__release-v6.1
 **Sprint goal:** Deliver sector heat-map visualization (ST-06) and trade gate proximity indicator (ST-07) to make the trading system more transparent and actionable.
-**Test scenarios used:** Playwright E2E specs: tests/e2e/sector-heatmap.spec.js (SC-SHM-01..04), tests/e2e/gate-progress.spec.js (SC-GTP-01..04 (SC-GP-* before v9.22 ST-83))
+**Test scenarios used:** Playwright E2E specs: tests/e2e/sector-heatmap.spec.js (SC-SHM-01..04), tests/e2e/gate-progress.spec.js (SC-GP-01..04)
 
 ---
 
@@ -54,13 +54,13 @@
 - `src/components/dashboard/home/GateProgressStrip.js` — new component. Reads `api.portfolio.gateMetrics()`. Renders full-width compact strip below the two session-summary card rows in DashboardHome. Shows `{N}/20 trades (PT-04/SI-02 gate)` with blue progress bar. Renders "Gate cleared ✓" badge when `closed_trades_count ≥ 20`. Hidden silently on error (component returns `null`). Uses `data-testid="gate-progress-strip"` for Playwright targeting.
 - `src/pages/DashboardHome.js` — GateProgressStrip imported and placed after the Signal Status / Recent Activity row.
 - `src/api/base44Client.js` — `api.portfolio.gateMetrics()` added (wraps existing `GET /portfolio/gate-metrics`).
-- `tests/e2e/gate-progress.spec.js` — SC-GTP-01..04 Playwright tests.
+- `tests/e2e/gate-progress.spec.js` — SC-GP-01..04 Playwright tests.
 
 **Acceptance criteria verification:**
-- [x] AC-01: Dashboard shows current closed-trade count vs 20-trade threshold in format `{N}/20 trades (PT-04/SI-02 gate)`. SC-GTP-02 tests exact format.
-- [x] AC-02: Display reads from existing GET /portfolio/gate-metrics endpoint via `api.portfolio.gateMetrics()` — no new backend endpoint. SC-GTP-01 confirms strip renders on fresh page load.
-- [x] AC-03: "Gate cleared ✓" shown when count ≥ 20. SC-GTP-03 tests with closed_trades_count=23.
-- [x] AC-04: Playwright coverage — SC-GTP-01 (strip renders), SC-GTP-02 (trade count + label), SC-GTP-03 ("Gate cleared"), SC-GTP-04 (silent error).
+- [x] AC-01: Dashboard shows current closed-trade count vs 20-trade threshold in format `{N}/20 trades (PT-04/SI-02 gate)`. SC-GP-02 tests exact format.
+- [x] AC-02: Display reads from existing GET /portfolio/gate-metrics endpoint via `api.portfolio.gateMetrics()` — no new backend endpoint. SC-GP-01 confirms strip renders on fresh page load.
+- [x] AC-03: "Gate cleared ✓" shown when count ≥ 20. SC-GP-03 tests with closed_trades_count=23.
+- [x] AC-04: Playwright coverage — SC-GP-01 (strip renders), SC-GP-02 (trade count + label), SC-GP-03 ("Gate cleared"), SC-GP-04 (silent error).
 
 **Deviations:** None
 
@@ -71,10 +71,10 @@
 | ST Item | Spec Reference | What was built | Acceptance criteria | Result | Deviations |
 |---------|---------------|----------------|---------------------|--------|------------|
 | ST-06 | sector-heatmap/ux_spec.md; portfolio_endpoints.md v2.4.0 | GET /portfolio/sector-weights + SectorHeatMap.js on RiskDashboard | AC-01..06 all verified (tile rendering, amber alert, Playwright SC-SHM-01..04, test.py +1, openapi.yaml entry) | Pass | None |
-| ST-07 | gate-proximity-indicator/ux_spec.md | GateProgressStrip.js on DashboardHome (reads existing gate-metrics) | AC-01..04 all verified (strip visible, {N}/20 label, Gate cleared state, silent error, Playwright SC-GTP-01..04) | Pass | None |
+| ST-07 | gate-proximity-indicator/ux_spec.md | GateProgressStrip.js on DashboardHome (reads existing gate-metrics) | AC-01..04 all verified (strip visible, {N}/20 label, Gate cleared state, silent error, Playwright SC-GP-01..04) | Pass | None |
 
 **QA test coverage:**
-- Scenarios run: tests/e2e/sector-heatmap.spec.js (SC-SHM-01..04); tests/e2e/gate-progress.spec.js (SC-GTP-01..04)
+- Scenarios run: tests/e2e/sector-heatmap.spec.js (SC-SHM-01..04); tests/e2e/gate-progress.spec.js (SC-GP-01..04)
 - Regression areas checked: RiskDashboard (ProspectiveHeatPanel and PositionRiskTable unaffected — verified by code review); DashboardHome (OpenPositionsCard, PortfolioHeatCard, GracePeriodCard, SignalStatusCard, RecentActivityCard all unchanged); system-status fallback count corrected 67→68
 - Known deviations filed: None
 
@@ -83,7 +83,7 @@
 ## Autonomous class eligibility check
 
 - [x] Criterion 1: All stories in this EPIC have `delegation_class: autonomous` — ✓ (ST-06 reclassified to autonomous at sprint planning; ST-07 autonomous)
-- [x] Criterion 2: All observable ACs covered by Playwright tests (SC-SHM-01..04, SC-GTP-01..04) — satisfies CLAUDE.md frontend evidence requirement (option a: Playwright coverage). No staging-only ACs declared in backlog slice.
+- [x] Criterion 2: All observable ACs covered by Playwright tests (SC-SHM-01..04, SC-GP-01..04) — satisfies CLAUDE.md frontend evidence requirement (option a: Playwright coverage). No staging-only ACs declared in backlog slice.
 - [x] Criterion 3: Frontend-visible changes present; however, all observable ACs are covered by Playwright E2E tests per CLAUDE.md option (a) — no human staging run required. Code review alone NOT used as evidence for any observable AC.
 - [x] Criterion 4: Engine signer field populated as "Sprint Execution Engine (autonomous class)" — ✓
 
@@ -101,7 +101,7 @@ EPIC-03 introduces frontend-visible changes (SectorHeatMap.js, GateProgressStrip
 
 All observable ACs for ST-06 and ST-07 are independently verified by Playwright E2E tests:
 - ST-06: SC-SHM-01 (tile rendering + field values), SC-SHM-02 (≥40% amber concentration alert), SC-SHM-03 (empty portfolio state), SC-SHM-04 (silent error)
-- ST-07: SC-GTP-01 (strip renders on load), SC-GTP-02 ({N}/20 label format), SC-GTP-03 ("Gate cleared ✓" at count ≥ 20), SC-GTP-04 (silent error hide)
+- ST-07: SC-GP-01 (strip renders on load), SC-GP-02 ({N}/20 label format), SC-GP-03 ("Gate cleared ✓" at count ≥ 20), SC-GP-04 (silent error hide)
 
 All observable ACs are covered by Playwright per CLAUDE.md option (a). No staging-only ACs were declared in the backlog slice. No deviations found. Code review alone was not used as evidence for any observable AC.
 
@@ -109,4 +109,4 @@ QA evidence reviewed and accepted. Substantive quality verification is complete 
 
 - Signed off by: Director of Quality
 - Date: 2026-06-23
-- Comments: Retrospective counter-sign per delivery verification Phase 4 Tier 2 compliance flag. Playwright E2E coverage (SC-SHM-01..04, SC-GTP-01..04) satisfies the CLAUDE.md option (a) evidence requirement for all observable ACs. No open quality concerns.
+- Comments: Retrospective counter-sign per delivery verification Phase 4 Tier 2 compliance flag. Playwright E2E coverage (SC-SHM-01..04, SC-GP-01..04) satisfies the CLAUDE.md option (a) evidence requirement for all observable ACs. No open quality concerns.

@@ -14,8 +14,9 @@ tests/e2e. Repeats inside a single file are not checked.
 KNOWN_DUPLICATES is empty since ST-83 (BLG-QA-250, v9.22) renamed the last five
 shared families: SC-TYC (tax-year-csv-export), SC-GTP (gate-progress), SC-LSB
 (epic01-v34-lifecycle badges), SC-RUP (monthly-pnl-realized-unrealized) and
-SC-THP (theme-persistence). Keep it empty: rename a new duplicate instead of
-listing it. An entry that is no longer duplicated also fails the check.
+SC-THP (theme-persistence). They were SC-CSV, SC-GP, SC-LS, SC-MRU and SC-TP;
+closed Class 3 records and the v6.1 EPIC-03 evidence log still cite the old IDs.
+Keep it empty: rename a new duplicate instead of listing it. An entry that is no longer duplicated also fails the check.
 
 Usage: python3 scripts/check_e2e_scenario_id_uniqueness.py [--root tests/e2e]
 Exit 0 = unique (apart from KNOWN_DUPLICATES); 1 = a new duplicate or a stale

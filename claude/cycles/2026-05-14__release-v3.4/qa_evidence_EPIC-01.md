@@ -21,13 +21,13 @@
 
 | AC | Criterion | Evidence method | Status |
 |----|-----------|-----------------|--------|
-| AC-01 | Lifecycle badge renders per row when lifecycle_state is present | Playwright SC-LSB-01/SC-LSB-02/SC-LSB-03 (SC-LS-* before v9.22 ST-83) — State column header visible; GRACE/PROFITABLE badges render | Pass |
+| AC-01 | Lifecycle badge renders per row when lifecycle_state is present | Playwright SC-LS-01/SC-LS-02/SC-LS-03 — State column header visible; GRACE/PROFITABLE badges render | Pass |
 | AC-02 | Badge colours: GRACE=blue, LOSING=red, PROFITABLE=green, EXIT ZONE=purple, UNKNOWN=grey | Code review — LIFECYCLE_CONFIG map with bg-blue-600/red-600/green-700/violet-600/gray-500 | Pass |
-| AC-03 | GRACE badge shows days_in_state suffix: "GRACE — Nd" | Playwright SC-LSB-02 — "GRACE — 5d" visible | Pass |
-| AC-04 | Feature flag OFF (lifecycle_state null) → no badge rendered | Playwright SC-LSB-04 — no bg-blue-600/green-700/violet-600/red-600 spans visible when state is null | Pass |
+| AC-03 | GRACE badge shows days_in_state suffix: "GRACE — Nd" | Playwright SC-LS-02 — "GRACE — 5d" visible | Pass |
+| AC-04 | Feature flag OFF (lifecycle_state null) → no badge rendered | Playwright SC-LS-04 — no bg-blue-600/green-700/violet-600/red-600 spans visible when state is null | Pass |
 | AC-05 | Tooltip on each badge per next-state trigger | Code review — `title` attribute set per LIFECYCLE_CONFIG.tip | Pass |
 | AC-06 | No regression in positions page loading or existing columns | Playwright — all existing columns still visible in test runs | Pass |
-| AC-07 | Playwright scenarios SC-LSB-01–04 present before PR merge | tests/e2e/epic01-v34-lifecycle.spec.js | Pass |
+| AC-07 | Playwright scenarios SC-LS-01–04 present before PR merge | tests/e2e/epic01-v34-lifecycle.spec.js | Pass |
 
 **Deviations:** None
 
