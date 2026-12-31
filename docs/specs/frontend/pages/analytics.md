@@ -5,8 +5,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 2.7
-**Last Updated:** 2026-12-30 (ST-30, EPIC-02, v9.22 — §19.1: only input that moves the page cancels the jump); prior — 2026-12-29 (v9.22 design gate — §19.1 Section Link rewritten for the Performance page's section index); prior — 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — §4 heatmap tile fills darkened so their white text meets 4.5:1 in both themes); prior history retained — see prior entries in version control
+**Version:** 2.8
+**Last Updated:** 2026-12-31 (v9.23 design gate — no-history wording; dark heatmap scale and legend; Discipline & Compliance scope); prior — 2026-12-30 (ST-30, EPIC-02, v9.22 — §19.1: only input that moves the page cancels the jump); prior — 2026-12-29 (v9.22 design gate — §19.1 Section Link rewritten for the Performance page's section index); prior history retained — see prior entries in version control
 **Design Source (v2.6 additions):** docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v2.3 section link):** docs/design/2026-11-06__release-v9.16/digest-section-link/decision_record.md
 **Design Source (v2.1 additions):** docs/design/2026-08-11__release-v8.6/trade-plan-completion-rate-metric/decision_record.md
@@ -191,6 +191,8 @@ Six cards in a responsive grid (1 → 2 → 3 columns):
 | Time Underwater | `days_underwater` days (or "At Peak 🎉" if 0) + peak equity | `advanced_metrics.days_underwater`, `advanced_metrics.portfolio_peak_equity` |
 | Profit Factor | `profit_factor` (2dp) | `executive_metrics.profit_factor` |
 
+**No history (v2.8, ST-17, BLG-FE-390):** with fewer than 2 portfolio snapshots in the period, Max Drawdown and Recovery Factor are `null` and read "Not enough history yet" (`text-app-muted`), with no amount, date or badge. With no snapshots, Time Underwater shows its day count and never "At Peak".
+
 Each card has a coloured gradient icon, subtitle, and a benchmark badge (Excellent / Good / Needs Improvement) where applicable.
 
 ---
@@ -237,13 +239,15 @@ A grid of calendar-style tiles, one per month in the response. Each tile shows:
 
 Tile colour is determined by P&L magnitude:
 
-| Range | Colour |
-|-------|--------|
-| > £500 | Emerald-800 |
-| £100 – £500 | Emerald-700 |
-| ±£100 | Slate-600 |
-| -£100 to -£500 | Rose-700 |
-| < -£500 | Rose-800 |
+| Range | Light theme | Dark theme *(v2.8, ST-23, BLG-FE-307)* |
+|-------|-------------|------------|
+| > £500 | Emerald-800 | Emerald-700 with a 2 px inset Emerald-200 outline |
+| £100 – £500 | Emerald-700 | Emerald-700 |
+| ±£100 | Slate-600 | Slate-500 |
+| -£100 to -£500 | Rose-700 | Rose-600 |
+| ≤ -£500 | Rose-800 | Rose-600 with a 2 px inset Rose-200 outline |
+
+In the dark theme every fill is at least 3:1 against the card (3.24 to 3.79) and white text at least 4.5:1 (4.70 to 5.48); the outline shows the larger results (4.28:1 and 3.33:1 on their fills). The legend uses the same classes as the tiles. Design source: `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md` §2.
 
 Tile text is white, at full opacity. *(v2.5, ST-08: fills were Emerald-500/400 and Rose-400/500, where white text measured 1.8–3.8:1; the new fills meet 4.5:1 in both themes, per design_system.md §Coloured Button Fills.)*
 
@@ -590,7 +594,7 @@ Source: `GET /analytics/compliance-metrics`
 
 **Design source:** docs/design/2026-03-06__release-v1.9/compliance-metrics/ux_spec.md
 
-A section displaying three compliance scalar metrics as stat cards. Section title: "Discipline & Compliance".
+A section displaying three compliance scalar metrics as stat cards. Section title: "Discipline & Compliance". *(v2.8, ST-21, BLG-FE-299; Product Owner decision 2026-12-31)* A muted line under it reads "All closed trades. The period above doesn't change these figures." The section ignores the page period and is not refetched when it changes.
 
 **Three metric cards in a horizontal row (responsive: stacks on narrow viewports):**
 
@@ -811,6 +815,7 @@ All component props are null-safe with safe defaults. If the API returns partial
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.8 | 2026-12-31 | v9.23 design gate: no-history wording; dark heatmap scale and legend; Discipline & Compliance scope. Design sources: `docs/design/2026-12-31__release-v9.23/portfolio-history/decision_record.md`, `docs/design/2026-12-31__release-v9.23/performance-page/decision_record.md`, `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 2.7 | 2026-12-30 | ST-30 (EPIC-02, v9.22). §19.1: only wheel, touch or key input that moves the page cancels the jump, and so does using a control on the page first |
 | 2.6 | 2026-12-29 | v9.22 design gate. (ST-30) §19.1: the link redirects to Performance's Compliance section and jumps once the page has been idle for 150 ms |
 | 2.5 | 2026-11-17 | ST-08 (EPIC-03, v9.17, BLG-FE-265), semantic colour token sweep: §4 Monthly heatmap tile fills Emerald-500/400 and Rose-400/500 → Emerald-800/700 and Rose-700/800. The tiles carry white text, which measured 1.8–3.8:1 on the old fills in both themes; the new fills are the §Coloured Button Fills shades (5.48–7.68:1). Tile text is solid white (was 90% and 70%). |

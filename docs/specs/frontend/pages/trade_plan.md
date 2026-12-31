@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.46
-**Last Updated:** 2026-12-30 (ST-87, EPIC-07, v9.22, BLG-QA-254 — §2: "Plan this" keeps the stored ticker form); prior — 2026-12-30 (ST-81, ST-82, EPIC-06, v9.22, BLG-AI-53, BLG-AI-54 — §5b.2: what the draft check covers); prior — 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior history retained — see prior entries in version control
+**Version:** 1.47
+**Last Updated:** 2026-12-31 (v9.23 design gate — stored-stop wording by source; checklist locks at entry; regime fill only before entry; index after a load failure); prior — 2026-12-30 (ST-87, EPIC-07, v9.22, BLG-QA-254 — §2: "Plan this" keeps the stored ticker form); prior — 2026-12-30 (ST-81, ST-82, EPIC-06, v9.22, BLG-AI-53, BLG-AI-54 — §5b.2: what the draft check covers); prior history retained — see prior entries in version control
 **Design Source (v1.42 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md, docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
@@ -386,7 +386,7 @@ The Trade Plan acknowledgement stays advisory. It does not disable Save.
 
 **Pre-fill:** on a valid, cash-sufficient result, Planned Shares is set to `suggested_shares`, floored to whole shares, as long as the user has not typed in it. After the user edits it, the line stays but stops writing. In edit mode a stored `planned_quantity` counts as typed. When the field's value differs from the suggestion, a **"Use suggested size"** button under the line copies the suggestion in.
 
-**Stored-stop line (v1.25 — ST-14, BLG-FE-282).** The §5 stop for the plan is Planned Entry Price − `INITIAL_ATR_MULTIPLIER` × the linked signal's ATR **in its native currency** (`getSignalAtr`: `(current_price − initial_stop) / 5` when `initial_stop` is present, in both markets, so an untouched pre-fill at the signal's price never shows the line; else UK `atr_value`; a US signal's `atr_value` is stored in GBP — `signal_endpoints.md` v1.13). *(v1.27, PR #2260 review P2: the first build used the GBP `atr_value` against a USD entry.)* When both are known and Planned Stop Price differs from it by more than 0.005, a line under the suggested size line reads: "Trade Entry will store a stop of about {§5 stop} (entry − 5×ATR, using the signal's ATR of {atr_value}). The suggested size above uses your stop of {typed stop}." (`text-sm text-app-warning`, `data-testid="plan-stored-stop-note"`, values via `formatCurrency` in the plan currency). *(v1.27: "about" and the signal's ATR added because Trade Entry computes the stop from the ATR fetched or typed at entry time, which can differ from the signal's stored `atr_value`; wording ruling 2026-11-13, Frontend Specifications & UX Documentation Owner, the user in session.)* Absent when they match or no ATR is known. Advisory: it changes no field, does not resize, does not block Save. Design source: `docs/design/2026-11-11__release-v9.17/trade-plan-found-defects/decision_record.md` §4.2.
+**Stored-stop line (v1.25 — ST-14, BLG-FE-282).** The §5 stop for the plan is Planned Entry Price − `INITIAL_ATR_MULTIPLIER` × the linked signal's ATR **in its native currency** (`getSignalAtr`: `(current_price − initial_stop) / 5` when `initial_stop` is present, in both markets, so an untouched pre-fill at the signal's price never shows the line; else UK `atr_value`; a US signal's `atr_value` is stored in GBP — `signal_endpoints.md` v1.13). *(v1.27, PR #2260 review P2: the first build used the GBP `atr_value` against a USD entry.)* When both are known and Planned Stop Price differs from it by more than 0.005, a line under the suggested size line reads: "Trade Entry will store a stop of about {§5 stop} (entry − 5×ATR, using the signal's ATR of {atr_value}). The suggested size above uses your stop of {typed stop}." *(v1.47, ST-28, BLG-FE-297: the last sentence names the source: "the signal's stop of" for an untouched pre-fill, "your stop of" once typed or changed, "this plan's stop of" for an unedited saved or copied plan)* (`text-sm text-app-warning`, `data-testid="plan-stored-stop-note"`, values via `formatCurrency` in the plan currency). *(v1.27: "about" and the signal's ATR added because Trade Entry computes the stop from the ATR fetched or typed at entry time, which can differ from the signal's stored `atr_value`; wording ruling 2026-11-13, Frontend Specifications & UX Documentation Owner, the user in session.)* Absent when they match or no ATR is known. Advisory: it changes no field, does not resize, does not block Save. Design source: `docs/design/2026-11-11__release-v9.17/trade-plan-found-defects/decision_record.md` §4.2.
 
 §5d What-If Sizing Preview is unchanged.
 
@@ -406,7 +406,7 @@ The create and edit form uses the shared `SectionIndex` (`src/components/ui/Sect
 | `sizing` | What-if sizing | §5d |
 | `checklist` | Checklist | §6 Pre-Entry Checklist |
 
-A section with no rendered field is left out of the index. The list view and the read-only detail view have no index. `data-testid="section-index"`, links `section-link-{id}`.
+A plan that cannot be loaded still has a working index, so `?section=` jumps once the error shows *(v1.47, ST-19, BLG-FE-302)*. A section with no rendered field is left out of the index. The list view and the read-only detail view have no index. `data-testid="section-index"`, links `section-link-{id}`.
 
 **Build notes (v1.28, ST-07, BLG-FE-263, built 2026-11-16):** Each section is a `<section>` with a visible `<h2>` (the jump and focus target). What-if sizing is the only section that can be empty: it and its index link appear only while Planned Stop Price is a positive number, the §5d.1 gate of the panel itself. The headings use the card's existing light-on-dark text until ST-08 moves the form card onto the semantic tokens. The section the user jumped to (by a link or `?section=`) stays current while its heading is on screen, because a section near the end of the page cannot scroll its heading into the top quarter; otherwise the "most recently crossed" rule applies. `?section=` on load waits until the page's data has loaded, so late content does not move the section after the jump. Below `lg` the row is sticky at `top-16`, under the fixed 64 px mobile header; sections use `scroll-margin-top` to clear it. Tests: `tests/e2e/section-index.spec.js` (SC-SIX-01 to SC-SIX-05).
 
@@ -474,6 +474,8 @@ In the trade plan detail view (not editing):
 - "Review research" link remains active
 
 ### 6.5 Persistence
+
+**Locked at entry (v1.47, ST-30, BLG-BE-237; Product Owner decision 2026-12-31).** Once the plan is linked to a position, the checklist is read-only, with "Locked when the position was opened." under the header (`data-testid="checklist-locked"`). Save leaves it out. If a request carries a checklist, the server keeps the stored one when the judgement ticks match and returns 400 "The checklist is locked once a position is linked." when they differ. The rest of the plan stays editable. Rules followed is therefore judged on the checklist as it stood at entry. Design source: `docs/design/2026-12-31__release-v9.23/trade-plan-records/decision_record.md` §3.
 
 Checklist state stored as `checklist` array on the trade plan record. Submitted with `POST /trade-plans` and `PUT /trade-plans/{id}`.
 
@@ -791,6 +793,8 @@ User-initiated batch of the same manual mutations already available one plan at 
 
 ## Regime at Entry Display
 
+**Filling an empty value (v1.47, ST-29, BLG-FE-343; Product Owner ruling 2026-12-31).** Editing a plan may fill an empty regime with today's only before entry. Once the plan is linked to a position, closed or abandoned, an empty regime stays empty and shows "—". The field always shows what Save writes; one helper decides both.
+
 *Added v1.32 (ST-05, BLG-FE-310).*
 
 **Design source:** `docs/design/2026-12-10__release-v9.19/plain-language-copy/decision_record.md` §3 row 5, §4.3.
@@ -831,6 +835,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.47 | 2026-12-31 | v9.23 design gate: stored-stop wording by source; checklist locks at entry; regime fill only before entry; index after a load failure. Design sources: `docs/design/2026-12-31__release-v9.23/trade-plan-records/decision_record.md`, `docs/design/2026-12-31__release-v9.23/performance-page/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.46 | 2026-12-30 | ST-87 (EPIC-07, v9.22, BLG-QA-254, `DEL-20261230-05`): §2 states the ticker form "Plan this" passes for a UK share (`.L` kept). It records what the page already does; no behaviour change. Playwright: SC-PT-08, SC-PT-09, SC-PT-09b. |
 | 1.45 | 2026-12-30 | ST-81 and ST-82 (EPIC-06, v9.22): §5b.2 built. The draft check also covers wording that suggests changing stops, sizing or setups (`DEL-20261230-03`), with the same message. Playwright: SC-TP-39 to SC-TP-43. |
 | 1.44 | 2026-12-30 | ST-18 (EPIC-02, v9.22, PR #2642 review): §5e: a new ticker or market clears the pre-entry tick, with its own note |

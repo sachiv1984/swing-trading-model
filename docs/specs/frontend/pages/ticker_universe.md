@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.4
-**Last Updated:** 2026-12-10 (v9.19 design gate — ST-03/BLG-UX-18: §7 deactivate confirmation wording; §7 corrected to the shipped soft delete); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: route moves under Settings); prior — 2026-08-14 (v8.8 design gate — §10 Filtering); prior history retained — see prior entries in version control
+**Version:** 1.5
+**Last Updated:** 2026-12-31 (v9.23 design gate — sector and industry filled in; separate "Yahoo isn't responding" message; row errors; routes corrected); prior — 2026-12-10 (v9.19 design gate — ST-03/BLG-UX-18: §7 deactivate confirmation wording; §7 corrected to the shipped soft delete); prior — 2026-11-18 (v9.18 design gate — ST-08/BLG-FE-323: route moves under Settings); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v1.2):** docs/design/2026-08-14__release-v8.8/ticker-universe-search-sector-industry-filters/decision_record.md
 **Design Source (v1.0):** docs/design/2026-05-21__release-v3.9/ticker-universe-enhancements/ux_spec.md
@@ -41,9 +41,8 @@ Users should be able to:
 | Endpoint | Purpose |
 |----------|---------|
 | `GET /ticker-universe` | Fetch all tickers; response includes `company_name`, `market`, `active` |
-| `POST /ticker-universe` | Add ticker |
-| `DELETE /ticker-universe/{ticker}` | Remove ticker |
-| `PUT /ticker-universe/{ticker}` | Toggle active/inactive |
+| `POST /ticker-universe` | Add or reactivate a ticker |
+| `DELETE /ticker-universe/{ticker}` | Deactivate a ticker (soft delete) |
 
 Canonical contract: `docs/specs/api_contracts/screener_api_contract.md`
 
@@ -79,9 +78,9 @@ Applies to all columns where the ticker symbol appears as a human-readable label
 
 - Active (green): ticker is included in screener runs
 - Inactive (grey): ticker excluded from screener runs
-- Toggle calls `PUT /ticker-universe/{ticker}` (`.L` suffix included for LSE tickers)
+- *(v1.5, corrected: no `PUT` route exists)* Reactivate calls `POST /ticker-universe`; Deactivate calls `DELETE /ticker-universe/{ticker}` (`.L` suffix included for LSE tickers). Reactivating makes no Yahoo check and never clears a saved sector or industry (ST-65, BLG-BE-259)
 - On success: toggle state updates immediately
-- On error: toggle reverts; inline error shown
+- On error *(v1.5, ST-65)*: the row is unchanged and a line under its button reads "Couldn't reactivate {TICKER}. Please try again." or "Couldn't deactivate {TICKER}. Please try again." (`role="alert"`); it clears on the next try
 
 ---
 
@@ -102,10 +101,12 @@ Applies to all columns where the ticker symbol appears as a human-readable label
 Add controls at the top of the page:
 
 - Text input: ticker symbol (uppercase)
+- Sector and Industry (optional) *(v1.5, ST-65)*: hint "Leave blank to fill in from Yahoo Finance." A typed value always wins; a blank never clears a saved one. When nothing is found the ticker is still added and the cells show "—"
 - "Add" button: calls `POST /ticker-universe` with `{ ticker: <value> }`
 - On success: new row appears in list
 - On error: inline error below input field
-  - **Ticker validation failure (400/422):** display the backend error message verbatim; expected format: "Ticker [SYMBOL] not found — please check the symbol and market"
+  - **Not recognised (422)** *(v1.5)*: "{TICKER} wasn't found on Yahoo Finance. Check the symbol and market."
+  - **Yahoo refusing, timed out or unreachable (503)** *(v1.5)*: "Yahoo Finance isn't responding, so {TICKER} couldn't be checked. Try again in a few minutes." Never reported as "not found"
   - **Other errors:** display generic "Failed to add ticker — please try again"
 
 ---
@@ -140,6 +141,7 @@ Design source: `docs/design/2026-08-14__release-v8.8/ticker-universe-search-sect
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.5 | 2026-12-31 | v9.23 design gate: sector and industry filled in; separate "Yahoo isn't responding" message; row errors; routes corrected. Design sources: `docs/design/2026-12-31__release-v9.23/research-and-tickers/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.4 | 2026-12-10 | v9.19 design gate (ST-03, BLG-UX-18): §7 retitled Deactivate Action; confirmation "Deactivate {TICKER}? You can re-add it later." (was "Permanently deactivate {TICKER}? (It can be re-added later.)"). §7 also corrected to the shipped behaviour: `window.confirm`, and `DELETE /ticker-universe/{ticker}` is a soft delete (`active = FALSE`), so "This cannot be undone" was untrue. Design source: `docs/design/2026-12-10__release-v9.19/app-identity-and-help/decision_record.md` §5.4 |
 | 1.3 | 2026-11-18 | v9.18 design gate (ST-08, BLG-FE-323): §2 route moves under Settings (`/settings/ticker-universe`), parent link Settings, `/TickerUniverse` redirect; no content change. Design source: `docs/design/2026-11-18__release-v9.18/navigation-phase4-moves/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.2 | 2026-08-14 | v8.8 design gate — §10 Filtering added (ST-15, EPIC-03, BLG-FE-163): search/sector/industry filter controls extend the existing Market/Active pill filter bar, AND-combined; "Clear filters" reset control implemented as `Badge variant="secondary"` — first live call site for that shadcn variant (see also `BLG-FE-160`/ST-17). Design source: `docs/design/2026-08-14__release-v8.8/ticker-universe-search-sector-industry-filters/decision_record.md`. Head of UX & Design + Product Owner confirmed 2026-08-14. |

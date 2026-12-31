@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Active
-**Version:** 0.1.20
-**Last Updated:** 2026-12-30 (ST-01, EPIC-01, v9.22, PR #2641 review — §7: Calculate stays enabled and shows what is missing); prior — 2026-12-29 (v9.22 design gate — §5.2 next-ends wording and one grace count; §7 heat calculator inputs, market, fields and errors); prior — 2026-12-23 (§3.2 gauge labels and neutral colours; cards use `bg-app-card`); prior history retained — see prior entries in version control
+**Version:** 0.1.21
+**Last Updated:** 2026-12-31 (v9.23 design gate — no history is shown as "Not enough history yet", not as a zero drawdown); prior — 2026-12-30 (ST-01, EPIC-01, v9.22, PR #2641 review — §7: Calculate stays enabled and shows what is missing); prior — 2026-12-29 (v9.22 design gate — §5.2 next-ends wording and one grace count; §7 heat calculator inputs, market, fields and errors); prior history retained — see prior entries in version control
 **Design Source (v0.1.19 additions):** docs/design/2026-12-29__release-v9.22/heat-calculator/decision_record.md, docs/design/2026-12-29__release-v9.22/grace-and-warning-strip/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source (v0.1.14):** docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md, docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md
@@ -124,6 +124,7 @@ Colour applies to: gauge fill, threshold label badge, card left-border accent.
 
 | State | Behaviour |
 |-------|-----------|
+| No portfolio history *(v0.1.21, ST-17, BLG-FE-390)* | `current_drawdown_percent` and `peak_portfolio_value` are `null`: "Not enough history yet" (`text-app-muted`), no figure, no "At Peak" and no peak value. Today's value is never used as the peak. The same wording is used on Performance |
 | At peak equity | "At peak equity ✓" — green indicator; days underwater row not shown |
 | In drawdown | Current % in red, days underwater in amber |
 | No trade history | "No closed trades — drawdown not calculable" — muted text |
@@ -481,6 +482,7 @@ Charts on this page: Sector & regime exposure trend.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.1.21 | 2026-12-31 | v9.23 design gate: no history is shown as "Not enough history yet", not as a zero drawdown. Design sources: `docs/design/2026-12-31__release-v9.23/portfolio-history/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.1.20 | 2026-12-30 | (ST-01, PR #2641 review) §7: Calculate stays enabled and shows field errors when pressed, as shipped; no request is sent. |
 | 0.1.19 | 2026-12-29 | v9.22 design gate. (ST-01) §7: Ticker and Market inputs; native prices; endpoint and fields named; the `valid: false` state. (ST-08) §5.2 states the shipped next-ends wording. (ST-09) the count uses `isInGrace` |
 | 0.1.18 | 2026-12-23 | Owner-reported fault: in dark mode five cards kept a white background under a see-through gradient, so their text was hard to read (since v9.17). The cards now use `bg-app-card`, the gauge track and labels follow the theme, and the gauge's "Portfolio Heat" and "at risk" lines are no longer cut off. Tests SC-RD-29 and SC-RD-30. |

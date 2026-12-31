@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Built (`BLG-FE-259`, ST-06, v9.17)
-**Version:** 1.7
-**Last Updated:** 2026-12-17 (v9.20 design gate — ST-01 keyboard sorting (trade report table, Tag Performance); ST-03 chart text alternatives; ST-04 320 px reflow rows); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — §5.1a US price and currency group built; shown only past the analytics minimum); prior — 2026-12-10 (ST-01, EPIC-01, v9.19, BLG-UX-16 — tab title uses the product name "Momentum Trading Assistant"); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-31 (v9.23 design gate — portfolio value chart; no-history wording; one empty block; heading levels; period-independent compliance section; 7-date window); prior — 2026-12-17 (v9.20 design gate — ST-01 keyboard sorting (trade report table, Tag Performance); ST-03 chart text alternatives; ST-04 320 px reflow rows); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 build — §5.1a US price and currency group built; shown only past the analytics minimum); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-11-11__release-v9.17/performance-page-brief/decision_record.md §2
 **Builds on:** `reports.md` v0.26, `analytics.md` v2.3, `navigation.md` v2.3, `glossary.md` v1.4, `docs/specs/metrics_definitions.md` v1.35.0, the shared `SectionIndex` (`long-page-section-index` decision record §2; `trade_plan.md` §5g)
@@ -44,8 +44,8 @@ Metrics staleness indicator
 └───────────────────────────────────────────┘ └──────────────┘
 ```
 
-- **Section index:** the shared `SectionIndex` with ids `summary`, `reports`, `analytics`, `compliance`, `strategy-vs-backtest` (v1.3, ST-08), in that order. Same behaviour as `trade_plan.md` §5g (instant jump, focus to the section `<h2>`, `?section=` by replace, honoured on load once the page's data is ready, `aria-current`). Each section is a `<section>` with a visible `<h2>`: "Summary", "Reports", "Analytics", "Compliance", "Strategy vs backtest".
-- **Period selector** (header): one selector, the Analytics options and keys (`last_7_days`, `last_month` default, `last_quarter`, `last_year`, `ytd`, `all_time`), held in `?period=` (replace). It drives Summary and Analytics, and the Discipline & Compliance component refetches when it changes (that component's endpoint takes no period today, as before; `BLG-FE-299`). The Reports section keeps its own tax-year and month selectors and ignores it.
+- **Section index:** the shared `SectionIndex` with ids `summary`, `reports`, `analytics`, `compliance`, `strategy-vs-backtest` (v1.3, ST-08), in that order. Same behaviour as `trade_plan.md` §5g (instant jump, focus to the section `<h2>`, `?section=` by replace, honoured on load once the page's data is ready, `aria-current`). Each section is a `<section>` with a visible `<h2>`: "Summary", "Reports", "Analytics", "Compliance", "Strategy vs backtest". These five are the only `<h2>`s in the page body; headings inside a section are `<h3>`. A Ctrl, Cmd, Shift or middle click on an index link behaves as on any link *(v1.8, ST-19, BLG-FE-302)*.
+- **Period selector** (header): one selector, the Analytics options and keys (`last_7_days`, `last_month` default, `last_quarter`, `last_year`, `ytd`, `all_time`), held in `?period=` (replace). It drives Summary and Analytics, and *(v1.8, ST-21, BLG-FE-299; Product Owner decision 2026-12-31)* the Discipline & Compliance section ignores it: that section covers all closed trades, says so under its heading ("All closed trades. The period above doesn't change these figures."), and is not refetched on a period change. `last_7_days` covers exactly 7 dates, `exit_date > today − 7` in UTC *(v1.8, ST-32, BLG-BE-238)*. The Reports section keeps its own tax-year and month selectors and ignores it.
 - **Exports** (header): Reports' **Export** (the existing `ExportModal`, period-filtered) and Analytics' **Export PDF** (the existing print report). *(v1.4, ST-05: the print report's section headings "Executive Summary" and "Key Insights" become "Summary" and "What stands out"; the in-app Key Insights card is unchanged. ST-01: the `ExportModal` header reads "Momentum Trading Assistant — Performance Report".)*
 - **Reports sub-views:** inside the Reports section, a tablist **Tax year · Monthly · Reconciliation** (the existing three tabs, unchanged content), held in `?report=tax-year|monthly|reconciliation` (replace; default `tax-year`). The tablist scrolls sideways inside itself at narrow widths (§9).
 - **Markup:** new markup (page shell, section headings, the period bar, the Reports tablist) uses the `app-*` tokens (`design_system.md` §Semantic Colour Tokens, brief §2.10). Moved components keep their markup; ST-08 sweeps them.
@@ -54,7 +54,7 @@ Metrics staleness indicator
 
 | Section (`id`) | Content, in order | From |
 |----------------|-------------------|------|
-| **Summary** (`summary`) | Headline cards: Total P&L (with W/L split subtitle on Win Rate), Win Rate, Total Trades (with "N still open"), Profit Factor, Expectancy. Then Portfolio Growth chart. Then Key Insights. | Reports Performance tab cards (Total P&L, Win Rate, Profit Factor, Total Trades) and chart; Analytics Expectancy card (moved here) and Key Insights |
+| **Summary** (`summary`) | Headline cards: Total P&L (with W/L split subtitle on Win Rate), Win Rate, Total Trades (with "N still open"), Profit Factor, Expectancy. Then *(v1.8, ST-18)* the Portfolio value chart (§4.2). Then the closed-trades chart, titled "Closed-trade profit over time" *(v1.8; was "Portfolio Growth")*. Then Key Insights. | Reports Performance tab cards (Total P&L, Win Rate, Profit Factor, Total Trades) and chart; Analytics Expectancy card (moved here) and Key Insights |
 | **Reports** (`reports`) | Tax year (summary bar, trades table, Unrealised P&L card, SI-02 Gate Status, restated-months notice), Monthly (Monthly Realised P&L table, AI monthly narrative, Exit Condition Breakdown, monthly CSV export), Reconciliation | Reports tabs, unchanged except: the Monthly view's **Strategy Compliance** block moves to Compliance (§5 one-home rule) |
 | **Analytics** (`analytics`) | Risk cards: Sharpe Ratio, Max Drawdown, Recovery Factor, Time Underwater. Advanced metrics: Risk/Reward Ratio, Win Streak, Loss Streak, Avg Hold (Winners), Avg Hold (Losers), Trade Frequency, Capital Efficiency. Then Performance Summary (Gross Profit, Gross Loss, Average Win, Average Loss, Total Fees, Net P&L), Monthly Performance Heatmap, Underwater Equity Curve, Market Comparison, Performance by Exit Reason, Time-Based Analysis, R-Multiple Analysis, R-Multiple Distribution, Win Rate by Month, Top Performers, Best / Worst Trades, Consistency Metrics, Trade Plan Tag Filter, Performance by Strategy Tag, Cohort Analysis, Market Correlation | Analytics §1 (less Profit Factor and Expectancy), §3 (less Profit Factor), §4–§16, §18; Reports Performance Summary (less Best Trade / Worst Trade) |
 | **Compliance** (`compliance`) | Discipline & Compliance, Arc 5 Signal Compliance (keeps its `id="strategy-compliance"` anchor), **Last 30 days** (Validation Pass Rate, Override Count, Red Flag Events — the Reports Monthly "Strategy Compliance" block, moved, without Most Frequent Breach), Trade Plan Completion Rate | Analytics §17, §19, §21; Reports Monthly `compliance_summary` (`reports_endpoints.md`), read from the current tax year's monthly report |
@@ -79,6 +79,17 @@ The section ignores the page's period selector (it has its own filters), and it 
 | PF-21 | `/StrategyBenchmark` → `/Performance?section=strategy-vs-backtest` (replace; other params kept) | Playwright |
 | PF-22 | The section's filter bar is not sticky, and the section renders no second section index | Playwright |
 
+### 4.2 Portfolio Value Chart
+
+*Added v1.8 (ST-18, BLG-FE-381). Design source: `docs/design/2026-12-31__release-v9.23/portfolio-history/decision_record.md` §2.*
+
+- **Data:** `total_value` by date from `GET /portfolio/history`, and deposits and withdrawals from `GET /cash/transactions`, both for the page's period. It does not depend on trades.
+- **Line:** one point per stored snapshot on a true date axis. Snapshots up to 4 calendar days apart are joined; a longer gap breaks the line. A missing day is never drawn as zero, and nothing is extended past the last snapshot.
+- **Cash:** a dashed vertical line on the transaction's own date, labelled "Deposit" or "Withdrawal", with the amount in the tooltip and data table. Several of one type on one day are added up.
+- **Text alternatives** (§Chart Text Alternatives): name "Portfolio value"; summary "Portfolio value from {start} to {end}: {first} to {last}. Deposits {£x}, withdrawals {£y}." (last sentence left out when both are zero); data table Date, Portfolio value, Cash in or out, with "—" for a cash date that has no snapshot.
+- **States:** none: "No portfolio snapshots in this period."; one: "One snapshot so far: {£x} on {date}. The chart starts with the second."; failure: error line with Retry; cash request failed: the chart, with "Deposits and withdrawals couldn't be loaded."
+- **§13:** display only.
+
 ## 5. One Home per KPI
 
 **Scope rule:** a KPI over the page period (the header selector) has exactly one home. The same KPI over a narrower, labelled scope — one tax year, one month, one market, one exit reason, one tag, one cohort — is a different figure and stays with its breakdown. *(Approved by the Head of UX & Design, 2026-11-16.)*
@@ -93,8 +104,8 @@ The section ignores the page's period selector (it has its own filters), and it 
 | Profit Factor | Summary | Analytics §1, §3 | §Profit Factor | `executive_metrics.profit_factor` |
 | Expectancy | Summary | Analytics §1 | §Expectancy | `executive_metrics.expectancy` |
 | Sharpe Ratio | Analytics | — | §Sharpe Ratio (incl. Lookback Window) | `executive_metrics.sharpe_ratio`; shown as "N/A" when `sharpe_method` is `insufficient_data` (the server then sends 0.0) |
-| Max Drawdown | Analytics | — | §Max Drawdown | `executive_metrics.max_drawdown` |
-| Recovery Factor | Analytics | — | §Recovery Factor | `executive_metrics.recovery_factor` |
+| Max Drawdown | Analytics | — | §Max Drawdown | `executive_metrics.max_drawdown`; `null` with fewer than 2 snapshots in the period, shown as "Not enough history yet" *(v1.8, ST-17)* |
+| Recovery Factor | Analytics | — | §Recovery Factor | `executive_metrics.recovery_factor`; `null` and wording as Max Drawdown *(v1.8)* |
 | Time Underwater | Analytics | — | §Days Underwater | `advanced_metrics.days_underwater`, `portfolio_peak_equity` |
 | Risk/Reward Ratio | Analytics | — | §Risk/Reward Ratio | `executive_metrics.risk_reward_ratio` |
 | Win / Loss Streak | Analytics | — | §Win Streak / Loss Streak | `advanced_metrics.win_streak`, `loss_streak` |
@@ -138,8 +149,8 @@ The Analytics section's charts and tables also group the server's `trades_for_ch
 ## 6. States
 
 - **Page loading:** the header and section index render at once; each section shows its own loading state.
-- **Summary / Analytics, too few trades (v1.2, BLG-FE-300):** when the period has fewer than `min_trades_for_analytics` closed trades (server `summary.has_enough_data: false`; the minimum shown is `summary.min_required`), Summary still shows **Total P&L, Win Rate and Total Trades** from `summary` — a sum, a percentage and a count, which the server returns for every period (`analytics_endpoints.md` v2.5.2). Profit Factor, Expectancy, the Portfolio Growth chart and Key Insights are replaced by the existing "Not enough trades" state (with "Enter Your First Position"), and Analytics shows the same state. Reports and Compliance are unaffected. *Product Owner decision, 2026-11-16 (the user, in session), from the PR #2261 review: the old Reports Performance tab had no minimum, and a quiet month must still answer "how did I do?".*
-- **No closed trades at all (zero in the period):** Summary shows only the empty state — no cards, so no "0.0%" win rate is shown for a period with no trades; the Reports tabs show their existing empty states (`reports.md` §Empty State).
+- **Summary / Analytics, too few trades (v1.2, BLG-FE-300):** when the period has fewer than `min_trades_for_analytics` closed trades (server `summary.has_enough_data: false`; the minimum shown is `summary.min_required`), Summary still shows **Total P&L, Win Rate and Total Trades** from `summary` — a sum, a percentage and a count, which the server returns for every period (`analytics_endpoints.md` v2.5.2). Profit Factor, Expectancy, the closed-trades chart and Key Insights are replaced by the existing "Not enough trades" state (with "Enter Your First Position"), and *(v1.8, ST-22, BLG-FE-301)* Analytics shows one muted line instead of repeating the block: "Not enough trades for analytics in this period." with a "See Summary" link. The Portfolio value chart (§4.2) still shows. Reports and Compliance are unaffected. *Product Owner decision, 2026-11-16 (the user, in session), from the PR #2261 review: the old Reports Performance tab had no minimum, and a quiet month must still answer "how did I do?".*
+- **No closed trades at all (zero in the period):** Summary shows the empty state and the Portfolio value chart *(v1.8)* — no cards, so no "0.0%" win rate is shown for a period with no trades; the Reports tabs show their existing empty states (`reports.md` §Empty State).
 - **Empty-state wording (v1.2):** with zero trades the block keeps "Enter Your First Position". With 1 or more trades it says how many the period has and how many analytics needs, and suggests a longer period, with no button. Win Rate's subtitle counts wins, losses and break-even trades ("xW / yL / z even"), so it adds up to Total Trades.
 - **Errors:** a failed request shows the existing error state inside its own section only; the other sections keep working. A component that already has its own error state (Arc 5, Discipline, Completion Rate, Cohort, Market Correlation) keeps it.
 
@@ -201,7 +212,7 @@ The trade report table (`ReportViews.js`) and Tag Performance (Count, Win rate, 
 
 **Design source:** `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md` §3 (approved 2026-12-17). Rule recorded in `design_system.md` §Accessibility in-story.
 
-Charts on this page: Portfolio growth; Underwater equity curve; the four Time-based analysis charts; R-multiple analysis; R-multiple distribution; Win rate by month (the Monthly heatmap is an HTML grid with text in each cell, out of scope).
+Charts on this page: Portfolio value *(v1.8)*; Closed-trade profit over time *(v1.8; was Portfolio growth)*; Underwater equity curve; the four Time-based analysis charts; R-multiple analysis; R-multiple distribution; Win rate by month (the Monthly heatmap is an HTML grid with text in each cell, out of scope).
 
 - **Name:** each chart's accessible name is its visible card title (`title`, or `aria-labelledby` on the wrapper).
 - **Summary:** one sentence, "{What} from {start} to {end}: {headline}.", computed from the data the chart draws, formatted as the tooltip formats it. No description while the chart is loading, empty or in error; the existing state text is the alternative.
@@ -214,6 +225,7 @@ Charts on this page: Portfolio growth; Underwater equity curve; the four Time-ba
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.8 | 2026-12-31 | v9.23 design gate: portfolio value chart; no-history wording; one empty block; heading levels; period-independent compliance section; 7-date window. Design sources: `docs/design/2026-12-31__release-v9.23/portfolio-history/decision_record.md`, `docs/design/2026-12-31__release-v9.23/performance-page/decision_record.md`, `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.7 | 2026-12-17 | v9.20 design gate — ST-01 (BLG-FE-345): §Keyboard Sorting. ST-03 (BLG-FE-350): §Chart Text Alternatives (collapsed "Show data", Product Owner decision 2026-12-17). ST-04 (BLG-FE-357): §320 px Reflow. Design sources: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md`, `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.6 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102) build: §5.1a group built in the Performance Summary card; shown only past the analytics minimum (as the card is); figures straight from `summary.us_*`. |
 | 1.5 | 2026-12-10 | ST-01 (EPIC-01, v9.19, BLG-UX-16): the tab title in §2 and PF-01 uses the product name "Momentum Trading Assistant" (Product Owner decision 2026-12-10; `navigation.md` v2.8 §Browser Tab Title). No behaviour change. |

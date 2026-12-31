@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.14
-**Last Updated:** 2026-12-29 (v9.22 design gate — §Month-End Exit Badge matches the app; "Plan this" beside the watchlist banner); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Market Status Bar states the unknown-regime text itself); prior — 2026-12-17 (ST-04, EPIC-01, v9.20, BLG-FE-357 — §320 px Reflow names "Plan this", which stacks between the two buttons); prior history retained — see prior entries in version control
+**Version:** 0.15
+**Last Updated:** 2026-12-31 (v9.23 design gate — header names the signals' own month; old-signals badge; muted resolved cards; market filter width); prior — 2026-12-29 (v9.22 design gate — §Month-End Exit Badge matches the app; "Plan this" beside the watchlist banner); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — §Market Status Bar states the unknown-regime text itself); prior history retained — see prior entries in version control
 **Design Source (v0.14 additions):** docs/design/2026-12-29__release-v9.22/colour-and-labels/decision_record.md, docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md
 **Design Source (v0.9 Plan this):** docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v0.7 market status bar):** docs/design/2026-10-29__release-v9.14/market-regime-unknown/decision_record.md, docs/design/2026-10-29__release-v9.14/fx-rate-source-indicator/decision_record.md
@@ -67,6 +67,16 @@ Three controls are displayed above the signals table in an inline row.
 - A loading indicator is shown while the fetch is in progress
 - The signals table updates in place when the response arrives
 - All controls remain interactive during fetch; a second change during an in-flight request cancels the prior debounce and issues a fresh request after the new debounce period
+
+---
+
+## Signals Header
+
+*Added v0.15 (ST-08, BLG-FE-389). Design source: `docs/design/2026-12-31__release-v9.23/dashboard-and-signals/decision_record.md` §4.*
+
+- "Signals for {MMMM yyyy}" and "Last updated: {EEE d MMM yyyy}" both use the latest `signal_date` in `GET /signals`, not today's month. No time is shown, because none is stored.
+- **Old signals:** when that date is more than **4 calendar days** old, an amber badge reads "Old signals: latest from {d MMM yyyy}" (`data-testid="signals-stale-badge"`). Signals run each weekday, so 4 days covers a long weekend. In a risk-off market a run saves no signals, so the badge states the date and claims no failure.
+- **Market filter (ST-39, BLG-FE-348):** minimum width `min-w-32`, sized to its content, so "All Markets" is not clipped with WCAG text spacing.
 
 ---
 
@@ -161,9 +171,11 @@ Behaviour unchanged from prior implementation.
 
 ### Resolved Card States (v0.10 — ST-08, BLG-FE-265)
 
+**Muted surface (v0.15, ST-40, BLG-FE-306; Product Owner decision 2026-12-31).** Entered, Already Held, Dismissed and Cannot Size cards use a flat plain surface: `bg-app-raised`, `border-app-line`, no gradient, no shadow, and a neutral rank badge. Text colours and the labelled status badge do not change, and no opacity is used. New, Watchlisted and Month-End Exit cards keep their look. The order stays by rank. Design source: `docs/design/2026-12-31__release-v9.23/dashboard-and-signals/decision_record.md` §5.
+
 Cards whose signal is not new (Entered, Already Held, Dismissed, Cannot Size, and the Month-End Exit card) are **not faded**. The labelled status badge with its icon shows the state, and only new cards show the action buttons and the sizing panel (§New Signal above). An opacity fade is not used because it takes card text and filled badges below WCAG AA 4.5:1 in the light theme (`design_system.md` §Page Colour Token Sweep rule 5); it also dimmed Month-End Exit cards, which ask the user to act. Dismissed cards stay hidden unless "Show dismissed" is on.
 
-*Ruling: Product Owner, 2026-11-17, on the Head of UX & Design recommendation (agent-mediated, PR #2262 review), extending the 2026-11-17 Trade Plans abandoned-row ruling. An AA-safe way to de-emphasise resolved cards (muted surface, or new-first ordering) is tracked by `BLG-FE-306`.*
+*Ruling: Product Owner, 2026-11-17, on the Head of UX & Design recommendation (agent-mediated, PR #2262 review), extending the 2026-11-17 Trade Plans abandoned-row ruling. The muted surface above is the AA-safe de-emphasis that ruling asked for.*
 
 ### "Plan this" Action
 
@@ -229,6 +241,7 @@ The signal card action row (Add to Watchlist, "Plan this" when shown, Dismiss) i
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.15 | 2026-12-31 | v9.23 design gate: header names the signals' own month; old-signals badge; muted resolved cards; market filter width. Design sources: `docs/design/2026-12-31__release-v9.23/dashboard-and-signals/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.14 | 2026-12-29 | v9.22 design gate. (ST-31) §Month-End Exit Badge replaces §Signal Type Badge Styling: the shipped amber badge and its measured contrast; the two unbuilt badges removed. (ST-23) "Plan this" sits beside the watchlist banner |
 | 0.13 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): §Market Status Bar states the unknown-regime text itself. No UI change. |
 | 0.12 | 2026-12-17 | ST-04 (EPIC-01, v9.20, BLG-FE-357) build: §320 px Reflow names the "Plan this" button, which sits between Add to Watchlist and Dismiss on a new card and stacks in that order below `sm`. Tests: `tests/e2e/phone-reflow.spec.js` SC-PHR-01 (Signals). |

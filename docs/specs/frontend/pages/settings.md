@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.15
-**Last Updated:** 2026-12-23 (hotfix, BLG-FE-371 — §Number Fields added); prior — 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives for the AI spend trend chart); prior — 2026-12-10 (ST-04, EPIC-01, v9.19, BLG-UX-14 — Strategy Parameters caption and helper text drop the § references); prior history retained — see prior entries in version control
+**Version:** 1.16
+**Last Updated:** 2026-12-31 (v9.23 design gate — fee rates as percentages with limits; data download; unsaved-edits prompt); prior — 2026-12-23 (hotfix, BLG-FE-371 — §Number Fields added); prior — 2026-12-17 (v9.20 design gate — ST-03/BLG-FE-350: §Chart Text Alternatives for the AI spend trend chart); prior history retained — see prior entries in version control
 **Design Source (§1 Strategy Parameter Editability):** docs/design/2026-10-06__release-v9.10/stop-parameter-settings-presentation/decision_record.md
 **Design Source (§6a AI Spend Trend Chart):** docs/design/2026-07-24__release-v7.8/ai-spend-trend-chart/ux_spec.md
 **Design Source (§6 AI Usage & Costs):** docs/design/2026-07-20__release-v7.6/consolidated-ai-cost-view/ux_spec.md (v1.1 addendum)
@@ -141,15 +141,17 @@ These fields define the fee assumptions used in Trade Entry and Exit previews.
   - Type: number, step `0.01`
   - Default: `0`
 
-- **UK Stamp Duty Rate**
-  - Type: number, step `0.001`
-  - Default: `0.005` (0.5%)
-  - Helper text: "Default: 0.005 (0.5%)"
+- **UK Stamp Duty (%)** *(v1.16, ST-04, BLG-FE-388; was "UK Stamp Duty Rate", a fraction)*
+  - Type: number, step `0.01`
+  - Default: `0.5`
+  - Helper text: "Default: 0.5%"
 
-- **US FX Fee Rate**
-  - Type: number, step `0.0001`
-  - Default: `0.0015` (0.15%)
-  - Helper text: "Default: 0.0015 (0.15%)"
+- **US FX Fee (%)** *(v1.16; was "US FX Fee Rate", a fraction)*
+  - Type: number, step `0.01`
+  - Default: `0.15`
+  - Helper text: "Default: 0.15%"
+
+**Limits for both (v1.16; Product Owner decision 2026-12-31):** 0, or 0.01% to 2%. Anything else is refused with "Enter 0, or a rate from 0.01% to 2%." The API stores and accepts fractions (0, or 0.0001 to 0.02). A stored rate outside the limits still shows, and blocks Save until it is corrected. Design source: `docs/design/2026-12-31__release-v9.23/trade-costs/decision_record.md`.
 
 > Fee changes apply to new transactions only. Existing trade history is not recalculated.
 
@@ -288,6 +290,7 @@ Every settings write appends a change-log row (field, old value, new value, time
 - **Placement:** in the save bar, left of the Save button. On narrow screens it wraps above the button, full width. `text-xs text-slate-600 dark:text-slate-400`, `data-testid="settings-last-change"`.
 - **Format:** "Last change: {Field label} {old} → {new} · {d MMM yyyy, HH:mm} · {source}". Values use the canonical number format (`design_system.md` §Number and Currency Formatting). The time is the viewer's local time.
 - **Several fields in one save:** "Last change: {first field label} {old} → {new} and {n} more · {time} · {source}". The full list is in a `title` tooltip.
+- **Fee rates (v1.16):** the two fee fields use the labels above and show percentages ("0.15%"), not the stored fractions.
 - **Source labels:** `settings_page` → "Settings page"; any other source → "API".
 - **Empty:** "No changes recorded yet."
 - **After a save,** the line updates from the refetched settings. Nothing is computed client-side.
@@ -344,10 +347,32 @@ Charts on this page: AI spend trend (§6a).
 
 ---
 
+## Your Data
+
+*Added v1.16 (ST-33, BLG-FEAT-104). Design source: `docs/design/2026-12-31__release-v9.23/data-download/decision_record.md` §1.*
+
+The last section on the page. Text: "Download a copy of your trading records as a zip of CSV files." Button: "Download all my data" (secondary, `data-testid="download-all-data"`). It is not part of Save.
+
+- **Running:** "Preparing…", disabled. **Failure:** "The download failed. Please try again." (`role="alert"`).
+- **File:** `trading-data-{YYYY-MM-DD}.zip` (UTC date), with one CSV per record type and `manifest.json` (export time, schema version, row counts). A type with no rows has a file with headings only.
+- **Record types:** positions, closed trades, trade plans, journal notes and reflections, red-flag events, cash transactions, portfolio snapshots, stock splits, signals, watchlist, and settings with their change log.
+- **Never included:** keys, tokens, API and AI call logs, caches and job records.
+
+---
+
+## Unsaved Edits
+
+*Added v1.16 (ST-41, BLG-FE-337). Design source: `docs/design/2026-12-31__release-v9.23/data-download/decision_record.md` §2.*
+
+Leaving the page with unsaved edits opens a dialog: "Leave without saving?", "Your changes to Settings haven't been saved.", buttons **Stay** (focused first; Escape does the same) and **Leave**. It covers in-app links, sidebar items, palette choices and keyboard shortcuts. Closing or reloading the tab uses the browser's own prompt. **Limit:** the browser's Back and Forward buttons do not ask. Edits put back to the saved values do not count.
+
+---
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.16 | 2026-12-31 | v9.23 design gate: fee rates as percentages with limits; data download; unsaved-edits prompt. Design sources: `docs/design/2026-12-31__release-v9.23/trade-costs/decision_record.md`, `docs/design/2026-12-31__release-v9.23/data-download/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.15 | 2026-12-23 | Hotfix (BLG-FE-371), user direction: §Number Fields. A number stays as typed until Save, and an empty one is not saved. |
 | 1.14 | 2026-12-17 | v9.20 design gate — ST-03 (BLG-FE-350): §Chart Text Alternatives. Design source: `docs/design/2026-12-17__release-v9.20/chart-text-alternatives/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.13 | 2026-12-10 | ST-04 (EPIC-01, v9.19, BLG-UX-14): Strategy Parameters caption and helper text drop the § references. Rule: `glossary.md` §UI Labels "Strategy-rule references" (§ only in tooltips). |
