@@ -57,6 +57,15 @@ Commits: ST-38 `8a0245932` and `c035f8aa0` (findings); ST-50 `a01b787ef`; ST-56 
 - Date: 2026-12-29
 - Comments: Approved at `509afa5be` on condition that ST-38 is regraded, which is done. Its other findings are fixed in `0642b830b` (ID check, two tests); the idle connection count is noted in §56.5 for the pooler check. Story-level rulings and strategy confirmations are cleared (notes above). Post-merge: BLG-BE-257 (ST-38 production timings and pooler check), BLG-BE-255 (ST-39), BLG-SPEC-247 and `DEL-20261229-03` (ST-55). CI Pytest 52636824900 passed at `c035f8aa0`; the run on the final head is on the pull request.
 
+## Post-Merge Checks
+
+Checked on staging on 2026-12-31, after the nightly run of 03:44 UTC. The Sprint Execution Engine read the stored rows with one read-only query; the user ran the briefing and the chat and pasted both answers in session.
+
+- **Stored figures:** for all 5 open positions (BARC.L, LGEN.L, VZ, CSCO in grace, PEP), `pnl` and `pnl_pct` match the stored price by the Positions page's formula. The rate the job used is not stored; the three US figures agree with one rate of about 1.27.
+- **ST-39 AC 2: met.** The briefing gave +95.3%, +24.9%, +10.1%, -1.2% and -10.5%, against 95.31, 24.86, 10.11, -1.19 and -10.46 stored.
+- **ST-39 AC 3: met.** The chat named BARC.L as the biggest position by P&L, at £2,402, against £2,401.80 stored.
+- **Limit:** the match to the Positions page is by its formula at the stored price. The page itself was not opened, because it uses live prices.
+
 ## Merge Gate Confirmations
 
 - **QA sign-off and PO acceptance:** confirmed by merge — sachiv1984 (the user, who holds both roles), 2026-12-30T08:04:44Z, merge commit `b09ba7590`
