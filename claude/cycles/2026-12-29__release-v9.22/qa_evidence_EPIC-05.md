@@ -47,6 +47,13 @@ Last Updated: 2026-12-30
 - Date: 2026-12-30
 - Comments: Approved at `38be294d4`: CI run 52760283880 passed, including the ST-75 Postgres tests; the ST-67 and ST-71 tests were re-run locally and pass. Accepted as recorded, not re-checked: the ST-66 production dry run, the pull-request-only commits, the live package scan and the owner's in-session answers. The two conditions are met: Edge Worker Tests run 52761690243 (ST-71) and the pull request's Secret Scan jobs (ST-67) passed. Post-merge: BLG-OPS-243 (ST-66), BLG-OPS-247 (ST-75).
 
+## Post-Merge Checks
+
+Read from GitHub on 2026-12-31 by the Sprint Execution Engine, at sprint close.
+
+- **ST-66 AC 1: open.** The alert half is met (row above). No scheduled run has appeared yet; the first was due on 2026-12-31 at 06:25 UTC, and GitHub often starts scheduled runs late (BLG-OPS-243).
+- **ST-75 AC 4: met.** The production clean-up of 2026-12-30 21:46 UTC (run 52845791790) returned `ai_output_boundary_samples_rows_deleted: 0` and an empty `possible_silent_failure`, so the purge is live before 2027-03-24 (BLG-OPS-247).
+
 ## Merge Gate Confirmations
 
 - **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2643 at head `2cf6ef32f`; recorded in PR comment 8223017067

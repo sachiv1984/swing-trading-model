@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-30 (session — 3 new items added: BLG-AI-55, BLG-FE-383, BLG-FE-384); prior — 2026-12-30 (session — 1 new item added: BLG-QA-302; BLG-GOV-382 targeted to v9.23); prior — 2026-12-30 (session — 2 new items added: BLG-OPS-252, BLG-SEC-56); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (sprint close `2026-12-29__release-v9.22` — 12 met items marked complete, 18 post-merge trackers noted); prior — 2026-12-30 (session — 3 new items added: BLG-AI-55, BLG-FE-383, BLG-FE-384); prior — 2026-12-30 (session — 1 new item added: BLG-QA-302; BLG-GOV-382 targeted to v9.23); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2409,6 +2409,7 @@ The trading-change check in `backend/services/ai_service.py` is shared by the jo
 ---
 
 ### BLG-AI-46 — Have the chat report a rule-based exit as what the rule says, not as its own advice
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-78, EPIC-06) shipped AC 1 and AC 3. Still open: AC 2, the answer on production.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** AI Compliance / Correctness
@@ -2685,6 +2686,7 @@ ST-24's `get_monthly_pnl_by_exit_reason()` (`backend/database.py`) opens its own
 ---
 
 ### BLG-GOV-403 — Wire the spec debt aging report into Release Planning §1.1 or `groom backlog`
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-113, EPIC-08) shipped AC 1. Still open: AC 2, the next Release Planning run.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance Process
@@ -2799,6 +2801,7 @@ The Trail Stop modal footnote in `src/pages/Positions.js` describes only the pro
 ---
 
 ### BLG-BE-203 — Move strategy v1.17 and v1.20 effective dates to their deploy dates
+**✅ COMPLETE — 2026-12-30 (`2026-12-29__release-v9.22`, ST-50, EPIC-03, PR #2640, merge `b09ba7590`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Backend Engineering / Strategy Records
@@ -3150,6 +3153,7 @@ A code audit of every `anthropic.Anthropic` call site finds six live endpoints u
 ---
 
 ### BLG-QA-252 — Unit-test the detect-code-changes action's fail-safe paths
+**✅ COMPLETE — 2026-12-31 (`2026-12-29__release-v9.22`, ST-62, EPIC-04, PR #2639, merge `c4ae187f8`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** QA / CI Tooling
@@ -3535,6 +3539,7 @@ ST-16 (v9.16) lets a US position with a NULL `fill_price` and a NULL `fx_rate` e
 ---
 
 ### BLG-BE-210 — Record or correct US lifecycle-state history written from v9.12 to v9.16
+**✅ COMPLETE — 2026-12-30 (`2026-12-29__release-v9.22`, ST-53, EPIC-03, PR #2640, merge `b09ba7590`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Backend Engineering / Data Integrity
@@ -3556,6 +3561,7 @@ From `cc7774e9` (v9.12 ST-13, 2026-10-13) until ST-17 (v9.16) deploys, `GET /pos
 ---
 
 ### BLG-QA-257 — Confirm on staging that US lifecycle badges and View Trail show correctly after ST-17
+**✅ COMPLETE — 2026-12-30 (`2026-12-29__release-v9.22`, ST-90, EPIC-07, PR #2645, merge `1bdbf6a8b`): every acceptance criterion is met (`qa_evidence_EPIC-07.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** QA / Staging Verification
@@ -3762,6 +3768,7 @@ ST-09's light-theme axe scan of Trade History found dark-only regions outside th
 ---
 
 ### BLG-QA-258 — Run the Arc 2 protocol's backend write-through checks on staging once
+**✅ COMPLETE — 2026-12-30 (`2026-12-29__release-v9.22`, ST-91, EPIC-07, PR #2645, merge `1bdbf6a8b`): every acceptance criterion is met (`qa_evidence_EPIC-07.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** QA / Test Automation
@@ -4849,6 +4856,7 @@ The app is a GitHub Pages project site at `sachiv1984.github.io/swing-trading-mo
 ---
 
 ### BLG-GOV-425 — Measure per-story ceremony and reserve sprint capacity for it
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-101, EPIC-08) shipped the measuring script and the reserve rule. Still open: AC 1 (v9.22 figure) and AC 2 (next `sprint_capacity.md`).*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance / Capacity
@@ -4871,6 +4879,7 @@ The governance overhead audit found that 58% of commits change only process file
 ---
 
 ### BLG-GOV-426 — Write each story's routine records in one commit
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-102, EPIC-08) shipped AC 1. Still open: AC 2, the first release after the change.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance / Process efficiency
@@ -4893,6 +4902,7 @@ Sprint Execution writes `execution_state.json` persistence, the merge-gate recor
 ---
 
 ### BLG-GOV-427 — Apply non-urgent governance prompt patches in one batch at post-ship closure
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-103, EPIC-08) shipped AC 1. Still open: AC 2, the first full release after the change.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance / Process efficiency
@@ -5025,6 +5035,7 @@ With `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHAT_ID` unset, Notification Preferences 
 ---
 
 ### BLG-QA-273 — Track escaped defects per release as a quality trend
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-95, EPIC-07) shipped the v9.13 to v9.21 rows. Still open: the v9.22 row, at post-ship closure.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** QA / Quality metric
@@ -5795,6 +5806,7 @@ The expanded row's "Not known (no entry check recorded)" (`trade_history.md` §R
 ---
 
 ### BLG-GOV-434 — Align Sprint Planning's execution_state.json ownership rule with the sprint-start commit on main
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-108, EPIC-08) shipped AC 1. Still open: AC 2, the next sealed `sprint_backlog.md`.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance Process
@@ -5818,6 +5830,7 @@ The expanded row's "Not known (no entry check recorded)" (`trade_history.md` §R
 ---
 
 ### BLG-GOV-436 — QA evidence template: make the row-concision part of the 30% saving enforceable
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-105, EPIC-08) shipped AC 1 and AC 3. Still open: AC 2, log size in the next release.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance Process
@@ -6087,6 +6100,7 @@ At 320 CSS px, text cut off with an ellipsis (`truncate`) cannot be read anywher
 ---
 
 ### BLG-OPS-225 — Make the visual-baseline workflow survive a modified tracked file and report the real cause
+**✅ COMPLETE — 2026-12-29 (`2026-12-29__release-v9.22`, ST-64, EPIC-04, PR #2639, merge `c4ae187f8`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Operations / CI
@@ -6489,6 +6503,7 @@ ST-28 removed the Exit Condition Breakdown caption ("Month-end rebalance exits a
 ---
 
 ### BLG-OPS-230 — Make the pinned-Python requirements check block merges
+**✅ COMPLETE — 2026-12-31 (`2026-12-29__release-v9.22`, ST-61, EPIC-04, PR #2639, merge `c4ae187f8`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Operations / CI
@@ -6631,6 +6646,7 @@ CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, published 2026-12-22, GitHub severity medi
 ---
 
 ### BLG-SPEC-247 — Align the settings table's live defaults for the fixed strategy columns
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-55, EPIC-03) shipped the defaults on staging and production. Still open: one recorded run of the drift script on each.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Spec Debt / Schema
@@ -6697,6 +6713,7 @@ The §4 baseline and the `market-data-volume-check.yml` advisory threshold were 
 ---
 
 ### BLG-OPS-242 — Confirm Render's log retention on the free plan
+**✅ COMPLETE — 2026-12-30 (`2026-12-29__release-v9.22`, ST-74, EPIC-05, PR #2643, merge `7359024c9`): every acceptance criterion is met (`qa_evidence_EPIC-05.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Operations / Data Lifecycle
@@ -6926,6 +6943,7 @@ The position card mentions earnings only when the date could not be fetched ("Ea
 ---
 
 ### BLG-SPEC-251 — Replace the SI-02 gate query in the roadmap with the corrected join
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-117, EPIC-08) shipped AC 1. Still open: AC 2, the next SI-02 reading.*
 **Priority:** P2 (Medium)
 **Type:** Spec Debt (correctness)
 **Owner:** Product Owner
@@ -7015,6 +7033,7 @@ The pooled Skill-Silo reading has been above 40% at all 6 recorded rebalances (9
 ---
 
 ### BLG-OPS-243 — Probe daily that production refuses a request without the access token
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-66, EPIC-05) shipped the check and its tested alert. Still open: the first scheduled daily run.*
 **Priority:** P2 (Medium)
 **Type:** Operations / Security monitoring
 **Owner:** Cybersecurity & Trust Lead; Infrastructure & Operations Owner
@@ -7119,6 +7138,7 @@ This rebalance triggered both STEP 2.4's sustained-Advisory clause (≥1 U-item)
 ---
 
 ### BLG-OPS-245 — Keep the scheduled trading jobs running within the private repository's CI allowance
+**✅ COMPLETE — 2026-12-31 (`2026-12-29__release-v9.22`, ST-57, EPIC-04, PR #2639, merge `c4ae187f8`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P1 (High)
 **Type:** Operations / CI
 **Owner:** Infrastructure & Operations Owner; FinOps & Resource Architect
@@ -7344,6 +7364,7 @@ The first full run of `scripts/check_e2e_mock_schemas.py` found 264 distinct mis
 ---
 
 ### BLG-GOV-447 — Review the speed and value of every CI check at post-ship closure
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-65, EPIC-04) shipped AC 2 and AC 3. Still open: AC 1, this release's closure record.*
 **Priority:** P2 (Medium)
 **Type:** Governance / Process Improvement
 **Owner:** Head of Specs Team
@@ -7418,6 +7439,7 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 ---
 
 ### BLG-OPS-247 — Delete AI output samples after 90 days in the daily clean-up
+**✅ COMPLETE — 2026-12-31 (`2026-12-29__release-v9.22`, ST-75, EPIC-05, PR #2643, merge `7359024c9`): every acceptance criterion is met (`qa_evidence_EPIC-05.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Operations / Data Retention
@@ -7443,6 +7465,7 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 ---
 
 ### BLG-OPS-248 — Make the backend coverage report faster: reuse the base figure and cancel superseded runs
+**✅ COMPLETE — 2026-12-31 (`2026-12-29__release-v9.22`, ST-59, EPIC-04, PR #2639, merge `c4ae187f8`): every acceptance criterion is met (`qa_evidence_EPIC-04.md`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Operations / CI
@@ -7466,6 +7489,7 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 ---
 
 ### BLG-OPS-249 — Skip the Lighthouse check on pull requests that cannot change the app
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-60, EPIC-04) shipped AC 2 and the tested rule. Still open: AC 1, a pull request that skips Lighthouse.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Operations / CI
@@ -7490,6 +7514,7 @@ The §8.4 month-end check used the clock date when the job ran. `rebalance-exit.
 ---
 
 ### BLG-OPS-250 — Run the full backend test suite in parallel jobs, once per pull-request push
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-58, EPIC-04) shipped AC 1 to AC 3. Still open: AC 4, the first docs-only pull request.*
 **Priority:** P2 (Medium)
 **Type:** Operations / CI
 **Owner:** Infrastructure & Operations Owner; QA & Testing Owner
@@ -7593,6 +7618,7 @@ Recurring duties (key audits, monthly checks, quarterly reviews and re-runs) are
 ---
 
 ### BLG-AI-51 — Chat: always say when a position's stop has been breached
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-79, EPIC-06) shipped AC 1 to AC 3. Still open: AC 4, three answers about a breached position.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** AI / Correctness
@@ -7643,6 +7669,7 @@ The chat also works out the gap between price and stop itself, and gets the perc
 ---
 
 ### BLG-BE-255 — Keep stored P&L in step with the price in the nightly job
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-39, EPIC-03) shipped AC 1. Still open: AC 2 and AC 3, read on staging after a nightly run.*
 **Priority:** P2 (Medium) (raised from P3 on 2026-12-29 by the user: the wrong figure shows in both the chat and the briefing)
 **Type:** Backend / Data correctness
 **Owner:** Backend Engineering Lead
@@ -7878,6 +7905,7 @@ On staging on 2026-12-29 the monthly P&L summary for 2025/26, which ended on 5 A
 ---
 
 ### BLG-AI-53 — Stop "Improve with AI" describing the planned entry as a breakout level
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-81, EPIC-06) shipped AC 1. Still open: AC 2, 10 drafts on staging (go-ahead given 2026-12-30).*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** AI / Correctness
@@ -7947,6 +7975,7 @@ Some direct advice to change a stop still passes the §13.2 check that the chat,
 ---
 
 ### BLG-BE-257 — Find and fix the slow data loading on staging and the live app
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-38, EPIC-03) shipped AC 2, AC 3 and the staging half of AC 1. Still open: the production step timings in AC 1.*
 **Priority:** P2 (Medium)
 **Type:** Backend / Performance
 **Owner:** Head of Engineering; Infrastructure & Operations Owner
@@ -8042,6 +8071,7 @@ Nobody knows when the Alpaca key was last rotated, so its next due date (2027-07
 ---
 
 ### BLG-BE-258 — Make the System Status endpoint test safe to run and its result meaningful
+**✅ COMPLETE — 2026-12-30 (`2026-12-29__release-v9.22`, ST-40, EPIC-03, PR #2640, merge `b09ba7590`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`).**
 **Priority:** P2 (Medium)
 **Type:** Backend / QA tooling
 **Owner:** Head of Engineering; Director of Quality

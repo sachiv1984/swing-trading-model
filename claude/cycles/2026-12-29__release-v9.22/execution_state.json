@@ -5,8 +5,8 @@
   "backlog_slice_addendum": "claude/cycles/2026-12-29__release-v9.22/stage4_backlog_slice_addendum.md",
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
-  "status": "Running",
-  "last_updated_utc": "2026-12-31T07:56:56Z",
+  "status": "Sealed",
+  "last_updated_utc": "2026-12-31T08:04:51Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -492,7 +492,7 @@
         "tests/e2e/watchlist.spec.js",
         "tests/e2e/whats-new-panel.spec.js",
         "tests/test_monthly_pnl_narrative.py",
-        "tests/test_page_colour_tokens.py",
+        "src/lib/pageColourTokens.test.js",
         "tests/test_research_signal_lookup.py"
       ],
       "stories": {
@@ -3239,8 +3239,12 @@
     "2026-12-30T09:44:15Z: EPIC-01: CI green at 45554eb5e (Playwright run 52722815416, CI Pytest run 52722815275).",
     "EPIC-01: orphaned post-merge commit check run 2026-12-30 after PR #2641 merged; none found.",
     "2026-12-30T14:29:28Z: EPIC-06 started on main 2eb1ba227. EPIC-05: orphaned post-merge commit check after PR #2643 merged; none found.",
-    "2026-12-30T18:07:20Z: EPIC-08 started on main 46b91fa21. EPIC-07: orphaned post-merge commit check after PR #2645 merged; none found."
+    "2026-12-30T18:07:20Z: EPIC-08 started on main 46b91fa21. EPIC-07: orphaned post-merge commit check after PR #2645 merged; none found.",
+    "2026-12-31T08:03:17Z: EPIC-08: orphaned post-merge commit check after PR #2646 merged; none found.",
+    "2026-12-31T08:03:17Z: Sprint close. All 8 PRs confirmed MERGED; no orphaned commit on any EPIC branch; all 167 spec_references resolve; 120 stories in the slice, the backlog and this file agree.",
+    "2026-12-31T08:03:17Z: EPIC-02 test_scenarios: tests/test_page_colour_tokens.py corrected to src/lib/pageColourTokens.test.js, which replaced it in EPIC-07 (ST-94, 6152e956b).",
+    "2026-12-31T08:03:17Z: DEL-20261231-01 added for six in-session rulings (ST-44, ST-53, ST-54, ST-60, ST-69, ST-76) that were recorded in this file but not in delegation_log.md."
   ],
-  "sealed": false,
-  "sealed_utc": null
+  "sealed": true,
+  "sealed_utc": "2026-12-31T08:04:51Z"
 }

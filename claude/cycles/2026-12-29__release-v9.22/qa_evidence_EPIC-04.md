@@ -48,6 +48,20 @@ Last Updated: 2026-12-29
 - Date: 2026-12-29
 - Comments: Approved at `53c239d61` after one blocked round: the ST-61 Python version defect is fixed, and CI Pytest run 52610845191 passed all 6,306 tests. Post-merge ACs are tracked by BLG-OPS-245 (ST-57), BLG-OPS-250 (ST-58), BLG-OPS-248 (ST-59), BLG-OPS-249 (ST-60), BLG-OPS-230 (ST-61), BLG-QA-252 (ST-62) and BLG-GOV-447 (ST-65). Before merge, record from this PR a green requirements-check run (ST-61), and a cancelled superseded run and the coverage comment (ST-59).
 
+## Post-Merge Checks
+
+Read from GitHub on 2026-12-31 by the Sprint Execution Engine, at sprint close.
+
+- **ST-57 AC 2: met.** The first scheduled visibility check on `main` ran on 2026-12-30 (run 52756573561) and reported the repository as public (BLG-OPS-245).
+- **ST-58 AC 2: met.** Phase B took under 300s in 19 of the 20 completed pull-request runs since 2026-12-29 21:11 UTC, including many in a row (178s to 266s; the exception took 326s, run 52640339445). The whole workflow, with waiting for a runner, took over 300s in 7 of those 20 runs (304s to 397s).
+- **ST-58 AC 3: met.** The final Phase B check is required on `main` (read back today), and a failing part fails it (run 52607357422).
+- **ST-58 AC 4: open.** No docs-only pull request has been opened since the change (BLG-OPS-250).
+- **ST-59 AC 1: met.** The comments on #2640, #2642, #2645 and #2646 show the change against a stored `main` figure, from one suite run (BLG-OPS-248).
+- **ST-60 AC 1: open.** Every pull request since the change also touched files outside the list, so all ran Lighthouse (BLG-OPS-249).
+- **ST-61 AC 1 and AC 2: met.** The check is required on `main` (read back today). #2646 changed no requirements file and got a passing check (run 52818599686). As with every required check, an administrator can still override it (BLG-OPS-230).
+- **ST-62 AC 2: met.** On `main`, the push of merge `ffe9e1fa7` ran all three Phase B parts (run 52927153986), and the records-only push `f97c16aa0` skipped them (run 52927316994) (BLG-QA-252).
+- **ST-65 AC 1: open.** Due at this release's post-ship closure (BLG-GOV-447).
+
 ## Merge Gate Confirmations
 
 - **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-29 for PR #2639 at head `1b6b1fd30`; recorded at 21:39 UTC in PR comment 8200728643

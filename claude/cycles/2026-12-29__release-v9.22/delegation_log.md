@@ -1,7 +1,7 @@
 Owner: PMO Lead
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2026-12-29
+Last Updated: 2026-12-31
 
 # Delegation Log — 2026-12-29__release-v9.22
 
@@ -214,3 +214,17 @@ Last Updated: 2026-12-29
 - **Spec reference:** `roadmap_prompt.md` STEP 7.1; `roadmap_prompt_appendix.md` Part B §STEP 7.1
 - **Unblock criteria:** a dated ruling, recorded before the text is changed.
 - **Status:** Unblocked in-session. Ruled 2026-12-30: key on direction, with a 60% limit. The 40% alert stays. The mandatory clause fires after 3 consecutive readings above 40% that each fail to fall by at least 1 point, or after 3 consecutive readings above 60%
+
+## DEL-20261231-01
+
+- **ST Item:** ST-44, ST-53, ST-54, ST-60, ST-69, ST-76 — in-story rulings that were given in session but not logged here at the time
+- **EPIC:** EPIC-03 (ST-44, ST-53, ST-54); EPIC-04 (ST-60); EPIC-05 (ST-69, ST-76)
+- **Classification:** delegated_decision
+- **Assigned to:** the user, as the owner named for each ruling below
+- **GitHub Issue:** each story's own issue (`execution_state.json`)
+- **Branch:** the EPIC-03, EPIC-04 and EPIC-05 branches
+- **Delegated at:** 2026-12-29 (ST-44, ST-53, ST-54, ST-60) and 2026-12-30 (ST-69, ST-76); times not recorded. This entry was written at sprint close, 2026-12-31T08:03:17Z
+- **What is needed:** the ruling that each story's sealed plan asks for before the build.
+- **Spec reference:** `sprint_backlog.md`, Outstanding Actions at Planning Seal, "In-story rulings before build"
+- **Unblock criteria:** a dated ruling recorded in `execution_state.json`.
+- **Status:** Unblocked in-session. ST-44 (Strategy Rules & System Intent Owner): an unknown regime counts as a violation. ST-53 (Data Model & Domain Schema Owner): document the window. ST-54 (same owner): the plan's planned entry only, no signal fallback. ST-60 (Director of Quality): agreed, with conditions. ST-69 (Cybersecurity & Trust Lead): 12 months, and at once on suspected compromise. ST-76 (FinOps & Resource Architect; Product Owner): signal generation is its own area
