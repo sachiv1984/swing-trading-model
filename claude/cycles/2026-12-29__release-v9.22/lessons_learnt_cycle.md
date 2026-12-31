@@ -55,3 +55,31 @@ Items: 4
 | 4 | The Product Owner's 12 new priorities (ST-118, `BLG-GOV-428`) are not yet in the items | Write them at the next rebalance, or by an edit that the Product Owner directs | Roadmap |
 
 ---
+
+## Phase 4
+
+**Phase:** Delivery Verification
+**Cycle:** 2026-12-29__release-v9.22
+**Section anchor:** `## Phase 4` (stable — cycle_id in field above, not in header)
+**Filed:** 2026-12-31
+**Reviewed by:** PMO Lead
+**Invocation context:** invoking_routine `delivery_verification_prompt.md` (STEP 8.5); cycle_id `2026-12-29__release-v9.22`; phase Phase 4; prior_cycle_id `2026-12-22__release-v9.21`.
+**Prior cycle checked:** 2026-12-22__release-v9.21 (`lessons_learnt_cycle.md` `## Phase 4`). It filed 2 friction items:
+1. **`LL-v9.21-P4-01`: QA logs cite scenarios with a shortcut.** **Carried** as `BLG-QA-300` (P3, parked, not built). The EPIC-01 and EPIC-02 logs again leave files unnamed, but each cites the full-suite CI run that includes them, which that item allows.
+2. **`LL-v9.21-P4-02`: a criterion met differently was missing from the deviation list.** **Applied** by ST-99 (`BLG-GOV-450`). It held: the close record, status report and QA log agreed on ST-38. The corrections in this run are for events after the close.
+
+| friction_item | phase | type | classification | action | owner | target_date |
+|---------------|-------|------|----------------|--------|-------|-------------|
+| **No step looks at failed scheduled runs.** Two failed on `main` during the cycle. The stop health check failed on 2026-12-30 and no record mentioned it. Looking into it showed that its after-deploy trigger had been dead since 2026-12-18. The outage check, broken by ST-38, was found only after the close. Classification: Type C — Dependency Stall: A gate or pre-condition was invisible, ambiguous, or not enforced. **Blast radius:** a monitor can stop working while the cycle verifies clean. It surfaced here only because the engine listed the runs unprompted; recovery cost low (about 5 minutes to list, under 1 hour to fix). **Recurrence:** No. | Phase 4 | C | queued | **Queued patch `LL-v9.22-P4-01`:** File `claude/system/delivery_verification_prompt.md`, STEP 6.5. Add after the planned set: "**Failed runs:** list every failed run on `main` since the cycle's first merge (`gh run list --branch main --status failure`). For each, record the cause and its fix or backlog item in §7. A run with no recorded cause is an open item." Queue row: No, this routine may not write there. | Head of Specs Team | Post-ship closure `2026-12-29__release-v9.22` STEP 8 |
+| **No rule for a planned post-merge criterion that is run and fails.** STEP 2.1 (LL-v9.13-P3-03) treats such a criterion as an outstanding item, not a deviation. That fits one still waiting, not ST-81 AC 2, which was run and not met. The engine entered it as a deviation and asked the user for the severity. Classification: Type C — Dependency Stall: A gate or pre-condition was invisible, ambiguous, or not enforced. **Blast radius:** read literally, the rule would list a failed check as merely "open", and the status could have been too favourable. Recovery cost low (one question). **Recurrence:** Recurrence (scope gap of `LL-v9.13-P3-03`). | Phase 4 | C | queued | **Queued patch `LL-v9.22-P4-02`:** File `claude/system/delivery_verification_prompt.md`, STEP 2.1, "Seal-marked post-merge ACs". Add: "If the check was run before this verification and not met, it is a deviation: enter it in the Deviation Register. Propose the tracking item's priority as its severity, and have the Director of Quality confirm it." Queue row: No, this routine may not write there. | Head of Specs Team | Post-ship closure `2026-12-29__release-v9.22` STEP 8 |
+
+**What worked well:**
+- Every preflight gate passed first time, and all four open P2s already had their acceptance.
+- Five post-merge trackers were met and marked complete on the day of the close, before this run.
+- The `Production-only ACs` table, used for the first time, told the engine which extra checks to run.
+
+**Recurrence Notes:**
+- Item 2 is the first scope gap found in `LL-v9.13-P3-03`. No mechanism has recurred often enough to escalate.
+- Severity calls were not contested. The user gave both §9 sign-offs in one step.
+
+**Recurrence Escalations (Phase 4):** None.
