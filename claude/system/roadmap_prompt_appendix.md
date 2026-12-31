@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.5
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — STEP 9 writes the two history rows; the effort-weighted script takes `--window`); prior — 2026-11-23 (sprint execution `2026-11-18__release-v9.18` ST-23, BLG-GOV-421 — Part A STEP 11.2 action-now step runs the staged size budget check); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103, ST-119: STEP 11.2 queues batchable patches; ruling on the 40% Skill-Silo ceiling); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — STEP 9 writes the two history rows; the effort-weighted script takes `--window`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -103,7 +103,7 @@ Terminal block (machine-readable, at end of file):
 #### 11.2 Prompt Change Classification
 
 Every process patch classified as:
-- **Action-now:** Head of Specs Team explicit confirmation required → apply patch → version bump → update `Last Updated` → record in `prompt_change_log.md` → stage it and run `python3 scripts/check_prompt_size_budget.py --staged` before committing; if it fails, apply `shared_standards.md` §11's headroom rule in the same commit (core §4 write scope, ST-23).
+- **Action-now** (urgent patches only; queue a batchable one in `claude/system/prompt_patch_queue.md`, `shared_standards.md` §11)**:** Head of Specs Team explicit confirmation required → apply patch → version bump → update `Last Updated` → record in `prompt_change_log.md` → stage it and run `python3 scripts/check_prompt_size_budget.py --staged` before committing; if it fails, apply `shared_standards.md` §11's headroom rule in the same commit (core §4 write scope, ST-23).
 - **Defer:** must name exact file path, exact section, exact one-sentence change, named owner (role), target date. Vague defers → escalations. **Every deferred patch also files a tracking backlog item** (BLG-GOV-393): same owner and change, `Provisional-Target` = the next unplanned release, Effort with a day range; cite its ID in the patch's Target field and the Outstanding deferred patches row, so Release Planning can seat it (core STEP -1.5 "Seated patch"). **Target date must be a cycle_id or an absolute date — not a bare release version alone** (a release can ship before or after any given rebalance independent of cycle cadence). If a release version is the natural reference, also record a concrete date estimate alongside it (e.g., "v6.3 (target ships ~2026-06-28, revisit by 2026-07-01__scheduled)") so STEP -1.5's stale-release-target check has a deterministic fallback.
 
 #### 11.3 Prompt Change Log (Append-Only)
@@ -228,6 +228,12 @@ The run is complete when the STEP 12 commit succeeds with no outstanding halts. 
 **Candidate live-status cross-check (v9.7 — fixes same-session stale naming):** This closes the gap where `2026-07-27__scheduled` named `BLG-FE-128` as an advisory pull-forward candidate after that same day's earlier `groom backlog` run had already archived it as shipped v7.8 scope; the error was only caught downstream at `plan release v7.9`, via an appended `[CORRECTION ...]` annotation (see `lessons_learnt.md` Friction Item 1, `2026-07-27__release-v7.9`).
 
 **Mandatory pull-forward on sustained failure (v8.3 — closes the story-shape gap identified at `2026-07-04__release-v6.6` closure and confirmed a 2nd time at `2026-07-06__scheduled`):** This closes the gap where v6.5 and v6.6 each bundled 2 nominal U-items but only 1 resolved to genuine `U` at ship in both cases (the other was audit-shaped and correctly reclassified `D`), so the "2-item correction" was never actually tested as designed.
+
+**Ruling on the 40% ceiling (2026-12-30, Head of Specs Team and Metrics Definitions & Analytics Owner, the user in session; ST-119, BLG-GOV-440, `DEL-20261230-12`): key on direction, with a 60% limit.** The six recorded readings are 91.2, 87.4, 69.6, 68.1, 60.2 and 55.6%. All are above 40% and each is lower than the one before, so the level test (`ESC-RB-20261008-01`) fired at every rebalance and could not tell an improving trend from a stuck one. In a governed system run by one developer, much of the work is governance and debt work by design.
+- The 40% ceiling stays as the alert: it still asks for one candidate.
+- The mandatory clause fires after 3 consecutive readings above 40% that are each not at least 1 point below the prior one, or after 3 consecutive readings above 60%.
+- The 60% limit keeps the clause for a share that is falling but still high. On the recorded readings the clause applied from the third (69.6%) to the fifth (60.2%) and stopped applying at the sixth (55.6%).
+- The 2.4 sustained-Advisory clause (PVR) is a separate rule and does not change.
 
 **Cross-role pairing rotation note (ST-37, EPIC-05, v9.5, BLG-GOV-322):** `claude/roadmap/workforce_capacity.md`'s "Cross-Role Pairing Rotation Note" section is informed by the accumulated §7.1/§7.2 historical pattern.
 
@@ -413,7 +419,7 @@ On 2026-10-16 (roadmap rebalance `2026-10-16__scheduled` STEP -1.5, Head of Spec
 
 ### STEP 7.1 — Mandatory pull-forward on sustained failure
 
-**Mandatory pull-forward on sustained failure (v8.3):** If the rolling 3-cycle Skill-Silo average has worsened or remained unresolved for 3 or more consecutive readings, the pull-forward recommendation becomes mandatory: the Product Owner must commit **at least 2 build-and-ship-shaped U-items** at the next release (acceptance criteria require a shipped, user-visible change; an audit/investigation-shaped story does not count even if nominally labelled user-facing — classify using the same content-based test as STEP 2.4). Full rationale and history for all four rules above: `roadmap_prompt_appendix.md` §STEP 7.1.
+**Superseded 2026-12-30 (BLG-GOV-440): the core's §7.1 clause governs.** The earlier wording: **Mandatory pull-forward on sustained failure (v8.3):** If the rolling 3-cycle Skill-Silo average has worsened or remained unresolved for 3 or more consecutive readings, the pull-forward recommendation becomes mandatory: the Product Owner must commit **at least 2 build-and-ship-shaped U-items** at the next release (acceptance criteria require a shipped, user-visible change; an audit/investigation-shaped story does not count even if nominally labelled user-facing — classify using the same content-based test as STEP 2.4). Full rationale and history for all four rules above: `roadmap_prompt_appendix.md` §STEP 7.1.
 
 ### STEP 7.1 — Optional acceleration
 

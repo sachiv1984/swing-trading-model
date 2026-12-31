@@ -4,9 +4,9 @@ name: Escalation SLA Reminder
 # lifecycle audit). shared_standards.md §16.4.1's SLA-breach advisory only fires
 # when an engine is invoked, so a breach between sessions reaches no one. This
 # job reads .claude_current_state.json.open_escalations daily and keeps a single
-# `escalation-sla` issue open while any non-terminal escalation is past
-# sla_due_utc. Same idempotent open/update/close pattern as
-# audit-cadence-reminder.yml.
+# `escalation-sla` issue open while any `Open` escalation is past sla_due_utc.
+# Only `Open` counts as overdue (shared_standards.md §4, Overdue escalations).
+# Same idempotent open/update/close pattern as audit-cadence-reminder.yml.
 
 on:
   schedule:
@@ -41,12 +41,11 @@ jobs:
           import json, os, subprocess
           from datetime import datetime, timezone
 
-          TERMINAL = {"Resolved", "Closed", "Withdrawn"}
           state = json.load(open(".claude_current_state.json"))
           now = datetime.now(timezone.utc)
           breached = []
           for esc_id, esc in (state.get("open_escalations") or {}).items():
-              if esc.get("disposition") in TERMINAL:
+              if esc.get("disposition") != "Open":
                   continue
               due = esc.get("sla_due_utc")
               if not due:

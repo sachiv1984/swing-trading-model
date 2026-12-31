@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.61 | 2026-12-30 | ST-101, ST-103, ST-106, ST-114 (v9.22, EPIC-08): STEP 8 applies the patch queue with one bump per file; STEP 3.1 case (ii) needs open escalations carried over; STEP 2 item 5b arc velocity report; STEP 6 process commit row. post_ship_closure_appendix.md v1.1: Holds the full wording of the paragraphs shortened in the core v2.61. |
 | 2.60 | 2026-12-29 | ST-65 (BLG-GOV-447, v9.22): new STEP 12.9 runs `review_ci_check_timings.py`, files an item for each sustained overrun and records a keep, change or remove decision for every pull-request check; unread timings are never a pass |
 | 2.59 | 2026-12-29 | EPIC-08 code review fix (v9.21): `claude/escalations/resolved_archive.json` joins the §5 write scope and the STEP 13 staging list, so records moved out of the state file are committed |
 | 2.58 | 2026-12-29 | ST-88 (BLG-GOV-394): new STEP 12.8 runs `compute_role_share_history.py` for the closed cycle and appends its row to `role_share_history.md`; §5 write scope and the STEP 13 `git add` list name the file. |

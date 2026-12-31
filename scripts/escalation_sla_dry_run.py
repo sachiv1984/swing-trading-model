@@ -13,11 +13,15 @@ state files, never the live `.claude_current_state.json`:
   3. Evaluates, against the copy, the literal trigger predicate of each rule
      that should fire:
        - shared_standards.md §4 SLA Breach Rule / §16.4 (`BLOCKED_SLA_BREACH`,
-         gate `SLA_BREACH`): "open for 72 hours or more without resolution"
+         gate `SLA_BREACH`): `disposition: Open`, `blocks_execution: true` and
+         open for 72 hours or more. A non-blocking one never halts (Head of
+         Specs Team and PMO Lead ruling, 2026-12-30, ST-110)
        - shared_standards.md §16.4.1 / execution_prompt.md STEP -1.2A advisory:
          `disposition: Open` and `sla_due_utc` earlier than now
        - release_planning_prompt.md STEP -1.6 (`SLA_BREACH_CARRIED`):
          `disposition: Open` and now at or past `sla_due_utc`
+     The last two and the workflow share one overdue set, `Open` past its
+     `sla_due_utc` (§4 Overdue escalations, ST-111), so they report the same IDs;
      and, for the rule that writes state, applies its writes to the copy
      (the `BLOCKED_SLA_BREACH` notice appended to the copy's escalations file,
      `blocked_sla_breached = true` in the copy's state file).
@@ -80,13 +84,10 @@ def synthetic_escalations(now):
     }
 
 
-UNRESOLVED = {"Open", "Deferred"}  # §4 "without resolution": not Resolved/Accepted Risk/Closed/Withdrawn
-
-
 def blocked_sla_breach(escs, now):
-    """§4 / §16.4: open 72h or more without resolution (any trigger type)."""
+    """§4 / §16.4: blocking, Open and raised 72h or more ago (any trigger type)."""
     return sorted(e for e, r in escs.items()
-                  if r.get("disposition") in UNRESOLVED and r.get("raised_utc")
+                  if r.get("disposition") == "Open" and r.get("blocks_execution") and r.get("raised_utc")
                   and now - _parse(r["raised_utc"]) >= timedelta(hours=72))
 
 

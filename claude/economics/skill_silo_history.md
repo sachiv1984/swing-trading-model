@@ -1,8 +1,8 @@
 **Owner:** Metrics Definitions & Analytics Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-18 (PR #2404 review — How to update names the Source default, the state-field value and the same-window warning); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-34, BLG-GOV-200 — created; 5 rebalance readings backfilled from the decision log)
+**Version:** 1.1
+**Last Updated:** 2026-12-30 (ST-119, BLG-GOV-440, v9.22 — Purpose states the new sustained-failure clause; no reading changes); prior — 2026-12-18 (PR #2404 review — How to update names the Source default, the state-field value and the same-window warning); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-34, BLG-GOV-200 — created; 5 rebalance readings backfilled from the decision log)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Created by:** ST-34 (BLG-GOV-200, EPIC-06, v9.20)
 
@@ -12,7 +12,7 @@
 
 ## Purpose
 
-`roadmap_prompt.md` STEP 7.1 (Skill-Silo Alert) takes one reading per rebalance: the governance share (G + D + P stories ÷ all stories) over the last 3 shipped cycles, by the **pooled** method (sum over sum, never a mean of per-cycle percentages; ST-42, BLG-GOV-367). Each reading is already the rolling 3-cycle figure. STEP 7.1 also needs the trend across readings: the direction from the prior reading, and how many consecutive readings sit above the 40% ceiling (the sustained-failure clause, v9.35 definition). This record keeps one row per rebalance so `scripts/skill_silo_trend.py` can report both without re-reading decision-log prose.
+`roadmap_prompt.md` STEP 7.1 (Skill-Silo Alert) takes one reading per rebalance: the governance share (G + D + P stories ÷ all stories) over the last 3 shipped cycles, by the **pooled** method (sum over sum, never a mean of per-cycle percentages; ST-42, BLG-GOV-367). Each reading is already the rolling 3-cycle figure. STEP 7.1 also needs the trend across readings: the direction from the prior reading, how many consecutive readings above the 40% ceiling have not improved by at least 1 point, and how many sit above 60% (the sustained-failure clause, ruling of 2026-12-30). This record keeps one row per rebalance so `scripts/skill_silo_trend.py` can report these without re-reading decision-log prose.
 
 **Ruling (2026-12-18, Metrics Definitions & Analytics Owner, the user in session):** the record stores pooled readings and the script reports the latest reading, its direction and the consecutive above-ceiling count. It does not average readings: three overlapping 3-cycle windows averaged would count cycles twice and break §7.1's pooled-only rule.
 

@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Governance Document (Class 6)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-85, BLG-GOV-381 — created: full wording of six parts, moved from `post_ship_closure.md`)
+**Version:** 1.1
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — full wording of four rules shortened in the core v2.61); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-85, BLG-GOV-381 — created: full wording of six parts, moved from `post_ship_closure.md`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -100,6 +100,38 @@ This check is **advisory-only** — it does not block closure. If no gap exists,
    - Surface a prominent line in the Advisory Summary naming every matched backlog item ID and its gate date.
    - Check whether a review artefact already exists for this gate date (`docs/ops/*ai*usage*review*<date>*.md` or equivalent — confirm by filename pattern, not by re-deriving the review's content). If one exists, this cluster is already resolved; do not re-flag it, and note the artefact path in the Advisory Summary instead.
    - If no artefact exists: file (or confirm already filed, do not duplicate) a `BLG-GOV-*` backlog item via the standard new-item-addition write-scope exception, owned by **Head of Specs Team; PMO Lead** (the actual review's owning authority — this step does not conduct the review), naming the overdue gate date and every downstream item blocked on it. This makes the overdue review an actionable, tracked item rather than a silent recurring miss.
+
+---
+
+## 2 Roadmap annotation boundary
+
+**Note (STEP 2 / STEP 11 boundary):** Do not write a `*RA:<release> retired — see roadmap_archive.md...*` annotation line at this step, even though prior cycles' roadmap entries show one immediately adjacent to the Current Version section. That line is written by STEP 11 (`roadmap_management_prompt.md`, invoked later in this same routine) when the item is actually archived — it does not yet exist at STEP 2. Writing it here records an archival that has not happened.
+
+---
+
+## 3.1 Remainder estimate
+
+- **Remainder estimate (LL-v9.17-Release-02, applied v9.17 post-ship closure):** for every item kept open under case (i), add a dated note directly under its `**Effort:**` field giving the estimate for the open remainder only (for example `*Remainder estimate 2026-11-17: ~0.5d (TL-09/TL-10 only), post-ship closure <cycle_id>.*`). Leave the original Effort value in place. Release Planning and `workforce_capacity.md`'s "the item's own day figure wins" rule use this note as the item's day figure.
+
+---
+
+## 3.1 Banner on a Known Deviations reference
+
+- **Banner on a Known Deviations backlog reference (LL-v9.16-Closure-01, applied v9.16 post-ship closure):** whenever this step banners an item ✅ COMPLETE without a story that fixed it (a planning-deferred item above, or a split-achievability case (ii) source item), grep `docs/` and `claude/strategy/` for the item ID. If it is the backlog reference of a Known Deviations entry that is still open, record a closure record §6 action for that spec's owner to mark the entry resolved, citing the banner. A story that fixes a deviation updates its spec in the same commit, but a banner touches only `backlog.md`, so nothing else updates the spec.
+
+---
+
+## 8 No deadline before plan release
+
+**No "before `plan release`" deadline on a deferred prompt change (LL-v9.12-Release-01):** Release Planning cannot write `claude/system/`, and no engine with that write scope runs between this closure and the next `plan release`. A deferred action that needs a governance prompt change, given a deadline of "before `plan release`", therefore arrives open and leaves open. For each such action, either apply it at this STEP 8 under the immediate-action rule, or record it in §6 with a backlog item (via `/backlog-add`) and a sprint target. Do not give it a "before `plan release`" deadline.
+
+---
+
+## Process reference and same-cycle application (earlier wording)
+
+**Process Reference:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); this prompt is the sole authority for the Post-Ship Closure Engine.
+
+**Same-cycle application (v2.32):** when a Phase 3 or Phase 4 friction item's recommended fix is unambiguous, apply it at this STEP 8. That is the default and needs no justification. Defer only when it needs design input, a named-authority decision or context only the next cycle will have. An item that says it "needs design input" already given in its own recommendation is not deferred.
 
 ---
 

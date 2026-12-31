@@ -54,8 +54,15 @@ def version_key(v: str) -> tuple[int, int]:
 
 
 def parse_velocity_table(text: str) -> dict[str, dict]:
-    """Return {version: {planned, completed, velocity}} from the history table."""
+    """Return {version: {planned, completed, velocity}} from the Velocity History section only.
+
+    Other tables in velocity_metrics.md start their rows with a version too.
+    """
     rows: dict[str, dict] = {}
+    m = re.search(r"^## Velocity History\b.*?(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        raise ValueError("no '## Velocity History' section")
+    text = m.group()
     for line in text.splitlines():
         m = _ROW.match(line)
         if m:

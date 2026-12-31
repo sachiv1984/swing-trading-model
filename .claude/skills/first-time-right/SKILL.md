@@ -11,7 +11,7 @@ Twenty-six checks (with sub-checks), each learned from a real miss in v9.17 (EPI
 
 **Apply each check to everything the change touches, not only the new code.** Moved code, reused copy, child components and every reader of a renamed page count. Most of EPIC-02's follow-ups came from applying an existing check too narrowly (EPIC-02, v9.17).
 
-The checks are judgement calls, which is why this is a skill and not a hook. The commit-gates hook only enforces that the Pass A record exists before the first code commit (Step 4).
+The checks are judgement calls, which is why this is a skill and not a hook. Two hooks only enforce that the Pass A record exists, before the first code edit and again at the commit (Step 4).
 
 ## Step 0 — Load lessons
 
@@ -129,7 +129,7 @@ For each check, write one line: **done**, **N/A** (with the reason), or **raised
 
 ## Step 4 — Record
 
-Append one line to the story's `notes` in `execution_state.json`. Pass A must be recorded **before** the first code commit:
+Append one line to the story's `notes` in `execution_state.json`. Pass A must be recorded **before** the first code edit:
 
 ```
 First-time-right: <YYYY-MM-DD> pass A — 1 done (atr_value GBP for US, traced to signal_service.py:264); 7 raised (Trade Entry ATR source → wording ruling 2026-11-13); 19 done (ticker, entry, late signal); 3,4,5,6,8,11,17,18,20 done/N/A …
@@ -137,7 +137,7 @@ First-time-right: <YYYY-MM-DD> pass A — 1 done (atr_value GBP for US, traced t
 
 Add a `pass B` line before the review request. Keep each line short. Detail belongs in the commit message or the QA evidence.
 
-`.claude/hooks/check_commit_gates.py` **blocks** a story commit on an `exec/**` branch that stages non-test `src/` or `backend/` code when that story's notes have no `First-time-right: <date> pass A — …` line (blocking since 2026-12-22; it warned before). A `pass B` line alone does not count. When the checks genuinely do not apply, record `First-time-right: <date> not applicable — <reason>` instead. The hook can only see that the line exists, not when the checks were done: write Pass A before you start building, not just before the commit.
+`.claude/hooks/check_commit_gates.py` **blocks** a story commit on an `exec/**` branch that stages non-test `src/` or `backend/` code when that story's notes have no `First-time-right: <date> pass A — …` line (blocking since 2026-12-22; it warned before). A `pass B` line alone does not count. When the checks genuinely do not apply, record `First-time-right: <date> not applicable — <reason>` instead. The same line is asked for earlier (BLG-GOV-451, v9.22): `.claude/hooks/check_first_edit.py` **blocks** the first `Edit` or `Write` to that code until every story marked `in_progress` in the branch's EPIC has it. So set the story to `in_progress` when you start it. A file changed through Bash is only caught at the commit. Neither hook can see whether the checks were really done.
 
 ## Step 5 — Report
 

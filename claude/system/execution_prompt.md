@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.108
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — item Source names the cycle; archive file in write scope); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — split into a core and `execution_prompt_appendix.md`); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-78, BLG-GOV-437 — STEP 4 names the commit and CI check for an unaccepted P1/P2); prior history retained — see prior entries in version control
+**Version:** 3.109
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-99, ST-102, ST-107, ST-110, ST-111: one records commit per story, resolved known-issue rows, overdue set from §4); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — item Source names the cycle; archive file in write scope); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — split into a core and `execution_prompt_appendix.md`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -210,7 +210,7 @@ Phase-specific note: `head_of_specs_team.md` uses `**Role:** Head of Specs Team`
 - `claude/cycles/<cycle_id>/sprint_close.md` (create at close only)
 - `claude/cycles/<cycle_id>/lessons_learnt_cycle.md` (append-only — Phase 3 section; create if absent)
 - Source files required by ST items (within repo, outside governance folders)
-- Canonical spec files (deviation documentation only — §9 Known Deviation Standard; no other spec edits permitted)
+- Canonical spec files (deviation documentation, §9 Known Deviation Standard, and marking a known-issue row resolved under step 10a; no other spec edits permitted). The same mark is permitted in a `docs/ops` record
 - `.claude_current_state.json` (status updates only, plus the `open_escalations` mirror of each `ESC-EXEC-*` record required by the ESCALATION HANDLING SUBROUTINE — LL-v9.11-P3-02)
 - `claude/backlog/backlog.md` — **new-item addition only**, and only for a genuinely out-of-scope finding surfaced mid-sprint (a defect, gap, or follow-up discovered while working an ST item that is not itself in the current sprint's scope). Permitted: appending a new `### BLG-xx` item under its correct §1–§8 type section, per the Placement Rule at the top of `backlog.md`. Not permitted: editing any existing item's content, priority, status, or `Provisional-Target`; touching the Release Slice / capacity tables; anything that amounts to a scope or re-prioritisation decision. Every item added this way must carry a `**Source:**` line naming the discovering ST/EPIC, the cycle ID and today's date, so post-ship closure and `groom backlog` can trace it back to this cycle. **ID across branches (LL-v9.18-P3-03):** before assigning a new `BLG-xx` ID, `git fetch` and take the next number above the highest used in `backlog.md` on `main` and on every open `exec/<cycle_id>/*` branch.
 - `claude/escalations/resolved_archive.json` — only through `scripts/archive_resolved_escalations.py`
@@ -401,14 +401,14 @@ Read `.claude_current_state.json`:
 
 ### -1.2A Non-Blocking SLA-Breach Advisory Surfacing (Advisory — not a hard gate)
 
-At every `run sprint` invocation (fresh or resuming), regardless of reason: read `.claude_current_state.json.open_escalations`. It holds open and deferred records only; `Resolved` ones are in `claude/escalations/resolved_archive.json`, which this step does not read. For any entry with `disposition: Open` and a `sla_due_utc` earlier than the current time:
+At every `run sprint` invocation (fresh or resuming), regardless of reason: read `.claude_current_state.json.open_escalations`. `Deferred` records are in `deferred_escalations` and `Resolved` ones in `claude/escalations/resolved_archive.json`, which this step does not read. For each overdue entry (`disposition: Open`, `sla_due_utc` passed; `shared_standards.md` §4 Overdue escalations):
 - Output an advisory notice (not a halt): `⚠ SLA-BREACHED ESCALATION (non-blocking) — <ESC-ID>: <summary> — breached <sla_due_utc>, owner <owning_authority>. Does not block this run; surfaced per shared_standards.md §16.4.1.`
 - List every such entry found — do not stop at the first.
 - Continue to STEP -1.3 regardless — this is advisory only.
 
 If no such entries found: no output, continue silently.
 
-This complements, and does not replace, `shared_standards.md §16.4`'s existing hard halt for an escalation whose own disposition requires blocking (`blocks_execution: true`) — that check still applies at every re-invocation per §16.4's own text.
+A blocking escalation (`blocks_execution: true`) open for 72 hours also halts the run, per `shared_standards.md` §4 and §16.4.
 
 ### -1.3 Sprint Backlog Sealed (Hard Gate)
 
@@ -580,7 +580,7 @@ Work through EPICs in dependency order. Within each EPIC, work through ST items 
 > **Derived constants:** if this commit hardcodes a count or total that a script or scan can derive (e.g. the `SystemStatus.js` endpoint fallback, CLAUDE.md §2), re-derive it now, and again before opening the PR if `main` has moved. `git merge` cannot see a stale literal that matches on both branches.
 
 4. Push to `exec/<cycle_id>/EPIC-xx`.
-4a. **Commit SHA record (LL-v4.8-EX-01):** Immediately after push, run `git rev-parse HEAD` to obtain the pushed commit SHA. Write it to `execution_state.json` for this ST item: `epics.<EPIC-xx>.stories.<ST-xx>.commit_sha`. For batch commits covering multiple stories, write the same SHA to all covered story entries. Do not defer this write to sprint close — an unrecorded SHA cannot be recovered if the branch advances before seal. **State-only commits use explicit paths (LL-v9.16-P3-02, applied v9.16 post-ship closure):** commit a state-only update with explicit pathspecs (`git commit -- <state files>`), or first confirm that `git diff --cached --name-only` lists only the state files. A plain `git commit` also commits anything staged earlier.
+4a. **Commit SHA record (LL-v4.8-EX-01):** Immediately after push, run `git rev-parse HEAD` to obtain the pushed commit SHA. Write it to `execution_state.json` for this ST item: `epics.<EPIC-xx>.stories.<ST-xx>.commit_sha`. For batch commits covering multiple stories, write the same SHA to all covered story entries. Do not defer this write to sprint close. **One records commit per story (BLG-GOV-426):** finish steps 4b–12 first, then run `python3 scripts/write_story_records.py claude/cycles/<cycle_id> --done ST-xx --commit <sha>`. It writes the story state, the summary fields and the escalation mirror from `execution_state.json`. Commit them once, with that story's QA evidence row and delegation log entry: no separate commits for state, evidence or mirror. Stories delivered in one commit share one records commit. **State-only commits use explicit paths (LL-v9.16-P3-02, applied v9.16 post-ship closure):** commit a state-only update with explicit pathspecs (`git commit -- <state files>`), or first confirm that `git diff --cached --name-only` lists only the state files. A plain `git commit` also commits anything staged earlier.
 4b. **`completed_utc` derivation (BLG-GOV-309, ST-20, v8.9):** In the same step as 4a, derive `completed_utc` from the pushed commit's own authored timestamp — run `git log -1 --format=%aI <sha>` (the SHA from 4a) and write that value, not an approximated or narrated wall-clock estimate. For batch commits covering multiple stories, the same authored timestamp applies to all covered story entries, same as the SHA.
 4c. **Playwright conclusion before `done` (LL-v9.10-P3-03):** if the story adds or changes a spec under `tests/e2e/`, run `gh run list --branch exec/<cycle_id>/EPIC-xx --workflow playwright.yml --limit 1 --json headSha,conclusion,databaseId` and confirm `headSha` matches 4a's SHA. `success`: record the run ID in `notes`. `failure`: the story is not `done`. Pending: set `done` with a `ci_pending: <run id>` note, which STEP 3.2.A must clear before DoQ sign-off is requested.
 4d. **Every other workflow for that SHA (LL-v9.12-P3-01):** also run `gh run list --branch exec/<cycle_id>/EPIC-xx --commit <sha> --json workflowName,conclusion,databaseId` and handle each result as in 4c. If the commit touches `backend/**` or `requirements*.txt`, `ci-tests.yml` must have concluded `success` before `done`. A local venv is not evidence; it may run a different Python.
@@ -608,6 +608,7 @@ epics.<EPIC-xx>.stories.<ST-xx>:
     - **Same-step self-verification read-back (LL-v9.0-P3-01):** Immediately after making the write above, re-read `execution_state.json`'s `deviations_filed` field for this ST item back and confirm it now reads `true` before advancing to step 11.
 
     - **Resolving-commit deviation-closure discipline (LL-v9.0-P4-01, BLG-GOV-315):** If this story's work closes the root cause of a *pre-existing*, already-filed deviation (`DEV-*`, filed by a different story or a prior cycle — not one being newly filed by this step's own deviation check), the same commit must also update that deviation's own labelled Known Deviation fields (at minimum: Target resolution release / Status) in its canonical spec or supporting-document entry — not just add narrative evidence elsewhere in the document.
+    - **Same rule for a recorded known false positive or known issue (BLG-GOV-423):** when the story's fix clears a row that a canonical spec or `docs/ops` record lists as a known false positive or known issue, the same commit marks that row resolved, naming the story and commit (`Resolved by ST-xx, this commit` where the SHA is not known yet), and changes nothing else in it. Precedent: ST-20 (v9.17) fixed the drift detector, but `docs/specs/data_model.md` §Drift Detector Triage still listed the case as a live false positive.
 
 10b. **Backlog verify guidance (LL-v3.7-EX-02):** When filing a mandatory backlog item for a deferred staging AC (per `LL-v3.1-EX-01` or CLAUDE.md §2 frontend testing gate), verify the item appears in `claude/backlog/backlog.md` before closing the story (file read or grep check). A backlog item that was not persisted does not satisfy the gate.
 
@@ -700,7 +701,7 @@ Once the PR is open, run `gh pr view <pr_number> --json state` before every late
 
 ## STEP 4 — Merge Gate (Hard Gate, Per EPIC)
 
-**Full text: `claude/system/execution_prompt_appendix.md` Part A, STEP 4. Read it before evaluating, recording or acting on any merge, and at every resume while any EPIC is in `merge_gate.epics_pending`.** It is mandatory process, not background. It covers the resume and mid-session sync, the orphaned-commit check, the condition table, steps 1–4 after a merge (3a0, 3a, 3b, 3c), the `## Merge Gate Confirmations` section and the P1/P2 acceptance rows that `scripts/check_p1p2_acceptance.py` checks.
+**Full text: `claude/system/execution_prompt_appendix.md` Part A, STEP 4. Read it before evaluating, recording or acting on any merge, and at every resume while any EPIC is in `merge_gate.epics_pending`.** It is mandatory process, not background. It covers the resume and mid-session sync, the orphaned-commit check, the condition table, the steps after a merge (1, 3a0, 3a, 3c, 4), the `## Merge Gate Confirmations` section and the P1/P2 acceptance rows that `scripts/check_p1p2_acceptance.py` checks.
 
 These hold even before it is read:
 - **The engine may not self-approve a merge.** QA sign-off and Product Owner acceptance come from the human who holds the role.
@@ -721,7 +722,7 @@ Use `ESC-EXEC-YYYYMMDD-nn` as the ID prefix (to distinguish from Release Plannin
 
 After processing escalations: update `execution_state.json.open_escalations`.
 
-**Global state mirror (LL-v9.11-P3-02, applied v9.11 post-ship closure):** when an `ESC-EXEC-*` record is filed, also write it to `.claude_current_state.json.open_escalations.<ESC-ID>` with `cycle`, `summary`, `trigger_type`, `owning_authority`, `raised_utc`, `sla_due_utc`, `blocks_execution` and `disposition`. Commit that file to `main` in the same session, so that STEP -1.2A and `.github/workflows/escalation-sla-reminder.yml` can see it. When the escalation resolves, update the same entry's `disposition`, add `resolved_utc`, `resolved_by` and `resolution_summary`, and run `python3 scripts/archive_resolved_escalations.py` in the same commit. It moves the record to the resolved archive (BLG-GOV-424).
+**Global state mirror (LL-v9.11-P3-02, applied v9.11 post-ship closure):** when an `ESC-EXEC-*` record is filed, also write it to `.claude_current_state.json.open_escalations.<ESC-ID>` with `cycle`, `summary`, `trigger_type`, `owning_authority`, `raised_utc`, `sla_due_utc`, `blocks_execution` and `disposition`. It goes into the story's records commit (step 4a). If the escalation blocks the story, or is still `Open` when that commit is made, commit the entry to `main` in the same session (run the step 4a script without `--done`), so that STEP -1.2A and `.github/workflows/escalation-sla-reminder.yml` can see it. When the escalation resolves, update the same entry's `disposition`, add `resolved_utc`, `resolved_by` and `resolution_summary`, and run `python3 scripts/archive_resolved_escalations.py` in the same commit. It moves the record to the resolved archive (BLG-GOV-424).
 
 If any escalations remain `Open` with `Blocks execution: Yes`: set cycle status to `Blocked` and output the halt report per `claude/system/shared_standards.md` §5.
 
@@ -731,7 +732,7 @@ If any escalations remain `Open` with `Blocks execution: Yes`: set cycle status 
 
 **Full text: `claude/system/execution_prompt_appendix.md` Part A. Read it before the first write of any of these steps.** They are mandatory and run in this order, on `main`, only when every EPIC has merged:
 
-- **STEP 5 — Sprint Close (All EPICs Merged):** 5.0 Delegation Log Outcome Check; 5.0A `pr_status` Pre-Seal Sync; 5.1 Acceptance Summary (with STEP 5.1.B, the System Status Report integrity advisory); 5.2 Items Returned to Backlog; 5.3 Sprint Close Record; 5.3A System Status Report Update; 5.4 Lessons Learnt
+- **STEP 5 — Sprint Close (All EPICs Merged):** 5.0 Delegation Log Outcome Check; 5.0A `pr_status` Pre-Seal Sync; 5.1 Close Reconciliation (with STEP 5.1.B, the System Status Report integrity advisory); 5.2 Items Returned to Backlog; 5.3 Sprint Close Record; 5.3A System Status Report Update; 5.4 Lessons Learnt
 - **STEP 6 — Global State Update (Hard Requirement)**
 - **STEP 7 — Seal Execution Record (Hard Gate)**
 - **STEP 8 — Commit & Push Cycle Artefacts**

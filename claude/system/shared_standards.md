@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.45
-**Last Updated:** 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8, LL-v9.21-Release-03 — §11 scope names `claude/system/shared/*.md`); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-84, BLG-GOV-380 — split into a core and `shared_standards_appendix.md`); prior — 2026-11-17 (AUD-2026-11-17-002, Head of Specs Team ruling, user-directed — §11 cumulative-raise rule: a baseline raise past 5% of seed sets the split item to P2; §16.14 Problem history moved to the changelog); prior history retained — see prior entries in version control
+**Version:** 3.46
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103, ST-109, ST-110, ST-111, ST-115, ST-116: urgent and batchable patches, Base44 prompt file field, one overdue definition, no halt for a non-blocking escalation, IDs in headings); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8, LL-v9.21-Release-03 — §11 scope names `claude/system/shared/*.md`); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-84, BLG-GOV-380 — split into a core and `shared_standards_appendix.md`); prior history retained — see prior entries in version control
 
 # Shared Standards — All Governed Routines
 
@@ -51,6 +51,8 @@ A hard gate may only be cleared by the relevant domain authority. The Facilitato
 | Escalations (Delivery Verification) | `ESC-VERIF-YYYYMMDD-nn` | Verification escalations file |
 | Escalations (Post-Ship Closure) | `ESC-CLOSE-YYYYMMDD-nn` | Closure record |
 | Delegation records | `DEL-YYYYMMDD-nn` | Delegation log |
+
+**IDs in headings (Head of Specs Team and Data Model & Domain Schema Owner ruling, 2026-12-30, BLG-GOV-409, BLG-SPEC-237):** a heading in a document may carry an ID only when the ID names the record that the section holds, for example `### DEV-<id>` over a deviation record or `## DS-<nn> — <title>` over a migration in `data_model.md`. Story, epic, task and backlog IDs (`ST-xx`, `EPIC-xx`, `TASK-xx`, `BLG-*`) name work, not the record, and never appear in a document heading. This is the one rule; CLAUDE.md §2 states it in short. (The planning, backlog and log files whose sections are those records keep their own formats.)
 
 IDs must be stable — never renumber existing IDs. Missing IDs on required fields is a Process Integrity failure that halts execution.
 
@@ -109,13 +111,15 @@ Strategy, Quality, and Lifecycle escalations may never be marked Accepted Risk. 
 
 ### SLA Breach Rule (IMP-40)
 
-Any escalation open for 72 hours without resolution triggers a mandatory `BLOCKED_SLA_BREACH` notice. On the next invocation after the 72-hour threshold is crossed:
+**Overdue escalations (one definition, BLG-GOV-411):** an escalation is overdue when its `disposition` is `Open` and its `sla_due_utc` has passed. No other disposition counts. `execution_prompt.md` STEP -1.2A, `release_planning_prompt.md` STEP -1.6 and `.github/workflows/escalation-sla-reminder.yml` all use this set. A `Deferred` record lives in `deferred_escalations`, never in `open_escalations`: move it there in the commit that defers it.
 
-- The engine writes a `BLOCKED_SLA_BREACH` notice to the active cycle escalations file (same §5 halt report format, gate name: `SLA_BREACH`).
-- The engine sets `blocked_sla_breached = true` in `.claude_current_state.json`.
-- The engine halts — no step may proceed until the breach is resolved by the owning authority named in the escalation record.
+**Halt at 72 hours (BLG-GOV-410):** only a **blocking** escalation (`blocks_execution: true`) that is `Open` 72 hours or more after `raised_utc` halts the engine, whatever its trigger type (this overrides the type's SLA above). On the next invocation the engine:
 
-The 72-hour clock applies regardless of escalation trigger type (overrides the type-specific SLA in the table above). The owning authority must either resolve the escalation or formally accept risk (where permitted) before the engine may resume.
+- writes a `BLOCKED_SLA_BREACH` notice to the active cycle escalations file (same §5 halt report format, gate name: `SLA_BREACH`);
+- sets `blocked_sla_breached = true` in `.claude_current_state.json`;
+- halts. No step may proceed until the owning authority resolves the escalation, or formally accepts the risk where permitted.
+
+A **non-blocking** escalation (`blocks_execution: false`) never halts, however long it is open. While it is overdue it is surfaced at every `run sprint` (§16.4.1), it raises the daily reminder issue, and it stops the next release from opening (`SLA_BREACH_CARRIED`).
 
 ---
 
@@ -376,8 +380,15 @@ Any increment to a governance prompt version **must** be accompanied by an entry
 - `roadmap_prompt.md`
 - `gh_issue_template.md` (Owner: Head of Specs Team, Class: 6)
 - `shared/*.md` (Head of Specs Team ruling, 2026-12-29)
+- `prompt_patch_queue.md` has no version: its rows are work waiting, not rules
 
 **Simultaneity rule:** A `prompt_change_log.md` entry must be created in the **same commit** as the prompt version increment it records. An entry created after the fact (in a separate commit) is non-compliant. When applying prompt patches, stage both the modified prompt file and the updated `prompt_change_log.md` in the same `git add` + `git commit` sequence.
+
+**Urgent and batchable patches (BLG-GOV-427):** a prompt patch from a lessons-learnt item, an audit, a review or a rebalance is one of two kinds.
+- **Urgent:** a hard gate is wrong, or blocks work it should not. Apply it now, with a bump, and say `urgent` in its `prompt_change_log.md` row.
+- **Batchable:** every other patch. Do not bump the file. Add a row to `claude/system/prompt_patch_queue.md` with the exact change; an engine that may not write there records it as a lessons-learnt action. Post-ship closure STEP 8 applies the whole queue, with one bump per file per release.
+
+A prompt change that a sealed sprint story delivers is planned work, not a patch. Stories of one EPIC that change the same prompt share one bump.
 
 **Enforcement:** STEP -1 of Release Planning (advisory, not hard gate) verifies the current version of each prompt appears in `prompt_change_log.md`. Missing entries are flagged as advisory warnings; the release planning engine may proceed but must record the gap as an outstanding action.
 
@@ -583,6 +594,7 @@ Last Updated: <date>
 - **What is needed:** <specific, actionable description — not generic>
 - **Spec reference:** <path to locked canonical spec that governs this item>  [backend/frontend items only]
 - **Base44 prompt draft:** <attached or linked>  [delegated_frontend items only]
+- **Base44 prompt file:** docs/frontend/prompts/{feature-slug}-{version}.md | pending — not yet filed  [delegated_frontend items only]
 - **Unblock criteria:** <what must be true / what evidence is required>
 - **Commit format required:** `[EPIC-xx][ST-xx] <description>` pushed to `exec/<cycle_id>/EPIC-xx`
 - **Status:** Pending | In Progress | Unblocked | Cancelled
@@ -591,11 +603,11 @@ Last Updated: <date>
 **Compliance rules:**
 - "What is needed" must be specific enough that the assignee can act without further clarification. Vague delegations are non-compliant.
 - For `delegated_backend`: "What is needed" must reference the specific layer(s) required (router / service / database) and the canonical spec section.
-- For `delegated_frontend`: the Base44 prompt draft field is mandatory, covering all six required sections (context, change, API contract, behaviour rules, non-functional rules, expected outcome).
+- For `delegated_frontend`: the Base44 prompt draft field is mandatory, covering all six required sections (context, change, API contract, behaviour rules, non-functional rules, expected outcome). The `**Base44 prompt file:**` field is also mandatory: `pending — not yet filed` until the prompt is filed, then its path. The filed prompt's `**Story:**` header line points back to the story (`base44_frontend_prompt_owner.md` §7).
 
 ### 16.4 SLA Breach Tracking (Execution Engine)
 
-On each re-invocation of the execution engine, check all open escalation timestamps against the current time. If any escalation has been open for **72 hours or more** without resolution, the SLA Breach Rule in `shared_standards.md §4` applies:
+On each re-invocation of the execution engine, check every `Open` escalation with `blocks_execution: true`. If one was raised **72 hours or more** ago, the SLA Breach Rule in §4 applies:
 
 1. Write `BLOCKED_SLA_BREACH` notice to `execution_escalations.md` (same §5 halt report format, gate name: `SLA_BREACH`).
 2. Set `blocked_sla_breached = true` in `.claude_current_state.json`.
@@ -605,9 +617,7 @@ Reference: `execution_prompt.md` STEP 3.1.D (delegated_decision items) and STEP 
 
 ### 16.4.1 Non-Blocking SLA-Breach Advisory Surfacing (Added v3.34, LL-v9.4-Release-Carry-02)
 
-§16.4 above applies once an escalation's own disposition requires it to block execution. A **non-blocking** escalation (`blocks_execution: false`) correctly never triggers that halt, even after its own `sla_due_utc` has passed — but nothing else in a governed routine's normal flow surfaces that breach to a human until whatever session happens to touch the escalation next. This can let a breached, non-blocking escalation cross an entire Delivery Verification and Post-Ship Closure cycle unnoticed (confirmed live: `ESC-EXEC-20260910-01`, `2026-09-09__release-v9.3`).
-
-**Rule:** at every `run sprint` invocation (fresh or resuming), `execution_prompt.md` STEP -1.2A reads `.claude_current_state.json.open_escalations` and surfaces an advisory (not a halt) for any entry with `disposition: Open` past its `sla_due_utc`, regardless of `blocks_execution`. This is the canonical mid-sprint surfacing point — Sprint Execution is invoked far more frequently than Delivery Verification or Post-Ship Closure, so it catches a breach sooner without adding a new check to every governed routine's own preflight.
+A non-blocking escalation (`blocks_execution: false`) never triggers the §16.4 halt (§4). So that it is still seen, at every `run sprint` invocation (fresh or resuming) `execution_prompt.md` STEP -1.2A surfaces an advisory for every overdue entry (§4) in `.claude_current_state.json.open_escalations`, blocking or not. Sprint Execution is the surfacing point because it is invoked far more often than the later phases.
 
 ### 16.5 ideas_register.md Schema
 
@@ -1111,7 +1121,7 @@ Appendix §23 has the reason and scope.
 | 25.2 Lifecycle | adds or changes a status or lifecycle field, or the spec's lifecycle diagram for one | Each transition the spec states, with the code path that performs it and a test; or marked not implemented with its backlog item. |
 | 25.3 Data gate | ships a feature whose output depends on a data threshold (e.g. ≥ 20 closed trades) | Which branches were seen on real (staging/production) data and which only on mocks, plus a backlog item to verify each unseen branch once the threshold is met. |
 
-Record each applicable check in the sign-off block's `Comments:` field (`25.1: …`, `25.2: …`, `25.3: …`), or write `§25: not applicable` when no trigger is met. A missing applicable check is a Blocked finding at DoQ review, not a deviation. Template wiring: `BLG-GOV-418`.
+Record each applicable check on the sign-off block's §25 line (`25.1: …`, `25.2: …`, `25.3: …`), or write `§25: not applicable` when no trigger is met. A missing applicable check is a Blocked finding at DoQ review, not a deviation. The template's sign-off block carries the line.
 
 **Sign-off:** Head of Specs Team — Approved. Sprint Execution Engine (agent-mediated, Head of Specs Team role — §5.3), 2026-11-10.
 

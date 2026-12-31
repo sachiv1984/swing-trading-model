@@ -1,7 +1,7 @@
 **Owner:** PMO Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Last Updated:** 2026-11-05
+**Last Updated:** 2026-12-30 (ST-110, ST-111, v9.22 — re-run after both defects were fixed); prior — 2026-11-05
 **Source:** ST-43 (BLG-GOV-193, EPIC-07, cycle `2026-11-03__release-v9.15`)
 
 ---
@@ -47,3 +47,18 @@ Both checks named in the acceptance criteria fire for a synthetic `Open` escalat
 
 - §4/§16.4 measure 72h from `raised_utc`, whatever the type, while STEP -1.2A and STEP -1.6 measure from `sla_due_utc` (24h for a Lifecycle escalation). So a Lifecycle escalation 30h old halts Release Planning but not Sprint Execution. §4 states that the 72-hour clock overrides the type SLA for the engine halt only, so the difference is consistent with the written rules.
 - The workflow's run logs for the last five daily runs (2026-10-31 to 2026-11-04, all `success`) were not retrievable, but its behaviour on the live state ("No open escalation past SLA") matches the absence of any `escalation-sla` issue.
+
+## Re-run after the two defects were fixed (2026-12-30)
+
+**Source:** ST-110 (BLG-GOV-410) and ST-111 (BLG-GOV-411), v9.22. The results above are the record of 2026-11-05 and are unchanged. The user ruled on both defects on 2026-12-30 (`DEL-20261230-08`, `DEL-20261230-09`): a non-blocking escalation never halts Sprint Execution, and only an `Open` escalation counts as overdue. `shared_standards.md` §4 now holds both rules.
+
+`python3 scripts/escalation_sla_dry_run.py`, same five synthetic escalations:
+
+| Check | Rule applied | Fires for |
+|-------|--------------|-----------|
+| `BLOCKED_SLA_BREACH` | `Open`, `blocks_execution: true`, 72 hours or more since `raised_utc` | DRYRUN-01 |
+| Non-blocking advisory | `Open` and past `sla_due_utc` | DRYRUN-01, -02 |
+| `SLA_BREACH_CARRIED` | the same set | DRYRUN-01, -02 |
+| Daily reminder workflow | the same set | DRYRUN-01, -02 |
+
+`-03` (`Deferred`), `-04` (`Resolved`) and `-05` (inside its SLA) are selected by no check. The live state file was not changed, and no check fires on it.

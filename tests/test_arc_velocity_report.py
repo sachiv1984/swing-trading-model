@@ -16,6 +16,8 @@ avr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(avr)
 
 VELOCITY_MD = """
+## Velocity History
+
 | Cycle | Planned | Completed | Velocity | Notes |
 |-------|---------|-----------|----------|-------|
 | v1.1  | 10      | 10        | 1.00     | ok |
@@ -113,3 +115,11 @@ def test_arc2_report_matches_generator_output():
     text = open(REPORT, encoding="utf-8").read()
     section = text.split(avr.BEGIN + "\n", 1)[1].split(avr.END, 1)[0]
     assert section == out
+
+
+def test_only_the_velocity_history_section_is_read():
+    """The live file has other tables whose rows start with a version (ST-101, v9.22)."""
+    with open(os.path.join(ROOT, "claude", "cycles", "velocity_metrics.md"), encoding="utf-8") as fh:
+        text = fh.read()
+    row = avr.parse_velocity_table(text)["v9.21"]
+    assert (row["planned"], row["completed"]) == (90, 86)

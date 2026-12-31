@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Governance Document (Class 6)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — created: STEP 5 to 10 and the full wording of cited rules, moved from `release_planning_prompt.md`)
+**Version:** 1.1
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-119: §3 states the new sustained-failure clause); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — created: STEP 5 to 10 and the full wording of cited rules, moved from `release_planning_prompt.md`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -394,7 +394,7 @@ Before finalising sprint capacity and scope classification, identify any candida
 
 ## 3 Skill-Silo rotation
 
-**Skill-Silo mitigation — execution-heavy assignment rotation (advisory, added v2.46 — ST-07, BLG-GOV-246):** `roadmap_prompt.md` §7.1's Skill-Silo Alert fires when the rolling 3-cycle governance/debt story share exceeds 40%, and its "Mandatory pull-forward on sustained failure" clause forces at least 2 build-and-ship U-items once the alert has worsened or held for 3+ consecutive readings. This guideline adds a lighter-weight, earlier-acting companion at the *scoping* stage rather than waiting for the 3-reading mandatory trigger: as a soft target, aim for **at least 1 in every 3 release cycles** to lead its `## Execution Plan` EPIC table with execution-heavy (build-and-ship U-shaped) scope by default, rather than governance/debt-heavy scope. This is a rotation heuristic, not a hard gate — it does not block STEP 3 from passing. **Trigger condition:** this guideline is explicitly tied to the same STEP 7.1 Skill-Silo Alert reading — when the most recent rebalance reported the alert as fired (>40%) or worsening, weight the next release's EPIC table selection toward execution-heavy scope as this cycle's "1 in 3" rotation slot, rather than treating rotation as an independent unscheduled preference. Owner: Director of HR (rotation-pattern fairness across the release cadence is an HR-domain concern, distinct from PMO Lead's capacity-sequencing ownership of the table itself).
+**Skill-Silo mitigation — execution-heavy assignment rotation (advisory, added v2.46 — ST-07, BLG-GOV-246):** `roadmap_prompt.md` §7.1's Skill-Silo Alert fires when the rolling 3-cycle governance/debt story share exceeds 40%, and its "Mandatory pull-forward on sustained failure" clause forces at least 2 build-and-ship U-items after 3 consecutive readings that stay above 40% without improving, or above 60%. This guideline adds a lighter-weight, earlier-acting companion at the *scoping* stage rather than waiting for the 3-reading mandatory trigger: as a soft target, aim for **at least 1 in every 3 release cycles** to lead its `## Execution Plan` EPIC table with execution-heavy (build-and-ship U-shaped) scope by default, rather than governance/debt-heavy scope. This is a rotation heuristic, not a hard gate — it does not block STEP 3 from passing. **Trigger condition:** this guideline is explicitly tied to the same STEP 7.1 Skill-Silo Alert reading — when the most recent rebalance reported the alert as fired (>40%) or worsening, weight the next release's EPIC table selection toward execution-heavy scope as this cycle's "1 in 3" rotation slot, rather than treating rotation as an independent unscheduled preference. Owner: Director of HR (rotation-pattern fairness across the release cadence is an HR-domain concern, distinct from PMO Lead's capacity-sequencing ownership of the table itself).
 
 ---
 

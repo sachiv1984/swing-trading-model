@@ -144,3 +144,73 @@ Last Updated: 2026-12-29
 - **Spec reference:** `docs/qa/arc2_e2e_qa_protocol.md` §5.1
 - **Unblock criteria:** a yes or no.
 - **Status:** Unblocked in-session. Go-ahead given 2026-12-30: write through the staging app or API only, mark every row "QA ST-91", read result rows with read-only queries, and leave the rows in place. Production is not touched
+
+## DEL-20261230-08
+
+- **ST Item:** ST-110 — Settle whether a non-blocking escalation open 72h halts under the SLA Breach Rule
+- **EPIC:** EPIC-08
+- **Classification:** delegated_decision
+- **Assigned to:** Head of Specs Team; PMO Lead (the user)
+- **GitHub Issue:** #2628
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-08
+- **Delegated at:** 2026-12-30T18:07:20Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** whether a non-blocking escalation open 72 hours or more halts the engine.
+- **Spec reference:** `shared_standards.md` §4, §16.4, §16.4.1
+- **Unblock criteria:** a dated ruling, recorded before the text is changed.
+- **Status:** Unblocked in-session. Ruled 2026-12-30: a non-blocking escalation never halts. It is surfaced at every `run sprint`, raises the daily reminder issue and still stops the next release from opening
+
+## DEL-20261230-09
+
+- **ST Item:** ST-111 — Use one disposition set across the three escalation SLA checks
+- **EPIC:** EPIC-08
+- **Classification:** delegated_decision
+- **Assigned to:** PMO Lead; Head of Specs Team (the user)
+- **GitHub Issue:** #2629
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-08
+- **Delegated at:** 2026-12-30T18:07:20Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** which dispositions count as overdue, and where a `Deferred` record lives.
+- **Spec reference:** `shared_standards.md` §4
+- **Unblock criteria:** a dated ruling, recorded before the text is changed.
+- **Status:** Unblocked in-session. Ruled 2026-12-30: only `Open` counts. A `Deferred` record lives in `deferred_escalations`, never in `open_escalations`
+
+## DEL-20261230-10
+
+- **ST Item:** ST-115, ST-116 — Heading rule for DEV-xxx deviation headings and data_model.md DS-nn migration headings
+- **EPIC:** EPIC-08
+- **Classification:** delegated_decision
+- **Assigned to:** Head of Specs Team; Data Model & Domain Schema Owner (the user)
+- **GitHub Issue:** #2633, #2634
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-08
+- **Delegated at:** 2026-12-30T18:07:20Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** whether `DEV-*` and `DS-nn` IDs may stand in headings.
+- **Spec reference:** CLAUDE.md §2; `shared_standards.md` §3
+- **Unblock criteria:** a dated ruling, recorded before the text is changed.
+- **Status:** Unblocked in-session. Ruled 2026-12-30: allow both, under one written exception: an ID may stand in a heading when it names the record that section holds. Story, epic, task and backlog IDs stay banned. No heading is renamed
+
+## DEL-20261230-11
+
+- **ST Item:** ST-118 — Re-rate the 12 gated Arc 5 items held at P1 since 2026-07-28
+- **EPIC:** EPIC-08
+- **Classification:** delegated_decision
+- **Assigned to:** Product Owner (the user)
+- **GitHub Issue:** #2636
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-08
+- **Delegated at:** 2026-12-30T18:07:20Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** a priority for each of the 12 items, or a reason to keep P1.
+- **Spec reference:** `claude/backlog/backlog.md`, the 12 items named in BLG-GOV-428
+- **Unblock criteria:** a dated ruling, recorded before the text is changed.
+- **Status:** Unblocked in-session. Ruled 2026-12-30: back to their levels of July: BLG-FE-43 to P2; BLG-FE-45, 54, 58, 59, 62, 63, 68, 69, 70 and 71 to P3; BLG-FEAT-73 to P2 while parked (a new level: it has been P1 since it was filed on 2026-07-12). `groom backlog` may not change a priority, so a rebalance or an edit that the Product Owner directs writes the fields
+
+## DEL-20261230-12
+
+- **ST Item:** ST-119 — Review whether the 40% Skill-Silo ceiling still discriminates
+- **EPIC:** EPIC-08
+- **Classification:** delegated_decision
+- **Assigned to:** Head of Specs Team; Metrics Definitions & Analytics Owner (the user)
+- **GitHub Issue:** #2637
+- **Branch:** exec/2026-12-29__release-v9.22/EPIC-08
+- **Delegated at:** 2026-12-30T18:07:20Z (asked and answered in the same session; the clock read was taken after the answer)
+- **What is needed:** keep the 40% ceiling, recalibrate it, or key the sustained-failure clause on direction.
+- **Spec reference:** `roadmap_prompt.md` STEP 7.1; `roadmap_prompt_appendix.md` Part B §STEP 7.1
+- **Unblock criteria:** a dated ruling, recorded before the text is changed.
+- **Status:** Unblocked in-session. Ruled 2026-12-30: key on direction, with a 60% limit. The 40% alert stays. The mandatory clause fires after 3 consecutive readings above 40% that each fail to fall by at least 1 point, or after 3 consecutive readings above 60%

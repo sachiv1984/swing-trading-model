@@ -6,7 +6,9 @@ reports the entries separately as "known non-gate dates".
 
 The 2026-10-16 scan's date-lapsed list is empty, so these tests use a
 fixture built from the 2026-10-06 gate text of BLG-OPS-53 and BLG-FEAT-92,
-which three rebalances excluded by hand.
+which three rebalances excluded by hand. BLG-OPS-53 has shipped and its live
+entry is gone (ST-120, BLG-GOV-452, v9.22), so OPS_53_ENTRY stands in for it:
+it is the only entry here that ignores one named date.
 """
 import datetime
 import importlib.util
@@ -34,6 +36,11 @@ FEAT_92_GATE = (
 )
 
 
+OPS_53_ENTRY = {"id": "BLG-OPS-53", "date": "2026-05-22", "reason": "v4.0 ship date, a counting start",
+                "review_by": "2026-11-22"}
+ALLOW_LIST = [OPS_53_ENTRY, *sbgc.KNOWN_NON_GATE_DATES]
+
+
 def _item(item_id, gate):
     return f"### {item_id} — Title {item_id}\n**Priority:** P3\n**Gate criteria:** {gate}\n\n---\n\n"
 
@@ -45,13 +52,13 @@ FIXTURE = (
 )
 
 
-def _results(text, allow_list=sbgc.KNOWN_NON_GATE_DATES, as_of=AS_OF):
+def _results(text, allow_list=ALLOW_LIST, as_of=AS_OF):
     return {r["id"]: r for r in (sbgc.classify_item(i, t, b, as_of, allow_list) for i, t, b in sbgc.parse_items(text))}
 
 
 def test_allow_list_entries_carry_reason_and_review_date():
     ids = {e["id"] for e in sbgc.KNOWN_NON_GATE_DATES}
-    assert {"BLG-OPS-53", "BLG-FEAT-92"} <= ids
+    assert "BLG-FEAT-92" in ids and "BLG-OPS-53" not in ids
     for e in sbgc.KNOWN_NON_GATE_DATES:
         assert e["reason"].strip()
         datetime.date.fromisoformat(e["review_by"])
@@ -104,10 +111,11 @@ def test_cli_reports_known_non_gate_dates_separately(tmp_path):
                           capture_output=True, text=True, check=True).stdout
     lapsed = text.split("lapsed gate date", 1)[1].split("\n\n", 1)[0]
     assert "BLG-FEAT-62" in lapsed
-    assert "BLG-OPS-53" not in lapsed and "BLG-FEAT-92" not in lapsed
+    assert "BLG-FEAT-92" not in lapsed
+    assert "BLG-OPS-53" in lapsed  # no live entry any more, so its ship date counts again
     known = text.split("known non-gate date(s)", 1)[1].split("\n\n", 1)[0]
-    assert "BLG-OPS-53" in known and "BLG-FEAT-92" in known and "review by" in known
+    assert "BLG-FEAT-92" in known and "BLG-OPS-53" not in known and "review by" in known
     data = json.loads(subprocess.run([sys.executable, str(SCRIPT), "--backlog", str(backlog), "--json", "--as-of", "2026-10-06"],
                                      capture_output=True, text=True, check=True).stdout)
-    assert [r["id"] for r in data["date_lapsed"]] == ["BLG-FEAT-62"]
-    assert {r["id"] for r in data["known_non_gate_dates"]} >= {"BLG-OPS-53", "BLG-FEAT-92"}
+    assert {r["id"] for r in data["date_lapsed"]} == {"BLG-FEAT-62", "BLG-OPS-53"}
+    assert {r["id"] for r in data["known_non_gate_dates"]} == {"BLG-FEAT-92"}

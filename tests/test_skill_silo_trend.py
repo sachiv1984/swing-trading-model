@@ -40,13 +40,52 @@ def test_committed_record_parses_and_matches_recorded_readings():
 
 # --- trend: direction and consecutive above-ceiling count ----------------------
 
-def test_three_readings_above_ceiling_trigger_sustained_failure():
+def test_three_readings_above_the_limit_trigger_sustained_failure():
     rows = silo.parse_record(_record(("a", 93, 102, 91.2), ("b", 83, 95, 87.4), ("c", 78, 112, 69.6)))
     report = silo.trend(rows)
     assert report["latest"]["pooled_pct"] == 69.6
     assert report["direction"] == "improved" and report["prior_pct"] == 87.4
-    assert report["consecutive_above_ceiling"] == 3
+    assert report["consecutive_above_ceiling"] == 3 and report["consecutive_above_limit"] == 3
+    assert report["consecutive_not_improving"] == 0
     assert report["sustained_failure"] is True and report["skill_silo_alert"] is True
+
+
+def _trend(*pcts):
+    """trend() over readings of these percentages (one decimal, out of 1000)."""
+    return silo.trend(silo.parse_record(_record(*[(f"r{i}", round(p * 10), 1000, p) for i, p in enumerate(pcts)])))
+
+
+@pytest.mark.parametrize("pcts, not_improving, above_limit, fires", [
+    ((55.0, 50.0, 48.0, 46.0), 0, 0, False),   # above 40% but falling each time
+    ((50.0, 49.5, 49.1, 48.6), 3, 0, True),    # falling by less than 1 point
+    ((50.0, 49.0, 48.0, 47.0), 0, 0, False),   # falling by exactly 1 point
+    ((42.2, 41.2, 40.2), 0, 0, False),         # exactly 1 point, inexact in floating point
+    ((45.0, 46.0, 47.0, 48.0), 3, 0, True),    # rising
+    ((45.0, 46.0, 47.0), 2, 0, False),         # the first reading has no prior one
+    ((45.0, 46.0, 47.0, 40.0), 0, 0, False),   # at the ceiling resets the count
+    ((90.0, 80.0, 70.0), 0, 3, True),          # falling, but above 60%
+    ((90.0, 80.0, 60.0), 0, 0, False),         # 60% itself is not above the limit
+])
+def test_sustained_failure_keys_on_direction_and_the_limit(pcts, not_improving, above_limit, fires):
+    report = _trend(*pcts)
+    assert report["consecutive_not_improving"] == not_improving
+    assert report["consecutive_above_limit"] == above_limit
+    assert report["sustained_failure"] is fires
+    assert ("applies: >= 2" in silo.render(report)) is fires
+
+
+def test_the_recorded_readings_no_longer_trigger_the_clause():
+    rows = silo.parse_record(RECORD.read_text(encoding="utf-8"))[:6]
+    report = silo.trend(rows)
+    assert report["consecutive_above_ceiling"] == 6  # the clause as defined before 2026-12-30
+    assert report["sustained_failure"] is False
+
+
+def test_the_prompt_states_the_clause_the_script_applies():
+    text = (ROOT / "claude" / "system" / "roadmap_prompt.md").read_text(encoding="utf-8")
+    clause = next(line for line in text.splitlines() if line.startswith("**Mandatory pull-forward on sustained failure"))
+    for words in ("3 or more consecutive", "above 40%", "at least 1 point", "above 60%", "BLG-GOV-440"):
+        assert words in clause
 
 
 def test_a_reading_at_the_ceiling_resets_the_count():

@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.81
-**Last Updated:** 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §1.4c steps 1c and 1d check that a named item is not already met (LL-v9.21-Release-01)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439; ST-89, BLG-GOV-396 — §1.4c counts only P3-next in the ready pool; §1.3a reads two more scan sections); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-86, BLG-GOV-383 — split into a core and `release_planning_prompt_appendix.md`); prior history retained — see prior entries in version control
+**Version:** 2.82
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-111, ST-113, ST-114: spec debt aging report, overdue set from shared_standards §4, ceremony reserve, arc velocity input); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §1.4c steps 1c and 1d check that a named item is not already met (LL-v9.21-Release-01)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439; ST-89, BLG-GOV-396 — §1.4c counts only P3-next in the ready pool; §1.3a reads two more scan sections); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/release_planning_prompt_appendix.md` — Part A: STEP 5 to 10 (mandatory). Part B: the full wording and rulings behind the rules cited as "Appendix B §…". Where Part B and this file differ, this file governs.
@@ -320,7 +320,7 @@ This check adds a second layer of safety beyond the lifecycle status guard (`sta
 
 **Exception:** If this is the very first cycle in this repository (no `prior_cycle` field in `.claude_current_state.json`), skip this check.
 
-**SLA-breach carry-forward check (AUD-2026-09-14-001):** Read `.claude_current_state.json.open_escalations`. For each entry with `disposition: Open`: if the current UTC time is at or past that entry's `sla_due_utc`, halt — output per `shared_standards.md §5` (gate: `SLA_BREACH_CARRIED`), naming the escalation ID, `owning_authority`, and how many hours past due. A new release cycle may not open while a prior cycle's SLA-breached escalation remains unresolved, regardless of that escalation's `blocks_execution` value — `blocks_execution` governs whether the *originating* engine halts mid-sprint, not whether the breach may be carried silently across a cycle boundary. (Closes the gap found live at `2026-09-14`: `ESC-EXEC-20260910-01` breached SLA on 2026-09-13T10:45Z and remained open, unhalted, through both Delivery Verification and Post-Ship Closure of `2026-09-09__release-v9.3` — no engine's preflight checked this field until now.)
+**SLA-breach carry-forward check (AUD-2026-09-14-001):** Read `.claude_current_state.json.open_escalations`. For each overdue entry (`disposition: Open`, `sla_due_utc` passed; `shared_standards.md` §4 Overdue escalations), halt — output per `shared_standards.md §5` (gate: `SLA_BREACH_CARRIED`), naming the escalation ID, `owning_authority`, and how many hours past due. A new release cycle may not open while a prior cycle's SLA-breached escalation remains unresolved, regardless of that escalation's `blocks_execution` value — `blocks_execution` governs whether the *originating* engine halts mid-sprint, not whether the breach may be carried silently across a cycle boundary. (Closes the gap found live at `2026-09-14`: `ESC-EXEC-20260910-01` breached SLA on 2026-09-13T10:45Z and remained open, unhalted, through both Delivery Verification and Post-Ship Closure of `2026-09-09__release-v9.3` — no engine's preflight checked this field until now.)
 
 ### -1.7 Prompt Change Log Integrity Check (Advisory — not a hard gate)
 
@@ -513,17 +513,14 @@ Write: `## Readiness` section in `release_plan.md` (create the file if this is t
 
 ### 1.1 Backlog Age Advisory (Advisory — not a hard gate)
 
-After writing the Readiness section, scan `claude/backlog/backlog.md` for spec/documentation debt items (items classified as spec debt, documentation debt, or equivalent) that appear in the active backlog slice for this release.
+After writing the Readiness section, run `python3 scripts/report_spec_debt_aging.py` (BLG-GOV-403). It lists every open `BLG-SPEC-*` item by the number of release cycles it has waited without a story, and marks with ⚠ each ungated one at 2 or more. For spec or documentation debt under another prefix, count by hand.
 
-For each such item, check how many prior release cycles it has appeared in without receiving a story assignment (i.e., no `ST-xx` in the sprint_backlog of any prior cycle). A cycle count of ≥ 2 without a story assignment triggers a warning.
+- **⚠ rows:** warn "⚠ Advisory: [N] spec/documentation debt item(s) aged 2+ cycles without story assignment: [list items]." Offer each one to STEP 1.4c's selection as a story. For each one not selected, record a one-line reason.
+- **Rows marked gated:** no action. Their age overstates the wait, because a gated item was not in the ready pool.
+- **Record the ⚠ count in the run manifest**, as "Spec debt aged 2+ cycles: N", also when it is 0.
+- **Do not halt.** This is advisory only.
 
-**If any spec/documentation debt item has been in the backlog for 2+ cycles without a story assignment:**
-- Warn: "⚠ Advisory: [N] spec/documentation debt item(s) aged 2+ cycles without story assignment: [list items]."
-- Recommendation: These items should be promoted to sprint stories (assigned an `ST-xx` ID and added to `stage4_backlog_slice.md`) if the release scope permits. Items not assigned a story ID will not enter sprint planning.
-- Record as an advisory note in the run manifest.
-- **Do not halt.** This is advisory only — the release may proceed.
-
-If no such items are found, or backlog cannot be dated reliably: skip silently.
+The age is an estimate, kept as one: ready-pool membership is not recorded per item, so every release cycle dated on or after the filing date counts. A cycle that started on the filing date counts too, so an age can be one too high. An item with no filing date is listed without an age.
 
 ### 1.2 Provisional-Target Advisory (Advisory — not a hard gate)
 
@@ -629,7 +626,7 @@ A **within-sprint date gate** is a gate whose clearing date falls on or after sp
 1d. **Closure-named items:** each ready item, of any priority, that the prior closure names for this release in a `closure_record.md` §6 row or a `lessons_learnt_closure.md` Carry-Forward row (a deadline of this version, or "next Release Planning run"). Cite the row.
 2. **Category-balanced round-robin:** among the remaining ready items, one item per type category (Backend, QA, Ops/Security, Spec/Documentation, Governance/Process, Frontend/UX/Product and so on) per pass.
 3. **Oldest first within a category:** by `Source`/filing date, not by ID.
-4. **Stop at capacity:** stop when the cumulative days reach the top of the confirmed band or the pool runs out.
+4. **Stop at capacity:** stop when the cumulative days reach the top of the confirmed band less the ceremony reserve (STEP 4.5), or the pool runs out. The reserve grows with the story count, so recompute it as stories are added.
 
 **Already-met check (LL-v9.21-Release-01):** before seating an item under step 1c or 1d, read its whole entry for a ✅ COMPLETE banner or a note that its ACs are met. A met item is not seated, whatever the committed table or closure row says: record it with its evidence, and list it for `groom backlog` to archive.
 
@@ -958,6 +955,10 @@ For each EPIC in scope, apply the three-tier resolution rule before deriving eff
 1. If a pre-assigned `Effort Band` was loaded from `scored_initiatives.md` at STEP 0 for this EPIC: use it as the primary sizing input; note "from scored_initiatives.md".
 2. If the initiative has a row in `scored_initiatives.md` but no `Effort Band` value: emit advisory "⚠ [N] EPIC(s) have no effort band in scored_initiatives.md — falling back to inline estimate." Use STEP 4 estimate.
 3. If no matching row in `scored_initiatives.md`: use STEP 4 estimate; no advisory required.
+
+**Ceremony reserve (BLG-GOV-425):** take the reserve defined in `sprint_planning_prompt.md` STEP 1.1 out of the available capacity before comparing effort with it, and state the figure and its basis. It is part of the capacity band, not outside it.
+
+**First release of a new arc (BLG-GOV-415):** when the previous release closed an arc in `current_roadmap.md`, or this release is the first of its arc, read the latest `docs/governance/arc_velocity_report_arc<N>.md`. Use its arc velocity and stories per cycle to test this release's story count and effort, and name the report in this section. If no report exists, say so.
 
 ### When outcome is WARN — Phasing Recommendation (Required)
 

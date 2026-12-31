@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.82 | 2026-12-30 | ST-101, ST-111, ST-113, ST-114 (v9.22, EPIC-08): §1.1 runs `report_spec_debt_aging.py` and records the count; STEP -1.6 uses the §4 overdue definition; STEP 4.5 ceremony reserve and arc velocity input. release_planning_prompt_appendix.md v1.1: The value-directive summary states the new sustained-failure clause. |
 | 2.81 | 2026-12-29 | LL-v9.21-Release-01: §1.4c reads an item's whole entry for a ✅ COMPLETE banner or met-AC note before seating it under step 1c or 1d. Found when `BLG-OPS-235`, already met at v9.20, was seated first at v9.21. |
 | 2.80 | 2026-12-29 | ST-79 (BLG-GOV-439): §1.4c defines the P3 split; the ready pool is P1 + P2 + P3-next, and P3-parked is reported separately. ST-89 (BLG-GOV-396): §1.3a reads the scan's "explicitly ungated" and "known non-gate date(s)" sections, with a disposition for each. |
 | 2.79 | 2026-12-29 | ST-86 (BLG-GOV-383): split into this core and the new `release_planning_prompt_appendix.md` v1.0 (Part A: STEP 5 to 10; Part B: full wording of §1.3a, §1.4a.1, §1.4b, §1.4c and the STEP 3 Skill-Silo rotation), so the core fits a single read (61,127 bytes; cap 68,500). No heading was dropped: each is in the core or reached from a pointer there. Moved text is verbatim. |

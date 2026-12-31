@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.26
-**Last Updated:** 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §4.3 checks named pages and quoted figures in ACs before the seal (LL-v9.21-P3-03)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — §6.1 production-only ACs table and its §6.2 seal check); prior — 2026-10-29 (`ESC-CLOSE-20261029-02` ruling, option (b) — STEP 3.1 named-file check and §6.2 disclosure cover `strategy_rules.md` by exact section, with Strategy Rules & System Intent Owner confirmation); prior history retained — see prior entries in version control
+**Version:** 3.27
+**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-108: ceremony reserve inside capacity; `execution_state.json` starts on `main`); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §4.3 checks named pages and quoted figures in ACs before the seal (LL-v9.21-P3-03)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — §6.1 production-only ACs table and its §6.2 seal check); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -255,7 +255,11 @@ Sprint duration:    <N working days>
 Available FTE:      <N> (<role breakdown if known>)
 Total capacity:     <FTE × days = capacity units>
 Skill constraints:  <list any scarce or role-locked skills>
+Ceremony reserve:   <N days> (<stories> stories × <ratio> × 0.02 d; ratio from velocity_metrics.md, <release>)
+For stories:        <total capacity − ceremony reserve>
 ```
+
+**Ceremony reserve (BLG-GOV-425):** the routine records around a story (state, QA evidence, merge record, escalation mirror) take capacity that no estimate holds. Reserve it inside the confirmed capacity: planned stories × the latest release's process-only commits per story (`claude/cycles/velocity_metrics.md`, "Process and Code Commits per Release") × 0.02 days. The 0.02 days (about 10 minutes) a commit is an assumption, not a measurement; the Director of HR and the FinOps & Resource Architect may change it, with a dated reason in `sprint_capacity.md`. STEP 1.3, STEP 1.5 and the STEP 3.2 Capacity Gate compare story effort with the "For stories" figure.
 
 ### 1.2 Item Effort Mapping
 
@@ -462,7 +466,7 @@ Produce an execution order for EPICs and ST items that:
 
 If a circular dependency is detected: halt and surface to PMO Lead and Head of Specs Team.
 
-**Multi-EPIC `execution_state.json` ownership (Required when > 1 EPIC in scope):** When a sprint has more than one EPIC branch, the execution order produced here determines ownership. Designate the first EPIC in execution order as the `execution_state.json` owner. Record this designation explicitly in `sprint_planning_notes.md` under a "Multi-EPIC Execution Notes" section. All other EPIC branches must check for `execution_state.json` existence before creating their own version — if found, read it and append their EPIC's section rather than overwrite. This prevents execution-state collisions that caused cross-EPIC rework in v3.3 and v3.4.
+**Multi-EPIC `execution_state.json` (Required when > 1 EPIC in scope):** Sprint Execution STEP 0 creates `execution_state.json` on `main`, and every EPIC branch, the owner included, starts from main's copy and updates it. No branch creates or replaces the file. Still name the first EPIC in execution order as its **owner**, in `sprint_planning_notes.md` under "Multi-EPIC Execution Notes". The designation has one purpose: it says whose branch wins when two EPIC branches changed the same EPIC-independent field (for example a header field) and CLAUDE.md §8 gives no rule.
 
 **Shared file ownership advisory (Required when > 1 EPIC in scope):** Identify any source files that multiple EPICs will modify (e.g., `Positions.js`, `openapi.yaml`, `data_model.md`). For each shared file: record in `sprint_planning_notes.md` which EPIC owns the canonical version and note that later EPICs must rebase onto `main` after earlier EPICs merge before finalising their changes to that file. This advisory must appear in the sprint backlog merge order section (see STEP 6.1).
 
@@ -498,7 +502,7 @@ Write per `claude/system/shared_standards.md §16.11` (sprint_backlog.md schema)
 
 Key constraints: ST item `Acceptance Criteria` must reference `stage4_backlog_slice.md#ST-xx` — do not duplicate the full AC table (Execution Engine reads AC directly via `spec_references`). `[AWAITING SIGN-OFF]` placeholders in the Product Owner Sign-Off section must be replaced with explicit PO confirmation and date before sealing (STEP 6.2).
 
-**Merge order section (Required when > 1 EPIC in scope):** When the sprint has more than one EPIC, the sprint backlog must include a merge order section immediately after the Sprint Scope header. This section must state: (a) the EPIC merge sequence (e.g., EPIC-04→03→01→02), (b) the `execution_state.json` owner EPIC (designated in STEP 5.2), and (c) any shared files across EPICs with the ownership advisory from STEP 5.2. The Execution Engine relies on this to prevent execution-state collisions and to sequence branch rebases at merge time.
+**Merge order section (Required when > 1 EPIC in scope):** When the sprint has more than one EPIC, the sprint backlog must include a merge order section immediately after the Sprint Scope header. This section must state: (a) the EPIC merge sequence (e.g., EPIC-04→03→01→02), (b) that `execution_state.json` starts on `main` and every EPIC branch updates main's copy, with the owner EPIC named for the purpose in STEP 5.2, and (c) any shared files across EPICs with the ownership advisory from STEP 5.2. The Execution Engine relies on this to prevent execution-state collisions and to sequence branch rebases at merge time.
 
 **Within-sprint date gate advisory (BLG-GOV-116):** For any ST item whose execution is gated on a specific date that falls within the sprint period (rather than a gate that must be confirmed before the sprint starts), add the following field to that story's entry in `sprint_backlog.md` at planning time:
 

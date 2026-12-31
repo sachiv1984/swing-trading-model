@@ -2,8 +2,8 @@
 **Owner:** PMO Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.5
-**Last Updated:** 2026-12-30 (ST-95, BLG-QA-273, v9.22 — Accepted Defects per Release table added, v9.13–v9.21); prior — 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 — v9.21 row added, rolling average window advanced to v9.16–v9.21); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 — v9.20 row added, rolling average window advanced to v9.15–v9.20); prior history retained — see prior entries in version control
+**Version:** 1.6
+**Last Updated:** 2026-12-30 (ST-101, BLG-GOV-425, v9.22 — Process and Code Commits per Release table added, v9.13–v9.21); prior — 2026-12-30 (ST-95, BLG-QA-273, v9.22 — Accepted Defects per Release table added, v9.13–v9.21); prior — 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 — v9.21 row added, rolling average window advanced to v9.16–v9.21); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Created by:** ST-13 (BLG-GOV-09, v2.4)
 ---
@@ -168,12 +168,35 @@ Most accepted P2s were already in the product and were found by the sprint's own
 
 ---
 
+## Process and Code Commits per Release
+
+Counts of commits on `main` per release cycle, by what they touch (`scripts/count_process_commits.py`). A process-only commit changes only governance records (`claude/`, `CLAUDE.md` and similar), so the last column shows how many commits of record-keeping each shipped story cost (BLG-GOV-425). Sprint Planning STEP 1.1 uses the latest row for the ceremony reserve.
+
+| Release | Process-only | Spec-only | Code-touching | All | Stories shipped | Process-only per story |
+|---------|-------------:|----------:|--------------:|----:|----------------:|-----------------------:|
+| v9.13 | 72 | 18 | 36 | 126 | 40 | 1.80 |
+| v9.14 | 54 | 21 | 49 | 124 | 53 | 1.02 |
+| v9.15 | 64 | 20 | 39 | 123 | 43 | 1.49 |
+| v9.16 | 66 | 15 | 41 | 122 | 30 | 2.20 |
+| v9.17 | 76 | 15 | 44 | 135 | 20 | 3.80 |
+| v9.18 | 74 | 31 | 58 | 163 | 40 | 1.85 |
+| v9.19 | 87 | 21 | 44 | 152 | 41 | 2.12 |
+| v9.20 | 48 | 15 | 43 | 106 | 36 | 1.33 |
+| v9.21 | 76 | 29 | 79 | 184 | 86 | 0.88 |
+
+Pooled, v9.13 to v9.21: 617/389 = 1.59 process-only commits per shipped story; 617/1235 = 50% of commits.
+
+A release runs from the previous closure commit to its own, so roadmap and planning work counts to the release it prepares. The commits per story had already fallen by v9.20 (1.33) and v9.21 (0.88), before the one-records-commit rule of `execution_prompt.md` v3.109. A later fall is therefore not all due to that rule.
+
+---
+
 ## Update Rule
 
 Append a row after each post-ship closure. Values come from the cycle's `execution_state.json`:
 - Planned = count of stories in execution_state at sprint-plan seal
 - Completed = count of stories with `status: done` at post-ship
 - Update rolling average to cover the most recent 6 completed cycles
+- Run `python3 scripts/count_process_commits.py --release vX.Y` and add its row to Process and Code Commits per Release
 - Add the release's row to Accepted Defects per Release, from the Deviation Register of its `verification_report.md`
 
 ---
