@@ -2,8 +2,8 @@
 **Owner:** PMO Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-30 (ST-101, BLG-GOV-425, v9.22 — Process and Code Commits per Release table added, v9.13–v9.21); prior — 2026-12-30 (ST-95, BLG-QA-273, v9.22 — Accepted Defects per Release table added, v9.13–v9.21); prior — 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 — v9.21 row added, rolling average window advanced to v9.16–v9.21); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 6 — v9.22 rows added to all three tables; rolling average now v9.17–v9.22); prior — 2026-12-30 (ST-101, BLG-GOV-425, v9.22 — Process and Code Commits per Release table added, v9.13–v9.21); prior — 2026-12-30 (ST-95, BLG-QA-273, v9.22 — Accepted Defects per Release table added, v9.13–v9.21); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Created by:** ST-13 (BLG-GOV-09, v2.4)
 ---
@@ -137,8 +137,9 @@
 | v9.19 | 42      | 41        | 0.98     | 41 of 42 stories done across 6 EPICs (Site Structure & Usability Phase 4 stage 3 clarity build-and-ship, stage 4 speed and polish build-and-ship, AI output and trade data correctness, data retention/discoverability/production operations, position/test reliability/metric fixes, governance process fixes); ST-35 (Stop Freshness manual check, `BLG-QA-229`) returned in flight — no staging position had a stamped `stop_calculated_at`; Verified_with_deviations (13 accepted open P2s) |
 | v9.20 | 36      | 36        | 1.00     | All 36 stories done across 6 EPICs (accessibility and phone layout build-and-ship, access control and credential hygiene, AI output and trade data correctness, production operations and data records, positions/trade plans/alerts/exits, governance process and record fixes), sized to 27.95 days (top of capacity band, "use full capacity"); 0 returned; post-merge ACs open on 4 items (`BLG-SEC-48`, `BLG-BE-247`, `BLG-AI-41`, `BLG-GOV-200`); Verified_with_deviations (1 accepted P1, 6 accepted P2s) |
 | v9.21 | 90      | 86        | 0.96     | 86 of 90 stories done across 8 EPICs (month-end visibility and frontend fixes build-and-ship, production data and operations, access control and security, AI output correctness, backend correctness and dependency upgrades, test suite health, specifications and data definitions, governance process and record fixes), sized to 55.95 days (capacity doubled for this cycle by user instruction); ST-36, ST-37, ST-38 and ST-42 returned to the backlog, carried by the `BLG-AI-43` rebuild (planned scope reduction, RISK-05); post-merge ACs open on 7 items; Verified_with_deviations (2 accepted P1s, 11 accepted P2s). Concurrent PVR reading 0.449 (Advisory, rebalance `2026-12-22__scheduled`) |
+| v9.22 | 120     | 120       | 1.00     | All 120 stories done across 8 EPICs (Positions page and trading screen fixes, trade plan, reports and theme, backend speed and data correctness, CI capacity and speed, security and operations, AI output correctness, test coverage and quality records, governance process and record fixes), sized to 55.90 days (the doubled band, for this cycle only); 0 returned; all 16 delegations closed; post-merge criteria open on 11 items; 0 `DEV-*`; 4 P2 accepted open; Verified_with_deviations. PVR unchanged since the 2026-12-22 rebalance (0.449, Advisory) |
 
-**Rolling 6-cycle average (v9.16–v9.21):** 0.99 (0.989: four cycles at 1.00, v9.19 at 0.976 and v9.21 at 0.956)
+**Rolling 6-cycle average (v9.17–v9.22):** 0.99 (0.989: four cycles at 1.00, v9.19 at 0.976 and v9.21 at 0.956)
 
 ---
 
@@ -161,6 +162,7 @@ Shows whether releases ship with fewer known defects over time. Both counts come
 | v9.19 | 13 | 0 | 0 | 41 | 3.17 |
 | v9.20 | 6 (see note) | 0 | 1 | 36 | 1.67 |
 | v9.21 | 11 | 0 | 2 | 86 | 1.28 |
+| v9.22 | 4 | 0 | 0 | 120 | 0.33 |
 
 **v9.20:** its report's summary says seven P2 items are open, but its Deviation Register lists six, and the table uses the register. One of the six, `BLG-SEC-48`, is the P2 tracker of a P3 deviation and was also accepted in v9.18, so both rows count it.
 
@@ -183,8 +185,9 @@ Counts of commits on `main` per release cycle, by what they touch (`scripts/coun
 | v9.19 | 87 | 21 | 44 | 152 | 41 | 2.12 |
 | v9.20 | 48 | 15 | 43 | 106 | 36 | 1.33 |
 | v9.21 | 76 | 29 | 79 | 184 | 86 | 0.88 |
+| v9.22 | 47 | 22 | 59 | 128 | 120 | 0.39 |
 
-Pooled, v9.13 to v9.21: 617/389 = 1.59 process-only commits per shipped story; 617/1235 = 50% of commits.
+Pooled, v9.13 to v9.22: 664/509 = 1.30 process-only commits per shipped story; 664/1363 = 49% of commits.
 
 A release runs from the previous closure commit to its own, so roadmap and planning work counts to the release it prepares. The commits per story had already fallen by v9.20 (1.33) and v9.21 (0.88), before the one-records-commit rule of `execution_prompt.md` v3.109. A later fall is therefore not all due to that rule.
 

@@ -4,7 +4,7 @@
 **Purpose:** Single map of canonical product truth
 **Audience:** Product, Engineering, Analytics, Strategy
 **Status:** Authoritative
-**Last Updated:** 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 STEP 7 — §61 Test Coverage Gaps (v9.21) added; TSG-v9.13-01 and TSG-v9.14-01 resolved by the §7.3 sweep, no TSG entry open); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 7 — §60 Test Coverage Gaps (v9.20) added; TSG-v9.13-02 and TSG-v9.13-03 resolved by the §7.3 sweep); prior — 2026-12-18 (sprint execution 2026-12-17__release-v9.20 ST-36, BLG-SPEC-245 — §8b Frontend — Pages registers `docs/specs/frontend/pages/help.md` (Active, v0.2) after Head of Specs Team review); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 7 — §62 Test Coverage Gaps (v9.22) added with 2 open entries; §7.3 sweep found none open before it); prior — 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 STEP 7 — §61 Test Coverage Gaps (v9.21) added; TSG-v9.13-01 and TSG-v9.14-01 resolved by the §7.3 sweep, no TSG entry open); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 STEP 7 — §60 Test Coverage Gaps (v9.20) added; TSG-v9.13-02 and TSG-v9.13-03 resolved by the §7.3 sweep); prior history retained — see prior entries in version control
 
 ---
 
@@ -1580,6 +1580,30 @@ Identified during delivery verification (`verification_report.md §6`): **0 new 
 
 ---
 
+## 62. Test Coverage Gaps — v9.22 (2026-12-29__release-v9.22)
+
+Identified during delivery verification (`verification_report.md §6`): **2 new test coverage gaps.** Every `test_scenarios` path across the 8 EPICs exists on disk.
+
+### 62.1 TSG-v9.22-01 — AI plan drafts can describe the planned entry as a breakout level in wording the check does not know
+
+**Status:** Open
+**Source:** ST-81 (EPIC-06), AC 2, run on staging 2026-12-31: 6 of 10 drafts still had the fault after the check
+**Backlog item:** BLG-AI-53
+
+### 62.2 TSG-v9.22-02 — No test that a workflow started by another workflow names one that exists
+
+**Status:** Open
+**Source:** `post-deploy-stop-health.yml` waited for a workflow renamed on 2026-12-18 and had not run after a deploy since; found at delivery verification
+**Backlog item:** BLG-OPS-254
+
+**Spec registry check (STEP 7.2):** `scripts/check_specs_index_freshness.py` PASSED, no additions or removals.
+
+**Endpoint coverage drift check (STEP 6 advisory):** PASSED, no drift (`scripts/check_api_performance_baseline_drift.py`, 155 endpoints).
+
+**TSG backlog reconciliation (§7.3 — full-document sweep):** Scanned every `### N.N TSG-*` entry for `**Status:** Open` before adding §62. 0 Open entries found, 0 resolved. The two entries above are now open.
+
+---
+
 ## 12. Guiding Principle
 
 > Specs explain decisions.
@@ -1593,6 +1617,7 @@ Identified during delivery verification (`verification_report.md §6`): **0 new 
 
 | Date | Change |
 |------|--------|
+| 2026-12-31 | Post-ship closure `2026-12-29__release-v9.22` STEP 7: §62 Test Coverage Gaps (v9.22) added, 2 new gaps; STEP 7.3 sweep: 0 Open TSG entries checked, 0 resolved. |
 | 2026-12-29 | Post-ship closure `2026-12-22__release-v9.21` STEP 7: §61 Test Coverage Gaps (v9.21) added, 0 new gaps; STEP 7.3 sweep: 2 Open TSG entries checked, 2 resolved. |
 | 2026-12-17 | Post-ship closure `2026-12-10__release-v9.19` STEP 7: §59 Test Coverage Gaps (v9.19) added (TSG-v919-01 covered by `BLG-FE-342`; TSG-v919-02 not applicable); STEP 7.3 sweep 4 Open, 0 resolved; freshness check found the Help page spec unregistered (Head of Specs Team action). |
 | 2026-12-10 | Post-ship closure `2026-11-18__release-v9.18` STEP 7: §58 Test Coverage Gaps (v9.18) added (0 new gaps); TSG-v9.12-02 marked RESOLVED (`BLG-QA-226`, ST-38); freshness check PASSED. |

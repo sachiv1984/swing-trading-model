@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.83 | 2026-12-31 | Post-ship closure `2026-12-29__release-v9.22` STEP 8: §1.4c: the already-met check also covers step 2 round-robin items (LL-v9.22-Release-01). STEP 4: an AC that writes to the backlog, roadmap or strategy is checked against `execution_prompt.md` §7 (LL-v9.22-Release-02). |
 | 2.82 | 2026-12-30 | ST-101, ST-111, ST-113, ST-114 (v9.22, EPIC-08): §1.1 runs `report_spec_debt_aging.py` and records the count; STEP -1.6 uses the §4 overdue definition; STEP 4.5 ceremony reserve and arc velocity input. release_planning_prompt_appendix.md v1.1: The value-directive summary states the new sustained-failure clause. |
 | 2.81 | 2026-12-29 | LL-v9.21-Release-01: §1.4c reads an item's whole entry for a ✅ COMPLETE banner or met-AC note before seating it under step 1c or 1d. Found when `BLG-OPS-235`, already met at v9.20, was seated first at v9.21. |
 | 2.80 | 2026-12-29 | ST-79 (BLG-GOV-439): §1.4c defines the P3 split; the ready pool is P1 + P2 + P3-next, and P3-parked is reported separately. ST-89 (BLG-GOV-396): §1.3a reads the scan's "explicitly ungated" and "known non-gate date(s)" sections, with a disposition for each. |

@@ -3,11 +3,171 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 — v9.21 entry added); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 — v9.20 entry added); prior — 2026-12-17 (post-ship closure 2026-12-10__release-v9.19 — v9.19 entry added); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 — v9.22 entry added); prior — 2026-12-29 (post-ship closure 2026-12-22__release-v9.21 — v9.21 entry added); prior — 2026-12-22 (post-ship closure 2026-12-17__release-v9.20 — v9.20 entry added); prior history retained — see prior entries in version control
 
 > This document is a human-maintained record of what was shipped in each product version and when. It records delivery milestones and notable decisions. It is not an immutable system record — for point-in-time system status reports, see `docs/operations/status_reports/`.
 
 > **Authoring convention — `User Impact` column (added v8.8, ST-13, BLG-FE-161):** each `### Changes shipped` table row carries a `User Impact` cell in addition to `Description`. Write `User Impact` only for EPICs that changed something a user can see, click, or notice the effect of — one to two sentences, present tense (or implied second person), no ticket IDs, no implementation nouns (endpoint/table/component names). Leave it `—` for backend/infra/governance/test-coverage rows with no user-facing effect. `Description` is retained unchanged as the engineering record — it is not replaced. `GET /changelog/latest` sources the in-app "What's New" panel from `User Impact` only; rows with a blank/`—` cell are excluded from that feed entirely (`docs/specs/api_contracts/changelog_endpoints.md`).
+
+---
+
+## v9.22 — Data Loading Speed, CI Capacity and Backlog Clearance — 2026-12-31
+Cycle: 2026-12-29__release-v9.22
+Verified: Verified_with_deviations
+Verification report: claude/cycles/2026-12-29__release-v9.22/verification_report.md
+
+### Changes shipped
+| EPIC | Description | User Impact | Spec sections updated |
+|------|-------------|-------------|----------------------|
+| EPIC-04 | CI Capacity and Speed: the backend suite runs in three parallel parts, once per pull-request push; the coverage report reuses those parts; Lighthouse skips a pull request that cannot change the app; the pinned-Python requirements check blocks merges; a daily alert if the repository changes visibility, with a CI minutes forecast; a review of every CI check at each closure | — | `ci_pipeline_baseline.md#13`, `#82-budget`; `scheduled_workflows_inventory.md`; `performance_budget.md#41` |
+| EPIC-03 | Backend Speed and Data Correctness: reused database connections, endpoints moved off the event loop and shared price lookups; the nightly job stores P&L with its price; the System Status endpoint test is safe on the live app; month-end is evaluated per market, and only for a market that was measured; provider calls are logged off the response path; regime alerts keep a baseline per market; a non-positive FX override is refused; net R no longer treats USD risk as GBP; an exit stores the linked plan's planned entry | The Dashboard, Positions and Performance pages load faster. The nightly job keeps saved P&L in step with the saved price. The System Status page tests the app without changing your data. A risk-off alert still arrives for one market when the other market's data is missing. | `api_performance_baseline.md#56`; `position_endpoints.md`; `health_endpoints.md`; `digest_endpoints.md`; `conventions.md#3`; `signal_endpoints.md`; `data_model.md#DS-39`, `#DS-52`; `ops_endpoints.md`; `alerts_endpoints.md`; `portfolio_endpoints.md`; `trade_endpoints.md`; `ai_endpoints.md`; `reports_endpoints.md`; `si02_drift_score.md#3.4`; `system_status.md`; `strategy_rules.md#4.1.4`, `#8.3` |
+| EPIC-01 | Positions Page and Trading Screen Fixes: the Prospective Heat Calculator reads the documented fields and sends the market; the tax-year report, PDF and CSV say that share matching is not applied; one breach test and one pill component across Positions and the Dashboard; one basis for the distance to stop; grace view, warning strip and Trail Stop rules settled; `Positions.js` split into smaller modules; a page-size warning and a grace-period lint rule | The Prospective Heat Calculator shows its result again and treats US prices as dollars. The tax-year report says that HMRC share-matching rules are not applied. Positions and the Risk page show the same distance to stop. If a check on the Positions page fails, the page says so and offers Retry. | `risk_dashboard.md#5.2`, `#6`, `#7`; `research_view.md`; `portfolio_endpoints.md`; `reports_endpoints.md`; `positions.md#Urgency Order`, `#Stop Distance`, `#Grace Period View`, `#Warning Strip`, `#Trail Stop Action`; `position_endpoints.md`; `dashboard.md#1B`, `#4A`, `#4B`; `position_lifecycle_states_registry.md` |
+| EPIC-02 | Trade Plan, Trade History, Reports and Theme: pre-entry checks run again when inputs move more than 5% from the plan, and clear the acknowledgement; Research carries price and signal into a new plan; a plan can start a trade right after it is saved; a failed AI summary regenerate keeps the stored one; Trade Entry controls labelled; section links wait for the page to settle; the remaining shared components use the colour tokens; four page specs matched to the app | Trade Entry checks your trade again if you move away from the plan, and tells you what differs. You can start a trade straight after saving its plan. Creating a plan from Research fills in the price and signal. If a new AI monthly summary fails, your existing one stays. | `position_form.md#Pre-Entry Checks`; `trade_plan.md#5b`, `#5e`, `#10.1`; `trade_plan_endpoints.md`; `research_view.md#4.7`; `pre_trade_research_endpoints.md`; `signals.md`; `trade_history.md`; `reports.md`; `reports_endpoints.md`; `analytics.md#19.1`; `strategy_benchmark.md`; `design_system.md`; `navigation.md`; `dashboard.md#1A` |
+| EPIC-05 | Security and Operations: a daily check that production refuses a request without the access token; the secret scan covers every commit of a pull request; pull-request text no longer reaches a shell command; Alpaca key names and the 12-month rotation interval corrected; API redirects stay on the site; the dependency scan blocks on high and critical findings; AI output samples deleted after 90 days; Render log retention confirmed at 7 days | — | `access_control_runbook.md#6.1`; `alpaca_key_rotation_policy.md`; `alpaca_integration_contract.md`; `credential_policy.md#1.1`; `api_key_security_register.md#6`; `render_log_retention_policy.md#2`; `ops_endpoints.md`; `openapi.yaml`; `data_model.md#DS-18`; `cost_by_feature_area.md#2` |
+| EPIC-06 | AI Output Correctness: the §13.2 trading-change check rebuilt on a sentence and clause model; the chat states what the exit rule says rather than its own advice; the briefing and chat mark a breached stop through one function; the monthly summary no longer calls a finished tax year "to date"; "Improve with AI" checks how a draft describes the entry and stop; AI plan drafts have their own §13 review | The chat tells you when a position is below its stop, and answers "should I exit?" with what the strategy rule says. When "Improve with AI" drafts a section that describes your entry or stop wrongly, it can hold that section back and name it. This check catches known wordings, so read each draft before you save it. | `ai_endpoints.md`; `ai_s13_boundary_test_suite.md`; `positions.md`; `reports_endpoints.md`; `reports.md`; `ai_thesis_generation.md`; `trade_plan.md#5b.2`; `openapi.yaml`; `strategy_rules.md#13.5` |
+| EPIC-07 | Test Coverage and Quality Records: duplicated browser test IDs renamed; the spec file index is generated and checked in CI; UK tickers, phone widths and weekend clocks covered; the colour token check reads class names with a parser; accepted defects recorded per release; a QA evidence log must name its scenario files or cite a full CI run | — | `playwright_coverage_matrix.md#2`; `design_system.md`; `data_model.md#positions`; `trade_plan.md#2`; `signals.md`; `screener_results.md`; `arc2_e2e_qa_protocol.md#5.1`; `dashboard.md#1B`; `journal.md`; `velocity_metrics.md`; `performance_budget.md#5` |
+| EPIC-08 | Governance Process and Record Fixes: P1/P2 acceptance must be written, not only cited; one sprint close reconciliation; first-time-right checked before the first code edit; process commits counted and capacity reserved for them; one records commit per story; non-urgent prompt patches applied in one batch at closure; escalation SLA rules aligned; one rule for IDs in headings; the SI-02 gate query corrected; the Skill-Silo ceiling reviewed | — | `execution_prompt.md`; `execution_prompt_appendix.md`; `sprint_planning_prompt.md`; `shared_standards.md`; `post_ship_closure.md`; `release_planning_prompt.md`; `roadmap_prompt.md#7.1`; `velocity_metrics.md`; `si02_drift_score.md`; `data_model.md` |
+
+### Deviations accepted
+| Ref | Priority | Description | Accepted by |
+|-----|----------|-------------|-------------|
+| BLG-OPS-251 (EPIC-02 found condition) | P2 | A browser-test shard with many failures runs on instead of stopping | PO + DoQ (2026-12-30) |
+| BLG-OPS-252 (EPIC-05 found condition) | P2 | Recurring duties are missed: the first quarterly key audit was two months late | PO + DoQ (2026-12-31) |
+| BLG-SEC-56 (EPIC-05 found condition) | P2 | The Alpaca key's age is unknown, and the paper key is not in the key documents | PO + DoQ (2026-12-31) |
+| BLG-QA-302 (EPIC-05 found condition) | P2 | The quarterly Playwright and staging re-run is overdue | PO + DoQ (2026-12-31) |
+
+One further P2 was found and fixed before verification: `BLG-OPS-253` (the Data Provider Outage Check could not start; hotfix PR #2647).
+
+3 minor deviations (P3) — see `verification_report.md §4`: ST-81 AC 2 (6 of 10 real drafts on staging had wording the story forbids and the check missed; `BLG-AI-53`), ST-38 AC 1 (production timings, since recorded), and a found defect (`BLG-OPS-254`: the stop health check does not run after a deploy).
+
+### Tech backlog items shipped
+- [ST-01] [U] Fix the Prospective Heat Calculator: it shows no result and treats US prices as pounds (BLG-FE-378)
+- [ST-02] [U] Say on the tax-year report that HMRC's share-matching rules are not applied (BLG-FE-366)
+- [ST-03] [D] Make the ESLint 9 flat config load an ESLint-9-compatible react-hooks plugin (BLG-TECH-33)
+- [ST-04] [D] Split src/pages/Positions.js into smaller modules (BLG-TECH-34)
+- [ST-05] [D] Share the breach test and exit pills across the Positions decision-first table (BLG-FE-289) — one component and one test; no behaviour change
+- [ST-06] [U] Decide one basis for the Positions "To stop" % so it matches the Risk Dashboard (BLG-SPEC-232)
+- [ST-07] [U] Decide where an in-grace position already below its stop sorts on Positions (BLG-SPEC-233)
+- [ST-08] [U] Settle three grace display rules left open by the single grace view (BLG-SPEC-234)
+- [ST-09] [U] Decide whether the grace view lists positions whose grace has just ended (BLG-SPEC-235) — only positions in grace are listed
+- [ST-10] [D] Decide whether a fresh "Data as of" line belongs in the Positions warning strip (BLG-SPEC-236) — shown only at 4 hours or more
+- [ST-11] [U] State what a Positions warning strip entry shows when its source query fails (BLG-SPEC-244)
+- [ST-12] [U] Reword the Today list Stops moved rules to match how stop moves are recorded (BLG-SPEC-238)
+- [ST-13] [D] Count Dashboard Card 3 with the same in-grace rule as the grace view it opens (BLG-FE-291) — already met; test added
+- [ST-14] [U] Make the Trail Stop footnote cover positions at a loss (BLG-FE-270)
+- [ST-15] [U] Today list: treat a non-array GET /positions response as an error, not an empty list (BLG-FE-280)
+- [ST-16] [D] Decide whether the Exit Zone badge should follow the trade plan's R target instead of a fixed 2R (BLG-SPEC-239) — stays at a fixed 2R
+- [ST-17] [D] Add two source guards: a page-size warning and a shared grace predicate lint (BLG-TECH-35) — both run in CI
+- [ST-18] [U] Reset the pre-entry acknowledgement when the checks change (BLG-FE-269)
+- [ST-19] [U] position_form.md: decide whether Trade Entry inputs that differ from the plan snapshot make it stale (BLG-SPEC-228)
+- [ST-20] [U] Label the Trade Entry Risk % and date inputs and the market Select (BLG-FE-286)
+- [ST-21] [U] Carry entry price and signal from Research View's "Create Trade Plan" (BLG-FE-283)
+- [ST-22] [U] Offer "Start Trade from Plan" right after a new plan is saved (BLG-FE-284)
+- [ST-23] [U] Review "Plan this" placement on watchlisted cards and the "§4.1" wording in the suggested-size line (BLG-UX-09) — beside the watchlist banner
+- [ST-24] [D] trade_plan.md §5b: drop the `HAS_AI` gate from the "Improve with AI" description (BLG-SPEC-229)
+- [ST-25] [D] trade_history.md: document the `?ticker=` URL filter (BLG-SPEC-227)
+- [ST-26] [U] Trade History: show the `?ticker=` banner only where the filter applies (BLG-FE-276)
+- [ST-27] [D] Give the Trade History filters, AI summary and view toggle light-theme colours (BLG-FE-285) — already met; test scan widened
+- [ST-28] [U] Decide whether a failed Regenerate should keep the existing AI monthly summary (BLG-FE-272)
+- [ST-29] [D] Decide whether the portfolio value and allocation charts removed with the legacy Dashboard should return (BLG-FE-274) — not returning; two smaller items filed (BLG-FE-380, BLG-FE-381)
+- [ST-30] [U] Analytics section link: keep the section in view while sections above it finish loading (BLG-FE-275)
+- [ST-31] [D] Make the Signals "Rebalance Exit" badge meet WCAG AA contrast (BLG-FE-267) — already met; test added
+- [ST-32] [D] Build or retire the Strategy vs backtest P&L bar chart in strategy_benchmark.md §5.2 (BLG-SPEC-246) — retired
+- [ST-33] [U] Decide whether the DashboardCard label should stay primary text or return to secondary (BLG-UX-10)
+- [ST-34] [U] Move the remaining shared components onto the semantic colour tokens (BLG-FE-288)
+- [ST-35] [D] Replace moment with date-fns on System Status and remove moment (BLG-TECH-31) — already met; test added
+- [ST-36] [D] navigation.md §Default Expansion: state when the sidebar collapse state resets (BLG-SPEC-226)
+- [ST-37] [D] Align dashboard.md §1A Earnings Alert click target with the shipped card (BLG-SPEC-241)
+- [ST-38] [U] Find and fix the slow data loading on staging and the live app (BLG-BE-257) — production timings recorded 2026-12-31
+- [ST-39] [U] Keep stored P&L in step with the price in the nightly job (BLG-BE-255)
+- [ST-40] [U] Make the System Status endpoint test safe to run and its result meaningful (BLG-BE-258)
+- [ST-41] [D] Stop a failed index download from counting as a valid momentum ranking (BLG-BE-261)
+- [ST-42] [D] Write attributed provider calls off the response path and on shutdown (BLG-BE-195)
+- [ST-43] [D] Retire the per-call-site Alpaca call logging now that every Alpaca call is attributed (BLG-TECH-32)
+- [ST-44] [D] Decide how Regime Adherence counts a trade plan saved while the regime was unknown (BLG-BE-196) — counts as a violation
+- [ST-45] [U] Fire the risk-off regime alert for a measured market while the other market is unknown (BLG-BE-197)
+- [ST-46] [D] Reject a non-positive FX override in POST /portfolio/size (BLG-BE-199)
+- [ST-47] [D] Run the remaining ensure_* DDL calls once per process (BLG-BE-200)
+- [ST-48] [U] Use the typographic minus in the monthly P&L summary fallback (BLG-BE-201)
+- [ST-49] [D] Reuse one connection for the monthly P&L exit-condition breakdown (BLG-BE-202)
+- [ST-50] [D] Move strategy v1.17 and v1.20 effective dates to their deploy dates (BLG-BE-203)
+- [ST-51] [D] Return journal-summary history trade_ids as an array of UUID strings (BLG-BE-206)
+- [ST-52] [U] Net R-multiple must not treat a US trade's USD risk as GBP when entry_fx_rate is NULL (BLG-BE-209)
+- [ST-53] [D] Record or correct US lifecycle-state history written from v9.12 to v9.16 (BLG-BE-210) — documented; no record needed correcting
+- [ST-54] [U] Snapshot Plan vs Reality's planned entry from the linked plan, not the signal's price at exit (BLG-BE-212)
+- [ST-55] [D] Align the settings table's live defaults for the fixed strategy columns (BLG-SPEC-247)
+- [ST-56] [D] Cross-reference §9.1's exit refusal from §8.3 manual exit (BLG-SPEC-243)
+- [ST-57] [D] Keep the scheduled trading jobs running within the private repository's CI allowance (BLG-OPS-245)
+- [ST-58] [D] Run the full backend test suite in parallel jobs, once per pull-request push (BLG-OPS-250) — a docs-only pull request still to be seen
+- [ST-59] [D] Make the backend coverage report faster: reuse the base figure and cancel superseded runs (BLG-OPS-248)
+- [ST-60] [D] Skip the Lighthouse check on pull requests that cannot change the app (BLG-OPS-249) — a skipped pull request still to be seen
+- [ST-61] [D] Make the pinned-Python requirements check block merges (BLG-OPS-230)
+- [ST-62] [D] Unit-test the detect-code-changes action's fail-safe paths (BLG-QA-252)
+- [ST-63] [D] Select tests that reach runtime readers of docs/ in the docs-coupled subset (BLG-QA-253)
+- [ST-64] [D] Make the visual-baseline workflow survive a modified tracked file and report the real cause (BLG-OPS-225)
+- [ST-65] [G] Review the speed and value of every CI check at post-ship closure (BLG-GOV-447) — first review at this closure
+- [ST-66] [D] Probe daily that production refuses a request without the access token (BLG-OPS-243) — first scheduled run still to be seen
+- [ST-67] [D] Scan every commit of a pull request for secrets, not only the first 30 (BLG-SEC-53)
+- [ST-68] [D] Stop two workflows running a pull request's title as part of a command (BLG-SEC-54)
+- [ST-69] [D] Correct the Alpaca key names in the rotation steps and settle the rotation interval (BLG-SEC-55)
+- [ST-70] [D] Serve a disallow-all robots.txt at the GitHub Pages host root (BLG-SEC-50) — closed as not needed: the site is behind a sign-in
+- [ST-71] [D] Rewrite API redirect Location headers in the access-layer Worker (BLG-OPS-233)
+- [ST-72] [D] Make the dependency scan block only high and critical findings, and list the CVEs it ignores (BLG-OPS-237)
+- [ST-73] [D] Fail CI when a deploy workflow or .env file passes a third-party secret into a REACT_APP_ variable (BLG-QA-261)
+- [ST-74] [D] Confirm Render's log retention on the free plan (BLG-OPS-242)
+- [ST-75] [D] Delete AI output samples after 90 days in the daily clean-up (BLG-OPS-247)
+- [ST-76] [D] Decide which feature area signal generation belongs to in the cost report (BLG-OPS-229)
+- [ST-77] [D] Rebuild the §13.2 trading-change check on a sentence and clause model (BLG-AI-43)
+- [ST-78] [U] Have the chat report a rule-based exit as what the rule says, not as its own advice (BLG-AI-46)
+- [ST-79] [U] Chat: always say when a position's stop has been breached (BLG-AI-51)
+- [ST-80] [U] Stop the monthly summary describing a finished tax year as "to date" (BLG-AI-52)
+- [ST-81] [U] Stop "Improve with AI" describing the planned entry as a breakout level (BLG-AI-53) — shipped; the 10-draft staging check was not met, see Deviations accepted
+- [ST-82] [D] Give AI trade-plan generation its own §13 review and decide whether it needs an output check (BLG-AI-54) — conditional; the check is built
+- [ST-83] [D] Make the remaining duplicated Playwright scenario IDs unique (SC-CSV, SC-GP, SC-LS, SC-MRU, SC-TP) (BLG-QA-250)
+- [ST-84] [D] Re-derive the Playwright coverage matrix spec index (55 of 159 specs missing) (BLG-QA-259)
+- [ST-85] [D] Retarget the removed popover and border token tests to a live dialog (BLG-QA-246)
+- [ST-86] [D] Guard positions.portfolio_id and total_cost NOT NULL in the seed/insert invariant test (BLG-QA-249)
+- [ST-87] [D] Cover UK (.L) tickers in the "Plan this" flow and settle the ticker form (BLG-QA-254)
+- [ST-88] [D] Mobile coverage for the Signals card action row and the Screener action cell (BLG-QA-255)
+- [ST-89] [D] Fix order-dependent log capture in the sizing fail-open test (BLG-QA-256)
+- [ST-90] [D] Confirm on staging that US lifecycle badges and View Trail show correctly after ST-17 (BLG-QA-257)
+- [ST-91] [D] Run the Arc 2 protocol's backend write-through checks on staging once (BLG-QA-258)
+- [ST-92] [D] Test the Today list Stops moved window on weekend and mid-week clocks (BLG-QA-263)
+- [ST-93] [D] Make SC-JNL-17 prove the red-flag debounce restarts on each keystroke (BLG-QA-266)
+- [ST-94] [D] Make the page colour token check read JSX class names, not single-line strings (BLG-QA-267)
+- [ST-95] [G] Track escaped defects per release as a quality trend (BLG-QA-273)
+- [ST-96] [D] Record whether the Performance CWV baseline includes the Strategy Benchmark section (BLG-QA-274)
+- [ST-97] [D] Fail a QA evidence log that neither names its scenario files nor cites a full CI run (BLG-QA-300)
+- [ST-98] [G] Make the P1/P2 commit check require a written acceptance, not only the item's ID (BLG-GOV-449)
+- [ST-99] [G] Review sprint close reconciliation as one mechanism, and list every criterion not met as written (BLG-GOV-450)
+- [ST-100] [G] Ask for the first-time-right line before the first code edit, not at commit (BLG-GOV-451)
+- [ST-101] [G] Measure per-story ceremony and reserve sprint capacity for it (BLG-GOV-425) — the reserve is first used at the next Sprint Planning
+- [ST-102] [G] Write each story's routine records in one commit (BLG-GOV-426) — target read next release
+- [ST-103] [G] Apply non-urgent governance prompt patches in one batch at post-ship closure (BLG-GOV-427) — target read next release
+- [ST-104] [G] Add the §25 DoQ checks as checkbox lines in the QA evidence template (BLG-GOV-418)
+- [ST-105] [G] QA evidence template: make the row-concision part of the 30% saving enforceable (BLG-GOV-436) — next release measures it
+- [ST-106] [G] Split-achievability case (ii): carry an open escalation onto the follow-up item before bannering the source (BLG-GOV-417)
+- [ST-107] [G] Sprint Execution: a fix that clears a recorded known false positive updates that record in the same commit (BLG-GOV-423)
+- [ST-108] [G] Align Sprint Planning's execution_state.json ownership rule with the sprint-start commit on main (BLG-GOV-434) — next sealed sprint backlog confirms it
+- [ST-109] [G] Add the Base44 prompt file field to the delegation record schema and the Base44 owner charter (BLG-GOV-416)
+- [ST-110] [G] Settle whether a non-blocking escalation open 72h halts under the SLA Breach Rule (BLG-GOV-410)
+- [ST-111] [G] Use one disposition set across the three escalation SLA checks (BLG-GOV-411)
+- [ST-112] [G] Give the 10-cycle product-scope exclusions re-confirmation a trigger (BLG-GOV-412)
+- [ST-113] [G] Wire the spec debt aging report into Release Planning §1.1 or `groom backlog` (BLG-GOV-403) — first use at the next Release Planning
+- [ST-114] [G] Make the arc velocity report an arc-close output and a Release Planning input for arc-boundary cycles (BLG-GOV-415)
+- [ST-115] [G] Settle the clash between the no-IDs-in-headings rule and DEV-xxx deviation headings (BLG-GOV-409)
+- [ST-116] [G] Decide whether data_model.md migration headings may carry their DS-nn identifier (BLG-SPEC-237)
+- [ST-117] [G] Replace the SI-02 gate query in the roadmap with the corrected join (BLG-SPEC-251) — next SI-02 reading confirms it
+- [ST-118] [G] Re-rate the 12 gated Arc 5 items held at P1 since 2026-07-28 (BLG-GOV-428) — decided: 2 items to P2, 10 to P3
+- [ST-119] [G] Review whether the 40% Skill-Silo ceiling still discriminates (BLG-GOV-440) — the clause keys on direction, with a 60% limit
+- [ST-120] [G] Remove the expired BLG-OPS-53 entry from the backlog gate scan's allow-list (BLG-GOV-452)
+
+Nothing was returned to the backlog.
+
+Hotfix merged in the same period, outside the sprint stories: PR #2647 (the Data Provider Outage Check starts again).
+
+Sign-off: Product Owner — 2026-12-31
+QA sign-off: Director of Quality — 2026-12-31
 
 ---
 

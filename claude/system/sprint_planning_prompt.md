@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.27
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-108: ceremony reserve inside capacity; `execution_state.json` starts on `main`); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §4.3 checks named pages and quoted figures in ACs before the seal (LL-v9.21-P3-03)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-80, BLG-QA-293 — §6.1 production-only ACs table and its §6.2 seal check); prior history retained — see prior entries in version control
+**Version:** 3.28
+**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §2.1: a number in the sprint goal uses its criterion's measure (LL-v9.22-P3-02)); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-108: ceremony reserve inside capacity; `execution_state.json` starts on `main`); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §4.3 checks named pages and quoted figures in ACs before the seal (LL-v9.21-P3-03)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -317,6 +317,7 @@ The sprint goal is a single sentence describing the primary outcome of this spri
 - Reference the release feature or roadmap item this sprint advances
 - Be concrete enough that at sprint close, it is unambiguous whether it was achieved
 - Not be a list of tasks — it is an outcome statement
+- If it states a number, use the measure of the acceptance criterion that proves it, and name that measure (for example, test time without the wait for a runner)
 
 If `cycle_summary.md` contains a proposed sprint goal from Phase 1B: surface it as a candidate. The Product Owner must explicitly confirm or replace it.
 

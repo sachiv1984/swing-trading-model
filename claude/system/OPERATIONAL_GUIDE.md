@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.294
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65 — `post_ship_closure.md` v2.59→v2.60: source-prompt line and §14 rows updated); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — v4.292); prior history retained — see prior entries in version control
+**Version:** 4.295
+**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65 — `post_ship_closure.md` v2.59→v2.60: source-prompt line and §14 rows updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -622,7 +622,7 @@ If the gate is bypassed (Sprint Planning run without a passing design gate), thi
 
 ## 6B. Phase 1B — Release Planning
 
-**Source prompt:** `claude/system/release_planning_prompt.md` (v2.82) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
+**Source prompt:** `claude/system/release_planning_prompt.md` (v2.83) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
 **Purpose:** Translate an already-approved roadmap release into an execution-ready plan: sequencing, dependencies, acceptance gates, backlog slice, optional GitHub issues.
 
 > **This routine does NOT rebalance the roadmap.** It may not add, replace, defer, or kill initiatives. Those remain reserved for Phase 1.
@@ -767,7 +767,7 @@ amend cycle --cycle "<original_cycle_id>" --reason "<emergency-fix|hard-blocker>
 
 ## 7. Phase 2 — Sprint Planning
 
-**Source prompt:** `claude/system/sprint_planning_prompt.md` (v3.27)
+**Source prompt:** `claude/system/sprint_planning_prompt.md` (v3.28)
 **Owner:** PMO Lead  
 **Trigger:** Phase 1B complete — `.claude_current_state.json` status = `Published` (or `Validated` / `Committed`)
 
@@ -888,7 +888,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.109) + `claude/system/execution_prompt_appendix.md` (STEP 3.2 and STEP 4 onward, plus the full wording of the rules the core cites)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.110) + `claude/system/execution_prompt_appendix.md` (STEP 3.2 and STEP 4 onward, plus the full wording of the rules the core cites)
 
 ### 8.1 Invocation
 
@@ -982,7 +982,7 @@ A PR may only be merged when all of the following are true:
 
 ## 9. Phase 4 — Delivery Verification
 
-**Source prompt:** `claude/system/delivery_verification_prompt.md` (v3.24)
+**Source prompt:** `claude/system/delivery_verification_prompt.md` (v3.25)
 
 Phase 4 is a **mandatory gate** between sprint close and the next planning cycle. It verifies that what was built matches what was scoped, specified, and accepted.
 
@@ -1393,8 +1393,8 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.294 |
-| Last Updated | 2026-12-30 |
+| Version | 4.295 |
+| Last Updated | 2026-12-31 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
 | Idea Template | `claude/system/idea_template.md` |
@@ -1409,14 +1409,14 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Shared Publish Gate | `claude/system/shared/publish_gate.md` v1.1 |
 | Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.44 (+ `roadmap_prompt_appendix.md`) |
 | Roadmap Engine Appendix | `claude/system/roadmap_prompt_appendix.md` v1.6 |
-| Release Engine Source | `claude/system/release_planning_prompt.md` v2.82 (+ `release_planning_prompt_appendix.md`) |
+| Release Engine Source | `claude/system/release_planning_prompt.md` v2.83 (+ `release_planning_prompt_appendix.md`) |
 | Release Engine Appendix | `claude/system/release_planning_prompt_appendix.md` v1.1 |
-| Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.27 |
+| Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.28 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.109 (+ `execution_prompt_appendix.md`) |
-| Execution Engine Appendix | `claude/system/execution_prompt_appendix.md` v1.2 |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.110 (+ `execution_prompt_appendix.md`) |
+| Execution Engine Appendix | `claude/system/execution_prompt_appendix.md` v1.3 |
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.22 |
-| Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.24 |
+| Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.25 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
 | Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.61 (+ `post_ship_closure_appendix.md`) |
 | Post-Ship Closure Engine Appendix | `claude/system/post_ship_closure_appendix.md` v1.1 |
@@ -1539,6 +1539,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.295 | 2026-12-31 | **Post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance file(s) bumped.** `execution_prompt.md` v3.109→v3.110, `execution_prompt_appendix.md` v1.2→v1.3, `sprint_planning_prompt.md` v3.27→v3.28, `delivery_verification_prompt.md` v3.24→v3.25, `release_planning_prompt.md` v2.82→v2.83. Source-prompt lines and §14 rows updated; §14 self-row and header 4.294→4.295. Authority: Head of Specs Team. |
 | 4.294 | 2026-12-30 | **Sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance file(s) bumped.** `execution_prompt.md` v3.108→v3.109, `execution_prompt_appendix.md` v1.1→v1.2, `shared_standards.md` v3.45→v3.46, `lessons_learnt_prompt.md` v1.18→v1.19, `post_ship_closure.md` v2.60→v2.61, `post_ship_closure_appendix.md` v1.0→v1.1, `sprint_planning_prompt.md` v3.26→v3.27, `release_planning_prompt.md` v2.81→v2.82, `release_planning_prompt_appendix.md` v1.0→v1.1, `roadmap_prompt.md` v9.43→v9.44, `roadmap_prompt_appendix.md` v1.5→v1.6, `templates/qa_evidence_template.md` v1.21→v1.22. Source-prompt lines and §14 rows updated; §8.3 points to `shared_standards.md` §16.3 for the Base44 prompt file field; §14 self-row and header 4.293→4.294. Authority: Head of Specs Team |
 | 4.293 | 2026-12-29 | **Sprint execution `2026-12-29__release-v9.22` EPIC-04/ST-65 (BLG-GOV-447) — 1 governance file(s) bumped.** `post_ship_closure.md` v2.59→v2.60. Source-prompt line and §14 rows updated; §14 self-row and header 4.292→4.293. Authority: Head of Specs Team |
 | 4.292 | 2026-12-29 | **Post-ship closure `2026-12-22__release-v9.21` STEP 8 — 3 governance file(s) bumped.** `release_planning_prompt.md` v2.80→v2.81, `sprint_planning_prompt.md` v3.25→v3.26, `shared_standards.md` v3.44→v3.45. Source-prompt lines and §14 rows updated; §14 self-row and header 4.291→4.292. Authority: Head of Specs Team. |

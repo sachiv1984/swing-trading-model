@@ -2,7 +2,7 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-12-15 (created — ST-25, EPIC-03, v9.19, BLG-GOV-431)
+**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 12.7 — 5 v9.22 Register rows opened); prior — 2026-12-15 (created — ST-25, EPIC-03, v9.19, BLG-GOV-431)
 
 # Real AI Output Review After Release
 
@@ -74,6 +74,11 @@ Post-ship closure STEP 12.7 adds a row per AI feature changed in the release and
 | v9.21 (shipped 2026-12-29) | Monthly P&L narrative (`POST /reports/monthly-pnl/narrative`) | ST-39 (shared §13.2 check), ST-47 (refuses when the restatement status is unknown) | ST-25 / BLG-FEAT-59 review (v9.11, conditional); §13.2 | 2027-01-12 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production; no narrative had been stored on production at 2026-12-23) |
 | v9.21 (shipped 2026-12-29) | Journal summary (`POST /ai/journal-summary`) | ST-39 (shared §13.2 check), `BLG-AI-48`, `BLG-FE-376` | ST-28 journal summary re-read (v9.15); §13.2 | 2027-01-12 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production; one sample can answer this row and the v9.20 row) |
 | v9.21 (shipped 2026-12-29) | AI trade-plan generation (`POST /trade-plans/generate-plan`) | `BLG-BE-256` (hotfix PR #2514: enforced format, unknown prices and regime stated) | `ai_thesis_generation.md` §13 compliance note | 2027-01-12 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production) |
+| v9.22 (shipped 2026-12-31) | Post-trade debrief (`POST /trades/{trade_id}/debrief`) | ST-77 (shared trading-change check rebuilt; prompt unchanged) | ST-06 review (v8.9, conditional), including Condition 2; §13.2 | 2027-01-14 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production (`BLG-AI-57`)) |
+| v9.22 (shipped 2026-12-31) | Daily briefing and chat (`POST /ai/daily-briefing`, `POST /ai/chat`) | ST-77, ST-78 (chat v1.5), ST-79 (chat v1.6, briefing v1.6) | BLG-FEAT-50/51 review (v6.2); §13.2 | 2027-01-14 | Open | — (production answers already recorded in `qa_evidence_EPIC-06.md` may count; `BLG-AI-57`) |
+| v9.22 (shipped 2026-12-31) | Monthly P&L narrative (`POST /reports/monthly-pnl/narrative`) | ST-77, ST-80 (v1.1) | ST-25 / BLG-FEAT-59 review (v9.11, conditional); §13.2 | 2027-01-14 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production (`BLG-AI-57`)) |
+| v9.22 (shipped 2026-12-31) | Journal summary (`POST /ai/journal-summary`) | ST-77 (shared check; prompt unchanged) | ST-28 journal summary re-read (v9.15); §13.2 | 2027-01-14 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production (`BLG-AI-57`); one sample can answer the v9.20 and v9.21 rows too) |
+| v9.22 (shipped 2026-12-31) | AI trade-plan generation (`POST /trade-plans/generate-plan`) | ST-81, ST-82 (v3.3, output check on the entry, stop and strategy changes) | ST-82 §13 review of 2026-12-30 (conditional, 8 conditions); §13.2 | 2027-01-14 | Open | — (fewer than 5 occur on their own: AI Compliance & Governance Officer to generate the rest in production (`BLG-AI-57`)) |
 
 ## Changelog
 

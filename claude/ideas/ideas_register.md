@@ -2,7 +2,7 @@
 **Class:** Planning Document (Class 4)
 **Status:** Active
 **Version:** 3.5
-**Last Updated:** 2026-12-29 (ideas_housekeeping — 23 rows archived, post-ship closure 2026-12-22__release-v9.21: all Promoted-Backlog from IW-20261222-01); prior — 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` STEP 4 — 23 IW-20261222-01 rows → Promoted-Backlog, filed as 17 items); prior — 2026-12-10 (ideas_housekeeping — 27 rows archived, post-ship closure 2026-11-18__release-v9.18: 25 Promoted-Backlog and 2 Rejected (not strong) from IW-20261118-01); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (ideas_housekeeping — 0 rows archived, post-ship closure 2026-12-29__release-v9.22); prior — 2026-12-29 (ideas_housekeeping — 23 rows archived, post-ship closure 2026-12-22__release-v9.21: all Promoted-Backlog from IW-20261222-01); prior — 2026-12-22 (roadmap rebalance `2026-12-22__scheduled` STEP 4 — 23 IW-20261222-01 rows → Promoted-Backlog, filed as 17 items); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # Ideas Register

@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Governance Document (Class 6)
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-98, ST-99, ST-102: written P1/P2 acceptance, one close reconciliation step, one merge-record commit); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — autonomous sign-off limits restored; STEP 8 stages the escalation archive); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — created: STEP 3.2, STEP 4 onward and the full wording of cited rules, moved from `execution_prompt.md` v3.106); prior history retained — see prior entries in version control
+**Version:** 1.3
+**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §5.1: path check covers `test_scenarios`; look for open items a story already met); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-98, ST-99, ST-102: written P1/P2 acceptance, one close reconciliation step, one merge-record commit); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — autonomous sign-off limits restored; STEP 8 stages the escalation archive); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -231,7 +231,9 @@ This is the one reconciliation step (BLG-GOV-450). Every fact in the close recor
 
 **Then check the records themselves:**
 
-**`spec_references` path-existence check (LL-v9.10-P4-01):** every file path in `spec_references` (the part before any `#anchor`) exists on disk at close. If one does not resolve, usually because a later commit moved the file, correct it to the live path in `execution_state.json` before the seal, and in the `sprint_close.md` table and the System Status Report row. Record each correction in `process_notes`.
+**`spec_references` path-existence check (LL-v9.10-P4-01):** every file path in `spec_references` (the part before any `#anchor`) and in each EPIC's `test_scenarios` exists on disk at close. If one does not resolve, usually because a later commit moved the file, correct it to the live path in `execution_state.json` before the seal, and in the `sprint_close.md` table and the System Status Report row. Record each correction in `process_notes`.
+
+**Open items already met (LL-v9.22-Release-01):** list the open backlog items whose acceptance criteria name a file or behaviour that a story of this sprint changed. If a merged story meets every criterion of one, record its ID and the evidence in `sprint_close.md` for Post-Ship Closure to archive.
 
 **Deviations filed enforcement check (OA-03 / ST-08):** For each ST item with `status: done`, verify `deviations_filed = true`:
 - If `deviations_filed = false` and no deviation record exists in the spec or `qa_evidence_EPIC-xx.md`: set `deviations_filed = true` and append a log note to `execution_state.json` notes field: `"No spec deviation found — deviations_filed corrected at sprint close"`.

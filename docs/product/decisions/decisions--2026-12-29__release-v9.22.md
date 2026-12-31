@@ -1,9 +1,14 @@
 Owner: Product Owner
 Class: Planning Document (Class 4)
-Status: Active
+Status: Superseded
 Release: v9.22
 Cycle: 2026-12-29__release-v9.22
-Last Updated: 2026-12-29 (RISK-01 resolved: the repository stays public, Product Owner decision); prior — 2026-12-29 (created; Release Planning `2026-12-29__release-v9.22` STEP 3)
+Last Updated: 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 4 — Active → Superseded); prior — 2026-12-29 (RISK-01 resolved: the repository stays public, Product Owner decision); prior — 2026-12-29 (created; Release Planning `2026-12-29__release-v9.22` STEP 3)
+
+Superseded by: v9.22 ship — 2026-12-31
+Changelog: docs/product/changelog.md#v9.22
+Verification report: claude/cycles/2026-12-29__release-v9.22/verification_report.md
+Cycle: 2026-12-29__release-v9.22
 
 ## Planning Decisions — v9.22
 

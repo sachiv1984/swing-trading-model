@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.109
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-99, ST-102, ST-107, ST-110, ST-111: one records commit per story, resolved known-issue rows, overdue set from §4); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — item Source names the cycle; archive file in write scope); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-83, BLG-GOV-379 — split into a core and `execution_prompt_appendix.md`); prior history retained — see prior entries in version control
+**Version:** 3.110
+**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §3.1.D: a ruling given in session is still logged (LL-v9.22-P3-01)); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-99, ST-102, ST-107, ST-110, ST-111: one records commit per story, resolved known-issue rows, overdue set from §4); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — item Source names the cycle; archive file in write scope); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -677,16 +677,18 @@ epics.<EPIC-xx>.stories.<ST-xx>:
 #### 3.1.D If `delegated_decision`:
 
 1. Create an escalation record in `execution_escalations.md`.
-2. Set item status to `blocked_decision`. Record `blocked_since_utc` per the same real-wall-clock-time rule as §3.1.B step 3 above (BLG-GOV-309, ST-20, v8.9).
+2. Set item status to `blocked_decision`. Record `blocked_since_utc` per the clock rule in §3.1.B step 3.
 3. Surface to the owning authority:
    - The decision required
    - The unblock criteria
    - The SLA (default: 24 hours for lifecycle; 72 hours for strategy)
 4. Continue to next item.
 
+**Answered in session:** if the authority rules in the same session, items 1 to 3 do not apply. Still append a `delegation_log.md` record in the story's records commit, closed as `Unblocked in-session` with the ruling and its date.
+
 **SLA breach tracking:** Per `claude/system/shared_standards.md §16.4`.
 
-**Unblock detection:** Check escalation record for Resolved or Accepted Risk disposition. If resolved: re-classify item and resume — the re-classified item then inherits whichever of §3.1.A/§3.1.C actually applies, including the Resolving-commit deviation-closure discipline (step 10a, `LL-v9.0-P4-01`/`BLG-GOV-332`) if its resolving commit closes a pre-existing deviation. **HARD GATE: Update the delegation log entry** (per `shared_standards.md §16.3`) — two-phase write: **(a) sign-off step:** set DEL record `status = "sign_off_cleared"` when the escalation disposition is resolved; **(b) push step:** set DEL record `commit_sha` when the commit SHA is recorded. Set item `status = done` in `execution_state.json` atomically with the terminal `Unblocked` write. Do not advance to the next ST item until both are recorded.
+**Unblock detection:** Check escalation record for Resolved or Accepted Risk disposition. If resolved: re-classify the item and resume under whichever of §3.1.A/§3.1.C applies, including step 10a if its resolving commit closes a pre-existing deviation. **HARD GATE: Update the delegation log entry** (per `shared_standards.md §16.3`) — two-phase write: **(a) sign-off step:** set DEL record `status = "sign_off_cleared"` when the escalation disposition is resolved; **(b) push step:** set DEL record `commit_sha` when the commit SHA is recorded. Set item `status = done` in `execution_state.json` atomically with the terminal `Unblocked` write. Do not advance to the next ST item until both are recorded.
 
 ### 3.2 EPIC Completion
 
