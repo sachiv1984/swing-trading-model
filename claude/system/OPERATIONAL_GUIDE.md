@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.296
-**Last Updated:** 2026-12-31 (lifecycle audit `AUD-2026-12-31` — 4 governance files bumped; §10 audit cadence; §13 patch queue row); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance files bumped: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
+**Version:** 4.297
+**Last Updated:** 2026-12-31 (BLG-GOV-445 — `execution_prompt.md` v3.111: source-prompt line and §14 row updated); prior — 2026-12-31 (lifecycle audit `AUD-2026-12-31` — 4 governance files bumped; §10 audit cadence; §13 patch queue row); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance files bumped: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -888,7 +888,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.110) + `claude/system/execution_prompt_appendix.md` (STEP 3.2 and STEP 4 onward, plus the full wording of the rules the core cites)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.111) + `claude/system/execution_prompt_appendix.md` (STEP 3.2 and STEP 4 onward, plus the full wording of the rules the core cites)
 
 ### 8.1 Invocation
 
@@ -1394,7 +1394,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.296 |
+| Version | 4.297 |
 | Last Updated | 2026-12-31 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1414,7 +1414,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Release Engine Appendix | `claude/system/release_planning_prompt_appendix.md` v1.1 |
 | Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.28 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.110 (+ `execution_prompt_appendix.md`) |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.111 (+ `execution_prompt_appendix.md`) |
 | Execution Engine Appendix | `claude/system/execution_prompt_appendix.md` v1.3 |
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.22 |
 | Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.25 |
@@ -1540,6 +1540,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.297 | 2026-12-31 | **BLG-GOV-445 — 1 governance file bumped.** `execution_prompt.md` v3.110→v3.111. Source-prompt line and §14 row updated; §14 self-row and header 4.296→4.297. Authority: Head of Specs Team. |
 | 4.296 | 2026-12-31 | **Lifecycle audit `AUD-2026-12-31` — improvements 001 to 007 applied, 4 governance file(s) bumped.** `shared_standards.md` v3.46→v3.47, `lessons_learnt_prompt.md` v1.19→v1.20, `post_ship_closure.md` v2.61→v2.62, `roadmap_prompt.md` v9.44→v9.45. §10 audit cadence is a gap of 3. §13: Prompt Patch Queue row added, Idea Intake version removed. Source-prompt lines and §14 rows updated; §14 self-row and header 4.295→4.296. Authority: Head of Specs Team (the user, in session). |
 | 4.295 | 2026-12-31 | **Post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance file(s) bumped.** `execution_prompt.md` v3.109→v3.110, `execution_prompt_appendix.md` v1.2→v1.3, `sprint_planning_prompt.md` v3.27→v3.28, `delivery_verification_prompt.md` v3.24→v3.25, `release_planning_prompt.md` v2.82→v2.83. Source-prompt lines and §14 rows updated; §14 self-row and header 4.294→4.295. Authority: Head of Specs Team. |
 | 4.294 | 2026-12-30 | **Sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance file(s) bumped.** `execution_prompt.md` v3.108→v3.109, `execution_prompt_appendix.md` v1.1→v1.2, `shared_standards.md` v3.45→v3.46, `lessons_learnt_prompt.md` v1.18→v1.19, `post_ship_closure.md` v2.60→v2.61, `post_ship_closure_appendix.md` v1.0→v1.1, `sprint_planning_prompt.md` v3.26→v3.27, `release_planning_prompt.md` v2.81→v2.82, `release_planning_prompt_appendix.md` v1.0→v1.1, `roadmap_prompt.md` v9.43→v9.44, `roadmap_prompt_appendix.md` v1.5→v1.6, `templates/qa_evidence_template.md` v1.21→v1.22. Source-prompt lines and §14 rows updated; §8.3 points to `shared_standards.md` §16.3 for the Base44 prompt file field; §14 self-row and header 4.293→4.294. Authority: Head of Specs Team |

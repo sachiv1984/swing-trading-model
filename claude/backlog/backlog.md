@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; status notes on BLG-GOV-445 and BLG-GOV-446); prior — 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 3 and STEP 12, `GROOM-20261231-01` — 123 items archived, BLG-OPS-255 and BLG-AI-57 added, 25 targets reset, 12 Arc 5 priorities written on the Product Owner's direction); prior — 2026-12-31 (delivery verification 2026-12-29__release-v9.22 — 1 new item added: BLG-OPS-254); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; BLG-GOV-445 complete; status note on BLG-GOV-446); prior — 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 3 and STEP 12, `GROOM-20261231-01` — 123 items archived, BLG-OPS-255 and BLG-AI-57 added, 25 targets reset, 12 Arc 5 priorities written on the Product Owner's direction); prior — 2026-12-31 (delivery verification 2026-12-29__release-v9.22 — 1 new item added: BLG-OPS-254); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -4947,7 +4947,7 @@ The first full run of `scripts/check_e2e_mock_schemas.py` found 264 distinct mis
 ---
 
 ### BLG-GOV-445 — Execution prompt: file a backlog item for an out-of-scope finding instead of a note addressed to another engine
-*Prompt text queued 2026-12-31 in `prompt_patch_queue.md` (AUD-2026-12-31-004) for the next post-ship closure. Still open after that: the `docs/specs/` grep.*
+**✅ COMPLETE — 2026-12-31 (governance action, user-directed): `execution_prompt.md` v3.111 §7 states the rule. `grep -rn "flagged here for the" docs/specs/` finds 0 matches; the original `data_model.md` note was removed by v9.21 ST-67 (`864158a2e`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance / Prompt patch (deferred)

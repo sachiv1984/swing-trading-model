@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-31 (AUD-2026-12-31-004 — BLG-GOV-445 queued); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — created)
+**Last Updated:** 2026-12-31 (BLG-GOV-445 queued by AUD-2026-12-31-004, then applied the same day; queue empty); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — created)
 
 # Prompt Patch Queue
 
@@ -12,4 +12,3 @@ Batchable governance prompt patches wait here until post-ship closure STEP 8 app
 
 | Added | File | Section | Change | Source |
 |-------|------|---------|--------|--------|
-| 2026-12-31 | `claude/system/execution_prompt.md` | §7, the `backlog.md` entry | Add at the end of the entry: "A finding that needs a change outside this write scope is filed this way, never left as a note addressed to another engine." | `BLG-GOV-445`; AUD-2026-12-31-004 |
