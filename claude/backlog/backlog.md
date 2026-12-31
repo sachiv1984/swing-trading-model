@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (session — 1 new item added: BLG-OPS-253); prior — 2026-12-31 (session — 1 new item added: BLG-AI-56); prior — 2026-12-31 (session — BLG-BE-255 marked complete); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (session — BLG-AI-46, BLG-AI-51, BLG-BE-257, BLG-OPS-253 and BLG-SPEC-247 marked complete; BLG-AI-53 retargeted to v9.23); prior — 2026-12-31 (session — 1 new item added: BLG-OPS-253); prior — 2026-12-31 (session — 1 new item added: BLG-AI-56); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -6647,6 +6647,7 @@ CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, published 2026-12-22, GitHub severity medi
 ---
 
 ### BLG-SPEC-247 — Align the settings table's live defaults for the fixed strategy columns
+**✅ COMPLETE — 2026-12-31 (`2026-12-29__release-v9.22`, ST-55, EPIC-03, PR #2640, merge `b09ba7590`): no `settings` default mismatch on staging or production (`qa_evidence_EPIC-03.md`).**
 *Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-55, EPIC-03) shipped the defaults on staging and production. Still open: one recorded run of the drift script on each.*
 **Priority:** P3 (Low)
 **P3-tier:** next
@@ -7595,6 +7596,7 @@ Recurring duties (key audits, monthly checks, quarterly reviews and re-runs) are
 ---
 
 ### BLG-OPS-253 — Make the Data Provider Outage Check start again
+**✅ COMPLETE — 2026-12-31 (hotfix PR #2647, merge `14849b1ef`): the start-up test fails on the old script and passes with the fix; run 52936174073 on `main` checked 2026-12-30 (1,269 provider calls, no feature failed all day).**
 **Priority:** P2 (Medium)
 **Type:** Operations / Monitoring
 **Owner:** Infrastructure & Operations Owner
