@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; BLG-GOV-445 complete; status note on BLG-GOV-446); prior — 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 3 and STEP 12, `GROOM-20261231-01` — 123 items archived, BLG-OPS-255 and BLG-AI-57 added, 25 targets reset, 12 Arc 5 priorities written on the Product Owner's direction); prior — 2026-12-31 (delivery verification 2026-12-29__release-v9.22 — 1 new item added: BLG-OPS-254); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (Release Planning `2026-12-31__release-v9.23` — 1 new item added: BLG-SPEC-255); prior — 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; BLG-GOV-445 complete; status note on BLG-GOV-446); prior — 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 3 and STEP 12, `GROOM-20261231-01` — 123 items archived, BLG-OPS-255 and BLG-AI-57 added, 25 targets reset, 12 Arc 5 priorities written on the Product Owner's direction); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5655,6 +5655,27 @@ The browser suite has 1,980 tests in 206 files (run 52731347963), and nobody has
 **Acceptance Criteria**
 - The row says native currency: USD for US, GBP for UK
 - Each stop and price field in the table states the currency the code returns, with the check recorded in the QA evidence log of the cycle that executes the item
+
+---
+
+### BLG-SPEC-255 — Close the out-of-date DEV-01 news panel record in `screener_results.md`
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** Frontend Specifications & UX Documentation Owner; Backend Engineering Patterns Owner
+**Source:** Release Planning `2026-12-31__release-v9.23` §1.4c step 1d — closure `2026-12-29__release-v9.22` §6 row 8 (`docs/governance/deviation_consolidation_review_2026-12-31.md` Recommendation 1) — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.23
+
+**Problem**
+`screener_results.md` still lists `DEV-01` (P3, "news panel not displayed on the screener results page", due v3.0) as an open deviation. `Specs_Index.md` says it was resolved in v3.0 ST-07 (`BLG-FE-18`), and `src/pages/Screener.js` has a `NewsPanel`. The deviation reviews keep counting it as open.
+
+**Scope**
+- Compare the built panel with §9 News Panel
+- If it matches, mark the `DEV-01` row Resolved, with the release, story and date; if not, reword the row to the gap that is left and file it
+
+**Acceptance Criteria**
+- The `DEV-01` row says Resolved with its evidence, or names the remaining gap and its `BLG-xx` item
+- `Specs_Index.md` and `screener_results.md` agree
 
 ---
 

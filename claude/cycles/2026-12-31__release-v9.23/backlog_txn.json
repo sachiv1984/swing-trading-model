@@ -1,0 +1,11 @@
+{
+  "cycle_id": "2026-12-31__release-v9.23",
+  "release": "v9.23",
+  "txn_id": "BLTX-20261231-01",
+  "state": "committed",
+  "prepared_utc": "2026-12-31T11:01:50Z",
+  "marker": "RP:v9.23:2026-12-31__release-v9.23",
+  "target_file": "claude/backlog/backlog.md",
+  "committed_utc": "2026-12-31T11:05:22Z",
+  "notes": "Idempotency search: marker RP:v9.23:2026-12-31__release-v9.23 not present in claude/backlog/backlog.md. Release slice written to stage4_backlog_slice.md, which carries the marker (v9.8-v9.22 practice). No global reprioritisation. backlog.md edits this run: BLG-SPEC-255 filed."
+}

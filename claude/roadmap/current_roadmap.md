@@ -1,7 +1,7 @@
 **Owner:** Product Owner
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 2 — v9.22 ✅ Complete; Next planned release → v9.23, not yet scoped (Product Owner); §8 v9.22 row added; STEP 11 — one old pointer pruned); prior — 2026-12-29 (Release Planning `2026-12-29__release-v9.22` STEP 5 — execution notes added under §1 Next planned release, `RA:v9.22`); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 2 — v9.21 ✅ Complete; Next planned release → v9.22, not yet scoped (Product Owner); DL-089 access-remedy row closed; §8 v9.21 row added; STEP 11 — v9.21 section and the DL-089 programme plan retired to the archive); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (Release Planning `2026-12-31__release-v9.23` STEP 5 — execution notes added under §1 Next planned release, `RA:v9.23`); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 2 — v9.22 ✅ Complete; Next planned release → v9.23, not yet scoped (Product Owner); §8 v9.22 row added; STEP 11 — one old pointer pruned); prior — 2026-12-29 (Release Planning `2026-12-29__release-v9.22` STEP 5 — execution notes added under §1 Next planned release, `RA:v9.22`); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-12-22 (cycle 2026-12-22__scheduled — Standard tier, CPS=N/A (0 active initiatives, 21st consecutive cycle); STEP -1.5 clean (BLG-GOV-429 on its 1st carry); full-roster intake IW-20261222-01 (23 ideas → 17 backlog items, 0 rejected); PVR 0.449 (Advisory, 3rd reading — sustained-Advisory clause applies); Skill-Silo 55.6% pooled (6th reading above ceiling, sustained-failure clause applies); STEP 7.3 review fired (gap grew 4 releases) — option (b) P3 sub-tiering (BLG-GOV-439); STEP 8.0 fast-track: BLG-OPS-238 (P1); STEP 8.1 Option (a), v9.21 section added; SI-02 re-read live on production (NOT MET); DL-091, DL-092)
 
 > ⚠️ **Standing Notice:** This document records product intent and prioritisation thinking. All implementation detail (formulas, schemas, endpoint paths) is illustrative and indicative only. Before any feature moves to implementation, the relevant canonical specifications must be authored or updated by the appropriate domain owner. This document must not be cited as canonical intent.
@@ -12,6 +12,17 @@
 
 **v9.22** — Data Loading Speed, CI Capacity and Backlog Clearance — ✅ Complete — Shipped 2026-12-31 — cycle: 2026-12-29__release-v9.22
 **Next planned release:** v9.23 — Status: [TBD], not yet scoped (named by the Product Owner, the user, in session, 2026-12-31; no title yet. 33 open items carry `Provisional-Target: v9.23`, among them the four P2s accepted in v9.22 and four P2s from the 2026-12-31 site review. Scope is set by `run roadmap --reason "scheduled"` (rebalance due) and then `plan release`)
+
+<!-- roadmap-annotation-marker: RA:v9.23:2026-12-31__release-v9.23 -->
+
+**Execution notes (added by Release Planning Engine):**
+- Cycle: 2026-12-31__release-v9.23
+- Title: Page Clarity, App Resilience and Backlog Clearance
+- Plan published: 2026-12-31
+- Cycle folder: claude/cycles/2026-12-31__release-v9.23/
+- Backlog slice: claude/cycles/2026-12-31__release-v9.23/stage4_backlog_slice.md
+- Status at annotation: Committed
+- Capacity: ~48–56 days for this cycle, the same doubled band as v9.21 and v9.22, by user instruction. 108 items, 55.10 days, 7 EPICs. Planned without the scheduled rebalance by Product Owner decision (2026-12-31)
 
 <!-- roadmap-annotation-marker: RA:v9.22:2026-12-29__release-v9.22 -->
 
