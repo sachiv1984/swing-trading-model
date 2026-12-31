@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (session — BLG-AI-46, BLG-AI-51, BLG-BE-257, BLG-OPS-253 and BLG-SPEC-247 marked complete; BLG-AI-53 retargeted to v9.23); prior — 2026-12-31 (session — 1 new item added: BLG-OPS-253); prior — 2026-12-31 (session — 1 new item added: BLG-AI-56); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (session — 12 new items added: BLG-FE-385 to BLG-FE-396); prior — 2026-12-31 (session — BLG-AI-46, BLG-AI-51, BLG-BE-257, BLG-OPS-253 and BLG-SPEC-247 marked complete; BLG-AI-53 retargeted to v9.23); prior — 2026-12-31 (session — 1 new item added: BLG-OPS-253); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -8551,5 +8551,277 @@ Staging's settings row stores `fx_fee_rate` and `stamp_duty_rate` as 0.5. The co
 **Acceptance Criteria**
 - STEP 6 tells the engine to add the release's row to Accepted Defects per Release
 - §9.2 names the evidence-log rule and what makes a log pass
+
+---
+
+### BLG-FE-385 — Open Positions on the decision-first table and remember the chosen view
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R1 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+Positions opens on cards (`Positions.js:41`), although `positions.md` §Table View says the table is the default. The urgency caption, "To stop", "Action needed" and the Strategy Compliance panel show only in the table, so the decision-first work of v9.16 and v9.17 is behind a toggle. The chosen view is not remembered. A card for a position in grace shows its stop in red without saying it is not enforced. The user decided on 2026-12-31 that desktop opens on the table and the last choice is remembered.
+
+**Scope**
+- Open on the table on desktop when no choice is stored; store the last choice and reopen on it
+- State in `positions.md` which view opens on a phone, where the table already becomes cards
+- On the Grid View card, say "Not enforced (grace)" for an in-grace stop, as the table does
+- Update the Playwright specs that rely on the card view opening first
+
+**Acceptance Criteria**
+- With no stored choice, Positions opens on the table at desktop width (Playwright)
+- After choosing cards and reloading, cards show (Playwright)
+- An in-grace card does not show its stop as enforced (Playwright)
+- `positions.md` states the default and the stored choice
+
+---
+
+### BLG-FE-386 — Make the Dashboard Screener Hits card count only today's new signals
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R2 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.23
+
+**Problem**
+The card counts every signal with status "new", whatever its date, and labels the count "new signals today" (`ScreenerHitsCard.js:10,25`). "Due today" on the same page filters by date. On staging on 2026-12-31 the card said 2 while "Due today" listed none and the Signals page said 0. The card also opens the Screener, although it counts signals.
+
+**Scope**
+- Use the same date filter as the Today list (`TodayList.js:216`), from one shared function
+- Link the card to Signals, or record in `dashboard.md` why it opens the Screener
+
+**Acceptance Criteria**
+- With only older "new" signals, the card shows its empty state and matches "Due today" (Playwright)
+- With N new signals dated today, both show N (Playwright)
+- `dashboard.md` states the filter and the link
+
+---
+
+### BLG-FE-387 — Give Trade Entry's two "Fill Price" fields different names
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R3 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.23
+
+**Problem**
+Trade Entry labels two fields "Fill Price": the entry price, which sets the stop and the size, and the optional broker fill, which is used only for slippage (`TradeEntry.js:633,649`). A user who mixes them up gets the wrong stop and size, or loses the slippage figure.
+
+**Scope**
+- Choose two distinct labels, and add a short hint to the optional field saying it is used only for slippage
+- Update the field's error message, `position_form.md`, the glossary if needed, and the tests
+
+**Acceptance Criteria**
+- No two fields on Trade Entry share a name (Playwright)
+- The optional field says what it is used for (Playwright)
+- `position_form.md` uses the new labels
+
+---
+
+### BLG-FE-388 — Show the real fee rate in cost breakdowns and limit fee rates in Settings
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Backend Engineering Patterns Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R4 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+The exit dialog and Trade Entry always print "FX Fee (0.15%)" but calculate with the rate in Settings (`ExitModal.js:539`, `TradeEntry.js:927`). Settings asks for a fraction and neither it nor the API request model sets a limit (`Settings.js:336-357`, `requests.py:52-53`). Typing 0.15 for 0.15% would charge 15% and store wrong P&L and cash. Staging, seeded with 0.5 (`BLG-QA-303`), shows "FX Fee (0.15%) −$137.38" on a $274.76 exit. Production held the correct rates on 2026-12-30.
+
+**Scope**
+- Build the fee label from the rate used in the calculation, on both forms
+- Refuse an implausible stamp duty or FX fee rate in Settings and in the API, with a message that says how to fix it
+- Decide whether Settings should take a percentage instead of a fraction; stored values stay fractions
+
+**Acceptance Criteria**
+- With a rate of 0.002, both forms show 0.2% (Playwright)
+- A rate of 0.15 is refused by Settings (Playwright) and by the API (pytest)
+- The limits are stated in the Settings page spec and the API contract
+
+---
+
+### BLG-FE-389 — Name the month of the signals shown, and warn when they are old
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R5 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+The Signals header takes the month from today's date, not from the signals (`Signals.js:197,218`). On staging it read "Signals for December 2026" above signals dated 10 April. The real date is in small text below, and nothing warns that the signals are old. The Screener has a stale-results badge.
+
+**Scope**
+- Take the month from the latest signal date
+- Show a stale badge, as the Screener does, once the signals are older than a stated limit
+
+**Acceptance Criteria**
+- With April signals viewed in December, the header names April and the stale badge shows (Playwright)
+- With current signals there is no badge (Playwright)
+- `signals.md` states the limit
+
+---
+
+### BLG-FE-390 — Say "not enough history" instead of "At Peak" or a 0% drawdown
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Head of Engineering; Metrics Definitions & Analytics Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R6 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+With no portfolio history, the Risk Dashboard says "🎉 At Peak" beside a peak of £0.00 (`DrawdownSummary.js:42`), and Performance shows a 0.0% maximum drawdown above a chart that shows a drawdown (`analytics_service.py:199`). Missing data reads as good news. Seen on staging, which has no portfolio snapshots.
+
+**Scope**
+- Return and show "no history" separately from a real zero, for the current drawdown, the peak value and the maximum drawdown
+- Use the same wording on both pages
+
+**Acceptance Criteria**
+- With no portfolio history, neither page shows a drawdown figure or "At Peak" (Playwright, pytest)
+- With history and no fall, the current zero-drawdown display is kept
+- The API contract states the no-history value
+
+---
+
+### BLG-FE-391 — Open Performance on All Time, start its chart at the first trade, and shorten the page
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Frontend Specifications & UX Documentation Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R7 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.23
+
+**Problem**
+Performance opens on Last Month (`Performance.js:90`), but analytics needs 10 trades in the period, so it usually shows "Not enough trades" twice. On All Time the page is 10,276 px, about 11 screens. The growth chart then starts in January 2020 whatever the first trade date (`Performance.js:68`), and its axis has no year. The user decided on 2026-12-31 that the page opens on All Time.
+
+**Scope**
+- Default the period to All Time; a `?period=` link still wins
+- Start the All Time growth chart at the first trade, and show the year when the range crosses years
+- Design pass: which analytics blocks start collapsed or move, so that the page is shorter
+- Coordinate with `BLG-FE-301`, which covers the duplicate "Not enough trades" block
+
+**Acceptance Criteria**
+- With no `period` in the link, Performance opens on All Time (Playwright)
+- The All Time chart starts at the first trade and shows years when needed (Playwright)
+- The design record states a page-length target for All Time at 1440 px, and the page meets it
+- `performance.md` states the default
+
+---
+
+### BLG-FE-392 — Remove the repeated figures below "Due today" and collapse What's New
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design; Product Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R8 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.23
+
+**Problem**
+Below "Due today", the Dashboard shows the grace count in three cards. On a phone the page is 2,874 px, about 3.4 screens, and What's New is its longest block and always open. The 2026-11-17 review (§14.3) recommended one status strip and What's New on one line; neither was built.
+
+**Scope**
+- Show each figure once below "Due today"
+- Collapse What's New to one line that opens on request
+- Design together with `BLG-FE-380` (value, change and cash line) and `BLG-FE-355` (layout shift), which change the same part of the page
+
+**Acceptance Criteria**
+- The grace count appears once below "Due today" (Playwright)
+- What's New is one line until opened (Playwright)
+- `dashboard.md` describes the new layout
+
+---
+
+### BLG-FE-393 — Keep the Watchlist actions in view at desktop width
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R9 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+At 1440 px the Watchlist table is wider than its container, so the Actions column (Keep, Research, Add to Position) is off the right edge until the user scrolls the table sideways. Nothing shows that it is there.
+
+**Scope**
+- Fit the table by merging or dropping columns, or keep the Actions column fixed in view
+
+**Acceptance Criteria**
+- At 1440 px every row's actions are visible without scrolling sideways (Playwright)
+- The Watchlist page spec states the column set
+
+---
+
+### BLG-FE-394 — Replace internal wording on Performance
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R10 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+Performance still shows internal terms: the heading "Arc 5 Signal Compliance" (`Arc5ComplianceSection.js:108`), the value "regime gate", and "Run `python import_backtest.py`" (`StrategyBenchmark.js:253`). The user cannot act on them from the app.
+
+**Scope**
+- Give the section a plain heading and the rule breaches readable names
+- Replace the command with a plain statement that no backtest has been imported
+- Update `analytics.md` §19 and any test that uses the old text
+
+**Acceptance Criteria**
+- None of the three texts appears on Performance (Playwright)
+- `analytics.md` uses the new heading
+
+---
+
+### BLG-FE-395 — Hold back Key Insights' claims until there are enough trades
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Metrics Definitions & Analytics Owner; Frontend Specifications & UX Documentation Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R11 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+Key Insights says a positive average "means your strategy has an edge" and "✅ Great discipline" on 16 closed trades (`KeyInsightsCard.js:25,47`). The Dashboard says 20 are needed to judge results. The exported report repeats the wording (`AnalyticsSection.js:104`).
+
+**Scope**
+- Below the 20-trade threshold, state the figures without a conclusion and say how many more trades are needed
+- Reword the conclusions so that they describe results, not praise
+- Apply the same text to the export
+
+**Acceptance Criteria**
+- With 16 trades, neither the page nor the export claims an edge or good discipline (tests)
+- At 20 or more trades, the ruled wording shows (tests)
+
+---
+
+### BLG-FE-396 — Stop the "Ask the AI" button covering Positions cards on a phone
+**Priority:** P3 (Low)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner
+**Source:** Site review by the Head of UX & Design and the Product Owner, finding R12 (`docs/ux/site_review_2026-12-31.md`), priority confirmed by the user — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+At 390 px the floating "Ask the AI" button sits over the position cards and hides part of their content. If the 2027-01-03 AI usage review (`BLG-GOV-382`) retires the chat, this item can be closed.
+
+**Scope**
+- Use a smaller button, or place it where it covers no card text or control at phone width
+- Check Signals, which has the same button
+
+**Acceptance Criteria**
+- At 390 px, every card's text and buttons on Positions and Signals can be brought clear of the button by scrolling, including the last card (Playwright)
 
 ---
