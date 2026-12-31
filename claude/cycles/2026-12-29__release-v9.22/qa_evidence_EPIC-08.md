@@ -73,7 +73,7 @@ All stories are delivered by commit `8993cef8f`. "Read back" means that the text
 
 ## Merge Gate Confirmations
 
-- **QA sign-off:** not given yet
-- **Product Owner acceptance:** not given yet
-- **Merge:** not merged
+- **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-31 for PR #2646 at head `78fcd6e98`; recorded in PR comment 8248185031
+- **Product Owner acceptance:** Product Owner (the user, human), given in the same answer and recorded in the same comment
+- **Merge:** PR #2646 at head `78fcd6e98`, merged by the user, under the account sachiv1984, 2026-12-31T07:55:55Z, merge commit `ffe9e1fa7`. CI on that head: 50 checks passed, 6 skipped (a records-only commit; the full test runs passed at `3ad680c1a`)
 - **P1/P2 found defects filed during this EPIC:** none

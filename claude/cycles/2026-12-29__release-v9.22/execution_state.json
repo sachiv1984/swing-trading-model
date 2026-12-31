@@ -6,7 +6,7 @@
   "invoked_utc": "2026-12-29T20:00:45Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2026-12-30T18:45:49Z",
+  "last_updated_utc": "2026-12-31T07:56:56Z",
   "epics": {
     "EPIC-01": {
       "title": "Positions Page and Trading Screen Fixes",
@@ -2525,10 +2525,10 @@
     },
     "EPIC-08": {
       "title": "Governance Process and Record Fixes",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
       "pr_number": 2646,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-29__release-v9.22/qa_evidence_EPIC-08.md",
       "test_scenarios": [
@@ -2544,7 +2544,7 @@
         "ST-98": {
           "title": "Make the P1/P2 commit check require a written acceptance, not only the item's ID",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2616,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2567,7 +2567,7 @@
         "ST-99": {
           "title": "Review sprint close reconciliation as one mechanism, and list every criterion not met as written",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2617,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2590,7 +2590,7 @@
         "ST-100": {
           "title": "Ask for the first-time-right line before the first code edit, not at commit",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2618,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2613,7 +2613,7 @@
         "ST-101": {
           "title": "Measure per-story ceremony and reserve sprint capacity for it",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2619,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2639,7 +2639,7 @@
         "ST-102": {
           "title": "Write each story's routine records in one commit",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2620,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2663,7 +2663,7 @@
         "ST-103": {
           "title": "Apply non-urgent governance prompt patches in one batch at post-ship closure",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2621,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2689,7 +2689,7 @@
         "ST-104": {
           "title": "Add the §25 DoQ checks as checkbox lines in the QA evidence template",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2622,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2712,7 +2712,7 @@
         "ST-105": {
           "title": "QA evidence template: make the row-concision part of the 30% saving enforceable",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2623,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2735,7 +2735,7 @@
         "ST-106": {
           "title": "Split-achievability case (ii): carry an open escalation onto the follow-up item before bannering the source",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2624,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2758,7 +2758,7 @@
         "ST-107": {
           "title": "Sprint Execution: a fix that clears a recorded known false positive updates that record in the same commit",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2625,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2781,7 +2781,7 @@
         "ST-108": {
           "title": "Align Sprint Planning's execution_state.json ownership rule with the sprint-start commit on main",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2626,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2804,7 +2804,7 @@
         "ST-109": {
           "title": "Add the Base44 prompt file field to the delegation record schema and the Base44 owner charter",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2627,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2829,7 +2829,7 @@
         "ST-110": {
           "title": "Settle whether a non-blocking escalation open 72h halts under the SLA Breach Rule",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2628,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2853,7 +2853,7 @@
         "ST-111": {
           "title": "Use one disposition set across the three escalation SLA checks",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2629,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2879,7 +2879,7 @@
         "ST-112": {
           "title": "Give the 10-cycle product-scope exclusions re-confirmation a trigger",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2630,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2902,7 +2902,7 @@
         "ST-113": {
           "title": "Wire the spec debt aging report into Release Planning §1.1 or `groom backlog`",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2631,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2925,7 +2925,7 @@
         "ST-114": {
           "title": "Make the arc velocity report an arc-close output and a Release Planning input for arc-boundary cycles",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2632,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2949,7 +2949,7 @@
         "ST-115": {
           "title": "Settle the clash between the no-IDs-in-headings rule and DEV-xxx deviation headings",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2633,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2973,7 +2973,7 @@
         "ST-116": {
           "title": "Decide whether data_model.md migration headings may carry their DS-nn identifier",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2634,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -2997,7 +2997,7 @@
         "ST-117": {
           "title": "Replace the SI-02 gate query in the roadmap with the corrected join",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2635,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -3022,7 +3022,7 @@
         "ST-118": {
           "title": "Re-rate the 12 gated Arc 5 items held at P1 since 2026-07-28",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2636,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -3045,7 +3045,7 @@
         "ST-119": {
           "title": "Review whether the 40% Skill-Silo ceiling still discriminates",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2637,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -3070,7 +3070,7 @@
         "ST-120": {
           "title": "Remove the expired BLG-OPS-53 entry from the backlog gate scan's allow-list",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2638,
           "branch": "exec/2026-12-29__release-v9.22/EPIC-08",
@@ -3226,12 +3226,11 @@
       "EPIC-02",
       "EPIC-05",
       "EPIC-06",
-      "EPIC-07"
-    ],
-    "epics_pending": [
+      "EPIC-07",
       "EPIC-08"
     ],
-    "all_merged": false
+    "epics_pending": [],
+    "all_merged": true
   },
   "process_notes": [
     "2026-12-29T20:00:45Z: STEP 0 initialised for all 8 EPICs; this invocation is scoped to EPIC-04 (--epic). spec_references for other EPICs are populated when each EPIC starts.",
