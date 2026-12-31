@@ -7619,7 +7619,8 @@ Recurring duties (key audits, monthly checks, quarterly reviews and re-runs) are
 ---
 
 ### BLG-AI-51 — Chat: always say when a position's stop has been breached
-*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-79, EPIC-06) shipped AC 1 to AC 3. Still open: AC 4, three answers about a breached position (1 of 3 seen on production, 2026-12-31).*
+**✅ COMPLETE — 2026-12-31 (`2026-12-29__release-v9.22`, ST-79, EPIC-06, PR #2644, merge `84a374824`): every acceptance criterion is met (`qa_evidence_EPIC-06.md`).**
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-79, EPIC-06) shipped AC 1 to AC 3. AC 4 was met on production on 2026-12-31.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** AI / Correctness
