@@ -49,12 +49,12 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "backend" / "utils"))
+sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from api_attribution import PROVIDER_SERVICES, YAHOO_TOKEN_PATH  # noqa: E402
 from check_si05_digest_staleness import _clean_db_url  # noqa: E402
 from telegram_notify import send_telegram  # noqa: E402
+from utils.api_attribution import PROVIDER_SERVICES, YAHOO_TOKEN_PATH  # noqa: E402
 
 MIN_FAILED_ENDPOINTS = 2
 ONE_ENDPOINT_SERVICES = {"alpha_vantage", "alpaca_news"}  # one URL serves every symbol
