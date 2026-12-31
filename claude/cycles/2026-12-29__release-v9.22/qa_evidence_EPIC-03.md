@@ -71,6 +71,10 @@ Checked on staging on 2026-12-31, after the nightly run of 03:44 UTC. The Sprint
 - **Staging: met.** `check_data_model_drift.py`, read-only session, 08:22 UTC: no default mismatch in any table. It lists 5 missing indexes and 1 missing CHECK constraint; four of the indexes and the constraint are explained in `2026-12-22_triage.md`, and `uq_momentum_signal_runs_month_end` was replaced by a later migration.
 - **Production: met.** The `settings` column definitions were read through the read-only Supabase MCP (query shown to the user) and compared with the script's own functions: 15 documented defaults, no mismatch. `min_hold_days`, `atr_multiplier_initial` and `atr_multiplier_trailing` are 10, 5.0 and 2.0. Only this table was read.
 
+**Production step timings (ST-38 AC 1, `BLG-BE-257`), 2026-12-31: met**
+
+The user read `Server-Timing` on the production Positions page three times and pasted the lines. Opening a connection took 139 and 494 ms, a database round trip about 24 to 69 ms, and live prices 1.37 s for 3 calls. The figures are in `api_performance_baseline.md` §56.2. The user also confirmed that staging uses the transaction pooler (port 6543). This closes the shortfall accepted on 2026-12-30; the grade is left as signed.
+
 ## Merge Gate Confirmations
 
 - **QA sign-off and PO acceptance:** confirmed by merge — sachiv1984 (the user, who holds both roles), 2026-12-30T08:04:44Z, merge commit `b09ba7590`

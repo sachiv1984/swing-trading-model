@@ -8012,7 +8012,8 @@ On 2026-12-31 the staging briefing said that CSCO's stop "has not been recalcula
 ---
 
 ### BLG-BE-257 — Find and fix the slow data loading on staging and the live app
-*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-38, EPIC-03) shipped AC 2, AC 3 and the staging half of AC 1. Still open: the production step timings in AC 1.*
+**✅ COMPLETE — 2026-12-31 (`2026-12-29__release-v9.22`, ST-38, EPIC-03, PR #2640, merge `b09ba7590`): every acceptance criterion is met (`qa_evidence_EPIC-03.md`, `api_performance_baseline.md` §56.2).**
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-38, EPIC-03) shipped AC 2, AC 3 and the staging half of AC 1. The production step timings in AC 1 were recorded on 2026-12-31.*
 **Priority:** P2 (Medium)
 **Type:** Backend / Performance
 **Owner:** Head of Engineering; Infrastructure & Operations Owner

@@ -2,7 +2,7 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 2.50
+**Version:** 2.51
 **Date:** 2026-11-27
 **Story:** ST-11 (BLG-OPS-05) — initial baseline; ST-06 (v2.5 EPIC-02) — outlier investigation; ST-01 (v2.7 EPIC-01) — Supavisor baseline re-run; ST-05 (v6.1 EPIC-02) — PATCH /trades/{id}/costs registration; ST-11 (v6.4 EPIC-03, BLG-OPS-82) — v6.3 endpoint registration; ST-04 (v6.5 EPIC-02, BLG-OPS-83) — v6.4 endpoint registration; ST-01 (v6.9 EPIC-01, BLG-FEAT-64) — GET /positions/{id}/compliance-recheck registration; ST-02 (v6.9 EPIC-02, BLG-FEAT-65) — GET /positions/{id}/gap-risk registration; ST-15 (v7.0 EPIC-03, BLG-FEAT-68) — PATCH /positions/{id}/mark-reviewed registration; ST-02 (v7.5 EPIC-02, BLG-FE-116) — GET/POST /price-alerts, DELETE /price-alerts/{id} registration; ST-03 (v7.5 EPIC-03, BLG-FE-117) — bulk actions toolbar endpoint registration; ST-04 (v7.5 EPIC-04, BLG-FE-118) — saved filters & daily P&L endpoint registration; ST-09 (v9.4 EPIC-03, BLG-OPS-151) — POST /ai/check-endpoint-anomalies registration; ST-09/ST-06 (v9.5 EPIC-02, BLG-OPS-156/BLG-OPS-153) — GET /positions/{id}, GET /ai/spend-trend-by-feature registration; ST-01b (v9.7 EPIC-01, BLG-FEAT-74) — POST /replay/run registration; ST-17 (v9.12 EPIC-03, BLG-BE-146) — GET /market/atr/{ticker} registration
 **Cycle:** 2026-03-31__release-v2.4 (baseline); 2026-04-05__release-v2.5 (ST-06 update); 2026-04-13__release-v2.7 (Supavisor re-run)
@@ -2415,15 +2415,23 @@ Registered by: Sprint Execution Engine — 2026-11-27. Infrastructure & Operatio
 | Step | Staging | Production |
 |------|---------|------------|
 | Service with no database work (`/` or a refused call) | 0.23 s | 0.08 s |
-| Open one connection | 0.75 s (measured: `connect`, one connection) | Not measured separately before the fix; about 0.2 s for the connection and its read, from `/health` (0.48 s, 2 reads) |
-| One round trip to the database | about 120 ms (`db`: 240 ms for 2 queries) | about 28 ms (`db`: 142.4 ms for 5 queries, `/positions`, 2026-12-31) |
+| Open one connection | 0.75 s (measured: `connect`, one connection) | 0.14 s and 0.49 s (`connect`, one connection each, 2026-12-31). The estimate before the fix was about 0.2 s with its read, from `/health` |
+| One round trip to the database | about 120 ms (`db`: 240 ms for 2 queries) | 24 to 28 ms in two readings, 69 ms in a third (`db`, 5 or 6 queries, 2026-12-31) |
 | One read before the fix (open, `BEGIN`, query, `COMMIT`) | about 1.1 s | about 0.2 s |
 | Query, on the server | under 1 ms on production; not read on staging | under 1 ms |
-| Live prices, when not cached | 1.75 s for 2 calls, in one `/portfolio` sample | Not measured |
+| Live prices, when not cached | 1.75 s for 2 calls, in one `/portfolio` sample | 1.37 s for 3 calls, added up (2026-12-31) |
 
 Production's own `Server-Timing` figures can be read once the fix is there.
 
-**First production reading (2026-12-31, by the user, Positions page):** total 148.0 ms; `connect` 0 connections; `db` 142.4 ms for 5 queries; `provider` 0 calls. The connection was reused and the prices were cached, so opening a connection and fetching live prices are still not timed on production.
+**Production readings (2026-12-31, by the user, from `Server-Timing` on the Positions page).** The request names for A and B are taken as `/positions` and for C as `/portfolio`; the user pasted the lines without them.
+
+| Reading | Total | `connect` | `db` | `provider` |
+|---------|-------|-----------|------|------------|
+| A: soon after another load | 148.0 ms | 0 | 142.4 ms, 5 queries | 0 calls |
+| B: after a break | 2,060.2 ms | 494.1 ms, 1 | 344.0 ms, 5 queries | 0 calls |
+| C: after a break | 2,127.3 ms | 138.6 ms, 1 | 145.6 ms, 6 queries | 1,372.5 ms, 3 calls |
+
+About 1.2 s of B is in no step. The likely reason, from the code: a request that waits for prices another request is fetching (`parallel_lookups`) does not count the wait, and only the fetching request shows it under `provider`.
 
 ### 56.3 Before and after, on staging
 
@@ -2452,6 +2460,7 @@ Each staging round trip still costs about 120 ms, so a page read needs about 0.6
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 2.51 | 2026-12-31 | Sprint Execution Engine | BLG-BE-257 closed: §56.2 has a production figure for every step, from three readings. |
 | 2.50 | 2026-12-31 | Sprint Execution Engine | BLG-BE-257, post-merge: §56.2 gains the first production reading; §56.5 records that staging uses the transaction pooler. |
 | 2.49 | 2026-12-29 | Sprint Execution Engine | ST-38, BLG-BE-257, v9.22: §56 added — cause of the slow page loads, time per step, and staging figures before and after the fix; §10 marked as not usable. |
 | 2.48 | 2026-12-29 | Sprint Execution Engine | ST-71, BLG-SPEC-211, v9.21: retired endpoint note added under the header; no measurement changed. |
