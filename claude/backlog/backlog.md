@@ -7906,17 +7906,25 @@ On staging on 2026-12-29 the monthly P&L summary for 2025/26, which ended on 5 A
 ---
 
 ### BLG-AI-53 — Stop "Improve with AI" describing the planned entry as a breakout level
-*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-81, EPIC-06) shipped AC 1. Still open: AC 2, 10 drafts on staging (go-ahead given 2026-12-30).*
+*Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-81, EPIC-06) shipped AC 1. AC 2 was run on staging on 2026-12-31 and is not met: 6 of 10 drafts still had the fault after the check (`qa_evidence_EPIC-06.md`, Post-Merge Checks).*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** AI / Correctness
 **Owner:** AI Compliance & Governance Officer; Backend Engineering Patterns Owner
 **Source:** Staging check of BLG-BE-256 (PR #2514); draft approved by the user — 2026-12-29
 **Effort:** S (~0.5d)
-**Provisional-Target:** v9.22
+**Provisional-Target:** v9.23 (set 2026-12-31 from v9.22 by the user, after AC 2 was not met)
 
 **Problem**
 On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $235 and no signal data said the entry was planned "with the expectation that this level initiates the breakout move". The trader gave a planned price, not a breakout level. Prompt v3.1 already forbids this, and no check on the reply catches it. The same draft said the thesis fails "if price closes below" the stop, a closing-price rule the trader didn't give.
+
+**Ruling (2026-12-31, AI Compliance & Governance Officer (the user, in session)):** the three borderline sentences from the staging run (the last three below) fail, like the first three. Each presents the planned price as a level or signal that nobody gave. Sentences that got past the check:
+- "Entry is planned at £4.1. This is the breakout level where the position initiates."
+- "Entry is planned at $250.0, where the trader expects the breakout to initiate directional movement."
+- "Exit at the $235.0 stop. A close or move to this level invalidates the upside thesis."
+- "Entry is planned at $250.0, triggering the breakout signal as designed."
+- "Entry is planned at $480.0, the designated breakout entry price."
+- "Entry is planned at $185.5 to execute the breakout trade at the designated level."
 
 **Scope**
 - Give the prompt clear examples of what not to say about the entry and stop
@@ -7924,6 +7932,7 @@ On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $2
 - Update `ai_thesis_generation.md`
 
 **Acceptance Criteria**
+- Tests: the six sentences in the 2026-12-31 ruling fail the check
 - Tests: both sentences above fail the check, and "Entry is planned at $250.0" and "Exit at the $235.0 stop" pass
 - 10 real AI drafts for Breakout plans with prices and no signal, run on staging, contain neither problem; the results are in the QA evidence log of the cycle that does the work
 

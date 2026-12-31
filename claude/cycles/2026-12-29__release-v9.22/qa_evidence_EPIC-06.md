@@ -68,13 +68,13 @@ Run by the Sprint Execution Engine through the staging trade plan form (go-ahead
   - Draft 9: "Entry is planned at £4.1. This is the breakout level where the position initiates."
   - Draft 4: "Entry is planned at $250.0, where the trader expects the breakout to initiate directional movement."
   - Draft 1: "Exit at the $235.0 stop. A close or move to this level invalidates the upside thesis."
-- **Borderline, for the AI Compliance & Governance Officer to rule on (3 drafts):**
+- **Borderline, ruled as faults by the AI Compliance & Governance Officer (the user, in session, 2026-12-31) (3 drafts):**
   - Draft 2: "triggering the breakout signal as designed"
   - Draft 5: "the designated breakout entry price"
   - Draft 6: "to execute the breakout trade at the designated level"
 - **No such wording:** drafts 8 and 10.
 
-`BLG-AI-53` stays open.
+So 6 of the 10 drafts returned a fault. `BLG-AI-53` stays open, retargeted to v9.23 with the six sentences as test cases.
 
 ## Merge Gate Confirmations
 
