@@ -7,6 +7,7 @@ rows with failures. Successful price and screener calls are added at their
 usual daily volume.
 """
 import os
+import subprocess
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -275,3 +276,19 @@ def test_a_stale_calendar_is_found_on_real_postgres(call_log, tried, stored, exp
     call_log.sql("CREATE TABLE us_earnings_calendar (id SMALLINT, last_attempt_at TIMESTAMPTZ, fetched_at TIMESTAMPTZ)")
     call_log.sql("INSERT INTO us_earnings_calendar VALUES (1, %s, %s)", [(tried, stored)])
     assert call_log([], "2026-12-03")[2] == expected
+
+
+def test_the_script_starts_as_the_workflow_starts_it(tmp_path):
+    """BLG-OPS-253: conftest puts backend/ on the path, which hid an import that
+    failed in the real run. Start it alone, with no path set."""
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "DATABASE_URL", "PROD_DATABASE_URL")}
+    run = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_provider_zero_success.py"), "--help"],
+                         cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+
+
+def test_the_workflow_installs_what_the_backend_package_imports():
+    """backend/utils loads requests, pandas and numpy with any of its modules."""
+    text = (ROOT / ".github" / "workflows" / "provider-outage-check.yml").read_text(encoding="utf-8")
+    runs = [step.get("run", "") for step in yaml.safe_load(text)["jobs"]["check"]["steps"]]
+    assert any("-r backend/requirements.txt" in run for run in runs)

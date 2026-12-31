@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (session — 1 new item added: BLG-AI-56); prior — 2026-12-31 (session — BLG-BE-255 marked complete); prior — 2026-12-31 (sprint close `2026-12-29__release-v9.22` — 12 met items marked complete, 18 post-merge trackers noted); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (session — 1 new item added: BLG-OPS-253); prior — 2026-12-31 (session — 1 new item added: BLG-AI-56); prior — 2026-12-31 (session — BLG-BE-255 marked complete); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -7591,6 +7591,28 @@ Recurring duties (key audits, monthly checks, quarterly reviews and re-runs) are
 - Every recurring duty found in the documents is in the list with an owner and a last-done date, or "never"
 - The list or the workflow cannot be read: the run fails and never reports that nothing is due
 - Release Planning's prompt names the step, and `OPERATIONAL_GUIDE.md` matches
+
+---
+
+### BLG-OPS-253 — Make the Data Provider Outage Check start again
+**Priority:** P2 (Medium)
+**Type:** Operations / Monitoring
+**Owner:** Infrastructure & Operations Owner
+**Source:** Scheduled run 52909635395 failed; a regression from ST-38 (`8a0245932`, EPIC-03, cycle `2026-12-29__release-v9.22`), found after the sprint close; hotfix requested by the user — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.23 (hotfix, outside the sprint)
+
+**Problem**
+The daily check for a data provider that has stopped working failed on 2026-12-31 before it read anything: `No module named 'utils'`. ST-38 made `backend/utils/api_attribution.py` import `utils.request_timing`, but `scripts/check_provider_zero_success.py` had only `backend/utils` on its path. The workflow also installs psycopg2 alone, while the `utils` package loads `requests`, `pandas` and `numpy`. Tests passed because `tests/conftest.py` puts `backend/` on the path. Until it is fixed, a provider outage would send no Telegram alert.
+
+**Scope**
+- Import through the `utils` package, with `backend/` on the script's path
+- Install `backend/requirements.txt` in `provider-outage-check.yml`
+- Test that the script starts on its own, as the workflow starts it
+
+**Acceptance Criteria**
+- The new test fails on the old script with the same error and passes with the fix
+- After the merge, one run of the workflow on `main` finishes and checks 2026-12-30, the day that was missed
 
 ---
 
