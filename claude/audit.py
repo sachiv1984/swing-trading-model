@@ -31,8 +31,9 @@ PRIOR_AUDIT_OPEN_ITEMS = [
     "AUD-2026-12-31-007",
     "AUD-2026-12-22-004",
 ]
-  # None applied at filing: each needs its owner's ruling. AUD-2026-12-22-004 is carried (BLG-QA-292, not built).
-  # Next audit: check whether each split core kept headroom (001); whether §1.4c had its design review (002);
+  # 001 to 007 applied in the same session (user ruling); they stay listed so the next audit verifies effect.
+  # AUD-2026-12-22-004 is carried (BLG-QA-292, not built).
+  # Next audit: check whether each split core kept headroom (001); whether §1.4c had its design review (002, BLG-GOV-454);
   # and whether BLG-GOV-445/446 landed (004). See
   # claude/cycles/2026-12-29__release-v9.22/audit_report_AUD-2026-12-31.md.
 

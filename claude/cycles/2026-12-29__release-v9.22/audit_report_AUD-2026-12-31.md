@@ -1,7 +1,7 @@
 Owner: Head of Specs Team
 Class: Governance Artefact (Class 3)
 Status: Active
-Last Updated: 2026-12-31 (initial filing)
+Last Updated: 2026-12-31 (post-publication note — all seven improvements approved and applied); prior — 2026-12-31 (initial filing)
 Cycle: 2026-12-29__release-v9.22 (most recent closed cycle at time of run — governance-wide audit, not cycle-scoped)
 
 # Claude Lifecycle Audit — AUD-2026-12-31
@@ -485,6 +485,15 @@ The v9.22 closure's Outstanding deferred patches table is empty.
 ```
 
 ### 5b. Individual improvements (AUD-ID order, weight desc)
+
+> **Post-publication note (2026-12-31, same session) — all seven approved by the user, acting as Head of Specs Team, and as Infrastructure & Operations Owner for 006:**
+> - **001 — applied.** `shared_standards.md` v3.47. The headroom rule was applied to this edit too: redundant wording moved to the changelog.
+> - **002 — applied.** `lessons_learnt_prompt.md` v1.20. The §1.4c review is filed as `BLG-GOV-454` (P2, v9.23).
+> - **003 — applied.** `post_ship_closure.md` v2.62 and `OPERATIONAL_GUIDE.md` §10.
+> - **004 — applied.** `BLG-GOV-446`'s text is live (`roadmap_prompt.md` v9.45). `BLG-GOV-445`'s text is in the patch queue for the next closure. Both items stay open for their remaining criterion.
+> - **005 — applied.** `lessons_learnt_prompt.md` v1.20.
+> - **006 — applied**, recommended option: a failed digest send is recorded in closure record §2 only.
+> - **007 — applied.** `OPERATIONAL_GUIDE.md` v4.296 §13 and `roadmap_prompt.md` v9.45.
 
 ### AUD-2026-12-31-001
 **Title:** Apply the headroom rule to every prompt edit, and keep 2 KB free

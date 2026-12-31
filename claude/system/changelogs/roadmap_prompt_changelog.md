@@ -10,6 +10,7 @@ The prompt itself contains only the current version — full history is here.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 9.45 | 2026-12-31 | Lifecycle audit `AUD-2026-12-31`, Head of Specs Team ruling (the user, in session: all seven approved). AUD-2026-12-31-004 (BLG-GOV-446): STEP 2.3 names the read-only Supabase MCP server as the production read path, with each query shown first. AUD-2026-12-31-007: the ideas housekeeping prompt path is corrected to `claude/system/`. |
 | 9.44 | 2026-12-30 | ST-112, ST-119 (v9.22, EPIC-08): New STEP -1.5.6 exclusions re-confirmation check; §7.1 sustained-failure clause keys on direction, with a 60% limit. roadmap_prompt_appendix.md v1.6: STEP 11.2 queues batchable patches; ruling on the 40% Skill-Silo ceiling recorded. |
 | 9.43 | 2026-12-29 | EPIC-08 code review fix (v9.21): the STEP 2.4 sustained-Advisory count is the history file plus the row just computed, since the file is not written until STEP 9 |
 | 9.42 | 2026-12-29 | ST-79 (BLG-GOV-439): §7.3 also reports the P3-parked items and days, since the gap no longer includes them. |

@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 9.44
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-112, ST-119: exclusions re-confirmation check; the §7.1 sustained-failure clause keys on direction, with a 60% limit); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — §7.3 reports P3-parked beside the ready-pool gap); prior history retained — see prior entries in version control
+**Version:** 9.45
+**Last Updated:** 2026-12-31 (AUD-2026-12-31-004 and -007, Head of Specs Team ruling — STEP 2.3 names the production read path, BLG-GOV-446; ideas housekeeping path corrected); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-112, ST-119: exclusions re-confirmation check; the §7.1 sustained-failure clause keys on direction, with a 60% limit); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -332,7 +332,7 @@ For each Later item: case for promoting to Next? For each Next item: promote to 
 
 **SI-02 gate read (v8.4, LP-09):** cite the SI-02 row's `**Last formally confirmed:**` sub-field in `current_roadmap.md` §5 as the authoritative gate value; treat `**Unverified report:**` as context only. Only a governed routine with direct production database/API access may update `**Last formally confirmed:**`.
 
-**Credential fallback (v9.6):** before a live re-check, confirm production API credentials exist in this checkout. If they are absent or the call fails auth, write no "live re-confirmed" claim, cite `**Last formally confirmed:**` unchanged, and record the attempt and why it failed in `run_manifest.md`. A read-only staging `DATABASE_URL` (`BLG-OPS-121`) is context only and never updates that field. This fallback is permanent behaviour (Product Owner, 2026-08-04, ST-15, BLG-GOV-279): do not file carry-forward items asking for a live re-check next cycle.
+**Credential fallback (v9.6):** before a live re-check, confirm production API credentials exist in this checkout. If they are absent or the call fails auth, write no "live re-confirmed" claim, cite `**Last formally confirmed:**` unchanged, and record the attempt and why it failed in `run_manifest.md`. A read-only staging `DATABASE_URL` (`BLG-OPS-121`) is context only and never updates that field. **Production read path (BLG-GOV-446):** if the read-only Supabase MCP server is connected, use it for the live re-check. Show the user each query before it runs. A successful read may update `**Last formally confirmed:**`. Record in `run_manifest.md` which path was used; if the server is unavailable, the fallback above applies. This fallback is permanent behaviour (Product Owner, 2026-08-04, ST-15, BLG-GOV-279): do not file carry-forward items asking for a live re-check next cycle.
 
 Horizon movements are candidates in STEP 5 only if they represent new commitments — zero-sum displacement rules apply.
 
@@ -406,7 +406,7 @@ Report in `run_manifest.md` under `## Actionable Backlog Assessment`:
 ### STEP 4 — Idea Review and Document Management
 Authority: Facilitator (review), Product Owner (classification)
 
-**Pre-clean (advisory):** If `claude/ideas/ideas_housekeeping_prompt.md` has not been invoked since the last post-ship closure (i.e. not run as part of STEP 12.5 of the most recently completed post-ship run), invoke it now as a subroutine before loading ideas. This ensures terminal rows are archived before classification begins. If already run at post-ship: skip.
+**Pre-clean (advisory):** If `claude/system/ideas_housekeeping_prompt.md` has not been invoked since the last post-ship closure (i.e. not run as part of STEP 12.5 of the most recently completed post-ship run), invoke it now as a subroutine before loading ideas. This ensures terminal rows are archived before classification begins. If already run at post-ship: skip.
 
 Load all rows with Status: Submitted, Parked, or Parked-cycle-<n> from `claude/ideas/ideas_register.md`. If none: record "No ideas available this cycle" and continue to STEP 5.
 

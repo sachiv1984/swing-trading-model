@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.61
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-103, ST-106, ST-114: commit counts, patch batch step, carried escalations, arc-close report); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65, BLG-GOV-447 — new STEP 12.9, CI check review); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — archive file staged at STEP 13); prior history retained — see prior entries in version control
+**Version:** 2.62
+**Last Updated:** 2026-12-31 (AUD-2026-12-31-003 and -006, Head of Specs Team ruling — STEP 0: audit due at a gap of 3; STEP 1.5: a failed digest send is recorded in §2 only); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-103, ST-106, ST-114: commit counts, patch batch step, carried escalations, arc-close report); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65, BLG-GOV-447 — new STEP 12.9, CI check review); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/post_ship_closure_appendix.md` — the full wording of the parts cited as "appendix §…". §5.1 and §6 are mandatory reading when their condition is met; the rest is background. Where the two differ, this file governs.
@@ -226,12 +226,9 @@ Confirm: release version, feature name, `cycle_id`, ship date (use today if not 
 
 **Audit Cadence Check (advisory — non-blocking):**
 Read `completed_cycle_count` and `last_audit_cycle_count` (nullable) from `.claude_current_state.json`.
-AUDIT DUE fires if **either** condition is true:
-- `completed_cycle_count % 3 == 0` (modulo cadence check) **and** `last_audit_cycle_count` ≠ `completed_cycle_count` (an audit already run at this count satisfies the cadence: `run audit` writes `last_audit_cycle_count` from the current `completed_cycle_count`, so equality means the due audit has run — LL-v9.11-Closure-01), **OR**
-- `last_audit_cycle_count` is non-null AND `(completed_cycle_count - last_audit_cycle_count) >= 4` (gap-based fallback; catches missed audits when the modulo condition was suppressed or skipped)
+Let N = `completed_cycle_count` + 1, the count this closure will write. AUDIT DUE fires when N − `last_audit_cycle_count` is 3 or more, or when `last_audit_cycle_count` is null. `.github/workflows/audit-cadence-reminder.yml` applies the same gap test daily (AUD-2026-12-31-003).
 
-If either condition fires: record for the Advisory Summary block, and as a line in `closure_record.md` §1 (AUD-2026-11-17-004) — "⚠ AUDIT DUE — completed_cycle_count = N (last_audit_cycle_count = M). Run `run audit` before next Phase 1B opens."
-If `last_audit_cycle_count` is null: evaluate only the modulo condition; the gap check is skipped (null = no baseline recorded yet; field is set by `run audit` after each successful audit).
+If it fires: record for the Advisory Summary block, and as a line in `closure_record.md` §1 (AUD-2026-11-17-004) — "⚠ AUDIT DUE — count after this closure = N (last_audit_cycle_count = M). Run `run audit` before next Phase 1B opens." A §6 row for it uses the same deadline.
 This check is non-blocking — post-ship closure proceeds regardless.
 
 **Rebalance Cadence Check (advisory — non-blocking):**
@@ -315,7 +312,7 @@ PYTHONPATH=backend backend/.venv/bin/python3 scripts/send_changelog_digest.py --
 
 substituting the actual version being shipped (e.g. `--version "v7.8"`). The script prints a result dict (`{"sent": true/false, ...}`) and always exits `0`. **Interpreter and import path (v2.38, carried v9.9 closure action):** run the script with the project virtualenv and `PYTHONPATH=backend`, per CLAUDE.md §9. Under system `python3`, the script fails at import (`ModuleNotFoundError: No module named 'psycopg2'`) before it can attempt a send. That failure was seen at both the `2026-09-30__release-v9.9` and `2026-10-06__release-v9.10` closures. If `backend/.venv` is absent (for example, on a fresh CI runner), install `backend/requirements.txt` first.
 
-**Hard rule — non-blocking:** A failed send (missing `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, Telegram API error, network failure) must **NOT** block Post-Ship Closure. `send_changelog_digest()` (`backend/services/changelog_digest_service.py`) never raises — log the printed result and continue to STEP 2 regardless of `sent` value. Do not retry manually beyond the script's own built-in retry (2 retries, 30s/60s backoff, inherited from the SI-05 Telegram send helper) and do not treat a failed send as a reason to halt or re-run this step.
+**Hard rule — non-blocking:** A failed send (missing `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, Telegram API error, network failure) must **NOT** block Post-Ship Closure. `send_changelog_digest()` (`backend/services/changelog_digest_service.py`) never raises — log the printed result and continue to STEP 2 regardless of `sent` value. Do not retry manually beyond the script's own built-in retry (2 retries, 30s/60s backoff, inherited from the SI-05 Telegram send helper) and do not treat a failed send as a reason to halt or re-run this step. Record a failed send in `closure_record.md` §2 only, not as a §6 action (AUD-2026-12-31-006).
 
 **Batch checkpoint 1.5 — update `closure_state.json`:** Set `steps.step_1_5_changelog_digest = pass` (regardless of whether the send itself succeeded — this step is "attempted", not "delivered"), `last_updated_utc = <now>`.
 

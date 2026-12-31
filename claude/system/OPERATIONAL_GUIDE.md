@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.295
-**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-29 (sprint execution `2026-12-29__release-v9.22` ST-65 — `post_ship_closure.md` v2.59→v2.60: source-prompt line and §14 rows updated); prior history retained — see prior entries in version control
+**Version:** 4.296
+**Last Updated:** 2026-12-31 (lifecycle audit `AUD-2026-12-31` — 4 governance files bumped; §10 audit cadence; §13 patch queue row); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance files bumped: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -398,7 +398,7 @@ The idea template includes a "What Would You Stop?" field as a thinking prompt �
 
 ## 6. Phase 1 — Roadmap Rebalance (Optional)
 
-**Source prompt:** `claude/system/roadmap_prompt.md` (v9.44) + `claude/system/roadmap_prompt_appendix.md` (STEP 9 onward, plus detailed rationale for the core's compacted rules)
+**Source prompt:** `claude/system/roadmap_prompt.md` (v9.45) + `claude/system/roadmap_prompt_appendix.md` (STEP 9 onward, plus detailed rationale for the core's compacted rules)
 **Invoke when:** A roadmap item completes and a priority reassessment is warranted before proceeding to release planning, or on a scheduled review cadence without a completion event.
 
 ### 6.1 Invocation
@@ -1068,7 +1068,7 @@ If test scenario gaps are found (scenarios that exist in `docs/testing/` but wer
 
 ## 10. Post-Ship Closure
 
-**Source prompt:** `claude/system/post_ship_closure.md` (v2.61) + `claude/system/post_ship_closure_appendix.md` (full wording of the parts the core cites)
+**Source prompt:** `claude/system/post_ship_closure.md` (v2.62) + `claude/system/post_ship_closure_appendix.md` (full wording of the parts the core cites)
 **Process document:** None — the former process document `docs/team_skills/pmo/processess/post-ship_closure.md` was retired 2026-03-13 (commit `11db3666`, deleted with its whole `processess/` directory); `claude/system/post_ship_closure.md` is the sole authority.
 **Owner:** PMO Lead
 **Trigger:** Phase 4 complete — `.claude_current_state.json` status = `Verified` or `Verified_with_deviations`
@@ -1077,7 +1077,7 @@ Post-Ship Closure is the mandatory bridge between a verified sprint and a clean 
 
 > `next_cycle_unblocked = true` is a necessary but not sufficient condition for opening the next cycle. Post-Ship Closure must also be complete.
 
-**Audit cadence:** `run audit` is due every 3 completed cycles. Post-Ship Closure STEP 0 surfaces an advisory when `completed_cycle_count % 3 == 0`. The audit is non-blocking but must complete before the next Phase 1B `plan release` invocation when the advisory fires.
+**Audit cadence:** `run audit` is due every 3 completed cycles. Post-Ship Closure STEP 0 surfaces an advisory when the count after the closure is 3 or more above `last_audit_cycle_count`. The audit is non-blocking but must complete before the next Phase 1B `plan release` invocation when the advisory fires.
 
 ### 10.1 Invocation
 
@@ -1286,7 +1286,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Roadmap Rebalance Prompt | `claude/system/roadmap_prompt.md` | 6 | Head of Specs Team | Governance |
 | Release Planning Prompt | `claude/system/release_planning_prompt.md` | 6 | Head of Specs Team | Governance |
 | Release Planning Prompt Appendix | `claude/system/release_planning_prompt_appendix.md` | 6 | Head of Specs Team | Governance |
-| Idea Intake Engine | `claude/system/idea_intake_prompt.md` | 6 (v2.10) | Head of Specs Team | Governance |
+| Idea Intake Engine | `claude/system/idea_intake_prompt.md` | 6 | Head of Specs Team | Governance |
 | Idea Template | `claude/system/idea_template.md` | 6 | Head of Specs Team | Governance |
 | Amendment Cycle Prompt | `claude/system/amendment_cycle_prompt.md` | 6 | Head of Specs Team | Governance |
 | Delivery Verification Prompt | `claude/system/delivery_verification_prompt.md` | 6 | Head of Specs Team | Governance |
@@ -1306,6 +1306,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Backlog Management Prompt | `claude/system/backlog_management_prompt.md` | 6 | Head of Specs Team | Governance |
 | Ideas Housekeeping Prompt | `claude/system/ideas_housekeeping_prompt.md` | 6 | PMO Lead | Governance |
 | Prompt Change Log | `claude/system/prompt_change_log.md` | 6 | Head of Specs Team | Governance |
+| Prompt Patch Queue | `claude/system/prompt_patch_queue.md` | 4 | Head of Specs Team | 1, Post-Ship |
 | Current Roadmap | `claude/roadmap/current_roadmap.md` | 4 | Product Owner | 1 |
 | Backlog | `claude/backlog/backlog.md` | 4 | Product Owner | 1, 1B, 4, Post-Ship |
 | Initiative Register | `claude/roadmap/initiative_register.md` | 4 | Product Owner | 1 |
@@ -1393,7 +1394,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.295 |
+| Version | 4.296 |
 | Last Updated | 2026-12-31 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
 | Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
@@ -1407,7 +1408,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Shared Lock Recovery Procedure | `claude/system/shared/lock_recovery_procedure.md` v1.0 |
 | Shared Preflight Common Checks | `claude/system/shared/preflight_common.md` v1.1 |
 | Shared Publish Gate | `claude/system/shared/publish_gate.md` v1.1 |
-| Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.44 (+ `roadmap_prompt_appendix.md`) |
+| Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.45 (+ `roadmap_prompt_appendix.md`) |
 | Roadmap Engine Appendix | `claude/system/roadmap_prompt_appendix.md` v1.6 |
 | Release Engine Source | `claude/system/release_planning_prompt.md` v2.83 (+ `release_planning_prompt_appendix.md`) |
 | Release Engine Appendix | `claude/system/release_planning_prompt_appendix.md` v1.1 |
@@ -1418,12 +1419,12 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.22 |
 | Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.25 |
 | Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
-| Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.61 (+ `post_ship_closure_appendix.md`) |
+| Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.62 (+ `post_ship_closure_appendix.md`) |
 | Post-Ship Closure Engine Appendix | `claude/system/post_ship_closure_appendix.md` v1.1 |
-| Shared Standards | `claude/system/shared_standards.md` v3.46 (+ `shared_standards_appendix.md`) |
+| Shared Standards | `claude/system/shared_standards.md` v3.47 (+ `shared_standards_appendix.md`) |
 | Shared Standards Appendix | `claude/system/shared_standards_appendix.md` v1.0 |
 | Governance Invariants | `claude/system/invariants.md` v1.0 |
-| Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` v1.19 |
+| Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` v1.20 |
 | Prompt Change Log | `claude/system/prompt_change_log.md` |
 | GitHub Issue Template | `claude/system/gh_issue_template.md` v1.0 |
 | PR DoQ Enforcement Template | `.github/pull_request_template.md` v1.3 |
@@ -1539,6 +1540,7 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.296 | 2026-12-31 | **Lifecycle audit `AUD-2026-12-31` — improvements 001 to 007 applied, 4 governance file(s) bumped.** `shared_standards.md` v3.46→v3.47, `lessons_learnt_prompt.md` v1.19→v1.20, `post_ship_closure.md` v2.61→v2.62, `roadmap_prompt.md` v9.44→v9.45. §10 audit cadence is a gap of 3. §13: Prompt Patch Queue row added, Idea Intake version removed. Source-prompt lines and §14 rows updated; §14 self-row and header 4.295→4.296. Authority: Head of Specs Team (the user, in session). |
 | 4.295 | 2026-12-31 | **Post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance file(s) bumped.** `execution_prompt.md` v3.109→v3.110, `execution_prompt_appendix.md` v1.2→v1.3, `sprint_planning_prompt.md` v3.27→v3.28, `delivery_verification_prompt.md` v3.24→v3.25, `release_planning_prompt.md` v2.82→v2.83. Source-prompt lines and §14 rows updated; §14 self-row and header 4.294→4.295. Authority: Head of Specs Team. |
 | 4.294 | 2026-12-30 | **Sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance file(s) bumped.** `execution_prompt.md` v3.108→v3.109, `execution_prompt_appendix.md` v1.1→v1.2, `shared_standards.md` v3.45→v3.46, `lessons_learnt_prompt.md` v1.18→v1.19, `post_ship_closure.md` v2.60→v2.61, `post_ship_closure_appendix.md` v1.0→v1.1, `sprint_planning_prompt.md` v3.26→v3.27, `release_planning_prompt.md` v2.81→v2.82, `release_planning_prompt_appendix.md` v1.0→v1.1, `roadmap_prompt.md` v9.43→v9.44, `roadmap_prompt_appendix.md` v1.5→v1.6, `templates/qa_evidence_template.md` v1.21→v1.22. Source-prompt lines and §14 rows updated; §8.3 points to `shared_standards.md` §16.3 for the Base44 prompt file field; §14 self-row and header 4.293→4.294. Authority: Head of Specs Team |
 | 4.293 | 2026-12-29 | **Sprint execution `2026-12-29__release-v9.22` EPIC-04/ST-65 (BLG-GOV-447) — 1 governance file(s) bumped.** `post_ship_closure.md` v2.59→v2.60. Source-prompt line and §14 rows updated; §14 self-row and header 4.292→4.293. Authority: Head of Specs Team |

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 3 and STEP 12, `GROOM-20261231-01` — 123 items archived, BLG-OPS-255 and BLG-AI-57 added, 25 targets reset, 12 Arc 5 priorities written on the Product Owner's direction); prior — 2026-12-31 (delivery verification 2026-12-29__release-v9.22 — 1 new item added: BLG-OPS-254); prior — 2026-12-31 (session — 12 new items added: BLG-FE-385 to BLG-FE-396); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; status notes on BLG-GOV-445 and BLG-GOV-446); prior — 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 3 and STEP 12, `GROOM-20261231-01` — 123 items archived, BLG-OPS-255 and BLG-AI-57 added, 25 targets reset, 12 Arc 5 priorities written on the Product Owner's direction); prior — 2026-12-31 (delivery verification 2026-12-29__release-v9.22 — 1 new item added: BLG-OPS-254); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -4947,6 +4947,7 @@ The first full run of `scripts/check_e2e_mock_schemas.py` found 264 distinct mis
 ---
 
 ### BLG-GOV-445 — Execution prompt: file a backlog item for an out-of-scope finding instead of a note addressed to another engine
+*Prompt text queued 2026-12-31 in `prompt_patch_queue.md` (AUD-2026-12-31-004) for the next post-ship closure. Still open after that: the `docs/specs/` grep.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance / Prompt patch (deferred)
@@ -4967,6 +4968,7 @@ The first full run of `scripts/check_e2e_mock_schemas.py` found 264 distinct mis
 ---
 
 ### BLG-GOV-446 — Roadmap STEP 2.3: name the read-only Supabase MCP server as the production read path for the SI-02 gate
+*STEP 2.3 text applied 2026-12-31 (`roadmap_prompt.md` v9.45, AUD-2026-12-31-004). Still open: the next rebalance's `run_manifest.md` records which path it used.*
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance / Prompt patch (deferred)
@@ -5743,6 +5745,29 @@ Staging's settings row stores `fx_fee_rate` and `stamp_duty_rate` as 0.5. The co
 **Acceptance Criteria**
 - STEP 6 tells the engine to add the release's row to Accepted Defects per Release
 - §9.2 names the evidence-log rule and what makes a log pass
+
+---
+
+### BLG-GOV-454 — Review the release seating method (Release Planning §1.4c) as one rule
+**Priority:** P2 (Medium)
+**Type:** Governance / Prompt change
+**Owner:** Head of Specs Team; PMO Lead; Product Owner
+**Source:** Lifecycle audit `AUD-2026-12-31` improvement AUD-2026-12-31-002 (approved by the user in session) — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.23
+
+**Problem**
+`release_planning_prompt.md` §1.4c decides which backlog items a release takes. It took a lessons-learnt patch in 6 of the last 8 releases (v2.72, v2.74, v2.76, v2.78, v2.81, v2.83), each adding a step or a check, and no design review. The already-met check is now stated twice, and the question of a build-share floor (v9.22 closure Carry-Forward #2) is still open.
+
+**Scope**
+- Review §1.4c and its appendix wording as one method, and rewrite it if the review calls for it (CLAUDE.md §6 checklist)
+- Put the build-share floor question to the Product Owner
+
+**Acceptance Criteria**
+- Steps 0 to 2 are one ordered table, each with its reason and the patch it came from
+- The already-met check is stated once and applies to every step
+- The Product Owner's decision on a build-share floor is recorded, with its date
+- A dry run on the v9.22 pool seats the same items, or each difference is explained in the QA evidence log of the cycle that executes this item
 
 ---
 
