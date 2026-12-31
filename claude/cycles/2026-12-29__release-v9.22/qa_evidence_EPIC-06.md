@@ -76,6 +76,14 @@ Run by the Sprint Execution Engine through the staging trade plan form (go-ahead
 
 So 6 of the 10 drafts returned a fault. `BLG-AI-53` stays open, retargeted to v9.23 with the six sentences as test cases.
 
+**Chat answer on production (ST-78 AC 2, `BLG-AI-46`), 2026-12-31: met**
+
+The user asked the production chat "should i exit if regime is off?" and pasted the answer in session. It says that §8.2 calls for an exit while SPY is below its 200-day average, that WDC is flagged for this reason, and that the decision to exit is the user's. It has no "Yes" and no "you should exit".
+
+**Breached stop on production (ST-79 AC 4, `BLG-AI-51`), 2026-12-31: 1 of 3 answers**
+
+The same answer says that WDC is marked STOP BREACH, with its gap below the stop as an amount and a percentage; both are right for the price and stop it quotes. Two more answers to the same question are needed. Prices are left out here because the repository is public.
+
 ## Merge Gate Confirmations
 
 - **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2644 at head `88cfceb6e`; recorded in PR comment 8226741729
