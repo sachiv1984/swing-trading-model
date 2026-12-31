@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (session, user-approved — ✅ COMPLETE banners on BLG-FE-304 and BLG-GOV-403); prior — 2026-12-31 (Release Planning `2026-12-31__release-v9.23` — 1 new item added: BLG-SPEC-255); prior — 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; BLG-GOV-445 complete; status note on BLG-GOV-446); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (session — 1 new item added: BLG-FE-397; note on BLG-FE-358); prior — 2026-12-31 (session, user-approved — ✅ COMPLETE banners on BLG-FE-304 and BLG-GOV-403); prior — 2026-12-31 (Release Planning `2026-12-31__release-v9.23` — 1 new item added: BLG-SPEC-255); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -4212,6 +4212,7 @@ The split is not available when the entry exchange rate is missing or ≤ 0, and
 ---
 
 ### BLG-FE-358 — Let axe decide contrast on the remaining non-strict scans (gradients, charts, overlaps)
+*Note 2026-12-31: the Notification Preferences and Notifications History cards are split out to `BLG-FE-397`.*
 **Priority:** P3 (Low)
 **P3-tier:** parked
 **Type:** Frontend / Accessibility
@@ -6070,6 +6071,29 @@ At 390 px the floating "Ask the AI" button sits over the position cards and hide
 
 ---
 
+### BLG-FE-397 — Move the four notification-page gradient cards to the `app-card` token
+**Priority:** P3 (Low)
+**Type:** Frontend / Design system
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** Follow-up to `BLG-FE-304`, found while confirming it was complete; filed at the user's request — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`design_system.md` §Semantic Colour Tokens rule 7 says a themed page card uses `bg-app-card`, not a dark gradient. Four cards still use one: `NotificationPreferences.js:131`, `NotificationsHistory.js:161`, `AlertThresholdsSection.js:287` and `CustomPriceAlertsSection.js:298`. `BLG-FE-304`'s check missed them because their classes are in a different order. The automated accessibility scan can't judge text contrast over a gradient, and the 2026-12-14 triage lists 14 to 17 such nodes on each page in each theme.
+
+**Scope**
+- Replace the gradient with `bg-app-card` on the four cards, and use `border-app-line` where a border pair remains
+- Add the Notification Preferences and Notifications History scans to the strict contrast list once they show no undecided page content
+- Update their rows in `docs/testing/axe_incomplete_contrast_triage.md`. This completes part of `BLG-FE-358`
+
+**Acceptance Criteria**
+- `grep -rn "from-white dark:from-slate-900" src/` returns 0 matches
+- Both pages' axe scans pass in light and dark themes and are strict, or the reason one is not is recorded in the triage file
+- Any text pair measured below 4.5:1 is fixed
+
+---
+
 ### BLG-OPS-254 — Run the stop health check after each deploy again
 **Priority:** P3 (Low)
 **P3-tier:** next
@@ -6116,4 +6140,3 @@ At 390 px the floating "Ask the AI" button sits over the position cards and hide
 - No test is dropped: the collected count is the same before and after
 
 ---
-
