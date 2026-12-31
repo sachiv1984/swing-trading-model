@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (Release Planning `2026-12-31__release-v9.23` — 1 new item added: BLG-SPEC-255); prior — 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; BLG-GOV-445 complete; status note on BLG-GOV-446); prior — 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 3 and STEP 12, `GROOM-20261231-01` — 123 items archived, BLG-OPS-255 and BLG-AI-57 added, 25 targets reset, 12 Arc 5 priorities written on the Product Owner's direction); prior history retained — see prior entries in version control
+**Last Updated:** 2026-12-31 (session, user-approved — ✅ COMPLETE banners on BLG-FE-304 and BLG-GOV-403); prior — 2026-12-31 (Release Planning `2026-12-31__release-v9.23` — 1 new item added: BLG-SPEC-255); prior — 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; BLG-GOV-445 complete; status note on BLG-GOV-446); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -2215,6 +2215,7 @@ The production Render dyno is the only recurring paid line Arc 2 compute runs on
 ---
 
 ### BLG-GOV-403 — Wire the spec debt aging report into Release Planning §1.1 or `groom backlog`
+**✅ COMPLETE — 2026-12-31 (banner approved by the user): AC 1 shipped at v9.22 (ST-113, EPIC-08). AC 2 is met by Release Planning `2026-12-31__release-v9.23`, whose `run_manifest.md` §Advisory checks records "Spec debt aged 2+ cycles: 10".**
 *Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-113, EPIC-08) shipped AC 1. Still open: AC 2, the next Release Planning run.*
 **Priority:** P3 (Low)
 **Type:** Governance Process
@@ -2819,6 +2820,7 @@ At startup, `main.py` runs three functions that each drop and re-add `signals_st
 ---
 
 ### BLG-FE-304 — Make the themed card surface one shared class or component
+**✅ COMPLETE — 2026-12-31 (found by Release Planning `2026-12-31__release-v9.23`, banner approved by the user): shipped by v9.19 ST-34 (EPIC-05, `f2c15b174`), which put the `app-card` token on the 22 cards and recorded it in `design_system.md` v1.37. AC 1: the grep returns 0 matches in `src/`. AC 2: the axe scans pass (Playwright 49509124887); the dark card changed on purpose from a gradient to solid slate-900 (Head of UX & Design ruling 2026-12-14), so "baselines unchanged" is replaced by that ruling.**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Frontend / design system
