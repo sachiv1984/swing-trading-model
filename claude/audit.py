@@ -24,32 +24,31 @@ MAX_IMPROVEMENTS = 20
 AUDIT_VERSION = "6"
 
 # Prior audit tracking — the audit itself produces updated values at end (see §9 CONFIG UPDATE)
-PRIOR_AUDIT_ID = "AUD-2026-12-22"
+PRIOR_AUDIT_ID = "AUD-2026-12-31"
 PRIOR_AUDIT_OPEN_ITEMS = [
-    "AUD-2026-12-22-001", "AUD-2026-12-22-002", "AUD-2026-12-22-003",
+    "AUD-2026-12-31-001", "AUD-2026-12-31-002", "AUD-2026-12-31-003",
+    "AUD-2026-12-31-004", "AUD-2026-12-31-005", "AUD-2026-12-31-006",
+    "AUD-2026-12-31-007",
     "AUD-2026-12-22-004",
 ]
-  # Same session, Head of Specs Team rulings: 001 applied (post_ship_closure.md v2.55 + backlog-add Step 3,
-  # LL-v9.18-Closure-01 done), 002 applied (lessons_learnt_prompt.md v1.18), 004 filed as BLG-QA-292.
-  # 003 applied by the PMO Lead (BLG-GOV-424 → P2, v9.21). Items stay listed so the next audit verifies effect. Next audit: check whether 001 brought B7 back to 100% and
-  # whether LL-v9.18-Closure-01 got a disposition; whether 002 produced a single STEP 5 reconciliation design
-  # review; whether BLG-GOV-424 was seated and the state file is back under 68,500 bytes (003); and whether
-  # the ST-35 fixture left claude/cycles/ (004). See
-  # claude/cycles/2026-12-17__release-v9.20/audit_report_AUD-2026-12-22.md.
+  # None applied at filing: each needs its owner's ruling. AUD-2026-12-22-004 is carried (BLG-QA-292, not built).
+  # Next audit: check whether each split core kept headroom (001); whether §1.4c had its design review (002);
+  # and whether BLG-GOV-445/446 landed (004). See
+  # claude/cycles/2026-12-29__release-v9.22/audit_report_AUD-2026-12-31.md.
 
 
 # Health Scorecard baseline — updated by audit output each run for trend tracking
 PRIOR_SCORES = {
     "token_efficiency":      84,
-    "governance_integrity":  86,
-    "execution_reliability": 89,
-    "friction_load":         17,
-    "document_hygiene":      100,
+    "governance_integrity":  88,
+    "execution_reliability": 84,
+    "friction_load":         49,
+    "document_hygiene":      96,
 }
 
 # Completed cycle count — increment after each post-ship closure
 # Used to determine B4 history sufficiency (need ≥3 cycles for hard gate compliance)
-COMPLETED_CYCLES = 97  # current completed_cycle_count at AUD-2026-12-22
+COMPLETED_CYCLES = 99  # current completed_cycle_count at AUD-2026-12-31
 
 # -------------------------
 # MISSING FILE RULE
