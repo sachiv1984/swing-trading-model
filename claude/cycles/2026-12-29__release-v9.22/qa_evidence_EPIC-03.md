@@ -66,6 +66,11 @@ Checked on staging on 2026-12-31, after the nightly run of 03:44 UTC. The Sprint
 - **ST-39 AC 3: met.** The chat named BARC.L as the biggest position by P&L, at £2,402, against £2,401.80 stored.
 - **Limit:** the match to the Positions page is by its formula at the stored price. The page itself was not opened, because it uses live prices.
 
+**Settings defaults (ST-55, `BLG-SPEC-247`), 2026-12-31, go-ahead given by the user in session**
+
+- **Staging: met.** `check_data_model_drift.py`, read-only session, 08:22 UTC: no default mismatch in any table. It lists 5 missing indexes and 1 missing CHECK constraint; four of the indexes and the constraint are explained in `2026-12-22_triage.md`, and `uq_momentum_signal_runs_month_end` was replaced by a later migration.
+- **Production: met.** The `settings` column definitions were read through the read-only Supabase MCP (query shown to the user) and compared with the script's own functions: 15 documented defaults, no mismatch. `min_hold_days`, `atr_multiplier_initial` and `atr_multiplier_trailing` are 10, 5.0 and 2.0. Only this table was read.
+
 ## Merge Gate Confirmations
 
 - **QA sign-off and PO acceptance:** confirmed by merge — sachiv1984 (the user, who holds both roles), 2026-12-30T08:04:44Z, merge commit `b09ba7590`

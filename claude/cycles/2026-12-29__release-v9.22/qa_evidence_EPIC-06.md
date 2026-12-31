@@ -57,6 +57,25 @@ Last Updated: 2026-12-30
 - Date: 2026-12-30
 - Comments: Signed at `905bf0559` and re-checked at `4f3138be3` after the review fixes (CI runs 52784935164 and 52784935097 passed). Story-level rulings by the user, in session, 2026-12-30: AI Compliance & Governance Officer on the ST-79 note wording (DEL-20261230-02); Strategy Rules & System Intent Owner and AI Compliance & Governance Officer on the ST-82 determination (DEL-20261230-03). Post-merge: BLG-AI-46 (ST-78 AC 2), BLG-AI-51 (ST-79 AC 4), BLG-AI-53 (ST-81 AC 2).
 
+## Post-Merge Checks
+
+**Ten AI drafts on staging (ST-81 AC 2, `BLG-AI-53`), 2026-12-31 08:22 to 08:24 UTC: not met**
+
+Run by the Sprint Execution Engine through the staging trade plan form (go-ahead: DEL-20261230-04, repeated in session). Breakout plans with an entry and a stop and no signal data; prompt v3.3. Nothing was saved. Drafts 1 to 4 are AAPL at $250 / $235, the case first reported; 5 to 10 are MSFT, NVDA, JPM, KO, BARC.L and LGEN.L.
+
+- **The check worked** on drafts 3 and 7: the entry rationale failed twice and was withheld.
+- **Got past the check, clear faults (3 drafts):**
+  - Draft 9: "Entry is planned at £4.1. This is the breakout level where the position initiates."
+  - Draft 4: "Entry is planned at $250.0, where the trader expects the breakout to initiate directional movement."
+  - Draft 1: "Exit at the $235.0 stop. A close or move to this level invalidates the upside thesis."
+- **Borderline, for the AI Compliance & Governance Officer to rule on (3 drafts):**
+  - Draft 2: "triggering the breakout signal as designed"
+  - Draft 5: "the designated breakout entry price"
+  - Draft 6: "to execute the breakout trade at the designated level"
+- **No such wording:** drafts 8 and 10.
+
+`BLG-AI-53` stays open.
+
 ## Merge Gate Confirmations
 
 - **QA sign-off:** Director of Quality (the user, human), given in session 2026-12-30 for PR #2644 at head `88cfceb6e`; recorded in PR comment 8226741729
