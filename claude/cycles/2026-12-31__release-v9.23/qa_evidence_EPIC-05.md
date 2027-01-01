@@ -45,4 +45,7 @@ Last Updated: 2027-01-01
 
 ## Merge Gate Confirmations
 
+- **QA sign-off:** Director of Quality (the user, human), given in session 2027-01-01 for PR #2767 at head `0122927f3`; recorded in PR comment 8293360092. The one later commit, `03f15867e`, only files BLG-FE-400, approved in the same answer
+- **Product Owner acceptance:** Product Owner (the user, human), given in the same answer and recorded in the same comment
+- **Merge:** PR #2767 at head `03f15867e`, merged by the user, under the account sachiv1984, 2027-01-01T23:25:27Z, merge commit `166ca3d01`
 - **P1/P2 found defects filed during this EPIC:** BLG-BE-265 (P2): accepted by the Product Owner and Director of Quality, 2027-01-01, already live since v6.2 and not caused by this release; target v9.24. BLG-AI-59 (P2): accepted by the Product Owner and Director of Quality, 2027-01-01, already live and not caused by this release; target v9.24. Both roles: the user, in session.

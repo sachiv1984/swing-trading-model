@@ -6,14 +6,14 @@
   "invoked_utc": "2027-01-01T20:55:17Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2027-01-01T22:25:23Z",
+  "last_updated_utc": "2027-01-01T23:26:03Z",
   "epics": {
     "EPIC-05": {
       "title": "AI Output, Security and Operations",
-      "status": "done",
+      "status": "merged",
       "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
       "pr_number": 2767,
-      "pr_status": "open",
+      "pr_status": "merged",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-31__release-v9.23/qa_evidence_EPIC-05.md",
       "test_scenarios": [
@@ -34,7 +34,7 @@
         "ST-71": {
           "title": "Review real production outputs of the AI features changed in v9.20 to v9.22",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "AI Compliance & Governance Officer",
           "github_issue": 2727,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
@@ -58,7 +58,7 @@
         "ST-72": {
           "title": "Trading-change check: catch plain advice that still passes",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2726,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
@@ -81,7 +81,7 @@
         "ST-73": {
           "title": "Stop \"Improve with AI\" describing the planned entry as a breakout level",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2729,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
@@ -104,7 +104,7 @@
         "ST-74": {
           "title": "Say an in-grace stop is held by rule, not \"not recalculated since entry\"",
           "classification": "delegated_decision",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2728,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
@@ -128,7 +128,7 @@
         "ST-75": {
           "title": "Rotate the Alpaca key and bring the paper trading key into the key documents",
           "classification": "delegated_backend",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "Cybersecurity & Trust Lead",
           "github_issue": 2730,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
@@ -151,7 +151,7 @@
         "ST-76": {
           "title": "Stop a Playwright shard after 10 failures",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2731,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
@@ -174,7 +174,7 @@
         "ST-77": {
           "title": "Bring pull-request runs of the backend tests back under 5 minutes",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2732,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
@@ -197,7 +197,7 @@
         "ST-78": {
           "title": "Run the stop health check after each deploy again",
           "classification": "autonomous",
-          "status": "done",
+          "status": "merged",
           "assigned_to": "engine",
           "github_issue": 2733,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
@@ -2406,9 +2406,10 @@
   ],
   "open_escalations": {},
   "merge_gate": {
-    "epics_merged": [],
+    "epics_merged": [
+      "EPIC-05"
+    ],
     "epics_pending": [
-      "EPIC-05",
       "EPIC-04",
       "EPIC-01",
       "EPIC-02",
