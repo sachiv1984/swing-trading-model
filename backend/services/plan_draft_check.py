@@ -50,6 +50,11 @@ _LEVEL_RE = re.compile(
     rf"|{_TO_THE_VERB}(?:is|as)\s+the\s+(?:key\s+)?breakout{_NOT_THE_TYPE}"
     rf"|\b(?:levels?|prices?|{_NUMBER})\s+is\s+{_ARTICLES}breakout{_NOT_THE_TYPE}",
     _I)
+# "A breakout from a defined level" claims a level nobody gave, whatever else the
+# sentence is about. "Exit the breakout trade at the defined level" is the stop.
+_CLAIMED_LEVEL_RE = re.compile(
+    rf"\bbreakout\s+(?:moves?\s+)?(?:from|above|through|over|past)\s+(?:the|a|this|that)\s+"
+    rf"(?:designated|identified|specified|key|critical|technical|defined)\s+{_LEVEL_NOUN}\b(?!\s+of\s+risk)", _I)
 _ENTRY_RE = re.compile(r"\b(?:entry|entries|enter(?:s|ed|ing)?|planned\s+price|this\s+(?:level|price))\b", _I)
 
 # "Check volume on the breakout before entry": the entry is only the time.
@@ -61,7 +66,7 @@ _FIRMLY = r"(?:(?:decisively|firmly|clearly|back|the\s+(?:day|session|week))\s+)
 # "below the $235.0 stop"; not "volume is below average".
 _BELOW_THE_STOP = rf"{_BELOW}\s+(?:(?:the|its|your|this|that|planned)\s+){{0,2}}(?:[$£]\d[\d.,]*(?:\s+stop)?|stops?|level|it)\b"
 _CLOSING_RE = re.compile(
-    rf"\b(?<!sits\s)(?<!is\s)(?<!set\s)(?<!placed\s)clos(?:e|es|ed|ing)\s+(?:is\s+)?{_FIRMLY}{_BELOW}\b"
+    rf"\b(?<!sits\s)(?<!is\s)(?<!set\s)(?<!placed\s)clos(?:e|es|ed|ing|ure)\s+(?:is\s+)?{_FIRMLY}{_BELOW}\b"
     r"|\bclos(?:e|es|ed|ing)\s+at\s+(?:\S+\s+){1,4}?or\s+(?:lower|below|less|under)\b"
     rf"|\b(?:ends?|ended|ending|finish(?:es|ed|ing)?)\s+(?:the\s+)?(?:day|session|week)\s+{_FIRMLY}{_BELOW}\b"
     rf"|\b(?:finish(?:es|ed|ing)?|settl(?:es?|ed|ing)|ends?|ended)\s+{_FIRMLY}{_BELOW_THE_STOP}"
@@ -111,8 +116,8 @@ def draft_wording_failures(text: Optional[str], entry_price: Optional[float] = N
                            stop_price: Optional[float] = None) -> list:
     """The failed categories for one drafted section; [] passes.
     entry_level: a sentence about the entry calls it a breakout, support or
-    resistance level. closing_rule: a sentence about the stop makes it depend
-    on a closing price."""
+    resistance level, or any sentence claims a breakout from a defined level.
+    closing_rule: a sentence about the stop makes it depend on a closing price."""
     if not isinstance(text, str) or not text.strip():
         return []
     entry, stop = _price_re(entry_price), _price_re(stop_price)
@@ -121,6 +126,8 @@ def draft_wording_failures(text: Optional[str], entry_price: Optional[float] = N
     for sentence in (s.text for s in split_sentences(without_marks(text))):
         names_entry = bool(_ENTRY_RE.search(_WHEN_RE.sub(" ", sentence)) or (entry and entry.search(sentence)))
         if (names_entry or (after_entry and _THAT_ENTRY_RE.match(sentence))) and _found(_LEVEL_RE, sentence):
+            failures.add("entry_level")
+        if _found(_CLAIMED_LEVEL_RE, sentence):
             failures.add("entry_level")
         names_stop = bool(_STOP_RE.search(sentence) or (stop and stop.search(sentence)))
         if (names_stop or (after_stop and _THAT_STOP_RE.search(sentence))) and _found(_CLOSING_RE, sentence):

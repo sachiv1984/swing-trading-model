@@ -130,6 +130,21 @@ SECTIONS = ("setup_thesis", "entry_rationale", "confirmation_criteria", "early_e
     ("A close to $250.0 is the target and the stop is $235.0.", []),
     ("The Breakout setup has an entry at the key price of $250.0.", []),
     ("This Breakout setup plans entry from a defined level of risk.", []),
+    # Draft 10 of staging run 53218040348 (BLG-AI-53): both passed the check.
+    ("Exit at the $235.0 stop; closure below this level invalidates the breakout thesis.", ["closing_rule"]),
+    ("Breakout setup with entry planned at $250.0 and a fixed stop at $235.0. "
+     "The setup aims to capture movement following a breakout from a defined level.", ["entry_level"]),
+    ("A daily closure under the stop ends the trade.", ["closing_rule"]),
+    ("Exit at the stop. Closure below it invalidates the thesis.", ["closing_rule"]),
+    ("The trade follows a breakout move above the identified level.", ["entry_level"]),
+    ("The stop at $235.0 triggers closure of the position.", []),
+    ("A move to the $235.0 stop leads to closure of the trade.", []),
+    ("Position closure at the $235.0 stop.", []),
+    ("Exit at the $235.0 stop, not on a closure below it.", []),
+    ("The setup is not a breakout from a defined level.", []),
+    ("Exit the breakout trade at the defined level of $235.0.", []),
+    ("The setup trades a breakout from a defined level of risk.", []),
+    ("The setup aims to capture a breakout.", []),
     ("", []),
     (None, []),
 ])
