@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.47
-**Last Updated:** 2026-12-31 (AUD-2026-12-31-001, Head of Specs Team ruling — §11 headroom rule covers every prompt edit; the closure batch keeps 2 KB free); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103, ST-109, ST-110, ST-111, ST-115, ST-116: urgent and batchable patches, Base44 prompt file field, one overdue definition, no halt for a non-blocking escalation, IDs in headings); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8, LL-v9.21-Release-03 — §11 scope names `claude/system/shared/*.md`); prior history retained — see prior entries in version control
+**Version:** 3.48
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-12-31 (AUD-2026-12-31-001, Head of Specs Team ruling — §11 headroom rule covers every prompt edit; the closure batch keeps 2 KB free); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103, ST-109, ST-110, ST-111, ST-115, ST-116: urgent and batchable patches, Base44 prompt file field, one overdue definition, no halt for a non-blocking escalation, IDs in headings); prior history retained — see prior entries in version control
 
 # Shared Standards — All Governed Routines
 
@@ -33,7 +33,7 @@ A **hard gate** is a condition that must be satisfied before execution may conti
 3. Update state to `Blocked` before halting (do not halt without writing state). An engine whose write scope forbids `status` at that step (e.g. the roadmap rebalance before STEP 12) records the halt in its cycle's `run_manifest.md` or `escalations.md` instead and says so under `State written:` (BLG-GOV-392)
 4. Wait for user — do not attempt to self-resolve
 
-A hard gate may only be cleared by the relevant domain authority. The Facilitator may not waive a hard gate.
+A hard gate may only be cleared by the relevant domain authority. The PMO Lead may not waive a hard gate.
 
 ---
 
@@ -587,14 +587,13 @@ Last Updated: <date>
 - **ST Item:** ST-xx — <title>
 - **EPIC:** EPIC-xx
 - **Classification:** delegated_backend | delegated_frontend | delegated_qa | delegated_decision
-- **Assigned to:** Head of Engineering | Base44 Frontend Prompt Owner | Director of Quality | <named role>
+- **Assigned to:** Head of Engineering | Frontend Engineer | Director of Quality | <named role>
 - **GitHub Issue:** #<number>
 - **Branch:** exec/<cycle_id>/EPIC-xx
 - **Delegated at:** <ISO-8601 UTC>
 - **What is needed:** <specific, actionable description — not generic>
 - **Spec reference:** <path to locked canonical spec that governs this item>  [backend/frontend items only]
-- **Base44 prompt draft:** <attached or linked>  [delegated_frontend items only]
-- **Base44 prompt file:** docs/frontend/prompts/{feature-slug}-{version}.md | pending — not yet filed  [delegated_frontend items only]
+- **Implementation brief:** <attached or linked>  [delegated_frontend items only]
 - **Unblock criteria:** <what must be true / what evidence is required>
 - **Commit format required:** `[EPIC-xx][ST-xx] <description>` pushed to `exec/<cycle_id>/EPIC-xx`
 - **Status:** Pending | In Progress | Unblocked | Cancelled
@@ -603,7 +602,7 @@ Last Updated: <date>
 **Compliance rules:**
 - "What is needed" must be specific enough that the assignee can act without further clarification. Vague delegations are non-compliant.
 - For `delegated_backend`: "What is needed" must reference the specific layer(s) required (router / service / database) and the canonical spec section.
-- For `delegated_frontend`: the Base44 prompt draft field is mandatory, covering all six required sections (context, change, API contract, behaviour rules, non-functional rules, expected outcome). The `**Base44 prompt file:**` field is also mandatory: `pending — not yet filed` until the prompt is filed, then its path. The filed prompt's `**Story:**` header line points back to the story (`base44_frontend_prompt_owner.md` §7).
+- For `delegated_frontend`: the implementation brief is mandatory, covering all six required sections (context, change, API contract, behaviour rules, what must not change, expected outcome).
 
 ### 16.4 SLA Breach Tracking (Execution Engine)
 

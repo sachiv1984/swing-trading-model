@@ -23,8 +23,10 @@ jobs:
             exit 1
           fi
 
-      - name: Checkout
+      - name: Checkout (full history, to compare the branch with main)
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Verify QA Evidence (EPIC PRs only)
         env:
@@ -72,6 +74,29 @@ jobs:
 
           echo "QA evidence verified: $QA_FILE"
           grep -P 'Date:\s*\d{4}-\d{2}-\d{2}' "$QA_FILE" | head -3
+
+      # A sign-off by the engine needs a separate reviewer's record, on this code, with no
+      # blocking finding left open. Checks the branch itself, not GitHub's test merge.
+      - name: Verify the QA sign-off has a separate reviewer behind it (EPIC PRs only)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if [[ "$PR_TITLE" =~ ^\[GOVERNANCE\] ]] || [[ ! "$PR_TITLE" =~ \[(EPIC-[0-9]+)\] ]]; then
+            echo "Non-EPIC PR — skipped."
+            exit 0
+          fi
+          EPIC_ID="${BASH_REMATCH[1]}"
+          git checkout -q --detach "$HEAD_SHA"
+          python3 scripts/check_independent_signoff.py --epic "$EPIC_ID" --base "origin/$BASE_REF"
+          # A fault this work caused in money, stops, security or stored data is fixed before merge.
+          python3 scripts/check_defect_limits.py --base "origin/$BASE_REF" --epic
+
+      - name: Verify new P0-P2 items say when they were found
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/check_found_field.py --base "origin/$BASE_REF"
 
   api_baseline_drift:
     name: API Performance Baseline Drift Detection (ST-12)

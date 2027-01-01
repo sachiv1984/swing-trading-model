@@ -1,8 +1,8 @@
 **Owner:** Infrastructure & Operations Owner
 **Class:** Reference Document (Class 4)
 **Status:** Active
-**Version:** 1.12
-**Last Updated:** 2026-12-30 (ST-66, EPIC-05, v9.22, BLG-OPS-243 — `access-refusal-check.yml` added); prior — 2026-12-29 (ST-57, EPIC-04, v9.22 — billing-page figures recorded); prior — 2026-12-29 (ST-57, EPIC-04, v9.22, BLG-OPS-245 — private-plan forecast, visibility checklist, `repo-visibility-check.yml` added); prior history retained — see prior entries in version control
+**Version:** 1.13
+**Last Updated:** 2026-12-31 (`workforce-watch.yml` added); prior — 2026-12-30 (ST-66, EPIC-05, v9.22, BLG-OPS-243 — `access-refusal-check.yml` added); prior — 2026-12-29 (ST-57, EPIC-04, v9.22 — billing-page figures recorded); prior history retained — see prior entries in version control
 **Co-owner:** FinOps & Resource Architect (minutes/month column)
 
 ---
@@ -52,6 +52,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 | `staging-nightly-jobs.yml` | Infrastructure & Operations Owner | `20 23 * * 1-5` | **Staging** `positions` (`risk_off_exit`, trailing stops), `api_call_log`, `nightly_job_runs` | 0 # | 1.5 # | 32.6 # |
 | `staging-smoke-test.yml` | Infrastructure & Operations Owner | `0 */6 * * *` | None (GET-only against staging); Telegram | 106 ‡ | 1.96 | 207.8 |
 | `us-earnings-calendar-refresh.yml` | Infrastructure & Operations Owner | `20 4,16 * * *` | `us_earnings_calendar` on production (one row, via `PROD_DATABASE_URL`) | 0 # | 1 # | 60.8 # |
+| `workforce-watch.yml` | Infrastructure & Operations Owner; Director of HR | `40 9 * * *` | GitHub issues (`scheduled-job-problem`, `workforce-target-missed`); Telegram; no database | 0 ⁂ | 1 ⁂ | 30.4 ⁂ |
 | **Total** | | | | | | **≈1,034** |
 
 † Added within the 30-day window (`ai-daily-cost-check.yml` 2026-10-13, `escalation-sla-reminder.yml` and `post-deploy-stop-health.yml` 2026-10-08). Minutes/month is projected at the full cron cadence (121.7, 30.4 and 21.7 runs/month), not taken from the partial count.
@@ -68,7 +69,7 @@ All times are UTC. **Writes** names the database tables a run changes (through t
 
 \*\* Added 2026-12-29 (v9.21 post-ship closure, `BLG-GOV-178`), after this inventory's 30-day window, so it has no runs yet and is not in the total. Avg min/run is an estimate. It calls no API.
 
-⁂ Added 2026-12-29 (`repo-visibility-check.yml`, ST-57, BLG-OPS-245, v9.22) and 2026-12-30 (`access-refusal-check.yml`, ST-66, BLG-OPS-243, v9.22), after this inventory's 30-day window, so they have no runs yet and are not in the total. Avg min/run is an estimate. `repo-visibility-check.yml` calls no API; `access-refusal-check.yml` wakes the API first.
+⁂ Added 2026-12-29 (`repo-visibility-check.yml`, ST-57, BLG-OPS-245, v9.22), 2026-12-30 (`access-refusal-check.yml`, ST-66, BLG-OPS-243, v9.22) and 2026-12-31 (`workforce-watch.yml`), after this inventory's 30-day window, so they have no runs yet and are not in the total. Avg min/run is an estimate. `repo-visibility-check.yml` calls no API; `access-refusal-check.yml` wakes the API first.
 
 ## If the repository becomes private
 

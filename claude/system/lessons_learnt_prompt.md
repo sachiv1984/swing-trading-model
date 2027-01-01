@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.20
-**Last Updated:** 2026-12-31 (AUD-2026-12-31-002 and -005, Head of Specs Team ruling — §3.7: scope-gap check for Release Planning items; a seated patch takes its status from the sprint record); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103: a batchable patch is queued for post-ship closure); prior — 2026-12-22 (AUD-2026-12-22-002, Head of Specs Team ruling, user-directed — §3.7 scope-gap rule: "section" is the top-level STEP; fold suggestions in Recurrence Notes get a closure disposition); prior history retained — see prior entries in version control
+**Version:** 1.21
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-12-31 (AUD-2026-12-31-002 and -005, Head of Specs Team ruling — §3.7: scope-gap check for Release Planning items; a seated patch takes its status from the sprint record); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103: a batchable patch is queued for post-ship closure); prior history retained — see prior entries in version control
 
 ---
 
@@ -54,7 +54,7 @@ Primary authority: PMO Lead (process improvement ownership)
 
 Enforcement authority:
 - Head of Specs Team enforces lifecycle compliance for any modified governed document, and must explicitly confirm every action-now prompt patch before it is applied
-- Facilitator ensures the step is executed and recorded
+- PMO Lead ensures the step is executed and recorded
 - Challenger may demand clarity on ambiguity but does not propose changes
 
 Non-decision roles have no "voice" on outcomes.

@@ -1,7 +1,7 @@
 **Owner:** PMO Lead
 **Status:** Active
-**Version:** 1.2
-**Last Updated:** 2026-08-04
+**Version:** 1.3
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-08-04; prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -73,8 +73,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 
 | Role | Function in this engine |
 |------|------------------------|
-| PMO Lead | Confirms ambiguous classification; reviews revival advisory output |
-| Facilitator | Executes engine steps; enforces write scope |
+| PMO Lead | Executes engine steps; enforces write scope; confirms ambiguous classification; reviews revival advisory output |
 
 ---
 

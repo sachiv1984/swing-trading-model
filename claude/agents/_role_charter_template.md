@@ -19,7 +19,7 @@
 
 **Role:** <Role Name — exact string used elsewhere to refer to this role, e.g. in sign-off blocks and delegation records>
 **Reports to:** <the role or body this role is accountable to — e.g. "Head of Engineering", "Executive Leadership">
-**Governance alignment:** <optional — other roles this one must stay consistent with on cross-cutting concerns, e.g. "Head of Specs Team (documentation lifecycle, document classes, headers, naming conventions)". Omit this field if the role has no such cross-cutting alignment requirement; not every charter has one (see qa_lead.md for an example without it).>
+**Governance alignment:** <optional — other roles this one must stay consistent with on cross-cutting concerns, e.g. "Head of Specs Team (documentation lifecycle, document classes, headers, naming conventions)". Omit this field if the role has no such cross-cutting alignment requirement; not every charter has one (see product_owner.md for an example without it).>
 **Scope:** <one sentence — the domain this role owns, e.g. "Test execution leadership, automation oversight, and operational quality delivery">
 **Status:** Canonical
 **Version:** 1.0
@@ -41,8 +41,7 @@
   1-3 sentences (or a short bulleted list, per existing charters' varying
   style) stating why this role exists — what gap it closes, what
   responsibility would otherwise have no clear owner. Answer: "This role
-  exists to ensure that..." — see qa_lead.md §1 or base44_frontend_prompt_
-  owner.md §1 for the pattern.
+  exists to ensure that..." — see qa_testing_owner.md §1 or frontend_engineer.md §1 for the pattern.
 -->
 
 This role exists to ensure that:
@@ -65,7 +64,7 @@ This role exists to ensure that:
 
 <!--
   Optional but common for roles with cross-cutting or gate-holding
-  authority (e.g. cybersecurity_trust_lead.md §3, qa_lead.md §3). State
+  authority (e.g. cybersecurity_trust_lead.md §3, qa_testing_owner.md §3). State
   what this role has final say over, what it must escalate rather than
   decide unilaterally, and how it relates structurally to adjacent roles
   (independent oversight vs. reporting line vs. peer collaboration). Omit
@@ -120,7 +119,7 @@ This role exists to ensure that:
   Optional — a short closing statement (one sentence to a short paragraph)
   capturing the role's operating philosophy in a memorable way, if one
   exists that isn't already fully captured by §1/§2. Many charters include
-  this (e.g. qa_lead.md §7, base44_frontend_prompt_owner.md's "Guiding
+  this (e.g. qa_testing_owner.md §10, pmo_lead.md's "Guiding
   Principle"); some don't. Omit if it would just restate §1.
 -->
 
@@ -129,7 +128,7 @@ This role exists to ensure that:
   applicable to this role:
     - Reporting & Interfaces (Reports to / Governed by / Works closely with,
       as a dedicated section rather than just header fields — see
-      base44_frontend_prompt_owner.md §8)
+      frontend_engineer.md §8)
     - Lifecycle & Versioning Compliance (if this role's own outputs are
       governed documents subject to the document_lifecycle_guide.md)
     - Delegation Requirements (if this role is ever the target of a

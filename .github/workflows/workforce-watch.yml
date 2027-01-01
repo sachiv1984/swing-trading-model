@@ -1,0 +1,61 @@
+name: Workforce Watch
+
+# Two daily checks that nobody has to remember (docs/governance/workforce_assessment_2026-12-31):
+#   1. scripts/check_scheduled_jobs.py: scheduled workflows that failed, did not run, or
+#      were changed and never tried. Telegram message plus one GitHub issue.
+#   2. scripts/workforce_scorecard.py: missed targets for the AI workforce, such as a QA
+#      sign-off with no separate reviewer. One GitHub issue; the full scorecard is in the
+#      run's summary.
+# Each issue is opened, rewritten and closed by scripts/reconcile_issue.py.
+
+on:
+  schedule:
+    - cron: '40 9 * * *'  # 09:40 UTC daily, after the morning jobs
+  workflow_dispatch: {}
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    name: Scheduled jobs and scorecard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout with full history (to date the last change of each job)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyYAML
+        run: pip install pyyaml -q
+
+      - name: Check the scheduled jobs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          code=0
+          python3 scripts/check_scheduled_jobs.py > jobs.txt || code=$?
+          cat jobs.txt
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          if [ "$code" -eq 0 ]; then : > jobs.txt; fi
+          python3 scripts/reconcile_issue.py --notify --label scheduled-job-problem \
+            --title "Scheduled jobs need attention" --body-file jobs.txt
+
+      - name: Work out the scorecard
+        if: always()
+        run: |
+          python3 scripts/workforce_scorecard.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/workforce_scorecard.py --missed > missed.txt
+          python3 scripts/reconcile_issue.py --label workforce-target-missed \
+            --title "AI workforce targets missed" --body-file missed.txt

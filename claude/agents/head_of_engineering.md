@@ -5,8 +5,8 @@
 **Governance alignment:** Head of Specs Team (canonical truth, documentation lifecycle enforcement)
 **Scope:** Engineering delivery, technical execution, and operational accountability
 **Status:** Canonical
-**Version:** 1.1
-**Last Updated:** 2026-02-20
+**Version:** 1.3
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)
 
 ---
 
@@ -14,6 +14,8 @@
 
 | Version | Change |
 |---------|--------|
+| 1.3 | Manages the Frontend Engineer; the QA & Testing Owner now reports to the Director of Quality. |
+| 1.2 | Document references corrected; now checked in CI by `scripts/check_charter_references.py`. |
 | 1.1 | Section 8 (Governance & Documentation Expectations) expanded: added implementation intake requirement referencing `implementation_intake.md`, and mid-implementation spec query process referencing `spec_query_process.md`. Version and Last Updated fields added to header to bring charter into full Class 5 compliance. |
 | 1.0 | Initial version. |
 
@@ -136,7 +138,8 @@ This role enforces alignment; it does not replace specification ownership.
 ### Manages
 - Engineering Leads
 - Infrastructure & Operations Owner
-- QA & Testing Owner
+- Backend Engineering Patterns Owner
+- Frontend Engineer
 - Engineering contributors and managers
 
 ### Works closely with
@@ -158,11 +161,11 @@ The Head of Engineering ensures that:
 
 ### Implementation Intake
 
-When the PMO Lead declares implementation open for a feature, the Head of Engineering runs the implementation intake checklist before any code is written:
+When the PMO Lead declares implementation open for a feature, the Head of Engineering runs the first-time-right checks (pass A) before any code is written:
 
-`docs/team_skills/engineering/implementation_intake.md`
+`.claude/skills/first-time-right/SKILL.md`
 
-This confirms: scope document read, spec versions locked, test scenarios reviewed, spec query path understood, feasibility concerns surfaced. If any intake item cannot be checked, the Head of Engineering notifies the PMO Lead before proceeding. Engineering does not start implementation while unresolved intake blockers exist.
+For shared backend code, schema, migrations, scheduled jobs or startup, the `design-reviewer` agent (`.claude/agents/design-reviewer.md`) also reviews the plan. Together they confirm: scope document read, spec versions locked, test scenarios reviewed, spec query path understood, feasibility concerns surfaced. If any intake item cannot be checked, the Head of Engineering notifies the PMO Lead before proceeding. Engineering does not start implementation while unresolved intake blockers exist.
 
 ### Mid-Implementation Spec Queries
 
@@ -193,14 +196,13 @@ Engineering becomes a **reliable execution engine**, not a source of ambiguity.
 
 ## 10. Lifecycle & Versioning Compliance
 
-All documentation owned by this role must follow the lifecycle states, header block, and versioning rules defined in `docs/governance/document_lifecycle_guide.md`. The Head of Engineering is accountable for compliance of all documents they own.
+All documentation owned by this role must follow the lifecycle states, header block, and versioning rules defined in `claude/charter/document_lifecycle_guide.md`. The Head of Engineering is accountable for compliance of all documents they own.
 
 ### Documents owned by this role
 
 | Document | Class | Location |
 |----------|-------|----------|
-| Implementation Intake | Class 1 Canonical | `docs/team_skills/engineering/implementation_intake.md` |
-| This role charter | Class 5 Role Charter | `docs/team_skills/engineering/Head_of_Engineering.md` |
+| This role charter | Class 5 Role Charter | `claude/agents/head_of_engineering.md` |
 
 ### Guiding Principles
 

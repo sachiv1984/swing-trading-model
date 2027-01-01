@@ -11,7 +11,7 @@ name: Post-Deploy Stop Health Check
 
 on:
   workflow_run:
-    workflows: ["Deploy to GitHub Pages"]
+    workflows: ["Deploy front end"]
     types: [completed]
   schedule:
     - cron: '30 7 * * 1-5'  # weekdays 07:30 UTC, after the nightly stop update

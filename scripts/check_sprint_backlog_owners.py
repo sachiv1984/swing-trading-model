@@ -36,8 +36,22 @@ def canonical_roles(agents_dir: Path = AGENTS_DIR) -> set:
     return roles
 
 
+def merged_roles(agents_dir: Path = AGENTS_DIR) -> dict:
+    """{old role name: current role} from the redirects left by merged roles: a charter
+    titled "# <old name> (merged)" with a "**Merged into:** <role>" line."""
+    out = {}
+    for path in sorted(agents_dir.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        old = re.match(r"# (.+?) \(merged\)", text)
+        new = re.search(r"^\*\*Merged into:\*\*\s*(.+?)\s*$", text, re.M)
+        if old and new:
+            out[old.group(1)] = new.group(1)
+    return out
+
+
 def check_text(text: str, roles: set, label: str = "sprint_backlog.md") -> list:
     violations = []
+    merged = merged_roles()
     for lineno, line in enumerate(text.splitlines(), start=1):
         m = OWNER_RE.match(line)
         if not m:
@@ -47,7 +61,9 @@ def check_text(text: str, roles: set, label: str = "sprint_backlog.md") -> list:
             violations.append(f"{label}:{lineno}: empty Owner value")
             continue
         for name in value.split("; "):
-            if name.strip() != name or name not in roles:
+            if name in merged:
+                violations.append(f"{label}:{lineno}: {name!r} was merged; use {merged[name]!r}")
+            elif name.strip() != name or name not in roles:
                 violations.append(f"{label}:{lineno}: {name!r} is not a canonical role name (claude/agents/*.md **Role:** line)")
     return violations
 

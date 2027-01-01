@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.13
-**Last Updated:** 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 2.2 fifth pre-approval check: every caller of a changed shared function, endpoint or field (LL-v9.18-P3-06); gate record Callers table); prior — 2026-11-23 (ST-18, EPIC-04, v9.18, BLG-GOV-422 — STEP 2.2 pre-approval checks: data source, writers, worked examples with time boundaries, dependent states; gate record template section); prior — 2026-10-08 (ST-35, EPIC-06, v9.11, BLG-GOV-359 — §13 pre-check cites every §13 clause naming the feature's subject, per release_planning_prompt.md STEP 4); prior history retained — see prior entries in version control
+**Version:** 1.14
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-12-10 (post-ship closure `2026-11-18__release-v9.18` STEP 8 — STEP 2.2 fifth pre-approval check: every caller of a changed shared function, endpoint or field (LL-v9.18-P3-06); gate record Callers table); prior — 2026-11-23 (ST-18, EPIC-04, v9.18, BLG-GOV-422 — STEP 2.2 pre-approval checks: data source, writers, worked examples with time boundaries, dependent states; gate record template section); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -55,8 +55,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 | Product Owner | Confirms design-not-applicable classifications for borderline items; approves all design artefacts |
 | Frontend Specs & UX Documentation Owner | Updates `docs/specs/frontend/pages/` based on approved designs |
 | Head of Specs Team | Confirms frontend spec versions are updated and compliant |
-| PMO Lead | Runs the engine; records outcomes; updates global state |
-| Facilitator | Enforces gate; blocks Sprint Planning if gate not cleared |
+| PMO Lead | Runs the engine and enforces the gate; blocks Sprint Planning if it is not cleared; records outcomes; updates global state |
 
 ---
 

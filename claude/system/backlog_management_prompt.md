@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.20
-**Last Updated:** 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — new STEP 3.6 sets the P3 tier); prior — 2026-11-03 (post-ship closure `2026-10-29__release-v9.14` STEP 8, immediate lessons-learnt action LL-v9.14-Release-04 — STEP 0 loads the latest Release Planning `run_manifest.md`'s archive-at-groom list; STEP 1 classifies each listed item explicitly); prior — 2026-09-19 (post-ship closure `2026-09-15__release-v9.5` follow-up, Head of Specs Team direct action — STEP 1.5 Type 4 now also matches idea-intake `## Idea Intake <window> — Promoted-Backlog Disposition` staging sections; STEP 6.2 gains a section-heading-preservation check); prior history retained — see prior entries in version control
+**Version:** 1.21
+**Last Updated:** 2026-12-31 (older faults keep their target release; user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-79, BLG-GOV-439 — new STEP 3.6 sets the P3 tier); prior — 2026-11-03 (post-ship closure `2026-10-29__release-v9.14` STEP 8, immediate lessons-learnt action LL-v9.14-Release-04 — STEP 0 loads the latest Release Planning `run_manifest.md`'s archive-at-groom list; STEP 1 classifies each listed item explicitly); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -76,7 +76,7 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 |------|------------------------|
 | Product Owner | Confirms classification for ambiguous items; decides promote-to-roadmap candidates |
 | Head of Specs Team | Spec debt item triage; lifecycle compliance |
-| Facilitator | Executes the engine steps; enforces write scope |
+| PMO Lead | Executes the engine steps; enforces write scope |
 
 ---
 
@@ -173,6 +173,8 @@ Before classifying, scan `backlog.md` for items whose `**Provisional-Target:**` 
 - Note: this is a validation/flagging check only, distinct from §1.1's Gate Field Label Normalization, which does auto-correct (a pure label synonym, not a judgment call).
 
 If no items found: note "Effort Day-Range Validation: PASS — 0 items missing a required day range" in the health summary. (Added v1.12 — closes the escalated decision from `2026-07-14__release-v7.1` post-ship closure, Release Planning Friction Item 1: bare-letter effort bands on items with a specific `Provisional-Target` forced Release Planning STEP 4.5 to infer day ranges by analogy, right when that cycle's capacity check landed at a WARN threshold with zero buffer.)
+
+**Older faults keep their target:** never clear or move the `**Provisional-Target:**` of an item marked `**Cause:** older fault`. If its release has shipped, ask the user whether to fix it next or defer it, and record a deferral as `**Deferral approved:**` (`delivery_verification_prompt.md` §7).
 
 **Field-Completeness Scan (AUD-2026-08-21-008):** Separately, scan `backlog.md` for any `### BLG-xx` entry missing either `**Effort:**` or `**Provisional-Target:**` entirely (not just a bare-letter effort band, the check above) — this occurs most often for items filed directly during sprint execution as mid-sprint out-of-scope findings rather than through the standard `backlog-add` flow. Flag each such item in the health summary as "Field-Completeness Gap" and populate the missing field(s) using the item's `**Source:**` context before the groom run completes.
 

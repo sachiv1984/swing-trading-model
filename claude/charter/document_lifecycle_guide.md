@@ -3,8 +3,8 @@
 **Owner:** Head of Specs Team  
 **Scope:** All governed documentation across the entire product  
 **Status:** Canonical  
-**Version:** 2.9
-**Last Updated:** 2026-09-18  
+**Version:** 2.10
+**Last Updated:** 2026-12-31  
 
 ---
 
@@ -12,6 +12,7 @@
 
 | Version | Change |
 |--------:|--------|
+| 2.10 | Section 8: the PMO Lead takes over the Facilitator's lifecycle enforcement during governed routines (team charter v1.10). No change to classes or rules. |
 | 2.9 | Section 9 gains a "Resolving-commit closure discipline" subsection: a commit that closes the root cause of a pre-existing, already-filed deviation must also update that deviation's own labelled fields (Target resolution release / Status) in its canonical spec entry, not just record the fix elsewhere. Cross-references the governed-routine mechanics in `execution_prompt.md` §3.1.A step 10a / §3.1.B / §3.1.D. Resolves `BLG-GOV-332` (ST-31, sprint execution `2026-09-15__release-v9.5`). |
 | 2.8 | Section 9 (Known Deviation Documentation Standard) gains a required **Deviation ID** field (`DEV-<id>`, assigned at point of filing) and a "Deviation ID assignment" subsection explaining why — the ID is the join key the Cross-EPIC Deviation Consolidation Review and `quality_trend_index.md` use to find and track a deviation, and an entry missing it is invisible to that review's scan regardless of how complete its other fields are. Resolves post-ship closure `2026-09-14__release-v9.4` Outstanding Action #2 (found live: `BLG-FE-172`'s and `BLG-BE-112`'s Known Deviations entries were field-complete but unassigned an ID; both retroactively assigned `DEV-v9.1-ST13-01`/`DEV-v9.3-ST03-01`/`DEV-v9.3-ST03-02` in the same session). |
 | 2.7 | Added Class 6 sub-types: (1) **Shared governance reference modules** under `claude/system/shared/` — Class 6 supporting infrastructure, carry standard Class 6 header (Owner, Status: Active, Version, Last Updated), not standalone routines; (2) **Governance changelog files** under `claude/system/changelogs/` — append-only historical records of prompt changes, no version field required, header: Owner + Status: Active only. Both artefact types introduced by the modular prompt refactor 2026-05-09. |
@@ -406,7 +407,7 @@ Automated review assists but does not replace owner accountability.
 - Conducts audits
 - Triggers PoG staleness checks when a referenced document is incremented
 
-**Facilitator (Process Role)**
+**PMO Lead (when running a governed routine)**
 - Enforces lifecycle compliance during governed routines
 - May halt execution if lifecycle rules are violated
 - Has no authority to waive requirements or approve non-compliance

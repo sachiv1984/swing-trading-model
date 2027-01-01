@@ -4,8 +4,8 @@
 **Governance alignment:** Head of Specs Team (documentation lifecycle, document classes, headers, naming conventions)
 **Scope:** Data model and domain schema documents (`docs/specs/data_model.md`)
 **Status:** Canonical
-**Version:** 1.0
-**Last Updated:** 2026-07-21
+**Version:** 1.1
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)
 
 This document defines the **skills, responsibilities, and operating standards** for the role responsible for owning, maintaining, and evolving the **Data Model** for the Momentum Trading Assistant.
 
@@ -111,7 +111,7 @@ The data model is the **source of truth** for:
 ### Lifecycle & Versioning Compliance (mandatory)
 All documentation owned by this role must follow the lifecycle states,
 header block, and versioning rules defined in:
-- `/docs/documentation_team/guides/DOC_LIFECYCLE_GUIDE.md`
+- `claude/charter/document_lifecycle_guide.md`
 
 ---
 

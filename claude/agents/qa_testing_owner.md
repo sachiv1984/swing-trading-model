@@ -1,12 +1,12 @@
 # QA & Testing Owner
 
 **Role:** QA & Testing Owner
-**Reports to:** Engineering Lead
+**Reports to:** Director of Quality
 **Governance alignment:** Head of Specs Team (documentation lifecycle, document classes, headers, naming conventions)
-**Scope:** Test strategy, acceptance criteria, regression coverage, and testing documentation
+**Scope:** Test strategy, acceptance criteria, test execution, automation, and testing documentation
 **Status:** Canonical
-**Version:** 1.2
-**Last Updated:** 2026-03-25
+**Version:** 2.0
+**Last Updated:** 2026-12-31 (QA Lead merged in; reports to the Director of Quality; document references corrected)
 
 ---
 
@@ -14,6 +14,8 @@
 
 | Version | Change |
 |---------|--------|
+| 2.0 | QA Lead merged into this role: §5.8 Test Execution and Automation, §5.9 Defect Tracking. Now reports to the Director of Quality, so that the testers do not report to the builders. |
+| 1.3 | Document references corrected; now checked in CI by `scripts/check_charter_references.py`. |
 | 1.2 | Section 5.7 added: live schema validation rule for seed scripts and test DML SQL — prompted by ST-04 seed failures caused by spec/DB divergence. |
 | 1.1 | Section 8 (Lifecycle & Versioning Compliance) updated: test scenario documents formally classified as Class 1 Canonical, with governed location, naming convention, and version increment rule. Version and Last Updated fields added to header to bring charter into full Class 5 compliance. |
 | 1.0 | Initial version. |
@@ -41,6 +43,8 @@ The QA & Testing Owner owns:
 - Acceptance criteria derived directly from canonical specifications
 - Test scenario documentation and maintenance
 - Regression coverage aligned to documented system behavior
+- Test execution, the automated suites and the CI quality checks that run them
+- Defect records and the verification report
 
 This role ensures that **what is specified can be tested**, and that **what is tested reflects the specification**.
 
@@ -112,8 +116,8 @@ Testing documentation and scenarios owned by this role:
 
 - Author the test scenario document for each feature during Phase 4, after QA review gate and before implementation opens
 - Derive every scenario directly from the canonical specs confirmed during the QA review
-- Follow the format and coverage rules defined in `docs/team_skills/pmo/processess/testing_guide.md`
-- Ensure the test scenario document is available to the QA Lead before Phase 5 begins
+- Follow the format and coverage rules defined in `docs/team_skills/quality/playwright_patterns.md`
+- Have the test scenario document ready before Phase 5 begins
 - Update the test scenario document version when coverage intent changes
 
 ### 5.5 Testing Documentation Maintenance
@@ -142,6 +146,18 @@ Before committing any seed script or DML SQL (INSERT, UPDATE, DELETE) that targe
 - Any divergence found between `data_model.md` and the live schema must be filed as a BLG-SPEC-D item before proceeding
 - Seed scripts must include `ON_ERROR_STOP=1` in all psql invocations so that column errors surface immediately rather than leaving the DB in a partially-seeded state
 
+### 5.8 Test Execution and Automation
+
+- Plan and run the tests for each release, and keep the results traceable to acceptance criteria
+- Keep the automated suites and CI quality checks reliable and quick
+- Report quality status from evidence, and raise execution risks early
+
+### 5.9 Defect Tracking
+
+- Record each defect against the specification it breaks, following `docs/team_skills/quality/defect_lifecycle.md`
+- Look for repeated causes, and add the test that would have caught them
+- Never sign off a release: that belongs to the Director of Quality
+
 ---
 
 ## 6. Explicit Non‑Responsibilities
@@ -159,7 +175,7 @@ This role does **not**:
 ## 7. Reporting & Interfaces
 
 ### Reports to
-- Engineering Lead
+- Director of Quality
 
 ### Governed by
 - Head of Specs Team (documentation lifecycle and classification enforcement)
@@ -170,18 +186,18 @@ This role does **not**:
 - API Contracts & Documentation Owner
 - Metrics Definitions & Analytics Owner
 - Frontend Specifications & UX Owner
-- QA Lead (hands off test scenario document before Phase 5)
+- Head of Engineering and Frontend Engineer (testability, defect fixes)
 - PMO Lead (coordinates Phase 4 timing and Phase 5 readiness)
 
 ---
 
 ## 8. Lifecycle & Versioning Compliance
 
-All documentation owned by this role must follow the lifecycle states, header block, and versioning rules defined in `docs/governance/document_lifecycle_guide.md`. The QA & Testing Owner is accountable for compliance of all documents they own.
+All documentation owned by this role must follow the lifecycle states, header block, and versioning rules defined in `claude/charter/document_lifecycle_guide.md`. The QA & Testing Owner is accountable for compliance of all documents they own.
 
 ### Test Scenario Documents — Class 1 Canonical
 
-Test scenario documents are **Class 1 Canonical** documents. They define the authoritative set of scenarios against which a feature is verified. The QA Lead executes them; the QA & Testing Owner owns them.
+Test scenario documents are **Class 1 Canonical** documents. They define the authoritative set of scenarios against which a feature is verified. The QA & Testing Owner writes, runs and owns them.
 
 **Required header fields:**
 ```
@@ -199,7 +215,7 @@ Derived from: [list of canonical specs with versions]
 Example: `3.2-position-sizing-calculator-test-scenarios.md`
 
 **Version increment rules:**
-- Increment required when: coverage intent changes, a scenario is added or removed, a scenario step or expected result is corrected in a way that would change the QA Lead's execution
+- Increment required when: coverage intent changes, a scenario is added or removed, a scenario step or expected result is corrected in a way that would change how the scenario is run
 - No increment required for: typo fixes, formatting changes, clarifications that do not alter how the scenario is executed
 
 **Review trigger:** When a canonical spec linked in the `Derived from` header is updated, the QA & Testing Owner must review the test scenario document and update it if coverage is affected.

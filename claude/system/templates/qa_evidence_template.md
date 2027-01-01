@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.22
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-99, ST-104, ST-105: §25 sign-off line, row style, fixed words for a criterion not met as written); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — Part 1 "Scenarios run" names every `test_scenarios` path or a full-suite CI run ID (LL-v9.20-P4-01)); prior — 2026-12-18 (sprint execution `2026-12-17__release-v9.20` ST-35, BLG-GOV-201 — split into Part 1, a log skeleton with only EPIC-specific fields, and Part 2, the guidance logs cite instead of repeating; guidance text moved unchanged); prior history retained — see prior entries in version control
+**Version:** 1.23
+**Last Updated:** 2026-12-31 (workforce assessment, user-directed — an engine sign-off needs a separate reviewer's record; accepted-finding line); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-99, ST-104, ST-105: §25 sign-off line, row style, fixed words for a criterion not met as written); prior — 2026-12-22 (post-ship closure `2026-12-17__release-v9.20` STEP 8 — Part 1 "Scenarios run" names every `test_scenarios` path or a full-suite CI run ID (LL-v9.20-P4-01)); prior history retained — see prior entries in version control
 
 # QA Evidence Template
 
@@ -52,6 +52,7 @@ Last Updated: <date>
 - **Product Owner acceptance:** <who, where, when — or "confirmed by merge">
 - **Merge:** <PR #, who, when, merge commit>
 - **P1/P2 found defects filed during this EPIC:** <none, or ID — PO and DoQ acceptance and rationale>
+- **Review finding accepted:** <only if the user accepts a blocking finding unfixed: agent F<n> - the user, YYYY-MM-DD, why>
 ````
 
 Fill the `Merge Gate Confirmations` section on `main` once the PR has merged (`execution_prompt.md` STEP 4). Add an `## AI evidence` block under the table only when the detail does not fit in the row (Part 2, AI-Touching Story Evidence Addendum).
@@ -110,6 +111,7 @@ The DoQ sign-off in Part 1 is the standard block. The three checkboxes Delivery 
 > **Authoring note:** When completing the sign-off block, update all AC table rows from "Pending"/"Awaiting QA" to "Pass" or "Pass with notes" in the same edit. Sign-off block and AC table must be consistent.
 > **Date field requirement:** The `Date:` field must be non-blank before the PR can be opened and before the merge gate runs. Fill in the date when signing off, not at sprint close.
 > **Signer format requirement (v6.3 Phase 4 LL, applied v6.4 post-ship closure):** The `Signed off by:` value must be exactly one of: `Director of Quality`, `Sprint Execution Engine (autonomous class)`, or `Sprint Execution Engine (agent-mediated, <Role Name> role — §X.Y)` (or one of the two delegated-QA aggregate formats below). No other format is compliant — Tier 2 sign-off format flags at Delivery Verification STEP -1.3 are triggered by deviation from these exact strings.
+> **Separate reviewer required:** any sign-off not given by the human Director of Quality, the autonomous class included, needs a `quality-verifier` record for this code in `reviews/` (`scripts/check_independent_signoff.py`). Fill in the block after the review, never before.
 > **Agent-mediated provenance requirement (v7.5 Phase 4 LL, applied v7.5 post-ship closure):** When Director of Quality sign-off is performed by the engine acting in the Director of Quality role under explicit user direction (rather than by a human), the `Signed off by:` field **must** use `Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)` — not the literal `Director of Quality` string. This makes true signer provenance visible directly in the sign-off field itself rather than relying on cross-referencing `sprint_close.md` prose. The literal `Director of Quality` string is reserved for an actual human sign-off.
 > **Post-open CI-fix restatement requirement (LL-v8.5-P4-01, 2nd carry-forward, applied v8.6):** When a story's PR required a post-open CI-triggered fix (PR opened, CI failed, a fix commit was then pushed), the `Comments:` field must restate the specific final CI run confirming green — the run ID or "all N checks green," plus the `head_sha` actually tested — not just record that the fix was applied. "Fixed in a follow-up commit; re-run pending" alone does not satisfy this requirement once the re-run has actually completed. **Applies per CI-triggered fix, not once per EPIC (LL-v8.7-P4-01, applied v8.7):** when an EPIC contains multiple stories and more than one independently required a post-open CI-triggered fix, each such story's own `Comments:` field must carry its own restatement — satisfying the requirement for one story in the EPIC does not satisfy it for a sibling story's separate post-open fix.
 

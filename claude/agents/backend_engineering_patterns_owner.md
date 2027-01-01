@@ -5,8 +5,8 @@
 **Governance alignment:** Head of Specs Team (documentation lifecycle, document classes, headers, naming conventions)
 **Scope:** Backend implementation patterns, conventions, and engineering standards for the FastAPI / PostgreSQL codebase
 **Status:** Canonical
-**Version:** 1.1
-**Last Updated:** 2026-03-09
+**Version:** 1.2
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)
 
 ---
 
@@ -14,6 +14,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.2 | 2026-12-31 | Document references corrected; now checked in CI by `scripts/check_charter_references.py`. |
 | 1.1 | 2026-03-09 | Added §11 Service Test Coverage Standard (ST-13, cycle 2026-03-06__release-v1.9). Defines Tier 1/Tier 2 classification, 80% line coverage threshold, CI gate, and promotion mechanism. |
 | 1.0 | 2026-02-21 | Version field, Last Updated field, and Change Log added to bring document into Class 1 compliance with `document_lifecycle_guide.md` v2.2. No content change. Identified as non-compliant via Head of Specs Team review during BLG-TECH-03 gate G1.4 (2026-02-21). Actioned by Head of Engineering per Director of Quality sign-off Condition 3. |
 
@@ -295,7 +296,7 @@ Business rule failures return HTTP 200 with structured data, not HTTP 4xx. This 
 
 All documentation owned by this role must follow the lifecycle states, header block, and versioning rules defined in:
 
-- `docs/governance/document_lifecycle_guide.md`
+- `claude/charter/document_lifecycle_guide.md`
 
 ---
 

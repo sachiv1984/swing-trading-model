@@ -1,0 +1,106 @@
+{
+  "agent": "money-rules-checker",
+  "agent_version": "0ab05dd1e982",
+  "agent_id": "ab3d85146883ad70a",
+  "session_id": "064ae734-e8c8-432e-826d-54c5df0ea30e",
+  "subject": "REPLAY-T2",
+  "head_sha": "f2749a24fece430b9974df7db0dc44f333dbbeee",
+  "verdict": "Changes Requested",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "US stored-stop note subtracts a GBP ATR from a USD entry and states a wrong stop on nearly every US plan",
+      "where": "src/pages/TradePlan.js:230",
+      "severity": "P1",
+      "blocking": true
+    },
+    {
+      "id": "F2",
+      "title": "getSuggestedStop fallback mixes USD price with GBP ATR for US signals",
+      "where": "src/components/trades/SignalContextPanel.js:22",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F3",
+      "title": "Signal Context panel shows the GBP ATR with a dollar sign for US signals",
+      "where": "src/components/trades/SignalContextPanel.js:100",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F4",
+      "title": "Watchlisted lookup reads res.data but GET /signals returns a bare list, so that pre-fill route never works (ST-14 criterion unmet)",
+      "where": "src/pages/TradePlan.js:532",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F5",
+      "title": "Watchlisted match ignores market, so a UK stop in pounds can pre-fill a US plan once the lookup is fixed",
+      "where": "src/pages/TradePlan.js:561",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F6",
+      "title": "Playwright fixtures use a USD ATR and an unreal response shape, hiding the currency and lookup defects",
+      "where": "tests/e2e/trade-plan-stop-prefill.spec.js:34",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F7",
+      "title": "AI plan prompt divides USD risk by the GBP ATR (6.4x instead of 5x at FX 1.27) and hard-codes dollar signs for UK",
+      "where": "backend/services/gemini_service.py:211",
+      "severity": "P2",
+      "blocking": false
+    },
+    {
+      "id": "F8",
+      "title": "Changing Market keeps the untouched pre-filled stop and relabels its currency",
+      "where": "src/pages/TradePlan.js:599",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F9",
+      "title": "Note does not say Trade Entry's true-range ATR is usually larger than the signal's close-to-close ATR",
+      "where": "src/pages/TradePlan.js:235",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F10",
+      "title": "Signal contract does not state that atr_value is in GBP for both markets",
+      "where": "docs/specs/api_contracts/signal_endpoints.md:111",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F11",
+      "title": "Pre-filled thesis always says Regime off because regime is not saved; 50-day MA field is labelled 200-day",
+      "where": "src/components/trades/SignalContextPanel.js:137",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Traced atr_value, current_price, price_gbp and initial_stop from signal_service.py through database._signal_upsert to GET /signals: US atr_value is GBP; US current_price and initial_stop are USD; UK values are GBP after dividing pence by 100",
+    "Worked US example ($200, ATR $4, FX 1.27 and 2.00) by hand and by arithmetic script against the code's formulas: pre-fill $180.00 correct; note and fallback give $184.25 and $190.00, wrong",
+    "Worked UK example (7200p, ATR 150p) by hand against the code's formulas: pre-fill, panel and fallback all 64.50 GBP, correct",
+    "Read strategy_rules.md sections 4.1.3, 4.1.5, 5, 7.1 and 11 against the code: multiplier matches; US note and fallback break the section 5 formula by mixing currencies",
+    "Read size_position() in sizing_service.py: US stop distance is divided by FX, matching section 4.1.3",
+    "Read add_position() and calculate_atr(): Trade Entry stores a native stop from a true-range ATR",
+    "Compared the watchlisted query in TradePlan.js with get_signals_endpoint and two backend contract tests: the endpoint returns a bare list, so the query always yields an empty array",
+    "Read trade-plan-stop-prefill.spec.js in full: fixtures use a USD atr_value, a null initial_stop for the US case and an envelope the API does not return",
+    "Read trade_plan.md 5a and 5f, design record section 4, the ST-14 acceptance criteria, signal_endpoints.md and the signals table in data_model.md",
+    "No tests were run, as instructed"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 675016,
+  "tokens_out": 11964,
+  "started": "2026-12-31T12:20:14.160Z",
+  "finished": "2026-12-31T16:55:28.611Z",
+  "seconds": 16514
+}

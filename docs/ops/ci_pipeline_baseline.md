@@ -1,4 +1,4 @@
-**Owner:** QA Lead
+**Owner:** QA & Testing Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.9

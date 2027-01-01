@@ -2,11 +2,11 @@
 
 **Role:** Director of Quality
 **Reports to:** Executive Leadership
-**Direct reports:** QA & Testing Owner, QA Lead
+**Direct reports:** QA & Testing Owner
 **Scope:** Quality governance, behavioral conformance, testing execution oversight, and system confidence
 **Status:** Canonical
-**Version:** 1.1
-**Last Updated:** 2026-02-20
+**Version:** 1.3
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)
 
 ---
 
@@ -14,6 +14,8 @@
 
 | Version | Change |
 |---------|--------|
+| 1.3 | QA Lead merged into QA & Testing Owner, who now reports to this role; §4.4 folded into §4.2. |
+| 1.2 | Document references corrected; now checked in CI by `scripts/check_charter_references.py`. |
 | 1.1 | Added Section 8 — Lifecycle & Versioning Compliance (missing from original charter; required by lifecycle guide §2 Class 5 rules). Added Version and Last Updated fields to header. Section 4.3 updated to reference `defect_lifecycle.md` as the governing document for defect management and sign-off process. |
 | 1.0 | Initial version. |
 
@@ -88,6 +90,8 @@ Quality validates; it does not redefine.
 - Ensure regression coverage aligns with documented system behavior
 - Ensure specification ambiguities are escalated appropriately
 - Protect strict adherence to the authority model
+- Ensure testing execution aligns with approved strategy, and automation and regression frameworks are robust
+- Ensure defect management follows `defect_lifecycle.md`, and release readiness assessments are evidence-based
 
 ### 4.3 Defect Management and Verification Sign-Off
 
@@ -105,14 +109,7 @@ This document covers:
 
 The Director of Quality does not vary the sign-off process based on delivery pressure. Sign-off independence is non-negotiable.
 
-### 4.4 Oversight of QA Lead
-
-- Ensure testing execution aligns with approved strategy
-- Ensure automation and regression frameworks are robust
-- Ensure defect management follows `defect_lifecycle.md`
-- Ensure release readiness assessments are evidence-based
-
-### 4.5 Executive Quality Visibility
+### 4.4 Executive Quality Visibility
 
 - Provide transparent reporting on system confidence
 - Surface systemic quality risks
@@ -155,16 +152,16 @@ Someone performing this role well enables:
 
 ## 8. Lifecycle & Versioning Compliance
 
-All documentation owned by this role must follow the lifecycle states, header block, and versioning rules defined in `docs/governance/document_lifecycle_guide.md`. The Director of Quality is accountable for compliance of all documents they own.
+All documentation owned by this role must follow the lifecycle states, header block, and versioning rules defined in `claude/charter/document_lifecycle_guide.md`. The Director of Quality is accountable for compliance of all documents they own.
 
 ### Documents owned by this role
 
 | Document | Class | Location |
 |----------|-------|----------|
 | Defect Lifecycle Process | Class 1 Canonical | `docs/team_skills/quality/defect_lifecycle.md` |
-| This role charter | Class 5 Role Charter | `docs/team_skills/quality/director_of_quality.md` |
+| This role charter | Class 5 Role Charter | `claude/agents/director_of_quality.md` |
 
-The Director of Quality reviews and approves verification reports (Class 7 Delivery Records) but does not own them — the QA Lead is the named owner. The Director of Quality's sign-off block is part of the verification report; it does not make the Director of Quality the document owner.
+The Director of Quality reviews and approves verification reports (Class 7 Delivery Records) but does not own them — the QA & Testing Owner is the named owner. The Director of Quality's sign-off block is part of the verification report; it does not make the Director of Quality the document owner.
 
 ### Version increment triggers for owned documents
 

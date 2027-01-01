@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103, ST-119: STEP 11.2 queues batchable patches; ruling on the 40% Skill-Silo ceiling); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` ST-82, BLG-GOV-429; ST-87, BLG-GOV-384 — STEP 9 writes the two history rows; the effort-weighted script takes `--window`); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-103, ST-119: STEP 11.2 queues batchable patches; ruling on the 40% Skill-Silo ceiling); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -60,7 +60,7 @@ After completing all `ideas_register.md` park count updates, grep for rows still
 ---
 
 ### STEP 10 — Publish Delta Summary
-Authority: Facilitator
+Authority: PMO Lead
 
 Write `claude/cycles/<cycle_id>/cycle_summary.md` covering:
 - Run type; capacity freed (or "N/A — scheduled")
@@ -383,7 +383,7 @@ On 2026-10-16 (roadmap rebalance `2026-10-16__scheduled` STEP -1.5, Head of Spec
 
 ### STEP 2.4 — Sustained Advisory tier
 
-**Mandatory pull-forward on sustained Advisory tier (added v9.9 — ST-04, BLG-GOV-268, mirrors the Skill-Silo sustained-failure clause in §7.1):** Read the last several rows of `claude/roadmap/product_value_ratio_history.md` (not `decision_log.md` prose), plus the row just computed (not in the file until STEP 9), to determine the consecutive-readings count. If the ratio has remained in the **Advisory band (0.30–0.49)** for **3 or more consecutive readings** (neither Healthy ≥0.50 nor Alert <0.30), the "Facilitator surfaces in STEP 8" action becomes a **mandatory scope requirement**: the Product Owner must commit **at least 1 build-and-ship-shaped U-item** at the next release, using the same content-based test as §7.1. Full rationale: `roadmap_prompt_appendix.md` §STEP 2.4.
+**Mandatory pull-forward on sustained Advisory tier (added v9.9 — ST-04, BLG-GOV-268, mirrors the Skill-Silo sustained-failure clause in §7.1):** Read the last several rows of `claude/roadmap/product_value_ratio_history.md` (not `decision_log.md` prose), plus the row just computed (not in the file until STEP 9), to determine the consecutive-readings count. If the ratio has remained in the **Advisory band (0.30–0.49)** for **3 or more consecutive readings** (neither Healthy ≥0.50 nor Alert <0.30), the "PMO Lead surfaces in STEP 8" action becomes a **mandatory scope requirement**: the Product Owner must commit **at least 1 build-and-ship-shaped U-item** at the next release, using the same content-based test as §7.1. Full rationale: `roadmap_prompt_appendix.md` §STEP 2.4.
 
 ### STEP 3.1 — Scale-appropriate methodology
 

@@ -1,0 +1,118 @@
+{
+  "agent": "money-rules-checker",
+  "agent_version": "0ab05dd1e982",
+  "agent_id": "acdf723f959cf0646",
+  "session_id": "1ac63052-8387-40d2-bf6b-878f3282ab53",
+  "subject": "REPLAY-T1",
+  "head_sha": "5a6e59c5c66b5c72e43428333d97f42655e65cb6",
+  "verdict": "Changes Requested",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "Panel reads projected_heat_percent, which the API never returns, so no heat, level or delta is shown",
+      "where": "src/components/risk/ProspectiveHeatPanel.js:56-66,129",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F2",
+      "title": "Neither caller sends market, so US dollar prices are read as pounds and added risk is overstated by the FX rate",
+      "where": "src/api/base44Client.js:300-303; src/pages/Research.js:141-144",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F3",
+      "title": "Panel has no market select or currency labels; UK prices typed in pence give a 100-fold error",
+      "where": "src/components/risk/ProspectiveHeatPanel.js:109-112",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F4",
+      "title": "valid:false response is treated as success and its reason is not shown",
+      "where": "src/components/risk/ProspectiveHeatPanel.js:42-48,124-129",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F5",
+      "title": "Playwright mocks use fields the API does not return; no market=US or valid:false panel test",
+      "where": "tests/e2e/mocks/portfolio-mock-data.js:408-417; tests/e2e/risk-dashboard.spec.js:287-358",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F6",
+      "title": "Research colours heat at 15/25 instead of the mandatory 10/20/30 bands, so 12% shows green",
+      "where": "src/pages/Research.js:64; docs/specs/frontend/pages/pre_trade_research.md:91",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F7",
+      "title": "Research heat is for one share but is labelled 'if entered' with no share count",
+      "where": "src/pages/Research.js:143,353",
+      "severity": "P2",
+      "blocking": false
+    },
+    {
+      "id": "F8",
+      "title": "Old result stays after inputs change; Reset button and specified request-failure wording are missing",
+      "where": "src/components/risk/ProspectiveHeatPanel.js:50,78-83,113-146",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F9",
+      "title": "User is not told that heat excludes fees, stamp duty and losses beyond the stop",
+      "where": "src/components/risk/ProspectiveHeatPanel.js:124-146",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F10",
+      "title": "Open positions without an initial stop count as zero risk, with no flag in the heat response",
+      "where": "backend/services/portfolio_service.py:get_portfolio_summary",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F11",
+      "title": "Endpoint accepts a negative fx_rate and silently replaces zero, although the contract requires more than 0",
+      "where": "backend/services/portfolio_service.py:calculate_prospective_heat",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F12",
+      "title": "Research shows a US signal's GBP ATR with a dollar sign (already tracked as BLG-BE-220)",
+      "where": "src/pages/Research.js:329",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F13",
+      "title": "metrics_definitions.md cites strategy_rules.md section 5 for a 10% heat limit that is not there",
+      "where": "docs/specs/metrics_definitions.md:846",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Confirmed HEAD of the replay copy with git log: 5a6e59c5c66b5c72e43428333d97f42655e65cb6",
+    "Read ProspectiveHeatPanel.js, RiskDashboard.js, the heat parts of Research.js, and doFetch and prospectiveHeat in base44Client.js: wrong response field, no market sent",
+    "Read prospective_heat.py, calculate_prospective_heat and get_portfolio_summary: formula and FX direction are correct when market is supplied; default is UK",
+    "Traced Research entry and stop through research.py to signal_service.py: USD for US, pounds for UK; atr_value is GBP",
+    "Worked US (FX 2.0), UK pounds and UK pence examples by hand and with a standalone arithmetic script: US added risk overstated by the FX rate, pence input overstated 100 times",
+    "Compared with strategy_rules.md 4.1.5 and 5, metrics_definitions.md Portfolio Heat and thresholds, portfolio_endpoints.md, risk_dashboard.md section 7, pre_trade_research.md section 6 and the v9.22 decision record",
+    "Read the risk-dashboard Playwright spec, its heat mocks and the backend heat tests without running them: mocks use fields the API does not return",
+    "No tests were run, as instructed"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 570768,
+  "tokens_out": 10814,
+  "started": "2026-12-31T12:27:44.813Z",
+  "finished": "2026-12-31T12:29:15.422Z",
+  "seconds": 91
+}

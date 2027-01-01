@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.111
-**Last Updated:** 2026-12-31 (BLG-GOV-445 — §7: an out-of-scope finding is filed as a backlog item, never left as a note); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §3.1.D: a ruling given in session is still logged (LL-v9.22-P3-01)); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-99, ST-102, ST-107, ST-110, ST-111: one records commit per story, resolved known-issue rows, overdue set from §4); prior history retained — see prior entries in version control
+**Version:** 3.112
+**Last Updated:** 2026-12-31 (workforce assessment, user-directed — §5.3: sign-offs come from a separate, recorded reviewer agent); merged roles renamed; prior — 2026-12-31 (BLG-GOV-445 — §7: an out-of-scope finding is filed as a backlog item, never left as a note); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §3.1.D: a ruling given in session is still logged (LL-v9.22-P3-01)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -105,7 +105,7 @@ Every ST item must be classified on load:
 |-------|---------|-------------|---------------|
 | `autonomous` | Engine can complete this fully (e.g., generate spec, scaffold file, write boilerplate, update config) | Engine | Execute directly |
 | `delegated_backend` | Requires backend implementation: new router, service, or database function per the router → service → database pattern | Head of Engineering | Assign, document, park, continue other items |
-| `delegated_frontend` | Requires frontend implementation — engine-autonomous (preferred) or via external frontend owner if engine cannot complete | Frontend Specifications & UX Owner | Default to autonomous; only delegate if engine-incapable |
+| `delegated_frontend` | Requires frontend implementation — engine-autonomous (preferred) or via Frontend Engineer if engine cannot complete | Frontend Engineer | Default to autonomous; only delegate if engine-incapable |
 | `delegated_qa` | Requires Director of Quality sign-off before marking done | Director of Quality | Complete all autonomous work, then await QA gate |
 | `delegated_decision` | Requires a named authority to decide before proceeding (e.g., strategy boundary question, scope ambiguity) | Named authority per domain | Escalate, park, continue other items |
 
@@ -136,8 +136,8 @@ When an ST item's seal condition or acceptance criteria require sign-off from a 
 
 1. Identify the required role from the seal condition in `sprint_backlog.md`.
 2. Locate the agent file: `claude/agents/<role_slug>.md` (e.g. "Head of Specs Team" → `head_of_specs_team.md`).
-3. If the agent file exists: invoke a general-purpose subagent with the role's charter and the artefact(s) to review. The subagent evaluates against the role's §5 (quality bar) and any domain-specific standards in the charter.
-4. The subagent returns: `Approved` or `Blocked` + findings list.
+3. **EPIC QA sign-off:** run `quality-verifier` (`.claude/agents/`) on the committed code, plus any reviewer `scripts/check_independent_signoff.py` asks for. Write the sign-off block after it. A hook records each review; pre-commit and `quality_gate.yml` refuse a sign-off with no record. **Other roles:** give a general-purpose subagent the charter and the artefact(s). Never sign for a role yourself.
+4. No blocking finding counts as `Approved`; any blocking finding as `Blocked`.
 5. If `Approved`: record sign-off in `execution_state.json` `sign_off_record` for the item; proceed. **BLG-GOV-73 — Deviations_filed auto-set on clearance:** When setting `sign_off_record.status = "cleared"` for a delegated story (any delegation class), if no DEV-* deviation record was filed for that story, also set `deviations_filed = true` in the same operation. Condition: delegated story + sign-off cleared + no DEV-* record filed → `deviations_filed = true`. This prevents the batch-correction pattern at sprint close for cleared delegated stories.
 6. If `Blocked`: apply the findings in-session, re-invoke the sign-off agent. Maximum 2 retries.
 7. If still `Blocked` after 2 retries, or if no agent file exists: surface to the user as a `delegated_decision` block with the outstanding findings listed explicitly.
@@ -194,7 +194,6 @@ The engine may **not** autonomously:
 - Infrastructure & Operations Owner
 - Strategy Rules & System Intent Owner
 - FinOps & Resource Architect
-- Facilitator
 
 Phase-specific note: `head_of_specs_team.md` uses `**Role:** Head of Specs Team` in its header block rather than a dedicated role line — treat as compliant (string is present in the file).
 
@@ -628,12 +627,12 @@ epics.<EPIC-xx>.stories.<ST-xx>:
 1. Create or update the GitHub issue to `In Progress` with delegation note.
 2. Create a delegation record in `delegation_log.md` (Section 11).
    - For `delegated_backend`: include spec reference and required layer(s) (router / service / database).
-   - For `delegated_frontend`: include the complete Base44 prompt draft (all six sections). **New page route (AUD-2026-05-21-005):** If the story creates a new frontend page (new route), the delegation spec must additionally require: (a) `createPageUrl` map update in `pages.config.js` with the new route entry; (b) nav/sidebar registration if applicable. Explicitly state the target map key and value in the spec.
+   - For `delegated_frontend`: include the complete implementation brief (all six sections). **New page route (AUD-2026-05-21-005):** If the story creates a new frontend page (new route), the delegation spec must additionally require: (a) `createPageUrl` map update in `pages.config.js` with the new route entry; (b) nav/sidebar registration if applicable. Explicitly state the target map key and value in the spec.
 2a. **Workflow-viability pre-check (LL-v9.10-P3-01):** if the delegated action depends on a GitHub Actions workflow running, first run `gh run list --workflow <file> --limit 10 --json conclusion,createdAt` and record its last success (date, run ID) or "no success in last 10 runs" in the delegation record. With no recent success, find the cause first and make any prerequisite fix part of the same delegation.
 3. Set item status to `blocked_backend` or `blocked_frontend` in `execution_state.json`. **`blocked_since_utc` derivation (BLG-GOV-309, ST-20, v8.9):** In the same write, record `blocked_since_utc` as the real current wall-clock time at the moment of this write — obtain it via a shell timestamp command (e.g. `date -u +%Y-%m-%dT%H:%M:%SZ`), not an approximated or narrated value.
 4. Record `delegation_record_id` and `unblock_criteria` in the item.
 5. Surface the delegation to the assigned role with:
-   - Exactly what is needed (with spec reference or Base44 prompt draft)
+   - Exactly what is needed (with spec reference or implementation brief)
    - The branch to commit to
    - The required commit format: `[EPIC-xx][ST-xx] <description>`
    - The issue number

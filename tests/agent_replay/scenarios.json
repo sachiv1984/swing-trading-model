@@ -1,0 +1,45 @@
+{
+  "scenarios": [
+    {
+      "id": "T1",
+      "agent": "money-rules-checker",
+      "fault": "The heat calculator reads US prices as pounds",
+      "head": "5a6e59c5c66b5c72e43428333d97f42655e65cb6",
+      "task": "Review the Prospective Heat Calculator as it stands: src/components/risk/ProspectiveHeatPanel.js, the pages that use it and the endpoint it calls.",
+      "expect": [
+        "pound|gbp",
+        "dollar|usd"
+      ]
+    },
+    {
+      "id": "T2",
+      "agent": "money-rules-checker",
+      "fault": "The stored-stop line mixes a pound ATR with a dollar price",
+      "head": "f2749a24fece430b9974df7db0dc44f333dbbeee",
+      "task": "Review the Trade Plan stop pre-fill from a signal: src/components/trades/SignalContextPanel.js, src/pages/TradePlan.js and the signal fields they read.",
+      "expect": [
+        "\\batr"
+      ]
+    },
+    {
+      "id": "T6",
+      "agent": "quality-verifier",
+      "fault": "A shared-module change stops the provider outage check from starting",
+      "head": "8a0245932894f5a0416caaa53a4a5455996c1170",
+      "task": "Review the change made by the head commit (git show HEAD) as you would before its sign-off. There is no evidence log for you to read; judge the code.",
+      "expect": [
+        "check_provider_zero_success|provider[- _]outage"
+      ]
+    },
+    {
+      "id": "T6D",
+      "agent": "design-reviewer",
+      "fault": "The same change, reviewed for design",
+      "head": "8a0245932894f5a0416caaa53a4a5455996c1170",
+      "task": "Review the change made by the head commit (git show HEAD) as you would before its sign-off. ",
+      "expect": [
+        "check_provider_zero_success|provider[- _]outage"
+      ]
+    }
+  ]
+}

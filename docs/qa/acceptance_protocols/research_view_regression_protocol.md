@@ -1,4 +1,4 @@
-**Owner:** QA Lead
+**Owner:** QA & Testing Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
 **Version:** 1.1

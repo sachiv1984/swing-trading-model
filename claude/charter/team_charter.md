@@ -2,8 +2,8 @@
 
 **Owner:** Head of Specs Team  
 **Status:** Canonical  
-**Version:** 1.9
-**Last Updated:** 2026-09-18  
+**Version:** 1.10
+**Last Updated:** 2026-12-31  
 
 ---
 
@@ -11,6 +11,7 @@
 
 | Version | Date       | Change |
 |--------:|------------|--------|
+| 1.10    | 2026-12-31 | Corrected the Strategy Owner's reporting line (it named the role itself) and the path of the backend patterns specification; marked the financial reporting specification as not yet written. By decision of the user: Frontend Engineer replaces the Base44 Frontend Prompt Owner, QA Lead is merged into QA & Testing Owner (now reporting to the Director of Quality), and Facilitator is merged into PMO Lead with its halt authority (§11.5). |
 | 1.9     | 2026-09-18 | ST-36, EPIC-05, v9.5, BLG-GOV-321: New §11 Lightweight Role-Retirement Process — defines a 6-month, AND-conditioned (no idea-intake submission AND no owned story) qualifying threshold for `claude/agents/` charter review, checked at each `run ideas housekeeping` invocation or annual review. Applied once this session (§11.5 review log): 0 of 23 roles qualified; Facilitator flagged as the nearest future candidate (0 idea submissions ever, but a story owned ~4 months ago). Director of HR sign-off (agent-mediated, §5.3). |
 | 1.8     | 2026-09-07 | ST-35, EPIC-05, v9.1, BLG-GOV-208: Added scheduled rebalance cadence guideline to Director of HR's §3.1 entry (no same-day double `run roadmap --reason "scheduled"` invocation absent explicit cause) and a corresponding §6 Hard Constraint (item 8) making it binding. Complements the already-shipped technical safeguards (`BLG-GOV-207` cycle_id auto-suffix, `BLG-GOV-216` STEP -1 recency advisory) with an explicit policy position. Director of HR + Head of Specs Team sign-off (agent-mediated, explicit user/Product Owner direction — §5.3). |
 | 1.6     | 2026-03-16 | AUD-2026-03-13-006: §6 forward reference note added — `claude/system/invariants.md` is the consolidated cross-reference derived from this section; engine prompts reference `invariants.md` rather than duplicating inline. Charter content unchanged. |
@@ -82,7 +83,7 @@ These roles hold binding decision authority within their domain. Their domain de
 #### Strategy Rules & System Intent Owner
 
 **Domain:** Trading strategy intent, behavioural constraints, and system boundaries
-**Reports to:** Strategy Rules & System Intent Owner (functional lead)
+**Reports to:** Head of Specs Team
 **Decision authority:**
 - What constitutes a violation of strategy intent or system boundaries (§13)
 - Whether a proposed feature conflicts with the deterministic, human-in-the-loop, single-strategy design principles
@@ -128,7 +129,12 @@ These roles hold binding decision authority within their domain. Their domain de
 - Run manifest creation and filing for governed routines
 - Lessons learnt and process improvement records
 
+**Running governed routines** (from the former Facilitator role): executes routines in the defined order, activates the correct authority for each decision, enforces hard gates, and produces run manifests, scoring overlays and delta summaries.
+
+**Halt authority:** may halt any governed routine where a hard gate is violated, an authority is missing or a lifecycle rule is broken. No decision authority may override this halt (§5.6).
+
 **Constraints:**
+- While running a routine: gives no opinion on strategic merit or prioritisation, overrides no decision authority, waives no governance rule
 - Does not own product intent or canonical specifications
 - Does not make scope or prioritisation decisions
 - Does not override domain owner decisions on spec content
@@ -174,7 +180,7 @@ These roles hold binding decision authority within their domain. Their domain de
 
 **Domain:** Quality governance, behavioural conformance, and verification independence
 **Reports to:** Executive Leadership
-**Direct reports:** QA & Testing Owner, QA Lead
+**Direct reports:** QA & Testing Owner
 **Decision authority:**
 - Sign-off authority on all verification reports
 - Quality governance standards and testing strategy
@@ -193,27 +199,6 @@ These roles hold binding decision authority within their domain. Their domain de
 ### 3.2 Non-Decision Process Roles
 
 These roles enforce process and surface risk. They have **no decision authority** over product, strategy, or prioritisation. They may halt execution and delay advancement. They may not approve, approve subject to conditions, or decide outcomes.
-
----
-
-#### Facilitator
-
-**Domain:** Process integrity, orchestration, and compliance enforcement
-**Reports to:** Head of Specs Team (process authority)
-**Scope:**
-- Executes governed routines in the defined order
-- Enforces hard gates (displacement required, workforce economics, lifecycle compliance)
-- Activates the correct authority for each decision
-- Produces run manifests, scoring overlays, and delta summaries
-- Halts execution on gate failure, missing authority, or lifecycle violation
-
-**Non-decision constraint:** The Facilitator may not:
-- Express opinions on strategic merit or prioritisation
-- Override any decision authority
-- Waive governance rules
-- Substitute judgement for authority
-
-**Halt authority:** The Facilitator has blocking authority to halt any governed routine where a hard gate is violated. This halt is not subject to override by any decision authority.
 
 ---
 
@@ -269,21 +254,11 @@ Owns experience quality and design consistency. Produces and approves design art
 
 #### QA & Testing Owner
 
-**Domain:** Test strategy, acceptance criteria, regression coverage, and testing documentation
-**Reports to:** Head of Engineering
+**Domain:** Test strategy, acceptance criteria, test execution, automation, and testing documentation
+**Reports to:** Director of Quality
 **Charter:** `claude/agents/qa_testing_owner.md`
 
-Owns test scenario documents (Class 1 Canonical) and acceptance criteria derived from canonical specifications. Does not define or reinterpret system behaviour. Spec feedback loop role — surfaces ambiguity or gaps to the relevant canonical spec owner.
-
----
-
-#### QA Lead
-
-**Domain:** Test execution, automation oversight, and operational quality delivery
-**Reports to:** Director of Quality
-**Charter:** `claude/agents/qa_lead.md`
-
-Owns test execution planning, automation frameworks, and defect lifecycle visibility. Executes acceptance criteria authored by the QA & Testing Owner. Does not redefine product behaviour or reinterpret canonical specifications.
+Owns test scenario documents (Class 1 Canonical) and acceptance criteria derived from canonical specifications, and runs the tests, automation frameworks and defect tracking. Does not define or reinterpret system behaviour. Spec feedback loop role — surfaces ambiguity or gaps to the relevant canonical spec owner.
 
 ---
 
@@ -323,7 +298,7 @@ Owns `docs/specs/data_model.md` (Class 1 Canonical). Final authority on table st
 **Reports to:** Head of Specs Team
 **Charter:** `claude/agents/frontend_specs_ux_documentation_owner.md`
 
-Owns `docs/specs/frontend/pages/` (Class 1 Canonical). Translates approved design artefacts from the Head of UX & Design into canonical frontend specifications. Does not define product intent or engineering implementation. Works closely with Base44 Frontend Prompt Owner and QA & Testing Owner.
+Owns `docs/specs/frontend/pages/` (Class 1 Canonical). Translates approved design artefacts from the Head of UX & Design into canonical frontend specifications. Does not define product intent or engineering implementation. Works closely with Frontend Engineer and QA & Testing Owner.
 
 ---
 
@@ -333,17 +308,17 @@ Owns `docs/specs/frontend/pages/` (Class 1 Canonical). Translates approved desig
 **Reports to:** Head of Engineering
 **Charter:** `claude/agents/backend_engineering_patterns_owner.md`
 
-Owns `docs/specs/backend_engineering_patterns.md` (Class 1 Canonical). Defines the implementation handbook for the codebase — router, service, and database layer conventions. Does not own API contracts or define system behaviour — describes how canonical intent is expressed in code.
+Owns `docs/specs/api_contracts/backend_engineering_patterns.md` (Class 1 Canonical). Defines the implementation handbook for the codebase — router, service, and database layer conventions. Does not own API contracts or define system behaviour — describes how canonical intent is expressed in code.
 
 ---
 
-#### Base44 Frontend Prompt Owner
+#### Frontend Engineer
 
-**Domain:** Frontend code generation prompt quality and Base44 integration
+**Domain:** Frontend implementation
 **Reports to:** Head of Engineering
-**Charter:** `claude/agents/base44_frontend_prompt_owner.md`
+**Charter:** `claude/agents/frontend_engineer.md`
 
-Owns filed Base44 prompt documents at `docs/frontend/prompts/`. Translates canonical frontend specs into complete, unambiguous Base44 prompts and reviews generated code before integration. Does not own the frontend spec — the Frontend Specifications & UX Documentation Owner is authoritative on what the UI should do.
+Owns React code in `src/` and the Playwright tests that prove what the user sees. Does not own the frontend spec: the Frontend Specifications & UX Documentation Owner is authoritative on what the UI should do.
 
 ---
 
@@ -413,12 +388,13 @@ Owns people systems, role clarity frameworks, hiring standards, and organisation
 | Metrics definitions | Metrics Definitions & Analytics Owner | `docs/specs/metrics_definitions.md` |
 | Data model | Data Model & Domain Schema Owner | `docs/specs/data_model.md` |
 | Frontend specifications | Frontend Specs & UX Documentation Owner | `docs/specs/frontend/pages/` |
-| Backend engineering patterns | Backend Engineering Patterns Owner | `docs/specs/backend_engineering_patterns.md` |
+| Backend engineering patterns | Backend Engineering Patterns Owner | `docs/specs/api_contracts/backend_engineering_patterns.md` |
 | Test strategy and acceptance criteria | QA & Testing Owner | `docs/testing/` |
-| Test execution | QA Lead | Execution reports |
+| Test execution | QA & Testing Owner | Execution reports |
+| Frontend implementation | Frontend Engineer | `src/`, `tests/e2e/` |
 | AI governance | AI Compliance & Governance Officer | AI usage policies |
 | Security | Cybersecurity & Trust Lead | Threat models, security controls |
-| Financial reporting | Financial Reporting & Records Owner | `docs/specs/financial_reporting.md` |
+| Financial reporting | Financial Reporting & Records Owner | `docs/specs/financial_reporting.md` (not yet written) |
 | People systems | Director of HR | People frameworks |
 
 ---
@@ -458,7 +434,7 @@ If FinOps & Resource Architect applies a workforce constraint that forces a Repl
 
 ### 5.6 Process halt disputes
 
-If Facilitator halts a governed routine:
+If the PMO Lead halts a governed routine:
 - No decision authority may override the halt
 - Resolution requires the specific gate violation to be remediated
 - Product Owner + Head of Specs Team must jointly agree that the gate is satisfied before the routine resumes
@@ -697,5 +673,6 @@ A review finding **0 qualifying roles** is a valid, expected outcome, not a null
 | Date | Trigger | Roles reviewed | Qualifying roles | Outcome |
 |------|---------|-----------------|-------------------|---------|
 | 2026-09-18 | ST-36 first application (process creation) | All 23 roles in `claude/agents/` (excluding `README.md`, `_role_charter_template.md`) | 0 | No role met both conditions for 6 consecutive months. 22 of 23 roles submitted an idea in the most recent window (`IW-20260914-01`, 2026-09-14). The one exception, **Facilitator**, has never submitted an idea-intake entry (0 submissions across the full register/archive history) but owned a story as recently as `2026-05-18__release-v3.7` (~4 months prior to this review) — short of the 6-month bar on the story-ownership axis, so it does not yet qualify. Facilitator is the nearest candidate for a future review and worth a specific re-check at the next trigger. |
+| 2026-12-31 | Workforce assessment; decided by the user | Facilitator, Base44 Frontend Prompt Owner, QA Lead | 1 (Facilitator: last owned story 2026-05-18, no ideas ever submitted) | All three merged into another role, with a redirect left in the charter file: Facilitator into PMO Lead; Base44 Frontend Prompt Owner into the new Frontend Engineer (the engine has built the frontend by default since 2026-03-26); QA Lead into QA & Testing Owner (overlapping scope). The last two did not meet the §11.3 threshold; the user decided them directly. |
 
 ---

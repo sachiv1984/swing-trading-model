@@ -8,4 +8,4 @@ Start from `_role_charter_template.md` (ST-26, BLG-GOV-183, EPIC-05, v9.3) — i
 
 ## Current Roles
 
-23 charters as of 2026-09-10 (this file is not auto-generated — if this count or the roster drifts from `team_charter.md` §4's own list, that roster is authoritative; update this count when adding/removing a charter, but do not duplicate the full roster here).
+21 charters as of 2026-12-31, plus 3 redirects from merged roles (files with a "Merged into" line and no "Role" line) (this file is not auto-generated — if this count or the roster drifts from `team_charter.md` §4's own list, that roster is authoritative; update this count when adding/removing a charter, but do not duplicate the full roster here).

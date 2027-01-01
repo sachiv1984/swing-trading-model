@@ -4,8 +4,8 @@
 **Governance alignment:** Head of Specs Team (documentation lifecycle, document classes, headers, naming conventions)
 **Scope:** Front-end specification documents in `docs/specs/frontend/`, and conformance of user-visible strategy text to `strategy_rules.md` §5–§11
 **Status:** Canonical
-**Version:** 1.1
-**Last Updated:** 2026-10-13 (adds strategy-copy conformance duty under §7, Director of HR ruling ESC-EXEC-20261013-08, BLG-GOV-369); prior — 2026-07-21
+**Version:** 1.2
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)
 
 This document describes the **skills, responsibilities, and operating standards** for the role responsible for owning, maintaining, and evolving the front-end specifications in `specs/frontend/`.
 
@@ -100,7 +100,7 @@ The documentation is treated as a **shared design artifact**, not an engineering
 ### Lifecycle & Versioning Compliance (mandatory)
 All documentation owned by this role must follow the lifecycle states,
 header block, and versioning rules defined in:
-- `/docs/documentation_team/guides/DOC_LIFECYCLE_GUIDE.md`
+- `claude/charter/document_lifecycle_guide.md`
 
 ---
 
