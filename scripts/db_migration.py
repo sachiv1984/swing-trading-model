@@ -199,9 +199,10 @@ def dump_schema(url_env):
         capture_output=True, text=True)
     if done.returncode:
         raise Refused(f"could not read the schema from {url_env}")
-    # \restrict carries a random key; the public schema itself already exists.
+    # \restrict carries a random key; the public schema itself already exists; a server
+    # older than 17 does not know transaction_timeout.
     return "\n".join(line for line in done.stdout.splitlines()
-                     if not re.match(r"\\(un)?restrict |CREATE SCHEMA public;|COMMENT ON SCHEMA public |-- Dumped ", line))
+                     if not re.match(r"\\(un)?restrict |CREATE SCHEMA public;|COMMENT ON SCHEMA public |SET transaction_timeout |-- Dumped ", line))
 
 
 def copy_schema(source_env, scratch_env):
