@@ -6,7 +6,7 @@
   "invoked_utc": "2027-01-01T20:55:17Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2027-01-01T21:49:35Z",
+  "last_updated_utc": "2027-01-01T22:19:39Z",
   "epics": {
     "EPIC-05": {
       "title": "AI Output, Security and Operations",
@@ -34,10 +34,10 @@
           "spec_references": [],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
-          "sign_off_record": null,
-          "notes": ""
+          "sign_off_record": "docs/ops/ai_output_review_v9.22.md",
+          "notes": "2027-01-01: 23 production outputs read, 9 unsuitable, five items filed; signed off in session by the AI Compliance & Governance Officer (the user). No code change, so first-time-right is N/A"
         },
         "ST-72": {
           "title": "Trading-change check: catch plain advice that still passes",
