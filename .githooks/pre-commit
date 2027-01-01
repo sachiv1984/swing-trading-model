@@ -39,6 +39,9 @@ python3 scripts/check_defect_limits.py --staged
 # On an exec/** branch, a filled-in QA sign-off needs a separate reviewer's record.
 python3 scripts/check_independent_signoff.py --staged
 
+# A record that asks for a database change by hand names its migration file (BLG-OPS-256).
+python3 scripts/check_migration_route.py --staged
+
 # ST-23 (BLG-GOV-421, EPIC-04, v9.18): the engine prompt size budget
 # (shared_standards.md §11) on the staged prompts. Before this, only the PR
 # workflow checked it, so a direct commit to main could raise a prompt past its

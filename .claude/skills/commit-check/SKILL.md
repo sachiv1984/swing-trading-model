@@ -98,7 +98,7 @@ Confirm all four §6 steps are complete in this commit:
 
 ### Check 5 — No direct commits to main for sprint work
 
-**FAIL if:** The current branch is `main` and the staged files include implementation code (backend Python files, frontend JS/JSX, SQL migrations). Direct-to-main is only for governance, documentation, and CLAUDE.md-class changes.
+**FAIL if:** The current branch is `main` and the staged files include implementation code (backend Python files, frontend JS/JSX, SQL migrations). Only governance, documentation and CLAUDE.md-class changes are committed on the local `main`, and they reach GitHub through `scripts/push_main.sh` (one pull request), never a direct push.
 
 ---
 
