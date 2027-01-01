@@ -20,6 +20,21 @@ Last Updated: 2027-01-01
 | ST-77 | `docs/ops/ci_pipeline_baseline.md` §13, §14 | Backend test parts rebalanced; Playwright runs once per commit. `c79ea2976`, `f245f1d88` | AC 1: post-merge, 10 pull-request runs (BLG-OPS-255). AC 2: run 53202572993, attempts 1 to 3: slowest part 5%, 29% and 20% above the mean. AC 3: 7,958 tests before the new split (run 53201932549), 7,960 after, 2 of them new | Pass_with_deviation | AC 2 not met as written: one of three runs is over 20%. A different part was slowest each time, so the cause is runner speed. Ruling: the Infrastructure & Operations Owner (the user), 2027-01-01, accepts the balance corrected for runner speed. Tracker: BLG-OPS-255 |
 | ST-78 | `docs/ops/render_free_plan_decision_2026-12-22.md` v1.1 | A 429 while a check wakes the API is tried again. `521a338ae` | AC 1: with the old workflow name put back, `test_no_workflow_waits_for_one_that_does_not_exist` failed; it passes on the present name. AC 2: the 429 tests in `tests/test_api_warm_up.py` and `tests/test_market_data_volume_check.py`. AC 3: post-merge, a run started by a deploy (BLG-OPS-254) | Pass | None |
 
+## AI evidence
+
+- **ST-72:** prompts unchanged. Sample (illustrative): "Your stop should be higher." fails the §13.2 check; "the rules tighten the stop" passes. Every sentence also runs through `scan_prescriptive`.
+- **ST-73:** prompt unchanged (`v3.3`). Sample (illustrative): "to execute the breakout trade at the designated level" fails the draft check; "Entry is planned at $250.0" passes.
+- **ST-74:** `BRIEFING_PROMPT_VERSION` and `CHAT_PROMPT_VERSION` v1.6 to v1.7. Sample (the app's own note): "CSCO's stop is its initial stop, held during the grace period (Day 3 of 10)." passes `scan_prescriptive` and `scan_prediction`.
+- **ST-71:** v9.22 as live, no prompt change. Its four drafts that passed and one that failed also pass ST-73's new check; the gap is BLG-AI-61.
+
+**Checks:** AC coverage: all eight stories, every AC named in its row · Frontend testing gate: N/A, no file under `src/` changed; ST-74's text is written by the backend and wording-only (FI-P3-02) · Testing-gap consistency: none filed · Governance self-consistency: no governance prompt changed · AI evidence: above
+
+**QA test coverage:** Scenarios run: full suite, CI run 53202572993 at `f245f1d88` (7,960 tests, all three parts passed), the last commit that changed code or tests; Playwright run 53201004884 (2,028 tests) · Regression areas: AI briefing, chat, journal summary, debrief, monthly narrative, plan drafts, credential documents, CI workflows, scheduled stop check · Known deviations: ST-77 AC 2 (row above)
+
+## DoQ Sign-Off
+
+Pending the separate quality review.
+
 ## Merge Gate Confirmations
 
 - **P1/P2 found defects filed during this EPIC:** BLG-BE-265 (P2): accepted by the Product Owner and Director of Quality, 2027-01-01, already live since v6.2 and not caused by this release; target v9.24. BLG-AI-59 (P2): accepted by the Product Owner and Director of Quality, 2027-01-01, already live and not caused by this release; target v9.24. Both roles: the user, in session.

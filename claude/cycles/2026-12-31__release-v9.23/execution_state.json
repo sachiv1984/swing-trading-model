@@ -16,7 +16,20 @@
       "pr_status": "none",
       "qa_signed_off": false,
       "qa_evidence_log": "claude/cycles/2026-12-31__release-v9.23/qa_evidence_EPIC-05.md",
-      "test_scenarios": [],
+      "test_scenarios": [
+        "tests/test_ai_output_sentences.py",
+        "tests/test_trading_change_corpus.py",
+        "tests/test_plan_draft_check.py",
+        "tests/test_ai_stop_recalculation_time.py",
+        "tests/test_ai_stop_time_check.py",
+        "tests/test_credential_register.py",
+        "tests/test_playwright_shards.py",
+        "tests/test_ci_code_changes.py",
+        "tests/test_pytest_parts.py",
+        "tests/test_api_warm_up.py",
+        "tests/test_market_data_volume_check.py",
+        "tests/test_workforce_checks.py"
+      ],
       "stories": {
         "ST-71": {
           "title": "Review real production outputs of the AI features changed in v9.20 to v9.22",
