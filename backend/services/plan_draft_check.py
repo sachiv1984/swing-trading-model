@@ -53,15 +53,18 @@ _LEVEL_RE = re.compile(
 # "A breakout from a defined level" claims a level nobody gave, whatever else the
 # sentence is about. "Exit the breakout trade at the defined level" is the stop.
 _CLAIMED_LEVEL_RE = re.compile(
-    rf"\bbreakout\s+(?:moves?\s+)?(?:from|above|through|over|past|beyond|at)\s+(?:(?:the|an?|this|that)\s+)?"
-    r"(?:(?:(?:clearly|well)[-\s]+)?(?:designated|identified|specified|established|key|critical|technical|(?:pre-?)?defined)\s+"
+    rf"\b(?:breakout|(?:breaks?|breaking|broken)\s+out)\s+(?:moves?\s+)?(?:from|above|through|over|past|beyond|at|of)\s+"
+    r"(?:(?:the|an?|this|that)\s+)?(?:(?:(?:clearly|well)[-\s]+)?(?:designated|identified|specified|specific|established|key"
+    r"|critical|technical|important|significant|major|clear|set|price|(?:pre-?)?(?:defined|determined))\s+"
     rf"(?:(?:support|resistance)\s+)?|(?:support|resistance)\s+){_LEVEL_NOUN}\b(?!\s+of\s+risk)", _I)
 # "No signal data confirms a breakout above a defined level" claims nothing. "With
 # no signal data, the setup follows a breakout from a defined level" still does.
 _UNCONFIRMED_RE = re.compile(
-    r"(?:\bno\s+(?:signal\s+)?(?:data|signal|information)\s+(?:(?:to|that|which)\s+)?"
-    r"(?:confirm|show|support|indicate|suggest|identif(?:y|ies)|define)s?"
-    r"|(?:\bnot|n't)\s+(?:claim|assume|imply|state|describe|confirm))\s+(?:(?:an?|the|any)\s+)?$", _I)
+    r"(?:\bno\s+(?:signal\s+)?(?:data|signal|information)\s+"
+    r"(?:(?:is|was|has\s+been)\s+)?(?:(?:available|given|provided|supplied)\s+)?(?:(?:to|that|which)\s+)?"
+    r"(?:confirm|show|support|indicat|suggest|identif|defin)(?:y|ies|es?|s|ing|ying)?"
+    r"|(?:\bnot|n't)\s+(?:claim|assume|imply|state|describe|confirm|include)"
+    r"|\b(?:unclear|unknown|not\s+known)\s+(?:whether|if)\s+(?:there\s+is|this\s+is))\s+(?:(?:an?|the|any)\s+)?$", _I)
 _NOT_CONFIRMED_RE = re.compile(
     r"\s+(?:(?:has|have)\s+not\s+been|(?:is|was|are|were)\s+not|cannot\s+be|can't\s+be|hasn't\s+been|isn't)\s+"
     r"(?:yet\s+)?(?:confirmed|given|claimed|shown|identified|assumed)\b", _I)
@@ -84,7 +87,8 @@ _CLOSING_RE = re.compile(
     r"|\b(?:on|by)\s+(?:a|the)\s+(?:daily\s+|weekly\s+)?clos(?:e|ing\s+basis)\b"
     rf"|\ba\s+(?:daily\s+|weekly\s+)?close\s+(?:or\s+\w+\s+)?(?:to|at|{_BELOW})\s+(?:(?:the|this|that|its|your)\s+)?(?:(?:[$£]?{_NUMBER}\s+)?stop|level|price|it)\b"
     # "Closure" is also how a position ends: "closure through the stop order".
-    rf"|\bclosure\s+(?:or\s+\w+\s+|of\s+the\s+(?:candle|day|session|week)\s+)?{_BELOW_THE_STOP}(?!\s+(?:orders?|rules?)\b)"
+    rf"|(?<!position\s)(?<!trade\s)\bclosure\s+(?:or\s+\w+\s+|of\s+(?:the\s+)?(?:candle|day|session|week|price)\s+)?"
+    rf"{_FIRMLY}(?:to\s+or\s+)?{_BELOW}\b(?!\s+(?:(?:the|a|your|its)\s+)?(?:stop\s+(?:orders?|rules?)|orders?|rules?|brokers?|entry)\b)"
     r"|\bclosure\s+(?:or\s+\w+\s+)?to\s+(?:this|that|the)\s+(?:level|price)\b"
     r"|\bclosure\s+at\s+(?:this|that|the)\s+(?:level|price|stop)\s+(?:would\s+)?invalidat\w+"
     r"|\b(?:daily|weekly)\s+closure\b"

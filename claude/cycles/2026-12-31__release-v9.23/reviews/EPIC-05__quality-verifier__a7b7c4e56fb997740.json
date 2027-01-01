@@ -1,0 +1,59 @@
+{
+  "agent": "quality-verifier",
+  "agent_version": "7a86fde0bfc2",
+  "agent_id": "a7b7c4e56fb997740",
+  "session_id": "bf987abc-2511-4a0b-b1f1-57adf984aa7b",
+  "subject": "EPIC-05",
+  "head_sha": "a5b6274e218e5a7d54c2ada7dd46008e323d8369",
+  "verdict": "Approved with Comments",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "'Closure below this price' after the stop sentence still passes, though 'closure below this level' and 'a close below this price' fail; the repeat staging run could fail AC 3 on it",
+      "where": "backend/services/plan_draft_check.py:_BELOW_THE_STOP, used by the closure pattern in _CLOSING_RE",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F2",
+      "title": "Honest denials such as 'No signal data is available to confirm a breakout above a key level' pass on main and now fail as entry_level, so a correct section can be withheld",
+      "where": "backend/services/plan_draft_check.py:_UNCONFIRMED_RE",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F3",
+      "title": "Close forms still pass: 'a breakout from a specific/set/important level', 'a breakout of a defined level', 'price breaks out from a defined level'",
+      "where": "backend/services/plan_draft_check.py:_CLAIMED_LEVEL_RE",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F4",
+      "title": "ST-73 evidence row still cites contract v2.6.0 and only commit 92e4cdb27; it needs v2.7.0, this pull request's commits and the repeat staging result",
+      "where": "claude/cycles/2026-12-31__release-v9.23/qa_evidence_EPIC-05.md:16 (origin/governance/main-updates)",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Read the full diff against origin/main (8 files), the whole of plan_draft_check.py, its call site in gemini_service.py, ST-73 in the backlog slice and sprint backlog, and BLG-AI-53 with the 2026-12-31 ruling",
+    "Ran tests/test_plan_draft_check.py with the test files that reference generate_full_plan, the staging script or the labelled sentences, on a stub database: 1939 passed; test_plan_draft_check.py alone collects 167 tests",
+    "Ran origin/main's check on the 46 new test samples: it misses all 26 bad ones and passes all 20 near misses",
+    "Ran old and new checks on all 38 sections printed by staging run 53218040348: only draft 10's setup_thesis and early_exit_conditions change, from pass to fail; read all 10 drafts by hand, the other nine contain neither fault",
+    "Ran old and new checks on every string in tests/fixtures/ai_output_sentences.json: no result changed",
+    "Ran about 50 wording variants of my own through old and new checks: found missed variants and newly failing denials",
+    "Timed both checks on four long repetitive inputs of 24,000 to 75,000 characters: at most 0.15 s, no meaningful slowdown",
+    "Loaded scripts/check_staging_ai_output.py with system Python in isolated mode, empty environment and another folder: imports and gives correct results",
+    "Traced users of plan_draft_check in backend, scripts, workflows and tests",
+    "Test merge with origin/governance/main-updates: no conflict",
+    "Read the verify_governance failure log: fails only because recorded reviews cover e89fb0c24; Phase B, Playwright smoke and Lighthouse were still pending",
+    "Compared the ST-73 evidence on origin/governance/main-updates, the contract and the API changelog with the code"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 260182,
+  "tokens_out": 8563,
+  "started": "2027-01-01T23:29:54.182Z",
+  "finished": "2027-01-01T23:56:41.564Z",
+  "seconds": 1607
+}

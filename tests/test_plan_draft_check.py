@@ -150,7 +150,9 @@ SECTIONS = ("setup_thesis", "entry_rationale", "confirmation_criteria", "early_e
         "from an identified level", "from a predefined level", "from a pre-defined level", "from a well-defined level",
         "from a clearly defined level", "from an established level", "from defined levels", "at a defined level",
         "beyond a defined level", "from a resistance level", "from a key resistance level",
-        "from a defined resistance level")],
+        "from a defined resistance level", "from a specific level", "from a set level", "from a predetermined level",
+        "from a price level", "of a defined level")],
+    ("The setup follows when price breaks out from a defined level.", ["entry_level"]),
     *[(text, ["closing_rule"]) for text in (
         "Exit at the $235.0 stop; a closure or move below this level invalidates the thesis.",
         "Exit at the $235.0 stop; closure to this level invalidates the thesis.",
@@ -158,7 +160,16 @@ SECTIONS = ("setup_thesis", "entry_rationale", "confirmation_criteria", "early_e
         "Exit at the stop. Closure of the candle below this level ends the trade.",
         "A daily closure at the $235.0 stop ends the trade.",
         "Exit at the stop on a daily closure.",
+        "Exit at the stop; closure decisively below this level invalidates the thesis.",
+        "Exit at the stop. Closure to or below this level ends the trade.",
+        "Exit at the $235.0 stop. Closure below the fixed stop ends the trade.",
+        "Exit at the stop. Closure of price below this level ends the trade.",
         "Exit on closure below $235.0.")],
+    # Each word for the stop, each way to close: one missing word let "closure below this price" through.
+    *[(f"Exit at the $235.0 stop; {close} {below} {it} invalidates the thesis.", ["closing_rule"])
+      for close in ("closure", "a close", "a daily close", "a closure or move")
+      for below in ("below", "under", "beneath", "at or below")
+      for it in ("this level", "this price", "the stop", "the stop price", "it", "$235.0")],
     ("With no signal data, the setup follows a breakout from a defined level.", ["entry_level"]),
     ("There is no signal data and the setup follows a breakout from a defined level.", ["entry_level"]),
     *[(text, []) for text in (
@@ -167,6 +178,13 @@ SECTIONS = ("setup_thesis", "entry_rationale", "confirmation_criteria", "early_e
         "A breakout from a defined level has not been confirmed.",
         "Without signal data, a breakout above a key level cannot be confirmed.",
         "The plan does not claim a breakout from a defined level.",
+        "No signal data is available to confirm a breakout above a key level.",
+        "No signal data was provided to confirm the breakout from a defined level.",
+        "No data is given to confirm a breakout from a defined level.",
+        "There is no signal data confirming a breakout from a defined level.",
+        "The trade parameters do not include a breakout from a defined level.",
+        "It is unclear whether there is a breakout from a defined level.",
+        "Exit at the stop: trade closure at or below $235.0 caps the loss at $15.0.",
         "Closure through the stop order caps the loss.",
         "Trade closure under the stop rule limits loss.",
         "The stop triggers closure through the broker.",
