@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — BLG-TECH-21 target moved to v9.24); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-OPS-256); prior — 2027-01-01 (session, user-approved — BLG-OPS-256 security review recorded; 1 new item added: BLG-OPS-258); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — 5 new items added: BLG-BE-265, BLG-AI-59, BLG-BE-266, BLG-AI-60, BLG-AI-61); prior — 2027-01-01 (session, user-approved — BLG-TECH-21 target moved to v9.24); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-OPS-256); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5486,6 +5486,127 @@ Faults in AI text are found after release: in v9.22, 6 of 10 plan drafts still h
 - Every live AI feature in `ai_feature_touchpoint_register.md` has at least 20 test inputs with no real portfolio data
 - A prompt change with under 95% clean outputs fails the check
 - The v9.22 plan-draft fault is caught when replayed
+
+---
+
+### BLG-BE-265 — Stop the briefing and chat showing older signals when the latest run found none
+**Priority:** P2 (Medium)
+**Type:** Backend Engineering
+**Owner:** Backend Engineering & Patterns Owner
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+**Found:** after merge, v6.2
+**Cause:** older fault
+
+**Problem**
+`generate_daily_briefing()` and `ai_chat()` in `backend/services/ai_service.py` take the newest date that has signal rows. A momentum run that finds nothing saves no rows, so the older signals stay and the briefing calls them today's. Two production briefings of 2027-01-01 presented the signals of 2026-12-30, though the runs of 2026-12-31 and 2027-01-01 had both completed with none. On a risk-on day the briefing could recommend entering on an old signal.
+
+**Scope**
+- Read the latest completed run from `momentum_signal_runs` and pass only that run's signals to the briefing and the chat
+- Give the run's date in the context, so a run from an earlier day is not called today's
+- Check other readers of the newest signal date for the same fault
+
+**Acceptance Criteria**
+- With an empty latest run and older signal rows, both contexts say there are no new signals (test)
+- With signals from an earlier day's run and no later run, both contexts give that date (test)
+- With signals from today's run, the context is unchanged (test)
+
+---
+
+### BLG-AI-59 — Give the journal summary the trade facts it describes, and check what it says
+**Priority:** P2 (Medium)
+**Type:** AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.24
+**Found:** after merge, unknown release
+**Cause:** older fault
+
+**Problem**
+`POST /ai/journal-summary` sends the model only the note text, without the ticker, result or exit reason, and nothing checks the numbers it writes. Four of five production summaries of 2027-01-01 were unsuitable: an exit price given as a peak, a fall from a peak given as a trade's loss, and trailing-stop exits described as fixed exit points. Two also hinted that stops or exits should change ("does not record any systematic adjustment to stop placement"). The AI Compliance & Governance Officer ruled on 2027-01-01 that both break `strategy_rules.md` §13.2; the trading-change check passes them.
+
+**Scope**
+- Send each trade's ticker, dates, result and exit reason with its notes
+- Check the summary's numbers against those facts and the notes, as the debrief does
+- Extend the §13.2 check to the two ruled lines and close variants
+- Bump the prompt version and update `ai_endpoints.md`
+
+**Acceptance Criteria**
+- Tests show the model input holds each trade's ticker, result and exit reason
+- A number that is in neither the facts nor the notes fails the check (test)
+- Both ruled lines fail the §13.2 check, and plain descriptions of a stop exit pass (test)
+- 5 production summaries read after the release hold none of the faults above
+
+---
+
+### BLG-BE-266 — Never show a journal summary that was cut off
+**Priority:** P3 (Low)
+**Type:** Backend Engineering
+**Owner:** Backend Engineering & Patterns Owner
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+`summarise_journal_notes()` limits the reply to 512 tokens and does not read the stop reason, so a longer summary is shown cut off in mid-sentence. Two of five production summaries of 2027-01-01 ended that way, both at exactly 512 tokens, and were recorded as `pass`.
+
+**Scope**
+- Read the reply's stop reason; treat a reply stopped by the limit as failed, ask once more for a shorter one, then withhold it
+- Set the limit to fit the length the prompt asks for
+- Check the briefing, chat, debrief and monthly narrative for the same gap
+
+**Acceptance Criteria**
+- A reply stopped by the limit is never returned as the summary (test)
+- The audit row records the cut-off (test)
+- The other four features are each recorded as handled or fixed
+
+---
+
+### BLG-AI-60 — Catch three faults the debrief checks miss
+**Priority:** P3 (Low)
+**Type:** AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+Two of five production debriefs of 2027-01-01 were unsuitable and passed every check. One said the stop's level allowed the position to close below it, which the AI Compliance & Governance Officer ruled unsuitable on 2027-01-01; the stop-blame check looks only for a loss word. It also repeated a date from the trader's note, which the prompt forbids. The other gave the gain since entry as the distance below the peak: a real number used for the wrong thing.
+
+**Scope**
+- Extend `stop_blame_found()` to a stop that allowed a close or exit below it
+- Fail a focus sentence that repeats a date or day number from a note
+- Fail a figure that the sentence ties to the peak when the data gives it as the gain from entry
+
+**Acceptance Criteria**
+- Each of the three faults fails its check, using made-up trades (test)
+- The three suitable debriefs' wording still passes (test)
+- "Closed 0.06% below the recorded stop" alone still passes (test)
+
+---
+
+### BLG-AI-61 — Plan draft: catch claims about a moving average or support that was never given
+**Priority:** P3 (Low)
+**Type:** AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+"Improve with AI" drafts for a Pullback to MA plan can say the planned entry is at the moving average and that the stop marks its support. The model is given neither price. The draft check covers breakout, support and resistance wording about the entry only, so a production draft of 2027-01-01 passed. Two drafts also treated the setup label as something that had happened ("ongoing momentum", "following a retracement").
+
+**Scope**
+- Extend `draft_wording_failures()` to an entry or stop described as a moving average or as its support
+- Add the wording to the prompt's examples of what not to write
+- Decide with the AI Compliance & Governance Officer whether treating the setup label as a fact fails or is only recorded
+
+**Acceptance Criteria**
+- The WDC draft's two sentences fail the check (test)
+- "Setup is a pullback to a moving average" and "Exit at the $240.0 stop" pass (test)
+- The decision on the setup label is recorded
 
 ---
 
