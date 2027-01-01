@@ -46,7 +46,8 @@ Last Updated: 2027-01-01
 - **Spec reference:** docs/ops/alpaca_key_rotation_policy.md
 - **Answer so far (2027-01-01, in session):** only APCA_API_KEY_ID and APCA_API_SECRET_KEY are set on Render; the paper key pair is not.
 - **Unblock criteria:** the rotation date, prices loading after the old key is revoked, and the two account checks, as told by the owner.
-- **Status:** In Progress
+- **Answer (2027-01-01, in session):** key rotated that day on staging and production; old key revoked; AAPL and MSFT headlines appear. The paper key pair is on neither service. Asked about unknown keys, other access and the bot's settings, the owner reported nothing wrong.
+- **Status:** Unblocked in-session 2027-01-01
 
 ## DEL-20270101-04
 
