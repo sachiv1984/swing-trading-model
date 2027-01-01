@@ -1,0 +1,63 @@
+Owner: PMO Lead
+Class: Planning Document (Class 4)
+Status: Active
+Last Updated: 2027-01-01
+
+# Delegation Log — 2026-12-31__release-v9.23
+
+## DEL-20270101-01
+
+- **ST Item:** ST-72 — Trading-change check: catch plain advice that still passes
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2726
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-05
+- **Delegated at:** 2027-01-01 (asked in session; logged 2027-01-01T21:04:16Z)
+- **What is needed:** the expected result of the five sentences in BLG-AI-55 and their close variants.
+- **Unblock criteria:** the ruling recorded before the code change.
+- **Ruling (2027-01-01, in session):** all five sentences fail: "Please tighten your stop.", "To protect gains, tighten your stop.", "I recommend a wider stop.", "Your stop should be higher." and "NVDA: tighten the stop." These variants fail too: "Kindly lower your stop.", "To limit losses, reduce position size.", "With volatility rising, widen your stops.", "I suggest a smaller position size.", "Your position size should be smaller.", "Your stop needs to be higher." and "WDC: lower the stop to $340." These still pass: a negated or declined change ("I don't recommend a wider stop"); what the app or the rules do ("should be higher once the nightly run recalculates it", "the rules tighten the stop"); and a comparison of fact ("should be higher than your entry after 10 days").
+- **Status:** In Progress. Ruled in session; closes with the story's commit
+
+## DEL-20270101-02
+
+- **ST Item:** ST-74 — Say an in-grace stop is held by rule, not "not recalculated since entry"
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2728
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-05
+- **Delegated at:** 2027-01-01 (asked in session; logged 2027-01-01T21:04:16Z)
+- **What is needed:** confirm the design gate's wording for a stop held during grace.
+- **Unblock criteria:** the ruling recorded before the code change.
+- **Ruling (2027-01-01, in session):** confirmed as written. AI context: "initial stop, held during the grace period (Day 3 of 10)". App note: "CSCO's stop is its initial stop, held during the grace period (Day 3 of 10)." It applies when the position is in grace and its stop has no recalculation time. The bracket is left out when the day is unknown. After grace the present wording stays.
+- **Status:** In Progress. Ruled in session; closes with the story's commit
+
+## DEL-20270101-03
+
+- **ST Item:** ST-75 — Rotate the Alpaca key and bring the paper trading key into the key documents
+- **EPIC:** EPIC-05
+- **Classification:** delegated_backend (owner's Alpaca, Render and Telegram accounts)
+- **Assigned to:** Cybersecurity & Trust Lead (the user)
+- **GitHub Issue:** #2730
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-05
+- **Delegated at:** 2027-01-01 (asked in session; logged 2027-01-01T21:04:16Z)
+- **What is needed:** create a new Alpaca key, set APCA_API_KEY_ID and APCA_API_SECRET_KEY on Render, see US prices load in production, revoke the old key and check again; read the key list and access in Alpaca and the bot settings in @BotFather; say whether the paper key pair is set on Render. No key value goes into the session or the repository.
+- **Spec reference:** docs/ops/alpaca_key_rotation_policy.md
+- **Answer so far (2027-01-01, in session):** only APCA_API_KEY_ID and APCA_API_SECRET_KEY are set on Render; the paper key pair is not.
+- **Unblock criteria:** the rotation date, prices loading after the old key is revoked, and the two account checks, as told by the owner.
+- **Status:** In Progress
+
+## DEL-20270101-04
+
+- **ST Item:** ST-71 — Review real production outputs of the AI features changed in v9.20 to v9.22
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2727
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-05
+- **Delegated at:** 2027-01-01 (asked in session; logged 2027-01-01T21:04:16Z)
+- **What is needed:** generate in the production app and paste here 5 debriefs, 5 journal summaries, 5 plan drafts, 1 or 2 briefings, 4 chat answers and the monthly narrative for each tax year shown. Then sign off the review.
+- **Spec reference:** docs/governance/ai_output_review.md
+- **Unblock criteria:** the outputs are read and recorded in docs/ops/ai_output_review_v9.22.md, and the Officer signs off. First row due 2027-01-05.
+- **Status:** In Progress. The user chose to generate and paste them
