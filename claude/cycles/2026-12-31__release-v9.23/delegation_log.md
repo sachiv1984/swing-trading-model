@@ -76,4 +76,5 @@ Last Updated: 2027-01-01
 - **Ruling (2027-01-01, in session):** accepted, recorded as AC 2 not met as written. Tracker: BLG-OPS-255.
 - **Correction:** the owner was told that one of three runs was over 20% (5%, 29%, 20%). Those were summed test times. By the test step's own time, two of three are over (8%, 26%, 21.5%; run 53202572993, attempts 1 to 3). A different part was still slowest each time.
 - **Unblock criteria:** the owner confirms that the ruling stands on the corrected figures, before merge.
-- **Status:** Ruled 2027-01-01; confirmation on the corrected figures pending
+- **Confirmation (2027-01-01, in session):** the owner accepts ST-77 on the corrected figures: two of three runs over 20%, recorded as AC 2 not met as written, tracked in BLG-OPS-255.
+- **Status:** Unblocked in-session 2027-01-01
