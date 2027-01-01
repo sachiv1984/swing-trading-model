@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — 1 new item added: BLG-AI-62); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-GOV-456, BLG-GOV-457); prior — 2027-01-01 (session, user-approved — 5 new items added: BLG-BE-265, BLG-AI-59, BLG-BE-266, BLG-AI-60, BLG-AI-61); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — 1 new item added: BLG-FE-400); prior — 2027-01-01 (session, user-approved — 1 new item added: BLG-AI-62); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-GOV-456, BLG-GOV-457); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -6477,6 +6477,30 @@ When a plan is started without "Plan this", `src/pages/TradePlan.js` looks for a
 **Acceptance Criteria**
 - A pre-filled plan never states a regime the app does not know, and its thesis and rationale agree
 - No label names a 200-day average for a 50-day figure
+
+---
+
+### BLG-FE-400 — Say in the Positions stop tooltip that an in-grace stop is held
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design
+**Source:** Product review of EPIC-05, v9.23 (PR #2767), approved by the user in session — 2027-01-01
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.24
+
+**Problem**
+For a position in its grace period, the "How this stop was set" tooltip on Positions says "Not recalculated since recalculation tracking began." (`StopProvenance.js:77`), even when the position was opened this week. From v9.23 the briefing and chat say that the stop is its initial stop, held during the grace period (ST-74). The same stop is described in two ways, and the tooltip can read as if an update was missed.
+
+**Scope**
+- For an in-grace position with no `stop_calculated_at`, show that this is the initial stop, held during the grace period, with the day count used elsewhere on Positions
+- Keep today's wording after grace, and the line that the stop is tracked but not enforced
+- Update `positions.md` (per-row tooltip) and `tests/e2e/stop-cell-provenance.spec.js`
+
+**Acceptance Criteria**
+- An in-grace position with no recalculation time shows the held wording and not "Not recalculated since recalculation tracking began." (Playwright)
+- A position past grace with no recalculation time still shows today's wording (Playwright)
+- The day count matches the GRACE badge on the same row (Playwright)
 
 ---
 
