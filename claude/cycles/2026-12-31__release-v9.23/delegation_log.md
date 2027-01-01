@@ -17,7 +17,7 @@ Last Updated: 2027-01-01
 - **What is needed:** the expected result of the five sentences in BLG-AI-55 and their close variants.
 - **Unblock criteria:** the ruling recorded before the code change.
 - **Ruling (2027-01-01, in session):** all five sentences fail: "Please tighten your stop.", "To protect gains, tighten your stop.", "I recommend a wider stop.", "Your stop should be higher." and "NVDA: tighten the stop." These variants fail too: "Kindly lower your stop.", "To limit losses, reduce position size.", "With volatility rising, widen your stops.", "I suggest a smaller position size.", "Your position size should be smaller.", "Your stop needs to be higher." and "WDC: lower the stop to $340." These still pass: a negated or declined change ("I don't recommend a wider stop"); what the app or the rules do ("should be higher once the nightly run recalculates it", "the rules tighten the stop"); and a comparison of fact ("should be higher than your entry after 10 days").
-- **Status:** In Progress. Ruled in session; closes with the story's commit
+- **Status:** Unblocked in-session 2027-01-01. Delivered in `92e4cdb27`
 
 ## DEL-20270101-02
 
@@ -31,7 +31,7 @@ Last Updated: 2027-01-01
 - **What is needed:** confirm the design gate's wording for a stop held during grace.
 - **Unblock criteria:** the ruling recorded before the code change.
 - **Ruling (2027-01-01, in session):** confirmed as written. AI context: "initial stop, held during the grace period (Day 3 of 10)". App note: "CSCO's stop is its initial stop, held during the grace period (Day 3 of 10)." It applies when the position is in grace and its stop has no recalculation time. The bracket is left out when the day is unknown. After grace the present wording stays.
-- **Status:** In Progress. Ruled in session; closes with the story's commit
+- **Status:** Unblocked in-session 2027-01-01. Delivered in `92e4cdb27`
 
 ## DEL-20270101-03
 
