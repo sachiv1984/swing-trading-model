@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — 5 new items added: BLG-BE-265, BLG-AI-59, BLG-BE-266, BLG-AI-60, BLG-AI-61); prior — 2027-01-01 (session, user-approved — BLG-TECH-21 target moved to v9.24); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-OPS-256); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — 2 new items added: BLG-GOV-456, BLG-GOV-457); prior — 2027-01-01 (session, user-approved — 5 new items added: BLG-BE-265, BLG-AI-59, BLG-BE-266, BLG-AI-60, BLG-AI-61); prior — 2027-01-01 (session, user-approved — BLG-TECH-21 target moved to v9.24); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -6059,6 +6059,52 @@ The Base44 Frontend Prompt Owner's job ended when the engine began building the 
 - The user's decision on each role is recorded in team charter §11.5
 - No engine prompt or open backlog item names a removed role
 - `scripts/check_charter_references.py` passes
+
+---
+
+### BLG-GOV-456 — Run the money-rules check when a stop or money story is built
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Governance Process
+**Owner:** Head of Specs Team
+**Source:** Session review of the 2026-12-31 workforce changes during `run sprint` EPIC-05, v9.23, approved by the user in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+The separate reviewers run only at EPIC sign-off (`execution_prompt.md` §5.3). In EPIC-05 of v9.23 the money-rules reviewer found that ST-72 let stop-lowering advice through only after all eight stories were marked done. The finished story had to be reopened and the EPIC needed three rounds of review. A check on the story itself would have found the fault while it was being built.
+
+**Scope**
+- Require the `money-rules-checker` on a story whose diff matches the rule in `scripts/check_independent_signoff.py` (`needed_reviewers`), before the story is marked done
+- Record the story-level review beside the EPIC ones, without letting it stand in for the EPIC review
+- Apply the CLAUDE.md §6 checklist to each prompt changed
+
+**Acceptance Criteria**
+- A story whose diff touches stops, prices or money cannot be marked done without a recorded money-rules review of its commit (test)
+- A story that touches none of these needs no such review (test)
+- The EPIC sign-off still refuses a review that does not cover the final code (existing test passes)
+
+---
+
+### BLG-GOV-457 — Record the real length of each review
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Governance Process
+**Owner:** Director of HR
+**Source:** Session review of the 2026-12-31 workforce changes during `run sprint` EPIC-05, v9.23, approved by the user in session — 2027-01-01
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.24
+
+**Problem**
+`.claude/hooks/record_review.py` takes a review's start from the first timestamp in the agent's transcript. The transcript can open with attachment lines carried over from the main session with their older time. In EPIC-05 of v9.23 the first four records all start at 22:21:54, and a review of about 4 minutes is recorded as 1,278 seconds. The scorecard's median review time is therefore too long.
+
+**Scope**
+- Take the start from the agent's first prompt, not from a carried-over attachment line
+- Correct `started` and `seconds` in the v9.23 records where the transcript still exists, or mark them as unreliable
+
+**Acceptance Criteria**
+- A test transcript that opens with older attachment lines gives the time from the first prompt to the last entry
+- `scripts/workforce_scorecard.py` shows no v9.23 review time based on a carried-over start
 
 ---
 
