@@ -1,8 +1,8 @@
 **Owner:** AI Compliance & Governance Officer; Head of Specs Team
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2027-01-01 (v9.20, v9.21 and v9.22 Register rows marked Done); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 12.7 — 5 v9.22 Register rows opened); prior — 2026-12-15 (created — ST-25, EPIC-03, v9.19, BLG-GOV-431); prior history retained — see prior entries in version control
+**Version:** 1.1
+**Last Updated:** 2027-01-01 (staging check before the production sample added); prior — 2027-01-01 (v9.20, v9.21 and v9.22 Register rows marked Done); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 12.7 — 5 v9.22 Register rows opened); prior history retained — see prior entries in version control
 
 # Real AI Output Review After Release
 
@@ -31,6 +31,10 @@ There is one review per AI feature per release, however many stories touched it.
    - the output was shown, not withheld or replaced by a check, and a withheld output was withheld for a real fault.
 4. **Record.** Write `docs/ops/ai_output_review_<release>.md`. It lists the feature and its §13 review, the outputs read (ids and dates), each finding with the backlog item filed for it, and the AI Compliance & Governance Officer's sign-off. Then mark the register row Done with that path.
 5. **Missed review.** A row past its due date with no record is a missed review. Every post-ship closure that finds one records it as a carried action: the closure is `Closed_with_actions`, with a `lessons_learnt_closure.md` Carry-Forward row. It also files or confirms one `BLG-AI-*` item naming the feature and the due date. It is never dropped.
+
+### Staging Check Before the Production Sample
+
+After a change to the plan-draft or briefing prompt or its output check reaches staging, start the "Staging AI Output Check" workflow (`.github/workflows/staging-ai-output-check.yml`). It asks staging for 10 Breakout drafts with invented prices and one briefing, and checks the draft's entry and stop wording and what the briefing says about a stop in its grace period. Read the drafts in the run's log as well: the check knows only the wording it was given. It does not replace the production sample above.
 
 ### Feature and the §13 Review It Answers To
 
@@ -84,4 +88,5 @@ Post-ship closure STEP 12.7 adds a row per AI feature changed in the release and
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.1 | 2027-01-01 | Staging check before the production sample added (`staging-ai-output-check.yml`, for `BLG-AI-53` and `BLG-AI-56`). |
 | 1.0 | 2026-12-15 | Created (ST-25, EPIC-03, v9.19, BLG-GOV-431): procedure, feature-to-review table, worked example (v9.11 debrief, MU), empty register. Rulings by the user (Head of Specs Team; AI Compliance & Governance Officer), 2026-12-15. |
