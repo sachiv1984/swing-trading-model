@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — 2 new items added: BLG-BE-264, BLG-OPS-257); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-BE-251); prior — 2026-12-31 (session — 8 new items added: BLG-BE-263, BLG-FE-398, BLG-FE-399, BLG-GOV-455, BLG-OPS-256, BLG-AI-58, BLG-SPEC-256, BLG-SPEC-257); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — BLG-OPS-256 security review recorded; 1 new item added: BLG-OPS-258); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-BE-264, BLG-OPS-257); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-BE-251); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -6344,6 +6344,8 @@ When a plan is started without "Plan this", `src/pages/TradePlan.js` looks for a
 
 **User decision (2026-12-31):** approved. Migrations go through one tested workflow, and the user approves each production run. Nothing is built before the security review is signed.
 
+**Security review (2027-01-01):** signed by the user, with conditions. The controls are in `docs/ops/database_migration_governance.md` §6.3. The workflow, the scheduled jobs' login script and their tests are built. The item stays open until the account settings are in place and one migration has gone through all three stages.
+
 **Problem**
 About 25 delegations between October and December 2026 asked the user to paste SQL into the database editor or run a database action, and about 27 asked for a dashboard or account action. Pasting is slow and has no tested rollback.
 
@@ -6390,3 +6392,24 @@ The nightly backtest computed its results, but the access layer in front of the 
 
 ---
 
+### BLG-OPS-258 — Stop the API changing the database schema when it starts
+**Priority:** P3 (Low)
+**Type:** Operations / Infrastructure
+**Owner:** Backend Engineering Patterns Owner; Data Model & Domain Schema Owner
+**Source:** Security review for `BLG-OPS-256`, signed by the user — 2027-01-01
+**Effort:** L (~3–5d)
+**Provisional-Target:** TBD
+**Found:** not a defect
+
+**Problem**
+Many `ensure_*` functions in `backend/database.py` create or alter tables, a good part of them when the API starts. Those changes follow a deploy, not the approved migration workflow, and they are the reason the API needs a login that can change the schema.
+
+**Scope**
+- Move new schema changes to migration files; decide what to do with the existing functions, including for a new or test database
+- Then give the API a login that reads and writes rows only
+
+**Acceptance Criteria**
+- A test fails if a new function in `backend/` changes the schema
+- The API starts and its tests pass with a login that cannot change the schema
+
+---
