@@ -12,8 +12,8 @@
       "title": "AI Output, Security and Operations",
       "status": "done",
       "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
-      "pr_number": null,
-      "pr_status": "none",
+      "pr_number": 2767,
+      "pr_status": "open",
       "qa_signed_off": true,
       "qa_evidence_log": "claude/cycles/2026-12-31__release-v9.23/qa_evidence_EPIC-05.md",
       "test_scenarios": [
