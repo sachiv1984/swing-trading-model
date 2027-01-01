@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-BE-251); prior — 2026-12-31 (session — 8 new items added: BLG-BE-263, BLG-FE-398, BLG-FE-399, BLG-GOV-455, BLG-OPS-256, BLG-AI-58, BLG-SPEC-256, BLG-SPEC-257); prior — 2026-12-31 (session — 1 new item added: BLG-FE-397; note on BLG-FE-358); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — 2 new items added: BLG-BE-264, BLG-OPS-257); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-BE-251); prior — 2026-12-31 (session — 8 new items added: BLG-BE-263, BLG-FE-398, BLG-FE-399, BLG-GOV-455, BLG-OPS-256, BLG-AI-58, BLG-SPEC-256, BLG-SPEC-257); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5612,6 +5612,33 @@ Three leftovers of the v9.22 page-speed work. `parallel_lookups` (`backend/utils
 
 ---
 
+### BLG-BE-264 — Make the nightly backtest give the same result for the same dates
+**Priority:** P2 (Medium)
+**Type:** Backend / Data Integrity
+**Owner:** Backend Engineering Patterns Owner; Strategy Rules & System Intent Owner
+**Source:** Comparison of nightly backtest runs 53110068860 and 53138118117 after a `BACKTEST_DRIFT_ALERT`; filing, priority and target approved by the user — 2027-01-01
+**Effort:** L (~3–5d)
+**Provisional-Target:** v9.24
+**Found:** after merge, unknown release
+**Cause:** older fault
+
+**Problem**
+Two runs on 2027-01-01, about four and a half hours apart, covered the same dates and the same 603 tickers but ended at £525,276 and £541,241. Even the 2018–2022 part changed (£32,483 and £33,254), and so did the number of "Risk-Off" exits (102 and 103). Imported total profit ranged from about £442,000 to £521,000 between 2026-12-20 and 2027-01-01. The probable cause, not yet proved, is that each run downloads eight years of prices again. `BLG-BE-60` (v7.1) only added an alert, and that alert is silent whenever the number of trades changes: the 2026-12-31 import moved by £57,419 without one. `strategy_rules.md` §8.4 cites this backtest as evidence.
+
+**Scope**
+- Prove the cause: save the prices of two runs and compare them, for tickers, the two indexes and FX
+- Store past prices and add only new days, with a deliberate, recorded way to take in a split or a correction
+- Alert on any change to trades that were already closed in the previous import, whatever the trade count
+- State on the Strategy Benchmark page's specification how far the figures can be relied on until then
+
+**Acceptance Criteria**
+- The cause is recorded with the prices that differed
+- Two runs for the same dates give the same trades and the same total profit
+- A test shows that a changed past trade raises the alert even when the trade count changes, and that a normal new exit does not
+- A corrected past price is taken in only through the recorded route
+
+---
+
 ### BLG-QA-301 — Review the Playwright suite and merge the overlapping scans
 **Priority:** P3 (Low)
 **P3-tier:** next
@@ -6337,6 +6364,29 @@ About 25 delegations between October and December 2026 asked the user to paste S
 - No production run is possible without the user's approval of that run
 - One migration has gone through all three stages with its rollback tested
 - The security review is recorded with the Cybersecurity & Trust Lead's sign-off
+
+---
+
+### BLG-OPS-257 — Retry the nightly backtest import when the API refuses it for a moment
+**Priority:** P3 (Low)
+**Type:** Operations / Reliability
+**Owner:** Infrastructure & Operations Owner; Backend Engineering Patterns Owner
+**Source:** Nightly backtest failure of 2027-01-01 (run 53110068860); filing approved by the user — 2027-01-01
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.24
+
+**Problem**
+The nightly backtest computed its results, but the access layer in front of the API answered the upload with HTTP 429 and a "Just a moment…" check page. `import_backtest.py` stops at the first refusal, so the whole night's work was lost and the benchmark data stayed a day old. The stop health check met the same 429 on 2026-12-30 (`BLG-OPS-254`).
+
+**Scope**
+- Retry the import after a 429, 502, 503 or timeout, with a growing wait and a fixed limit; share the retry with `BLG-OPS-254` if that is built first
+- Do not retry other errors, a failed data check included
+- Look at why the access layer challenges our own scheduled jobs, which already send its secret header, and record the answer
+
+**Acceptance Criteria**
+- A test shows that an import refused with a 429 and then accepted succeeds, and imports once
+- A test shows that it gives up after the limit and the job still fails and alerts
+- The reason for the challenge is recorded in this item, or in a follow-up item if it needs an access-layer change
 
 ---
 
