@@ -121,8 +121,8 @@ def test_exit_buy_or_hold_questions_are_answered_with_the_rule(database_stub):
 
 def test_versions_bumped():
     from services import ai_service
-    assert ai_service.CHAT_PROMPT_VERSION == "v1.6"
-    assert ai_service.BRIEFING_PROMPT_VERSION == "v1.6"
+    assert ai_service.CHAT_PROMPT_VERSION == "v1.7"
+    assert ai_service.BRIEFING_PROMPT_VERSION == "v1.7"
 
 
 def test_ma200_from_the_regime_line_is_not_another_ticker():

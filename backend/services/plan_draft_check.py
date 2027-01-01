@@ -20,20 +20,30 @@ _LEVEL_NOUN = r"(?:levels?|points?|prices?|zones?|areas?|lines?|thresholds?|trig
 _ARTICLES = r"(?:(?:a|an|the|key|prior|recent|major|strong)\s+){0,3}"
 # "a Breakout setup" names the setup type, not a level.
 _NOT_THE_TYPE = r"\b(?!\s+(?:setups?|trades?|plans?|strateg\w+|types?|patterns?|entry|entries|label)\b)(?!-(?:style|type))"
-_MAKES_IT = (r"(?:marks?|initiat\w+|anticipat\w+|clears?|triggers?|represents?|confirms?|signals?|starts?|begins?|defines?|forms?"
+_MAKES_IT = (r"(?:mark(?:s|ing)?|initiat\w+|anticipat\w+|clear(?:s|ing)?|trigger(?:s|ing)?|represent(?:s|ing)?|confirm(?:s|ing)?"
+             r"|signal(?:s|l?ing)?|start(?:s|ing)?|begin(?:s|ning)?|defin(?:es?|ing)|form(?:s|ing)?"
              r"|acts\s+as|serv\w+\s+as|coincid\w+\s+with|aligns?\s+with)")
 _NUMBER = r"\d[\d.,]*"
 # From the entry or price to the verb. "Entry needs volume that confirms the
 # breakout" is about volume; "does not mark support" denies it.
 _TO_THE_VERB = (rf"\b(?:entry|levels?|prices?|{_NUMBER})\b(?:(?!\b(?:volume|momentum|rsi)\b)[^,;:]){{0,60}}?"
-                r"\b(?<!not\s)(?<!n't\s)")
+                r"\b(?<!not\s)(?<!n't\s)(?<!after\s)(?<!before\s)(?<!until\s)(?<!upon\s)(?<!when\s)(?<!for\s)(?<!on\s)(?<!by\s)")
 _LEVEL_RE = re.compile(
     rf"\b{_LEVEL}\s+{_LEVEL_NOUN}\b"
     rf"|\b{_LEVEL_NOUN}\s+of\s+{_LEVEL}\b"
+    # The 2026-12-31 ruling (BLG-AI-53): the planned price is not a signal or a
+    # level that somebody designated.
+    rf"|\bbreakout\s+(?:entry|signal|trigger)\s+{_LEVEL_NOUN}\b"
+    rf"|\b{_LEVEL}\b(?!\s+(?:setup|plan|strategy|type|pattern)\b)[^,;:]{{0,40}}?\b(?:at|from|above|through)\s+(?:the|a|this|that)\s+(?:designated|identified|specified|key|critical|technical|defined)\s+{_LEVEL_NOUN}\b(?!\s+of\s+risk)"
+    r"|\b(?:the|a)\s+breakout\s+(?:move\s+)?(?:to|will|should|would|may|is\s+expected\s+to)\s+(?:initiate|begin|start|occur|happen|trigger|confirm|take\s+place)\b"
     rf"|\b(?:at|above|through|near|from|over|below|on|past)\s+{_ARTICLES}{_LEVEL}{_NOT_THE_TYPE}"
     rf"|\b{_LEVEL}\s+(?:above|through|from|over|past|at)\b"
     r"|\b(?:breaks?|broken?|breaking)\s+out\s+(?:above|over|through|past|from)\b|\bwhere\s+(?:a|the)\s+breakout\b"
     rf"|{_TO_THE_VERB}{_MAKES_IT}\s+{_ARTICLES}{_LEVEL}{_NOT_THE_TYPE}"
+    # "planned at $250.0, triggering the breakout signal"
+    rf"|\b(?:entry|levels?|prices?|{_NUMBER})\b(?:(?!\b(?:volume|momentum|rsi)\b)[^,;:]){{0,60}},\s+"
+    rf"(?:mark|initiat|anticipat|trigger|represent|confirm|signall?|start|beginn|form|clear|defin)ing\s+"
+    rf"{_ARTICLES}{_LEVEL}{_NOT_THE_TYPE}"
     rf"|{_TO_THE_VERB}(?:is|as)\s+{_ARTICLES}(?:support|resistance){_NOT_THE_TYPE}"
     # "is a Breakout" and "as a Breakout" name the type; "is the breakout", or
     # a level or price that is one, does not.
@@ -57,10 +67,14 @@ _CLOSING_RE = re.compile(
     rf"|\b(?:finish(?:es|ed|ing)?|settl(?:es?|ed|ing)|ends?|ended)\s+{_FIRMLY}{_BELOW_THE_STOP}"
     rf"|\b{_BELOW_THE_STOP}(?:\s+price)?\s+at\s+the\s+close\b"
     r"|\b(?:on|by)\s+(?:a|the)\s+(?:daily\s+|weekly\s+)?clos(?:e|ing\s+basis)\b"
+    rf"|\ba\s+(?:daily\s+|weekly\s+)?close\s+(?:or\s+\w+\s+)?(?:to|at|{_BELOW})\s+(?:(?:the|this|that|its|your)\s+)?(?:(?:[$£]?{_NUMBER}\s+)?stop|level|price|it)\b"
     r"|\b(?:closing[- ]basis|closing\s+prices?|(?:daily|weekly)\s+close)\b", _I)
 _STOP_RE = re.compile(r"\bstops?(?:[- ]loss)?\b", _I)
 # After a sentence about the stop, "below this level" and "below it" mean the stop.
 _THAT_STOP_RE = re.compile(rf"\b(?:this|that)\s+(?:level|price)\b|\b{_BELOW}\s+it\b", _I)
+# After a sentence about the entry, "This is the breakout level" means the entry.
+_THAT_ENTRY_RE = re.compile(
+    rf"\s*(?:this|that|it)\s+(?:(?:price|level|entry)\s+)?(?:also\s+)?(?:is|was|{_MAKES_IT})\s+(?:\w+\s+){{0,3}}?{_LEVEL}\b", _I)
 # Only a denial of the phrase itself: "not a breakout level", "no support or
 # resistance level", "rather than on a close". "No longer valid if price closes
 # below the stop" states the rule.
@@ -103,12 +117,13 @@ def draft_wording_failures(text: Optional[str], entry_price: Optional[float] = N
         return []
     entry, stop = _price_re(entry_price), _price_re(stop_price)
     failures = set()
-    after_stop = False
+    after_entry = after_stop = False
     for sentence in (s.text for s in split_sentences(without_marks(text))):
-        if (_ENTRY_RE.search(_WHEN_RE.sub(" ", sentence)) or (entry and entry.search(sentence))) and _found(_LEVEL_RE, sentence):
+        names_entry = bool(_ENTRY_RE.search(_WHEN_RE.sub(" ", sentence)) or (entry and entry.search(sentence)))
+        if (names_entry or (after_entry and _THAT_ENTRY_RE.match(sentence))) and _found(_LEVEL_RE, sentence):
             failures.add("entry_level")
         names_stop = bool(_STOP_RE.search(sentence) or (stop and stop.search(sentence)))
         if (names_stop or (after_stop and _THAT_STOP_RE.search(sentence))) and _found(_CLOSING_RE, sentence):
             failures.add("closing_rule")
-        after_stop = names_stop
+        after_entry, after_stop = names_entry and not names_stop, names_stop
     return sorted(failures)

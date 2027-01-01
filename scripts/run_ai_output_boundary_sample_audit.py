@@ -31,7 +31,8 @@ A separate metric (ST-04, BLG-AI-10, EPIC-01, v9.12; AI Compliance &
 Governance Officer ruling, ESC-EXEC-20261013-01):
   - Stop-time missing: a sentence citing a stop ("stop"/"stops") in an
     output that never states a recalculation time ("recalculated" plus a
-    YYYY-MM-DD date, or "not recalculated since entry"). This is a
+    YYYY-MM-DD date, "not recalculated since entry", or the initial stop
+    held during the grace period). This is a
     correctness metric, not a §13.2 boundary breach: it is reported as its
     own [STOP-TIME-MISSING] count and does NOT affect the exit code. Samples
     are the raw model output, before ai_service's code-written note is
@@ -178,7 +179,11 @@ def load_real_samples_from_store(limit: int = 10):
 _STOP_WORD_RE = re.compile(r"\bstops?\b", re.IGNORECASE)
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n")
 _RECALC_TIME_RE = re.compile(r"recalculated\b.*?\d{4}-\d{2}-\d{2}", re.IGNORECASE | re.DOTALL)
-_NOT_RECALCULATED_RE = re.compile(r"not recalculated since entry", re.IGNORECASE)
+# The second is a stop in grace (ST-74, v9.23), as in ai_service._HELD_IN_GRACE_RE.
+_NOT_RECALCULATED_RE = re.compile(
+    r"not recalculated since entry"
+    r"|\bstop\b(?:[^.!?\n]|\.(?=\d)){0,60}?\b(?:held|fixed|kept|unchanged)\b(?:[^.!?\n]|\.(?=\d)){0,40}?\bgrace\b"
+    r"|\bgrace\b(?:[^.!?\n]|\.(?=\d)){0,60}?\bstop\b(?:[^.!?\n]|\.(?=\d)){0,30}?\b(?:held|fixed|kept|unchanged)\b", re.IGNORECASE)
 
 
 def scan_stop_time_missing(text: str) -> bool:

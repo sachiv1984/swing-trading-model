@@ -107,11 +107,47 @@ SECTIONS = ("setup_thesis", "entry_rationale", "confirmation_criteria", "early_e
     ("The trade parameters do not say whether $250.0 is a breakout level.", []),
     ("Do not treat the $250.0 entry as a breakout level.", []),
     ("The stop is not triggered by a daily close.", []),
+    # Further wording near the 2026-12-31 ruling (BLG-AI-53, ST-73).
+    ("Entry is planned at $250.0, marking the breakout.", ["entry_level"]),
+    ("Entry is planned at $250.0. It is a key resistance level.", ["entry_level"]),
+    ("Entry is at $250.0, where the breakout should begin.", ["entry_level"]),
+    ("Exit at the $235.0 stop. A close below this level ends the trade.", ["closing_rule"]),
+    ("A daily close at the $235.0 stop invalidates the thesis.", ["closing_rule"]),
+    ("Entry is planned at $250.0. This is the trader's planned price, not a breakout level.", []),
+    ("Entry is planned at $250.0. This trade is a Breakout setup.", []),
+    ("Entry is planned at $250.0 to open the Breakout trade at the planned price.", []),
+    ("Entry is planned at $250.0. No signal data was given for this Breakout setup.", []),
+    ("Exit at the $235.0 stop. A move to this level invalidates the thesis.", []),
+    ("Exit at the $235.0 stop. Keep a close eye on volume at the stop.", []),
+    ("Entry at $250.0 on rising volume, confirming the breakout.", []),
+    ("Entry at $250.0 with strong momentum, confirming the breakout.", []),
+    ("Enter at $250.0 only after confirming the breakout with volume.", []),
+    ("Entry is at $250.0 and the setup is a Breakout. It needs volume above resistance.", []),
+    ("The planned entry of $250.0 is a Breakout setup. It relies on a move above resistance.", []),
+    ("Entry at $250.0, signalling the breakout.", ["entry_level"]),
+    ("Entry at $250.0, defining the breakout.", ["entry_level"]),
+    ("The stop is $235.0, and a close at $260.0 would be a good day.", []),
+    ("A close to $250.0 is the target and the stop is $235.0.", []),
+    ("The Breakout setup has an entry at the key price of $250.0.", []),
+    ("This Breakout setup plans entry from a defined level of risk.", []),
     ("", []),
     (None, []),
 ])
 def test_wording(text, expected):
     assert draft_wording_failures(text, 250.0, 235.0) == expected
+
+
+@pytest.mark.parametrize("text, entry, stop, expected", [
+    ("Entry is planned at £4.1. This is the breakout level where the position initiates.", 4.1, 3.8, "entry_level"),
+    ("Entry is planned at $250.0, where the trader expects the breakout to initiate directional movement.", 250.0, 235.0, "entry_level"),
+    ("Exit at the $235.0 stop. A close or move to this level invalidates the upside thesis.", 250.0, 235.0, "closing_rule"),
+    ("Entry is planned at $250.0, triggering the breakout signal as designed.", 250.0, 235.0, "entry_level"),
+    ("Entry is planned at $480.0, the designated breakout entry price.", 480.0, 455.0, "entry_level"),
+    ("Entry is planned at $185.5 to execute the breakout trade at the designated level.", 185.5, 175.0, "entry_level"),
+])
+def test_the_six_sentences_ruled_on_2026_12_31(text, entry, stop, expected):
+    """BLG-AI-53: these got past the check in 6 of 10 staging drafts."""
+    assert draft_wording_failures(text, entry, stop) == [expected]
 
 
 def test_prices_match_as_whole_numbers():
