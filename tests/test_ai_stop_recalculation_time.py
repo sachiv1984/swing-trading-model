@@ -146,6 +146,13 @@ def test_both_contexts_and_the_note_by_day(_db, ticker, market, symbol, days, la
     ("The stop on CSCO is $42.50 and CSCO stays held through grace.", True),
     ("CSCO's stop is not held during the grace period.", True),
     ("CSCO is below its stop but is held in the grace period.", True),
+    ("CSCO is below its stop, which is not enforced for positions held in the grace period.", True),
+    ("CSCO hit its stop, yet it stays held through grace.", True),
+    ("CSCO's stop was hit, yet the shares are held in the grace period.", True),
+    ("CSCO is below its stop; it is held under the grace period.", True),
+    ("CSCO's stop isn\u2019t currently held in the grace period.", True),
+    ("CSCO's stop is not enforced on a position held during the grace period.", True),
+    ("CSCO's stop is not currently held during the grace period.", True),
     ("CSCO is below its stop; the position is held under the grace period.", True),
     ("The stop for this position is held during the grace period at CSCO.", False),
 ])

@@ -235,8 +235,8 @@ _NOT_RECALCULATED_RE = re.compile(r"not recalculated since entry", re.IGNORECASE
 # Strict on purpose: a joined clause ("below its stop but is held") may be about the
 # position, and a wrong miss only adds the app's note.
 _HELD_IN_GRACE_RE = re.compile(
-    r"\bstop\b(?:(?!\b(?:and|but|while|so|as|because)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,60}?(?<!\bnot )(?<!\bnot being )(?<!n\'t )(?<!\bnever )(?<!\bno longer )\b(?:held|fixed|kept|unchanged)\b(?:[^.!?\n]|\.(?=\d)){0,40}?\bgrace\b"
-    r"|\bgrace\b(?:[^.!?\n]|\.(?=\d)){0,60}?\bstop\b(?:(?!\b(?:and|but|while|so|as|because)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,30}?(?<!\bnot )(?<!\bnot being )(?<!n\'t )(?<!\bnever )(?<!\bno longer )\b(?:held|fixed|kept|unchanged)\b", re.IGNORECASE)
+    r"\bstop\b(?:(?!\b(?:and|but|while|so|as|because|yet|though|although|not|never|no\s+longer)\b|n[\'\u2019]t\b|;|\bit\s+(?:is|stays|remains)\b|\bshares?\b|\bpositions?\s+(?:(?!is\b)\w+\s+)?(?:held|kept)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,60}?\b(?:held|fixed|kept|unchanged)\b(?:[^.!?\n]|\.(?=\d)){0,40}?\bgrace\b"
+    r"|\bgrace\b(?:[^.!?\n]|\.(?=\d)){0,60}?\bstop\b(?:(?!\b(?:and|but|while|so|as|because|yet|though|although|not|never|no\s+longer)\b|n[\'\u2019]t\b|;|\bit\s+(?:is|stays|remains)\b|\bshares?\b|\bpositions?\s+(?:(?!is\b)\w+\s+)?(?:held|kept)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,30}?\b(?:held|fixed|kept|unchanged)\b", re.IGNORECASE)
 
 
 def _stop_time_date(position: dict) -> Optional[str]:
