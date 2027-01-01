@@ -2,7 +2,7 @@
 **Class:** Operational Record (Class 3)
 **Status:** Active
 **Version:** 1.0
-**Last Updated:** 2026-12-29 (sprint planning `2026-12-29__release-v9.22` — trend row appended); prior — 2026-12-22 (sprint planning `2026-12-22__release-v9.21` — trend row appended); prior — 2026-12-17 (sprint planning `2026-12-17__release-v9.20` — trend row appended); prior history retained — see prior entries in version control.
+**Last Updated:** 2027-01-01 (sprint planning `2026-12-31__release-v9.23` — trend row appended); prior — 2026-12-29 (sprint planning `2026-12-29__release-v9.22` — trend row appended); prior — 2026-12-22 (sprint planning `2026-12-22__release-v9.21` — trend row appended); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -32,6 +32,7 @@ A recurring `Unavailable` reading (the same environment gap appearing 2+ consecu
 
 | Cycle | Date | Dependencies scanned | Result | Resolution status | Notes |
 |-------|------|----------------------|--------|--------------------|-------|
+| `2026-12-31__release-v9.23` | 2027-01-01 | 52 | 1 finding(s) | Accepted risk (BLG-OPS-236) | Sprint planning STEP -1.6. Same finding as v9.22: `pillow` 13.0.0, CVE-2026-137940, no fixed version; `BLG-OPS-236` tracks the fix. Same 52-dependency count. |
 | `2026-12-29__release-v9.22` | 2026-12-29 | 52 | 1 finding(s) | Accepted risk (BLG-OPS-236) | Sprint planning STEP -1.6. Same finding as v9.21: `pillow` 13.0.0, CVE-2026-137940, moderate, no fixed version; `BLG-OPS-236` tracks the fix. One dependency fewer than v9.21; the drop was not investigated. |
 | `2026-12-22__release-v9.21` | 2026-12-22 | 53 | 1 finding(s) | Open | Sprint planning STEP -1.6. `pillow` 13.0.0, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), moderate, no fixed version. Transitive through `reportlab`; ImageMath is not used here. Re-checked by ST-50 (`BLG-TECH-27`). Same 53-dependency count as v9.20. |
 | `2026-11-03__release-v9.15` | 2026-11-03 | 53 | Clean | — | Sprint planning STEP -1.6. Run via the project virtualenv (`backend/.venv/bin/pip-audit`). Same 53-dependency count as v9.14. |
