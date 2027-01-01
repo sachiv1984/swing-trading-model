@@ -98,6 +98,11 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: python3 scripts/check_found_field.py --base "origin/$BASE_REF"
 
+      - name: Verify database changes name their migration file
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/check_migration_route.py --base "origin/$BASE_REF"
+
   api_baseline_drift:
     name: API Performance Baseline Drift Detection (ST-12)
     runs-on: ubuntu-latest

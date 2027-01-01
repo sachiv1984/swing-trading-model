@@ -82,8 +82,9 @@ The backend is a FastAPI application deployed via the hosting platform (e.g. Ren
 
 **Option B — Manual deploy:**
 ```bash
-# Build and push (adjust for your hosting provider)
-git push <remote> main
+# main changes only through a pull request; merging it deploys.
+# Commits made on the local main:
+scripts/push_main.sh
 ```
 
 Monitor the deployment dashboard for build and startup success.

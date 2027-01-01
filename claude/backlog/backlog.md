@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — BLG-OPS-256 security review recorded; 1 new item added: BLG-OPS-258); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-BE-264, BLG-OPS-257); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-BE-251); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-OPS-256); prior — 2027-01-01 (session, user-approved — BLG-OPS-256 security review recorded; 1 new item added: BLG-OPS-258); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-BE-264, BLG-OPS-257); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -6334,6 +6334,7 @@ When a plan is started without "Plan this", `src/pages/TradePlan.js` looks for a
 ---
 
 ### BLG-OPS-256 — Prepare database migrations in one tested workflow that the user approves
+**✅ COMPLETE — 2027-01-01 (approved by the user in session): all three acceptance criteria are met. (1) The production login is a secret of the protected `production-database` environment, and the run checks the protection and its own approval before any change. (2) `20270101_001_describe_us_earnings_calendar.sql` went through the trial (applied, undone, applied again), staging (run 53189392309) and production (run 53189549921, approved by the user), and a read of production confirmed it. (3) The user signed the security review on 2027-01-01. Scheduled jobs use the `scheduled_jobs` login, and the Render key is limited by permission. `scripts/check_migration_route.py` and `CLAUDE.md` §2 keep later work on this route. `BLG-OPS-258` covers schema changes at startup.**
 **Priority:** P2 (Medium)
 **Type:** Operations / Infrastructure
 **Owner:** Infrastructure & Operations Owner; Data Model & Domain Schema Owner; Cybersecurity & Trust Lead

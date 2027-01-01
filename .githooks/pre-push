@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# main takes changes only through a pull request with passing checks (CLAUDE.md §2).
+# GitHub's branch rule is the real gate; this names the command to use instead.
+set -euo pipefail
+
+while read -r _ _ remote_ref _; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    echo "Not pushed: main takes changes only through a pull request." >&2
+    echo "Keep the commits on your local main and run scripts/push_main.sh: it opens one pull request, or adds to the open one." >&2
+    exit 1
+  fi
+done
