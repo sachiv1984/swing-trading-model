@@ -44,7 +44,10 @@
           "unblock_criteria": null,
           "completed_utc": "2027-01-01T22:19:21Z",
           "acceptance_verified": true,
-          "spec_references": [],
+          "spec_references": [
+            "docs/governance/ai_output_review.md",
+            "docs/ops/ai_output_review_v9.22.md"
+          ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
           "deviations_filed": true,
