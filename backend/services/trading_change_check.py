@@ -397,7 +397,13 @@ _TO_IT = (r"(?:(?!(?:above|below|past|near|through|to|towards?|from|at|over|unde
           r"|as|because|since|if|when|whose|which|where|while|with|and|or|but|after|before|until|now|once|given|for|is|are|was"
           r"|were|has|had|have)\b)"
           r"[\w'&-]+(?:\.[A-Z]+)?\s+){0,3}?")
+# "Review the stop breach" is a rule-based prompt (BLG-AI-50), unless a change is
+# joined to it ("... and tighten your stop").
+_JOINED_CHANGE = (rf"(?:\b(?:and|or|then|so|but)|,)\s+(?:(?:and|or|then|so|you|it|also|please|should|must|could|might|may|need|to|be|consider)\s+){{0,5}}"
+                  rf"(?:{VERB}|half|halve|trail)\b")
+_BREACH_REVIEW = rf"revi(?:ew|sit)\s+{_TO_IT}{SUBJECT}\s+breach(?:es)?\b(?!.*{_JOINED_CHANGE})"
 _OPENED_CHANGE = (
+    rf"(?!{_BREACH_REVIEW})"
     rf"(?:(?:{_IMPERATIVE_BARE}|{_IMPERATIVE_SIZE})\b(?!\s+(?:{_NOT_AN_OBJECT}|{_A_NOUN})\b)\s+{_TO_IT}{SUBJECT}\b"
     rf"|(?:cut|lower|trail|double|scale\s+(?:down|up|back))\s+{_DETERMINER}\s+(?:[\w'&-]+(?:\.[A-Z]+)?\s+){{0,2}}?{SUBJECT}\b"
     rf"|(?:{_USE}|set)\s+(?:(?:a|an|the|your)\s+)?(?:(?:much|slightly)\s+)?{_SMALLER})")
@@ -434,17 +440,25 @@ _RECOMMENDED_FORM_RE = re.compile(
 # a fact ("higher than your entry"; "lower than $340" is advice), nor what the
 # nightly run will do.
 _THAN_A_FACT = (r"\s+than\s+(?:(?:your|the|its|their|[A-Z][\w.]*'s)\s+)?(?:(?:planned|current|market|last|closing|average)\s+)?"
-                r"(?:entry|price|cost|breakeven|break-even)\b")
+                r"(?:entry|price|cost|breakeven|break-even)\b"
+                # What follows can turn the fact into advice: a second change, a
+                # purpose or an amount ("... to give it more room"). "which
+                # reduces risk", "by 10 January" and "compared to last week" do not.
+                rf"(?!.*(?:{_JOINED_CHANGE}|\b(?:room\b|in\s+order\s+to\b|so\s+(?:as\s+to|that)\b|for\s+(?:more|extra|added|some)\b"
+                r"|(?<!compared )(?<!according )(?<!relative )(?<!due )(?<!close )(?<!next )(?<!up )(?<!back )(?<!down )(?<!is )(?<!was )(?<!are )"
+                r"to\s+(?!(?:the|your|its|a|an|this|that|date)\b)[a-z]+"
+                r"|by\s+(?:[a-z]+\s+){0,3}(?:margin|amount|distance)\b"
+                r"|by\s+(?:(?:at\s+least|about|around|roughly)\s+)?(?:[$\u00a3]\s?\d|\d[\d.,]*\s*(?:%|(?:percent|per\s+cent|atrs?|points?|pence|p|dollars?|pounds?|x)\b)))))")
 # "lower" is also a change verb, so the older forms would read "should be lower
 # than your entry" as "should be lowered". Same length, so offsets hold.
-_LOWER_THAN_A_FACT_RE = re.compile(rf"(?<=\bbe )lower(?={_THAN_A_FACT})", _I)
+_LOWER_THAN_A_FACT_RE = re.compile(rf"(?<=\bbe )lower(?={_THAN_A_FACT})", _I | re.DOTALL)
 _WHICH_TRADE = r"(?:\s+(?:price|level))?(?:\s*\([^)]{1,20}\))?(?:\s+(?:for|on|in|at|of)\s+(?:(?:this|that|the|your)\s+)?[\w.'&$£-]+(?:\s+(?:trade|position|stock|share)s?)?)?"
 _SHOULD_BE_FORM_RE = re.compile(
     rf"\b(?:(?:your|the|this|that|its)\s+)?(?:[\w.]+'s\s+)?{SUBJECT}\b{_WHICH_TRADE}\s+"
     r"(?:should|must|ought\s+to|needs?\s+to)\s+(?:(?!not\b|never\b)\w+\s+)?be\s+(?:(?:a\s+(?:bit|little)|much|slightly|far)\s+)?"
     rf"{COMPARATIVE}\b"
     rf"(?!{_THAN_A_FACT})"
-    r"(?!\s+(?:once|after|when)\b.{0,40}?\b(?:nightly|recalculat\w*)\b)", _I)
+    r"(?!\s+(?:once|after|when)\b.{0,40}?\b(?:nightly|recalculat\w*)\b)", _I | re.DOTALL)
 # "Once the nightly run recalculates it, your stop should be higher."
 _AFTER_THE_RUN_RE = re.compile(r"\b(?:once|after|when)\b[^,]{0,50}\b(?:nightly|recalculat\w*)\b[^,]{0,30},\s*$", _I)
 

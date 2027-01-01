@@ -232,9 +232,11 @@ _STOP_WORD_RE = re.compile(r"\bstops?\b", re.IGNORECASE)
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n")
 _NOT_RECALCULATED_RE = re.compile(r"not recalculated since entry", re.IGNORECASE)
 # The stop, not the position, is said to be held in grace, in the model's own words.
+# Strict on purpose: a joined clause ("below its stop but is held") may be about the
+# position, and a wrong miss only adds the app's note.
 _HELD_IN_GRACE_RE = re.compile(
-    r"\bstop\b(?:[^.!?\n]|\.(?=\d)){0,60}?\b(?:held|fixed|kept|unchanged)\b(?:[^.!?\n]|\.(?=\d)){0,40}?\bgrace\b"
-    r"|\bgrace\b(?:[^.!?\n]|\.(?=\d)){0,60}?\bstop\b(?:[^.!?\n]|\.(?=\d)){0,30}?\b(?:held|fixed|kept|unchanged)\b", re.IGNORECASE)
+    r"\bstop\b(?:(?!\b(?:and|but|while|so|as|because)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,60}?(?<!\bnot )(?<!\bnot being )(?<!n\'t )(?<!\bnever )(?<!\bno longer )\b(?:held|fixed|kept|unchanged)\b(?:[^.!?\n]|\.(?=\d)){0,40}?\bgrace\b"
+    r"|\bgrace\b(?:[^.!?\n]|\.(?=\d)){0,60}?\bstop\b(?:(?!\b(?:and|but|while|so|as|because)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,30}?(?<!\bnot )(?<!\bnot being )(?<!n\'t )(?<!\bnever )(?<!\bno longer )\b(?:held|fixed|kept|unchanged)\b", re.IGNORECASE)
 
 
 def _stop_time_date(position: dict) -> Optional[str]:

@@ -182,8 +182,8 @@ _RECALC_TIME_RE = re.compile(r"recalculated\b.*?\d{4}-\d{2}-\d{2}", re.IGNORECAS
 # The second is a stop in grace (ST-74, v9.23), as in ai_service._HELD_IN_GRACE_RE.
 _NOT_RECALCULATED_RE = re.compile(
     r"not recalculated since entry"
-    r"|\bstop\b(?:[^.!?\n]|\.(?=\d)){0,60}?\b(?:held|fixed|kept|unchanged)\b(?:[^.!?\n]|\.(?=\d)){0,40}?\bgrace\b"
-    r"|\bgrace\b(?:[^.!?\n]|\.(?=\d)){0,60}?\bstop\b(?:[^.!?\n]|\.(?=\d)){0,30}?\b(?:held|fixed|kept|unchanged)\b", re.IGNORECASE)
+    r"|\bstop\b(?:(?!\b(?:and|but|while|so|as|because)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,60}?(?<!\bnot )(?<!\bnot being )(?<!n\'t )(?<!\bnever )(?<!\bno longer )\b(?:held|fixed|kept|unchanged)\b(?:[^.!?\n]|\.(?=\d)){0,40}?\bgrace\b"
+    r"|\bgrace\b(?:[^.!?\n]|\.(?=\d)){0,60}?\bstop\b(?:(?!\b(?:and|but|while|so|as|because)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,30}?(?<!\bnot )(?<!\bnot being )(?<!n\'t )(?<!\bnever )(?<!\bno longer )\b(?:held|fixed|kept|unchanged)\b", re.IGNORECASE)
 
 
 def scan_stop_time_missing(text: str) -> bool:

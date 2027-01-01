@@ -142,6 +142,12 @@ def test_both_contexts_and_the_note_by_day(_db, ticker, market, symbol, days, la
     ("CSCO trades below its initial stop of $42.50, but it is in its grace period.", True),
     ("CSCO is being held in the grace period and its stop is $42.50.", True),
     ("CSCO's initial stop of $42.50 is held during the grace period.", False),
+    ("CSCO's stop is not enforced and the position is held in grace.", True),
+    ("The stop on CSCO is $42.50 and CSCO stays held through grace.", True),
+    ("CSCO's stop is not held during the grace period.", True),
+    ("CSCO is below its stop but is held in the grace period.", True),
+    ("CSCO is below its stop; the position is held under the grace period.", True),
+    ("The stop for this position is held during the grace period at CSCO.", False),
 ])
 def test_which_answers_say_the_stop_is_held(text, missing):
     from services.ai_service import _missing_stop_time_notes
