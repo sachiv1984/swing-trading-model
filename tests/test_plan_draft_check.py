@@ -145,6 +145,33 @@ SECTIONS = ("setup_thesis", "entry_rationale", "confirmation_criteria", "early_e
     ("Exit the breakout trade at the defined level of $235.0.", []),
     ("The setup trades a breakout from a defined level of risk.", []),
     ("The setup aims to capture a breakout.", []),
+    # Variants and near misses from the reviews of pull request #2770.
+    *[(f"The setup aims to capture movement following a breakout {level}.", ["entry_level"]) for level in (
+        "from an identified level", "from a predefined level", "from a pre-defined level", "from a well-defined level",
+        "from a clearly defined level", "from an established level", "from defined levels", "at a defined level",
+        "beyond a defined level", "from a resistance level", "from a key resistance level",
+        "from a defined resistance level")],
+    *[(text, ["closing_rule"]) for text in (
+        "Exit at the $235.0 stop; a closure or move below this level invalidates the thesis.",
+        "Exit at the $235.0 stop; closure to this level invalidates the thesis.",
+        "Exit at the stop. Closure at this level invalidates the thesis.",
+        "Exit at the stop. Closure of the candle below this level ends the trade.",
+        "A daily closure at the $235.0 stop ends the trade.",
+        "Exit at the stop on a daily closure.",
+        "Exit on closure below $235.0.")],
+    ("With no signal data, the setup follows a breakout from a defined level.", ["entry_level"]),
+    ("There is no signal data and the setup follows a breakout from a defined level.", ["entry_level"]),
+    *[(text, []) for text in (
+        "No signal data confirms a breakout above a defined level.",
+        "There is no signal data to confirm a breakout from a defined level.",
+        "A breakout from a defined level has not been confirmed.",
+        "Without signal data, a breakout above a key level cannot be confirmed.",
+        "The plan does not claim a breakout from a defined level.",
+        "Closure through the stop order caps the loss.",
+        "Trade closure under the stop rule limits loss.",
+        "The stop triggers closure through the broker.",
+        "The $235.0 stop triggers position closure below entry.",
+        "Exit at the stop. Closure at this level limits the loss to $15.0 per share.")],
     ("", []),
     (None, []),
 ])

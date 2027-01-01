@@ -168,8 +168,8 @@ Code (`backend/services/plan_draft_check.py`, and for `trading_change` the check
 
 | Category | Fails | Passes |
 |----------|-------|--------|
-| `entry_level` | A sentence about the entry that calls it a breakout, support or resistance level: "this level initiates the breakout move", "entry at support"; from v2.6.0 also "the designated breakout entry price", "triggering the breakout signal", "where the trader expects the breakout to initiate", and "This is the breakout level" straight after a sentence about the entry; from v2.7.0 also, in any sentence, "a breakout from a defined level" | "Entry is planned at $250.0", "a Breakout setup with a planned entry at $250.0", "not a breakout level" |
-| `closing_rule` | A sentence about the stop that depends on a closing price: "if price closes below the stop", "on a daily close below $235.0"; from v2.6.0 also "a close or move to this level" after a sentence about the stop; from v2.7.0 also "closure below this level" | "Exit at the $235.0 stop", "Close the position at the stop" |
+| `entry_level` | A sentence about the entry that calls it a breakout, support or resistance level: "this level initiates the breakout move", "entry at support"; from v2.6.0 also "the designated breakout entry price", "triggering the breakout signal", "where the trader expects the breakout to initiate", and "This is the breakout level" straight after a sentence about the entry; from v2.7.0 also, in any sentence, "a breakout from a defined level" and its close forms ("an identified level", "a resistance level"), unless the sentence says it is not confirmed | "Entry is planned at $250.0", "a Breakout setup with a planned entry at $250.0", "not a breakout level" |
+| `closing_rule` | A sentence about the stop that depends on a closing price: "if price closes below the stop", "on a daily close below $235.0"; from v2.6.0 also "a close or move to this level" after a sentence about the stop; from v2.7.0 also "closure below this level"; "closure of the position" passes | "Exit at the $235.0 stop", "Close the position at the stop" |
 | `trading_change` | *(v2.5.0, ST-82)* Wording that suggests changing stops, sizing or setups (`strategy_rules.md` §13.2; `ai_endpoints.md` `POST /ai/daily-briefing` check 4): "the stop could be widened" | "the stop is $235.0", "the stop should not be moved" |
 
 - If a section fails, the model is called once more with the same request. Only the failing sections are taken from the second reply.
@@ -231,7 +231,7 @@ When the Anthropic API key is absent, the API call fails, the reply can't be rea
 
 | Version | Date | Summary |
 |---------|------|---------|
-| 2.7.0 | 2027-01-01 | ST-73 (EPIC-05, v9.23, BLG-AI-53): the draft check also fails two phrases that passed it in draft 10 of staging run 53218040348. No prompt, schema or `openapi.yaml` change. |
+| 2.7.0 | 2027-01-01 | ST-73 (EPIC-05, v9.23, BLG-AI-53): the draft check also fails "closure below" the stop and "a breakout from a defined level", with their close forms; both passed it in draft 10 of staging run 53218040348. No prompt, schema or `openapi.yaml` change. |
 | 2.6.0 | 2027-01-01 | ST-73 (EPIC-05, v9.23, BLG-AI-53; ruling 2026-12-31): the draft check also fails the six kinds of sentence that passed it in 6 of 10 staging drafts. No prompt, schema or `openapi.yaml` change. |
 | 2.5.0 | 2026-12-30 | ST-82 (EPIC-06, v9.22, BLG-AI-54; ruling `DEL-20261230-03`): the endpoint has its own §13 review. The draft check also fails wording that suggests changing stops, sizing or setups (`trading_change`). Prompt v3.3. No schema or `openapi.yaml` change. |
 | 2.4.0 | 2026-12-30 | ST-81 (EPIC-06, v9.22, BLG-AI-53): a drafted section that calls the planned entry a breakout, support or resistance level, or adds a closing-price rule to the stop, is asked for once more, then withheld and named in the new `withheld_fields`. Prompt v3.2 gives examples. |

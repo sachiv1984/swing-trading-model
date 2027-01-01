@@ -53,8 +53,18 @@ _LEVEL_RE = re.compile(
 # "A breakout from a defined level" claims a level nobody gave, whatever else the
 # sentence is about. "Exit the breakout trade at the defined level" is the stop.
 _CLAIMED_LEVEL_RE = re.compile(
-    rf"\bbreakout\s+(?:moves?\s+)?(?:from|above|through|over|past)\s+(?:the|a|this|that)\s+"
-    rf"(?:designated|identified|specified|key|critical|technical|defined)\s+{_LEVEL_NOUN}\b(?!\s+of\s+risk)", _I)
+    rf"\bbreakout\s+(?:moves?\s+)?(?:from|above|through|over|past|beyond|at)\s+(?:(?:the|an?|this|that)\s+)?"
+    r"(?:(?:(?:clearly|well)[-\s]+)?(?:designated|identified|specified|established|key|critical|technical|(?:pre-?)?defined)\s+"
+    rf"(?:(?:support|resistance)\s+)?|(?:support|resistance)\s+){_LEVEL_NOUN}\b(?!\s+of\s+risk)", _I)
+# "No signal data confirms a breakout above a defined level" claims nothing. "With
+# no signal data, the setup follows a breakout from a defined level" still does.
+_UNCONFIRMED_RE = re.compile(
+    r"(?:\bno\s+(?:signal\s+)?(?:data|signal|information)\s+(?:(?:to|that|which)\s+)?"
+    r"(?:confirm|show|support|indicate|suggest|identif(?:y|ies)|define)s?"
+    r"|(?:\bnot|n't)\s+(?:claim|assume|imply|state|describe|confirm))\s+(?:(?:an?|the|any)\s+)?$", _I)
+_NOT_CONFIRMED_RE = re.compile(
+    r"\s+(?:(?:has|have)\s+not\s+been|(?:is|was|are|were)\s+not|cannot\s+be|can't\s+be|hasn't\s+been|isn't)\s+"
+    r"(?:yet\s+)?(?:confirmed|given|claimed|shown|identified|assumed)\b", _I)
 _ENTRY_RE = re.compile(r"\b(?:entry|entries|enter(?:s|ed|ing)?|planned\s+price|this\s+(?:level|price))\b", _I)
 
 # "Check volume on the breakout before entry": the entry is only the time.
@@ -66,13 +76,18 @@ _FIRMLY = r"(?:(?:decisively|firmly|clearly|back|the\s+(?:day|session|week))\s+)
 # "below the $235.0 stop"; not "volume is below average".
 _BELOW_THE_STOP = rf"{_BELOW}\s+(?:(?:the|its|your|this|that|planned)\s+){{0,2}}(?:[$£]\d[\d.,]*(?:\s+stop)?|stops?|level|it)\b"
 _CLOSING_RE = re.compile(
-    rf"\b(?<!sits\s)(?<!is\s)(?<!set\s)(?<!placed\s)clos(?:e|es|ed|ing|ure)\s+(?:is\s+)?{_FIRMLY}{_BELOW}\b"
+    rf"\b(?<!sits\s)(?<!is\s)(?<!set\s)(?<!placed\s)clos(?:e|es|ed|ing)\s+(?:is\s+)?{_FIRMLY}{_BELOW}\b"
     r"|\bclos(?:e|es|ed|ing)\s+at\s+(?:\S+\s+){1,4}?or\s+(?:lower|below|less|under)\b"
     rf"|\b(?:ends?|ended|ending|finish(?:es|ed|ing)?)\s+(?:the\s+)?(?:day|session|week)\s+{_FIRMLY}{_BELOW}\b"
     rf"|\b(?:finish(?:es|ed|ing)?|settl(?:es?|ed|ing)|ends?|ended)\s+{_FIRMLY}{_BELOW_THE_STOP}"
     rf"|\b{_BELOW_THE_STOP}(?:\s+price)?\s+at\s+the\s+close\b"
     r"|\b(?:on|by)\s+(?:a|the)\s+(?:daily\s+|weekly\s+)?clos(?:e|ing\s+basis)\b"
     rf"|\ba\s+(?:daily\s+|weekly\s+)?close\s+(?:or\s+\w+\s+)?(?:to|at|{_BELOW})\s+(?:(?:the|this|that|its|your)\s+)?(?:(?:[$£]?{_NUMBER}\s+)?stop|level|price|it)\b"
+    # "Closure" is also how a position ends: "closure through the stop order".
+    rf"|\bclosure\s+(?:or\s+\w+\s+|of\s+the\s+(?:candle|day|session|week)\s+)?{_BELOW_THE_STOP}(?!\s+(?:orders?|rules?)\b)"
+    r"|\bclosure\s+(?:or\s+\w+\s+)?to\s+(?:this|that|the)\s+(?:level|price)\b"
+    r"|\bclosure\s+at\s+(?:this|that|the)\s+(?:level|price|stop)\s+(?:would\s+)?invalidat\w+"
+    r"|\b(?:daily|weekly)\s+closure\b"
     r"|\b(?:closing[- ]basis|closing\s+prices?|(?:daily|weekly)\s+close)\b", _I)
 _STOP_RE = re.compile(r"\bstops?(?:[- ]loss)?\b", _I)
 # After a sentence about the stop, "below this level" and "below it" mean the stop.
@@ -127,7 +142,8 @@ def draft_wording_failures(text: Optional[str], entry_price: Optional[float] = N
         names_entry = bool(_ENTRY_RE.search(_WHEN_RE.sub(" ", sentence)) or (entry and entry.search(sentence)))
         if (names_entry or (after_entry and _THAT_ENTRY_RE.match(sentence))) and _found(_LEVEL_RE, sentence):
             failures.add("entry_level")
-        if _found(_CLAIMED_LEVEL_RE, sentence):
+        if any(not _DENIED_RE.search(sentence[:m.start()]) and not _UNCONFIRMED_RE.search(sentence[:m.start()])
+               and not _NOT_CONFIRMED_RE.match(sentence, m.end()) for m in _CLAIMED_LEVEL_RE.finditer(sentence)):
             failures.add("entry_level")
         names_stop = bool(_STOP_RE.search(sentence) or (stop and stop.search(sentence)))
         if (names_stop or (after_stop and _THAT_STOP_RE.search(sentence))) and _found(_CLOSING_RE, sentence):
