@@ -304,7 +304,7 @@ def test_warm_up_retries_a_timeout_then_stops_at_the_first_answer(capsys):
     assert "attempt 2/3: HTTP 200 in" in out
 
 
-@pytest.mark.parametrize("status", [200, 401, 429, 500])
+@pytest.mark.parametrize("status", [200, 401, 500])
 def test_warm_up_counts_an_app_answer_as_awake(status):
     getter = MagicMock(return_value=_response(status, {"status": "x"}))
     sleep = MagicMock()
@@ -323,6 +323,16 @@ def test_warm_up_retries_a_proxy_answer_while_the_instance_starts(status, capsys
     assert getter.call_count == 2
     sleep.assert_called_once_with(cmv.WARMUP_RETRY_DELAY_S)
     assert f"attempt 1/3: HTTP {status} in" in capsys.readouterr().out
+
+
+def test_warm_up_retries_a_429_after_the_attempts_own_time():
+    """ST-78 (v9.23): a 429 during the wake-up is not an answer."""
+    getter = MagicMock(side_effect=[_response(429, {}), _response(200, {"status": "ok"})])
+    sleep = MagicMock()
+    with patch.object(cmv.requests, "get", getter):
+        assert cmv.warm_up("https://api.example", sleep=sleep) is True
+    assert getter.call_count == 2
+    assert 59 < sleep.call_args.args[0] <= 60
 
 
 def test_warm_up_gives_up_after_proxy_answers_on_every_attempt():

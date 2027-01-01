@@ -1,7 +1,7 @@
 """
 ST-21 (BLG-OPS-227, EPIC-04, v9.20) — scripts/api_warm_up.py wakes a Render
 free-plan API before a scheduled check's first call: GET /health, retrying
-a timeout, a connection error or a 502/503/504, up to 3 attempts of 60 s.
+a timeout, a connection error, a 429 or a 502/503/504, up to 3 attempts of 60 s.
 """
 import io
 import socket
@@ -64,6 +64,31 @@ def test_warm_up_never_raises_on_an_unexpected_error():
     def opener(req, timeout):
         raise ValueError("bad url")
     assert api_warm_up.warm_up("https://api.example", sleep=lambda s: None, opener=opener) is False
+
+
+def test_a_429_is_retried_after_the_attempts_own_time(capsys):
+    """ST-78 (BLG-OPS-254, v9.23): run 52780311011 failed because a 429 during
+    the wake-up counted as an answer and the next call met the same limit."""
+    answers, sleeps = [_http_error(429), _http_error(429), _Resp(200)], []
+
+    def opener(req, timeout):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    assert api_warm_up.warm_up("https://api.example", sleep=sleeps.append, opener=opener) is True
+    assert answers == [] and len(sleeps) == 2
+    assert all(59 < s <= 60 for s in sleeps)
+    assert capsys.readouterr().out.count("HTTP 429") == 2
+
+
+@pytest.mark.parametrize("status,elapsed,expected", [
+    (429, 0.0, 60), (429, 50, 10), (429, 58, 5), (429, 60, 5), (502, 0.0, 5), (504, 30, 5), (200, 1, None), (500, 1, None)])
+def test_the_wait_never_makes_an_attempt_longer_than_a_timeout(status, elapsed, expected):
+    wait = api_warm_up.wait_after(status, elapsed, 60, 5)
+    assert wait == expected
+    assert wait is None or elapsed + wait <= 65
 
 
 # High review (2026-12-22): the job timeout must cover the script's worst
