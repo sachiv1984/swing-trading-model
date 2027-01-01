@@ -6,7 +6,7 @@
   "invoked_utc": "2027-01-01T20:55:17Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2027-01-01T22:19:39Z",
+  "last_updated_utc": "2027-01-01T22:20:16Z",
   "epics": {
     "EPIC-05": {
       "title": "AI Output, Security and Operations",
@@ -21,16 +21,16 @@
         "ST-71": {
           "title": "Review real production outputs of the AI features changed in v9.20 to v9.22",
           "classification": "delegated_decision",
-          "status": "blocked_decision",
+          "status": "done",
           "assigned_to": "AI Compliance & Governance Officer",
           "github_issue": 2727,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "d6e1c153a8c11cd0ca54ab48086704faabdb445e",
           "delegation_record_id": "DEL-20270101-04",
-          "blocked_since_utc": "2027-01-01T21:04:16Z",
-          "unblock_criteria": "The owner generates and pastes the production outputs, then signs off the review",
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "blocked_since_utc": null,
+          "unblock_criteria": null,
+          "completed_utc": "2027-01-01T22:19:21Z",
+          "acceptance_verified": true,
           "spec_references": [],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
@@ -2377,7 +2377,6 @@
     }
   },
   "blocked_items": [
-    "ST-71",
     "ST-75"
   ],
   "delegated_items": [],
@@ -2387,7 +2386,8 @@
     "ST-74",
     "ST-76",
     "ST-78",
-    "ST-77"
+    "ST-77",
+    "ST-71"
   ],
   "open_escalations": {},
   "merge_gate": {
