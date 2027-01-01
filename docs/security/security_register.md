@@ -406,4 +406,4 @@ Build, `serve`, full backend suite and full Playwright E2E verified on PR #1893.
 | New-vs-baseline findings (rescan script) | 6 | **0** |
 | Production runtime impact | `es-toolkit` (vulnerable `template` function not in the bundle) | None |
 
-**Cybersecurity & Trust Lead sign-off:** Approved — decision given by the user, 2027-01-01; PR #2764 CI green (50 of 50 checks at `27a017e4`), post-merge rescan to follow; conditions and evidence in `docs/security/npm_audit_rescan_triage_2027-01-01.md` §7
+**Cybersecurity & Trust Lead sign-off:** Approved — decision given by the user, 2027-01-01; PR #2764 CI green (50 of 50 checks at `27a017e4`), post-merge rescan (run 53197640476) reported 0 new findings; conditions and evidence in `docs/security/npm_audit_rescan_triage_2027-01-01.md` §7

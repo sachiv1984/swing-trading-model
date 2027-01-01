@@ -60,7 +60,7 @@ Net `npm audit` change: critical 0 → 0, high 16 → 12, moderate 12 → 10, lo
 
 ## 5. Baseline File Update
 
-`docs/security/dependency_vuln_baseline.json`: the 13 IDs in §3.2 added, `high_critical_count` 4 → 6, `_comment` and `note` updated. None of the 15 existing IDs is removed, because all are still reported. The additions take effect on merge; the sign-off in §7 was recorded before then.
+`docs/security/dependency_vuln_baseline.json`: the 13 IDs in §3.2 added, `high_critical_count` 4 → 6, `_comment` and `note` updated. None of the 15 existing IDs is removed, because all are still reported. The additions took effect when PR #2764 merged. The sign-off in §7 was given before then, but its record missed that merge and reached `main` in a follow-up pull request.
 
 ## 6. Escalation to the Head of Engineering
 
@@ -78,7 +78,7 @@ The 2026-12-10 sign-off requires escalation if a new rescan finding can be fixed
 - [x] 2 accept-risk with owner, rationale and review-by date
 - [x] Escalation condition checked, raised and decided (§6)
 - [x] Full PR CI passes, including Playwright E2E (PR #2764, 50 of 50 checks passed at `27a017e4`)
-- [ ] After merge: `dependency-vuln-rescan.yml` run by `workflow_dispatch` on `main` reports 0 new findings; #2650 closed
+- [x] After merge: `dependency-vuln-rescan.yml` run by `workflow_dispatch` on `main` at `be3661f2` (run 53197640476) finished green, `0 new finding(s)`, no issue filed; #2650 closed 2027-01-01
 - Signed off by: Cybersecurity & Trust Lead — **Approved** (decision given by the user; recorded by the Sprint Execution Engine)
 - Date: 2027-01-01
 
