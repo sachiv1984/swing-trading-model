@@ -87,7 +87,6 @@ Every workflow in `.github/workflows/` that calls the production site or API, an
 | `deploy.yml` | push to main | Publishes the front end | Cloudflare API token (`CLOUDFLARE_API_TOKEN`) for `edge/deploy.sh` (lists the Worker's secret names, then `wrangler deploy`); `GITHUB_TOKEN` for the Pages redirect |
 | `api-performance-baseline-measurement.yml` | dispatch | Staging API | Staging, unchanged (`STAGING_API_KEY`) |
 | `staging-deploy.yml`, `staging-smoke-test.yml`, `staging-deploy-drift-check.yml`, `staging-nightly-jobs.yml` | push, schedule | Staging API, Render platform API | Staging, unchanged |
-| `render-si05-log-query.yml` | dispatch | Render platform API (logs) | `RENDER_PLATFORM_API_KEY`; not the app API |
 | `seed-preview.yml`, `si05-digest-staleness-check.yml`, `csv-export-content-regression-check.yml`, `provider-outage-check.yml`, `us-earnings-calendar-refresh.yml`, `repo-visibility-check.yml` | dispatch, schedule | Databases directly, local code or GitHub | No app API call |
 | `smoke-tests.yml`, `lighthouse-ci.yml`, `validate-analytics.yml`, `frontend-production-build.yml`, Playwright | PR, push | A local build and a local or mocked API | No production call |
 
