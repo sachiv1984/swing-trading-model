@@ -6,7 +6,7 @@
   "invoked_utc": "2027-01-01T20:55:17Z",
   "mode": "standard",
   "status": "Running",
-  "last_updated_utc": "2027-01-01T21:29:12Z",
+  "last_updated_utc": "2027-01-01T21:49:35Z",
   "epics": {
     "EPIC-05": {
       "title": "AI Output, Security and Operations",
@@ -158,25 +158,25 @@
         "ST-77": {
           "title": "Bring pull-request runs of the backend tests back under 5 minutes",
           "classification": "autonomous",
-          "status": "in_progress",
+          "status": "done",
           "assigned_to": "engine",
           "github_issue": 2732,
           "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
-          "commit_sha": null,
+          "commit_sha": "f245f1d883a54ac2fe1622b63cfa666e9bb06fc8",
           "delegation_record_id": null,
           "blocked_since_utc": null,
           "unblock_criteria": null,
-          "completed_utc": null,
-          "acceptance_verified": false,
+          "completed_utc": "2027-01-01T21:30:16Z",
+          "acceptance_verified": true,
           "spec_references": [
             "docs/ops/ci_pipeline_baseline.md#13. Pytest in Three Parts, Fewer Duplicate Runs"
           ],
           "spec_reference_not_applicable": false,
           "spec_reference_not_applicable_reason": null,
-          "deviations_filed": false,
+          "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2027-01-01 pass A — 7 done (who reads a Playwright push run: execution_prompt step 4c takes the newest run, so the push's run takes the pull request's result); 14 done (waits measured on 14 runs: 58 possible jobs against 20); 17 done (skipped duplicates carry another name); 24 done (detection failure runs everything); others N/A | 2027-01-01: the part balance is checked on three runs of the new split; runner speed alone moves a part by about 0.75 or 1.15 times (ci_pipeline_baseline.md §13)"
+          "notes": "First-time-right: 2027-01-01 pass A — 7 done (who reads a Playwright push run: execution_prompt step 4c takes the newest run, so the push's run takes the pull request's result); 14 done (waits measured on 14 runs: 58 possible jobs against 20); 17 done (skipped duplicates carry another name); 24 done (detection failure runs everything); others N/A | 2027-01-01: the part balance is checked on three runs of the new split; runner speed alone moves a part by about 0.75 or 1.15 times (ci_pipeline_baseline.md §13) | 2027-01-01: AC 2 on the new split, run 53202572993 attempts 1 to 3: 126/122/133 s (slowest 5% above the mean), 152/109/93 s (29%), 112/149/112 s (20%). Attempt 2 misses the 20% limit. A different part was slowest each time, so the cause is runner speed, not the split. AC 2 not met as written; awaiting the Infrastructure & Operations Owner's ruling | 2027-01-01: ruled in session by the Infrastructure & Operations Owner (the user): the balance corrected for runner speed is accepted, recorded as AC 2 not met as written. AC 1 post-merge (BLG-OPS-255). First-time-right: 2027-01-01 pass B done"
         },
         "ST-78": {
           "title": "Run the stop health check after each deploy again",
@@ -2386,7 +2386,8 @@
     "ST-73",
     "ST-74",
     "ST-76",
-    "ST-78"
+    "ST-78",
+    "ST-77"
   ],
   "open_escalations": {},
   "merge_gate": {
