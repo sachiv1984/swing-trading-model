@@ -10,7 +10,7 @@
   "epics": {
     "EPIC-05": {
       "title": "AI Output, Security and Operations",
-      "status": "in_progress",
+      "status": "done",
       "branch": "exec/2026-12-31__release-v9.23/EPIC-05",
       "pr_number": null,
       "pr_status": "none",
