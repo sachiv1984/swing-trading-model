@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-OPS-256); prior — 2027-01-01 (session, user-approved — BLG-OPS-256 security review recorded; 1 new item added: BLG-OPS-258); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-BE-264, BLG-OPS-257); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — BLG-TECH-21 target moved to v9.24); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-OPS-256); prior — 2027-01-01 (session, user-approved — BLG-OPS-256 security review recorded; 1 new item added: BLG-OPS-258); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -319,7 +319,7 @@ Only Phase 1 shipped (v5.0/v5.1) — a lightweight Telegram-only digest. The ful
 **Owner:** Head of Engineering
 **Source:** GitHub issue #1885 rescan triage (`docs/security/npm_audit_rescan_triage_2026-10-06.md`); executes the plan scoped by BLG-TECH-11 (`docs/ops/cra_migration_scoping_2026-09-08.md`, v9.2) — 2026-10-06
 **Effort:** M (2–3d per scoping document)
-**Provisional-Target:** v10.0
+**Provisional-Target:** v9.24 (set 2027-01-01 from v10.0 by the user: ship as a dedicated release before the 2027-02-16 accept-risk review; `docs/security/npm_audit_rescan_triage_2027-01-01.md` §6)
 
 **Problem**
 Two consecutive npm-audit triages (2026-08-16, 2026-10-06) have been dominated by HIGH findings pinned by `react-scripts` v5 (`svgo`, `webpack-dev-server`, `webpack-dev-middleware`, `node-forge`), none fixable without a `react-scripts` major bump that does not exist — Create React App is unmaintained upstream. 17 advisory IDs are currently held as accept-risk with a 2027-02-16 review-by date; each monthly rescan adds more. BLG-TECH-11 scoped the migration but no item exists to execute it, so the accept-risk will otherwise be renewed indefinitely.
