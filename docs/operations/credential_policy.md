@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Supporting Document (Class 2) — Living Reference
 **Status:** Active
-**Version:** 1.12
-**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — §1 and §2: paper trading key pair added; Alpaca scope, Telegram storage and last rotation dates corrected); prior — 2026-12-30 (ST-70, EPIC-05, v9.22, BLG-SEC-50 — §1.1: a host-root `robots.txt` is no longer needed); prior — 2026-12-23 (ST-26, EPIC-03, v9.21, BLG-SEC-48 — §1.1: access control is in place; the 2026-10-15 acceptance has ended); prior history retained — see prior entries in version control
+**Version:** 1.13
+**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — main Alpaca key rotated, next due 2028-01-01); prior — 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — §1 and §2: paper trading key pair added; Alpaca scope, Telegram storage and last rotation dates corrected); prior — 2026-12-30 (ST-70, EPIC-05, v9.22, BLG-SEC-50 — §1.1: a host-root `robots.txt` is no longer needed); prior history retained — see prior entries in version control
 **Source:** BLG-SEC-05 (v3.2 ST-15)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -20,12 +20,12 @@
 
 | Credential | Environment Variable | Service | Storage | Scope | Last Rotation |
 |------------|---------------------|---------|---------|-------|--------------|
-| Alpaca API Key | `APCA_API_KEY_ID` | Alpaca Markets | Render environment variables | US prices and news only, as the code uses it | Unknown (pre-v3.0) |
-| Alpaca Secret Key | `APCA_API_SECRET_KEY` | Alpaca Markets | Render environment variables | Paired with API Key | Unknown (pre-v3.0) |
+| Alpaca API Key | `APCA_API_KEY_ID` | Alpaca Markets | Render environment variables | US prices and news only, as the code uses it | 2027-01-01 (next due 2028-01-01) |
+| Alpaca Secret Key | `APCA_API_SECRET_KEY` | Alpaca Markets | Render environment variables | Paired with API Key | 2027-01-01 (next due 2028-01-01) |
 | Alpaca paper trading key pair | `ALPACA_PAPER_API_KEY`, `ALPACA_PAPER_SECRET_KEY` | Alpaca Markets, paper account | **Not set on Render** (told by the owner, 2027-01-01) | Paper orders and positions; no real money | Not applicable: not set |
 | Anthropic API Key | `ANTHROPIC_API_KEY` | Anthropic Claude API | Render environment variables | Every AI feature | 2026-11-11 |
-| Telegram Bot Token | `TELEGRAM_BOT_TOKEN` | Telegram Bot API | Render environment variables; GitHub Actions secret | Alert delivery | Unknown (pre-v3.0) |
-| Telegram Chat ID | `TELEGRAM_CHAT_ID` | Telegram Bot API | Render environment variables; GitHub Actions secret | Alert delivery (destination chat) | Unknown (pre-v3.0) |
+| Telegram Bot Token | `TELEGRAM_BOT_TOKEN` | Telegram Bot API | Render environment variables; GitHub Actions secret | Alert delivery | 2027-01-01 (next due 2028-01-01) |
+| Telegram Chat ID | `TELEGRAM_CHAT_ID` | Telegram Bot API | Render environment variables; GitHub Actions secret | Alert delivery (destination chat) | 2027-01-01 (next due 2028-01-01) |
 | Frontend API Key | `REACT_APP_API_KEY` | Internal backend | CI/build environment; embedded in the front-end bundle, which is served only behind Cloudflare Access since 2026-12-21 | Frontend → backend auth header. **Full read and write scope:** the same value as the backend `API_KEY`, accepted on every route except `OPTIONS` and `GET /health` (see §1.1); useless without the edge shared secret | 2026-12-21 |
 | Supabase MCP sign-in (production, read-only) | None (OAuth token, not an env var) | Supabase MCP server (`mcp.supabase.com`), used by Claude Code sessions | Claude Code credential store on the machine running the session (`~/.claude/.credentials.json`, mode 600, key `mcpOAuth`); never in the repo | Configured: production project only, `read_only=true`, features `database,debugging,docs`. OAuth grant: wider (see §1.2) | Authorised 2026-12-14 |
 | Cloudflare API token `github-actions-deploy-swing-trading-model` | `CLOUDFLARE_API_TOKEN` (+ `CLOUDFLARE_ACCOUNT_ID`, not secret) | Cloudflare API, used by `deploy.yml` to deploy the access-layer Worker (ST-09, BLG-SEC-48) | GitHub Actions repository secret only | Account → Workers Scripts → Edit, owner's account only; expires 12 months after creation | Created 2026-12-18 |
@@ -152,6 +152,7 @@ If a credential is suspected compromised:
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.13 | 2027-01-01 | ST-75 (BLG-SEC-56, EPIC-05, v9.23): main Alpaca key rotated on 2027-01-01, next due 2028-01-01. |
 | 1.12 | 2027-01-01 | ST-75 (BLG-SEC-56, EPIC-05, v9.23): §1 and §2 rows for the Alpaca paper trading key pair (not set); the main Alpaca key's scope, the Telegram token's storage and the Anthropic key's last rotation corrected. |
 | 1.11 | 2026-12-30 | ST-70 (BLG-SEC-50, EPIC-05, v9.22): §1.1 records that a host-root `robots.txt` is no longer needed. |
 | 1.10 | 2026-12-23 | ST-26 (BLG-SEC-48, EPIC-03, v9.21): §1.1 records the access layer as in place and the 2026-10-15 acceptance as ended; the frontend key's storage, reach and last rotation (2026-12-21) updated in §1. |

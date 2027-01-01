@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.10
-**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — paper trading key pair and edge shared secret added to the scope); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — Anthropic key check uses `generate-plan`; the old endpoint returns 404); prior history retained — see prior entries in version control
+**Version:** 1.11
+**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — main Alpaca key rotated, next due 2028-01-01); prior — 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — paper trading key pair and edge shared secret added to the scope); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01)
 
 ---
@@ -43,7 +43,7 @@ This policy covers all external API credentials listed in `docs/security/api_key
 
 | Credential | Cadence | Trigger |
 |-----------|---------|---------|
-| Alpaca API Key + Secret | Annual (12 months), decided 2026-12-30 | Calendar schedule; next due 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
+| Alpaca API Key + Secret | Annual (12 months), decided 2026-12-30 | Calendar schedule; last rotated 2027-01-01 (ST-75, v9.23), next due 2028-01-01 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Anthropic API Key | Annual (12 months) | Calendar schedule; last rotated 2026-11-11 (ST-11, EPIC-04, v9.16), next due 2027-10-28 (two weeks before the key's 2027-11-11 expiry). The next key should be a service account key limited to one workspace, so it does not depend on one person's access (ST-24, v9.21) |
 | Supabase DB Connection | Not scheduled — see emergency trigger table | Rotate only on suspected breach |
 | Application X-API-Key | Annual (12 months) | Calendar schedule; last rotated 2026-08-04 (ST-06, BLG-SEC-27, v8.2), next due 2026-08-04 + 12 months |

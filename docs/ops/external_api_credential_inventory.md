@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.10
-**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — paper trading key pair added; main Alpaca key's purpose and scope corrected); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — Anthropic key purpose lists the live AI features); prior history retained — see prior entries in version control
+**Version:** 1.11
+**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — main Alpaca key rotated, next due 2028-01-01); prior — 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — paper trading key pair added; main Alpaca key's purpose and scope corrected); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -30,8 +30,8 @@ This document is the authoritative inventory of all external API credentials use
 | Cost tier | Free, while `ALPACA_DATA_FEED` is unset or `iex` (`alpaca_service.py`). `sip` needs a paid Alpaca data plan |
 | Storage location | Render environment variables: `APCA_API_KEY_ID` (key ID) and `APCA_API_SECRET_KEY` (secret) |
 | Rotation policy | `docs/ops/alpaca_key_rotation_policy.md` — every 12 months (decided 2026-12-30, Cybersecurity & Trust Lead) or on suspected compromise |
-| Last rotated | Unknown (pre-inventory baseline) |
-| Rotation due | 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
+| Last rotated | 2027-01-01 (ST-75, v9.23, `BLG-SEC-56`: new key on staging and production, old key revoked) |
+| Rotation due | 2028-01-01 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Notes | Secret is shown only once at generation in Alpaca dashboard. If secret is lost, generate a new key pair. |
 
 ---

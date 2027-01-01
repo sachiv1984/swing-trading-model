@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.17
-**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — paper trading key pair and edge shared secret added; Alpaca scope and Telegram storage corrected); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — entry 4: News API key retired, no code reads it); prior history retained — see prior entries in version control
+**Version:** 1.18
+**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — main Alpaca key rotated, next due 2028-01-01); prior — 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — paper trading key pair and edge shared secret added; Alpaca scope and Telegram storage corrected); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01: entry #4 updated)
 
 ---
@@ -32,8 +32,8 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 | Storage location | Render environment variables (staging and production services) |
 | Rotation cadence | Annual minimum (12 months), decided 2026-12-30 |
 | Rotation procedure | `docs/ops/alpaca_key_rotation_policy.md` |
-| Last rotation date | Unknown (pre-register baseline) |
-| Next rotation due | 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
+| Last rotation date | 2027-01-01 (ST-75, v9.23, `BLG-SEC-56`: new key on staging and production, old key revoked) |
+| Next rotation due | 2028-01-01 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Notes | Key ID is non-sensitive (public identifier). Secret (`APCA_API_SECRET_KEY`) is separate entry below. The paper trading key pair is separate: entry 9. |
 
 ---
@@ -49,8 +49,8 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 | Storage location | Render environment variables (staging and production services) |
 | Rotation cadence | Annual minimum (12 months), decided 2026-12-30 — rotate together with `APCA_API_KEY_ID` |
 | Rotation procedure | `docs/ops/alpaca_key_rotation_policy.md` |
-| Last rotation date | Unknown (pre-register baseline) |
-| Next rotation due | 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
+| Last rotation date | 2027-01-01 (ST-75, v9.23, `BLG-SEC-56`: new key on staging and production, old key revoked) |
+| Next rotation due | 2028-01-01 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Notes | Secret is shown only once at generation in the Alpaca dashboard. If lost, generate a new key pair. |
 
 ---
@@ -153,7 +153,7 @@ Retired 2026-12-29. No code reads `NEWS_API_KEY`: headlines come from Alpaca wit
 | Env var | `ALPACA_PAPER_API_KEY`, `ALPACA_PAPER_SECRET_KEY` |
 | Purpose | Paper (practice) orders and positions: `backend/services/alpaca_paper_sync_service.py` |
 | Scope | The Alpaca paper account only (`paper-api.alpaca.markets`): read positions, place orders. No real money |
-| Storage location | **Not set on Render** (told by the owner, 2027-01-01). Without the pair, paper tracking is off |
+| Storage location | **Not set on Render**, production or staging (told by the owner, 2027-01-01). Without the pair, paper tracking is off |
 | Rotation cadence | None while not set. Once set: annual minimum (12 months) |
 | Rotation procedure | `docs/ops/alpaca_key_rotation_policy.md`, with these variable names and the paper account's key page |
 | Last rotation date | Not applicable: not set |
