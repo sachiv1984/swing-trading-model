@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.16
-**Last Updated:** 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — entry 4: News API key retired, no code reads it); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — Alpha Vantage key: also a GitHub Actions secret; rotation check corrected); prior history retained — see prior entries in version control
+**Version:** 1.17
+**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — paper trading key pair and edge shared secret added; Alpaca scope and Telegram storage corrected); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — entry 4: News API key retired, no code reads it); prior history retained — see prior entries in version control
 **Cycle:** 2026-09-09__release-v9.3 (ST-27 — DEL-20260910-01: entry #4 updated)
 
 ---
@@ -27,14 +27,14 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 |-------|-------|
 | Key name | Alpaca API Key ID |
 | Env var | `APCA_API_KEY_ID` |
-| Purpose | Live and paper trading operations; real-time market data (prices, bars) |
-| Scope | Paper Trading or Live Trading (whichever is active) — read positions, place/cancel orders, stream prices |
+| Purpose | US prices (bars) and US news headlines |
+| Scope | Prices and news only: the code sends this key to `data.alpaca.markets` and nowhere else. An Alpaca key cannot be limited to that, so the key itself could also read and trade the account it belongs to |
 | Storage location | Render environment variables (staging and production services) |
 | Rotation cadence | Annual minimum (12 months), decided 2026-12-30 |
 | Rotation procedure | `docs/ops/alpaca_key_rotation_policy.md` |
 | Last rotation date | Unknown (pre-register baseline) |
 | Next rotation due | 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
-| Notes | Key ID is non-sensitive (public identifier). Secret (`APCA_API_SECRET_KEY`) is separate entry below. Uses Alpaca Paper Trading SDK naming convention. |
+| Notes | Key ID is non-sensitive (public identifier). Secret (`APCA_API_SECRET_KEY`) is separate entry below. The paper trading key pair is separate: entry 9. |
 
 ---
 
@@ -45,7 +45,7 @@ For rotation procedures, see: `docs/ops/api_key_rotation_policy.md`
 | Key name | Alpaca API Secret |
 | Env var | `APCA_API_SECRET_KEY` |
 | Purpose | Required alongside Alpaca API Key ID for all authenticated API calls |
-| Scope | Same as Alpaca API Key — full Paper/Live Trading access |
+| Scope | Same as the Alpaca API Key above |
 | Storage location | Render environment variables (staging and production services) |
 | Rotation cadence | Annual minimum (12 months), decided 2026-12-30 — rotate together with `APCA_API_KEY_ID` |
 | Rotation procedure | `docs/ops/alpaca_key_rotation_policy.md` |
@@ -121,9 +121,9 @@ Retired 2026-12-29. No code reads `NEWS_API_KEY`: headlines come from Alpaca wit
 | Env var | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
 | Purpose | Outbound-only alert and digest delivery (e.g. `POST /digest/si05/send`) via the Telegram Bot API |
 | Scope | Send-message capability to a single fixed chat (`TELEGRAM_CHAT_ID`); no inbound webhook is configured, no read/admin Telegram calls exist in this codebase |
-| Storage location | Render environment variables (staging and production services) |
+| Storage location | Render environment variables (staging and production services); GitHub Actions secrets of the same names, which the scheduled alerts use |
 | Rotation cadence | Annual minimum (12 months), aligned with other keys in this register |
-| Rotation procedure | Revoke and regenerate token via @BotFather → update `TELEGRAM_BOT_TOKEN` in Render → verify with a manual `POST /digest/si05/send` test send |
+| Rotation procedure | Revoke and regenerate token via @BotFather → update `TELEGRAM_BOT_TOKEN` in Render and in the GitHub Actions secret → verify with a manual `POST /digest/si05/send` test send |
 | Last rotation date | Unknown (pre-register baseline) |
 | Next rotation due | 12 months from last rotation |
 | Notes | Identified as a gap during the ST-17 system threat model review (BLG-OPS-71, EPIC-03, v6.8) — this credential was already in production use (`backend/config.py:57-58`) but had never been added to this register. Bot token scope reviewed as minimal-permission (send-only) in `docs/security/security_register.md`; BotFather-side configuration itself was noted there as unverified. |
@@ -145,7 +145,43 @@ Retired 2026-12-29. No code reads `NEWS_API_KEY`: headlines come from Alpaca wit
 
 ---
 
+### 9. Alpaca Paper Trading Key Pair (not in use)
+
+| Field | Value |
+|-------|-------|
+| Key name | Alpaca paper trading key ID and secret |
+| Env var | `ALPACA_PAPER_API_KEY`, `ALPACA_PAPER_SECRET_KEY` |
+| Purpose | Paper (practice) orders and positions: `backend/services/alpaca_paper_sync_service.py` |
+| Scope | The Alpaca paper account only (`paper-api.alpaca.markets`): read positions, place orders. No real money |
+| Storage location | **Not set on Render** (told by the owner, 2027-01-01). Without the pair, paper tracking is off |
+| Rotation cadence | None while not set. Once set: annual minimum (12 months) |
+| Rotation procedure | `docs/ops/alpaca_key_rotation_policy.md`, with these variable names and the paper account's key page |
+| Last rotation date | Not applicable: not set |
+| Next rotation due | Not applicable: not set |
+| Notes | If the pair is ever set, record the date here and in the documents under Rotation Tracking |
+
+---
+
+### 10. Edge Shared Secret
+
+| Field | Value |
+|-------|-------|
+| Key name | Edge shared secret |
+| Env var | `EDGE_SHARED_SECRET` |
+| Purpose | Proves a request reached the production API through the access layer (`X-Edge-Secret`) |
+| Scope | Any request to the production API, together with `X-API-Key`; not a user credential |
+| Storage location | Owner's password manager; Cloudflare Worker secret; GitHub Actions secret; Render production service |
+| Rotation cadence | Annual minimum (12 months), and with every `API_KEY` rotation |
+| Rotation procedure | `docs/operations/credential_policy.md` §2; `docs/ops/access_control_runbook.md` §3 Part B step 4 |
+| Last rotation date | 2026-12-21 (BLG-OPS-234) |
+| Next rotation due | 2027-12-21 |
+| Notes | In the credential policy since 2026-12-18; missing from this register until 2027-01-01 |
+
+---
+
 ## Rotation Tracking
+
+`tests/test_credential_register.py` fails when the backend reads a key, token or secret whose name is in no `Env var` row above.
 
 Update `last_rotated` above after every key rotation and commit with:
 `[GOVERNANCE] <key name> rotated YYYY-MM-DD`
