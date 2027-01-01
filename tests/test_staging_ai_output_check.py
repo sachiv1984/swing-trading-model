@@ -88,6 +88,20 @@ def test_ten_plans_and_every_result_counts(monkeypatch, capsys):
     assert "9 of 10 pass; the app withheld a section in 10" in capsys.readouterr().out
 
 
+def test_staging_is_compared_with_the_last_commit_that_deploys_it(monkeypatch):
+    """Run 53217929474 failed: main's newest commit had changed nothing that deploys."""
+    compared = []
+    monkeypatch.setenv("STAGING_API_URL", "https://staging")
+    monkeypatch.setenv("STAGING_API_KEY", "key")
+    monkeypatch.setenv("EXPECTED_COMMIT_SHA", "newest")
+    monkeypatch.setattr(check, "warm_up", lambda url: True)
+    monkeypatch.setattr(check, "check_host_is_staging_backend", lambda url, key: "")
+    monkeypatch.setattr(check, "latest_deploy_commit", {"newest": "last-deployed"}.get)
+    monkeypatch.setattr(check, "check_deployed_commit", lambda url, key, sha: compared.append(sha) or "stop here")
+    assert check.main() == 1
+    assert compared == ["last-deployed"]
+
+
 def test_it_starts_as_the_workflow_starts_it():
     """No packages installed, and not from the repository's folder."""
     run = subprocess.run([sys.executable, "-I", "-S", str(ROOT / "scripts/check_staging_ai_output.py")],

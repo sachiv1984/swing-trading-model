@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from api_warm_up import warm_up  # noqa: E402
-from staging_smoke_test import check_deployed_commit, check_host_is_staging_backend  # noqa: E402
+from staging_smoke_test import check_deployed_commit, check_host_is_staging_backend, latest_deploy_commit  # noqa: E402
 
 
 def _load_draft_check():
@@ -199,7 +199,7 @@ def main():
     problem = check_host_is_staging_backend(base_url, api_key)
     sha = os.environ.get("EXPECTED_COMMIT_SHA", "").strip()
     if not problem and sha:
-        problem = check_deployed_commit(base_url, api_key, sha)
+        problem = check_deployed_commit(base_url, api_key, latest_deploy_commit(sha))
     if problem:
         print(f"::error::{problem}")
         return 1
