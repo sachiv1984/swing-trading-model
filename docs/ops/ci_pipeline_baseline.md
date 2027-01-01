@@ -1,8 +1,8 @@
 **Owner:** QA & Testing Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.9
-**Last Updated:** 2026-12-29 (ST-57 to ST-62, ST-65, EPIC-04, v9.22 — new §13 pytest in three parts; §8.2 limits for every pull-request workflow); prior — 2026-12-29 (ST-62, ST-64, EPIC-06, v9.21 — new §12: where to read per-test timing, and duration-balanced Playwright shards); prior — 2026-12-23 (ST-21, BLG-OPS-211, EPIC-02, v9.21 — governance-only PR check on `main` recorded); prior history retained — see prior entries in version control
+**Version:** 1.10
+**Last Updated:** 2027-01-01 (ST-76 and ST-77, EPIC-05, v9.23 — §12: a Playwright shard stops after 10 failures; §13: Playwright runs once per commit); prior — 2026-12-29 (ST-57 to ST-62, ST-65, EPIC-04, v9.22 — new §13 pytest in three parts; §8.2 limits for every pull-request workflow); prior — 2026-12-29 (ST-62, ST-64, EPIC-06, v9.21 — new §12: where to read per-test timing, and duration-balanced Playwright shards); prior history retained — see prior entries in version control
 **Cycle:** 2026-05-29__release-v4.3 (ST-11 — BLG-QA-38)
 
 ---
@@ -419,6 +419,8 @@ All five required checks reported success: `verify_governance`, Pytest Phase A, 
 | 52490888351 (before) | 1938 | 176s | 222s (+26%) |
 | 52493666985 (before) | 1941 | 174s | 264s (+52%) |
 
+**Early stop (ST-76, v9.23, BLG-OPS-251).** A shard stops after 10 failed tests, each counted after its retry, and still fails. Its log then says "This shard stopped early after 10 failed tests": its remaining tests did not run, so the list of failures is not complete. Before this, one broken page made the suite take 19 minutes (run 52741730876).
+
 **Refresh:** when the slowest shard is more than 20% above the mean on recent `main` runs, run `measure <run ids> --write` and commit the updated durations.
 
 ## 13. Pytest in Three Parts, Fewer Duplicate Runs
@@ -435,7 +437,11 @@ All five required checks reported success: `verify_governance`, Pytest Phase A, 
 
 **Duplicate runs.** On a push to an `exec/` branch, four workflows (smoke, golden outputs, service coverage, integration) leave their suites to the pull request's run of the same commit. The push runs in full when there is no such run, including when the pull request has a conflict. `ci-tests.yml` does not do this: a new push to a pull request cancels the pull-request run before it, and each story needs a finished result for its own commit. A push that changed no code reports "Pytest Phase B (this push changed no code)", so it cannot stand in for the pull request's result.
 
-**Refresh:** when the slowest part is more than 20% above the mean, run `python3 scripts/pytest_parts.py measure <run ids> --write` and commit the file.
+**Waiting for a runner (ST-77, v9.23, BLG-OPS-255).** The free plan runs 20 jobs at once. One push to a pull request that changes the screens can start up to 58 pull-request jobs, and the push to an `exec/` branch started its own copy of some suites besides; the largest was Playwright's 12 jobs. A push now leaves those 12 to the pull request's run of the same commit, as the four suites above do. Playwright has no concurrency group, so that run is never cancelled. One small job on the push waits for that run and takes its result, so the push's run never shows `success` for tests that did not run.
+
+**Part times (ST-77).** GitHub's runners come in two speeds: over 9 runs, a part took about 0.75 or about 1.15 times its own average, whichever part it was. So `measure --write` now corrects each part for its runner's speed, and takes each file's time from the newest run. Refreshed on 2027-01-01, which puts the three parts at 121s each. One slow runner beside two fast ones can still put the slowest part about 30% above the mean with a balanced split.
+
+**Refresh:** when the same part is more than 20% above the mean on several runs, run `python3 scripts/pytest_parts.py measure <run ids> --write` with about six runs, the newest included, and commit the file.
 
 | Run | Phase B test step | Whole workflow |
 |---|---|---|
@@ -448,6 +454,7 @@ All five required checks reported success: `verify_governance`, Pytest Phase A, 
 
 | Version | Date | Author | Change |
 |---------|------|--------|--------|
+| 1.10 | 2027-01-01 | Sprint Execution Engine | ST-76 and ST-77 (EPIC-05, v9.23, BLG-OPS-251, BLG-OPS-255) — §12: a Playwright shard stops after 10 failed tests and its log says so; §13: Playwright runs once per commit, part times refreshed |
 | 1.9 | 2026-12-29 | Sprint Execution Engine | ST-57 to ST-62 and ST-65 (EPIC-04, v9.22, BLG-OPS-245, BLG-OPS-248, BLG-OPS-250, BLG-GOV-447) — §8.2: a limit for every pull-request workflow; §8.3: the closure review runs a script; new §13: pytest in three parts, fewer duplicate runs; Document History renumbered §13→§14 |
 | 1.8 | 2026-12-29 | Sprint Execution Engine | ST-62 and ST-64 (EPIC-06, v9.21, BLG-QA-241, BLG-QA-243) — new §12: `--durations=25` on every CI pytest command, duration-balanced Playwright shards and the command that measures them; Document History renumbered §12→§13 |
 | 1.7 | 2026-12-23 | Sprint Execution Engine | ST-21 (EPIC-02, v9.21, BLG-OPS-211) — new §11: PR #2144 confirms that governance-only PRs skip the code-test suites; Document History renumbered §11→§12 |

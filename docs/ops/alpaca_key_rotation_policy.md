@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead; the procedure names the variables the code reads); prior — 2026-04-30
+**Version:** 1.2
+**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — key rotated, next due 2028-01-01; a price on screen does not prove the new key); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead; the procedure names the variables the code reads); prior — 2026-04-30; prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -19,7 +19,7 @@ This document defines the mandatory rotation schedule and procedure for the Alpa
 
 | Trigger | Action Required |
 |---------|----------------|
-| Routine rotation | Every **12 months**; next due 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
+| Routine rotation | Every **12 months**; last 2027-01-01, next due 2028-01-01 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Suspected compromise | Immediate rotation — within 1 hour of detection |
 | Team member offboarding | Rotate within 24 hours if the individual had access to key material |
 | Render environment breach | Rotate within 1 hour |
@@ -61,7 +61,7 @@ The rotation date must be recorded in the **External API Credential Inventory** 
 
 1. Wait for the Render redeploy to complete (typically 2–3 minutes)
 2. Confirm the health endpoint responds: `GET /health/detailed`
-3. Confirm Alpaca data is flowing: check a live price via the positions page or `GET /positions`
+3. Confirm Alpaca data is flowing: open Research for a US ticker and see news headlines, which come only from Alpaca. A price on screen is not proof, because US prices switch to Yahoo Finance when Alpaca fails. `api_call_log` shows the calls (`alpaca_news`, `alpaca_data`)
 4. If any errors appear referencing `APCA_API_KEY_ID` or authentication: do not proceed to Step 4 — diagnose first
 
 ### Step 4 — Revoke the old key

@@ -12,7 +12,9 @@ scripts/playwright_shards.py).
 
     python3 scripts/pytest_parts.py measure RUN_ID [RUN_ID ...] [--write]
         Read finished ci-tests.yml runs through `gh` and print each part's tests
-        and test time. --write also refreshes tests/part-durations.json.
+        and test time. --write also refreshes tests/part-durations.json, from the
+        newest run, corrected for the speed of each part's runner. Give it about
+        six runs: the older ones show which runners were slow.
 
 A file missing from part-durations.json gets the median duration, so a new test
 file always runs. Refresh the file when the slowest part drifts past 20% of the
@@ -75,6 +77,24 @@ def measure(run_id: str) -> dict[str, dict]:
         return dict(sorted(zip(parts, map(parse_log, logs))))
 
 
+def without_runner_speed(jobs: list[dict[str, float]]) -> list[dict[str, float]]:
+    """Each job's seconds per file, divided by how slow its runner was. GitHub's
+    runners differ by up to half, so raw times make a part look long when only
+    its runner was slow. A runner's speed is its job's time against the average
+    time of the same files on every job; each pass sharpens both."""
+    speeds = [1.0] * len(jobs)
+    for _ in range(30):
+        seen: dict[str, list[float]] = {}
+        for speed, files in zip(speeds, jobs):
+            for name, seconds in files.items():
+                seen.setdefault(name, []).append(seconds / speed)
+        usual = {name: statistics.mean(v) for name, v in seen.items()}
+        speeds = [(sum(files.values()) / (sum(usual[f] for f in files) or 1)) or 1.0 for files in jobs]
+        average = statistics.mean(speeds)
+        speeds = [s / average for s in speeds]
+    return [{name: seconds / speed for name, seconds in files.items()} for speed, files in zip(speeds, jobs)]
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Split the backend test suite into parallel parts")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -93,17 +113,19 @@ def main(argv: list[str]) -> int:
         print("\n".join(f"tests/{f}" for f in assign(test_files(), durations, total)[current - 1]))
         return 0
 
-    seen: dict[str, list[float]] = {}
-    for run_id in args.run_id:
-        parts = measure(run_id)
+    with ThreadPoolExecutor(4) as pool:
+        measured = list(pool.map(measure, args.run_id))
+    for run_id, parts in zip(args.run_id, measured):
         print(f"run {run_id}: {sum(p['tests'] for p in parts.values())} tests; "
               + "; ".join(f"{n}: {p['tests']} tests, {sum(p['files'].values()):.0f}s" for n, p in parts.items()))
-        for part in parts.values():
-            for name, seconds in part["files"].items():
-                seen.setdefault(name, []).append(seconds)
     if args.write:
         known = set(test_files())
-        data = {f: round(statistics.mean(v), 2) for f, v in sorted(seen.items()) if f in known}
+        # Oldest first, so that the newest run that has a file sets its time.
+        oldest_first = [parts for _, parts in sorted(zip(map(int, args.run_id), measured), key=lambda pair: pair[0])]
+        newest: dict[str, float] = {}
+        for files in without_runner_speed([p["files"] for parts in oldest_first for p in parts.values() if p["files"]]):
+            newest.update(files)
+        data = {f: round(v, 2) for f, v in sorted(newest.items()) if f in known}
         DURATIONS_PATH.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         print(f"wrote {len(data)} files to {DURATIONS_PATH.relative_to(REPO_ROOT)}")
     return 0

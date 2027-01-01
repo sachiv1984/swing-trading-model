@@ -1,0 +1,58 @@
+{
+  "agent": "money-rules-checker",
+  "agent_version": "0ab05dd1e982",
+  "agent_id": "a42c90bee7983bf85",
+  "session_id": "bf987abc-2511-4a0b-b1f1-57adf984aa7b",
+  "subject": "EPIC-05",
+  "head_sha": "046890405c4b49ee31be7cf2646ce4fb1d7528ab",
+  "verdict": "Changes Requested",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "ST-72 still passes advice to lower a stop that names the new price or ATR distance after 'lower than your entry/current price'; main withheld it (strategy_rules.md 13.2)",
+      "where": "backend/services/trading_change_check.py:_THAN_A_FACT and _LOWER_THAN_A_FACT_RE",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F2",
+      "title": "The fix newly withholds plain facts, such as 'higher than your entry after 10 days, when the trailing stop starts to apply'",
+      "where": "backend/services/trading_change_check.py:_THAN_A_FACT and _JOINED_CHANGE",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F3",
+      "title": "The stop-breach review exemption passes joined advice, such as 'Please review the stop breach and immediately tighten the stop' (main passed it too)",
+      "where": "backend/services/trading_change_check.py:_BREACH_REVIEW",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F4",
+      "title": "The in-grace stop check still accepts answers about a held position, such as 'not enforced for positions held in the grace period', so the app note is missing",
+      "where": "backend/services/ai_service.py:_HELD_IN_GRACE_RE",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Read the backend, scripts and test diff f66841af2..head, and the ai_service.py, plan_draft_check.py, trading_change_check.py and warm-up script diffs against origin/main",
+    "Read both earlier review records, the ST-72 to ST-74 acceptance criteria, the addendum, the Acceptance Criteria Corrections (none for these stories) and the delegation log",
+    "Ran 10 affected test files at head with a stub database: 1695 passed",
+    "Ran about 150 of my own sentences through the trading-change check from origin/main, f66841af2 and head: the reported F1 sentences are fixed; many stop-lowering sentences withheld on main still pass; some plain facts are newly withheld",
+    "Confirmed two of the passing advice sentences through parameter_change_failures and journal_summary_language_failures: no failure returned",
+    "Ran about 40 answers through the old and new _HELD_IN_GRACE_RE, and two through _missing_stop_time_notes: the reported forms are fixed, others still accepted; the ruled wording is accepted",
+    "Confirmed the boundary-sample script holds the same grace pattern as ai_service.py",
+    "Timed the new patterns on 3,600 to 6,500 character inputs: 0.9 s at worst",
+    "Worked one US and one UK example (UK quoted in pence) by hand against calculate_initial_stop, _stop_breach and the grace labels at days 2 and 10: all match",
+    "Compared with strategy_rules.md sections 5, 6.2, 6.3 and 13.2: section 13.2 is not met for the sentences in finding 1",
+    "Relied on the earlier record for files unchanged since f66841af2: the detailed probes of plan_draft_check.py and the tests of api_warm_up.py, check_market_data_volume.py and check_post_grace_stop_health.py; not re-run, except tests/test_plan_draft_check.py"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 659645,
+  "tokens_out": 17004,
+  "started": "2027-01-01T22:21:54.433Z",
+  "finished": "2027-01-01T22:43:12.474Z",
+  "seconds": 1278
+}

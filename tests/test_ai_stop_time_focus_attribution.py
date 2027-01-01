@@ -24,7 +24,7 @@ _POSITIONS = [
      "pnl": 40.0, "risk_off_exit": False,
      "stop_calculated_at": datetime(2026, 10, 12, 21, 5, tzinfo=timezone.utc)},
     {"ticker": "VOD.L", "market": "UK", "current_price": 70.0, "current_stop": 66.0,
-     "pnl": 5.0, "risk_off_exit": False, "stop_calculated_at": None},
+     "pnl": 5.0, "holding_days": 14, "risk_off_exit": False, "stop_calculated_at": None},
 ]
 _MU = {"ticker": "MU", "market": "US", "current_price": 100.0, "current_stop": 95.0, "pnl": 1.0,
        "risk_off_exit": False, "stop_calculated_at": datetime(2026, 10, 20, 21, 5, tzinfo=timezone.utc)}

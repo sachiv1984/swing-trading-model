@@ -41,8 +41,8 @@ Wake-up (ST-21, BLG-OPS-227, v9.20): production runs on Render's free plan,
 which sleeps after 15 idle minutes. The 60 s positions read timed out on a
 sleeping instance (runs 50853025307, 2026-12-21). Following the wake-up rule
 in docs/ops/render_free_plan_decision_2026-12-22.md, the check first calls
-GET /health, up to 3 attempts of 60 s, retrying a timeout, a connection error
-or a 502/503/504 from Render's proxy (scripts/api_warm_up.py).
+GET /health, up to 3 attempts of 60 s, retrying a timeout, a connection error,
+a 429, or a 502/503/504 from Render's proxy (scripts/api_warm_up.py).
 
 Input: --fixture <json file>, or --api-url/--api-key (GET {api_url}/positions).
 Accepts either a bare array or {"data": [...]}.

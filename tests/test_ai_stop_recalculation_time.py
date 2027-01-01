@@ -9,7 +9,7 @@ with the model call mocked: the prompt the model receives contains the
 time next to the stop, and the instruction.
 """
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -55,14 +55,14 @@ def test_briefing_context_carries_stop_recalculation_time(_db):
     context = sent["messages"][0]["content"]
     assert "trailing stop $95.00 (stop last recalculated 2026-10-07 21:05 UTC)" in context
     # The breach line for WDC (price below stop, in grace) still carries the time.
-    assert "trailing stop $51.00 (stop not recalculated since entry)" in context
+    assert "trailing stop $51.00 (initial stop, held during the grace period (Day 4 of 10))" in context
     assert "state when that stop was last recalculated" in sent["system"]
 
 
 def test_chat_context_carries_stop_recalculation_time(_db):
     sent = _capture("ai_chat", "Where is my MU stop?", body="ok")
     assert "stop $95.00 (stop last recalculated 2026-10-07 21:05 UTC)" in sent["system"]
-    assert "stop $51.00 (stop not recalculated since entry)" in sent["system"]
+    assert "stop $51.00 (initial stop, held during the grace period (Day 4 of 10))" in sent["system"]
     assert "state when that stop was last recalculated" in sent["system"]
 
 
@@ -98,5 +98,83 @@ def test_stop_time_date_uses_the_utc_date():
 def test_prompt_versions_bumped_for_st08():
     from services import ai_service
     # Briefing v1.3 was ST-02/ST-03 (v9.12) and chat v1.2 ST-19 (v9.13); both bumped by ST-39 (v9.18).
-    assert ai_service.BRIEFING_PROMPT_VERSION == "v1.6"  # ST-79 (v9.22) bump: native $ for US
-    assert ai_service.CHAT_PROMPT_VERSION == "v1.6"  # ST-79 (v9.22) bump
+    assert ai_service.BRIEFING_PROMPT_VERSION == "v1.7"  # ST-74 (v9.23) bump
+    assert ai_service.CHAT_PROMPT_VERSION == "v1.7"  # ST-74 (v9.23) bump
+
+
+# ─── A stop in grace is held by rule (ST-74, BLG-AI-56, v9.23) ─────────────
+
+_HELD = "initial stop, held during the grace period"
+
+
+def _held(ticker, market, days, **extra):
+    """A position entered `days` calendar days ago whose stop was never recalculated."""
+    return {"ticker": ticker, "market": market, "current_price": 50.0, "current_stop": 45.0, "pnl_pct": 1.0, "pnl": 10.0,
+            "risk_off_exit": False, "stop_calculated_at": None,
+            "entry_date": (date.today() - timedelta(days=days)).isoformat(), **extra}
+
+
+@pytest.mark.parametrize("ticker,market,symbol", [("CSCO", "US", "$"), ("BARC.L", "UK", "£")])
+@pytest.mark.parametrize("days,label", [
+    (0, f"{_HELD} (Day 1 of 10)"),
+    (2, f"{_HELD} (Day 3 of 10)"),
+    (9, f"{_HELD} (Day 10 of 10)"),
+    (10, "stop not recalculated since entry"),
+])
+def test_both_contexts_and_the_note_by_day(_db, ticker, market, symbol, days, label):
+    from services.ai_service import _missing_stop_time_notes
+    position = _held(ticker, market, days)
+    _db.get_positions.return_value = [position]
+    assert f"trailing stop {symbol}45.00 ({label})" in _capture("generate_daily_briefing")["messages"][0]["content"]
+    assert f"stop {symbol}45.00 ({label})" in _capture("ai_chat", "How is it?", body="ok")["system"]
+    notes, outcome = _missing_stop_time_notes(f"{ticker} is above its stop.", [position], "POST /ai/chat", "response", "v1.7")
+    expected = f"{ticker}'s stop is its {label}." if days < 10 else f"{ticker} {label}."
+    assert ([n["text"] for n in notes], outcome) == ([expected], "appended")
+    # An answer that already says it gets no note.
+    assert _missing_stop_time_notes(expected, [position], "POST /ai/chat", "response", "v1.7") == ([], None)
+
+
+@pytest.mark.parametrize("text,missing", [
+    ("CSCO's initial stop is held during its grace period.", False),
+    ("CSCO is in its grace period, so its stop is held through the grace period at $45.00.", False),
+    ("CSCO's stop has not been recalculated since entry.", True),   # reads as overdue
+    ("CSCO is below its stop, with 7 days of grace left.", True),
+    ("CSCO trades below its initial stop of $42.50, but it is in its grace period.", True),
+    ("CSCO is being held in the grace period and its stop is $42.50.", True),
+    ("CSCO's initial stop of $42.50 is held during the grace period.", False),
+    ("CSCO's stop is not enforced and the position is held in grace.", True),
+    ("The stop on CSCO is $42.50 and CSCO stays held through grace.", True),
+    ("CSCO's stop is not held during the grace period.", True),
+    ("CSCO is below its stop but is held in the grace period.", True),
+    ("CSCO is below its stop, which is not enforced for positions held in the grace period.", True),
+    ("CSCO hit its stop, yet it stays held through grace.", True),
+    ("CSCO's stop was hit, yet the shares are held in the grace period.", True),
+    ("CSCO is below its stop; it is held under the grace period.", True),
+    ("CSCO's stop isn\u2019t currently held in the grace period.", True),
+    ("CSCO's stop is not enforced on a position held during the grace period.", True),
+    ("CSCO's stop is not currently held during the grace period.", True),
+    ("CSCO is below its stop; the position is held under the grace period.", True),
+    ("The stop for this position is held during the grace period at CSCO.", False),
+])
+def test_which_answers_say_the_stop_is_held(text, missing):
+    from services.ai_service import _missing_stop_time_notes
+    _, outcome = _missing_stop_time_notes(text, [_held("CSCO", "US", 2)], "POST /ai/chat", "response", "v1.7")
+    assert outcome == ("appended" if missing else None)
+
+
+def test_the_held_wording_does_not_stand_in_for_a_missing_time_after_grace():
+    from services.ai_service import _missing_stop_time_notes
+    notes, _ = _missing_stop_time_notes("CSCO's stop is its initial stop, held during the grace period.",
+                                        [_held("CSCO", "US", 12)], "POST /ai/chat", "response", "v1.7")
+    assert [n["text"] for n in notes] == ["CSCO stop not recalculated since entry."]
+
+
+def test_no_day_is_given_when_the_entry_date_is_unknown():
+    from services.ai_service import _stop_recalculated_label
+    assert _stop_recalculated_label({"stop_calculated_at": None}) == _HELD
+
+
+def test_a_stop_recalculated_in_grace_keeps_its_time():
+    from services.ai_service import _stop_recalculated_label
+    position = _held("CSCO", "US", 2, stop_calculated_at="2026-12-30T21:05:00Z")
+    assert _stop_recalculated_label(position) == "stop last recalculated 2026-12-30 21:05 UTC"

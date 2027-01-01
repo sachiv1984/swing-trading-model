@@ -104,7 +104,69 @@ on:
       - 'package-lock.json'
 
 jobs:
+  changes:
+    # ST-77 (BLG-OPS-255, EPIC-05, v9.23): a push to exec/** and its pull request
+    # each ran these 12 jobs for the same commit, on a plan that runs 20 at once,
+    # so other workflows waited for a runner. The push now leaves them to the pull
+    # request's run when there is one. No concurrency group here: cancelling the
+    # pull request's run would leave a commit with no finished result.
+    name: Detect code changes (ST-31)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      duplicate: ${{ steps.detect.outputs.duplicate }}
+    steps:
+      - name: Checkout the detector only
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/actions/detect-code-changes
+            scripts/ci_code_changes.py
+          sparse-checkout-cone-mode: false
+      - id: detect
+        uses: ./.github/actions/detect-code-changes
+
+  pull-request-result:
+    # A run whose jobs are all skipped concludes "success". This job gives the
+    # push the pull request's result instead, so a reader of the push's run
+    # (execution_prompt.md step 4c) never takes an empty run for a pass.
+    name: Result of the pull request's run
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.duplicate == 'true' }}
+    runs-on: ubuntu-latest
+    # The run it waits for can take 40 minutes, and waits for runners first.
+    timeout-minutes: 125
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for the pull request's run of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/playwright.yml/runs?event=pull_request&head_sha=${{ github.sha }}
+          POLL_SECONDS: 30
+          WAIT_SECONDS: 7200
+        run: |
+          while [ "$SECONDS" -lt "$WAIT_SECONDS" ]; do
+            # A failed read is tried again until the wait ends.
+            run=$(gh api "$RUNS" --jq '.workflow_runs[0] | "\(.status) \(.conclusion) \(.html_url)"') || run=""
+            read -r status conclusion url <<< "$run"
+            if [ "$status" = "completed" ]; then
+              echo "$conclusion: $url"
+              [ "$conclusion" = "success" ]
+              exit
+            fi
+            sleep "$POLL_SECONDS"
+          done
+          echo "::error::Not finished: the pull request's run had no result after $WAIT_SECONDS seconds. This is not a test failure. Read that run: $url"
+          exit 1
+
   build-e2e-bundle:
+    needs: changes
+    # Runs if detection failed or could not tell.
+    if: ${{ !cancelled() && needs.changes.outputs.duplicate != 'true' }}
     name: Build E2E bundle (once per run)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -135,10 +197,10 @@ jobs:
           retention-days: 7
 
   playwright-e2e:
-    needs: build-e2e-bundle
+    needs: [changes, build-e2e-bundle]
     # Runs when the build failed too, so the download step fails this job
     # instead of the job being skipped (a skipped job passes a required check).
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.changes.outputs.duplicate != 'true' }}
     name: Playwright E2E Acceptance Tests (${{ matrix.shardIndex }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -226,7 +288,16 @@ jobs:
           # its own line so that a script failure fails the step; an empty list
           # would run the whole suite.
           files=$(python3 scripts/playwright_shards.py files ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
-          npx playwright test $files
+          # Stop after 10 failed tests (each after its retry): one broken page made
+          # the suite take 19 minutes (run 52741730876; ST-76, BLG-OPS-251, v9.23).
+          # pipefail keeps Playwright's exit code through tee.
+          set -o pipefail
+          code=0
+          npx playwright test --max-failures=10 $files 2>&1 | tee "$RUNNER_TEMP/shard.log" || code=$?
+          if grep -q "Testing stopped early after" "$RUNNER_TEMP/shard.log"; then
+            echo "::error::This shard stopped early after 10 failed tests. Its remaining tests did not run, so more may fail. Fix these first."
+          fi
+          exit "$code"
         env:
           CI: true
           # Serves the prebuilt bundle. Build-time env (REACT_APP_*) belongs in
@@ -258,10 +329,11 @@ jobs:
     # ST-54 (EPIC-06, v9.21, BLG-QA-291): compares every response the shards
     # mocked with openapi.yaml. Known mismatches, each with a backlog item, are in
     # tests/e2e/fixtures/mock-schema-known-mismatches.json.
-    needs: playwright-e2e
+    needs: [changes, playwright-e2e]
     # Runs when a shard failed too: a skipped job passes a required check.
-    if: ${{ !cancelled() }}
-    name: Playwright Mock vs OpenAPI Schema Check
+    if: ${{ !cancelled() && needs.changes.outputs.duplicate != 'true' }}
+    # Another name for a skipped duplicate: a skipped job passes a required check.
+    name: ${{ needs.changes.outputs.duplicate == 'true' && 'Playwright Mock vs OpenAPI Schema Check (left to the pull request)' || 'Playwright Mock vs OpenAPI Schema Check' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -290,11 +362,12 @@ jobs:
         run: python3 scripts/check_e2e_mock_schemas.py e2e-logs/*/mocks.jsonl
 
   playwright-visual:
-    needs: build-e2e-bundle
+    needs: [changes, build-e2e-bundle]
     # Runs when the build failed too, so the download step fails this job
     # instead of the job being skipped (a skipped job passes a required check).
-    if: ${{ !cancelled() }}
-    name: Playwright Visual Snapshots
+    if: ${{ !cancelled() && needs.changes.outputs.duplicate != 'true' }}
+    # Another name for a skipped duplicate: a skipped job passes a required check.
+    name: ${{ needs.changes.outputs.duplicate == 'true' && 'Playwright Visual Snapshots (left to the pull request)' || 'Playwright Visual Snapshots' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -388,10 +461,10 @@ jobs:
           retention-days: 7
 
   playwright-visual-regression:
-    needs: build-e2e-bundle
+    needs: [changes, build-e2e-bundle]
     # Runs when the build failed too, so the download step fails this job
     # instead of the job being skipped (a skipped job passes a required check).
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.changes.outputs.duplicate != 'true' }}
     name: Playwright Visual Regression Baselines (pixel-level, advisory)
     runs-on: ubuntu-latest
     timeout-minutes: 20

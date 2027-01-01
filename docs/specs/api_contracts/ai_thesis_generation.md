@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.5.0
-**Last Updated:** 2026-12-30 (ST-82, EPIC-06, v9.22, BLG-AI-54 — §13 review recorded; the §13.2 trading-change check runs on each section); prior — 2026-12-30 (ST-81, EPIC-06, v9.22, BLG-AI-53 — each drafted section is checked; `withheld_fields` added); prior — 2026-12-29 (BLG-BE-256, v9.21 — JSON format enforced by the API; regime and R-target only as sent; unreadable replies logged and costed); prior history retained — see prior entries in version control
+**Version:** 2.6.0
+**Last Updated:** 2027-01-01 (ST-73, EPIC-05, v9.23, BLG-AI-53 — draft check widened to the six sentences ruled on 2026-12-31); prior — 2026-12-30 (ST-82, EPIC-06, v9.22, BLG-AI-54 — §13 review recorded; the §13.2 trading-change check runs on each section); prior — 2026-12-30 (ST-81, EPIC-06, v9.22, BLG-AI-53 — each drafted section is checked; `withheld_fields` added); prior history retained — see prior entries in version control
 **Shipped:** v4.0 — ST-12, EPIC-03, cycle 2026-05-22__release-v4.0
 **Supersedes:** docs/specs/api_contracts/gemini_thesis_generation.md v2.0.0 (renamed in v4.2 ST-08; the superseded file was deleted in v9.14 ST-22)
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
@@ -168,8 +168,8 @@ Code (`backend/services/plan_draft_check.py`, and for `trading_change` the check
 
 | Category | Fails | Passes |
 |----------|-------|--------|
-| `entry_level` | A sentence about the entry that calls it a breakout, support or resistance level: "this level initiates the breakout move", "entry at support" | "Entry is planned at $250.0", "a Breakout setup with a planned entry at $250.0", "not a breakout level" |
-| `closing_rule` | A sentence about the stop that depends on a closing price: "if price closes below the stop", "on a daily close below $235.0" | "Exit at the $235.0 stop", "Close the position at the stop" |
+| `entry_level` | A sentence about the entry that calls it a breakout, support or resistance level: "this level initiates the breakout move", "entry at support"; from v2.6.0 also "the designated breakout entry price", "triggering the breakout signal", "where the trader expects the breakout to initiate", and "This is the breakout level" straight after a sentence about the entry | "Entry is planned at $250.0", "a Breakout setup with a planned entry at $250.0", "not a breakout level" |
+| `closing_rule` | A sentence about the stop that depends on a closing price: "if price closes below the stop", "on a daily close below $235.0"; from v2.6.0 also "a close or move to this level" after a sentence about the stop | "Exit at the $235.0 stop", "Close the position at the stop" |
 | `trading_change` | *(v2.5.0, ST-82)* Wording that suggests changing stops, sizing or setups (`strategy_rules.md` §13.2; `ai_endpoints.md` `POST /ai/daily-briefing` check 4): "the stop could be widened" | "the stop is $235.0", "the stop should not be moved" |
 
 - If a section fails, the model is called once more with the same request. Only the failing sections are taken from the second reply.
@@ -231,6 +231,7 @@ When the Anthropic API key is absent, the API call fails, the reply can't be rea
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 2.6.0 | 2027-01-01 | ST-73 (EPIC-05, v9.23, BLG-AI-53; ruling 2026-12-31): the draft check also fails the six kinds of sentence that passed it in 6 of 10 staging drafts. No prompt, schema or `openapi.yaml` change. |
 | 2.5.0 | 2026-12-30 | ST-82 (EPIC-06, v9.22, BLG-AI-54; ruling `DEL-20261230-03`): the endpoint has its own §13 review. The draft check also fails wording that suggests changing stops, sizing or setups (`trading_change`). Prompt v3.3. No schema or `openapi.yaml` change. |
 | 2.4.0 | 2026-12-30 | ST-81 (EPIC-06, v9.22, BLG-AI-53): a drafted section that calls the planned entry a breakout, support or resistance level, or adds a closing-price rule to the stop, is asked for once more, then withheld and named in the new `withheld_fields`. Prompt v3.2 gives examples. |
 | 2.3.0 | 2026-12-29 | BLG-BE-256 (hotfix, v9.21): the API enforces the reply's JSON format; `regime_context_at_entry` is `null` unless the request gives a regime; `r_target` is the request's own; missing parameters are sent as "not set"; prices carry the plan's currency; unreadable replies are logged and costed. Prompt v3.1. |

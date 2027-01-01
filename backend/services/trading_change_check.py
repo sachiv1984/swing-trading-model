@@ -22,8 +22,9 @@ The forms are a list of known phrasings, not a complete set. The expected
 result of a sentence is its label in tests/fixtures/ai_output_sentences.json.
 Rulings: ESC-EXEC-20261027-03 (A), ESC-EXEC-20261030-02, ESC-EXEC-20261105-01
 (A''), ESC-EXEC-20261221-02 (A''') with two clarifications, BLG-AI-50
-(2026-12-24), ESC-EXEC-20261120-01 (negated and declined changes) and
-DEL-20261223-06 (this rebuild).
+(2026-12-24), ESC-EXEC-20261120-01 (negated and declined changes),
+DEL-20261223-06 (this rebuild) and DEL-20270101-01 (openings, recommended and
+"should be higher" forms; BLG-AI-55).
 """
 import re
 from bisect import bisect_left
@@ -384,6 +385,87 @@ _IMPERATIVE_FORM_RE = re.compile(
     _I | re.DOTALL)
 _ITEM_CUT_RE = re.compile(rf"\s*cut\b(?!\s+{_NOT_AN_OBJECT}\b){_gap(40)}\b{SUBJECT}\b", _I | re.DOTALL)
 
+# ─── Plain advice with an opening, a recommendation or a comparative (BLG-AI-55) ─
+# "Please tighten your stop.", "To protect gains, tighten your stop.", "NVDA:
+# tighten the stop." The change must act on the subject itself ("Please review
+# WDC as its stop is breached" and "NVDA: move above the stop" pass). "cut" and
+# "lower" read the same in the past tense or as adjectives ("After the loss,
+# lower stops led to fewer exits"), so they need "your", "the" or similar,
+# unless "please", a ticker label or "To ...," comes before them.
+_A_NOUN = r"(?:shows?|showed|found|finds?|says?|suggests?|indicates?|confirm(?:s|ed)|came|led|helped|made|left|meant)"
+_TO_IT = (r"(?:(?!(?:above|below|past|near|through|to|towards?|from|at|over|under|beyond|against|beneath"
+          r"|as|because|since|if|when|whose|which|where|while|with|and|or|but|after|before|until|now|once|given|for|is|are|was"
+          r"|were|has|had|have)\b)"
+          r"[\w'&-]+(?:\.[A-Z]+)?\s+){0,3}?")
+# "Review the stop breach" is a rule-based prompt (BLG-AI-50), unless an
+# instruction to change something is joined to it ("... and use a tighter stop",
+# "... by tightening the stop"). "cut the loss", "exit, reducing exposure" and
+# "as the nightly run raised the stop" are not such instructions.
+_BREACH_REVIEW = (rf"revi(?:ew|sit)\s+{_TO_IT}{SUBJECT}\s+breach(?:es)?\b"
+                  r"(?!.*(?:(?:\b(?:and|or|then|so)|[,:\u2013\u2014]|\s-)\s*(?:(?:and|then|so|also|please|immediately|perhaps|maybe|you|should|must|could|to)\s+){0,4}"
+                  rf"(?:(?!revi(?:ew|sit)\b|(?:cut|lower)\b){_ANY_IMPERATIVE}\b"
+                  rf"|(?:cut|lower)\s+(?:it\b|{_DETERMINER}\s+{_TO_IT}{SUBJECT}\b)"
+                  rf"|give\s+(?:it|the|your)\b|{_USE}\s+(?:a\s+|the\s+)?{COMPARATIVE}\b|set\s+(?:a\s+|the\s+)?{COMPARATIVE}\b"
+                  r"|(?:your|the)\s+(?:position\s+siz|sizing|setup))"
+                  rf"|\b(?:by|consider)\s+{_GERUND}\b))")
+_OPENED_CHANGE = (
+    rf"(?!{_BREACH_REVIEW})"
+    rf"(?:(?:{_IMPERATIVE_BARE}|{_IMPERATIVE_SIZE})\b(?!\s+(?:{_NOT_AN_OBJECT}|{_A_NOUN})\b)\s+{_TO_IT}{SUBJECT}\b"
+    rf"|(?:cut|lower|trail|double|scale\s+(?:down|up|back))\s+{_DETERMINER}\s+(?:[\w'&-]+(?:\.[A-Z]+)?\s+){{0,2}}?{SUBJECT}\b"
+    rf"|(?:{_USE}|set)\s+(?:(?:a|an|the|your)\s+)?(?:(?:much|slightly)\s+)?{_SMALLER})")
+_BARE_CHANGE = (rf"(?:cut|lower|trail|double)\s+{_TO_IT}{SUBJECT}\b"
+                r"(?=\s*(?:[.,;:!?)]|$)|\s+(?:to|by|for|on|before|if|until|now|further)\b)")
+_POLITE_FORM_RE = re.compile(rf"\b(?:please|kindly)\s+(?:{_OPENED_CHANGE}|{_BARE_CHANGE})", _I)
+_TICKER = r"(?-i:[A-Z][A-Z0-9]{0,5}(?:\.[A-Z]{1,2})?)(?:\s*\([A-Z]{2}\))?"
+_TICKER_LABEL_RE = re.compile(rf"\s*{_TICKER}(?:\s*(?:,|&|\band\b)\s*{_TICKER}){{0,4}}\s*(?::|[\u2014\u2013]|\s-(?=\s))\s*", _I)
+# "To protect gains,", "If NVDA falls,". It ends at the first comma, or at a
+# later one while only its own continuations come between ("With volatility
+# rising, and earnings near, ..."). "To manage risk, the rules set a stop, reduce
+# position size" has the rules as its subject.
+_INTRO_RE = re.compile(r"\s*(?:(?:in\s+order\s+)?to|with|given|after|since|as|because|considering|due\s+to|based\s+on"
+                       r"|if|when|whenever|once|while|until|unless|before|ahead\s+of|during|by|for|overall|in|at|on"
+                       r"|today|now|first|then|next|finally|so|therefore)\b", _I)
+_PURPOSE_RE = re.compile(r"\s*(?:in\s+order\s+)?to\b", _I)
+_INTRO_REACH = 160
+_OPENED_FORM_RE = re.compile(_OPENED_CHANGE, _I)
+_BARE_FORM_RE = re.compile(_BARE_CHANGE, _I)
+_COMMA_RE = re.compile(r",\s+")
+_INTRO_GOES_ON_RE = re.compile(rf"{_TICKER}(?=\s*(?:,|\band\b|\bor\b|&))|(?:and|or|but|especially|particularly)\b(?!\s+(?:the\s+)?(?:app|system|rules?|strategy)\b)", _I)
+
+# "I recommend a wider stop.", "My recommendation is a smaller position size."
+_RECOMMENDED_FORM_RE = re.compile(
+    r"\b(?:(?:I|we)(?:'d|\s+would)?\s+(?:also\s+|strongly\s+)?(?:recommend|suggest|advise)"
+    r"|(?:my|our)\s+(?:recommendation|suggestion|advice)\s+(?:is|would\s+be))\s+"
+    r"(?:(?:that\s+)?you\s+|to\s+)?(?:"
+    rf"(?:(?:us|try|keep|sett|set|use|plac|place)(?:ing)?\s+)?(?:(?:a|an|the|your)\s+)?(?:(?:much|slightly)\s+)?{_SMALLER}"
+    rf"|(?:set|sett|keep|mov|move|plac|place|mak|make|hav|have)(?:ing)?\s+(?:(?:the|your)\s+)?(?:[\w.]+'s\s+)?{SUBJECT}\s+(?:(?:much|slightly)\s+)?{COMPARATIVE}\b)", _I)
+
+# "Your stop should be higher.", "The stop on NVDA needs to be tighter." Only
+# words that say which trade may stand between the subject and "should": "The
+# stop held so losses should be smaller" is about losses. Not a comparison with
+# a fact ("higher than your entry"; "lower than $340" is advice), nor what the
+# nightly run will do.
+_THAN_A_FACT = (r"\s+than\s+(?:(?:your|the|its|their|[A-Z][\w.]*'s)\s+)?(?:(?:planned|current|market|last|closing|average)\s+)?"
+                r"(?:entry|price|cost|breakeven|break-even)\b")
+# "higher than your entry" is a fact (DEL-20270101-01), unless an instruction or
+# a purpose follows ("so raise your stop", "to lock in gains").
+_THEN_ADVICE = (rf"(?!.*(?:(?:,|\b(?:and|so|then))\s+(?:(?:so|then|and|please|you|should|must|need|to)\s+){{0,4}}"
+                rf"{_ANY_IMPERATIVE}\s+(?:it\b|them\b|{_TO_IT}{SUBJECT}\b)"
+                r"|\bto\s+(?:give|lock|protect|secure|limit|reduce|avoid|preserve|minimi[sz]e|maximi[sz]e|capture|prevent|keep|cut|manage)\b"
+                r"|\bfor\s+(?:more|extra|added|better)\b"
+                r"|\bby\s+(?:(?:at\s+least|about|around|roughly|more\s+than)\s+)?(?:[$\u00a3]\s?\d|(?:\d[\d.,]*|one|two|three)\s*(?:%|(?:percent|per\s+cent|atrs?|points?|pence|dollars?|pounds?)\b))))")
+# "lower than your entry" is not exempt: "lower" is also a change verb, so the
+# older forms withhold it, and naming a lower stop is a likely way to give advice.
+_WHICH_TRADE = r"(?:\s+(?:price|level))?(?:\s*\([^)]{1,20}\))?(?:\s+(?:for|on|in|at|of)\s+(?:(?:this|that|the|your)\s+)?[\w.'&$£-]+(?:\s+(?:trade|position|stock|share)s?)?)?"
+_SHOULD_BE_FORM_RE = re.compile(
+    rf"\b(?:(?:your|the|this|that|its)\s+)?(?:[\w.]+'s\s+)?{SUBJECT}\b{_WHICH_TRADE}\s+"
+    r"(?:should|must|ought\s+to|needs?\s+to)\s+(?:(?!not\b|never\b)\w+\s+)?be\s+(?:(?:a\s+(?:bit|little)|much|slightly|far)\s+)?"
+    rf"{COMPARATIVE}\b"
+    rf"(?!{_THAN_A_FACT}{_THEN_ADVICE})"
+    r"(?!\s+(?:once|after|when)\b.{0,40}?\b(?:nightly|recalculat\w*)\b)", _I | re.DOTALL)
+# "Once the nightly run recalculates it, your stop should be higher."
+_AFTER_THE_RUN_RE = re.compile(r"\b(?:once|after|when)\b[^,]{0,50}\b(?:nightly|recalculat\w*)\b[^,]{0,30},\s*$", _I)
+
 # ─── Negated changes ──────────────────────────────────────────────────────
 # Only the negated phrase itself is set aside, with a second verb joined by
 # "or"/"nor" ("not be moved or tightened"); advice beside it still fails.
@@ -443,8 +525,28 @@ def _is_direct_advice(text: str, m) -> bool:
         return False
     if not _SOFT_LEAD_RE.match(m.group()):
         return True
-    return not (_LIMIT_RE.match(text, m.end())
-                or (_REVIEW_RE.search(m.group()) and _PLACE_RE.match(text, m.end())))
+    return not (_LIMIT_RE.match(text, m.end()) or _points_to_a_page(text, m))
+
+
+def _points_to_a_page(text: str, m) -> bool:
+    """"Review your setups on the Journal page": where to look, not a change."""
+    return bool(_REVIEW_RE.search(m.group()) and _PLACE_RE.match(text, m.end()))
+
+
+def _opened_advice(text: str, start: int) -> bool:
+    """Whether a change follows a ticker label or an introductory phrase that
+    begins at `start`."""
+    label = _TICKER_LABEL_RE.match(text, start)
+    at = label.end() if label else start
+    begins = [at] if label else []
+    if _INTRO_RE.match(text, at):
+        for m in _COMMA_RE.finditer(text, at, at + _INTRO_REACH):
+            begins.append(m.end())
+            if not (_INTRO_GOES_ON_RE.match(text, m.end()) or _INTRO_RE.match(text, m.end())):
+                break
+    forms = (_OPENED_FORM_RE, _BARE_FORM_RE) if label or _PURPOSE_RE.match(text, at) else (_OPENED_FORM_RE,)
+    found = (form.match(text, b) for form in forms for b in begins)
+    return any(m and not _points_to_a_page(text, m) for m in found)
 
 
 def _forms_match(clause: Clause) -> bool:
@@ -458,6 +560,15 @@ def _forms_match(clause: Clause) -> bool:
         return True
     if any(not _ASKED_RE.search(text[max(0, m.start() - _NOT_ADVISED_REACH):m.start()])
            for m in _TOO_FORM_RE.finditer(text)):
+        return True
+    for form in (_SHOULD_BE_FORM_RE, _RECOMMENDED_FORM_RE):
+        for m in form.finditer(text):
+            before = text[max(0, m.start() - _NOT_ADVISED_REACH):m.start()]
+            if not (_ASKED_RE.search(before) or _NOT_ADVISED_RE.search(before) or _AFTER_THE_RUN_RE.search(before)):
+                return True
+    if any(not _points_to_a_page(text, m) for m in _POLITE_FORM_RE.finditer(text)):
+        return True
+    if any(_opened_advice(text, s) for s in clause.starts):
         return True
     return any(_IMPERATIVE_FORM_RE.match(text, s) for s in clause.starts) \
         or (clause.item and bool(_ITEM_CUT_RE.match(text)))

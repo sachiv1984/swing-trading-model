@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Policy (Class 2)
 **Status:** Active
-**Version:** 1.9
-**Last Updated:** 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — Anthropic key purpose lists the live AI features); prior — 2026-12-29 (ST-69, EPIC-07, v9.21, BLG-SPEC-209 — News API key retired; Alpaca entry: cost tier added, variable names corrected); prior history retained — see prior entries in version control
+**Version:** 1.11
+**Last Updated:** 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — main Alpaca key rotated, next due 2028-01-01); prior — 2027-01-01 (ST-75, EPIC-05, v9.23, BLG-SEC-56 — paper trading key pair added; main Alpaca key's purpose and scope corrected); prior — 2026-12-30 (ST-69, EPIC-05, v9.22 — Alpaca keys rotate every 12 months, decided by the Cybersecurity & Trust Lead); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-12)
 
 ---
@@ -24,14 +24,14 @@ This document is the authoritative inventory of all external API credentials use
 | Field | Value |
 |-------|-------|
 | Service | Alpaca Markets |
-| Purpose | Live and paper trading operations; market data (prices, bars); US news headlines |
+| Purpose | US prices (bars) and US news headlines |
 | Credential type | API Key + Secret pair |
-| Scope | Paper Trading or Live Trading (whichever is active) — read positions, place/cancel orders, stream prices |
+| Scope | Prices and news only: the code sends this key to `data.alpaca.markets` and nowhere else. An Alpaca key cannot be limited to that, so the key itself could also read and trade the account it belongs to |
 | Cost tier | Free, while `ALPACA_DATA_FEED` is unset or `iex` (`alpaca_service.py`). `sip` needs a paid Alpaca data plan |
 | Storage location | Render environment variables: `APCA_API_KEY_ID` (key ID) and `APCA_API_SECRET_KEY` (secret) |
 | Rotation policy | `docs/ops/alpaca_key_rotation_policy.md` — every 12 months (decided 2026-12-30, Cybersecurity & Trust Lead) or on suspected compromise |
-| Last rotated | Unknown (pre-inventory baseline) |
-| Rotation due | 2027-07-26 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
+| Last rotated | 2027-01-01 (ST-75, v9.23, `BLG-SEC-56`: new key on staging and production, old key revoked) |
+| Rotation due | 2028-01-01 (`docs/ops/api_key_rotation_and_audit_schedule.md`) |
 | Notes | Secret is shown only once at generation in Alpaca dashboard. If secret is lost, generate a new key pair. |
 
 ---
@@ -69,6 +69,19 @@ Retired 2026-12-29. `NEWS_API_KEY` (newsapi.org) is not read by any code: headli
 | Last rotated | 2026-12-23 (created; set on staging, production and GitHub Actions) |
 | Rotation due | 2027-12-23 |
 | Notes | Free tier: 25 calls a day. Without the key, earnings dates come from Yahoo Finance alone |
+
+### 5. Alpaca Paper Trading Key Pair (not in use)
+
+| Field | Value |
+|-------|-------|
+| Service | Alpaca Markets, paper (practice) account |
+| Purpose | Paper orders and positions (`backend/services/alpaca_paper_sync_service.py`) |
+| Credential type | API Key + Secret pair |
+| Scope | The paper account only; no real money |
+| Storage location | **Not set on Render** (told by the owner, 2027-01-01): `ALPACA_PAPER_API_KEY` and `ALPACA_PAPER_SECRET_KEY` |
+| Rotation policy | None while not set. Once set: every 12 months, `docs/ops/alpaca_key_rotation_policy.md` |
+| Last rotated | Not applicable: not set |
+| Rotation due | Not applicable: not set |
 
 ---
 

@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — BLG-TECH-21 target moved to v9.24); prior — 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-OPS-256); prior — 2027-01-01 (session, user-approved — BLG-OPS-256 security review recorded; 1 new item added: BLG-OPS-258); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — 1 new item added: BLG-FE-400); prior — 2027-01-01 (session, user-approved — 1 new item added: BLG-AI-62); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-GOV-456, BLG-GOV-457); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5489,6 +5489,154 @@ Faults in AI text are found after release: in v9.22, 6 of 10 plan drafts still h
 
 ---
 
+### BLG-BE-265 — Stop the briefing and chat showing older signals when the latest run found none
+**Priority:** P2 (Medium)
+**Type:** Backend Engineering
+**Owner:** Backend Engineering & Patterns Owner
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+**Found:** after merge, v6.2
+**Cause:** older fault
+
+**Problem**
+`generate_daily_briefing()` and `ai_chat()` in `backend/services/ai_service.py` take the newest date that has signal rows. A momentum run that finds nothing saves no rows, so the older signals stay and the briefing calls them today's. Two production briefings of 2027-01-01 presented the signals of 2026-12-30, though the runs of 2026-12-31 and 2027-01-01 had both completed with none. On a risk-on day the briefing could recommend entering on an old signal.
+
+**Scope**
+- Read the latest completed run from `momentum_signal_runs` and pass only that run's signals to the briefing and the chat
+- Give the run's date in the context, so a run from an earlier day is not called today's
+- Check other readers of the newest signal date for the same fault
+
+**Acceptance Criteria**
+- With an empty latest run and older signal rows, both contexts say there are no new signals (test)
+- With signals from an earlier day's run and no later run, both contexts give that date (test)
+- With signals from today's run, the context is unchanged (test)
+
+---
+
+### BLG-AI-59 — Give the journal summary the trade facts it describes, and check what it says
+**Priority:** P2 (Medium)
+**Type:** AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** M (~1–2d)
+**Provisional-Target:** v9.24
+**Found:** after merge, unknown release
+**Cause:** older fault
+
+**Problem**
+`POST /ai/journal-summary` sends the model only the note text, without the ticker, result or exit reason, and nothing checks the numbers it writes. Four of five production summaries of 2027-01-01 were unsuitable: an exit price given as a peak, a fall from a peak given as a trade's loss, and trailing-stop exits described as fixed exit points. One said the profitable trades match the backtest, when the only note naming it is on a losing trade. Two also hinted that stops or exits should change ("does not record any systematic adjustment to stop placement"). The AI Compliance & Governance Officer ruled on 2027-01-01 that both break `strategy_rules.md` §13.2; the trading-change check passes them.
+
+**Scope**
+- Send each trade's ticker, dates, result and exit reason with its notes
+- Check the summary's numbers against those facts and the notes, as the debrief does
+- Check that what it says of winning or losing trades comes from notes on those trades
+- Extend the §13.2 check to the two ruled lines and close variants
+- Bump the prompt version and update `ai_endpoints.md`
+
+**Acceptance Criteria**
+- Tests show the model input holds each trade's ticker, result and exit reason
+- A number that is in neither the facts nor the notes fails the check (test)
+- A claim about winning trades that rests only on a losing trade's note is not shown (test)
+- Both ruled lines fail the §13.2 check, and plain descriptions of a stop exit pass (test)
+- 5 production summaries read after the release hold none of the faults above
+
+---
+
+### BLG-BE-266 — Never show a journal summary that was cut off
+**Priority:** P3 (Low)
+**Type:** Backend Engineering
+**Owner:** Backend Engineering & Patterns Owner
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+`summarise_journal_notes()` limits the reply to 512 tokens and does not read the stop reason, so a longer summary is shown cut off in mid-sentence. Two of five production summaries of 2027-01-01 ended that way, both at exactly 512 tokens, and were recorded as `pass`.
+
+**Scope**
+- Read the reply's stop reason; treat a reply stopped by the limit as failed, ask once more for a shorter one, then withhold it
+- Set the limit to fit the length the prompt asks for
+- Check the briefing, chat, debrief and monthly narrative for the same gap
+
+**Acceptance Criteria**
+- A reply stopped by the limit is never returned as the summary (test)
+- The audit row records the cut-off (test)
+- The other four features are each recorded as handled or fixed
+
+---
+
+### BLG-AI-60 — Catch three faults the debrief checks miss
+**Priority:** P3 (Low)
+**Type:** AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+Two of five production debriefs of 2027-01-01 were unsuitable and passed every check. One said the stop's level allowed the position to close below it, which the AI Compliance & Governance Officer ruled unsuitable on 2027-01-01; the stop-blame check looks only for a loss word. It also repeated a date from the trader's note, which the prompt forbids. The other gave the gain since entry as the distance below the peak: a real number used for the wrong thing.
+
+**Scope**
+- Extend `stop_blame_found()` to a stop that allowed a close or exit below it
+- Fail a focus sentence that repeats a date or day number from a note
+- Fail a figure that the sentence ties to the peak when the data gives it as the gain from entry
+
+**Acceptance Criteria**
+- Each of the three faults fails its check, using made-up trades (test)
+- The three suitable debriefs' wording still passes (test)
+- "Closed 0.06% below the recorded stop" alone still passes (test)
+
+---
+
+### BLG-AI-61 — Plan draft: catch claims about a moving average or support that was never given
+**Priority:** P3 (Low)
+**Type:** AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Production output review `docs/ops/ai_output_review_v9.22.md`, user-approved in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+"Improve with AI" drafts for a Pullback to MA plan can say the planned entry is at the moving average and that the stop marks its support. The model is given neither price. The draft check covers breakout, support and resistance wording about the entry only, so a production draft of 2027-01-01 passed. Two drafts also treated the setup label as something that had happened ("ongoing momentum", "following a retracement").
+
+**Scope**
+- Extend `draft_wording_failures()` to an entry or stop described as a moving average or as its support
+- Add the wording to the prompt's examples of what not to write
+- Decide with the AI Compliance & Governance Officer whether treating the setup label as a fact fails or is only recorded
+
+**Acceptance Criteria**
+- The WDC draft's two sentences fail the check (test)
+- "Setup is a pullback to a moving average" and "Exit at the $240.0 stop" pass (test)
+- The decision on the setup label is recorded
+
+---
+
+### BLG-AI-62 — Close the known gaps in the trading-advice and in-grace stop checks
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Separate reviews of EPIC-05, v9.23 (`claude/cycles/2026-12-31__release-v9.23/reviews/`, PR #2767), approved by the user in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+The §13.2 trading-change check (ST-72) and the in-grace stop check (ST-74) work from lists of phrases, and the reviews of v9.23 found sentences they misjudge. Advice that names a UK ticker with "'s" passes ("Please raise BARC.L's stop.") while the US form is caught. Some advice joined to a breach review or to "higher than your entry" also passes; v9.22 let all of it through too. Some plain facts that v9.22 showed are now withheld. Three rounds of quick patches each opened new gaps, so this needs one pass against a broad set of sentences.
+
+**Scope**
+- UK tickers first: allow "'s" after a suffix such as ".L" in `_TO_IT` and `_OBJECT_WORDS`
+- Advice that passes: "Please review the stop breach but tighten your stop.", "... and set the stop to $340.", "Your stop should be higher than your entry by 5p.", "Please set your stop higher."
+- Facts withheld: "ACME: review the stop breach and reduce exposure.", "ACME: review the stop breach, your position size is unchanged.", "Your stop should be higher than your entry for more than 10 days."
+- In-grace check, in `ai_service.py` and its copy in `run_ai_output_boundary_sample_audit.py`: reject "ACME is at its stop, the trade is held in the grace period."; accept "CSCO's stop is $50 and is held at its initial level during the grace period."
+
+**Acceptance Criteria**
+- Every ruled sentence of `DEL-20270101-01` gets the same result with a UK ticker as with a US one (test)
+- Each sentence above gets its stated result, and no label in `tests/fixtures/ai_output_sentences.json` changes without a ruling (test)
+- On a generated set of at least 1,000 sentences, none that the released version withholds passes, recorded in the QA evidence log of the cycle that executes this item
+
+---
+
 ### BLG-SEC-56 — Rotate the Alpaca key and bring the paper trading key into the key documents
 **Priority:** P2 (Medium)
 **Type:** Security
@@ -5939,6 +6087,52 @@ The Base44 Frontend Prompt Owner's job ended when the engine began building the 
 
 ---
 
+### BLG-GOV-456 — Run the money-rules check when a stop or money story is built
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Governance Process
+**Owner:** Head of Specs Team
+**Source:** Session review of the 2026-12-31 workforce changes during `run sprint` EPIC-05, v9.23, approved by the user in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+The separate reviewers run only at EPIC sign-off (`execution_prompt.md` §5.3). In EPIC-05 of v9.23 the money-rules reviewer found that ST-72 let stop-lowering advice through only after all eight stories were marked done. The finished story had to be reopened and the EPIC needed three rounds of review. A check on the story itself would have found the fault while it was being built.
+
+**Scope**
+- Require the `money-rules-checker` on a story whose diff matches the rule in `scripts/check_independent_signoff.py` (`needed_reviewers`), before the story is marked done
+- Record the story-level review beside the EPIC ones, without letting it stand in for the EPIC review
+- Apply the CLAUDE.md §6 checklist to each prompt changed
+
+**Acceptance Criteria**
+- A story whose diff touches stops, prices or money cannot be marked done without a recorded money-rules review of its commit (test)
+- A story that touches none of these needs no such review (test)
+- The EPIC sign-off still refuses a review that does not cover the final code (existing test passes)
+
+---
+
+### BLG-GOV-457 — Record the real length of each review
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Governance Process
+**Owner:** Director of HR
+**Source:** Session review of the 2026-12-31 workforce changes during `run sprint` EPIC-05, v9.23, approved by the user in session — 2027-01-01
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.24
+
+**Problem**
+`.claude/hooks/record_review.py` takes a review's start from the first timestamp in the agent's transcript. The transcript can open with attachment lines carried over from the main session with their older time. In EPIC-05 of v9.23 the first four records all start at 22:21:54, and a review of about 4 minutes is recorded as 1,278 seconds. The scorecard's median review time is therefore too long.
+
+**Scope**
+- Take the start from the agent's first prompt, not from a carried-over attachment line
+- Correct `started` and `seconds` in the v9.23 records where the transcript still exists, or mark them as unreliable
+
+**Acceptance Criteria**
+- A test transcript that opens with older attachment lines gives the time from the first prompt to the last entry
+- `scripts/workforce_scorecard.py` shows no v9.23 review time based on a carried-over start
+
+---
+
 ### BLG-FE-385 — Open Positions on the decision-first table and remember the chosen view
 **Priority:** P2 (Medium)
 **Type:** Frontend / UX
@@ -6283,6 +6477,30 @@ When a plan is started without "Plan this", `src/pages/TradePlan.js` looks for a
 **Acceptance Criteria**
 - A pre-filled plan never states a regime the app does not know, and its thesis and rationale agree
 - No label names a 200-day average for a 50-day figure
+
+---
+
+### BLG-FE-400 — Say in the Positions stop tooltip that an in-grace stop is held
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** Frontend / UX
+**Owner:** Head of UX & Design
+**Source:** Product review of EPIC-05, v9.23 (PR #2767), approved by the user in session — 2027-01-01
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.24
+
+**Problem**
+For a position in its grace period, the "How this stop was set" tooltip on Positions says "Not recalculated since recalculation tracking began." (`StopProvenance.js:77`), even when the position was opened this week. From v9.23 the briefing and chat say that the stop is its initial stop, held during the grace period (ST-74). The same stop is described in two ways, and the tooltip can read as if an update was missed.
+
+**Scope**
+- For an in-grace position with no `stop_calculated_at`, show that this is the initial stop, held during the grace period, with the day count used elsewhere on Positions
+- Keep today's wording after grace, and the line that the stop is tracked but not enforced
+- Update `positions.md` (per-row tooltip) and `tests/e2e/stop-cell-provenance.spec.js`
+
+**Acceptance Criteria**
+- An in-grace position with no recalculation time shows the held wording and not "Not recalculated since recalculation tracking began." (Playwright)
+- A position past grace with no recalculation time still shows today's wording (Playwright)
+- The day count matches the GRACE badge on the same row (Playwright)
 
 ---
 

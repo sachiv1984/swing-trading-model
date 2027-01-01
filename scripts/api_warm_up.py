@@ -23,13 +23,24 @@ WARMUP_TIMEOUT_S = 60
 WARMUP_RETRY_DELAY_S = 5
 # What Render's proxy answers while the instance starts or redeploys.
 WARMUP_RETRY_STATUSES = (502, 503, 504)
+# 429 comes back at once (0.3 s, run 52780311011), so retrying after 5 s would
+# meet the same limit: wait out the attempt's own time instead (ST-78, v9.23).
+WARMUP_RATE_LIMITED = 429
+
+
+def wait_after(status, elapsed, timeout, retry_delay):
+    """Seconds to wait before retrying `status`, or None when it is an answer.
+    Attempt plus wait is never longer than a timed-out attempt plus its wait."""
+    if status == WARMUP_RATE_LIMITED:
+        return max(retry_delay, timeout - elapsed)
+    return retry_delay if status in WARMUP_RETRY_STATUSES else None
 
 
 def warm_up(api_url, attempts=WARMUP_ATTEMPTS, timeout=WARMUP_TIMEOUT_S,
             retry_delay=WARMUP_RETRY_DELAY_S, sleep=None, opener=None, label="API"):
     """GET {api_url}/health until it answers.
 
-    A timeout, a connection error, or a 502, 503 or 504 is retried. Any
+    A timeout, a connection error, or a 429, 502, 503 or 504 is retried. Any
     other answer, including a 500 from the app, means the instance is up.
     Prints each attempt's duration. Never raises: if the API stays
     unreachable, the check's own first call fails as it did before.
@@ -49,10 +60,12 @@ def warm_up(api_url, attempts=WARMUP_ATTEMPTS, timeout=WARMUP_TIMEOUT_S,
             if attempt < attempts:
                 (sleep or time.sleep)(retry_delay)
             continue
+        elapsed = time.monotonic() - started
         print(f"[INFO] {label} warm-up GET /health attempt {attempt}/{attempts}: HTTP {status} "
-              f"in {time.monotonic() - started:.1f} s")
-        if status not in WARMUP_RETRY_STATUSES:
+              f"in {elapsed:.1f} s")
+        wait = wait_after(status, elapsed, timeout, retry_delay)
+        if wait is None:
             return True
         if attempt < attempts:
-            (sleep or time.sleep)(retry_delay)
+            (sleep or time.sleep)(wait)
     return False

@@ -10,7 +10,7 @@ Contract: docs/specs/api_contracts/ai_endpoints.md v1.31
 Post-generation stop-time check (ST-04, BLG-AI-10, v9.12; AI Compliance &
 Governance Officer ruling, ESC-EXEC-20261013-01): when a briefing or chat
 response cites a position's stop without its recalculation time, code
-returns "<TICKER> <_stop_recalculated_label()>." as a note beside that
+returns _stop_time_note()'s sentence as a note beside that
 field. This is a deterministic, code-authored addition built only from
 the context the model was given: model text is never edited, reordered or
 removed, and the boundary-sample hook receives the raw model output.
@@ -90,8 +90,10 @@ MODEL_BRIEFING = CLAUDE_SONNET_4_6
 # Briefing v1.5 / chat v1.4 (ST-15, BLG-AI-42, v9.20): each position's price
 # and stop carry the market's own symbol ($ for US), not "£"; the chat also
 # gets the market regime and a labelled risk-off flag in place of "risk_off=".
-BRIEFING_PROMPT_VERSION = "v1.6"
-CHAT_PROMPT_VERSION = "v1.6"
+# Briefing and chat v1.7 (ST-74, BLG-AI-56, v9.23): a stop in grace is given as
+# the initial stop, held during the grace period, and the model told to say so.
+BRIEFING_PROMPT_VERSION = "v1.7"
+CHAT_PROMPT_VERSION = "v1.7"
 # Journal summary v1.0 (ST-06, BLG-OPS-183, v9.12): first recorded version of
 # the existing, unchanged prompt, now that its calls are logged to
 # claude_audit_log.
@@ -145,13 +147,25 @@ def _as_utc(ts: datetime) -> datetime:
     return ts.astimezone(timezone.utc)
 
 
+def _held_in_grace(position: dict) -> bool:
+    """Whether the stop has no recalculation time because the strategy holds
+    it at its initial level in grace (strategy_rules.md §6.2)."""
+    return not position.get("stop_calculated_at") and live_holding_days(position) < GRACE_PERIOD_DAYS
+
+
 def _stop_recalculated_label(position: dict) -> str:
     """ST-08 (BLG-BE-141, v9.11): when the quoted stop was last recalculated
-    (`positions.stop_calculated_at`, DS-22). NULL means the stop has not
-    been recalculated since entry (for example, during the grace period)."""
+    (`positions.stop_calculated_at`, DS-22). With none, a stop in grace is said
+    to be held by rule, with the day as Positions counts it (entry day is Day 1;
+    ST-74, BLG-AI-56, v9.23; ruling DEL-20270101-02). After grace it has "not
+    been recalculated since entry"."""
     ts = position.get("stop_calculated_at")
     if not ts:
-        return "stop not recalculated since entry"
+        if not _held_in_grace(position):
+            return "stop not recalculated since entry"
+        day_known = bool(position.get("entry_date")) or position.get("holding_days") is not None
+        day = f" (Day {live_holding_days(position) + 1} of {GRACE_PERIOD_DAYS})" if day_known else ""
+        return f"initial stop, held during the grace period{day}"
     if isinstance(ts, str):
         try:
             ts = datetime.fromisoformat(ts.replace("Z", "+00:00"))
@@ -159,6 +173,11 @@ def _stop_recalculated_label(position: dict) -> str:
             return f"stop last recalculated {ts}"
     return f"stop last recalculated {_as_utc(ts).strftime('%Y-%m-%d %H:%M')} UTC"
 
+
+def _stop_time_note(ticker: str, position: dict) -> str:
+    """The app's own sentence about one stop's recalculation time."""
+    label = _stop_recalculated_label(position)
+    return f"{ticker}'s stop is its {label}." if _held_in_grace(position) else f"{ticker} {label}."
 
 
 def _normalise_ticker(ticker) -> Optional[str]:
@@ -212,6 +231,12 @@ def _briefing_cash_line(portfolio: dict, position_count: int) -> str:
 _STOP_WORD_RE = re.compile(r"\bstops?\b", re.IGNORECASE)
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n")
 _NOT_RECALCULATED_RE = re.compile(r"not recalculated since entry", re.IGNORECASE)
+# The stop, not the position, is said to be held in grace, in the model's own words.
+# Strict on purpose: a joined clause ("below its stop but is held") may be about the
+# position, and a wrong miss only adds the app's note.
+_HELD_IN_GRACE_RE = re.compile(
+    r"\bstop\b(?:(?!\b(?:and|but|while|so|as|because|yet|though|although|not|never|no\s+longer)\b|n[\'\u2019]t\b|;|\bit\s+(?:is|stays|remains)\b|\bshares?\b|\bpositions?\s+(?:(?!is\b)\w+\s+)?(?:held|kept)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,60}?\b(?:held|fixed|kept|unchanged)\b(?:[^.!?\n]|\.(?=\d)){0,40}?\bgrace\b"
+    r"|\bgrace\b(?:[^.!?\n]|\.(?=\d)){0,60}?\bstop\b(?:(?!\b(?:and|but|while|so|as|because|yet|though|although|not|never|no\s+longer)\b|n[\'\u2019]t\b|;|\bit\s+(?:is|stays|remains)\b|\bshares?\b|\bpositions?\s+(?:(?!is\b)\w+\s+)?(?:held|kept)\b|(?<!for )(?<!on )\b(?:the|your|this)\s+position\b)(?:[^.!?\n]|\.(?=\d))){0,30}?\b(?:held|fixed|kept|unchanged)\b", re.IGNORECASE)
 
 
 def _stop_time_date(position: dict) -> Optional[str]:
@@ -269,7 +294,8 @@ def _stop_time_present(text: str, position: dict) -> bool:
     if isinstance(raw, str) and raw:
         # Unparseable timestamp: the label quotes it raw, so look for it raw.
         return raw in text
-    return _NOT_RECALCULATED_RE.search(text) is not None
+    wording = _HELD_IN_GRACE_RE if _held_in_grace(position) else _NOT_RECALCULATED_RE
+    return wording.search(text) is not None
 
 
 def _app_note(kind: str, text: str) -> dict:
@@ -293,9 +319,10 @@ def _missing_stop_time_notes(text, positions: list, endpoint: str, field: str,
     ESC-EXEC-20261027-01 (B)); a sentence naming a held ticker is attributed
     only to the tickers it names. A sentence naming any other ticker-like
     token is not given to the focus ticker (ST-17, BLG-AI-22, v9.14;
-    condition 3 as amended by ESC-EXEC-20261030-03). A cited position whose stop_calculated_at date (or "not
-    recalculated since entry", when NULL) appears nowhere in the field gets
-    its label in a stop_time note. Fails open."""
+    condition 3 as amended by ESC-EXEC-20261030-03). A cited position whose
+    stop_calculated_at date appears nowhere in the field (or, when NULL, the
+    wording _stop_recalculated_label gives it) gets a stop_time note. Fails
+    open."""
     if not isinstance(text, str) or not text:
         return [], None
     try:
@@ -331,7 +358,7 @@ def _missing_stop_time_notes(text, positions: list, endpoint: str, field: str,
             logger.warning("stop-time check: endpoint=%s field=%s ticker=unattributed action=unattributed_no_append "
                            "prompt_version=%s", endpoint, field, prompt_version)
         if missing:
-            return [_app_note("stop_time", f"{t} {_stop_recalculated_label(by_ticker[t])}.")
+            return [_app_note("stop_time", _stop_time_note(t, by_ticker[t]))
                     for t in missing], "appended"
         return [], "unattributed" if unattributed else None
     except Exception:
@@ -1006,7 +1033,8 @@ def generate_daily_briefing() -> dict:
         "Every action must name a ticker exactly as it appears in the snapshot's open positions or signals; "
         "never invent a ticker or use a placeholder. "
         "Whenever you mention a position's stop or a stop breach, state when that stop was last "
-        "recalculated, using the time given for that position in the snapshot. "
+        "recalculated, using the time given for that position in the snapshot, or, where the snapshot says "
+        "so, that it is its initial stop, held during the grace period. "
         "Recommend actions under the strategy's existing rules only: do not suggest changing stops, "
         "position sizing, setups or any other strategy setting. "
         "Respond with JSON only, no markdown fences, in this exact shape: "
@@ -1311,7 +1339,8 @@ def ai_chat(question: str, context_opts: Optional[dict] = None) -> dict:
         "Answer the user's question concisely and accurately based on the data provided. "
         "Do not fabricate data. Your responses are advisory only — you cannot execute trades. "
         "Whenever you mention a position's stop or a stop breach, state when that stop was last "
-        "recalculated, using the time given for that position in the snapshot. "
+        "recalculated, using the time given for that position in the snapshot, or, where the snapshot says "
+        "so, that it is its initial stop, held during the grace period. "
         # ST-79 (BLG-AI-51, v9.22)
         "If a position is marked STOP BREACH, say that its price is at or below its stop whenever you mention "
         "that position, and if it is in its grace period, that stops are not enforced yet. "

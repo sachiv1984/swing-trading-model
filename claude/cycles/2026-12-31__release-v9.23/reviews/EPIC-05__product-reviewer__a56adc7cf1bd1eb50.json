@@ -1,0 +1,66 @@
+{
+  "agent": "product-reviewer",
+  "agent_version": "d83e20a413a2",
+  "agent_id": "a56adc7cf1bd1eb50",
+  "session_id": "bf987abc-2511-4a0b-b1f1-57adf984aa7b",
+  "subject": "EPIC-05",
+  "head_sha": "23b1524ef1fefe7c7818f60c9b41b5bddece052b",
+  "verdict": "Approved with Comments",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "Positions tooltip says an in-grace stop is 'Not recalculated since recalculation tracking began' while the briefing and chat say it is held during the grace period; no backlog item found",
+      "where": "src/components/positions/StopProvenance.js:77",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F2",
+      "title": "Known gaps in the ST-72 and ST-74 checks (advice on UK tickers with 's, advice joined to a breach review, plain facts withheld) have no backlog item, and one PR example is inaccurate",
+      "where": "claude/cycles/2026-12-31__release-v9.23/qa_evidence_EPIC-05.md DoQ Sign-Off comments; PR #2767 body",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F3",
+      "title": "A natural answer that already says the stop is held at its initial level during grace still gets the app's repeated note",
+      "where": "backend/services/ai_service.py _HELD_IN_GRACE_RE",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F4",
+      "title": "No Alpaca price call had been logged with the new key; prices seen came from Yahoo, so confirm an alpaca_data call on the next US trading day",
+      "where": "claude/cycles/2026-12-31__release-v9.23/qa_evidence_EPIC-05.md ST-75 row",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F5",
+      "title": "PR summary credits this EPIC with the stop health check running after deploys again, which main already had; only the 429 retry is new",
+      "where": "PR #2767 body, Automated checks",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Read the ST-71 to ST-78 criteria in the slice, the ST-74 addendum, Acceptance Criteria Corrections (none for this EPIC), the delegation log and the QA evidence log",
+    "No src/ file changes, so no page was opened; did not see the app running, staging or a live AI reply; judged backend sentences by calling the functions with invented positions",
+    "ST-72: ran about 50 sentences through the check on origin/main and on this branch: all 12 ruled fail sentences are withheld here and passed on main; the four ruled pass examples run still pass",
+    "ST-73: ran the six ruled sentences, the breakout-level and closing-price wording and the plain sentences through draft_wording_failures: results as ruled",
+    "ST-74: produced the label and app note for days 1, 3, 10 and 11, unknown entry date and future entry date: as ruled; read the Positions tooltip source for the same stop and found different wording",
+    "ST-71: read docs/ops/ai_output_review_v9.22.md, the Register and the five filed items: no v9.20 to v9.22 row is Open and all nine unsuitable outputs have an item",
+    "ST-75: compared the rotation and due dates across the key documents: they agree; an unlisted POLYGON_API_KEY is reported as not registered",
+    "ST-76: run 53201035352 failed in 6 min 46 s and all 8 shard logs say the shard stopped early",
+    "ST-77: recomputed 8%, 26% and 21.5% above the mean from the three attempts of run 53202572993; the owner's acceptance is recorded in DEL-20270101-05",
+    "ST-78: the workflow name fix and its test are already on origin/main and deploy-triggered runs succeed there; this branch adds the 429 retry",
+    "Ran 8 affected test files with a stub database: 1939 passed",
+    "PR checks: none failed when last read; Playwright shards, Lighthouse and the coverage report were still pending"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 1334397,
+  "tokens_out": 16901,
+  "started": "2027-01-01T22:21:54.433Z",
+  "finished": "2027-01-01T23:04:05.515Z",
+  "seconds": 2531
+}

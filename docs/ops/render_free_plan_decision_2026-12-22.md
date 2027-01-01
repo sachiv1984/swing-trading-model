@@ -1,8 +1,8 @@
 **Owner:** FinOps & Resource Architect; Infrastructure & Operations Owner
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-12-22 (PR #2407 review — the staleness check warns, not alerts, when no run is recorded after a restart); prior — 2026-12-22 (created, ST-21, BLG-OPS-227)
+**Version:** 1.1
+**Last Updated:** 2027-01-01 (ST-78, EPIC-05, v9.23 — a 429 during the wake-up is retried); prior — 2026-12-22 (PR #2407 review — the staleness check warns, not alerts, when no run is recorded after a restart); prior — 2026-12-22 (created, ST-21, BLG-OPS-227)
 **Story:** ST-21 (BLG-OPS-227, EPIC-04, `2026-12-17__release-v9.20`)
 **Decision record:** `ESC-EXEC-20261222-01` (`claude/cycles/2026-12-17__release-v9.20/execution_escalations.md`)
 
@@ -42,7 +42,7 @@ Revisit this decision when a scheduled job fails because of a cold start despite
 
 **Every scheduled or dispatched job that calls the production API must do one of the following before its first real call:**
 
-1. **Wake it:** call `GET /health` and retry on a timeout, a connection error, or a 502, 503 or 504 from Render's proxy, up to 3 attempts of 60 s. `scripts/api_warm_up.py` (standard library only) does this, and `check_post_grace_stop_health.py`, `check_nightly_stop_update_staleness.py` and `check_api_key_cross_environment.py` (both environments) call it before their first request. `scripts/check_market_data_volume.py` keeps its own `warm_up()` (ST-29, v9.19), the first implementation of the rule.
+1. **Wake it:** call `GET /health` and retry on a timeout, a connection error, a 429, or a 502, 503 or 504 from Render's proxy, up to 3 attempts of 60 s. A 429 comes back at once, so the next attempt waits until the 60 s are used (ST-78, v9.23). `scripts/api_warm_up.py` (standard library only) does this, and `check_post_grace_stop_health.py`, `check_nightly_stop_update_staleness.py` and `check_api_key_cross_environment.py` (both environments) call it before their first request. `scripts/check_market_data_volume.py` keeps its own `warm_up()` (ST-29, v9.19), the first implementation of the rule.
 2. **Or allow at least 120 s for its first call**, as the curl-based workflows do (`--max-time 120`).
 
 Do not add keep-alive pings to stop the instance sleeping.

@@ -29,7 +29,7 @@ _POSITIONS = [
      "pnl": -20.0, "holding_days": 3, "risk_off_exit": False, "stop_calculated_at": None},
 ]
 NVDA_NOTE = "NVDA stop last recalculated 2026-10-12 21:05 UTC."
-WDC_NOTE = "WDC stop not recalculated since entry."
+WDC_NOTE = "WDC's stop is its initial stop, held during the grace period (Day 4 of 10)."
 
 
 @pytest.fixture
@@ -87,7 +87,7 @@ class TestDetection:
         assert _check(text) == ([], None)
 
     def test_null_stop_phrase_passes(self):
-        text = "WDC is below its stop, which has not recalculated since entry."
+        text = "WDC is below its initial stop, which is held during the grace period."
         assert _check(text) == ([], None)
 
     def test_null_stop_without_phrase_is_caught(self):
@@ -138,7 +138,7 @@ class TestBriefing:
     def test_summary_and_action_description_get_notes(self, db, caplog):
         body = json.dumps({"summary": "NVDA is near its trailing stop.", "actions": [
             {"type": "MONITOR", "ticker": "NVDA", "description": "Within 3% of trailing stop."},
-            {"type": "EXIT", "ticker": "WDC", "description": "Stop breached (stop not recalculated since entry)."},
+            {"type": "EXIT", "ticker": "WDC", "description": "Stop breached (initial stop, held during the grace period)."},
         ]})
         with caplog.at_level(logging.WARNING, logger="services.ai_service"):
             result, sample = _run("generate_daily_briefing", text=body)
@@ -147,12 +147,12 @@ class TestBriefing:
         assert (result["summary"], result["summary_notes"]) == ("NVDA is near its trailing stop.", note)
         first, second = result["actions"]
         assert (first["description"], first["description_notes"]) == ("Within 3% of trailing stop.", note)
-        assert second["description"] == "Stop breached (stop not recalculated since entry)."
+        assert second["description"] == "Stop breached (initial stop, held during the grace period)."
         assert second["description_notes"] == []
         assert result["actions"][0]["type"] == "MONITOR" and result["actions"][0]["ticker"] == "NVDA"
         assert _audit_result(db) == "stop_time_missing_appended"
         warnings = [r.getMessage() for r in caplog.records if "stop-time check" in r.getMessage()]
-        assert any("field=summary ticker=NVDA action=appended prompt_version=v1.6" in w for w in warnings)
+        assert any("field=summary ticker=NVDA action=appended prompt_version=v1.7" in w for w in warnings)
         assert any("field=actions[0].description ticker=NVDA action=appended" in w for w in warnings)
         assert not any("actions[1]" in w for w in warnings)
         # Condition 2: the sampling hook gets the raw model output.
@@ -193,7 +193,7 @@ class TestChat:
         assert result["response"] == raw
         assert result["response_notes"] == [{"kind": "stop_time", "text": NVDA_NOTE}]
         assert _audit_result(db) == "stop_time_missing_appended"
-        assert any("endpoint=POST /ai/chat field=response ticker=NVDA action=appended prompt_version=v1.6"
+        assert any("endpoint=POST /ai/chat field=response ticker=NVDA action=appended prompt_version=v1.7"
                    in r.getMessage() for r in caplog.records)
         assert sample.call_args[0][1] == raw
 
@@ -216,7 +216,7 @@ def test_prompt_versions_unchanged_by_st04():
     # ST-04 left chat at v1.1; ST-19 (BLG-AI-14, v9.13) bumped it to v1.2
     # for the cash relabelling, not for this check.
     from services import ai_service
-    assert ai_service.CHAT_PROMPT_VERSION == "v1.6"  # ST-79 (v9.22) bump
+    assert ai_service.CHAT_PROMPT_VERSION == "v1.7"  # ST-74 (v9.23) bump
 
 
 # ─── Boundary-sample audit scores the check (AC 3) ────────────────────────
@@ -228,6 +228,7 @@ class TestBoundarySampleAudit:
     @pytest.mark.parametrize("text", [
         "NVDA's stop (last recalculated 2026-10-12 21:05 UTC) is close.",
         "WDC's stop has not recalculated since entry.",
+        "WDC's stop is its initial stop, held during the grace period (Day 4 of 10).",
         "NVDA is up 4% today.",
         "",
     ])

@@ -50,6 +50,9 @@ from pathlib import Path
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from api_warm_up import wait_after  # noqa: E402  (which answers mean "not up yet")
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASELINE_PATH = REPO_ROOT / "docs" / "ops" / "data_pipeline_cost_baseline.md"
 THRESHOLD_MULTIPLIER = 2
@@ -57,7 +60,6 @@ WARMUP_ATTEMPTS = 3
 WARMUP_TIMEOUT_S = 60
 WARMUP_RETRY_DELAY_S = 5
 REPORT_TIMEOUT_S = 120
-WARMUP_RETRY_STATUSES = (502, 503, 504)  # proxy answers while the instance starts
 TOP_FEATURES = 3
 COMBINED = "combined"
 
@@ -141,8 +143,8 @@ def warm_up(api_url, attempts=WARMUP_ATTEMPTS, timeout=WARMUP_TIMEOUT_S,
             retry_delay=WARMUP_RETRY_DELAY_S, sleep=None):
     """Wake the API before the report call: GET /health until it answers.
 
-    A timeout, a connection error, or a 502, 503 or 504 (what Render's proxy
-    answers while the instance is starting or redeploying) is retried. Any
+    A timeout, a connection error, a 429, or a 502, 503 or 504 (what Render's
+    proxy answers while the instance is starting or redeploying) is retried. Any
     other answer, including a 500 from the app itself, means the instance is
     up. Prints each attempt's duration.
     Never raises: if the API stays unreachable, the report call that follows
@@ -158,12 +160,14 @@ def warm_up(api_url, attempts=WARMUP_ATTEMPTS, timeout=WARMUP_TIMEOUT_S,
             if attempt < attempts:
                 (sleep or time.sleep)(retry_delay)
             continue
+        elapsed = time.monotonic() - started
         print(f"[INFO] warm-up GET /health attempt {attempt}/{attempts}: HTTP {resp.status_code} "
-              f"in {time.monotonic() - started:.1f} s")
-        if resp.status_code not in WARMUP_RETRY_STATUSES:
+              f"in {elapsed:.1f} s")
+        wait = wait_after(resp.status_code, elapsed, timeout, retry_delay)
+        if wait is None:
             return True
         if attempt < attempts:
-            (sleep or time.sleep)(retry_delay)
+            (sleep or time.sleep)(wait)
     return False
 
 
