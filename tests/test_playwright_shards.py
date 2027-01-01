@@ -4,10 +4,15 @@ file runs on exactly one shard, and shards are balanced by measured duration.
 """
 import importlib.util
 import json
+import os
+import re
+import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
+ROOT = Path(__file__).resolve().parent.parent
 _PATH = Path(__file__).parent.parent / "scripts" / "playwright_shards.py"
 _spec = importlib.util.spec_from_file_location("playwright_shards", _PATH)
 ps = importlib.util.module_from_spec(_spec)
@@ -57,3 +62,25 @@ def test_no_spec_file_is_left_out():
     on_disk = {p.relative_to(ps.E2E_DIR).as_posix() for p in ps.E2E_DIR.rglob("*.spec.js")}
     assert set(ps.spec_files()) == on_disk
     assert "visual-regression-baselines.spec.js" in on_disk
+
+
+@pytest.mark.parametrize("output,exit_code,says_so", [
+    ("3 passed", 0, False),
+    ("1 failed", 1, False),
+    ("Testing stopped early after 10 maximum allowed failures.", 1, True),
+])
+def test_a_shard_that_stops_early_fails_and_says_so(tmp_path, output, exit_code, says_so):
+    """ST-76 (BLG-OPS-251, v9.23): runs the workflow's own step with stand-ins for
+    python3 and npx."""
+    jobs = yaml.safe_load((ROOT / ".github/workflows/playwright.yml").read_text())["jobs"]
+    (step,) = [s for s in jobs["playwright-e2e"]["steps"] if s.get("name", "").startswith("Run E2E acceptance tests")]
+    script = re.sub(r"\$\{\{.*?\}\}", "1", step["run"])
+    for name, body in (("python3", "echo a.spec.js"), ("npx", f'echo "$@" > args; echo "{output}"; exit {exit_code}')):
+        (tmp_path / name).write_text(f"#!/bin/bash\n{body}\n")
+        (tmp_path / name).chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp_path)}
+    result = subprocess.run(["bash", "-e", "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert result.returncode == exit_code
+    assert output in result.stdout
+    assert ("stopped early after 10 failed tests" in result.stdout) is says_so
+    assert (tmp_path / "args").read_text().strip() == "playwright test --max-failures=10 a.spec.js"

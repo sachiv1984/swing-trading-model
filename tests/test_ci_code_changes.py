@@ -250,6 +250,58 @@ def test_suite_job_skips_only_on_an_explicit_false(name, job):
     assert spec["if"] == "${{ !cancelled() && needs.changes.outputs.code != 'false'" + defers + " }}"
 
 
+def test_a_push_leaves_every_playwright_job_to_the_pull_requests_run():
+    """ST-77 (BLG-OPS-255, v9.23): 12 jobs ran twice for one commit, on a plan
+    that runs 20 at once. Only an explicit "true" skips them."""
+    workflow = _load("playwright.yml")
+    jobs = dict(workflow["jobs"])
+    changes = jobs.pop("changes")
+    assert changes["outputs"]["duplicate"] == "${{ steps.detect.outputs.duplicate }}"
+    assert changes["permissions"]["actions"] == "read"
+    result = jobs.pop("pull-request-result")
+    assert result["needs"] == "changes"
+    assert result["if"] == "${{ !cancelled() && needs.changes.outputs.duplicate == 'true' }}"
+    assert len(jobs) == 5
+    for name, job in jobs.items():
+        assert "changes" in ([job["needs"]] if isinstance(job["needs"], str) else job["needs"]), name
+        assert job["if"] == "${{ !cancelled() && needs.changes.outputs.duplicate != 'true' }}", name
+    # Cancelling the pull request's run would leave a commit with no result.
+    assert "concurrency" not in workflow
+    # A skipped job passes a required check, so a skipped duplicate has another name.
+    for name in ("mock-schema-check", "playwright-visual"):
+        assert jobs[name]["name"].startswith("${{ needs.changes.outputs.duplicate == 'true' && ")
+        assert "(left to the pull request)" in jobs[name]["name"]
+
+
+@pytest.mark.parametrize("answers,passes", [
+    (["completed success u"], True),
+    (["completed failure u"], False),
+    (["completed cancelled u"], False),
+    (["in_progress null u", "", "completed success u"], True),   # "" is a failed read
+    (["queued null u", "completed failure u"], False),
+])
+def test_a_duplicate_push_takes_the_pull_requests_result(tmp_path, answers, passes):
+    (step,) = _load("playwright.yml")["jobs"]["pull-request-result"]["steps"]
+    (tmp_path / "answers").write_text("\n".join(answers) + "\n")
+    gh = tmp_path / "gh"
+    gh.write_text('#!/bin/bash\na=$(head -1 answers); sed -i 1d answers; [ -n "$a" ] && echo "$a"\n')
+    gh.chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "RUNS": "x", "POLL_SECONDS": "0", "WAIT_SECONDS": "15"}
+    result = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=tmp_path, env=env, capture_output=True, timeout=20)
+    assert (result.returncode == 0) is passes
+    assert (tmp_path / "answers").read_text() == ""
+    assert b"Not finished" not in result.stdout
+
+
+def test_a_wait_that_runs_out_fails_as_not_finished(tmp_path):
+    (step,) = _load("playwright.yml")["jobs"]["pull-request-result"]["steps"]
+    (tmp_path / "gh").write_text("#!/bin/bash\necho 'in_progress null u'\n")
+    (tmp_path / "gh").chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "RUNS": "x", "POLL_SECONDS": "1", "WAIT_SECONDS": "1"}
+    result = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, capture_output=True, text=True, timeout=20)
+    assert result.returncode == 1 and "Not finished" in result.stdout
+
+
 @pytest.mark.parametrize("detection,code,parts,passes", [
     ("success", "true", "success", True),
     ("success", "true", "failure", False),   # one failed part fails the check

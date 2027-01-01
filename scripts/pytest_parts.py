@@ -94,8 +94,9 @@ def main(argv: list[str]) -> int:
         return 0
 
     seen: dict[str, list[float]] = {}
-    for run_id in args.run_id:
-        parts = measure(run_id)
+    with ThreadPoolExecutor(4) as pool:
+        measured = list(pool.map(measure, args.run_id))
+    for run_id, parts in zip(args.run_id, measured):
         print(f"run {run_id}: {sum(p['tests'] for p in parts.values())} tests; "
               + "; ".join(f"{n}: {p['tests']} tests, {sum(p['files'].values()):.0f}s" for n, p in parts.items()))
         for part in parts.values():
