@@ -62,3 +62,18 @@ Last Updated: 2027-01-01
 - **Spec reference:** docs/governance/ai_output_review.md
 - **Unblock criteria:** the outputs are read and recorded in docs/ops/ai_output_review_v9.22.md, and the Officer signs off. First row due 2027-01-05.
 - **Status:** Unblocked in-session 2027-01-01. 23 outputs read; review signed off by the Officer
+
+## DEL-20270101-05
+
+- **ST Item:** ST-77 — Bring pull-request runs of the backend tests back under 5 minutes
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** Infrastructure & Operations Owner (the user)
+- **GitHub Issue:** #2732
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-05
+- **Delegated at:** 2027-01-01 (asked in session; logged after the quality review)
+- **What is needed:** whether AC 2 (slowest part within 20% of the mean on 3 runs) may stand as not met, with the balance judged after correcting for runner speed.
+- **Ruling (2027-01-01, in session):** accepted, recorded as AC 2 not met as written. Tracker: BLG-OPS-255.
+- **Correction:** the owner was told that one of three runs was over 20% (5%, 29%, 20%). Those were summed test times. By the test step's own time, two of three are over (8%, 26%, 21.5%; run 53202572993, attempts 1 to 3). A different part was still slowest each time.
+- **Unblock criteria:** the owner confirms that the ruling stands on the corrected figures, before merge.
+- **Status:** Ruled 2027-01-01; confirmation on the corrected figures pending

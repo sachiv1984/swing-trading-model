@@ -5525,17 +5525,19 @@ Faults in AI text are found after release: in v9.22, 6 of 10 plan drafts still h
 **Cause:** older fault
 
 **Problem**
-`POST /ai/journal-summary` sends the model only the note text, without the ticker, result or exit reason, and nothing checks the numbers it writes. Four of five production summaries of 2027-01-01 were unsuitable: an exit price given as a peak, a fall from a peak given as a trade's loss, and trailing-stop exits described as fixed exit points. Two also hinted that stops or exits should change ("does not record any systematic adjustment to stop placement"). The AI Compliance & Governance Officer ruled on 2027-01-01 that both break `strategy_rules.md` §13.2; the trading-change check passes them.
+`POST /ai/journal-summary` sends the model only the note text, without the ticker, result or exit reason, and nothing checks the numbers it writes. Four of five production summaries of 2027-01-01 were unsuitable: an exit price given as a peak, a fall from a peak given as a trade's loss, and trailing-stop exits described as fixed exit points. One said the profitable trades match the backtest, when the only note naming it is on a losing trade. Two also hinted that stops or exits should change ("does not record any systematic adjustment to stop placement"). The AI Compliance & Governance Officer ruled on 2027-01-01 that both break `strategy_rules.md` §13.2; the trading-change check passes them.
 
 **Scope**
 - Send each trade's ticker, dates, result and exit reason with its notes
 - Check the summary's numbers against those facts and the notes, as the debrief does
+- Check that what it says of winning or losing trades comes from notes on those trades
 - Extend the §13.2 check to the two ruled lines and close variants
 - Bump the prompt version and update `ai_endpoints.md`
 
 **Acceptance Criteria**
 - Tests show the model input holds each trade's ticker, result and exit reason
 - A number that is in neither the facts nor the notes fails the check (test)
+- A claim about winning trades that rests only on a losing trade's note is not shown (test)
 - Both ruled lines fail the §13.2 check, and plain descriptions of a stop exit pass (test)
 - 5 production summaries read after the release hold none of the faults above
 
