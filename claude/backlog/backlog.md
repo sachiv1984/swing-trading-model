@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (session — 8 new items added: BLG-BE-263, BLG-FE-398, BLG-FE-399, BLG-GOV-455, BLG-OPS-256, BLG-AI-58, BLG-SPEC-256, BLG-SPEC-257); prior — 2026-12-31 (session — 1 new item added: BLG-FE-397; note on BLG-FE-358); prior — 2026-12-31 (session, user-approved — ✅ COMPLETE banners on BLG-FE-304 and BLG-GOV-403); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-BE-251); prior — 2026-12-31 (session — 8 new items added: BLG-BE-263, BLG-FE-398, BLG-FE-399, BLG-GOV-455, BLG-OPS-256, BLG-AI-58, BLG-SPEC-256, BLG-SPEC-257); prior — 2026-12-31 (session — 1 new item added: BLG-FE-397; note on BLG-FE-358); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5018,6 +5018,7 @@ The workflow now uses the issue number saved in `execution_state.json`, but two 
 ---
 
 ### BLG-BE-251 — Run the month-end exit check for the right day when the job starts late
+**✅ COMPLETE — 2027-01-01 (banner approved by the user): the last criterion is met. In production, `momentum_signal_runs` has a row for month-end 2026-12-31 for each market (US and UK), from the ranking completed 2026-12-31 21:41 UTC; the exit job that evaluated it is run 53081124862 (started 2027-01-01 03:17 UTC). The ranking was empty, with both indexes measured: SPY closed below its 200-day average on 2026-12-30 (729.61 against 733.99) and the FTSE above. No month-end exit was recommended. AC 1–3 shipped in hotfix PR #2501. Recorded here because the v9.21 evidence log is closed.**
 **Priority:** P1 (High)
 **Type:** Backend / Strategy Correctness
 **Owner:** Strategy Rules & System Intent Owner; Backend Engineering Patterns Owner
