@@ -439,9 +439,9 @@ All five required checks reported success: `verify_governance`, Pytest Phase A, 
 
 **Waiting for a runner (ST-77, v9.23, BLG-OPS-255).** The free plan runs 20 jobs at once. One push to a pull request that changes the screens can start up to 58 pull-request jobs, and the push to an `exec/` branch started its own copy of some suites besides; the largest was Playwright's 12 jobs. A push now leaves those 12 to the pull request's run of the same commit, as the four suites above do. Playwright has no concurrency group, so that run is never cancelled. One small job on the push waits for that run and takes its result, so the push's run never shows `success` for tests that did not run.
 
-**Part times (ST-77).** `tests/part-durations.json` was refreshed on 2027-01-01 from 6 pull-request runs, which puts the three parts at 129s each.
+**Part times (ST-77).** GitHub's runners come in two speeds: over 9 runs, a part took about 0.75 or about 1.15 times its own average, whichever part it was. So `measure --write` now corrects each part for its runner's speed, and takes each file's time from the newest run. Refreshed on 2027-01-01, which puts the three parts at 121s each. One slow runner beside two fast ones can still put the slowest part about 30% above the mean with a balanced split.
 
-**Refresh:** when the slowest part is more than 20% above the mean, run `python3 scripts/pytest_parts.py measure <run ids> --write` and commit the file.
+**Refresh:** when the same part is more than 20% above the mean on several runs, run `python3 scripts/pytest_parts.py measure <run ids> --write` with about six runs, the newest included, and commit the file.
 
 | Run | Phase B test step | Whole workflow |
 |---|---|---|

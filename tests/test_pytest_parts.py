@@ -52,3 +52,17 @@ def test_a_job_log_gives_seconds_per_file():
         "no timestamp",
     ])
     assert parts.parse_log(log) == {"files": {"test_a.py": 2.5, "sub/test_b.py": 3.0}, "tests": 3}
+
+
+def test_a_slow_runner_does_not_make_its_files_look_long():
+    """ST-77 (BLG-OPS-255, v9.23): every file costs 10 s; each run had one runner
+    half as fast again, and the files were split differently on the second."""
+    jobs = [{"a": 15.0, "b": 15.0}, {"c": 10.0, "d": 10.0}, {"a": 10.0, "c": 10.0}, {"b": 15.0, "d": 15.0}]
+    corrected = [v for job in parts.without_runner_speed(jobs) for v in job.values()]
+    assert max(corrected) / min(corrected) < 1.02
+
+
+def test_a_file_that_grew_keeps_its_newest_time():
+    jobs = [{"a": 10.0, "b": 10.0, "c": 10.0}] * 3 + [{"a": 20.0, "b": 10.0, "c": 10.0}]
+    newest = parts.without_runner_speed(jobs)[-1]
+    assert newest["a"] / newest["b"] == 2.0
