@@ -1,0 +1,181 @@
+name: Database Migration
+
+# One reviewed migration file, tried on a copy of the schema, then staging, then
+# production (BLG-OPS-256). Rules: docs/ops/database_migration_governance.md.
+#
+# The production job waits for a person to approve it in GitHub. The login that can
+# change the production schema is a secret of that environment only, so no other job
+# or branch can read it. A missing environment would be created by GitHub without
+# protection, so the run checks the protection first and the approval again after.
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: File name in backend/migrations, e.g. 20270101_001_add_column.sql
+        required: true
+        type: string
+      action:
+        description: Apply it, or undo one that was applied
+        type: choice
+        options: [apply, rollback]
+        default: apply
+      target:
+        description: The last database to change
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: database-migration
+  cancel-in-progress: false
+
+env:
+  FILE: ${{ inputs.file }}
+  ACTION: ${{ inputs.action }}
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  check:
+    name: Check the file
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha256: ${{ steps.file.outputs.sha256 }}
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::run this workflow from main"
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the file and show its text
+        id: file
+        run: |
+          set -euo pipefail
+          python3 scripts/db_migration.py check "$FILE" | tee check.md
+          cat check.md >> "$GITHUB_STEP_SUMMARY"
+          echo "sha256=$(sed -n 's/^Checksum: `\([0-9a-f]*\)`$/\1/p' check.md)" >> "$GITHUB_OUTPUT"
+
+      - name: The file came through a merged pull request
+        run: |
+          set -euo pipefail
+          for path in "backend/migrations/$FILE" "backend/migrations/${FILE%.sql}.down.sql"; do
+            [ -f "$path" ] || continue
+            commit=$(git log -1 --format=%H -- "$path")
+            merged=$(gh api "repos/$REPO/commits/$commit/pulls" \
+              --jq '[.[] | select(.merged_at != null and .base.ref == "main")] | length')
+            if [ "$merged" -lt 1 ]; then
+              echo "::error::$path was last changed outside a merged pull request"
+              exit 1
+            fi
+          done
+
+      - name: The production environment is protected
+        if: inputs.target == 'production'
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/environments/production-database" > env.json
+          gh api "repos/$REPO/environments/production-database/deployment-branch-policies" > policies.json
+          python3 scripts/db_migration.py gate env.json policies.json
+
+  trial:
+    name: Try it on a copy of the schema
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the PostgreSQL 17 client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          pip install -q psycopg2-binary
+
+      - name: Start a throwaway database
+        run: |
+          set -euo pipefail
+          docker run -d --name scratch_db -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_PASSWORD=scratch_dry_run_password postgres:17 > /dev/null
+          # The image restarts once while it initialises; only the final server listens on TCP.
+          for _ in $(seq 1 30); do
+            if /usr/lib/postgresql/17/bin/pg_isready -q -h 127.0.0.1; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::the throwaway database did not start"
+          exit 1
+
+      # Reads table definitions from production, never rows.
+      - name: Forward, back and forward again
+        env:
+          PG_BIN: /usr/lib/postgresql/17/bin
+          PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          SCRATCH_URL: postgresql://postgres:scratch_dry_run_password@127.0.0.1:5432/postgres
+        run: |
+          python3 scripts/db_migration.py trial "$FILE" --action "$ACTION" \
+            --source-env PROD_DATABASE_URL --scratch-env SCRATCH_URL
+
+  staging:
+    name: Staging
+    needs: [check, trial]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: pip install -q psycopg2-binary
+
+      - name: Change staging
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          SHA256: ${{ needs.check.outputs.sha256 }}
+        run: python3 scripts/db_migration.py "$ACTION" "$FILE" --sha256 "$SHA256" --url-env STAGING_DATABASE_URL
+
+  production:
+    name: Production
+    if: inputs.target == 'production'
+    needs: [check, staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production-database
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: pip install -q psycopg2-binary
+
+      - name: This run was approved, and the protection is still on
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/environments/production-database" > env.json
+          gh api "repos/$REPO/environments/production-database/deployment-branch-policies" > policies.json
+          python3 scripts/db_migration.py gate env.json policies.json
+          gh api "repos/$REPO/actions/runs/$GITHUB_RUN_ID/approvals" > approvals.json
+          python3 scripts/db_migration.py approved approvals.json
+
+      - name: A recent backup exists
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          started=$(gh api "repos/$REPO/actions/workflows/production-db-backup.yml/runs?status=success&per_page=1" \
+            --jq '.workflow_runs[0].run_started_at')
+          python3 scripts/db_migration.py backup "$started" --url-env MIGRATION_DATABASE_URL
+
+      - name: Change production
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+          SHA256: ${{ needs.check.outputs.sha256 }}
+        run: python3 scripts/db_migration.py "$ACTION" "$FILE" --sha256 "$SHA256" --url-env MIGRATION_DATABASE_URL

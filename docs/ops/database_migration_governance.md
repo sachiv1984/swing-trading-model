@@ -1,8 +1,8 @@
 **Owner:** Backend Engineering Patterns Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.1
-**Last Updated:** 2026-03-17
+**Version:** 0.2
+**Last Updated:** 2027-01-01 (BLG-OPS-256 — migrations run through `database-migration.yml`; file fields, rollback files and §6–§7 rewritten to match); prior — 2026-03-17
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -63,8 +63,6 @@ Every migration file must include a header comment block with the following fiel
 -- Author: <role or name>
 -- Date: 2026-03-17
 -- Reversible: Yes
--- Rollback SQL:
---   ALTER TABLE positions DROP COLUMN IF EXISTS entry_fx_rate;
 -- Risk assessment: Low — additive column, nullable, no existing rows affected
 -- Spec reference: docs/specs/api_contracts/reports_endpoints.md §entry_fx_rate
 ```
@@ -75,8 +73,7 @@ Every migration file must include a header comment block with the following fiel
 | `Description` | Yes | One sentence describing what changes and why |
 | `Author` | Yes | Role or name |
 | `Date` | Yes | Authoring date |
-| `Reversible` | Yes | `Yes`, `No`, or `Conditional` |
-| `Rollback SQL` | Yes if Reversible = Yes | Exact SQL to undo the migration |
+| `Reversible` | Yes | `Yes` or `No`. `Yes` needs a rollback file with the same name ending `.down.sql`; `No` must not have one |
 | `Risk assessment` | Yes | Low / Medium / High with brief justification |
 | `Spec reference` | Yes if applicable | Canonical spec section that requires this field |
 
@@ -111,58 +108,47 @@ Before applying any migration:
 - [ ] Application is not currently under load (or a maintenance window is open)
 - [ ] Current schema state backed up (or snapshot confirmed in staging)
 
-### 6.2 Staging Application
+### 6.2 Running a Migration
 
-1. Apply migration to staging database:
-   ```bash
-   psql $STAGING_DATABASE_URL -f backend/migrations/<migration_file>.sql
-   ```
-2. Run integration tests against staging:
-   ```bash
-   python -m pytest tests/ -v
-   ```
-3. Verify affected API endpoints return expected responses
-4. Record result (pass/fail) in the migration's PR or deployment record
+Every migration file runs through the `Database Migration` workflow (`.github/workflows/database-migration.yml`), started from `main` once the file's pull request is merged. Its stages run in order, and a failure stops the run:
 
-### 6.3 Production Application
+| Stage | What it proves |
+|---|---|
+| Check | The file follows §3 and §4, came through a merged pull request, and uses only allowed statements. Its text and checksum are shown on the run page |
+| Trial | On a throwaway copy of the production schema, without rows: forward, back, forward again. The schema must match each time |
+| Staging | It works on staging's real rows |
+| Production | Only when the run targets production, and only after a person approves that run |
 
-Production migration may only proceed when:
-- Staging application succeeded (§6.2)
-- All integration tests pass on staging
-- Director of Quality sign-off obtained (for Data migration type; recommended for Destructive type)
+To run it: Actions → Database Migration → Run workflow → enter the file name. Choose `staging` first, run the integration tests, then run it again for `production`; staging answers "already applied". Read the text and checksum on the run page before approving.
 
-Apply to production:
-```bash
-psql $DATABASE_URL -f backend/migrations/<migration_file>.sql
-```
+Each database records what was applied in `migration_log.applied` (file name, checksum, run, time), in the same transaction as the change. A file that was applied is never edited: write a new one.
 
-Record the UTC timestamp of production application and the result (success/failure) in the migration file's PR or deployment log.
+**Not allowed in a migration file:** transaction commands, `CONCURRENTLY`, `VACUUM`, `COPY`, `psql` commands, and creating or changing a role, user or database. A new table must enable row-level security in the same file.
+
+**Data checks:** the trial has no rows, so a change that depends on them (such as `SET NOT NULL`) is first proved on staging. Check production's rows with a read-only query before approving.
+
+**Schema changes at app startup** (`ensure_*` functions in `backend/database.py`) do not go through this workflow.
+
+### 6.3 Production Controls
+
+- The login that can change the production schema is `MIGRATION_DATABASE_URL`, a secret of the GitHub environment `production-database` only. It is never a repository secret.
+- That environment needs a required reviewer, no administrator bypass, and `main` as its only branch. The workflow checks all three, and that this run was approved, and stops otherwise.
+- "Prevent self-review" stays off: the repository has one owner, who would otherwise be unable to approve a run they started.
+- No token used by automation may have the Deployments, Environments or Administration write permission, so automation cannot approve a run or change the rules.
+- The last successful `production-db-backup.yml` run must be under 36 hours old and newer than the last migration. If not, run the backup and start again.
+- Scheduled jobs use the `scheduled_jobs` login (`scripts/sql/create_scheduled_jobs_login.sql`): it reads every table, writes `us_earnings_calendar` only, and cannot change the schema.
 
 ---
 
-## 7. Incident Procedure (Migration Fails Mid-Apply)
+## 7. Incident Procedure
 
-If a migration fails partway through:
+### 7.1 A Migration Fails
 
-### 7.1 Immediate actions
+The file runs in one transaction that waits at most 5 seconds for a lock and 2 minutes for a statement. A failure therefore leaves the database as it was. The log shows only the Postgres error code and object names, because run logs are public. Fix the file in a new pull request; do not run it again unchanged unless the cause was a lock timeout.
 
-1. **Do not retry** the migration without diagnosing the failure first
-2. Capture the full error output
-3. Check whether the migration was transactional:
-   - If wrapped in `BEGIN; ... COMMIT;`: the database should have rolled back automatically — verify with `\d <table>` in psql
-   - If not transactional: determine which statements applied and which did not
+### 7.2 Undoing an Applied Migration
 
-### 7.2 Rollback
-
-If partial application is confirmed and a rollback SQL is available:
-```bash
-psql $DATABASE_URL -f rollback_<migration_file>.sql
-```
-
-If no rollback SQL exists (non-reversible migration):
-- Escalate to Head of Engineering immediately
-- Do not apply any further migrations until the failure is resolved
-- Restore from backup if data integrity is at risk
+Run the workflow with the same file and the action `rollback`. It goes through the same trial, staging and approval. A rollback that drops a column or table loses what was written to it. If the migration is not reversible, escalate to the Head of Engineering, and restore from backup if data is at risk.
 
 ### 7.3 Post-incident
 
@@ -184,4 +170,5 @@ If no rollback SQL exists (non-reversible migration):
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.2 | 2027-01-01 | BLG-OPS-256: migrations run through an approved workflow with a trial, a log table and tested rollback files. |
 | 0.1 | 2026-03-17 | Initial version. ST-16 — EPIC-05 (Documentation & Standards Pack). v2.0 sprint cycle 2026-03-17__release-v2.0. Backend Engineering Patterns Owner + Head of Engineering sign-off. |
