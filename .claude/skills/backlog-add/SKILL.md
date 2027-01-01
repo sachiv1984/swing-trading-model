@@ -63,6 +63,8 @@ For each item, collect the following. Infer as much as possible from the user's 
 | Problem | Yes | 2–4 sentences: what is broken or missing, and why it matters |
 | Scope | Yes | Bullet list of what will actually be done |
 | Acceptance Criteria | Yes | Bullet list of verifiable, observable outcomes. Where evidence must be recorded, name the QA evidence log of the cycle that will execute the item, never a file of the cycle filing it (sealed at its post-ship closure; LL-v9.19-Release-03) |
+| Found | P0–P2 | Exactly `before merge`, `after merge, vX.Y` (the release that shipped the fault, or `unknown release`) or `not a defect`. Pre-commit and CI refuse a new P0–P2 item without it; the workforce scorecard counts it |
+| Cause | P0–P2 faults | `this release, vX.Y - money` (or `stops`, `security`, `stored data`, `other`) when this release's work caused it, else `older fault`. An older fault needs a real `vX.Y` target. Only the user can defer it past that: `**Deferral approved:** the user, YYYY-MM-DD, vX.Y, <why>` names the target given up. Checked by `scripts/check_defect_limits.py` |
 | Depends on | No | Other BLG-xxx items; only include if a hard dependency exists |
 
 Draft the full item and show it to the user for confirmation before writing to the file. If adding multiple items, show all drafts together.
@@ -102,6 +104,8 @@ Use this exact template for every item:
 **Source:** {source description} — {YYYY-MM-DD}
 **Effort:** {XS|S|M|L|H} ({human-readable estimate})
 **Provisional-Target:** {vX.Y}
+[**Found:** {before merge | after merge, vX.Y | not a defect} — P0 to P2 only]
+[**Cause:** {this release, vX.Y - money|stops|security|stored data|other | older fault} — P0 to P2 faults only]
 [**Depends on:** {BLG-xxx (description)} — only if applicable]
 
 **Problem**

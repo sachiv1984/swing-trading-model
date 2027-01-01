@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.110
-**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §3.1.D: a ruling given in session is still logged (LL-v9.22-P3-01)); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-99, ST-102, ST-107, ST-110, ST-111: one records commit per story, resolved known-issue rows, overdue set from §4); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — item Source names the cycle; archive file in write scope); prior history retained — see prior entries in version control
+**Version:** 3.112
+**Last Updated:** 2026-12-31 (workforce assessment, user-directed — §5.3: sign-offs come from a separate, recorded reviewer agent); merged roles renamed; prior — 2026-12-31 (BLG-GOV-445 — §7: an out-of-scope finding is filed as a backlog item, never left as a note); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §3.1.D: a ruling given in session is still logged (LL-v9.22-P3-01)); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -105,7 +105,7 @@ Every ST item must be classified on load:
 |-------|---------|-------------|---------------|
 | `autonomous` | Engine can complete this fully (e.g., generate spec, scaffold file, write boilerplate, update config) | Engine | Execute directly |
 | `delegated_backend` | Requires backend implementation: new router, service, or database function per the router → service → database pattern | Head of Engineering | Assign, document, park, continue other items |
-| `delegated_frontend` | Requires frontend implementation — engine-autonomous (preferred) or via external frontend owner if engine cannot complete | Frontend Specifications & UX Owner | Default to autonomous; only delegate if engine-incapable |
+| `delegated_frontend` | Requires frontend implementation — engine-autonomous (preferred) or via Frontend Engineer if engine cannot complete | Frontend Engineer | Default to autonomous; only delegate if engine-incapable |
 | `delegated_qa` | Requires Director of Quality sign-off before marking done | Director of Quality | Complete all autonomous work, then await QA gate |
 | `delegated_decision` | Requires a named authority to decide before proceeding (e.g., strategy boundary question, scope ambiguity) | Named authority per domain | Escalate, park, continue other items |
 
@@ -136,8 +136,8 @@ When an ST item's seal condition or acceptance criteria require sign-off from a 
 
 1. Identify the required role from the seal condition in `sprint_backlog.md`.
 2. Locate the agent file: `claude/agents/<role_slug>.md` (e.g. "Head of Specs Team" → `head_of_specs_team.md`).
-3. If the agent file exists: invoke a general-purpose subagent with the role's charter and the artefact(s) to review. The subagent evaluates against the role's §5 (quality bar) and any domain-specific standards in the charter.
-4. The subagent returns: `Approved` or `Blocked` + findings list.
+3. **EPIC QA sign-off:** run `quality-verifier` (`.claude/agents/`) on the committed code, plus any reviewer `scripts/check_independent_signoff.py` asks for. Write the sign-off block after it. A hook records each review; pre-commit and `quality_gate.yml` refuse a sign-off with no record. **Other roles:** give a general-purpose subagent the charter and the artefact(s). Never sign for a role yourself.
+4. No blocking finding counts as `Approved`; any blocking finding as `Blocked`.
 5. If `Approved`: record sign-off in `execution_state.json` `sign_off_record` for the item; proceed. **BLG-GOV-73 — Deviations_filed auto-set on clearance:** When setting `sign_off_record.status = "cleared"` for a delegated story (any delegation class), if no DEV-* deviation record was filed for that story, also set `deviations_filed = true` in the same operation. Condition: delegated story + sign-off cleared + no DEV-* record filed → `deviations_filed = true`. This prevents the batch-correction pattern at sprint close for cleared delegated stories.
 6. If `Blocked`: apply the findings in-session, re-invoke the sign-off agent. Maximum 2 retries.
 7. If still `Blocked` after 2 retries, or if no agent file exists: surface to the user as a `delegated_decision` block with the outstanding findings listed explicitly.
@@ -194,7 +194,6 @@ The engine may **not** autonomously:
 - Infrastructure & Operations Owner
 - Strategy Rules & System Intent Owner
 - FinOps & Resource Architect
-- Facilitator
 
 Phase-specific note: `head_of_specs_team.md` uses `**Role:** Head of Specs Team` in its header block rather than a dedicated role line — treat as compliant (string is present in the file).
 
@@ -212,7 +211,7 @@ Phase-specific note: `head_of_specs_team.md` uses `**Role:** Head of Specs Team`
 - Source files required by ST items (within repo, outside governance folders)
 - Canonical spec files (deviation documentation, §9 Known Deviation Standard, and marking a known-issue row resolved under step 10a; no other spec edits permitted). The same mark is permitted in a `docs/ops` record
 - `.claude_current_state.json` (status updates only, plus the `open_escalations` mirror of each `ESC-EXEC-*` record required by the ESCALATION HANDLING SUBROUTINE — LL-v9.11-P3-02)
-- `claude/backlog/backlog.md` — **new-item addition only**, and only for a genuinely out-of-scope finding surfaced mid-sprint (a defect, gap, or follow-up discovered while working an ST item that is not itself in the current sprint's scope). Permitted: appending a new `### BLG-xx` item under its correct §1–§8 type section, per the Placement Rule at the top of `backlog.md`. Not permitted: editing any existing item's content, priority, status, or `Provisional-Target`; touching the Release Slice / capacity tables; anything that amounts to a scope or re-prioritisation decision. Every item added this way must carry a `**Source:**` line naming the discovering ST/EPIC, the cycle ID and today's date, so post-ship closure and `groom backlog` can trace it back to this cycle. **ID across branches (LL-v9.18-P3-03):** before assigning a new `BLG-xx` ID, `git fetch` and take the next number above the highest used in `backlog.md` on `main` and on every open `exec/<cycle_id>/*` branch.
+- `claude/backlog/backlog.md` — **new-item addition only**, and only for a genuinely out-of-scope finding surfaced mid-sprint (a defect, gap or follow-up not in the sprint's scope). Permitted: appending a new `### BLG-xx` item under its correct §1–§8 type section, per the Placement Rule at the top of `backlog.md`. Not permitted: editing any existing item's content, priority, status, or `Provisional-Target`; touching the Release Slice / capacity tables; anything that amounts to a scope or re-prioritisation decision. Every item added this way must carry a `**Source:**` line naming the discovering ST/EPIC, the cycle ID and today's date. **ID across branches (LL-v9.18-P3-03):** before assigning a new `BLG-xx` ID, `git fetch` and take the next number above the highest used in `backlog.md` on `main` and on every open `exec/<cycle_id>/*` branch. A finding that needs a change outside this write scope is filed this way, never left as a note addressed to another engine.
 - `claude/escalations/resolved_archive.json` — only through `scripts/archive_resolved_escalations.py`
 - `claude/roadmap/workforce_capacity.md` — an instance of case (a) of the plan-authorised named-file rule below (BLG-GOV-337; Appendix B §7)
 - `claude/backlog/backlog.md` — **same-branch fix banner (LL-v9.15-P3-01):** one bold ✅ COMPLETE line under the heading of an item filed this cycle, when a commit on this EPIC's branch meets its whole Acceptance Criteria (§3.2.A), or of a post-merge tracker whose ACs `qa_evidence_EPIC-xx.md` records as met before the seal. Contents and limits: Appendix B §7. Nothing else in the item may change
@@ -628,12 +627,12 @@ epics.<EPIC-xx>.stories.<ST-xx>:
 1. Create or update the GitHub issue to `In Progress` with delegation note.
 2. Create a delegation record in `delegation_log.md` (Section 11).
    - For `delegated_backend`: include spec reference and required layer(s) (router / service / database).
-   - For `delegated_frontend`: include the complete Base44 prompt draft (all six sections). **New page route (AUD-2026-05-21-005):** If the story creates a new frontend page (new route), the delegation spec must additionally require: (a) `createPageUrl` map update in `pages.config.js` with the new route entry; (b) nav/sidebar registration if applicable. Explicitly state the target map key and value in the spec.
+   - For `delegated_frontend`: include the complete implementation brief (all six sections). **New page route (AUD-2026-05-21-005):** If the story creates a new frontend page (new route), the delegation spec must additionally require: (a) `createPageUrl` map update in `pages.config.js` with the new route entry; (b) nav/sidebar registration if applicable. Explicitly state the target map key and value in the spec.
 2a. **Workflow-viability pre-check (LL-v9.10-P3-01):** if the delegated action depends on a GitHub Actions workflow running, first run `gh run list --workflow <file> --limit 10 --json conclusion,createdAt` and record its last success (date, run ID) or "no success in last 10 runs" in the delegation record. With no recent success, find the cause first and make any prerequisite fix part of the same delegation.
 3. Set item status to `blocked_backend` or `blocked_frontend` in `execution_state.json`. **`blocked_since_utc` derivation (BLG-GOV-309, ST-20, v8.9):** In the same write, record `blocked_since_utc` as the real current wall-clock time at the moment of this write — obtain it via a shell timestamp command (e.g. `date -u +%Y-%m-%dT%H:%M:%SZ`), not an approximated or narrated value.
 4. Record `delegation_record_id` and `unblock_criteria` in the item.
 5. Surface the delegation to the assigned role with:
-   - Exactly what is needed (with spec reference or Base44 prompt draft)
+   - Exactly what is needed (with spec reference or implementation brief)
    - The branch to commit to
    - The required commit format: `[EPIC-xx][ST-xx] <description>`
    - The issue number

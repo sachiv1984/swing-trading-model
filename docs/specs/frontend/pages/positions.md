@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.48
-**Last Updated:** 2026-12-30 (ST-79, EPIC-06, v9.22, BLG-AI-51 — chat breach note: wording confirmed, and when it shows); prior — 2026-12-30 (ST-07, ST-08, EPIC-01, v9.22, PR #2641 review — the GRACE badge reads "Day N of 10"; the grid card explains an in-grace price below the stop); prior — 2026-12-30 (ST-09, EPIC-01, v9.22, BLG-SPEC-235 — §Last Reviewed Column: a position whose grace has ended is highlighted when its review is overdue); prior history retained — see prior entries in version control
+**Version:** 2.49
+**Last Updated:** 2026-12-31 (v9.23 design gate — table opens first and the view is remembered; split applied line; stop direction to be built; UK earnings; compliance panel width and Stop Age; in-grace stop wording); prior — 2026-12-30 (ST-79, EPIC-06, v9.22, BLG-AI-51 — chat breach note: wording confirmed, and when it shows); prior — 2026-12-30 (ST-07, ST-08, EPIC-01, v9.22, PR #2641 review — the GRACE badge reads "Day N of 10"; the grid card explains an in-grace price below the stop); prior history retained — see prior entries in version control
 **Design Source (v2.45 additions):** docs/design/2026-12-29__release-v9.22/positions-stop-cells/decision_record.md, docs/design/2026-12-29__release-v9.22/grace-and-warning-strip/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v9.14 additions):** docs/design/2026-10-29__release-v9.14/stale-price-marker/decision_record.md, docs/design/2026-10-29__release-v9.14/monitor-grace-aware-suggestions/decision_record.md, docs/design/2026-10-29__release-v9.14/last-reviewed-ended-grace/decision_record.md
 **Design Source (v9.21 additions):** docs/design/2026-12-22__release-v9.21/month-end-ranking/decision_record.md, docs/design/2026-12-22__release-v9.21/open-r/decision_record.md, docs/design/2026-12-22__release-v9.21/monitor-footer/decision_record.md, docs/design/2026-12-22__release-v9.21/ai-system-text/decision_record.md
@@ -31,6 +31,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.49 | 2026-12-31 | v9.23 design gate: table opens first and the view is remembered; split applied line; stop direction to be built; UK earnings; compliance panel width and Stop Age; in-grace stop wording. Design sources: `docs/design/2026-12-31__release-v9.23/positions-table/decision_record.md`, `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md`, `docs/design/2026-12-31__release-v9.23/notifications/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 2.48 | 2026-12-30 | (ST-79, EPIC-06, v9.22, BLG-AI-51) §App-Written Notes: breach note wording confirmed (`DEL-20261230-02`); when the answer names no ticker, the position the question names is used; no note while a split is unconfirmed. |
 | 2.47 | 2026-12-30 | PR #2641 review. (ST-08, BLG-SPEC-234) The GRACE badge, its tooltip and its `aria-label` read "Day N of 10", as the grace view counts; the user, in session, 2026-12-30. (ST-07, BLG-SPEC-233) §Trailing Stop Column, Grid View: in grace, no breach icon; the card shows the Action needed text. (ST-11, BLG-SPEC-244) §Warning Strip: a failed line when neither grace source answers. (ST-05) Breach badge and STOP REACHED pill are `#C2410C` for AA contrast; Head of UX & Design, agent-mediated at the user's request, 2026-12-30. |
 | 2.46 | 2026-12-30 | (ST-09, EPIC-01, v9.22, BLG-SPEC-235) §Last Reviewed Column suppression no longer covers ended grace, because the grace view no longer lists it. Follows from v2.45; found in code review. |
@@ -114,6 +115,8 @@ A two‑way toggle enabling users to switch between:
 1. **Grid View** – Card‑based layout showing key metrics
 2. **Table View** – Detailed, sortable table of positions
 
+**Which view opens (v2.49, ST-01, BLG-FE-385).** With no stored choice, the page opens on the Table view at every width; below `md` that view shows decision cards. The last choice is stored in the browser (`localStorage` key `positions.viewMode`, `table` or `grid`) and reused. Any other value, or blocked storage, opens the table. Design source: `docs/design/2026-12-31__release-v9.23/positions-table/decision_record.md` §1.
+
 Each view replaces the entire main content area. Switching views does not trigger a new data fetch — the same position data drives both views. The page heading is always "Positions".
 
 **Position notes link (v2.28, ST-05, BLG-FE-258):** the Journal View moved to the Journal page (`journal.md` §4, Position notes). In its place, a "Position notes" text link in the page header actions, before the Daily Monitor button, goes to `/Journal?section=notes`.
@@ -151,13 +154,19 @@ Otherwise, within a tier: stop distance % ascending, then ticker A–Z; a null d
 - **Expanded row:** "{ratio} split on {effective date} ({source}). Stop alerts and exit suggestions are paused for this position until you confirm."
 - **Confirmation dialog** (shared `Dialog`; focus trap; Escape = Cancel): title "Confirm {TICKER} {ratio} split"; a Before → After table for Shares, Entry price and Stop; "Cost unchanged: {cost}"; buttons "Confirm adjustment" (primary) and "Cancel". Confirm applies the adjustment in one request; the position then takes its normal tier.
 - No "Not a split" option in v9.18. Cancel leaves the position in tier 0.
-- **Non-whole share count (v2.31 — ST-27; Strategy Rules & System Intent Owner ruling 2026-11-23, `strategy_rules.md` §9.1):** when quantity × ratio is not whole (`split_pending.shares_after_is_whole` false), the dialog adds a "Post-split shares" input (`data-testid="split-shares-input"`) with the hint "{shares} × {ratio} is {exact}, not a whole number. Enter the share count your broker shows." Confirm adjustment stays disabled until a positive number is entered. Entry and stop are still ÷ ratio; the cost line reads "Cost: {before} → {after} (cash in lieu: {difference})" (before entry, "Cost before: {before}"). The count is sent as `shares`; a server refusal (more than 1 share from the exact result) shows its message in the dialog (`role="alert"`) and the dialog stays open.
+- **Non-whole share count (v2.31 — ST-27; Strategy Rules & System Intent Owner ruling 2026-11-23, `strategy_rules.md` §9.1):** when quantity × ratio is not whole (`split_pending.shares_after_is_whole` false), the dialog adds a "Post-split shares" input (`data-testid="split-shares-input"`) with the hint "{shares} × {ratio} is {exact}, not a whole number. Enter the share count your broker shows." Confirm adjustment stays disabled until a positive number is entered. Entry and stop are still ÷ ratio; the cost line reads "Cost: {before} → {after} (cash in lieu: {difference})" when the entered count is below the exact result, "Cost unchanged: {cost}" when equal, and "Cost: {before} → {after} (up {difference}: your count is above the exact {exact})" when above *(v2.49, ST-15, BLG-FE-330)* (before entry, "Cost before: {before}"). The count is sent as `shares`; a server refusal (more than 1 share from the exact result) shows its message in the dialog (`role="alert"`) and the dialog stays open.
 - **Grid view (v2.31):** the card shows the same Action needed button with the expanded-row line under it, the stop tile reads "Paused: split to confirm" with no breach icon, and the P&L % has the "pre-split basis" line.
 - **Focus (v2.31):** closing the dialog (Cancel, Escape or after a confirmation that keeps the row) returns focus to the button that opened it.
 - **Exit while pending (v2.31):** `POST /positions/{position_id}/exit` returns `409` until the split is confirmed (`position_endpoints.md` v2.23.0), and the exit dialog shows that message. Monitor and Dashboard exit suggestions leave the position out (`getExitCondition` returns no condition while a split is pending).
 - **Implementation (v2.31):** `src/components/positions/SplitConfirmDialog.js` (dialog, `SplitDetectedButton`, `splitPausedLine`), tier 0 `URGENCY_TIER.SPLIT_TO_CONFIRM` in `src/lib/positionUrgency.js`, `isSplitPending` in `src/lib/exitCondition.js`. Data: `GET /positions` `split_pending` (dialog figures, native) and `split_adjustments`. Tests: `tests/e2e/positions-split-detected.spec.js` (SC-SPL-01..09), `src/lib/positionUrgency.split.test.js`.
 - **Notice (v2.32, ST-32):** a newly detected split also writes one `split_to_confirm` notification (`notifications.md` §Split to Confirm Row) and appears in the Dashboard Today list's Split to confirm group (`dashboard.md` §1B). Both link to §Split Deep Link.
 - **Worked example:** 10 shares at 200.00 USD, stop 180.00, 2:1 split on day D, price 104.00. Before confirm: tier 0, stop cell paused, no breach. After: 20 shares at 100.00 (cost 2,000.00 unchanged), stop 90.00, tier 4 (13.5% to stop). Without this state, 104.00 < 180.00 would read as STOP REACHED.
+
+### Split Applied Line
+
+*Added v2.49 (ST-14, BLG-FE-329). Design source: `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md` §3.*
+
+The expanded row shows one line per confirmed split, oldest first: "{ratio} split on {d MMM yyyy} applied: {before} → {after} shares, entry {before} → {after}" (`text-xs text-app-muted`, `data-testid="split-applied-{ticker}"`). Data: `split_adjustments` on `GET /positions`, with the entry prices before and after worked out by the server. No line while the split is pending (§Split Detected State) or when there is none.
 
 ### Split Deep Link
 
@@ -173,15 +182,15 @@ Otherwise, within a tier: stop distance % ascending, then ticker A–Z; a null d
 | Open, split already confirmed | Acts as `?position={position_id}` (row scrolled to and highlighted) |
 | Unknown id or closed | Parameter ignored |
 
-### Stop Direction — Decided, Not Built
+### Stop Direction
 
 *Added v2.32 (ST-19, BLG-UX-20).*
 
-**Design source:** `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §2. **Product Owner decision, 2026-12-10:** record the indicator and its data need; do not build in v9.19.
+**Design source:** `docs/design/2026-12-10__release-v9.19/position-cues/decision_record.md` §2. **Product Owner decision, 2026-12-10:** record the indicator and its data need; do not build in v9.19. *(v2.49)* Built in v9.23 by ST-13 (BLG-BE-240) as written here, plus one rule: the cue is not shown when `stop_distance_run_date` is more than 4 calendar days old (UTC), so an old run is never called the last one.
 
-- **Data source (why not built):** `GET /positions` returns today's price and stop, and `previous_stop` (written only when the stop moves). No earlier price or distance to stop is stored per position, so a direction since the last run cannot be computed.
+- **Data source (before v9.23):** `GET /positions` returns today's price and stop, and `previous_stop` (written only when the stop moves). No earlier price or distance to stop is stored per position, so a direction since the last run cannot be computed.
 - **Indicator, when built:** in the To stop cell, under the value, `text-xs`: "▼ {n} pts closer since last run" (`text-app-negative`), "▲ {n} pts further since last run" (`text-app-muted`), or "No change since last run" within ±0.25 points. The measure is the To stop % (§Stop Distance), compared with the value stored at the last nightly run. The arrow is `aria-hidden`; no composite score. Not shown in grace, while a split is pending, or before a run value exists.
-- **Data the build needs:** `positions.stop_distance_pct_at_run` and `stop_distance_run_date`, written by `run_nightly_trailing_stop_update()` for each open position it processes (a new DS migration). Filed for a later release at Sprint Planning.
+- **Data (v9.23):** `positions.stop_distance_pct_at_run` and `stop_distance_run_date`, written by `run_nightly_trailing_stop_update()` for each open position it processes (a new DS migration). `GET /positions` returns both.
 
 ### Stop Distance
 
@@ -283,7 +292,7 @@ A failed entry keeps its place in the order and has no Show details button: a mu
   - The "Grace period has ended…" sentence is removed: no such row is listed.
 - Rows with `grace_days_remaining ≤ 2` keep the amber accent (left border, `text-app-warning` day label).
 - **No dismiss.** The `grace_alert_dismissed_*` keys are no longer read.
-- **Deep link:** `/Positions?grace=open` opens the grace entry and scrolls it into view (instant).
+- **Deep link:** `/Positions?grace=open` opens the grace entry and scrolls it into view (instant). The parameter is then removed (replace), so following the link again opens the entry again *(v2.49, ST-10, BLG-FE-292)*.
 - **Not grace detail, so unchanged elsewhere:** the days-remaining pill (now in the expanded row), Dashboard Card 3's count and next-expiry line, the Today list's "Grace ends today" rows, and the Risk Dashboard's "Not enforced (grace)" cells.
 - **Other surfaces link here:** Dashboard Card 3 (`dashboard.md` v4.2) and the Risk Dashboard Grace panel (`risk_dashboard.md` v0.1.16 §5) → `/Positions?grace=open`.
 
@@ -402,6 +411,8 @@ Display a dash (`—`) or leave the cell visually empty. Do not display `"Day 0 
 ---
 
 ### Grid View
+
+*(v2.49, ST-01, BLG-FE-385)* In grace, the card's stop tile reads "Not enforced (grace)", the same text as the table, not a stop price.
 
 Cards show a summarized snapshot of each position including:
 
@@ -743,10 +754,11 @@ No alert: dash ("—").
 |---------------|-----------------------|------------------------------|-------------|
 | ok | n ≥ 0 | unchanged | unchanged (Gap Risk Badge when flagged) |
 | ok | null | nothing (unchanged) | unchanged |
-| unavailable | null | "Earnings: unknown" | no GAP RISK badge; "Earnings: unknown" when the gap-risk earnings input is unavailable |
+| unavailable | null | "Unknown" in the labelled expanded row; "Earnings: unknown" on the Grid card *(v2.49)* | no GAP RISK badge; "Earnings: unknown" when the gap-risk earnings input is unavailable |
 
 - "Earnings: unknown": `text-xs text-app-muted`, tooltip and `aria-describedby` "The earnings date could not be fetched. It will be retried." Muted, never the GAP RISK amber or wording: it is missing data, not a flag. Not a new gap-risk trigger under the §13 gap-risk review (`decisions--2026-09-30__release-v9.9--gap-risk-flag-section13-review.md`); ST-33 cites its binding conditions.
-- An `unavailable` answer is not cached for the session; the next render retries.
+- An `unavailable` answer is held for 60 seconds, then the next render retries; it is never cached for the session *(v2.49; Product Owner ruling 2026-11-24)*. A failed request counts as `unavailable`.
+- **UK positions (v2.49, ST-16, BLG-FE-334; Product Owner decision 2026-12-31):** no earnings lookup is made. The Earnings field reads "— US shares only" (`text-app-muted`), and the Alerts cell shows nothing about earnings.
 
 ### Gap Risk Badge (v6.9 — ST-02)
 
@@ -896,7 +908,7 @@ Explanation (accessible description and tooltip): "Live price unavailable, so th
 **Link:** `/#/Positions?position={position_id}`. Used by the Risk Dashboard's Grace Period panel rows (`risk_dashboard.md` §5.2).
 
 **Behaviour:**
-1. Find the position in the current view (Table or Grid). The view and the filters are not changed.
+1. Find the position in the current view (Table or Grid). The view and the filters are not changed. In the Table view its row is also expanded; in the Grid view nothing is expanded, and a later switch to the table shows no row expanded *(v2.49, ST-09, BLG-FE-290)*.
 2. Scroll it to the centre of the viewport. The scroll is smooth, or instant under `prefers-reduced-motion`. While the highlight lasts, if a later layout change (a row expanding, data arriving) moves the row or card out of the viewport, scroll it back to the centre, unless the user has scrolled (wheel, touch or a key) since the link opened (v2.36, ST-32).
 3. Apply `ring-2 ring-cyan-500` and `data-highlighted="true"` to the row or card for **2000 ms**, then remove them with no transition.
 4. Remove the parameter with `replace`, as `?exit=` does.
@@ -996,6 +1008,10 @@ The rating is stored server-side against the answer and feeds the Response Accep
 
 One note per position, before any stop-time note. None on a withheld answer, or while a split is unconfirmed. Wording confirmed by the AI Compliance & Governance Officer, 2026-12-30 (`DEL-20261230-02`). Design source: `docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md` §2.
 
+### In-Grace Stop Wording
+
+*Added v2.49 (ST-74, BLG-AI-56). Design source: `docs/design/2026-12-31__release-v9.23/notifications/decision_record.md` §4.* For a position in grace, the stop-time note reads "{TICKER}'s stop is its initial stop, held during the grace period (Day {n} of 10).", without the bracket when no day count is known. After grace the wording is unchanged. The AI Compliance & Governance Officer confirms the text in-story. The Dashboard briefing uses the same note.
+
 ### Stateless per request
 
 Each POST /ai/chat is stateless (no session state persisted to backend; the v2.20 answer rating is stored per answer and does not make the conversation stateful). In-memory conversation display only — cleared on widget close.
@@ -1063,7 +1079,7 @@ The page has two view modes (Grid, Table — toggle in the page header); each be
 
 | View | Narrow-width (<768px) behaviour | Column/content priority |
 |------|----------------------------------|--------------------------|
-| **Grid** (default; v2.25: cards follow the §Decision-First Table urgency order) | `PositionCard`s reflow via CSS Grid: `grid-cols-1` below `md`, `grid-cols-2` at `md`, `grid-cols-3` at `lg` — 1 card per row on mobile, no card content is hidden | N/A — cards show all fields; no priority ordering |
+| **Grid** (*v2.49:* no longer the default; v2.25: cards follow the §Decision-First Table urgency order) | `PositionCard`s reflow via CSS Grid: `grid-cols-1` below `md`, `grid-cols-2` at `md`, `grid-cols-3` at `lg` — 1 card per row on mobile, no card content is hidden | N/A — cards show all fields; no priority ordering |
 | **Table** | Does **not** collapse to cards. Uses the shared `DataTable` component (`overflow-x-auto` wrapper): all 13 data columns (Ticker, Entry Price, Current Price, Stop, Shares, P&L (GBP), P&L %, Days, State, Grace, Earnings, Alerts, Last Reviewed) plus Actions render unconditionally — the user scrolls horizontally to reach columns past the viewport width. No column-hiding/priority logic exists | None — no column is hidden at any width |
 | **Table (v2.25, ST-02)** | Replaces the row above when ST-02 merges. Renders one decision card per position (`data-testid="position-decision-card"`) in urgency order, with Ticker, market pill, Action needed, Price, Stop, To stop and P&L %; a Details button opens the expanded-row fields in 2 columns; the row's action buttons sit in the card footer (44 × 44 px minimum). No horizontal page scroll at 390 px. See §Decision-First Table. | Urgency tier, then stop distance |
 
@@ -1085,6 +1101,10 @@ Collapsible panel appended below the Table View only. Hidden in Grid View.
 
 Label: **"Strategy Compliance"** with expand/collapse chevron.
 
+### Narrow Screens
+
+*(v2.49, ST-11, BLG-FE-293)* The panel body has no fixed height. The table scrolls sideways inside a focusable region named "Strategy compliance table", so every column can be reached at 390 px and the page itself does not scroll sideways. The open and close height change does not run under reduced motion.
+
 ### Panel Header
 
 - Overall status badge: **"Compliant"** (green) / **"Needs Attention"** (amber) / **"Review Required"** (red)
@@ -1097,7 +1117,7 @@ Label: **"Strategy Compliance"** with expand/collapse chevron.
 |--------|--------|---------|
 | Ticker | positions | text |
 | Stop Compliance | backend compliance flag | ✅ / ⚠️ |
-| Stop Age | days since last stop update | "N days" / "Not set" |
+| Stop Age | *(v2.49, ST-12, BLG-BE-216)* whole UTC days since `stop_last_moved_date`; with no recorded move, days held; null in grace | "N days" / "Not set" (in grace) |
 | Size Compliance | backend compliance flag | ✅ / ⚠️ |
 
 ### States
@@ -1147,7 +1167,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 - **Canonical requirement:** §Earnings Unknown: "An `unavailable` answer is not cached for the session; the next render retries."
 - **Reason:** the ST-33 high code review found no backoff anywhere (the backend does not cache failures either), so every remount re-sent every failed lookup while Yahoo throttled, each holding a worker up to 30 s for one of 4 Yahoo slots: the 2026-11-09 burst pattern ST-15 fixed. Product Owner ruling, in session, 2026-11-24: hold 60 s, then retry.
 - **Priority:** P3
-- **Target resolution release:** next design gate that touches this section (fold the 60-second wording into §Earnings Unknown)
+- **Target resolution release:** Resolved 2026-12-31 (v9.23 design gate, v2.49): §Earnings Unknown now states the 60 seconds
 - **Owner:** Frontend Specifications & UX Documentation Owner
 - **Backlog reference:** Accepted as-is (Product Owner ruling); recorded in `claude/cycles/2026-11-18__release-v9.18/qa_evidence_EPIC-06.md`
 
@@ -1158,7 +1178,7 @@ Documentation-only requirements baseline for this table-based page — no implem
 - **Canonical requirement:** §Earnings Unknown table, row `unavailable`: Earnings cell / expanded row "Earnings: unknown".
 - **Reason:** "Earnings  Earnings: unknown" repeats the label. Product Owner ruling, in session, 2026-11-24.
 - **Priority:** P3
-- **Target resolution release:** next design gate that touches this section
+- **Target resolution release:** Resolved 2026-12-31 (v9.23 design gate, v2.49): §Earnings Unknown now gives the shipped wording
 - **Owner:** Frontend Specifications & UX Documentation Owner
 - **Backlog reference:** Accepted as-is (Product Owner ruling); recorded in `qa_evidence_EPIC-06.md`
 

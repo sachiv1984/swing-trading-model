@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-29 (v9.22 design gate — §4.7 link carries the entry price and signal; the heat request sends the market); prior — 2026-11-11 (v9.17 design gate — ST-13/BLG-FE-281: §4.7 "Create Trade Plan" names the live route and carries `market`); prior — 2026-08-16; prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2026-12-31 (v9.23 design gate — ATR in the ticker's own currency; failed earnings lookup state; earnings panel deviation recorded); prior — 2026-12-29 (v9.22 design gate — §4.7 link carries the entry price and signal; the heat request sends the market); prior — 2026-11-11 (v9.17 design gate — ST-13/BLG-FE-281: §4.7 "Create Trade Plan" names the live route and carries `market`); prior history retained — see prior entries in version control
 **Design Source (v1.6 additions):** docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md, docs/design/2026-12-29__release-v9.22/heat-calculator/decision_record.md
 **Story:** ST-09 (EPIC-03, v3.3) — BLG-SPEC-24
 **§13 Compliance:** Confirmed — display-only. No automated recommendation generated. See §8.
@@ -80,7 +80,7 @@ Displayed only when `data.signal` is non-null.
 | Signal status | `data.signal.status` | Coloured badge: Active (green), Watch (amber), others (grey) |
 | Setup type | `data.signal.signal_type` | Plain text (setup type slug, displayed as-is); `—` if null |
 | Signal date | `data.signal.signal_date` | `"Signal: {YYYY-MM-DD}"` |
-| ATR | `data.signal.atr` | `"{N} ATR"` |
+| ATR | `data.signal.atr` | "ATR (14d)", in the ticker's own currency, 2 dp *(v1.7, ST-51, BLG-BE-220)*: `(entry_price − stop_price) ÷ 5`. With no usable stop, a UK signal shows its stored ATR and a US signal shows "—" |
 | Entry price | `data.signal.entry_price` | Currency-formatted |
 | Stop price | `data.signal.stop_price` | Currency-formatted |
 | R-target | `data.signal.r_target` | `"{N}R"` |
@@ -117,7 +117,7 @@ When `data.regime` is null: display "Regime unavailable".
 | Days until | `data.earnings.days_until_earnings` | `"In {N} days"` |
 | Fiscal quarter | `data.earnings.fiscal_quarter` | Plain text |
 
-When `data.earnings` is null: display "No upcoming earnings data".
+When `data.earnings` is null: display "No upcoming earnings data". When `data.earnings.data_status` is `unavailable` *(v1.7, ST-63, BLG-BE-233)*: display "Earnings: unknown". See §Known Deviations: this panel is not on the page.
 
 ### 4.6 News Feed
 
@@ -186,7 +186,13 @@ This feature is **§13 compliant — display-only**:
 
 ## Known Deviations
 
-None.
+### Earnings panel not shown on the page
+
+- **Description:** §4.5 specifies an Earnings panel, but `src/pages/Research.js` renders no earnings. Found at the v9.23 design gate, 2026-12-31.
+- **Canonical requirement:** §4.5.
+- **Priority:** P3
+- **Target resolution release:** to be set when its backlog item is filed at v9.23 Sprint Planning (`design_gate.md`, Observations for filing)
+- **Owner:** Frontend Specifications & UX Documentation Owner
 
 ---
 
@@ -194,6 +200,7 @@ None.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.7 | 2026-12-31 | v9.23 design gate: ATR in the ticker's own currency; failed earnings lookup state; earnings panel deviation recorded. Design sources: `docs/design/2026-12-31__release-v9.23/research-and-tickers/decision_record.md`, `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.6 | 2026-12-29 | v9.22 design gate. (ST-21) §4.7: "Create Trade Plan" carries the entry price and signal for a new or watchlisted signal. (ST-01) the prospective heat request sends `market` |
 | 1.5 | 2026-11-11 | v9.17 design gate. (ST-13, BLG-FE-281) §4.7: "Create Trade Plan" navigates to `/TradePlan?ticker={ticker}&market={market}` (from the research response's `market`), so a UK plan is not created as US; the pre-v8 `/trade-plans/new` route is corrected. "View full plan" (`/TradePlan?edit={id}&ticker={ticker}`) loads the stored market. Design source: `docs/design/2026-11-11__release-v9.17/trade-plan-found-defects/decision_record.md` §3. Approved: Head of UX & Design and Product Owner, 2026-11-11. |
 | 1.4 | 2026-08-16 | Sprint execution `2026-08-14__release-v8.8` EPIC-03/ST-14: §4.7 gains a documented plan-selection precedence rule (`active → entry_conditions_set → research_complete → research_pending → draft → closed`). Root cause found via this story's own new Playwright coverage: `Research.js`'s `activePlan` derivation only matched 3 of 6 statuses (`active`/`entry_conditions_set`/`draft`), so a ticker whose only plan was `research_pending`/`research_complete`/`closed` silently fell through to the no-plan CTA instead of showing the (now-correct) badge — fixed in the same commit as the badge-source change. Authority: Sprint Execution Engine (ST-14, 2026-08-16). |

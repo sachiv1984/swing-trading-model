@@ -2,11 +2,11 @@
 
 **Role:** Head of UX & Design  
 **Reports to:** Product Owner  
-**Direct reports:** UX Designers, UI Designers, Research Specialists, Interaction Designers  
+**Direct reports:** None  
 **Scope:** User experience strategy, design execution, and alignment to product intent  
 **Status:** Canonical  
-**Version:** 1.0  
-**Last Updated:** 2026-07-27  
+**Version:** 1.1  
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)  
 
 ---
 

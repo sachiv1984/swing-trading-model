@@ -3,8 +3,9 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.20
-**Last Updated:** 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior — 2026-12-29 (v9.22 design gate — §Pre-Entry Checks: re-run when the numbers differ from the plan by more than 5%; tick reset and open panel); prior — 2026-12-23 (ST-07, EPIC-01, v9.21, BLG-UX-06 — three "submit is disabled" lines corrected to v1.17's rule; the ATR period comes from its constant); prior history retained — see prior entries in version control
+**Version:** 1.21
+**Last Updated:** 2026-12-31 (v9.23 design gate — two distinct price labels; fee labels show the rate used); prior — 2026-12-30 (ST-18, EPIC-02, v9.22, PR #2642 review — a new ticker or market clears the pre-entry tick); prior — 2026-12-29 (v9.22 design gate — §Pre-Entry Checks: re-run when the numbers differ from the plan by more than 5%; tick reset and open panel); prior history retained — see prior entries in version control
+**Design Source (v1.21 additions):** docs/design/2026-12-31__release-v9.23/trade-costs/decision_record.md
 **Design Source (v1.19 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md
 **Design Source (v1.17):** docs/design/2026-12-17__release-v9.20/form-errors/decision_record.md §2, §3.3
 **Design Source (v1.14):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md
@@ -44,6 +45,7 @@ Users rely on this form to:
 
 ### Entry Price (required)
 - Number input
+- **Labels (v1.21, ST-03, BLG-FE-387):** this field is "Entry Price ({symbol})". The optional `fill_price` field is "Broker Fill Price (optional)" with the hint "Only used to measure slippage." (linked by `aria-describedby`). Both were labelled "Fill Price" before
 - In the position's native currency (GBP for UK, USD for US)
 - Max 2 decimal places
 
@@ -344,7 +346,7 @@ Design source: `docs/design/2026-09-14__release-v9.4/trade-plan-required-nudge/d
 The form updates:
 - Stop level (if ATR or price changes)
 - Total cost including fees
-- Any applicable stamp duty or FX fees
+- Any applicable stamp duty or FX fees. *(v1.21, ST-04, BLG-FE-388)* The labels are built from the rate used: "Stamp Duty ({rate}%)" and "FX Fee ({rate}%)", up to 3 decimals, trailing zeros dropped. A stored rate of 0 is used as 0, not replaced by the default. The Exit dialog's breakdown follows the same rule
 - Sizing calculator output (debounced, 300ms)
 
 ### Validation Errors
@@ -368,7 +370,7 @@ Design source: `docs/design/2026-12-17__release-v9.20/form-errors/decision_recor
 | Field (id) | Condition | Message |
 |------------|-----------|---------|
 | Ticker (`trade-entry-ticker`) | empty | "Enter a ticker." |
-| Fill Price (`trade-entry-price`) | empty, 0 or below | "Enter an entry price above 0." |
+| Entry Price (`trade-entry-price`) | empty, 0 or below | "Enter an entry price above 0." |
 | FX rate, US (`trade-entry-fx-rate`) | missing, 0 or below | "FX rate missing for US trades. Enter the rate to save." (unchanged) |
 | ATR (`trade-entry-atr`) | typed ATR implausible | the existing §ATR (14-day) message (unchanged; it does not say "invalid") |
 | ATR (`trade-entry-atr`) | fetched ATR puts the stop at or below zero | "The stop works out at 0 or below. Check the entry price and ATR." (the Initial Stop panel's "No valid stop" explanation stays) |

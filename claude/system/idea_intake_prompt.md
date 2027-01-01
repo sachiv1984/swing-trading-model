@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.13
-**Last Updated:** 2026-11-03 (BLG-GOV-407, Head of Specs Team, user-directed — STEP 0: `eligible_agents` skips template agent files and the Facilitator and is checked against §4); prior — 2026-10-13 (ST-43, EPIC-06, v9.12, BLG-GOV-364 — new §4.1 Reduced-Roster Windows: PO authorisation, roster rule, no-two-consecutive cap, disclosure; §2.1 step 2a, §10 and STEP 0 aligned); prior — 2026-10-08 (ST-33, EPIC-06, v9.11, BLG-GOV-375 — canonical Owner role names: write-time check scripts/check_sprint_backlog_owners.py); prior history retained — see prior entries in version control
+**Version:** 2.14
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-11-03 (BLG-GOV-407, Head of Specs Team, user-directed — STEP 0: `eligible_agents` skips template agent files and the Facilitator and is checked against §4); prior — 2026-10-13 (ST-43, EPIC-06, v9.12, BLG-GOV-364 — new §4.1 Reduced-Roster Windows: PO authorisation, roster rule, no-two-consecutive cap, disclosure; §2.1 step 2a, §10 and STEP 0 aligned); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -59,12 +59,11 @@ Shared standards: `claude/system/shared_standards.md`.
 
 ## 4. Required Roles
 
-The following agent roles are eligible and expected to submit ideas (all roles defined in `claude/agents/` except the Facilitator):
+The following agent roles are eligible and expected to submit ideas (all roles defined in `claude/agents/`):
 
 - AI Compliance & Governance Officer
 - API Contracts & Documentation Owner
 - Backend Engineering Patterns Owner
-- Base44 Frontend Prompt Owner
 - Challenger
 - Cybersecurity & Trust Lead
 - Data Model & Domain Schema Owner
@@ -72,6 +71,7 @@ The following agent roles are eligible and expected to submit ideas (all roles d
 - Director of Quality
 - Financial Reporting & Records Owner
 - FinOps & Resource Architect
+- Frontend Engineer
 - Frontend Specifications & UX Documentation Owner
 - Head of Engineering
 - Head of Specs Team
@@ -80,11 +80,10 @@ The following agent roles are eligible and expected to submit ideas (all roles d
 - Metrics Definitions & Analytics Owner
 - PMO Lead
 - Product Owner
-- QA Lead
 - QA & Testing Owner
 - Strategy Rules & System Intent Owner
 
-**Excluded role:** The Facilitator does not submit ideas. The Facilitator's role is to manage the intake process, not to generate submissions. This is a permanent structural exclusion — absent a window count is expected and is not a process error. When computing `agents_not_submitted`, the Facilitator must not be counted as missing.
+**Merged roles:** a file in `claude/agents/` with a `**Merged into:**` line and no `**Role:**` line is a redirect, not a role. It submits nothing and is never counted as missing. Ideas filed under an old slug (`base44-frontend`, `qa-lead`) keep their IDs.
 
 **Minimum submissions per agent:** 2 net-new ideas per window (ideas that have not been submitted in a prior window, or that were previously parked and are being resubmitted with updated content).
 
@@ -142,7 +141,6 @@ Where:
 | AI Compliance & Governance Officer | `ai-compliance` |
 | API Contracts & Documentation Owner | `api-contracts` |
 | Backend Engineering Patterns Owner | `backend-engineering` |
-| Base44 Frontend Prompt Owner | `base44-frontend` |
 | Challenger | `challenger` |
 | Cybersecurity & Trust Lead | `cybersecurity` |
 | Data Model & Domain Schema Owner | `data-model` |
@@ -150,6 +148,7 @@ Where:
 | Director of Quality | `director-of-quality` |
 | Financial Reporting & Records Owner | `financial-reporting` |
 | FinOps & Resource Architect | `finops` |
+| Frontend Engineer | `frontend-engineer` |
 | Frontend Specifications & UX Documentation Owner | `frontend-specs` |
 | Head of Engineering | `head-of-engineering` |
 | Head of Specs Team | `head-of-specs` |
@@ -158,7 +157,6 @@ Where:
 | Metrics Definitions & Analytics Owner | `metrics` |
 | PMO Lead | `pmo-lead` |
 | Product Owner | `product-owner` |
-| QA Lead | `qa-lead` |
 | QA & Testing Owner | `qa-testing` |
 | Strategy Rules & System Intent Owner | `strategy-owner` |
 
@@ -226,7 +224,7 @@ Create a temporary marker in `claude/ideas/` and confirm it can be written. Remo
 
 ## STEP -0.5 — Stale Idea Horizon Check (Advisory)
 
-Before opening the window, the Facilitator must check `claude/ideas/ideas_register.md` for rows with `Status: Parked-cycle-2`.
+Before opening the window, the PMO Lead must check `claude/ideas/ideas_register.md` for rows with `Status: Parked-cycle-2`.
 
 - Count all rows with `Status: Parked-cycle-2`.
 - If **15 or more rows** are at `Parked-cycle-2`: surface the following advisory in the window announcement and in the window summary (STEP 4):
@@ -257,7 +255,7 @@ Create or update `claude/ideas/ideas_window.json`:
 }
 ```
 
-Populate `eligible_agents` by reading the agent files in `claude/agents/` and extracting the role names. Skip files whose name starts with `_` (templates, e.g. `_role_charter_template.md`) and the Facilitator (§4), then check the result matches §4's list; a mismatch is reported in the window summary (BLG-GOV-407).
+Populate `eligible_agents` by reading the agent files in `claude/agents/` and extracting the role names. Skip files whose name starts with `_` (templates, e.g. `_role_charter_template.md`) and redirects from merged roles (§4), then check the result matches §4's list; a mismatch is reported in the window summary (BLG-GOV-407).
 
 For a reduced-roster window (§4.1), also record `roster: "reduced"`, `participating_agents: [...]` and `reduced_roster_reason`. Otherwise record `roster: "full"`.
 
@@ -314,14 +312,14 @@ This check prevents duplicate submissions that burden STEP 4 with unnecessary cl
    - **Overlap found with an active BLG-ID:** either drop the topic and submit a different net-new idea instead, or — only if the idea provides materially new scope or rationale not captured by the existing item — keep it and note the relationship in the submission's Purpose/Rationale field (e.g. "refines BLG-XX-nn, adds <specific new angle>").
    A submission that restates an existing backlog item with no materially new angle is not a valid net-new submission and does not count toward the agent's minimum. This closes a gap where the check existed as prose (pre-v2.8: "Advisory only... briefly scan") but was not actually performed at submission-generation time across 20+ consecutive idea-intake windows, so overlap was only ever caught later (if at all) by STEP 4's PO classification — by `2026-07-27__scheduled`, backlog saturation had pushed the undetected-overlap rate to 52% of a single window's submissions (23 of 44), a materially higher rejection cost than performing the check up front.
 
-6. **Codebase overlap check (mandatory act, non-blocking outcome — v2.9, `2026-09-19__scheduled` Friction Item 2):** step 5 greps only `claude/backlog/backlog.md`/`backlog_archive.md`, so a topic that names a *mechanism* — a column, endpoint, page, workflow or job — can already be implemented without any backlog entry mentioning it. For every such topic, also grep the code that would hold it (`backend/`, `src/`, `.github/workflows/`, `scripts/`) for the mechanism before finalising the submission, and record the result explicitly. **Already implemented:** drop the topic, or keep it only if it proposes something the existing implementation lacks (name the gap). Topics that are purely process or documentation are exempt. Confirmed at `2026-09-19__scheduled`: `IDEA-ai-compliance-20260919-02` proposed stamping `model_id`/`prompt_version` onto `claude_audit_log` rows; both columns already exist (`backend/database.py`) and were caught only at roadmap STEP 4, by a code check the Facilitator happened to run.
+6. **Codebase overlap check (mandatory act, non-blocking outcome — v2.9, `2026-09-19__scheduled` Friction Item 2):** step 5 greps only `claude/backlog/backlog.md`/`backlog_archive.md`, so a topic that names a *mechanism* — a column, endpoint, page, workflow or job — can already be implemented without any backlog entry mentioning it. For every such topic, also grep the code that would hold it (`backend/`, `src/`, `.github/workflows/`, `scripts/`) for the mechanism before finalising the submission, and record the result explicitly. **Already implemented:** drop the topic, or keep it only if it proposes something the existing implementation lacks (name the gap). Topics that are purely process or documentation are exempt. Confirmed at `2026-09-19__scheduled`: `IDEA-ai-compliance-20260919-02` proposed stamping `model_id`/`prompt_version` onto `claude_audit_log` rows; both columns already exist (`backend/database.py`) and were caught only at roadmap STEP 4, by a code check the PMO Lead happened to run.
 
 ### 2.1 Per-Agent Process
 
 For each agent:
 1. Switch to that agent's perspective (per the delegation model in the roadmap prompt §4)
 2. Generate a minimum of 2 net-new idea submissions for that agent
-2a. **Build-and-ship candidate requirement (ESC-CLOSE-20260930-01, Product Owner ruling confirmed 2026-10-05):** for each *user-facing role* exercised in this window — Product Owner, Head of UX & Design, Head of Engineering, Frontend Specifications & UX Documentation Owner, Base44 Frontend Prompt Owner — at least 1 of its submissions must be a **build-and-ship candidate**. A build-and-ship candidate meets all three conditions:
+2a. **Build-and-ship candidate requirement (ESC-CLOSE-20260930-01, Product Owner ruling confirmed 2026-10-05):** for each *user-facing role* exercised in this window — Product Owner, Head of UX & Design, Head of Engineering, Frontend Specifications & UX Documentation Owner, Frontend Engineer — at least 1 of its submissions must be a **build-and-ship candidate**. A build-and-ship candidate meets all three conditions:
    - **Shipped, user-visible change:** its acceptance criteria would require a shipped, user-visible behaviour change. Apply the content-based test in `roadmap_prompt.md` §7.1, which STEP 2.4 also uses. An audit, documentation, design-only, metric-definition or investigation-shaped idea does not count, even if its subject is user-facing.
    - **Ready to build:** it is not gated on a §13 review or on any other condition outside its own delivery. A dependency on a named sibling submission in the same window is allowed, for example a frontend idea that needs a paired backend idea.
    - **Grounded in a live surface and evidence of need:** it comes from a direct read of one named live product surface: a page in `src/pages/`, a component in `src/components/`, or an endpoint the UI consumes. Its Problem Statement names that surface and the evidence of need found there. Acceptable evidence is a user-reported problem, a `strategy_rules.md` purpose the surface does not serve, or a contradiction between what the surface shows or says and what the system actually does.

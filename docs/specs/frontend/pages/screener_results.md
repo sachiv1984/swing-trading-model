@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.13
-**Last Updated:** 2026-12-17 (v9.20 design gate — ST-01/BLG-FE-345: §Keyboard Sorting on the Price, ATR and Signal headers); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — Known Deviations row: a failed earnings lookup is held 60 s, Product Owner ruling); prior — 2026-11-18 (v9.18 design gate — ST-33/BLG-FE-294: Earnings Unknown; no UK lookups); prior history retained — see prior entries in version control
+**Version:** 1.14
+**Last Updated:** 2026-12-31 (v9.23 design gate — UK rows show a dash for earnings; 60-second retry); prior — 2026-12-17 (v9.20 design gate — ST-01/BLG-FE-345: §Keyboard Sorting on the Price, ATR and Signal headers); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — Known Deviations row: a failed earnings lookup is held 60 s, Product Owner ruling); prior history retained — see prior entries in version control
 **Design Source (v1.11 Plan this):** docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.10 button fills):** docs/design/2026-10-16__release-v9.13/coloured-button-fills/decision_record.md
 **Design Source (v1.8 column architecture):** docs/design/2026-09-28__release-v9.8/screener-watchlist-shared-column-definitions/decision_record.md
@@ -69,7 +69,7 @@ The screener results are displayed in a table/list with the following columns:
 | Signal | `signal_score` | Numeric score 0.0–1.0 displayed as percentage or bar indicator |
 | Sector | `sector` | Sector classification text (or em dash `—` if null) |
 | Entry Zone | `proximity_to_entry_zone` | Displayed as "Near entry" / "In zone" / "—" based on proximity value |
-| Earnings | — | Days until next earnings (badge, cached client-side per ticker/market). Hidden below the `lg` breakpoint. (ST-26, EPIC-05, v9.8, BLG-SPEC-161) *(v1.12, ST-33, BLG-FE-294)* US rows only: UK rows make no earnings lookup and show nothing (`strategy_rules.md` §4.2.3 is US-only). A failed lookup (`data_status: unavailable`) shows "Unknown" (`text-xs text-app-muted`, tooltip "The earnings date could not be fetched. It will be retried.") and is not cached; `ok` with no date shows nothing. Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md` §4 |
+| Earnings | — | Days until next earnings (badge, cached client-side per ticker/market). Hidden below the `lg` breakpoint. (ST-26, EPIC-05, v9.8, BLG-SPEC-161) *(v1.12, ST-33, BLG-FE-294)* US rows only: UK rows make no earnings lookup (`strategy_rules.md` §4.2.3 is US-only) and show "—" with "US shares only" as tooltip and accessible description *(v1.14, ST-16, BLG-FE-334; they showed nothing before)*. A failed lookup (`data_status: unavailable`) shows "Unknown" (`text-xs text-app-muted`, tooltip "The earnings date could not be fetched. It will be retried.") and is held for 60 seconds, then retried *(v1.14)*; `ok` with no date shows nothing. Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md` §4 |
 | News | `news_headline_count` | Headline count badge (e.g. "3") clicking expands inline panel; also hosts the "Add to Watchlist" (see §8) and "Research" (see §11) actions in the same cell — there is no separate Actions column |
 
 **Column ordering is fixed.** The frontend must not reorder columns without a spec update.
@@ -337,7 +337,7 @@ This spec covers all DS-02 interaction patterns:
 | ID | Description | Canonical requirement | Priority | Target resolution | Owner | Backlog reference |
 |----|-------------|----------------------|----------|------------------|-------|------------------|
 | DEV-01 | News panel not displayed on screener results page (DS-02 portion of DS-06 AC-1). The `GET /news/{ticker}` backend endpoint is available; UI attachment to the screener results page is deferred pending DS-02 page implementation in v3.0. | §9 News Panel: "display on screener results page" (ST-07 AC-1). DS-02 implementation is a prerequisite. | P3 | v3.0 (DS-02 — screener results page implementation) | Backend Engineering Patterns Owner + Frontend Specifications & UX Documentation Owner | BLG-FE-18 |
-| DEV-EPIC06-ST33-01 | A failed earnings lookup (`data_status: unavailable`, or a failed request) is held 60 seconds in the session cache, so the first render after that retries; it is still never cached for the session (`src/hooks/useEarnings.js`). Product Owner ruling 2026-11-24, after the ST-33 code review found every remount re-sent every failed lookup while Yahoo throttled. | §4 Earnings: "A failed lookup … is not cached" | P3 | Next design gate touching §4 | Frontend Specifications & UX Documentation Owner | Accepted as-is (PO ruling); `qa_evidence_EPIC-06.md` (v9.18) |
+| DEV-EPIC06-ST33-01 | A failed earnings lookup (`data_status: unavailable`, or a failed request) is held 60 seconds in the session cache, so the first render after that retries; it is still never cached for the session (`src/hooks/useEarnings.js`). Product Owner ruling 2026-11-24, after the ST-33 code review found every remount re-sent every failed lookup while Yahoo throttled. | §4 Earnings: "A failed lookup … is not cached" | P3 | Resolved 2026-12-31 (v9.23 design gate, v1.14): §4 now states the 60 seconds | Frontend Specifications & UX Documentation Owner | Accepted as-is (PO ruling); `qa_evidence_EPIC-06.md` (v9.18) |
 
 ---
 
@@ -353,6 +353,7 @@ The Price, ATR and Signal headers use the shared `SortableHeader` (replacing `Sc
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.14 | 2026-12-31 | v9.23 design gate: UK rows show a dash for earnings; 60-second retry. Design sources: `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.13 | 2026-12-17 | v9.20 design gate — ST-01 (BLG-FE-345): §Keyboard Sorting. Design source: `docs/design/2026-12-17__release-v9.20/keyboard-and-reflow/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.12 | 2026-11-18 | v9.18 design gate (ST-33, BLG-FE-294): Earnings column shows "Unknown" for a failed lookup, not cached; UK rows make no lookup (decision recorded here, per the story's AC). Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 1.11 | 2026-11-06 | v9.16 design gate — new §11.1 "Plan this" (ST-07, EPIC-02, BLG-FE-255): on every result row, after "Research", opens a pre-filled, unsaved Trade Plan (ticker, market, entry price). Design source: `docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md`. |

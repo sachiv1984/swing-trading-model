@@ -40,6 +40,9 @@ from pathlib import Path
 STORY_RE = re.compile(r"^####\s+(ST-\d+[a-z]?)\b.*$", re.M)
 OWNER_RE = re.compile(r"^\*\*Owner:\*\*\s*(.+?)\s*$", re.M)
 QUALIFIER_RE = re.compile(r"\s*\([^()]*\)\s*$")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_sprint_backlog_owners import merged_roles  # noqa: E402
+
 AGENTS_DIR = Path(__file__).resolve().parent.parent / "claude" / "agents"
 ROLE_RE = re.compile(r"^\*\*Role:\*\*\s*(.*?)\s*$")
 ANY_ST_HEADING_RE = re.compile(r"^#{1,6}\s+(ST-\d+[a-z]?)\b.*$", re.M)
@@ -83,10 +86,12 @@ def canonical_roles(agents_dir: Path = AGENTS_DIR) -> set:
 
 def owner_roles(owner: str) -> list:
     """Individual role names in one Owner string: split on "; ", strip a
-    trailing (qualifier), drop repeats (first occurrence kept)."""
-    names = []
+    trailing (qualifier), name a merged role by its current role, drop repeats
+    (first occurrence kept)."""
+    names, merged = [], merged_roles()
     for part in owner.split("; "):
         name = QUALIFIER_RE.sub("", part).strip()
+        name = merged.get(name, name)
         if name and name not in names:
             names.append(name)
     return names

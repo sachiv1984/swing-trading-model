@@ -2,11 +2,11 @@
 
 **Role:** Product Owner  
 **Reports to:** Executive Leadership  
-**Direct reports:** Head of Engineering, Head of Specs Team, Head of UX & Design  
+**Direct reports:** Head of Specs Team, Head of UX & Design  
 **Scope:** Product intent, prioritization, and outcome accountability  
 **Status:** Canonical  
-**Version:** 1.0  
-**Last Updated:** 2026-07-27  
+**Version:** 1.1  
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)  
 
 ---
 
@@ -140,7 +140,6 @@ This role leads through **clarity and prioritization**, not micromanagement.
 
 ### Direct Reports
 
-- Head of Engineering  
 - Head of Specs Team  
 - Head of UX & Design  
 

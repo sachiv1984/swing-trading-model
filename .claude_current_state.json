@@ -1,17 +1,17 @@
 {
-  "active_cycle": "2026-12-29__release-v9.22",
-  "cycle_name": "v9.22 — Data Loading Speed, CI Capacity and Backlog Clearance",
-  "status": "Closed",
-  "prior_status": "Verified",
-  "engine": "Post-Ship Closure",
-  "last_updated_utc": "2026-12-31T10:03:50Z",
-  "execution_state_path": "claude/cycles/2026-12-29__release-v9.22/execution_state.json",
-  "backlog_slice_path": "claude/cycles/2026-12-29__release-v9.22/stage4_backlog_slice.md",
+  "active_cycle": "2026-12-31__release-v9.23",
+  "cycle_name": "v9.23 — Page Clarity, App Resilience and Backlog Clearance",
+  "status": "Design_Gate_Passed",
+  "prior_status": "Closed",
+  "engine": "Release Planning",
+  "last_updated_utc": "2026-12-31T11:05:22Z",
+  "execution_state_path": "claude/cycles/2026-12-31__release-v9.23/execution_state.json",
+  "backlog_slice_path": "claude/cycles/2026-12-31__release-v9.23/stage4_backlog_slice.md",
   "design_gate_required": true,
   "design_gate_status": "Passed",
-  "design_gate_record": "claude/cycles/2026-12-29__release-v9.22/design_gate.md",
-  "design_gate_completed_utc": "2026-12-29T19:23:07Z",
-  "sprint_sealed": true,
+  "design_gate_record": "claude/cycles/2026-12-31__release-v9.23/design_gate.md",
+  "design_gate_completed_utc": "2026-12-31T12:02:13Z",
+  "sprint_sealed": false,
   "_sprint_sealed_note": "Set true at Sprint Planning STEP 7 for 2026-12-29__release-v9.22. Sign-off gate (STEP 6.2) passed. Product Owner confirmed the goal, 120 stories in one sprint at 55.90/56.00 (99.8%, doubled band), four acceptance criteria corrections, and the release-plan judgement calls. RISK-01 decided (repository stays public). Strategy Rules & System Intent Owner confirmed the strategy_rules.md §8.3, Change Log dates, §4.1.4 and §13.5 named-file writes. Capacity outcome pass.",
   "sprint_goal_path": "claude/cycles/2026-12-29__release-v9.22/sprint_goal.md",
   "sprint_backlog_path": "claude/cycles/2026-12-29__release-v9.22/sprint_backlog.md",
@@ -38,7 +38,7 @@
   "sprint2_gate_confirmed_utc": "2026-08-18T00:00:00Z",
   "sprint2_close_utc": "2026-08-20T11:58:57Z",
   "verification_utc": "2026-12-31T09:26:49Z",
-  "last_sync_utc": "2026-12-31T09:48:21Z",
+  "last_sync_utc": "2026-12-31T11:05:22Z",
   "blocked_sla_breached": false,
   "last_deviation_consolidation_review_utc": "2026-12-31T09:48:21Z",
   "deviation_consolidation_review_cycle_count": 0,
@@ -82,9 +82,9 @@
     }
   },
   "release_plan": {
-    "release_plan_path": "claude/cycles/2026-12-29__release-v9.22/release_plan.md",
-    "cycle_id": "2026-12-29__release-v9.22",
-    "published_utc": "2026-12-29T18:21:03Z",
+    "release_plan_path": "claude/cycles/2026-12-31__release-v9.23/release_plan.md",
+    "cycle_id": "2026-12-31__release-v9.23",
+    "published_utc": "2026-12-31T11:05:22Z",
     "epics": [
       "EPIC-01",
       "EPIC-02",
@@ -92,22 +92,21 @@
       "EPIC-04",
       "EPIC-05",
       "EPIC-06",
-      "EPIC-07",
-      "EPIC-08"
+      "EPIC-07"
     ],
-    "story_items": 120,
-    "story_items_firm": 120,
+    "story_items": 108,
+    "story_items_firm": 108,
     "story_items_conditional": 0,
-    "scope_items": 120,
+    "scope_items": 108,
     "capacity_check": "pass",
     "design_gate_required": true,
-    "state_json": "claude/cycles/2026-12-29__release-v9.22/state.json",
-    "scope_doc": "docs/product/scope/scope--2026-12-29__release-v9.22-data-loading-ci-capacity-backlog-clearance.md"
+    "state_json": "claude/cycles/2026-12-31__release-v9.23/state.json",
+    "scope_doc": "docs/product/scope/scope--2026-12-31__release-v9.23-page-clarity-app-resilience-backlog-clearance.md"
   },
   "prior_release_plan": {
     "release_plan_path": "claude/cycles/2026-11-06__release-v9.16/release_plan.md",
     "cycle_id": "2026-11-06__release-v9.16",
     "published_utc": "2026-11-06T17:18:06Z"
   },
-  "_next_release_note": "Set 2026-12-31 to v9.23 by the Product Owner (the user, in session), after v9.22 closed. Not yet scoped: current_roadmap.md \u00a71 Status is [TBD]. Release Planning STEP 9 overwrites this at its seal. Prior: v9.22, set 2026-12-29 by release planning."
+  "_next_release_note": "Set 2026-12-31 by release_planning_prompt.md STEP 9 from --version at `plan release v9.23` (cycle 2026-12-31__release-v9.23). Prior: v9.23, set 2026-12-31 by the Product Owner after v9.22 closed."
 }

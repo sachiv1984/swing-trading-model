@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 2.11
-**Last Updated:** 2026-12-30 (ST-36, EPIC-02, v9.22, BLG-SPEC-226 — §Default Expansion: the collapse state resets when the tab session ends); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §Route Loading built: page chunks named page-<Key>, the 404 and test routes lazy too, the chunk-failure line is an alert, clears when the route changes, and a later visit retries the chunk); prior — 2026-12-10 (ST-01/ST-02, EPIC-01, v9.19 — built; the help link also sits in the mobile drawer; the mobile brand is text-sm below sm); prior history retained — see prior entries in version control
+**Version:** 2.12
+**Last Updated:** 2026-12-31 (v9.23 design gate — page error message; palette rule for the current page; "Weekly review" label; app name colour; reduced motion for overlays; focus after the palette closes); prior — 2026-12-30 (ST-36, EPIC-02, v9.22, BLG-SPEC-226 — §Default Expansion: the collapse state resets when the tab session ends); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — §Route Loading built: page chunks named page-<Key>, the 404 and test routes lazy too, the chunk-failure line is an alert, clears when the route changes, and a later visit retries the chunk); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-24__release-v2.3/sidebar-nav-groups/ux_spec.md
 **Design Source (v1.3 command palette):** docs/design/2026-07-17__release-v7.5/command-palette/ux_spec.md
@@ -75,7 +75,7 @@ Every page in `src/pages/` has one row. Labels are the glossary §UI Labels cano
 | `Performance.js` | `/Performance` | Performance | Review | Yes | 2 | Summary, Reports, Analytics, Compliance and Strategy vs backtest sections (`performance.md`) |
 | `Replay.js` | `/Replay` | Replay | Review | Yes | 3 | — |
 | `Journal.js` | `/Journal` | Journal | Review | Yes | 4 | Reflections, Red flags and Position notes tabs (`journal.md`) |
-| `WeeklyDigest.js` | `/WeeklyDigest` | Weekly Digest | Review | Yes | 5 | — |
+| `WeeklyDigest.js` | `/WeeklyDigest` | Weekly review *(v2.12, ST-31, BLG-UX-22; was Weekly Digest)* | Review | Yes | 5 | — |
 | `Settings.js` | `/Settings` | Settings | Settings | Yes | 1 | — |
 | `SystemStatus.js` | `/SystemStatus` | System Status | Settings | Yes | 2 | — |
 | `Dashboard.js` | `/Dashboard` | — | — | No | — | Removed by ST-12; `/Dashboard` redirects to `/` (§Legacy Dashboard Route) |
@@ -157,9 +157,9 @@ An existing "Back" button that calls `navigate(-1)` may stay, but it does not re
 | Performance | Trade History | Built — ST-06 (v9.17, `performance.md` §7); replaces the Analytics and Reports rows. v2.5: absorbs Strategy Benchmark's row (its onward link is now on the same page) |
 | Replay | Trade History | Built — ST-03 (v9.16) |
 | Journal | Trade History filtered to the item's ticker ("View trade" on each reflection and red flag); Positions for an open position's note ("Open position") | Built — ST-05 (v9.17, `journal.md` §4); replaces the Trade Reflections and Red Flag Journal rows |
-| Weekly Digest | Performance Summary on the "Last 7 Days" period (realised P&L, `/Performance?section=summary&period=last_7_days`, v2.7), Performance Compliance (journal completion), Journal Red flags (red flags, last 7 days), Notifications (alert counts) — `weekly_digest.md` v0.5 §2 | Built — ST-16 (v9.18). The journal completion link goes to Performance Compliance because no Journal section shows that rate (v9.18 design gate). The realised P&L link names the period so Summary shows the same 7-day figure (Head of UX & Design ruling, 2026-11-27) |
+| Weekly review *(v2.12; was Weekly Digest)* | Performance Summary on the "Last 7 Days" period (realised P&L, `/Performance?section=summary&period=last_7_days`, v2.7), Performance Compliance (journal completion), Journal Red flags (red flags, last 7 days), Notifications (alert counts) — `weekly_digest.md` v0.5 §2 | Built — ST-16 (v9.18). The journal completion link goes to Performance Compliance because no Journal section shows that rate (v9.18 design gate). The realised P&L link names the period so Summary shows the same 7-day figure (Head of UX & Design ruling, 2026-11-27) |
 | Settings | Notification Preferences (header); Ticker Universe (§3 Preferences "Screener universe" row, v2.5) | Notification Preferences built — ST-03 (v9.16); Ticker Universe built — ST-08 (v9.18) |
-| Notification Preferences | Notifications (parent link); Weekly Digest | Parent link built — ST-02 (v9.16); Weekly Digest link exists |
+| Notification Preferences | Notifications (parent link); Weekly review | Parent link built — ST-02 (v9.16); Weekly review link exists |
 | System Status | Settings | Built — ST-03 (v9.16) |
 
 The status column's v2.0 values came from a scan of in-page links in `src/pages/` and the components they render (2026-11-04). "Exists" means the link shows in the page's normal populated state; a link that shows only in the empty state does not count. Links that depend on data being present (Risk Dashboard → Positions shows when grace-period rows exist; Signals → Watchlist after a ticker is watched) count as existing. The scan agrees with the eight dead-end pages listed in `BLG-FE-252` and finds three more: Settings and Trade History link to no other page, and Analytics links out only from its empty state. `BLG-FE-252`'s AC is that a re-run of the scan finds 0 dead-end pages, so that re-run also covers these three. Its required link is the one in this table.
@@ -187,6 +187,14 @@ The status column's v2.0 values came from a scan of in-page links in `src/pages/
 - **Entry points:** the sidebar footer link (§Sidebar Footer and Height) and a command palette entry with the same label. It is not a sidebar area item: it is reference, not a job.
 - **No parent link.** The `/Help#data` anchor is the target of the AI data note's "Where your data goes" link (`help.md` §4).
 
+## Reduced Motion
+
+*Added v2.12 (ST-37, BLG-FE-344). Design source: `docs/design/2026-12-31__release-v9.23/app-shell/decision_record.md` §4.* When the user's system asks for reduced motion, every shared overlay (dialogs, sheets, menus, selects, popovers, tooltips, toasts) opens and closes at once, with no fade, zoom or slide. Without that setting, durations and easing are unchanged.
+
+## Header Name
+
+*Added v2.12 (ST-35, BLG-FE-332).* The app name in the sidebar and the mobile header is solid text, `text-cyan-700 dark:text-cyan-400` (5.36:1 on white, 11.16:1 on the dark page), not a gradient. The icon tile keeps its gradient.
+
 ## Route Loading
 
 *Added v2.8 (ST-13, BLG-FE-315). Design source: `docs/design/2026-12-10__release-v9.19/polish-and-motion/decision_record.md` §7, §9.3.*
@@ -194,7 +202,8 @@ The status column's v2.0 values came from a scan of in-page links in `src/pages/
 - Every routed page is loaded with `React.lazy`, inside **one** `Suspense` boundary around the routed content area. The sidebar and header are never suspended.
 - **Navigation between routes** runs as a React transition (React Router v7 default), so the previous page stays on screen until the next one renders. ST-13 must not opt out of transitions.
 - **Where the fallback would show** (first load of a lazy route, including a deep link): nothing for the first 200 ms, then `RouteFallback`, a page-shell skeleton (title bar, description line, three content blocks) with `role="status"`, `aria-busy="true"`, `aria-label="Loading page"`, `data-testid="route-fallback"`. Its pulse does not run under reduced motion.
-- **Chunk load failure:** the content area shows "This page couldn't load." with a "Reload" button (`data-testid="route-load-error"`, `role="alert"`); the sidebar stays usable. The line clears when the route changes, so another page opens normally, and coming back to the failed page requests its chunk again (no reload needed); it never retries while the line is showing. Only a chunk failure shows it: any other error inside a page is passed on unchanged.
+- **Chunk load failure:** the content area shows "This page couldn't load." with a "Reload" button (`data-testid="route-load-error"`, `role="alert"`); the sidebar stays usable. The line clears when the route changes, so another page opens normally, and coming back to the failed page requests its chunk again (no reload needed); it never retries while the line is showing. Only a chunk failure shows it.
+- **Page error (v2.12, ST-34, BLG-FE-324):** any other error while a page is drawing shows "This page hit an error." with a "Reload" button and a "Go to Dashboard" link (left out on the Dashboard), `data-testid="route-render-error"`, `role="alert"`. The sidebar stays, the message clears when the route changes, and the error is logged to the console with the route. The AI chat has its own boundary: if it fails, the page stays and the chat's place reads "The assistant isn't available. Reload the page to try again." Design source: `docs/design/2026-12-31__release-v9.23/app-shell/decision_record.md` §1.
 - Worked timings: the design record §9.3.
 - **Built (ST-13, v9.19):** `src/components/shared/RouteBoundary.js` (`RouteFallback`, `RouteLoadErrorBoundary`, `lazyPage`), mounted once per routed tree by `App.js`. Each page is its own chunk named `page-<Key>` (`pages.config.js` and the routes `App.js` declares, including the 404 page and the test-only harness), so the main bundle holds the Layout and shared libraries only. Tests: `tests/e2e/route-loading.spec.js` (SC-RL-01..06, chunk held or failed with `page.route()`), `src/components/shared/RouteBoundary.test.js`.
 
@@ -306,11 +315,12 @@ Centred modal overlay (shared `Dialog` component) with a single search input and
 
 Empty input shows recent/frequent pages only (no "Your Data" group). Typing filters both groups live via fuzzy match.
 
-**Moved pages (v2.5, ST-08):** "Strategy vs backtest" (→ `/Performance?section=strategy-vs-backtest`) and "Ticker Universe" (→ `/settings/ticker-universe`) stay in the Pages group under their new targets; "Strategy Benchmark" is kept as a search alias for "Strategy vs backtest".
+**Moved pages (v2.5, ST-08):** "Strategy vs backtest" (→ `/Performance?section=strategy-vs-backtest`) and "Ticker Universe" (→ `/settings/ticker-universe`) stay in the Pages group under their new targets; "Strategy Benchmark" is kept as a search alias for "Strategy vs backtest". *(v2.12, ST-31)* "Weekly Digest" is kept as a search alias for "Weekly review".
 
 ### Selection & Navigation
 
-- Page result → navigates to that route.
+- Page result → navigates to that route. *(v2.12, ST-20, BLG-FE-336)* An entry for the page you are on keeps the address parameters and sets only its own (`section`); an entry for another page opens it clean. Each choice of a section entry jumps to that section, even when `?section=` already has that value.
+- **Focus (v2.12, ST-38, BLG-FE-346):** closing without a choice returns focus to whatever had it before the palette opened.
 - Ticker/plan result → navigates to the most relevant surface (open position → `/positions`; watchlist ticker → `/watchlist`; trade plan → `/TradePlan?edit={id}` directly).
 - Arrow Up/Down highlights; `Enter` selects; `Escape` closes without navigating.
 
@@ -353,6 +363,7 @@ First-session-only dismissible tooltip on the nav-bar search affordance. No moda
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.12 | 2026-12-31 | v9.23 design gate: page error message; palette rule for the current page; "Weekly review" label; app name colour; reduced motion for overlays; focus after the palette closes. Design sources: `docs/design/2026-12-31__release-v9.23/app-shell/decision_record.md`, `docs/design/2026-12-31__release-v9.23/performance-page/decision_record.md`, `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 2.11 | 2026-12-30 | ST-36 (EPIC-02, v9.22, BLG-SPEC-226): §Default Expansion and Collapse says the collapse state survives a reload and resets when the browser tab session ends, as built. `DEV-NAV-ST01-01` resolved. No UI change. |
 | 2.10 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315) built §Route Loading as specified; adds that the failure line is `role="alert"`, clears on a route change (a later visit retries the chunk), and shows only for a chunk failure (other page errors pass through). The 404 page and the test-only harness are lazy too. No rule change. |
 | 2.9 | 2026-12-10 | ST-01/ST-02 (EPIC-01, v9.19) build: §Sidebar Footer — the "How this works" link also sits at the foot of the mobile drawer, so phone users reach `/Help` without the palette; its hover no longer fades to a low-contrast grey. §Browser Tab Title note — the mobile header brand is `text-sm` below `sm` so "Momentum Trading Assistant" wraps inside the 64 px header at 320 px. Found by the ST-01 pre-commit code review. |

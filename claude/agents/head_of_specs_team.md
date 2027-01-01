@@ -4,8 +4,8 @@
 **Governance alignment:** Self (Head of Specs Team owns documentation lifecycle, document classes, headers, naming conventions)
 **Scope:** Specs Team leadership — Strategy Rules, Data Model, Metrics Definitions, API Contracts, all Class 6 governance prompts
 **Status:** Canonical
-**Version:** 1.0
-**Last Updated:** 2026-07-21
+**Version:** 1.1
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)
 
 This document defines the **skills, responsibilities, and operating standards** for the role responsible for leading the **Specs Team**.
 
@@ -122,7 +122,7 @@ This enforcement exists to prevent silent drift between canonical specifications
 
 The lifecycle model for all documentation is defined in:
 
-- `/docs/documentation_team/guides/DOC_LIFECYCLE_GUIDE.md`
+- `claude/charter/document_lifecycle_guide.md`
 
 The Head of Specs Team is responsible for ensuring that:
 - Canonical documents include lifecycle headers

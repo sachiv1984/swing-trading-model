@@ -1,4 +1,4 @@
-**Owner:** QA Lead
+**Owner:** QA & Testing Owner
 **Class:** Governance Template (Class 6)
 **Status:** Active
 **Version:** 1.0

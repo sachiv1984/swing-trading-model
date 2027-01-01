@@ -5,8 +5,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active — **Superseded by `performance.md` for route, placement and layout (v9.17)**
-**Version:** 0.37
-**Last Updated:** 2026-12-30 (ST-80, EPIC-06, v9.22, BLG-AI-52 — a summary saved during the tax year is not shown after 5 April); prior — 2026-12-29 (v9.22 design gate — share-matching statement on the tax-year page, PDF and CSV; a failed Regenerate keeps the AI summary); prior — 2026-12-29 (BLG-FE-376 — §AI Summary: bold, italic and heading marks); prior history retained — see prior entries in version control
+**Version:** 0.38
+**Last Updated:** 2026-12-31 (v9.23 design gate — stock split note under a tax-year trade); prior — 2026-12-30 (ST-80, EPIC-06, v9.22, BLG-AI-52 — a summary saved during the tax year is not shown after 5 April); prior — 2026-12-29 (v9.22 design gate — share-matching statement on the tax-year page, PDF and CSV; a failed Regenerate keeps the AI summary); prior history retained — see prior entries in version control
 **Design Source (v0.36 additions):** docs/design/2026-12-29__release-v9.22/tax-share-matching/decision_record.md, docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v0.26 exit condition breakdown):** docs/design/2026-10-29__release-v9.14/monthly-pnl-exit-condition-breakdown/decision_record.md
 **Design Source (v0.21 AI summary):** docs/design/2026-10-08__release-v9.11/monthly-pnl-ai-narrative/decision_record.md
@@ -142,6 +142,8 @@ Displays the `trades[]` array from the API response. One row per trade.
 **FX rates:** `entry_fx_rate` and `exit_fx_rate` are available for US trades (`null` for UK trades). These may be shown as a tooltip or in an expandable column — not required as primary columns.
 
 **Sorting:** Default sort by `exit_date` ascending. User may sort by any column.
+
+**Stock splits (v0.38, ST-14, BLG-FE-329):** a trade whose position had a confirmed split has a muted second line, "Figures adjusted for a {ratio} split on {d MMM yyyy}", on the page and in the PDF, from `split_adjustments` on the trade. The CSV layout does not change. Design source: `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md` §3.
 
 **Currency indicator:** The native currency (`currency` field) is shown alongside entry/exit prices to disambiguate GBP vs USD values.
 
@@ -627,6 +629,7 @@ A new **"Reconciliation"** tab (4th tab in the page's tab navigation, alongside 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.38 | 2026-12-31 | v9.23 design gate: stock split note under a tax-year trade. Design sources: `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.37 | 2026-12-30 | ST-80 (EPIC-06, v9.22, BLG-AI-52): §AI Summary: a summary saved during a tax year is not shown once the year has ended. No layout change. |
 | 0.36 | 2026-12-29 | v9.22 design gate. (ST-02) §Disclaimer Banner: share-matching statement, also in the PDF and CSV. (ST-28) §AI Summary: a failed Regenerate keeps the stored AI summary, with a note |
 | 0.35 | 2026-12-29 | BLG-FE-376: §AI Summary — bold, italic and heading marks in the summary show as formatting. |

@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.30
-**Last Updated:** 2026-12-30 (ST-25, EPIC-02, v9.22, BLG-SPEC-227 — §Filters: the `?ticker=` link filter); prior — 2026-12-29 (v9.22 design gate — §Calendar View: the ticker banner says the calendar shows all tickers); prior — 2026-12-29 (BLG-FE-376 — §AI Journal Summary and the debrief's focus area: bold, italic and heading marks); prior history retained — see prior entries in version control
+**Version:** 1.31
+**Last Updated:** 2026-12-31 (v9.23 design gate — "Not known" wording; calendar stale prices and outside days; stock split line; CSV effect columns); prior — 2026-12-30 (ST-25, EPIC-02, v9.22, BLG-SPEC-227 — §Filters: the `?ticker=` link filter); prior — 2026-12-29 (v9.22 design gate — §Calendar View: the ticker banner says the calendar shows all tickers); prior history retained — see prior entries in version control
 **Design Source (v1.29 additions):** docs/design/2026-12-29__release-v9.22/review-pages/decision_record.md
 **Design Source (v1.16):** docs/design/2026-10-16__release-v9.13/exit-reason-badges/decision_record.md; light-theme tokens per docs/design/2026-10-12__release-v9.12/light-theme-support/decision_record.md §3
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
@@ -111,7 +111,7 @@ When no trades have tags, the tag filter does not appear.
 - **Data:** `GET /trades` gains two server-computed fields per trade (ST-13; `trade_endpoints.md` and `openapi.yaml`): `rules_followed: true | false | null` and `rules_broken: string[]` (reason codes; empty when followed). The definition is `metrics_definitions.md` §Rules Followed, written by the Metrics Definitions & Analytics Owner in ST-13 before the build. `null` means the trade cannot be classified (e.g. no `position_id`, or no linkable pre-entry evidence); it is never shown as followed.
 - **Control:** a segmented control in the filter bar, label "Rules", options "All" (default) · "Followed" · "Broken" · "Not known", `data-testid="rules-filter"`. AND-combined with the other filters; saved with saved filter presets; `?rules=followed|broken|unknown` when set.
 - **Summary counts** above the table, over the trades the other filters leave: "{a} followed · {b} broken · {c} not known"; each number selects its option. `data-testid="rules-summary"`.
-- **Expanded row:** a "Rules" line: "Followed", "Broken: {reason labels}" (`text-app-negative`, the word always shown), or "Not known (no entry check recorded)".
+- **Expanded row:** a "Rules" line: "Followed", "Broken: {reason labels}" (`text-app-negative`, the word always shown), or "Not known" *(v1.31, ST-26, BLG-FE-338: one wording for every unclassified case, since the API does not give a reason; was "Not known (no entry check recorded)")*.
 - **Filtered empty state:** "No trades match these filters." with "Clear filters".
 - **Journal red flags:** unchanged (the Journal Red flags tab already lists the events).
 - **§13:** a deterministic classification of the user's own recorded events; no score, ranking or advice.
@@ -565,7 +565,9 @@ Calendar view renders a standard month-grid (`react-day-picker`, single-month mo
 
 **With `?ticker=` in the address (v1.29, ST-26, BLG-FE-276).** `GET /reports/daily-pnl` takes a year and a month only, so the calendar cannot be filtered by ticker. In Calendar view the ticker banner reads "Calendar shows all tickers. {TICKER} filters the table only." with the same "Show all trades" button. In Table view it still reads "Showing trades for {TICKER}". Clicking a day opens the table with that date and the ticker both applied.
 
-**Unrealised P&L:** never shown per-day (not date-attributable — no historical daily mark-to-market source exists). Shown once, in a summary banner above the grid: `"Unrealised P&L (as of today): {value}"` — reuses the exact wording/treatment already used on the Monthly P&L and Tax Year reports.
+**Unrealised P&L:** never shown per-day (not date-attributable — no historical daily mark-to-market source exists). Shown once, in a summary banner above the grid: `"Unrealised P&L (as of today): {value}"` — reuses the exact wording/treatment already used on the Monthly P&L and Tax Year reports. *(v1.31, ST-25, BLG-FE-331)* When `unrealised_price_stale_count` is above 0, the same line as on those reports shows under it: "⚠ {n} position price(s) stale".
+
+**Days outside the month (v1.31, ST-24, BLG-FE-305):** `text-slate-500 dark:text-slate-400`, 4.76:1 on white and 6.94:1 on the dark card.
 
 **Empty state:** a month with zero exits still renders the grid (no indicators). If the account has no closed trades at all, the standard full-page `DataState` empty state is shown above the grid instead: `"No closed trades yet."` / `"Your trading calendar will populate as you close trades."`
 
@@ -680,10 +682,27 @@ Documentation-only requirements baseline for this table-based page — no implem
 
 ---
 
+## Stock Split Line
+
+*Added v1.31 (ST-14, BLG-FE-329). Design source: `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md` §3.*
+
+The expanded row of a trade whose position had a confirmed split shows `positions.md` §Split Applied Line, from `split_adjustments` on `GET /trades`. A trade with no position link, or no split, shows no line.
+
+---
+
+## CSV Export Columns
+
+*Added v1.31 (ST-27, BLG-FE-340). Design source: `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md` §4.*
+
+`GET /trades/export/csv` gains `price_effect_gbp` and `fx_effect_gbp` as its last two columns, with the values of `GET /trades`. They are blank for non-US trades and for trades the split leaves out. The existing columns and their order do not change.
+
+---
+
 ## Change Log
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.31 | 2026-12-31 | v9.23 design gate: "Not known" wording; calendar stale prices and outside days; stock split line; CSV effect columns. Design sources: `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md`, `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.30 | 2026-12-30 | ST-25 (EPIC-02, v9.22, BLG-SPEC-227): §Filters documents the shipped `?ticker=` filter. No UI change. |
 | 1.29 | 2026-12-29 | v9.22 design gate. (ST-26) §Calendar View: what the `?ticker=` banner says in Calendar view |
 | 1.28 | 2026-12-29 | BLG-FE-376 (user report): §AI Journal Summary — bold, italic and heading marks in the summary show as formatting; so do those in the debrief's focus area. |

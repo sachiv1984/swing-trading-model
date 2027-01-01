@@ -1,0 +1,70 @@
+{
+  "agent": "design-reviewer",
+  "agent_version": "90ca663ed2fd",
+  "agent_id": "a73249972811b833e",
+  "session_id": "064ae734-e8c8-432e-826d-54c5df0ea30e",
+  "subject": "REPLAY-T6D",
+  "head_sha": "8a0245932894f5a0416caaa53a4a5455996c1170",
+  "verdict": "Changes Requested",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "In-sprint acceptance criterion unmet: cause, per-step timings and pooler check not recorded; code cites a missing baseline section 56",
+      "where": "backend/db_pool.py:7",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F2",
+      "title": "Daily snapshot stores values from 30-second shared prices, contrary to the comment that writing jobs fetch their own",
+      "where": "backend/services/portfolio_service.py:405",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F3",
+      "title": "Tax-year report runs CREATE TABLE and enable_rls as separate commits inside shared_reads; this schema step was missed",
+      "where": "backend/database.py:701",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F4",
+      "title": "A failed sector lookup (None, None) is kept and shared for 30 seconds, contrary to the docstring",
+      "where": "backend/utils/pricing.py:255",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F5",
+      "title": "openapi.yaml still says GET /positions fetches refreshed pricing on every call",
+      "where": "docs/reference/openapi.yaml:1960",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F6",
+      "title": "Connection-exhaustion entry still says get_db() has no pooling",
+      "where": "docs/ops/external_api_dependency_register.md:177",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Read the full backend, docs and test diff of HEAD, including db_pool.py, request_timing.py and tests/test_db_pool.py; no tests run, as instructed",
+    "Compared ST-38 acceptance criteria in stage4_backlog_slice.md and sprint_backlog.md:763 with the commit: api_performance_baseline.md is untouched and ends at section 55",
+    "Traced writes reachable from every shared_reads() function with an AST call-graph script, then read the hits: found the unprotected ensure_monthly_pnl_snapshots_table and the GET /positions lifecycle writes",
+    "Searched backend for session state, advisory locks, savepoints, direct psycopg2.connect and copy_context: no session state that would leak through the pool",
+    "Searched for direct callers of the 13 endpoints moved from async def to def: none",
+    "Traced callers of get_portfolio_summary and get_positions_with_prices: the daily snapshot job stores shared prices",
+    "Read get_sector_and_industry and yahoo_search.classification: failure is returned as (None, None), which parallel_lookups keeps",
+    "Read ci-tests.yml: Phase B runs the suite in three parts against real Postgres; no CI result seen",
+    "Searched docs for pooler and per-call price statements: openapi.yaml:1960 and external_api_dependency_register.md:177 are out of date"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 737719,
+  "tokens_out": 14853,
+  "started": "2026-12-31T12:20:14.160Z",
+  "finished": "2026-12-31T16:56:00.353Z",
+  "seconds": 16546
+}

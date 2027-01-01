@@ -8,6 +8,7 @@
 # been compacted"). Injects the §0 header fields and unresolved escalations only:
 # the full file outgrew the hook output cap (AUD-2026-11-03-001).
 import sys
+import subprocess
 import json
 import os
 
@@ -58,4 +59,12 @@ context = (
     "other field from .claude_current_state.json field-level, per "
     "shared_standards.md §14."
 )
+# Missed workforce targets (scripts/workforce_scorecard.py), worked out now; silent when there are none.
+try:
+    missed = subprocess.run(["python3", "scripts/workforce_scorecard.py", "--missed"], cwd=os.path.dirname(STATE_FILE),
+                            capture_output=True, text=True, timeout=15).stdout.strip()
+except Exception:
+    missed = ""
+if missed:
+    context += "\n\nWorkforce targets missed (python3 scripts/workforce_scorecard.py for the full picture). Mention them to the user once:\n" + missed
 emit(context)

@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.6
-**Last Updated:** 2026-11-27 (ST-17, v9.18 — This Week's Loop built: `GET /digest/weekly` `loop`, `POST /digest/events`); prior — 2026-11-27 (ST-15/ST-16, v9.18 — built; rulings: "Alerts, last 7 days", realised P&L link on Last 7 Days, red flags list newest first); prior — 2026-11-27 (ST-14, v9.18 — "A week ago" second line reads `closed_trades_total_7d_ago`; ruling 2026-11-27); prior history retained — see prior entries in version control
+**Version:** 0.7
+**Last Updated:** 2026-12-31 (v9.23 design gate — page renamed "Weekly review"; realised P&L covers exactly 7 dates); prior — 2026-11-27 (ST-17, v9.18 — This Week's Loop built: `GET /digest/weekly` `loop`, `POST /digest/events`); prior — 2026-11-27 (ST-15/ST-16, v9.18 — built; rulings: "Alerts, last 7 days", realised P&L link on Last 7 Days, red flags list newest first); prior history retained — see prior entries in version control
 **Design Source (v0.1 print/export PDF):** docs/design/2026-07-20__release-v7.6/print-pdf-export/ux_spec.md
 **Design Source (v0.2 nav placement + alert-count links):** docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md
 **Design Source (v0.3 weekly summary, links, loop):** docs/design/2026-11-18__release-v9.18/weekly-review/decision_record.md
@@ -32,7 +32,7 @@ Users should be able to:
 ## 2. Layout Structure
 
 ### Page Header
-- **Title:** `Weekly Digest` (unchanged; the re-review's "Weekly review" rename is not in v9.18)
+- **Title:** `Weekly review` *(v0.7, ST-31, BLG-UX-22; Product Owner decision 2026-12-31, on the Head of UX & Design recommendation)*. The sidebar, palette and links use the same label. The route stays `/WeeklyDigest`, and "Weekly Digest" stays as a palette search alias. The Telegram weekly digest message keeps its name.
 - **Description:** "Your last 7 days in figures. Most figures link to the page where you review them." (v0.5 wording ruling 2026-11-27: "Most figures", since the open P&L change and any "Not available" figure are not linked; v0.3 was "Each figure links…"; before that "7-day trading summary")
 - **Actions:** "Print / Export PDF" (§4) and "Refresh" (icon `RefreshCw`, refetches the digest query)
 
@@ -51,6 +51,8 @@ A definition list (`<dl>`, `data-testid="digest-figures"`), one row per figure: 
 - Links: the value is the link, `data-testid="digest-link-{field}"`, accessible name "{label}: {value}". A null value is never linked. Each link lands on its section heading (Performance `?section=` via `SectionIndex`; Journal tab selected).
 - Zero renders as a value ("£0.00" unsigned and neutral, "0"), never "—". A count or realised P&L that is `null` (its query failed) shows "Not available" (muted, unlinked) (v0.5).
 - **Label rule (ST-14):** no label on this page says "compliance" for the journal completion rate.
+
+- **Window (v0.7, ST-32, BLG-BE-238; Product Owner decision 2026-12-31):** realised P&L covers exactly 7 dates, `exit_date > today − 7` in UTC, the same as Performance "Last 7 Days". On 31 December that is 25 to 31 December; a trade closed on 24 December is out. The "A week ago" journal rate covers trades closed on or before today − 7. Alerts and red flags keep their rolling 7 × 24 hours. Design source: `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md` §5.
 
 ### Freshness Caption (v0.3 — ST-15)
 
@@ -124,6 +126,7 @@ None.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.7 | 2026-12-31 | v9.23 design gate: page renamed "Weekly review"; realised P&L covers exactly 7 dates. Design sources: `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.6 | 2026-11-27 | ST-17 (EPIC-03, BLG-FEAT-103) built This Week's Loop: data from `GET /digest/weekly` `loop`, caption from its `week_start`, labels "Signals", "Plans", "Entries", "Reflections", "Reviews", null counts "Not available"; the opened event goes through `POST /digest/events`. Definitions approved by the Metrics Definitions & Analytics Owner 2026-11-27 (`ESC-EXEC-20261127-01`). |
 | 0.5 | 2026-11-27 | ST-15/ST-16 (EPIC-03) built. Head of UX & Design rulings (the user in session, 2026-11-27): row 3 is "Alerts, last 7 days", not "Alerts sent"; the realised P&L link adds `period=last_7_days`; the Red flags list behind row 5 stays unfiltered, newest first. A null count or realised P&L shows "Not available". The description says "Most figures link…" (was "Each figure links…"). The realised P&L link and the digest share an `exit_date` cutoff only while the server runs on UTC (analytics uses the server date; BLG-BE-239). Figure rows are built in `src/lib/weeklyDigest.js` (unit-tested). |
 | 0.4 | 2026-11-27 | ST-14 (EPIC-03, BLG-SPEC-204): row 4's "A week ago" line reads the new `closed_trades_total_7d_ago`; at 0 it says "A week ago: no closed trades" instead of "0.0%". The journal fields are `null` when their query fails: row 4 says "Not available" and hides the second line. Metrics Definitions & Analytics Owner / Product Owner ruling (the user in session, 2026-11-27). |

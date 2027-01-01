@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 1.7
-**Last Updated:** 2026-11-03 (BLG-GOV-406, Head of Specs Team, user-directed — STEP 5.2: an unfinished programme-plan table is carried forward under §3 when its Now section retires); prior — 2026-09-23 (ST-30, EPIC-07, v9.6, BLG-GOV-325 — new §5.5 Recurring Governance-Prompt Version-Table Audit Cadence, every 3rd invocation, wiring the governance-drift skill into a mandatory step); prior — 2026-08-18 (ST-22, EPIC-06, v8.9, BLG-GOV-260: STEP 5.2 gains a stale RA: marker pruning rule); prior history retained — see prior entries in version control
+**Version:** 1.8
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-11-03 (BLG-GOV-406, Head of Specs Team, user-directed — STEP 5.2: an unfinished programme-plan table is carried forward under §3 when its Now section retires); prior — 2026-09-23 (ST-30, EPIC-07, v9.6, BLG-GOV-325 — new §5.5 Recurring Governance-Prompt Version-Table Audit Cadence, every 3rd invocation, wiring the governance-drift skill into a mandatory step); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -71,9 +71,8 @@ Canonical governance stack: per `claude/system/shared/governance_stack.md`. This
 | Role | Function in this engine |
 |------|------------------------|
 | Product Owner | Confirms retirement classification for any ambiguous item |
-| PMO Lead | Verifies cycle evidence for completed items before retirement |
+| PMO Lead | Executes the engine steps; enforces write scope; verifies cycle evidence for completed items before retirement |
 | Head of Specs Team | Lifecycle compliance sign-off on the archive document |
-| Facilitator | Executes the engine steps; enforces write scope |
 
 ---
 

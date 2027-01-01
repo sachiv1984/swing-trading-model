@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.19
-**Last Updated:** 2026-12-17 (v9.20 design gate — ST-25/BLG-BE-183 grace warning numbers the entry day as Day 1; ST-26/BLG-BE-184 Daily Portfolio Summary gains five figures); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — §Split to Confirm Row built; the message date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14)); prior — 2026-12-11 (ST-13, EPIC-02, v9.19, BLG-FE-315 — "Mark all as read" failure toast moves to sonner, reworded to §Error Messages); prior history retained — see prior entries in version control
+**Version:** 0.20
+**Last Updated:** 2026-12-31 (v9.23 design gate — Telegram-not-set-up notice; "Telegram requested" column; re-delivery limits; "Weekly review" link text); prior — 2026-12-17 (v9.20 design gate — ST-25/BLG-BE-183 grace warning numbers the entry day as Day 1; ST-26/BLG-BE-184 Daily Portfolio Summary gains five figures); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — §Split to Confirm Row built; the message date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14)); prior history retained — see prior entries in version control
 **Design Source (v0.9 reflection reminder):** docs/design/2026-09-21__release-v9.6/reflection-reminder/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-18__release-v2.1/notification-feed/ux_spec.md | docs/design/2026-03-18__release-v2.1/notification-preferences/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-threshold-customisation/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-history-table/ux_spec.md | docs/design/2026-03-24__release-v2.3/alert-nav-badge/ux_spec.md | docs/design/2026-07-17__release-v7.5/custom-price-alerts/ux_spec.md | docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md | docs/design/2026-07-24__release-v7.8/notification-accessibility-audit/decision_record.md
@@ -190,7 +190,9 @@ A list of alert types with a per-type "Send to Telegram" toggle. No Save button 
 
 **Reflection Reminder scope (v0.9):** like every type here, the toggle governs **Telegram delivery only**; the in-app feed row (§Reflection Reminder Row) is always created. It defaults to Off so a newly introduced type does not start messaging the operator unasked.
 
-**Daily Portfolio Summary vs. Weekly Digest (v0.5, ST-02/EPIC-02/v7.7):** this row's helper text is extended to: `"Receive a daily digest of portfolio status. This is a daily notification — for a 7-day summary view, see the "` + inline link `"Weekly Digest"` (navigates to the Weekly Digest page) + `" page."` Differentiates the two easily-confused "portfolio summary" concepts (a daily push notification vs. a 7-day on-demand page) via copy and a cross-link, without merging or renaming either. See `docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md` §2 AC4.
+**Telegram not set up (v0.20, ST-46, BLG-FE-326).** When `telegram_configured` on `GET /notifications/preferences` is false, a line under the section heading reads "Telegram isn't set up, so these alerts show only in the app. Your choices are saved for when it is." (`text-sm text-app-muted`, `data-testid="telegram-not-configured"`). The toggles stay usable. No line when it is true, missing, or preferences failed to load. The field is true or false only; no token value is returned. Design source: `docs/design/2026-12-31__release-v9.23/notifications/decision_record.md` §1.
+
+**Daily Portfolio Summary vs. Weekly Digest (v0.5, ST-02/EPIC-02/v7.7):** this row's helper text is extended to: `"Receive a daily digest of portfolio status. This is a daily notification — for a 7-day summary view, see the "` + inline link `"Weekly review"` *(v0.20, ST-31; was "Weekly Digest")* (navigates to that page) + `" page."` Differentiates the two easily-confused "portfolio summary" concepts (a daily push notification vs. a 7-day on-demand page) via copy and a cross-link, without merging or renaming either. See `docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md` §2 AC4.
 
 **Toggle behaviour:**
 - Optimistic update: toggle flips immediately on click.
@@ -348,7 +350,7 @@ Notification-only — identical in kind to the existing Stop Loss Approach / Gra
 | Alert Type | `rule_type` | Human-readable label (see mapping below) |
 | Symbol | `symbol` | Uppercase ticker, or `—` if not symbol-specific |
 | Triggered | `triggered` | `true` → "Yes" (amber badge); `false` → "No" (grey badge) |
-| Notified | `notification_sent` | `true` → "Yes" (green badge); `false` → "No" (grey badge) |
+| Telegram requested *(v0.20, ST-47, BLG-FE-327; was "Notified")* | `notification_sent` | `true` → "Yes" (green badge); `false` → "No" (grey badge). It means a Telegram delivery was queued, not that it arrived; the Feed shows the result ("Not sent") |
 | Values | `values_compared` | Compact summary per §Alert History Values (v0.12); truncated to fit; full detail on row expand |
 
 **Rule type display labels:**
@@ -544,10 +546,21 @@ Day numbers come from `grace_day` and `GRACE_PERIOD_DAYS`. Worked examples acros
 
 ---
 
+## Re-Delivery
+
+*Added v0.20 (ST-43, BLG-BE-224; ST-44, BLG-BE-225). Design source: `docs/design/2026-12-31__release-v9.23/notifications/decision_record.md` §3.*
+
+- A notification created while its type was off is never sent later, even after the type is turned on.
+- A notification is never re-sent once it is 24 hours old (from `created_at`), so setting up Telegram does not send a backlog.
+- Such a row stays in the Feed and never reads as pending. The status it reports is in `alerts_endpoints.md` §Delivery status derivation.
+
+---
+
 ## Changelog
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.20 | 2026-12-31 | v9.23 design gate: Telegram-not-set-up notice; "Telegram requested" column; re-delivery limits; "Weekly review" link text. Design sources: `docs/design/2026-12-31__release-v9.23/notifications/decision_record.md`, `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.19 | 2026-12-17 | v9.20 design gate — ST-25 (BLG-BE-183): §Grace Period Warning Message, preference and rule rows say "last 2 days", Alert History reads Day {holding_days + 1}. ST-26 (BLG-BE-184): §Daily Portfolio Summary Message and its Alert History keys. Design source: `docs/design/2026-12-17__release-v9.20/notification-content/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.18 | 2026-12-14 | ST-32 (EPIC-05, v9.19, BLG-BE-231): §Split to Confirm Row built (`alerts_endpoints.md` v0.16, DS-45). The message date reads `d MMM yyyy`, as Positions (Head of UX & Design ruling 2026-12-14, the user in session). Feed icon: the `Split` glyph in the existing icon slot. |
 | 0.17 | 2026-12-11 | ST-13 (EPIC-02, v9.19, BLG-FE-315): the "Mark all as read" failure toast is a `sonner` error toast (8 s) reading "Notifications were not marked as read. Try again in a moment." The Radix toaster is removed (one toast system); wording per `design_system.md` §Error Messages (Head of UX & Design ruling, 2026-12-11). |

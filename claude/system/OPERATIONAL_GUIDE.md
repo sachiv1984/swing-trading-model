@@ -4,8 +4,8 @@
 
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 4.296
-**Last Updated:** 2026-12-31 (lifecycle audit `AUD-2026-12-31` — 4 governance files bumped; §10 audit cadence; §13 patch queue row); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance files bumped: source-prompt lines and §14 rows updated); prior history retained — see prior entries in version control
+**Version:** 4.298
+**Last Updated:** 2027-01-01 (workforce changes — 15 governance files bumped: source-prompt lines and §14 rows updated); prior — 2026-12-31 (BLG-GOV-445 — `execution_prompt.md` v3.111: source-prompt line and §14 row updated); prior — 2026-12-31 (lifecycle audit `AUD-2026-12-31` — 4 governance files bumped; §10 audit cadence; §13 patch queue row); prior history retained — see prior entries in version control
 **Lifecycle Guide:** `claude/charter/document_lifecycle_guide.md`  
 **Team Charter:** `claude/charter/team_charter.md`  
 
@@ -101,7 +101,7 @@ State pointer:  .claude_current_state.json  (always check for active_cycle befor
 | Quality / release readiness | Director of Quality | No |
 | Workforce economics constraint | FinOps & Resource Architect | No — PO chooses *which* work stops, not whether the constraint applies |
 | Prioritisation / value trade-offs | Product Owner (tie-breaker) | Yes — dissent recorded |
-| Process halt | Facilitator halt stands until gate remediated | No |
+| Process halt | PMO Lead halt stands until gate remediated | No |
 
 ### Phase Gate Checklist
 
@@ -234,12 +234,11 @@ All authority is defined in `claude/charter/team_charter.md`. The table below su
 | Product Owner | 1, 1B, 2, 3, 4 | Final decision — prioritisation, rebalance, scope; acceptance of deviations |
 | Strategy Rules & System Intent Owner | 1, 1B | Veto — strategy alignment and §13 boundaries |
 | Head of Specs Team | 1, 1B, 2 | Veto — lifecycle compliance; tie-breaker on spec conflicts; sign-off required for all action-now prompt patches |
-| PMO Lead | 1, 1B, 2, 3, 4 | Process enforcement; gate validation; lessons learnt; verification invoker |
+| PMO Lead | All | Runs governed routines; hard gate enforcement and halt authority; gate validation; lessons learnt; verification invoker |
 | FinOps & Resource Architect | 1, 1B | Binding constraint — workforce economics gate |
 | Infrastructure & Operations Owner | 1, 1B | Run manifest and cycle artefact filing |
 | Director of Quality | 1, 1B, 3, 4 | Veto — quality gates, QA evidence sign-off, verification report sign-off |
-| QA & Testing Owner | 3, 4 | Test scenario creation; receives coverage gap actions from Phase 4 |
-| Facilitator | All | Non-decision: process orchestration, hard gate enforcement, halt authority |
+| QA & Testing Owner | 3, 4 | Test scenario creation and test execution; receives coverage gap actions from Phase 4 |
 | Challenger | 1 | Non-decision: evidence-based counter-arguments, delay authority |
 
 **Governance stack (precedence order):**
@@ -331,7 +330,7 @@ The lifecycle is a deterministic state machine. `.claude_current_state.json` (`s
 
 ## 5. Idea Intake (Integrated — Phase 1 STEP -1.6)
 
-**Source prompt:** `claude/system/idea_intake_prompt.md` (v2.13)
+**Source prompt:** `claude/system/idea_intake_prompt.md` (v2.14)
 **Template:** `claude/system/idea_template.md`
 **Owner:** PMO Lead
 **Trigger:** Automatic — runs as STEP -1.6 of `run roadmap` when fewer than 20 open ideas (status `Submitted` or `Parked-cycle-<n>`) exist in `claude/ideas/ideas_register.md`. Also invocable standalone via `run ideas` for explicit window control.
@@ -353,7 +352,7 @@ run ideas [--window-id "<id>"] [--mode "strict|standard"]
 
 ### 5.2 Who Submits
 
-All 22 agent roles defined in `claude/agents/` except the Facilitator. The Facilitator manages the intake process and is permanently excluded from idea generation — an absent window count is expected, not a process error. Minimum 2 net-new ideas per eligible agent per window. A resubmitted parked idea counts as net-new only if materially updated.
+All 21 agent roles defined in `claude/agents/` (redirects from merged roles are not roles). Minimum 2 net-new ideas per eligible agent per window. A resubmitted parked idea counts as net-new only if materially updated.
 
 ### 5.3 Idea Lifecycle
 
@@ -398,7 +397,7 @@ The idea template includes a "What Would You Stop?" field as a thinking prompt �
 
 ## 6. Phase 1 — Roadmap Rebalance (Optional)
 
-**Source prompt:** `claude/system/roadmap_prompt.md` (v9.45) + `claude/system/roadmap_prompt_appendix.md` (STEP 9 onward, plus detailed rationale for the core's compacted rules)
+**Source prompt:** `claude/system/roadmap_prompt.md` (v9.46) + `claude/system/roadmap_prompt_appendix.md` (STEP 9 onward, plus detailed rationale for the core's compacted rules)
 **Invoke when:** A roadmap item completes and a priority reassessment is warranted before proceeding to release planning, or on a scheduled review cadence without a completion event.
 
 ### 6.1 Invocation
@@ -455,7 +454,7 @@ Any other input is treated as conversational — the Engine will not run.
 | STEP 12 | Stage & Commit (incl. `last_meta_review_cycle` state update) | **HARD** | Git commit or commit manifest |
 
 **Key constraints:**
-- STEP 5: No candidate advances without naming a displacement. No name = cannot proceed. **This rule is mode-independent** — it applies in both `strict` and `standard` modes. A named displacement that does not currently exist in the roadmap is not valid — displacement must be a real in-scope initiative. The Facilitator enforces this; the Challenger may demand evidence.
+- STEP 5: No candidate advances without naming a displacement. No name = cannot proceed. **This rule is mode-independent** — it applies in both `strict` and `standard` modes. A named displacement that does not currently exist in the roadmap is not valid — displacement must be a real in-scope initiative. The PMO Lead enforces this; the Challenger may demand evidence.
 - STEP 8.6: At least one candidate per run must be Parked or Rejected. If all advance, Pivot Loop runs once. If all still advance, execution halts.
 - STEP 9 write scope is restricted — no files outside the allowed list may be modified.
 - STEP 11: Every friction item patch must be classified as action-now or defer. Action-now patches require Head of Specs Team sign-off and produce a `prompt_change_log.md` entry. Deferred patches without a named owner and target date are escalations, not valid outstanding actions.
@@ -477,7 +476,7 @@ Any other input is treated as conversational — the Engine will not run.
 
 ## 6M. Phase 1M — Document Management (Optional)
 
-**Source prompts:** `claude/system/roadmap_management_prompt.md` (v1.7), `claude/system/backlog_management_prompt.md` (v1.20), `claude/system/ideas_housekeeping_prompt.md` (v1.2)  
+**Source prompts:** `claude/system/roadmap_management_prompt.md` (v1.8), `claude/system/backlog_management_prompt.md` (v1.21), `claude/system/ideas_housekeeping_prompt.md` (v1.3)  
 **Owner:** PMO Lead / Product Owner  
 **Trigger:** Optional — strongly recommended at either of the following windows:
 
@@ -569,7 +568,7 @@ Keeps `claude/ideas/ideas_register.md` lean and surfaces revival opportunities.
 
 ## 6.5 Phase 1.5 — Design Gate (Required*)
 
-**Source prompt:** `claude/system/design_gate_prompt.md` (v1.13)  
+**Source prompt:** `claude/system/design_gate_prompt.md` (v1.14)  
 **Owner:** Head of UX & Design (artefacts), PMO Lead (gate record)  
 **Pre-condition:** Phase 1B Publish Gate passed; `sprint_sealed = false`  
 **\*Required** unless all sprint items are confirmed Design Not Applicable
@@ -589,7 +588,7 @@ The Design Gate runs between Release Planning and Sprint Planning. It classifies
 ### 6.5.2 Gate Flow
 
 1. PMO Lead invokes `run design-gate --cycle "<cycle_id>"`
-2. Facilitator classifies all sprint items (Head of UX & Design confirms)
+2. PMO Lead classifies all sprint items (Head of UX & Design confirms)
 3. For Design Required items: Head of UX & Design produces artefacts; Product Owner approves
 4. Frontend Specs & UX Documentation Owner updates frontend specs
 5. Head of Specs Team confirms spec lifecycle compliance
@@ -622,7 +621,7 @@ If the gate is bypassed (Sprint Planning run without a passing design gate), thi
 
 ## 6B. Phase 1B — Release Planning
 
-**Source prompt:** `claude/system/release_planning_prompt.md` (v2.83) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
+**Source prompt:** `claude/system/release_planning_prompt.md` (v2.84) + `claude/system/release_planning_prompt_appendix.md` (STEP 5 onward, plus the full wording of the rules the core cites)
 **Purpose:** Translate an already-approved roadmap release into an execution-ready plan: sequencing, dependencies, acceptance gates, backlog slice, optional GitHub issues.
 
 > **This routine does NOT rebalance the roadmap.** It may not add, replace, defer, or kill initiatives. Those remain reserved for Phase 1.
@@ -888,7 +887,7 @@ curl https://trading-assistant-frontend.onrender.com/api/healthz
 
 ## 8. Phase 3 — Sprint Execution & Close
 
-**Source prompt:** `claude/system/execution_prompt.md` (v3.110) + `claude/system/execution_prompt_appendix.md` (STEP 3.2 and STEP 4 onward, plus the full wording of the rules the core cites)
+**Source prompt:** `claude/system/execution_prompt.md` (v3.112) + `claude/system/execution_prompt_appendix.md` (STEP 3.2 and STEP 4 onward, plus the full wording of the rules the core cites)
 
 ### 8.1 Invocation
 
@@ -927,7 +926,7 @@ Every ST item is classified on load. The engine acts autonomously where possible
 |-------|-------------|---------------|
 | `autonomous` | Engine | Execute directly |
 | `delegated_backend` | Head of Engineering | Assign with spec reference, park, continue |
-| `delegated_frontend` | Base44 Frontend Prompt Owner | Assign with Base44 prompt draft, park, continue |
+| `delegated_frontend` | Frontend Engineer | Assign with implementation brief, park, continue |
 | `delegated_qa` | Director of Quality | Complete autonomous work, then await QA gate |
 | `delegated_decision` | Named authority | Escalate, park, continue |
 
@@ -935,12 +934,7 @@ Delegated items are tracked in `delegation_log.md`. Nothing is silently skipped.
 
 **Backend delegation:** Spec must be locked before delegating. If no lockable spec reference exists, classify as `delegated_decision` and surface to Head of Specs Team.
 
-**Frontend delegation:** Engine must produce a complete Base44 prompt draft (all six sections: context, change, API contract, behaviour rules, non-functional rules, expected outcome) as part of the delegation record.
-
-**Base44 prompt versioning convention (ST-30, BLG-GOV-198, v9.16; Base44 Frontend Prompt Owner ruling 2026-11-10, `ESC-EXEC-20261110-02`):** the ST-id is recorded in two places, each pointing to the other.
-- **Filed prompt header.** Every prompt filed at `docs/frontend/prompts/{feature-slug}-{version}.md` (`base44_frontend_prompt_owner.md` §7) carries a `**Story:** ST-xx (BLG-xx, EPIC-xx, vX.Y)` line in its header block. A regenerated prompt (`-v2`, `-v3`, ...) names the story that asked for the regeneration.
-- **Delegation record field.** Every `delegated_frontend` record in `delegation_log.md` carries `**Base44 prompt file:** docs/frontend/prompts/{feature-slug}-{version}.md` next to its `ST Item` field. It is set when the prompt is filed, and reads `pending — not yet filed` until then. The field is mandatory: `shared_standards.md` §16.3 holds the schema.
-- **Example (dry run on an existing pair):** `DEL-20260629-02` (v6.3, `**ST Item:** ST-11`) would add `**Base44 prompt file:** docs/frontend/prompts/strategy-benchmark-v1.md`, and that file's header already reads `**Story:** ST-11 (BLG-FEAT-53, EPIC-03, v6.3)`. The question "which prompt produced this component?" is then answered from either side.
+**Frontend delegation:** Engine must produce a complete implementation brief (all six sections: context, change, API contract, behaviour rules, non-functional rules, expected outcome) as part of the delegation record.
 
 ### 8.4 Key Artefacts Produced
 
@@ -982,7 +976,7 @@ A PR may only be merged when all of the following are true:
 
 ## 9. Phase 4 — Delivery Verification
 
-**Source prompt:** `claude/system/delivery_verification_prompt.md` (v3.25)
+**Source prompt:** `claude/system/delivery_verification_prompt.md` (v3.26)
 
 Phase 4 is a **mandatory gate** between sprint close and the next planning cycle. It verifies that what was built matches what was scoped, specified, and accepted.
 
@@ -1327,7 +1321,7 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 | Cycle Summary (Rebalance) | `claude/cycles/<id>/cycle_summary.md` | 3 | PMO Lead | 1 |
 | Lessons Learnt (Rebalance) | `claude/cycles/<id>/lessons_learnt.md` | 3 | PMO Lead | 1 |
 | Meta-Review Record | `claude/cycles/<id>/meta_review.md` | 3 | PMO Lead | 1 |
-| Scored Initiatives | `claude/scoring/scored_initiatives.md` | 4 | Facilitator | 1 |
+| Scored Initiatives | `claude/scoring/scored_initiatives.md` | 4 | PMO Lead | 1 |
 | Run Manifest (Release) | `claude/cycles/<id>/run_manifest.md` | 3 | Infra & Ops Owner | 1B |
 | State File | `claude/cycles/<id>/state.json` | — | PMO Lead | 1B |
 | Backlog Lock | `claude/backlog/.lock` | — | PMO Lead | 1B, 1M |
@@ -1394,42 +1388,42 @@ All artefacts must be lifecycle-compliant per `claude/charter/document_lifecycle
 |-------|-------|
 | Owner | Head of Specs Team |
 | Status | Active |
-| Version | 4.296 |
-| Last Updated | 2026-12-31 |
+| Version | 4.298 |
+| Last Updated | 2027-01-01 |
 | Review Cadence | After every 3 completed cycles, or on any governance gap escalation |
-| Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.13 |
+| Idea Intake Engine | `claude/system/idea_intake_prompt.md` v2.14 |
 | Idea Template | `claude/system/idea_template.md` |
-| Roadmap Management Engine | `claude/system/roadmap_management_prompt.md` v1.7 |
-| Backlog Management Engine | `claude/system/backlog_management_prompt.md` v1.20 |
-| Design Gate Engine | `claude/system/design_gate_prompt.md` v1.13 |
+| Roadmap Management Engine | `claude/system/roadmap_management_prompt.md` v1.8 |
+| Backlog Management Engine | `claude/system/backlog_management_prompt.md` v1.21 |
+| Design Gate Engine | `claude/system/design_gate_prompt.md` v1.14 |
 | Governance Preamble | `claude/system/shared/governance_preamble.md` v1.0 |
 | Shared Escalation Subroutine | `claude/system/shared/escalation_subroutine.md` v1.0 |
 | Shared Governance Stack | `claude/system/shared/governance_stack.md` v1.0 |
 | Shared Lock Recovery Procedure | `claude/system/shared/lock_recovery_procedure.md` v1.0 |
 | Shared Preflight Common Checks | `claude/system/shared/preflight_common.md` v1.1 |
 | Shared Publish Gate | `claude/system/shared/publish_gate.md` v1.1 |
-| Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.45 (+ `roadmap_prompt_appendix.md`) |
-| Roadmap Engine Appendix | `claude/system/roadmap_prompt_appendix.md` v1.6 |
-| Release Engine Source | `claude/system/release_planning_prompt.md` v2.83 (+ `release_planning_prompt_appendix.md`) |
+| Roadmap Engine Source | `claude/system/roadmap_prompt.md` v9.46 (+ `roadmap_prompt_appendix.md`) |
+| Roadmap Engine Appendix | `claude/system/roadmap_prompt_appendix.md` v1.7 |
+| Release Engine Source | `claude/system/release_planning_prompt.md` v2.84 (+ `release_planning_prompt_appendix.md`) |
 | Release Engine Appendix | `claude/system/release_planning_prompt_appendix.md` v1.1 |
 | Sprint Planning Engine | `claude/system/sprint_planning_prompt.md` v3.28 |
 | Amendment Cycle Engine | `claude/system/amendment_cycle_prompt.md` v1.9 |
-| Execution Engine Source | `claude/system/execution_prompt.md` v3.110 (+ `execution_prompt_appendix.md`) |
+| Execution Engine Source | `claude/system/execution_prompt.md` v3.112 (+ `execution_prompt_appendix.md`) |
 | Execution Engine Appendix | `claude/system/execution_prompt_appendix.md` v1.3 |
-| QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.22 |
-| Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.25 |
-| Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.2 |
+| QA Evidence Template | `claude/system/templates/qa_evidence_template.md` v1.23 |
+| Verification Engine Source | `claude/system/delivery_verification_prompt.md` v3.26 |
+| Ideas Housekeeping Engine | `claude/system/ideas_housekeeping_prompt.md` v1.3 |
 | Post-Ship Closure Engine | `claude/system/post_ship_closure.md` v2.62 (+ `post_ship_closure_appendix.md`) |
 | Post-Ship Closure Engine Appendix | `claude/system/post_ship_closure_appendix.md` v1.1 |
-| Shared Standards | `claude/system/shared_standards.md` v3.47 (+ `shared_standards_appendix.md`) |
+| Shared Standards | `claude/system/shared_standards.md` v3.48 (+ `shared_standards_appendix.md`) |
 | Shared Standards Appendix | `claude/system/shared_standards_appendix.md` v1.0 |
 | Governance Invariants | `claude/system/invariants.md` v1.0 |
-| Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` v1.20 |
+| Lessons Learnt Prompt | `claude/system/lessons_learnt_prompt.md` v1.21 |
 | Prompt Change Log | `claude/system/prompt_change_log.md` |
 | GitHub Issue Template | `claude/system/gh_issue_template.md` v1.0 |
 | PR DoQ Enforcement Template | `.github/pull_request_template.md` v1.3 |
-| Lifecycle Guide | `claude/charter/document_lifecycle_guide.md` v2.9 |
-| Team Charter | `claude/charter/team_charter.md` v1.9 |
+| Lifecycle Guide | `claude/charter/document_lifecycle_guide.md` v2.10 |
+| Team Charter | `claude/charter/team_charter.md` v1.10 |
 | Agent Onboarding Runbook | `claude/system/agent_onboarding_runbook.md` v1.0 |
 | Governance Role Onboarding Checklist | `claude/charter/governance_role_onboarding_checklist.md` v1.0 |
 
@@ -1540,6 +1534,8 @@ Living references introduced in v3.2: `component_inventory.md`, `design_system.m
 
 | Version | Date | Change Summary |
 |---------|------|----------------|
+| 4.298 | 2027-01-01 | **Workforce changes — 15 governance file(s) bumped.** `delivery_verification_prompt.md` v3.25→v3.26, `idea_intake_prompt.md` v2.13→v2.14, `roadmap_management_prompt.md` v1.7→v1.8, `backlog_management_prompt.md` v1.20→v1.21, `design_gate_prompt.md` v1.13→v1.14, `roadmap_prompt.md` v9.45→v9.46, `roadmap_prompt_appendix.md` v1.6→v1.7, `release_planning_prompt.md` v2.83→v2.84, `execution_prompt.md` v3.111→v3.112, `qa_evidence_template.md` v1.22→v1.23, `ideas_housekeeping_prompt.md` v1.2→v1.3, `shared_standards.md` v3.47→v3.48, `lessons_learnt_prompt.md` v1.20→v1.21, `document_lifecycle_guide.md` v2.9→v2.10, `team_charter.md` v1.9→v1.10. Separate recorded reviewer behind each QA sign-off; Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead (§2, §5.2, §8 text updated, Base44 prompt versioning convention removed); limits on the faults a release may close with. Source-prompt lines and §14 rows updated; §14 self-row and header 4.297→4.298. Authority: the user, with Head of Specs Team. |
+| 4.297 | 2026-12-31 | **BLG-GOV-445 — 1 governance file bumped.** `execution_prompt.md` v3.110→v3.111. Source-prompt line and §14 row updated; §14 self-row and header 4.296→4.297. Authority: Head of Specs Team. |
 | 4.296 | 2026-12-31 | **Lifecycle audit `AUD-2026-12-31` — improvements 001 to 007 applied, 4 governance file(s) bumped.** `shared_standards.md` v3.46→v3.47, `lessons_learnt_prompt.md` v1.19→v1.20, `post_ship_closure.md` v2.61→v2.62, `roadmap_prompt.md` v9.44→v9.45. §10 audit cadence is a gap of 3. §13: Prompt Patch Queue row added, Idea Intake version removed. Source-prompt lines and §14 rows updated; §14 self-row and header 4.295→4.296. Authority: Head of Specs Team (the user, in session). |
 | 4.295 | 2026-12-31 | **Post-ship closure `2026-12-29__release-v9.22` STEP 8 — 5 governance file(s) bumped.** `execution_prompt.md` v3.109→v3.110, `execution_prompt_appendix.md` v1.2→v1.3, `sprint_planning_prompt.md` v3.27→v3.28, `delivery_verification_prompt.md` v3.24→v3.25, `release_planning_prompt.md` v2.82→v2.83. Source-prompt lines and §14 rows updated; §14 self-row and header 4.294→4.295. Authority: Head of Specs Team. |
 | 4.294 | 2026-12-30 | **Sprint execution `2026-12-29__release-v9.22` EPIC-08 — 12 governance file(s) bumped.** `execution_prompt.md` v3.108→v3.109, `execution_prompt_appendix.md` v1.1→v1.2, `shared_standards.md` v3.45→v3.46, `lessons_learnt_prompt.md` v1.18→v1.19, `post_ship_closure.md` v2.60→v2.61, `post_ship_closure_appendix.md` v1.0→v1.1, `sprint_planning_prompt.md` v3.26→v3.27, `release_planning_prompt.md` v2.81→v2.82, `release_planning_prompt_appendix.md` v1.0→v1.1, `roadmap_prompt.md` v9.43→v9.44, `roadmap_prompt_appendix.md` v1.5→v1.6, `templates/qa_evidence_template.md` v1.21→v1.22. Source-prompt lines and §14 rows updated; §8.3 points to `shared_standards.md` §16.3 for the Base44 prompt file field; §14 self-row and header 4.293→4.294. Authority: Head of Specs Team |

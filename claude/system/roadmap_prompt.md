@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 9.45
-**Last Updated:** 2026-12-31 (AUD-2026-12-31-004 and -007, Head of Specs Team ruling — STEP 2.3 names the production read path, BLG-GOV-446; ideas housekeeping path corrected); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-112, ST-119: exclusions re-confirmation check; the §7.1 sustained-failure clause keys on direction, with a 60% limit); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — sustained Advisory count includes the current reading); prior history retained — see prior entries in version control
+**Version:** 9.46
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-12-31 (AUD-2026-12-31-004 and -007, Head of Specs Team ruling — STEP 2.3 names the production read path, BLG-GOV-446; ideas housekeeping path corrected); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-112, ST-119: exclusions re-confirmation check; the §7.1 sustained-failure clause keys on direction, with a 60% limit); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -52,7 +52,7 @@ Violation → halt.
 
 ## 3. Agent Delegation
 
-Agent definitions: `claude/agents/*.md`. Switch agent perspective explicitly when deciding; attribute decisions to the correct authority; enforce conflict rules per Team Charter. Non-decision roles (Facilitator, Challenger) enforce process and demand clarity only — no vote on decisions.
+Agent definitions: `claude/agents/*.md`. Switch agent perspective explicitly when deciding; attribute decisions to the correct authority; enforce conflict rules per Team Charter. The PMO Lead (running the routine) and the Challenger enforce process and demand clarity only — no vote on decisions.
 
 → Agent file verification procedure: `claude/system/shared/governance_preamble.md §Agent-Integrity`.
 
@@ -132,7 +132,7 @@ Execute in order without skipping.
 **STEP -1.1/-1.3/-1.4 — Common Preflight**
 → Run `claude/system/shared/preflight_common.md`. All three sub-checks must PASS before proceeding.
 - required_files: `claude/charter/team_charter.md`, `claude/charter/document_lifecycle_guide.md`, `claude/strategy/strategy_rules.md`, `claude/roadmap/current_roadmap.md`, `claude/backlog/backlog.md`, `claude/system/lessons_learnt_prompt.md`, `claude/system/idea_intake_prompt.md`, `claude/system/idea_template.md`
-- required_roles: Product Owner · Strategy Rules & System Intent Owner · Head of Specs Team · PMO Lead · FinOps & Resource Architect · Infrastructure & Operations Owner · Director of Quality · Facilitator · Challenger
+- required_roles: Product Owner · Strategy Rules & System Intent Owner · Head of Specs Team · PMO Lead · FinOps & Resource Architect · Infrastructure & Operations Owner · Director of Quality · Challenger
 - write_test_path: `claude/cycles/<cycle_id>/.write_test`
 
 #### -1.2 Header Compliance Pre-Check
@@ -317,8 +317,8 @@ Cite the specific `strategy_rules.md` section (or "None" for scores 1–2). Carr
 
 CPS = arithmetic mean of active initiative scores (one decimal place). Load prior cycle CPS from `## STEP 2 — Re-Validation` of prior `cycle_record.md`. Compute delta.
 
-**Delta alert (Δ ≥ 0.5):** Facilitator adds Strategy Drift Alert to STEP 2 section.
-**Absolute alert (CPS > 2.5):** Facilitator adds Strategy Drift Alert.
+**Delta alert (Δ ≥ 0.5):** PMO Lead adds Strategy Drift Alert to STEP 2 section.
+**Absolute alert (CPS > 2.5):** PMO Lead adds Strategy Drift Alert.
 
 Either alert: Strategy Rules & System Intent Owner must acknowledge before STEP 5 proceeds.
 
@@ -342,7 +342,7 @@ Horizon movements are candidates in STEP 5 only if they represent new commitment
 
 ### STEP 2.4 — Product Value Ratio Diagnostic (Mandatory)
 
-Authority: Facilitator (compute), Product Owner (respond if alert fires)
+Authority: PMO Lead (compute), Product Owner (respond if alert fires)
 
 Look back at the last 5 completed cycles from `docs/product/changelog.md`. For each story, use the classification below:
 - **U** — User-facing feature or visible UX improvement
@@ -357,7 +357,7 @@ Compute: `user_value_ratio = U stories ÷ total stories` across the 5 cycles (on
 | Ratio | Status | Action |
 |-------|--------|--------|
 | ≥ 0.50 | Healthy | Record and continue |
-| 0.30–0.49 | Advisory | Facilitator surfaces in STEP 8 before final decisions |
+| 0.30–0.49 | Advisory | PMO Lead surfaces in STEP 8 before final decisions |
 | < 0.30 | **Product Value Alert** | Challenger must treat this as equivalent weight to a §13 concern — requires explicit PO written response before STEP 8 concludes; pull-forward of a user-facing backlog item is mandatory unless PO provides written rationale |
 
 Record the classification table and computed ratio in `run_manifest.md` under `## Product Value Ratio Diagnostic`.
@@ -404,7 +404,7 @@ Report in `run_manifest.md` under `## Actionable Backlog Assessment`:
 ---
 
 ### STEP 4 — Idea Review and Document Management
-Authority: Facilitator (review), Product Owner (classification)
+Authority: PMO Lead (review), Product Owner (classification)
 
 **Pre-clean (advisory):** If `claude/system/ideas_housekeeping_prompt.md` has not been invoked since the last post-ship closure (i.e. not run as part of STEP 12.5 of the most recently completed post-ship run), invoke it now as a subroutine before loading ideas. This ensures terminal rows are archived before classification begins. If already run at post-ship: skip.
 
@@ -431,7 +431,7 @@ PO classifies each idea:
 
 Any idea with `[FIELD REQUIRED]` flags on required template fields is ineligible to advance.
 
-**Park rationale validation (Facilitator gate):** After PO states Park, the Facilitator must assess the rationale. If it does not name a specific blocker, the Facilitator must challenge it once. If the PO cannot provide a valid specific rationale on challenge, the item defaults to Reject (not strong) — a second vague park is not permitted.
+**Park rationale validation (PMO Lead gate):** After PO states Park, the PMO Lead must assess the rationale. If it does not name a specific blocker, the PMO Lead must challenge it once. If the PO cannot provide a valid specific rationale on challenge, the item defaults to Reject (not strong) — a second vague park is not permitted.
 
 **Stale ideas (parked ≥ 3 consecutive cycles):** see §4.5 — 3-cycle hard cap applies; re-parking is not an option at cycle 3.
 
@@ -447,7 +447,7 @@ Any idea with `[FIELD REQUIRED]` flags on required template fields is ineligible
 
 Rejected rows are not deleted. A park without a recorded rationale is treated as Reject — not strong.
 
-**Idea Consolidation convention (v9.0, 2026-07-15):** When N submissions from the current window converge on the same feature/problem area (e.g. flagged by the window summary's own overlap notes, or self-evident from shared target BLG-IDs), the Facilitator may file one consolidated backlog item rather than N separate ones. Requirements:
+**Idea Consolidation convention (v9.0, 2026-07-15):** When N submissions from the current window converge on the same feature/problem area (e.g. flagged by the window summary's own overlap notes, or self-evident from shared target BLG-IDs), the PMO Lead may file one consolidated backlog item rather than N separate ones. Requirements:
 - The consolidated item's `**Source:**` field must list every contributing Idea ID.
 - Each contributing idea's register row `Step 5` column must name the consolidated item explicitly (not just "Advance"/"Backlog").
 - A consolidation is only valid where the submissions share genuine scope overlap (same initiative, same problem statement, or same target BLG-ID) — do not consolidate merely-adjacent ideas to reduce backlog item count.
@@ -467,7 +467,7 @@ Write `## STEP 4 — Ideas` in `cycle_record.md` using `claude/system/templates/
 
 **3-cycle hard cap:** An idea parked 3 consecutive times reaches terminal status at the third-park decision point. The only valid outcomes are: Advance, Reject, or Backlog (gate-conditional). Re-parking beyond cycle 3 is not permitted — no exception, even with a written rationale.
 
-For cycles 1 and 2: PO may re-park with a valid specific rationale (per §4.1 Facilitator gate). Silent re-park not permitted.
+For cycles 1 and 2: PO may re-park with a valid specific rationale (per §4.1 PMO Lead gate). Silent re-park not permitted.
 
 Reviving a Rejected-stale idea requires fresh submission through `run ideas`.
 
@@ -545,7 +545,7 @@ Item with uncleared hard gate may not advance to STEP 6. Clearing authority unav
 ---
 
 ### STEP 6 — Scoring Matrix Overlay (Decision Support Only)
-Authority: Facilitator
+Authority: PMO Lead
 
 Score each surviving item with rationale:
 - Strategic alignment · Financial impact · Risk reduction · Workforce intensity · Time to value · Reversibility

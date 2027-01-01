@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 3.25
-**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — STEP 6.5 lists failed runs on `main`; a post-merge criterion that was run and not met is a deviation (LL-v9.22-P4-01, LL-v9.22-P4-02)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` PR #2517 review — STEP 6.5 names the six nightly jobs; a missing row fails); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` EPIC-08 code review — STEP 6.5 stop check skips grace and split-pending positions); prior history retained — see prior entries in version control
+**Version:** 3.26
+**Last Updated:** 2027-01-01 (user decision — §7: limits on the P0–P2 faults a release may close with); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — STEP 6.5 lists failed runs on `main`; a post-merge criterion that was run and not met is a deviation (LL-v9.22-P4-01, LL-v9.22-P4-02)); prior — 2026-12-29 (sprint execution `2026-12-22__release-v9.21` PR #2517 review — STEP 6.5 names the six nightly jobs; a missing row fails); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 
@@ -111,6 +111,13 @@ Must not modify: `claude/cycles/<cycle_id>/execution_state.json` (sealed), `clau
 | P1 | Material functional deviation — feature does not meet spec | **Hard block.** Verification cannot pass unless Product Owner AND Director of Quality both explicitly accept with documented rationale recorded in `verification_report.md`. |
 | P2 | Partial implementation — core behaviour present but incomplete | **Hard block.** Verification cannot pass unless explicitly accepted with documented rationale, AND a backlog item is confirmed for the remainder. |
 | P3 | Minor deviation — cosmetic, edge case, or non-critical gap | Record in report. Create backlog item. Verification proceeds as `Verified_with_deviations`. |
+
+**Limits on faults a release may close with (user decision, 2027-01-01):** these apply on top of the table, and acceptance does not lift them. `scripts/check_defect_limits.py` checks them in pre-commit and CI when the state becomes `Verified` or `Closed`; run it with `--release vX.Y` before STEP 7.
+1. A P0–P2 fault this release caused in money, stops, security or stored data: none open.
+2. Other P0–P2 faults this release caused: at most 3 open.
+3. An older fault found along the way: no limit, but none past its target release unless the user defers it (`**Deferral approved:**`).
+
+If one fails, the status is `Not_Verified`.
 
 **Any open item that is not a filed deviation** (returned item, flagged gap, unresolved escalation) must have a `backlog.md` entry before the verification report is sealed. Verification does not block on these items — but they must be traceable.
 
@@ -477,7 +484,7 @@ Based on findings from STEPS 1–6.5:
 |-----------|--------|
 | No hard blocks; no unaccepted P0/P1/P2 deviations; no QA Fail results; all traceability gaps flagged only (standard mode) | `Verified` |
 | Hard blocks present but all P1/P2 deviations have documented acceptance by Product Owner + Director of Quality | `Verified_with_deviations` |
-| Any P0 deviation open; any P1/P2 without documented acceptance; any QA Fail result unresolved | `Not_Verified` |
+| Any P0 deviation open; any P1/P2 without documented acceptance; any QA Fail result unresolved; any §7 fault limit broken | `Not_Verified` |
 
 `Verified` and `Verified_with_deviations` both unlock the next cycle.
 `Not_Verified` blocks the next cycle until the engine is re-run and produces a passing status.

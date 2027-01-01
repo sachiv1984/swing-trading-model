@@ -20,10 +20,14 @@ on:
       - 'claude/backlog/backlog.md'
       - 'scripts/check_backlog_item_integrity.py'
       - 'scripts/check_p1p2_acceptance.py'
+      - 'scripts/check_defect_limits.py'
+      - '.claude_current_state.json'
   push:
     branches:
       - main
     paths:
+      - 'scripts/check_defect_limits.py'
+      - '.claude_current_state.json'
       - 'claude/backlog/backlog.md'
 
 permissions:
@@ -58,3 +62,8 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'push' && github.event.before || format('origin/{0}', github.base_ref) }}
         run: python3 scripts/check_p1p2_acceptance.py --base "$BASE"
+
+      - name: Check the limits on faults a release may close with
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || format('origin/{0}', github.base_ref) }}
+        run: python3 scripts/check_defect_limits.py --base "$BASE"

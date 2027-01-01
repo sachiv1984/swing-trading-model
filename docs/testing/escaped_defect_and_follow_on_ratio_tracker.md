@@ -1,8 +1,10 @@
 **Owner:** Director of Quality; PMO Lead
 **Class:** Operational Record (Class 3)
-**Status:** Active
-**Last Updated:** 2026-09-29 (ST-13, BLG-QA-182, EPIC-03, v9.8 — initial creation, v9.5 baseline computed)
+**Status:** Superseded
+**Last Updated:** 2026-12-31 (superseded: escaped defects are now counted by script); prior — 2026-09-29; prior history retained — see prior entries in version control
 **Source:** ST-13 (BLG-QA-182, EPIC-03, v9.8 sprint execution)
+
+> **Superseded 2026-12-31.** Nobody updates this table any more. New P0-P2 items carry a `**Found:**` line, checked at commit and in CI, and `python3 scripts/workforce_scorecard.py` counts them by release.
 
 ---
 

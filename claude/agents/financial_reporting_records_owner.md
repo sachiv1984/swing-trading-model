@@ -4,8 +4,8 @@
 **Governance alignment:** Head of Specs Team (documentation lifecycle, canonical boundaries)\
 **Scope:** Financial records, tax‑relevant reporting, formal statements, and record integrity\
 **Status:** Canonical
-**Version:** 1.0
-**Last Updated:** 2026-07-27
+**Version:** 1.1
+**Last Updated:** 2026-12-31 (document references corrected; now checked in CI by `scripts/check_charter_references.py`)
 
 * * * * *
 
@@ -187,11 +187,11 @@ Financial output becomes **boringly correct**.
 
 All documentation owned by this role must follow the lifecycle states, header block, and versioning rules defined in:
 
-`docs/governance/document_lifecycle_guide.md`
+`claude/charter/document_lifecycle_guide.md`
 
 ### Documents owned by this role
 
 | Document | Class | Location |
-| Financial Reporting Canonical Spec | Class 1 --- Canonical | `docs/specs/financial_reporting.md` |
-| Tax‑Year P&L Statement Definition | Class 1 --- Canonical | `docs/specs/tax_reporting.md` |
-| This Role Charter | Class 5 --- Role Charter | `docs/team_skills/finance/financial_reporting_owner.md` |
+| Financial Reporting Canonical Spec | Class 1 --- Canonical | `docs/specs/financial_reporting.md` (not yet written) |
+| Tax‑Year P&L Statement Definition | Class 1 --- Canonical | `docs/specs/tax_reporting.md` (not yet written) |
+| This Role Charter | Class 5 --- Role Charter | `claude/agents/financial_reporting_records_owner.md` |

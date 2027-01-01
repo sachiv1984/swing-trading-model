@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.11
-**Last Updated:** 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — new Known Deviations section: a failed earnings lookup is held 60 s, Product Owner ruling); prior — 2026-11-18 (v9.18 design gate — ST-33/BLG-FE-294: Earnings Cell with Unknown state); prior — 2026-11-17 (ST-08, EPIC-03, v9.17, BLG-FE-265 — stale "no action" text `text-amber-700 dark:text-amber-400`; the watchlist card is themed for the light theme); prior history retained — see prior entries in version control
+**Version:** 0.12
+**Last Updated:** 2026-12-31 (v9.23 design gate — UK rows make no earnings lookup; 60-second retry); prior — 2026-11-24 (ST-33, EPIC-06, v9.18, BLG-FE-294 — new Known Deviations section: a failed earnings lookup is held 60 s, Product Owner ruling); prior — 2026-11-18 (v9.18 design gate — ST-33/BLG-FE-294: Earnings Cell with Unknown state); prior history retained — see prior entries in version control
 **Design Source (v0.9 column architecture):** docs/design/2026-09-28__release-v9.8/screener-watchlist-shared-column-definitions/decision_record.md
 **Design Source (v0.8 CSV export):** docs/design/2026-09-21__release-v9.6/screener-watchlist-csv-export/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
@@ -295,7 +295,7 @@ A secondary (outline) **"Download CSV"** button with the download icon — same 
 
 ## Earnings Cell (v0.11 — ST-33, BLG-FE-294)
 
-*(The Earnings column (`WatchlistEarningsBadge`) predates this spec's column table and was undocumented; this section documents it.)* Source: `GET /earnings/{ticker}?market=` via `useEarnings`. `days_until_earnings` 0 → "Today" (`text-app-warning`); 1–5 → "{n}d" (`text-app-warning`); 6–14 → "{n}d" (yellow); above 14 → "{n}d" (muted); null or negative → "—". **New (ST-33):** `data_status: unavailable` → "Unknown" (`text-xs text-app-muted`, tooltip "The earnings date could not be fetched. It will be retried."), not cached for the session. UK rows keep today's behaviour. Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md` §4.
+*(The Earnings column (`WatchlistEarningsBadge`) predates this spec's column table and was undocumented; this section documents it.)* Source: `GET /earnings/{ticker}?market=` via `useEarnings`. `days_until_earnings` 0 → "Today" (`text-app-warning`); 1–5 → "{n}d" (`text-app-warning`); 6–14 → "{n}d" (yellow); above 14 → "{n}d" (muted); null or negative → "—". **New (ST-33):** `data_status: unavailable` → "Unknown" (`text-xs text-app-muted`, tooltip "The earnings date could not be fetched. It will be retried."), held for 60 seconds and then retried, never cached for the session *(v0.12)*. **UK rows (v0.12, ST-16, BLG-FE-334; Product Owner decision 2026-12-31):** no lookup; the cell shows "—" with "US shares only" as its tooltip and accessible description, and sorts as no date. Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md` §4.
 
 ---
 
@@ -308,7 +308,7 @@ A secondary (outline) **"Download CSV"** button with the download icon — same 
 - **Description:** §Earnings Cell says an `unavailable` answer is "not cached for the session". The shipped hook holds it for 60 seconds, so the first render after that retries; it is never cached for the session. A failed request is treated as `unavailable` too (`src/hooks/useEarnings.js`).
 - **Canonical requirement:** §Earnings Cell: `data_status: unavailable` → "Unknown" … "not cached for the session".
 - **Priority:** P3
-- **Target resolution release:** next design gate that touches §Earnings Cell
+- **Target resolution release:** Resolved 2026-12-31 (v9.23 design gate, v0.12): §Earnings Cell now states the 60 seconds
 - **Owner:** Frontend Specifications & UX Documentation Owner
 - **Backlog reference:** Accepted as-is (Product Owner ruling 2026-11-24); `claude/cycles/2026-11-18__release-v9.18/qa_evidence_EPIC-06.md`
 
@@ -318,6 +318,7 @@ A secondary (outline) **"Download CSV"** button with the download icon — same 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.12 | 2026-12-31 | v9.23 design gate: UK rows make no earnings lookup; 60-second retry. Design sources: `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.11 | 2026-11-18 | v9.18 design gate (ST-33, BLG-FE-294): new §Earnings Cell documenting the existing badge and adding "Unknown" for a failed lookup (not cached). Design source: `docs/design/2026-11-18__release-v9.18/position-data-states/decision_record.md`. Head of UX & Design sign-off: 2026-11-18. Product Owner approved: 2026-11-18. Head of Specs Team confirmed. |
 | 0.10 | 2026-11-17 | ST-08 (EPIC-03, v9.17, BLG-FE-265), semantic colour token sweep: §Added column stale style `text-amber-600` → `text-amber-700 dark:text-amber-400` (amber-600 is 3.19:1 on white). The watchlist card is now white in the light theme (it was dark in both themes since v9.16 review pass 4). |
 | 0.9 | 2026-09-28 | v9.8 design gate — ST-02 (EPIC-01, BLG-FE-185): added §Column Definition Architecture — `WATCHLIST_COLUMNS` documented as the single source for header, body cell and CSV value. No visual change. Design source: `docs/design/2026-09-28__release-v9.8/screener-watchlist-shared-column-definitions/decision_record.md`. Authority: Head of Specs Team. |

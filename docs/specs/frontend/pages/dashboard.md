@@ -3,8 +3,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 4.25
-**Last Updated:** 2026-12-30 (ST-37, EPIC-02, v9.22 — §1A: the Earnings Alert card opens Positions); prior — 2026-12-30 (ST-05, EPIC-01, v9.22, PR #2641 review — the STOP REACHED pill is `#C2410C`); prior — 2026-12-29 (v9.22 design gate — §1B Stops moved rules and TL-09 match how moves are recorded; Recent Activity empty copy); prior history retained — see prior entries in version control
+**Version:** 4.26
+**Last Updated:** 2026-12-31 (v9.23 design gate — portfolio value line; New Signals card; Earnings card unknown lookups; no UK earnings; in-grace stop wording); prior — 2026-12-30 (ST-37, EPIC-02, v9.22 — §1A: the Earnings Alert card opens Positions); prior — 2026-12-30 (ST-05, EPIC-01, v9.22, PR #2641 review — the STOP REACHED pill is `#C2410C`); prior history retained — see prior entries in version control
 **Design Source (v4.23 additions):** docs/design/2026-12-29__release-v9.22/today-list-copy/decision_record.md, docs/design/2026-12-29__release-v9.22/colour-and-labels/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Release:** v8.8
@@ -179,6 +179,22 @@ The five Morning Briefing cards, the AI Daily Briefing, Cards 1, 2, 3 and 5, Gat
 - **Status:** Resolved by v4.23 (2026-12-29, v9.22 design gate, ST-12, BLG-SPEC-238): §1B and TL-09 now state the shipped rule.
 ---
 
+## 1C. Portfolio Value Line
+
+*Added v4.26 (ST-05, BLG-FE-380). Design source: `docs/design/2026-12-31__release-v9.23/dashboard-and-signals/decision_record.md` §3.*
+
+One line under the Today list; the whole line links to `/Performance?section=summary` (`data-testid="portfolio-value-line"`):
+
+"Portfolio {£ value} · {±£ change} since {EEE d MMM} · Cash {£ cash}"
+
+- **Value and cash:** `total_value` and `cash` from `GET /portfolio`.
+- **Change:** `change_since_snapshot_gbp` and `change_since_date` from `GET /portfolio` (new in ST-05): today's `total_pnl` less that of the latest usable snapshot dated before today and at most 7 days back. Deposits and withdrawals are not counted. When both are null, the middle part is left out; it is never shown as zero. Zero reads "£0.00" in the neutral colour.
+- The date is always named: snapshots are taken at 16:00 UTC on weekdays.
+- **Loading:** a one-line skeleton of the same height, so nothing below moves. **Failure:** "Couldn't load your portfolio value." with "Retry". **Stale prices:** "⚠ {n} position price(s) stale".
+- **§13:** no allocation figure and no advice.
+
+---
+
 ## 1A. Morning Briefing Section
 
 **Design source:** `docs/design/2026-06-19__release-v6.0/morning-briefing/ux_spec.md`
@@ -198,7 +214,7 @@ Design source: `docs/design/2026-07-15__release-v7.2/dashboard-briefing-hierarch
 **Desktop (> 768px):** Five equal-width cards in a single horizontal row.
 
 ```
-[ Screener Hits ] [ Positions to Act On ] [ Red Flags ] [ Earnings Alert ] [ Compliance ]
+[ New Signals ] [ Positions to Act On ] [ Red Flags ] [ Earnings Alert ] [ Compliance ]
 ```
 
 **Mobile (≤ 768px):** Cards stack vertically in the order listed above.
@@ -221,10 +237,10 @@ Design source: `docs/design/2026-07-15__release-v7.2/dashboard-briefing-hierarch
 
 | Card | Primary Metric | Sub-Label / Detail | Empty State | Data Source | Click Target |
 |------|----------------|--------------------|-------------|-------------|--------------|
-| Screener Hits | Count of new hits since last visit | "since your last visit" | "No new hits" | `GET /screener/results` | `/screener` |
+| New Signals *(v4.26, ST-02, BLG-FE-386; was "Screener Hits", which never counted Screener hits)* | Count of today's signals whose status is `new`. "Today's signals" is the Today list's own filter, `selectTodaySignals`, shared by both | "new signals today"; when some of today's signals are no longer new, "{n} new of {m} signals today" | "No new signals"; folds into the quiet-day line (§3A) | `GET /signals` | `/Signals` |
 | Positions to Watch *(v4.4, ST-10; was "Positions to Act On", never the shipped name)* | Count of in-grace positions (§4B) | "{n} in grace", plus " · {m} ending within 2 days" when any has `grace_days_remaining ≤ 2`. No "exit zone" wording | Folds into the quiet-day line (§3A) | `GET /positions` (`isInGrace`) | `/Positions?grace=open` when the count is above 0, else `/Positions` |
 | Red Flags | Count of new events since last weekly digest | "since last digest" | "No new red flags" | `GET /portfolio/red-flag-journal` | `/red-flag-journal` |
-| Earnings Alert | Count of watchlisted/open-position tickers with earnings in next 7 days | Up to 2 tickers with day-of-week; "+N more" on overflow | "No earnings this week" | `GET /earnings/{ticker}` per ticker | `/Positions` |
+| Earnings Alert | Count of open US positions with earnings in the next 7 days *(v4.26: as built; UK positions make no lookup, ST-16, BLG-FE-334)* | Up to 2 tickers; "+N more" on overflow; then " · {n} unknown" when lookups failed beside dated results *(v4.26, ST-07, BLG-FE-333)*. With nothing dated and a failed lookup, the card shows its error state | "No earnings in 7 days" | `GET /earnings` for all tickers in one request *(v4.26, ST-06, BLG-BE-241)* | `/Positions` |
 | Compliance | Current Arc 5 compliance score | Trend arrow ↑↓→ vs prior week; "vs last week" | N/A — score always present when endpoint available | `GET /analytics/arc5-compliance` | `/analytics` |
 
 **Compliance card colour coding:** ≥ 80%: green; 60–79%: amber; < 60%: red.
@@ -261,7 +277,7 @@ Added in v4.13 (ST-14, `BLG-FE-316`).
 - **30-second freshness (app-wide).** Data fetched in the last 30 s is shown from the cache with no new request, so leaving the Dashboard and coming back within 30 s refetches nothing. Head of Engineering ruling, 2026-12-11.
 - **A write marks every query stale.** After any successful write through `useMutation`, every query on the default freshness is marked stale (with no request on the page that wrote), so the next page to show it refetches. A query with a longer freshness of its own (the per-ticker earnings, 5 minutes) keeps it. The Daily Monitor's queued exit and the trade reflection save, which do not use `useMutation`, do the same by hand.
 - **Retry refetches at once**, whatever the cache age: the Today list's Retry, and the all-failed Retry, which now also covers the earnings lookups and the gate progress strip (missing from its list before).
-- **Earnings.** The Earnings card still makes one `GET /earnings/{ticker}` request per open position; no batch endpoint exists (`BLG-BE-241`).
+- **Earnings.** *(v4.26, ST-06, BLG-BE-241)* The Earnings card makes one batch request for all open US positions.
 - **Preconnect.** `public/index.html` asks the browser to open the connection to the API origin while the JS loads.
 
 | AI Briefing | Endpoint | Key fields |
@@ -274,7 +290,7 @@ Added in v4.13 (ST-14, `BLG-FE-316`).
 
 ### Page order (v4.0)
 
-From the top: page title → **Today list (§1B)** → briefing panel (Morning Briefing §1A, AI Daily Briefing §5) → status cards (§4) → Gate Progress (§6) → What's New (§6A). Until `BLG-FE-254` ships, the v3.11 order (no Today list; Card 4 present) applies.
+From the top: page title → **Today list (§1B)** → *(v4.26)* **portfolio value line (§1C)** → quiet-day line (§3A) → briefing panel (Morning Briefing §1A, AI Daily Briefing §5) → status cards (§4) → Gate Progress (§6) → What's New (§6A). Until `BLG-FE-254` ships, the v3.11 order (no Today list; Card 4 present) applies.
 
 ### Desktop (>768px)
 
@@ -300,7 +316,7 @@ Below the Today list, an element whose data has loaded and is empty **folds**: i
 
 | Element | Folds when | Name in the line | Entry goes to |
 |---------|-----------|------------------|---------------|
-| Screener Hits | `newHits === 0` | Screener hits | `/Screener` |
+| New Signals *(v4.26; was Screener Hits)* | `newHits === 0` | New signals | `/Signals` |
 | Positions to Watch | in-grace count = 0 | Positions to watch | `/Positions?grace=open` |
 | Red Flags | `total === 0` | Red flags | `/Journal?section=red-flags` |
 | Earnings Alert | `count === 0` | Earnings | `/Positions` |
@@ -316,7 +332,7 @@ Below the Today list, an element whose data has loaded and is empty **folds**: i
 - **Disclosure entries:** "AI briefing" and "What's new" are `<button aria-expanded="false">`. Activating one renders that card unfolded in its normal position for the rest of the visit (not persisted), so the AI briefing's Regenerate control stays reachable.
 - **Containers:** when all six briefing elements fold, the briefing panel is not rendered; when Cards 1–3 all fold, their row is not rendered. Cards with data keep their v4.0 positions and order; the grid re-flows with no gaps.
 - **Loading and error:** an element renders its own skeleton while loading, and joins the line only once loaded and empty. An error is not empty: an element that fails shows its error state in place.
-- **Never fold:** the Today list (it has its own quiet line, §1B) and Gate Progress (§6).
+- **Never fold:** the Today list (it has its own quiet line, §1B), the portfolio value line (§1C) and Gate Progress (§6).
 
 | ID | Behaviour | Test |
 |----|-----------|------|
@@ -531,6 +547,7 @@ Below header bar, above body — this is the first applied instance of the share
 - **Display:** each note is its own line under its field (`data-testid="ai-app-note"`, `data-kind`): an `Info` icon (`aria-hidden`), "**Added by the app:**", then the text, `text-xs text-app-muted`. The shared component is `AppNote`. A withheld action reads "[EXIT] NVDA", then its note line.
 - **Withheld wording** (built v9.21, ST-40; AI Compliance & Governance Officer ruling 2026-12-23, `DEL-20261223-09`): summary "The AI summary isn't shown because it didn't pass the strategy-advice check. Select Regenerate for a new summary."; a withheld EXIT action "Exit condition met: market risk-off." or "Exit condition met: stop reached." from the briefing's own snapshot (risk-off wins); any other withheld action "Description not shown: it didn't pass the strategy-advice check."; Ask the AI "The assistant doesn't advise on changing the strategy's settings. It can explain your positions, signals, stops and the strategy's rules." No string names the parameter the model wanted to change or invites a rephrase. The strings are written by the backend (`ai_endpoints.md`).
 - **Contrast:** AA in both themes, checked by an axe scan.
+- **In-grace stops (v4.26, ST-74, BLG-AI-56):** the stop-time note for a position in grace follows `positions.md` §In-Grace Stop Wording.
 
 ### Interactions
 
@@ -696,6 +713,7 @@ Cards are fully clickable (entire card surface is the click target). Visual affo
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.26 | 2026-12-31 | v9.23 design gate: portfolio value line; New Signals card; Earnings card unknown lookups; no UK earnings; in-grace stop wording. Design sources: `docs/design/2026-12-31__release-v9.23/dashboard-and-signals/decision_record.md`, `docs/design/2026-12-31__release-v9.23/splits-and-earnings/decision_record.md`, `docs/design/2026-12-31__release-v9.23/notifications/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 4.25 | 2026-12-30 | ST-37 (EPIC-02, v9.22): §1A Earnings Alert click target is `/Positions`, as built. No UI change. |
 | 4.24 | 2026-12-30 | (ST-05, PR #2641 review) STOP REACHED pill `#EA580C` → `#C2410C`: white text goes from 3.56:1 to 5.18:1 (AA needs 4.5:1). The card's left border keeps `#EA580C`. |
 | 4.23 | 2026-12-29 | v9.22 design gate. (ST-12) §1B Stops moved: both recompute paths and the today-or-previous-weekday window; TL-09 to match; DEV-EPIC04-ST10-01 resolved. §4 Card 5 and §4A: no stop entries; empty copy "Trades you close will appear here." (ST-33) Card labels are secondary text |

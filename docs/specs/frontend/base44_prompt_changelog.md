@@ -1,4 +1,4 @@
-**Owner:** Base44 Frontend Prompt Owner
+**Owner:** Frontend Engineer
 **Class:** Class 3 — Operational Record
 **Status:** Active
 **Version:** 1.0

@@ -1,4 +1,4 @@
-**Owner:** Base44 Frontend Prompt Owner
+**Owner:** Frontend Engineer
 **Class:** Class 2 — Supporting
 **Status:** Supporting
 **Canonical Source:** docs/specs/frontend/design_system.md

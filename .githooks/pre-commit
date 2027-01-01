@@ -30,6 +30,15 @@ python3 scripts/check_staged_backlog_ids.py
 # needs a Merge Gate acceptance row (execution_prompt.md STEP 4).
 python3 scripts/check_p1p2_acceptance.py --staged
 
+# A new P0-P2 item says when its fault was found, so escaped defects are counted.
+python3 scripts/check_found_field.py --staged
+
+# A new P0-P2 fault says what caused it; the limits apply when a release is verified or closed.
+python3 scripts/check_defect_limits.py --staged
+
+# On an exec/** branch, a filled-in QA sign-off needs a separate reviewer's record.
+python3 scripts/check_independent_signoff.py --staged
+
 # ST-23 (BLG-GOV-421, EPIC-04, v9.18): the engine prompt size budget
 # (shared_standards.md §11) on the staged prompts. Before this, only the PR
 # workflow checked it, so a direct commit to main could raise a prompt past its

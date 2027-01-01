@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2026-12-31 (session, `AUD-2026-12-31` — 1 new item added: BLG-GOV-454; status notes on BLG-GOV-445 and BLG-GOV-446); prior — 2026-12-31 (post-ship closure 2026-12-29__release-v9.22 STEP 3 and STEP 12, `GROOM-20261231-01` — 123 items archived, BLG-OPS-255 and BLG-AI-57 added, 25 targets reset, 12 Arc 5 priorities written on the Product Owner's direction); prior — 2026-12-31 (delivery verification 2026-12-29__release-v9.22 — 1 new item added: BLG-OPS-254); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — ✅ COMPLETE banner on BLG-BE-251); prior — 2026-12-31 (session — 8 new items added: BLG-BE-263, BLG-FE-398, BLG-FE-399, BLG-GOV-455, BLG-OPS-256, BLG-AI-58, BLG-SPEC-256, BLG-SPEC-257); prior — 2026-12-31 (session — 1 new item added: BLG-FE-397; note on BLG-FE-358); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -346,7 +346,7 @@ Two consecutive npm-audit triages (2026-08-16, 2026-10-06) have been dominated b
 **Priority:** P2 (Medium) — set 2026-12-31 from P1, Product Owner decision of 2026-12-30 (`BLG-GOV-428`)
 > ⚠️ **Priority escalation (2026-07-27):** Raised P2→P1 during a session backlog review as the highest-priority Frontend/UX item. Note this item is a component spec (pre-work), not a shippable feature — its own gate criteria (SI-05 sprint planning imminent) still govern entry.
 **Type:** Frontend / Spec
-**Owner:** Frontend Specs & UX Documentation Owner; Base44 Frontend
+**Owner:** Frontend Specifications & UX Documentation Owner; Frontend Engineer
 **Source:** IDEA-base44-frontend-20260522-01 — Promoted-Backlog cycle 2026-05-22__scheduled (DL-033)
 **Effort:** M (~1–2 days)
 **Provisional-Target:** Unscheduled
@@ -373,7 +373,7 @@ SI-05 will deliver the Weekly Strategy Integrity Digest via Telegram notificatio
 **Priority:** P3 (Low) — set 2026-12-31 from P1, Product Owner decision of 2026-12-30 (`BLG-GOV-428`)
 **P3-tier:** next
 **Type:** Frontend / UX
-**Owner:** Base44 Frontend; Head of UX & Design
+**Owner:** Frontend Engineer; Head of UX & Design
 **Source:** IDEA-base44-frontend-20260525-01 — Promoted-Backlog cycle 2026-05-25__scheduled (DL-034)
 **Effort:** S (~0.5 day)
 **Provisional-Target:** Unscheduled
@@ -447,7 +447,7 @@ PreEntryValidationPanel currently displays 5 checks in a flat list. As SI-02 dri
 ### BLG-FE-59 — Arc5ComplianceSection extension spec for SI-02/SI-04
 **Priority:** P3 (Low) — set 2026-12-31 from P1, Product Owner decision of 2026-12-30 (`BLG-GOV-428`)
 **Type:** Frontend / Spec
-**Owner:** Frontend Specs & UX Documentation Owner; Base44 Frontend
+**Owner:** Frontend Specifications & UX Documentation Owner; Frontend Engineer
 **Source:** IDEA-frontend-ux-20260527-02 — Promoted-Backlog cycle 2026-06-02__scheduled (DL-037; terminal Parked-cycle-2 disposition)
 **Effort:** M (~1–2 days)
 **Provisional-Target:** Unscheduled
@@ -472,7 +472,7 @@ Arc5ComplianceSection.js (shipped v4.0) displays 5 compliance metrics. SI-02 dri
 ### BLG-FE-62 — Pre-entry panel combined component specification (BLG-FE-56/57/58)
 **Priority:** P3 (Low) — set 2026-12-31 from P1, Product Owner decision of 2026-12-30 (`BLG-GOV-428`)
 **Type:** Frontend / Spec
-**Owner:** Frontend Specs & UX Documentation Owner; Base44 Frontend Prompt Owner
+**Owner:** Frontend Specifications & UX Documentation Owner; Frontend Engineer
 **Source:** IDEA-base44-frontend-20260601-02 — Promoted-Backlog rebalance 2026-06-03__scheduled (DL-038; gate cleared: BLG-GOV-87 shipped v5.0)
 **Effort:** M (~1–2 days)
 **Provisional-Target:** Unscheduled
@@ -522,7 +522,7 @@ SI-04 (strategy version comparison) and SI-05 (weekly digest display) will intro
 ### BLG-FE-66 — RFJ date-range filter (date-to field)
 **Priority:** P3 (Low)
 **Type:** Frontend / UX Refinement
-**Owner:** Head of UX & Design; Base44 Frontend Prompt Owner
+**Owner:** Head of UX & Design; Frontend Engineer
 **Source:** ST-07 RFJ visual design review — filed 2026-06-22 (cycle 2026-06-19__release-v6.0)
 **Effort:** XS
 **Provisional-Target:** Unscheduled
@@ -547,7 +547,7 @@ The Red Flag Journal filter panel supports a "From date" input only. A growing j
 ### BLG-FE-68 — Arc 5 compliance score sparkline trend chart (gate-conditional)
 **Priority:** P3 (Low) — set 2026-12-31 from P1, Product Owner decision of 2026-12-30 (`BLG-GOV-428`)
 **Type:** Frontend / Analytics Display
-**Owner:** Metrics Definitions & Analytics Owner; Base44 Frontend Prompt Owner
+**Owner:** Metrics Definitions & Analytics Owner; Frontend Engineer
 **Source:** IDEA-metrics-analytics-20260607-02 — Promoted-Backlog rebalance 2026-06-09__scheduled (DL-041)
 **Effort:** M (~2 days)
 **Provisional-Target:** Unscheduled
@@ -573,7 +573,7 @@ The Arc 5 compliance score is displayed as a single value on the compliance sect
 ### BLG-FE-69 — SI-05 in-app digest panel — read-only last-sent view (gate-conditional)
 **Priority:** P3 (Low) — set 2026-12-31 from P1, Product Owner decision of 2026-12-30 (`BLG-GOV-428`)
 **Type:** Frontend / Notification Display
-**Owner:** Base44 Frontend Prompt Owner; Frontend Specs & UX Documentation Owner
+**Owner:** Frontend Engineer; Frontend Specifications & UX Documentation Owner
 **Source:** IDEA-base44-frontend-20260607-01 — Promoted-Backlog rebalance 2026-06-09__scheduled (DL-041)
 **Effort:** M (~2–3 days)
 **Provisional-Target:** Unscheduled
@@ -598,7 +598,7 @@ SI-05 weekly digest is delivered via Telegram (v5.1). Users who miss a Telegram 
 ### BLG-FE-70 — Compliance score trend widget on dashboard homepage (gate-conditional)
 **Priority:** P3 (Low) — set 2026-12-31 from P1, Product Owner decision of 2026-12-30 (`BLG-GOV-428`)
 **Type:** Frontend / Dashboard
-**Owner:** Base44 Frontend Prompt Owner; Head of UX & Design
+**Owner:** Frontend Engineer; Head of UX & Design
 **Source:** IDEA-base44-frontend-20260607-02 — Promoted-Backlog rebalance 2026-06-09__scheduled (DL-041)
 **Effort:** M (~2 days)
 **Provisional-Target:** Unscheduled
@@ -820,7 +820,7 @@ PO-04 (Reflection ↔ Outcome Correlation) requires journal entries with quantif
 ### BLG-QA-42 — SI-02 E2E Playwright test strategy and scaffold (consolidated)
 **Priority:** P2 (Medium)
 **Type:** QA / Test Coverage
-**Owner:** Director of Quality; QA Lead
+**Owner:** Director of Quality; QA & Testing Owner
 **Source:** IDEA-director-of-quality-20260601-01 — Promoted-Backlog rebalance 2026-06-03__scheduled (DL-038); consolidates BLG-QA-55 — a readiness-assessment follow-up on this item's own scaffold, gated on the same 20+ closed-trades condition — merged 2026-07-28, session duplicate-consolidation cleanup
 **Effort:** M (~1–2 days)
 **Provisional-Target:** Unscheduled
@@ -848,7 +848,7 @@ SI-02 drift service (35 unit tests, shipped v4.6) has no E2E Playwright coverage
 ### BLG-QA-44 — SI-04 test planning requirements definition
 **Priority:** P2 (Medium)
 **Type:** QA / Test Planning
-**Owner:** QA Lead; Director of Quality
+**Owner:** QA & Testing Owner; Director of Quality
 **Source:** IDEA-qa-lead-20260601-02 — Promoted-Backlog rebalance 2026-06-03__scheduled (DL-038; gate cleared: BLG-GOV-88 shipped v5.0)
 **Effort:** S (~0.5 day)
 **Provisional-Target:** Unscheduled
@@ -1086,7 +1086,7 @@ Current arcs (Arc 2, Arc 3, Arc 4) have informal dependency tracking (noted in r
 ### BLG-GOV-29 — Trade plan AI summary audit log
 **Priority:** P3 (Low)
 **Type:** Governance Process
-**Owner:** Head of Specs Team; QA Lead
+**Owner:** Head of Specs Team; QA & Testing Owner
 **Source:** IDEA-governance-20260421-04 — Promoted-Backlog cycle 2026-05-21__scheduled (DL-032)
 **Effort:** M (~1–2 days)
 **Provisional-Target:** Unscheduled
@@ -1448,7 +1448,7 @@ The roadmap_prompt.md reads velocity_metrics.md but does not auto-surface a warn
 ### BLG-GOV-139 — Regression impact analysis at sprint planning
 **Priority:** P3 (Low)
 **Type:** Governance Process / Quality
-**Owner:** Director of Quality; QA Lead
+**Owner:** Director of Quality; QA & Testing Owner
 **Source:** IDEA-director-of-quality-20260626-01 — Backlog-gate-conditional; rebalance 2026-06-26__scheduled (DL-057)
 **Effort:** S (~0.5 day)
 **Provisional-Target:** Unscheduled
@@ -1550,7 +1550,7 @@ GET /health returns only internal service health (database connectivity, schedul
 ### BLG-GOV-156 — Base44 prompt template versioning
 **Priority:** P3 (Low)
 **Type:** Governance / Process
-**Owner:** Base44 Frontend Prompt Owner
+**Owner:** Frontend Engineer
 **Source:** IDEA-base44-frontend-20260626-02 (IW-20260626-01) — Promoted-Backlog, 3-cycle hard cap; rebalance 2026-07-02__scheduled
 **Effort:** S (~0.5 day)
 **Provisional-Target:** Unscheduled
@@ -1929,7 +1929,7 @@ No evidence gaps in `openapi.yaml` example responses have caused an actual integ
 ### BLG-GOV-175 — Base44 prompt draft changelog
 **Priority:** P3 (Low)
 **Type:** Governance / Process
-**Owner:** Base44 Frontend Prompt Owner
+**Owner:** Frontend Engineer
 **Source:** IDEA-base44-frontend-20260702-01 (IW-20260702-01) — Backlog (gate-conditional), 3-cycle hard cap; rebalance 2026-07-06__scheduled
 **Effort:** S (~0.5 day)
 **Provisional-Target:** Unscheduled
@@ -2050,7 +2050,7 @@ BLG-FEAT-54 shipped with Head of UX & Design input already incorporated at desig
 ### BLG-GOV-177 — DoQ sign-off audit spot-check
 **Priority:** P3 (Low)
 **Type:** Governance / QA
-**Owner:** QA Lead
+**Owner:** QA & Testing Owner
 **Source:** IDEA-qa-lead-20260702-02 (IW-20260702-01) — Backlog (gate-conditional), 3-cycle hard cap; rebalance 2026-07-06__scheduled
 **Effort:** S (~1 day)
 **Provisional-Target:** Unscheduled
@@ -2215,6 +2215,7 @@ The production Render dyno is the only recurring paid line Arc 2 compute runs on
 ---
 
 ### BLG-GOV-403 — Wire the spec debt aging report into Release Planning §1.1 or `groom backlog`
+**✅ COMPLETE — 2026-12-31 (banner approved by the user): AC 1 shipped at v9.22 (ST-113, EPIC-08). AC 2 is met by Release Planning `2026-12-31__release-v9.23`, whose `run_manifest.md` §Advisory checks records "Spec debt aged 2+ cycles: 10".**
 *Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-113, EPIC-08) shipped AC 1. Still open: AC 2, the next Release Planning run.*
 **Priority:** P3 (Low)
 **Type:** Governance Process
@@ -2819,6 +2820,7 @@ At startup, `main.py` runs three functions that each drop and re-add `signals_st
 ---
 
 ### BLG-FE-304 — Make the themed card surface one shared class or component
+**✅ COMPLETE — 2026-12-31 (found by Release Planning `2026-12-31__release-v9.23`, banner approved by the user): shipped by v9.19 ST-34 (EPIC-05, `f2c15b174`), which put the `app-card` token on the 22 cards and recorded it in `design_system.md` v1.37. AC 1: the grep returns 0 matches in `src/`. AC 2: the axe scans pass (Playwright 49509124887); the dark card changed on purpose from a gradient to solid slate-900 (Head of UX & Design ruling 2026-12-14), so "baselines unchanged" is replaced by that ruling.**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Frontend / design system
@@ -3763,7 +3765,7 @@ The expanded row's "Not known (no entry check recorded)" (`trade_history.md` §R
 *Post-merge tracker 2026-12-31: `2026-12-29__release-v9.22` (ST-105, EPIC-08) shipped AC 1 and AC 3. Still open: AC 2, log size in the next release.*
 **Priority:** P3 (Low)
 **Type:** Governance Process
-**Owner:** QA Lead
+**Owner:** QA & Testing Owner
 **Source:** PR #2404 agent-mediated review (on behalf of the Product Owner), ST-35/EPIC-06, sprint execution `2026-12-17__release-v9.20` — 2026-12-18
 **Effort:** S (~0.5d)
 *Remainder estimate 2026-12-31: ~0.1d (AC 2 only: measure QA log size for the next release), post-ship closure `2026-12-29__release-v9.22`.*
@@ -4210,6 +4212,7 @@ The split is not available when the entry exchange rate is missing or ≤ 0, and
 ---
 
 ### BLG-FE-358 — Let axe decide contrast on the remaining non-strict scans (gradients, charts, overlaps)
+*Note 2026-12-31: the Notification Preferences and Notifications History cards are split out to `BLG-FE-397`.*
 **Priority:** P3 (Low)
 **P3-tier:** parked
 **Type:** Frontend / Accessibility
@@ -4527,7 +4530,7 @@ The §4 baseline and the `market-data-volume-check.yml` advisory threshold were 
 **Priority:** P3 (Low)
 **P3-tier:** parked
 **Type:** Feature (Data model + Frontend) — user-facing
-**Owner:** Base44 Frontend Prompt Owner; Data Model & Domain Schema Owner
+**Owner:** Frontend Engineer; Data Model & Domain Schema Owner
 **Source:** Roadmap rebalance `2026-12-22__scheduled` STEP 4 — consolidates IDEA-base44-frontend-20261222-01, IDEA-data-model-20261222-01 (`IW-20261222-01`) — 2026-12-22
 **Effort:** M (~1.5–2 days)
 **Provisional-Target:** TBD
@@ -4947,7 +4950,7 @@ The first full run of `scripts/check_e2e_mock_schemas.py` found 264 distinct mis
 ---
 
 ### BLG-GOV-445 — Execution prompt: file a backlog item for an out-of-scope finding instead of a note addressed to another engine
-*Prompt text queued 2026-12-31 in `prompt_patch_queue.md` (AUD-2026-12-31-004) for the next post-ship closure. Still open after that: the `docs/specs/` grep.*
+**✅ COMPLETE — 2026-12-31 (governance action, user-directed): `execution_prompt.md` v3.111 §7 states the rule. `grep -rn "flagged here for the" docs/specs/` finds 0 matches; the original `data_model.md` note was removed by v9.21 ST-67 (`864158a2e`).**
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** Governance / Prompt patch (deferred)
@@ -5015,6 +5018,7 @@ The workflow now uses the issue number saved in `execution_state.json`, but two 
 ---
 
 ### BLG-BE-251 — Run the month-end exit check for the right day when the job starts late
+**✅ COMPLETE — 2027-01-01 (banner approved by the user): the last criterion is met. In production, `momentum_signal_runs` has a row for month-end 2026-12-31 for each market (US and UK), from the ranking completed 2026-12-31 21:41 UTC; the exit job that evaluated it is run 53081124862 (started 2027-01-01 03:17 UTC). The ranking was empty, with both indexes measured: SPY closed below its 200-day average on 2026-12-30 (729.61 against 733.99) and the FTSE above. No month-end exit was recommended. AC 1–3 shipped in hotfix PR #2501. Recorded here because the v9.21 evidence log is closed.**
 **Priority:** P1 (High)
 **Type:** Backend / Strategy Correctness
 **Owner:** Strategy Rules & System Intent Owner; Backend Engineering Patterns Owner
@@ -5461,6 +5465,30 @@ On 2026-12-31 the staging briefing said that CSCO's stop "has not been recalcula
 
 ---
 
+### BLG-AI-58 — Test each AI feature on fixed inputs before a prompt change ships
+**Priority:** P2 (Medium)
+**Type:** AI Compliance / QA
+**Owner:** AI Compliance & Governance Officer; QA & Testing Owner
+**Source:** Workforce assessment 2026-12-31 (`docs/governance/workforce_assessment_2026-12-31/`), user asked for the changes to be implemented — 2026-12-31
+**Effort:** M (~1–2d)
+**Provisional-Target:** TBD
+**Found:** not a defect
+
+**Problem**
+Faults in AI text are found after release: in v9.22, 6 of 10 plan drafts still had the fault the story set out to fix. The current tests check the prompt and stored examples, not what the model answers.
+
+**Scope**
+- Get a monthly API budget from the user
+- A set of invented inputs per AI feature, with script checks for numbers, dates and §13.2 advice
+- Run it when an AI prompt, output check or input changes, and report the share of clean outputs
+
+**Acceptance Criteria**
+- Every live AI feature in `ai_feature_touchpoint_register.md` has at least 20 test inputs with no real portfolio data
+- A prompt change with under 95% clean outputs fails the check
+- The v9.22 plan-draft fault is caught when replayed
+
+---
+
 ### BLG-SEC-56 — Rotate the Alpaca key and bring the paper trading key into the key documents
 **Priority:** P2 (Medium)
 **Type:** Security
@@ -5563,6 +5591,27 @@ After a confirmed stock split, a trade's entry price is divided by the split rat
 
 ---
 
+### BLG-BE-263 — Correct what was left behind by the shared price lookups and connection pool
+**Priority:** P3 (Low)
+**Type:** Backend / Documentation
+**Owner:** Head of Engineering; Infrastructure & Operations Owner
+**Source:** Reviewer replay test 2026-12-31 (`design-reviewer`), confirmed by reading the current code — 2026-12-31
+**Effort:** XS (<0.5d)
+**Provisional-Target:** TBD
+
+**Problem**
+Three leftovers of the v9.22 page-speed work. `parallel_lookups` (`backend/utils/pricing.py`) drops only `None`, but a failed sector lookup returns `(None, None)`, so the failure is shared for 30 seconds. `docs/reference/openapi.yaml` still says `GET /positions` fetches fresh prices on every call. `SFM-01` in `docs/ops/external_api_dependency_register.md`, which someone would read in an incident, still says there is no connection pool.
+
+**Scope**
+- Do not keep a failed sector lookup
+- Correct the `GET /positions` description and the `SFM-01` and `MIT-12` rows
+
+**Acceptance Criteria**
+- A test shows that the request after a failed sector lookup tries again
+- Both documents describe the shared prices and the pool as they are in `backend/db_pool.py`
+
+---
+
 ### BLG-QA-301 — Review the Playwright suite and merge the overlapping scans
 **Priority:** P3 (Low)
 **P3-tier:** next
@@ -5655,6 +5704,71 @@ The browser suite has 1,980 tests in 206 files (run 52731347963), and nobody has
 **Acceptance Criteria**
 - The row says native currency: USD for US, GBP for UK
 - Each stop and price field in the table states the currency the code returns, with the check recorded in the QA evidence log of the cycle that executes the item
+
+---
+
+### BLG-SPEC-255 — Close the out-of-date DEV-01 news panel record in `screener_results.md`
+**Priority:** P3 (Low)
+**Type:** Spec Debt
+**Owner:** Frontend Specifications & UX Documentation Owner; Backend Engineering Patterns Owner
+**Source:** Release Planning `2026-12-31__release-v9.23` §1.4c step 1d — closure `2026-12-29__release-v9.22` §6 row 8 (`docs/governance/deviation_consolidation_review_2026-12-31.md` Recommendation 1) — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** v9.23
+
+**Problem**
+`screener_results.md` still lists `DEV-01` (P3, "news panel not displayed on the screener results page", due v3.0) as an open deviation. `Specs_Index.md` says it was resolved in v3.0 ST-07 (`BLG-FE-18`), and `src/pages/Screener.js` has a `NewsPanel`. The deviation reviews keep counting it as open.
+
+**Scope**
+- Compare the built panel with §9 News Panel
+- If it matches, mark the `DEV-01` row Resolved, with the release, story and date; if not, reword the row to the gap that is left and file it
+
+**Acceptance Criteria**
+- The `DEV-01` row says Resolved with its evidence, or names the remaining gap and its `BLG-xx` item
+- `Specs_Index.md` and `screener_results.md` agree
+
+---
+
+### BLG-SPEC-256 — State the currency or unit of every money field in the API contracts, and check it
+**Priority:** P2 (Medium)
+**Type:** Spec Debt
+**Owner:** API Contracts & Documentation Owner; Data Model & Domain Schema Owner
+**Source:** Workforce assessment 2026-12-31 (`docs/governance/workforce_assessment_2026-12-31/`), user asked for the changes to be implemented — 2026-12-31
+**Effort:** M (~1–2d)
+**Provisional-Target:** TBD
+**Found:** not a defect
+
+**Problem**
+Pounds, dollars and pence were mixed up in v8.9, v9.17 and v9.22. CI checks that an endpoint is documented, not that its units are, and `initial_stop` has the wrong currency in the positions contract (BLG-SPEC-254).
+
+**Scope**
+- Trace each price, stop, ATR, fee, cash, P&L and ratio field to the code that writes it, and state its unit in `docs/reference/openapi.yaml`
+- A check that fails for a new money field with no unit
+
+**Acceptance Criteria**
+- Every money field in `openapi.yaml` states its currency or unit
+- A planted field without one fails CI
+
+---
+
+### BLG-SPEC-257 — Write the financial reporting and tax-year reporting specifications
+**Priority:** P2 (Medium)
+**Type:** Spec Debt
+**Owner:** Financial Reporting & Records Owner
+**Source:** Workforce assessment 2026-12-31 (`docs/governance/workforce_assessment_2026-12-31/`), user asked for the changes to be implemented — 2026-12-31
+**Effort:** M (~1–2d)
+**Provisional-Target:** TBD
+**Found:** not a defect
+
+**Problem**
+The Financial Reporting & Records Owner's charter names two canonical specifications that were never written, though the tax-year report has shipped. Reviewers have nothing to check P&L, fee, FX or tax figures against.
+
+**Scope**
+- Write `docs/specs/financial_reporting.md` and `docs/specs/tax_reporting.md` from the code, with worked US and UK examples
+- State what the tax-year report leaves out, HMRC share matching included
+
+**Acceptance Criteria**
+- Both files exist, and "not yet written" is gone from the role charter and the team charter
+- Each figure in the tax-year report is defined, with a worked example that a test repeats
 
 ---
 
@@ -5768,6 +5882,33 @@ Staging's settings row stores `fx_fee_rate` and `stamp_duty_rate` as 0.5. The co
 - The already-met check is stated once and applies to every step
 - The Product Owner's decision on a build-share floor is recorded, with its date
 - A dry run on the v9.22 pool seats the same items, or each difference is explained in the QA evidence log of the cycle that executes this item
+
+---
+
+### BLG-GOV-455 — Replace the Base44 role, merge the two QA roles and fold the Facilitator into the PMO Lead
+
+> ✅ COMPLETE — 2026-12-31. The user approved all three changes. Frontend Engineer replaces the Base44 role; QA Lead is merged into QA & Testing Owner, which now reports to the Director of Quality; Facilitator is merged into PMO Lead. Recorded in team charter §11.5.
+
+**Priority:** P2 (Medium)
+**Type:** Governance / HR
+**Owner:** Director of HR; Head of Specs Team
+**Source:** Workforce assessment 2026-12-31 (`docs/governance/workforce_assessment_2026-12-31/`), user asked for the changes to be implemented — 2026-12-31
+**Effort:** M (~1–2d)
+**Provisional-Target:** TBD
+**Found:** not a defect
+
+**Problem**
+The Base44 Frontend Prompt Owner's job ended when the engine began building the frontend (default since 2026-03-26), and no role is chartered to write React. QA Lead and QA & Testing Owner overlap with the Director of Quality. The Facilitator owned no story in the six months to 2026-12-31 and submits no ideas, so it meets both conditions of team charter §11.3.
+
+**Scope**
+- Get the user's decision on each of the three changes (team charter §11.4)
+- Charter a Frontend Engineer and a Test Engineer; remove the old charters with a redirect note
+- Update the engine prompts that name the old roles (CLAUDE.md §6 checklist), and move their open backlog items
+
+**Acceptance Criteria**
+- The user's decision on each role is recorded in team charter §11.5
+- No engine prompt or open backlog item names a removed role
+- `scripts/check_charter_references.py` passes
 
 ---
 
@@ -6047,6 +6188,77 @@ At 390 px the floating "Ask the AI" button sits over the position cards and hide
 
 ---
 
+### BLG-FE-397 — Move the four notification-page gradient cards to the `app-card` token
+**Priority:** P3 (Low)
+**Type:** Frontend / Design system
+**Owner:** Head of Engineering; Head of UX & Design
+**Source:** Follow-up to `BLG-FE-304`, found while confirming it was complete; filed at the user's request — 2026-12-31
+**Effort:** XS (<1h)
+**Provisional-Target:** TBD
+
+**Problem**
+`design_system.md` §Semantic Colour Tokens rule 7 says a themed page card uses `bg-app-card`, not a dark gradient. Four cards still use one: `NotificationPreferences.js:131`, `NotificationsHistory.js:161`, `AlertThresholdsSection.js:287` and `CustomPriceAlertsSection.js:298`. `BLG-FE-304`'s check missed them because their classes are in a different order. The automated accessibility scan can't judge text contrast over a gradient, and the 2026-12-14 triage lists 14 to 17 such nodes on each page in each theme.
+
+**Scope**
+- Replace the gradient with `bg-app-card` on the four cards, and use `border-app-line` where a border pair remains
+- Add the Notification Preferences and Notifications History scans to the strict contrast list once they show no undecided page content
+- Update their rows in `docs/testing/axe_incomplete_contrast_triage.md`. This completes part of `BLG-FE-358`
+
+**Acceptance Criteria**
+- `grep -rn "from-white dark:from-slate-900" src/` returns 0 matches
+- Both pages' axe scans pass in light and dark themes and are strict, or the reason one is not is recorded in the triage file
+- Any text pair measured below 4.5:1 is fixed
+
+---
+
+### BLG-FE-398 — Make a new trade plan find its watchlisted signal
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Head of Engineering
+**Source:** Reviewer replay test 2026-12-31 (`money-rules-checker`), confirmed by reading the current code — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+**Found:** after merge, unknown release
+**Cause:** older fault
+
+**Problem**
+When a plan is started without "Plan this", `src/pages/TradePlan.js` looks for a watchlisted signal but reads `res.data`, while `GET /signals` returns a bare list. The lookup is always empty, so the thesis and stop are never pre-filled this way. The tests hide it because their mock returns `{data: [...]}`. The match also ignores the market, so once the lookup works a UK stop in pounds could fill a US plan for the same letters.
+
+**Scope**
+- Accept the bare list, as the `signal_id` lookup beside it does
+- Match the market as well as the ticker
+- Give the tests the response the API really returns
+
+**Acceptance Criteria**
+- A plan started for a ticker with a watchlisted signal shows its Signal Context and stop
+- A UK signal never fills a US plan with the same ticker letters
+- Both are covered by a Playwright test that uses a bare-list response
+
+---
+
+### BLG-FE-399 — Stop new plans saying "Regime off" for every signal
+**Priority:** P2 (Medium)
+**Type:** Frontend / UX
+**Owner:** Frontend Specifications & UX Documentation Owner; Data Model & Domain Schema Owner
+**Source:** Reviewer replay test 2026-12-31 (`money-rules-checker`), confirmed by reading the current code — 2026-12-31
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+**Found:** after merge, unknown release
+**Cause:** older fault
+
+**Problem**
+`buildSignalPrePopulation` (`src/components/trades/SignalContextPanel.js`) writes "Regime on" or "Regime off" from `signal.regime`, but the `signals` table does not store a regime, so the thesis always says "Regime off" while the entry rationale says "regime on". The same file labels the 50-day average deviation (`price_vs_50d_ma`, also not stored) as "200-day MA".
+
+**Scope**
+- Take the regime from where it is recorded for the signal's run, or leave the sentence out when it is not known
+- Correct the moving-average label, or remove the field if it is never filled
+
+**Acceptance Criteria**
+- A pre-filled plan never states a regime the app does not know, and its thesis and rationale agree
+- No label names a 200-day average for a 50-day figure
+
+---
+
 ### BLG-OPS-254 — Run the stop health check after each deploy again
 **Priority:** P3 (Low)
 **P3-tier:** next
@@ -6091,6 +6303,40 @@ At 390 px the floating "Ask the AI" button sits over the position cards and hide
 - Fewer than 3 of 10 consecutive successful pull-request runs of `ci-tests.yml` take over 300s, recorded with run IDs in the executing cycle's QA evidence log
 - The slowest part's test step is within 20% of the mean on 3 runs
 - No test is dropped: the collected count is the same before and after
+
+---
+
+### BLG-OPS-256 — Prepare database migrations in one tested workflow that the user approves
+**Priority:** P2 (Medium)
+**Type:** Operations / Infrastructure
+**Owner:** Infrastructure & Operations Owner; Data Model & Domain Schema Owner; Cybersecurity & Trust Lead
+**Source:** Workforce assessment 2026-12-31 (`docs/governance/workforce_assessment_2026-12-31/`), user asked for the changes to be implemented — 2026-12-31
+**Effort:** L (~3–5d)
+**Provisional-Target:** TBD
+**Found:** not a defect
+
+**User decision (2026-12-31):** approved. Migrations go through one tested workflow, and the user approves each production run. Nothing is built before the security review is signed.
+
+**Problem**
+About 25 delegations between October and December 2026 asked the user to paste SQL into the database editor or run a database action, and about 27 asked for a dashboard or account action. Pasting is slow and has no tested rollback.
+
+**Scope**
+- Security review of the credentials and of the approval step, before anything is built
+- A workflow that tries a migration on a throwaway database, then staging, then production, each production run approved by the user
+- A read-only Render token for deploy and job status, created by the user
+
+**Security conditions for the review to confirm**
+- The credential that can change the production schema is stored only in a protected GitHub environment that needs the user's approval, never as a repository-wide secret. Otherwise a workflow on another branch could use it without approval
+- Scheduled jobs use a separate login that can read and write rows but not change the schema
+- The production step stops if the environment is missing or has no required reviewer: GitHub creates a missing environment without protection, and required reviewers on the free plan work only while the repository is public
+- The run applies only a migration file already merged to `main`, shows its text and checksum before approval, and runs it in one transaction with a lock timeout
+- A backup newer than the last schema change is confirmed first
+- The Render token cannot be limited to reading on Render's side as far as this item knows: check that, and if so do not store it where a pull request can use it
+
+**Acceptance Criteria**
+- No production run is possible without the user's approval of that run
+- One migration has gone through all three stages with its rollback tested
+- The security review is recorded with the Cybersecurity & Trust Lead's sign-off
 
 ---
 

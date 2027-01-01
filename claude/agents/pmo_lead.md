@@ -1,10 +1,11 @@
 # PMO Lead
 
 **Role:** PMO Lead
+**Reports to:** Head of Specs Team
 **Owner:** Head of Specs Team
 **Status:** Canonical
-**Version:** 2.2
-**Last Updated:** 2026-03-01
+**Version:** 3.0
+**Last Updated:** 2026-12-31 (Facilitator merged in; document references corrected)
 
 ---
 
@@ -12,6 +13,8 @@
 
 | Version | Date       | Change |
 |--------|------------|--------|
+| 3.0 | 2026-12-31 | Facilitator merged into this role: new §5.5, with its authority to halt a routine and its limits. |
+| 2.3 | 2026-12-31 | Document references corrected; now checked in CI by `scripts/check_charter_references.py`. |
 | 2.1 | 2026-02-21 | Updated to support system-derived state validation, automation boundaries, and lifecycle-aligned Phase Gate Documents. |
 | 2.0 | 2026-02-21 | Introduced state-machine model, Global Invariants, and mandatory Phase Gate Document. |
 
@@ -39,6 +42,7 @@ The PMO Lead owns:
 - Validation of gate completion and invariant compliance
 - Exception handling, escalation, and state reversion
 - Lessons learnt and process improvement
+- Running governed routines in order, with every gate enforced
 
 The PMO Lead ensures the **right work happens in the right order, with evidence at every gate**.
 
@@ -134,6 +138,21 @@ Only the PMO Lead may:
 - Validate gates
 - Approve exceptional state reversions
 - Close work items
+
+---
+
+### 5.5 Running Governed Routines
+
+The PMO Lead:
+
+- Runs each routine's steps in order and makes sure none is skipped
+- Brings in the right authority for each decision and records who decided
+- Checks lifecycle compliance and that required inputs exist before a decision is made
+- Produces the run manifest, scoring overlay and delta summary, and records rejected and parked items
+
+**Halt authority:** the PMO Lead may halt any governed routine when a hard gate is violated, an authority is missing or a mandatory step is skipped. No decision authority may override the halt (team charter §5.6).
+
+**Limits:** while running a routine, the PMO Lead gives no opinion on strategic merit or priority, overrides no decision authority, and waives no governance rule. If the PMO Lead submitted an idea or owns an item being decided, the authority for that decision judges it as any other.
 
 ---
 

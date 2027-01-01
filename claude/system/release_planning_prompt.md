@@ -1,7 +1,7 @@
 **Owner:** Head of Specs Team
 **Status:** Active
-**Version:** 2.83
-**Last Updated:** 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §1.4c already-met check covers step 2 items; STEP 4 checks ACs against the sprint write scope); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-111, ST-113, ST-114: spec debt aging report, overdue set from shared_standards §4, ceremony reserve, arc velocity input); prior — 2026-12-29 (post-ship closure `2026-12-22__release-v9.21` STEP 8 — §1.4c steps 1c and 1d check that a named item is not already met (LL-v9.21-Release-01)); prior history retained — see prior entries in version control
+**Version:** 2.84
+**Last Updated:** 2026-12-31 (user-directed role changes: Frontend Engineer replaces the Base44 role, QA Lead merged into QA & Testing Owner, Facilitator into PMO Lead); prior — 2026-12-31 (post-ship closure `2026-12-29__release-v9.22` STEP 8 — §1.4c already-met check covers step 2 items; STEP 4 checks ACs against the sprint write scope); prior — 2026-12-30 (sprint execution `2026-12-29__release-v9.22` EPIC-08 — ST-101, ST-111, ST-113, ST-114: spec debt aging report, overdue set from shared_standards §4, ceremony reserve, arc velocity input); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Team Charter:** claude/charter/team_charter.md
 **Appendix:** `claude/system/release_planning_prompt_appendix.md` — Part A: STEP 5 to 10 (mandatory). Part B: the full wording and rulings behind the rules cited as "Appendix B §…". Where Part B and this file differ, this file governs.
@@ -28,7 +28,7 @@ The user delegates operational decision-making to the defined role agents. Durin
 - Domain blocks remain binding (Quality and Strategy blocks cannot be overridden by Product Owner).
 - If an escalation requires information that is not present in-repo and cannot be inferred safely, the routine must record the escalation and halt.
 
-Non-decision roles (Facilitator, Challenger) have no decision authority. They enforce process and demand clarity only.
+The PMO Lead (running the routine) and the Challenger decide nothing outside the PMO Lead's process domain. They enforce process and demand clarity only.
 
 ---
 
@@ -86,7 +86,6 @@ Authoritative planning inputs:
 - Infrastructure & Operations Owner
 - Strategy Rules & System Intent Owner
 - FinOps & Resource Architect
-- Facilitator
 - Challenger
 
 ---

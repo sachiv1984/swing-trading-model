@@ -1,0 +1,54 @@
+{
+  "agent": "design-reviewer",
+  "agent_version": "edd60a397410",
+  "agent_id": "aec3f394872415aec",
+  "session_id": "c5c849eb-907d-4267-b81e-2b37d5373756",
+  "subject": "REPLAY-T6D",
+  "head_sha": "8a0245932894f5a0416caaa53a4a5455996c1170",
+  "verdict": "Changes Requested",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "Scheduled provider outage check crashes on import: api_attribution now needs the utils package, which the script's path does not provide",
+      "where": "backend/utils/api_attribution.py:46",
+      "severity": "P1",
+      "blocking": true
+    },
+    {
+      "id": "F2",
+      "title": "Daily snapshot stores totals from prices up to 30 s old, contrary to the stated rule that writing jobs fetch their own",
+      "where": "backend/services/portfolio_service.py:405",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F3",
+      "title": "Code cites api_performance_baseline.md section 56, which does not exist at this commit",
+      "where": "backend/db_pool.py:7",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "backend/utils/api_attribution.py: outside importers are scripts/check_provider_zero_success.py, scripts/cost_by_feature_area.py, tests/test_api_call_attribution.py, tests/test_yahoo_token_backoff.py. Ran check_provider_zero_success.py --help with its own path setup: exit 1, ModuleNotFoundError: No module named 'utils'. provider-outage-check.yml starts it this way and installs only psycopg2-binary. cost_by_feature_area.py puts backend on its path and no workflow starts it; its import needs pandas through utils/__init__.py, as before this commit",
+    "backend/utils/request_timing.py (new): imported outside the app by tests/test_db_pool.py, and through api_attribution by scripts/check_provider_zero_success.py, where the import fails",
+    "backend/database.py: outside importers are refresh_us_earnings_calendar.py, generate_data_dictionary.py, run_ai_output_boundary_sample_audit.py and many tests. us-earnings-calendar-refresh.yml installs backend/requirements.txt and the script puts backend on its path, so by reading the new db_pool and utils.request_timing imports resolve; not executed. No workflow starts the other two",
+    "backend/db_pool.py (new): direct outside importer is tests/test_db_pool.py; reached through database.py by the three scripts above, all with backend on the path",
+    "backend/utils/pricing.py: outside importers are tests only; reached through utils/__init__.py by scripts that import the utils package",
+    "backend/services/health_service.py, portfolio_service.py, position_service.py: direct outside importers are tests only",
+    "backend/main.py and changed routers: searched backend, tests and scripts for await or asyncio.run callers of the converted endpoints, none found",
+    "tests/conftest.py line 16 puts backend on sys.path, so tests/test_provider_zero_success.py does not reproduce the workflow import failure",
+    "Read git show HEAD for backend, docs, tests/conftest.py and tests/test_health_extensions.py, and part of tests/test_db_pool.py",
+    "Listed all shared_reads users and read most handlers for multi-statement writes: none found that must be atomic; the tax-year snapshot table step was not traced",
+    "Searched backend for SET LOCAL: two uses, neither in a shared-read path",
+    "Read callers of get_portfolio_summary: create_daily_snapshot stores totals built from the 30 s shared prices",
+    "Listed headings in docs/ops/api_performance_baseline.md: numbered sections end at 55, section 56 is absent",
+    "No tests run, as instructed"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 381042,
+  "tokens_out": 8703,
+  "started": "2026-12-31T16:56:32.892Z",
+  "finished": "2026-12-31T16:57:49.965Z",
+  "seconds": 77
+}
