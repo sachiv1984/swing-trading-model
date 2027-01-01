@@ -1,0 +1,39 @@
+name: Staging AI Output Check
+
+# Started by hand after an AI prompt or output check changes: about 11 live AI
+# calls on staging, no production access. Replaces pasting drafts and a briefing
+# from the staging pages. What it checks: scripts/check_staging_ai_output.py.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-ai-output-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check real drafts and a briefing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The stale-deploy check looks for the last commit that deploys staging.
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check staging's AI output
+        env:
+          STAGING_API_URL: ${{ secrets.STAGING_API_URL }}
+          STAGING_API_KEY: ${{ secrets.STAGING_API_KEY }}
+          EXPECTED_COMMIT_SHA: ${{ github.sha }}
+        run: python3 scripts/check_staging_ai_output.py
