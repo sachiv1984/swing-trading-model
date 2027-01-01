@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — 2 new items added: BLG-GOV-456, BLG-GOV-457); prior — 2027-01-01 (session, user-approved — 5 new items added: BLG-BE-265, BLG-AI-59, BLG-BE-266, BLG-AI-60, BLG-AI-61); prior — 2027-01-01 (session, user-approved — BLG-TECH-21 target moved to v9.24); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session, user-approved — 1 new item added: BLG-AI-62); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-GOV-456, BLG-GOV-457); prior — 2027-01-01 (session, user-approved — 5 new items added: BLG-BE-265, BLG-AI-59, BLG-BE-266, BLG-AI-60, BLG-AI-61); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5609,6 +5609,31 @@ Two of five production debriefs of 2027-01-01 were unsuitable and passed every c
 - The WDC draft's two sentences fail the check (test)
 - "Setup is a pullback to a moving average" and "Exit at the $240.0 stop" pass (test)
 - The decision on the setup label is recorded
+
+---
+
+### BLG-AI-62 — Close the known gaps in the trading-advice and in-grace stop checks
+**Priority:** P3 (Low)
+**P3-tier:** next
+**Type:** AI Compliance
+**Owner:** AI Compliance & Governance Officer
+**Source:** Separate reviews of EPIC-05, v9.23 (`claude/cycles/2026-12-31__release-v9.23/reviews/`, PR #2767), approved by the user in session — 2027-01-01
+**Effort:** S (~0.5d)
+**Provisional-Target:** v9.24
+
+**Problem**
+The §13.2 trading-change check (ST-72) and the in-grace stop check (ST-74) work from lists of phrases, and the reviews of v9.23 found sentences they misjudge. Advice that names a UK ticker with "'s" passes ("Please raise BARC.L's stop.") while the US form is caught. Some advice joined to a breach review or to "higher than your entry" also passes; v9.22 let all of it through too. Some plain facts that v9.22 showed are now withheld. Three rounds of quick patches each opened new gaps, so this needs one pass against a broad set of sentences.
+
+**Scope**
+- UK tickers first: allow "'s" after a suffix such as ".L" in `_TO_IT` and `_OBJECT_WORDS`
+- Advice that passes: "Please review the stop breach but tighten your stop.", "... and set the stop to $340.", "Your stop should be higher than your entry by 5p.", "Please set your stop higher."
+- Facts withheld: "ACME: review the stop breach and reduce exposure.", "ACME: review the stop breach, your position size is unchanged.", "Your stop should be higher than your entry for more than 10 days."
+- In-grace check, in `ai_service.py` and its copy in `run_ai_output_boundary_sample_audit.py`: reject "ACME is at its stop, the trade is held in the grace period."; accept "CSCO's stop is $50 and is held at its initial level during the grace period."
+
+**Acceptance Criteria**
+- Every ruled sentence of `DEL-20270101-01` gets the same result with a UK ticker as with a US one (test)
+- Each sentence above gets its stated result, and no label in `tests/fixtures/ai_output_sentences.json` changes without a ruling (test)
+- On a generated set of at least 1,000 sentences, none that the released version withholds passes, recorded in the QA evidence log of the cycle that executes this item
 
 ---
 
