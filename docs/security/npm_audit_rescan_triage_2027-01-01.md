@@ -1,7 +1,7 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Operational Record (Class 3)
 **Status:** Active
-**Last Updated:** 2027-01-01 (triage record created, sign-off pending)
+**Last Updated:** 2027-01-01 (Cybersecurity & Trust Lead sign-off and Head of Engineering decision recorded); prior — 2027-01-01 (triage record created, sign-off pending)
 **Source:** GitHub issue #2650 (`dependency-vuln-rescan.yml`, 2027-01-01 scheduled run) — `[GOVERNANCE]` hotfix, out-of-cycle (`2026-12-31__release-v9.23` Sprint_Planning_Complete, execution not started)
 
 # Monthly Rescan npm audit Findings — Triage (January 2027)
@@ -31,7 +31,7 @@ The same refresh also changes `semver` (6.3.1 → 6.3.2, 7.7.3 → 7.8.6) and `p
 
 Net `npm audit` change: critical 0 → 0, high 16 → 12, moderate 12 → 10, low 9 → 9, total 37 → 31.
 
-### 3.2 Accept-Risk Proposed (2 packages — build toolchain, no non-breaking fix)
+### 3.2 Accept-Risk (2 packages — build toolchain, no non-breaking fix)
 
 | Package | Advisories | Pulled in by | Why not fixed |
 |---------|-----------|--------------|---------------|
@@ -56,11 +56,11 @@ Net `npm audit` change: critical 0 → 0, high 16 → 12, moderate 12 → 10, lo
 - **Static serve:** `serve -s build` returns 200 for `/`, `/positions` and the main JS bundle.
 - **Jest:** 34 suites, 908 tests pass.
 - **Dev server:** run with `HTTPS=true`, it generates a certificate (`selfsigned` → `node-forge` 1.7.0), serves `/` and `/positions`, and its HMR WebSocket (`ws` 8.23.4) delivers `hot`, `liveReload`, `hash` and `overlay` messages.
-- **Playwright E2E:** not run locally; runs in CI on the PR and covers the `recharts` charts on `es-toolkit` 1.54.0.
+- **Playwright E2E:** not run locally. All 8 shards passed in CI on PR #2764 at `27a017e4`, covering the `recharts` charts on `es-toolkit` 1.54.0.
 
 ## 5. Baseline File Update
 
-`docs/security/dependency_vuln_baseline.json`: the 13 IDs in §3.2 added, `high_critical_count` 4 → 6, `_comment` and `note` updated. None of the 15 existing IDs is removed, because all are still reported. The additions take effect on merge, so the sign-off in §7 should be recorded before then.
+`docs/security/dependency_vuln_baseline.json`: the 13 IDs in §3.2 added, `high_critical_count` 4 → 6, `_comment` and `note` updated. None of the 15 existing IDs is removed, because all are still reported. The additions take effect on merge; the sign-off in §7 was recorded before then.
 
 ## 6. Escalation to the Head of Engineering
 
@@ -69,15 +69,19 @@ The 2026-12-10 sign-off requires escalation if a new rescan finding can be fixed
 - **Position:** BLG-TECH-21 is P2, Provisional-Target v10.0. Release planning deferred it in v9.21, v9.22 and v9.23 because it needs its own release. Accepted build-toolchain advisories rise from 15 to 28 with this triage.
 - **Decision needed:** schedule BLG-TECH-21 as a dedicated release before 2027-02-16, or confirm that the accept-risk review will be held on that date instead.
 - **Triage recommendation:** schedule it. This is the third month running in which `react-scripts`-pinned packages needed a workaround or an accepted risk.
-- **Head of Engineering decision:** Pending
+- **Head of Engineering decision:** Schedule BLG-TECH-21 as a dedicated release before 2027-02-16 — decided by the user, 2027-01-01, accepting the triage recommendation. BLG-TECH-21's `Provisional-Target` is moved from v10.0 to v9.24, the next release to be planned; Release Planning confirms the seat.
 
 ## 7. Sign-off
 
 - [x] All 6 newly-reported packages individually assessed
 - [x] 4 fixed by a lockfile-only bump, verified via install, build, serve, Jest and dev server
-- [x] 2 proposed as accept-risk with owner, rationale and review-by date
-- [x] Escalation condition checked and raised (§6)
-- [ ] Full PR CI passes, including Playwright E2E
+- [x] 2 accept-risk with owner, rationale and review-by date
+- [x] Escalation condition checked, raised and decided (§6)
+- [x] Full PR CI passes, including Playwright E2E (PR #2764, 50 of 50 checks passed at `27a017e4`)
 - [ ] After merge: `dependency-vuln-rescan.yml` run by `workflow_dispatch` on `main` reports 0 new findings; #2650 closed
-- Signed off by: Cybersecurity & Trust Lead — **Pending**
-- Date: —
+- Signed off by: Cybersecurity & Trust Lead — **Approved** (decision given by the user; recorded by the Sprint Execution Engine)
+- Date: 2027-01-01
+
+**Independence.** The agent session that prepared this triage also recommended approval. The approval itself is the user's.
+
+**Conditions carried forward:** (1) review-by 2027-02-16 stands for all accept-risk findings (§3.2, §3.3), and this approval does not extend it; (2) if BLG-TECH-21 has not shipped by that date, the review is held on schedule.
