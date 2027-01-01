@@ -1,0 +1,66 @@
+{
+  "agent": "quality-verifier",
+  "agent_version": "7a86fde0bfc2",
+  "agent_id": "a721ea777432a84e7",
+  "session_id": "bf987abc-2511-4a0b-b1f1-57adf984aa7b",
+  "subject": "EPIC-05",
+  "head_sha": "f66841af2acaf7088e320213085d5f4448145bc0",
+  "verdict": "Changes Requested",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "credential_policy.md records the Telegram token and chat ID as rotated 2027-01-01, next due 2028-01-01; no rotation was reported and three other documents say unknown or due 2027-07-26",
+      "where": "docs/operations/credential_policy.md:27",
+      "severity": "P2",
+      "blocking": true
+    },
+    {
+      "id": "F2",
+      "title": "The in-grace stop check accepts sentences saying the position is held, or that the stop is not held, so the app note is missing",
+      "where": "backend/services/ai_service.py:235",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F3",
+      "title": "ST-77 AC 2 evidence uses summed test times, not the test step; by step time two of three runs exceed 20%, not one",
+      "where": "claude/cycles/2026-12-31__release-v9.23/qa_evidence_EPIC-05.md:20",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F4",
+      "title": "The ruling accepting ST-77 AC 2 as not met has no record in the delegation log",
+      "where": "claude/cycles/2026-12-31__release-v9.23/delegation_log.md",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F5",
+      "title": "The false backtest claim in journal summary 2 is not described in BLG-AI-59 or any other filed item",
+      "where": "claude/backlog/backlog.md (BLG-AI-59)",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Read the diff against origin/main for backend, scripts, workflows, tests and docs (long doc lines truncated), plus the acceptance criteria, addendum and delegation log",
+    "Ran 19 affected test files locally with a stub database: 470 and 1407 passed",
+    "Mutation in a scratch copy: an unlisted POLYGON_API_KEY read in backend made test_credential_register.py fail",
+    "Mutation in a scratch copy: a non-existent workflow name in post-deploy-stop-health.yml made test_no_workflow_waits_for_one_that_does_not_exist fail",
+    "Ran the new sentence, draft and stop-time tests against origin/main's three service files: 221 failed, so the tests detect the old behaviour",
+    "Ran my own sentences through check_sentences, draft_wording_failures and _missing_stop_time_notes; found three stop-time false accepts",
+    "Started check_market_data_volume.py, check_post_grace_stop_health.py and run_ai_output_boundary_sample_audit.py from / with python3 -I: all exit 0",
+    "Read job logs of Playwright runs 53201035352, 53197493122 and 53201004884: 8 of 8 shards stopped early and failed in the proof run; 2028 tests before and after",
+    "Read job logs and step times of ci-tests runs 53201932549 and 53202572993 attempts 1 to 3: 7958 and 7960 tests; slowest step 8%, 26% and 21.5% above the mean",
+    "CI Pytest Suite run 53209169207 on the head SHA: success",
+    "Compared Alpaca and Telegram rotation dates across the credential documents and across commits 3c28acdc9 and ab004bf13",
+    "check_backlog_item_integrity.py on backlog.md: passed"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 1131581,
+  "tokens_out": 17087,
+  "started": "2027-01-01T22:21:54.433Z",
+  "finished": "2027-01-01T22:32:59.461Z",
+  "seconds": 665
+}

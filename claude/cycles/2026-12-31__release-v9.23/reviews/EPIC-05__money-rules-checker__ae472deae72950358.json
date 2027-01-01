@@ -1,0 +1,60 @@
+{
+  "agent": "money-rules-checker",
+  "agent_version": "0ab05dd1e982",
+  "agent_id": "ae472deae72950358",
+  "session_id": "bf987abc-2511-4a0b-b1f1-57adf984aa7b",
+  "subject": "EPIC-05",
+  "head_sha": "86abccd92011d268a43cb506774190909e1b0f1f",
+  "verdict": "Approved with Comments",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "ST-72: advice naming a UK ticker with 's passes ('Please raise BARC.L's stop.') while the US form is caught; main passes it too",
+      "where": "backend/services/trading_change_check.py:_TO_IT and _OBJECT_WORDS",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F2",
+      "title": "ST-72: some advice after 'review the stop breach' or 'higher than your entry' still passes, such as 'and set the stop to $340' or 'by 5p'; main passes it too",
+      "where": "backend/services/trading_change_check.py:_BREACH_REVIEW, _THEN_ADVICE, _THAN_A_FACT",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F3",
+      "title": "ST-72: some plain facts and rule-based prompts that main passes are withheld, such as 'ACME: review the stop breach, your position size is unchanged.'",
+      "where": "backend/services/trading_change_check.py:_BREACH_REVIEW, _THEN_ADVICE",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F4",
+      "title": "ST-74: the in-grace stop check still accepts some answers that do not say the stop is held, such as 'is at its stop, the trade is held in the grace period', so the app note is missing",
+      "where": "backend/services/ai_service.py:_HELD_IN_GRACE_RE",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Read all four earlier review records, the ST-72 to ST-74 acceptance criteria, the ST-74 addendum and the delegation log; searched the Acceptance Criteria Corrections for these stories and found none",
+    "Read the backend diff against origin/main and the code, test and contract diff since 046890405; compared trading_change_check.py with main: forms are only added, and the 'lower than' substitution is gone",
+    "Ran 17 affected test files at the head code with a stub database, one process at a time: 302, 694 and 1614 passed",
+    "Ran 7,560 generated 'should be' sentences through origin/main and head: none withheld on main passes on head; all 630 'lower than' sentences fail",
+    "Ran about 120 of my own sentences through the trading-change check at origin/main, 046890405 and head, in both directions: the earlier blocking finding is fixed; the remaining misses also pass on main; some plain facts are newly withheld",
+    "Ran six sentences through parameter_change_failures and journal_summary_language_failures: the US possessive form is caught, the UK 'BARC.L's' form is not",
+    "Ran 45 answers through _HELD_IN_GRACE_RE at 046890405 and head, and checked the audit script holds the same pattern: the earlier examples are fixed, some wrong accepts remain",
+    "Worked one US and one UK example (UK quoted in pence) by hand against calculate_initial_stop, the breach and gap labels, the grace label and the app note at days 0, 2, 9 and 10: all match; no FX rate enters these figures and no FX case was run",
+    "Timed the changed patterns on 5,600 to 7,300 character inputs: 0.7 s at worst",
+    "Compared with strategy_rules.md sections 6.2, 6.3 and 13.2 and rulings DEL-20270101-01 and DEL-20270101-02: every ruled sentence gets its ruled result",
+    "The branch moved to db1159d33 during the review: only backlog.md differs, and the three AI service files are identical",
+    "Relied on the earlier records, not re-run: detailed probes of plan_draft_check.py (unchanged since 046890405; its tests were re-run), the warm-up, market-data and stop-health scripts, and the trace of stop and price to position_service.py and pricing.py",
+    "Not checked: the quality-verifier findings on ST-77, credential dates and QA evidence, and the CI run on the head"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 909989,
+  "tokens_out": 15898,
+  "started": "2027-01-01T22:21:54.433Z",
+  "finished": "2027-01-01T22:57:14.128Z",
+  "seconds": 2120
+}

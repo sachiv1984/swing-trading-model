@@ -29,11 +29,19 @@ Last Updated: 2027-01-01
 
 **Checks:** AC coverage: all eight stories, every AC named in its row · Frontend testing gate: N/A, no file under `src/` changed; ST-74's text is written by the backend and wording-only (FI-P3-02) · Testing-gap consistency: none filed · Governance self-consistency: no governance prompt changed · AI evidence: above
 
-**QA test coverage:** Scenarios run: full suite, CI run PENDING at `686d65b8a`, the last commit that changed code or tests; Playwright run 53201004884 (2,028 tests) · Regression areas: AI briefing, chat, journal summary, debrief, monthly narrative, plan drafts, credential documents, CI workflows, scheduled stop check · Known deviations: ST-77 AC 2 (row above)
+**QA test coverage:** Scenarios run: full suite, CI run 53212229326 at `86abccd92` (8,337 backend tests passed in three parts), which holds the last code and test change, `686d65b8a`; Playwright run 53201004884 (2,028 tests) · Regression areas: AI briefing, chat, journal summary, debrief, monthly narrative, plan drafts, credential documents, CI workflows, scheduled stop check · Known deviations: ST-77 AC 2 (row above)
 
 ## DoQ Sign-Off
 
-Pending the separate quality review.
+- [x] All acceptance criteria verified against canonical spec
+- [x] No unresolved P0 or P1 deviations
+- [x] Regression areas checked
+- [x] Direct URL construction (not via api.*) exposes its URL-base variable: N/A
+- [x] Strategy values checked: ST-72, ST-74 — §6.2, §6.3 and §13.2, by the money-rules reviewer; no stop, grace, ATR, exit or sizing calculation changed
+- [x] §25 checks (`shared_standards.md` §25): §25: not applicable
+- Signed off by: Sprint Execution Engine (agent-mediated, Director of Quality role — §5.3)
+- Date: 2027-01-01
+- Comments: `quality-verifier` and `money-rules-checker` each reviewed `86abccd92` (third round; records in `reviews/`): no blocking finding. Their earlier blocking findings are fixed: stop-lowering advice that main withholds passed the ST-72 check, and the Telegram token was wrongly marked as rotated. Open P3 comments, not tracked yet: gaps in the phrase lists of ST-72 (UK tickers with "'s", some advice joined to a breach review, a few plain facts withheld) and ST-74 (some answers about a held position get no note). Main lets through every advice sentence they name. Story-level sign-offs, all by the user on 2027-01-01 and cleared: AI Compliance & Governance Officer (ST-71, ST-72, ST-74), Cybersecurity & Trust Lead (ST-75), Infrastructure & Operations Owner (ST-77). Post-merge: ST-73 AC 3 (BLG-AI-53), ST-74 AC 4 (BLG-AI-56), ST-77 AC 1 (BLG-OPS-255), ST-78 AC 3 (BLG-OPS-254)
 
 ## Merge Gate Confirmations
 
