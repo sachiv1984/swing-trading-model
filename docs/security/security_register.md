@@ -1,8 +1,8 @@
 **Owner:** Cybersecurity & Trust Lead
 **Class:** Planning Document (Class 4)
 **Status:** Active
-**Version:** 1.6
-**Last Updated:** 2026-12-10 (Remediation 004 signed off — npm rescan triage, issue #2315); prior — 2026-12-10 (Remediation 004 added — npm rescan triage, issue #2315); prior — 2026-11-02 (Remediation 003 added and signed off — npm rescan triage, issue #2136); prior history retained — see prior entries in version control
+**Version:** 1.7
+**Last Updated:** 2027-01-01 (Remediation 005 added, sign-off pending — npm rescan triage, issue #2650); prior — 2026-12-10 (Remediation 004 signed off — npm rescan triage, issue #2315); prior — 2026-12-10 (Remediation 004 added — npm rescan triage, issue #2315); prior history retained — see prior entries in version control
 **Cycle:** 2026-06-08__release-v5.2 (ST-10/ST-11 — BLG-GOV-98/BLG-GOV-99)
 
 ---
@@ -375,3 +375,35 @@ Build, `serve`, full backend suite and full Playwright E2E verified on PR #1893.
 | Production runtime impact | `react-router` (server-side/framework-mode advisories, not exercised by this SPA) | None |
 
 **Cybersecurity & Trust Lead sign-off:** Approved — Sprint Execution Engine (agent-mediated, Cybersecurity & Trust Lead role), 2026-12-10; PR #2316 CI green, post-merge rescan (run 48532828321) reported 0 new findings; conditions and evidence in `docs/security/npm_audit_rescan_triage_2026-12-10.md` §7
+
+---
+
+### Remediation 005 — npm Rescan HIGH Remediation (issue #2650)
+
+**Date:** 2027-01-01
+**Cycle:** Out-of-cycle `[GOVERNANCE]` hotfix (`2026-12-31__release-v9.23` Sprint_Planning_Complete, execution not started)
+**Conducted by:** Sprint Execution Engine, acting for the Cybersecurity & Trust Lead
+**Action:** Triage of `dependency-vuln-rescan.yml` findings (`shared_standards.md` §20, Tier 3)
+
+---
+
+#### Remediation Steps
+
+1. **Initial state:** 37 vulnerabilities (0 critical, 16 high, 12 moderate, 9 low) — 6 packages with advisory IDs not in `docs/security/dependency_vuln_baseline.json`
+2. **Step 1 — `npm audit fix --legacy-peer-deps`:** lockfile-only; fixed `es-toolkit` (1.54.0, the only fixed package that ships to the browser), `node-forge` (1.7.0), `ws` (7.5.16 / 8.23.4) and `js-yaml` (3.15.3 / 4.4.0)
+3. **Step 2 — accept-risk proposed:** `domutils` and `html-minifier-terser` (build toolchain only, no non-breaking fix), review-by 2027-02-16
+4. **Step 3 — baseline:** 13 IDs added for the two accept-risk packages. Recorded in `docs/security/npm_audit_rescan_triage_2027-01-01.md`
+5. **Step 4 — escalation:** the condition set on 2026-12-10 is met; BLG-TECH-21 raised with the Head of Engineering (triage record §6)
+
+---
+
+#### Result
+
+| Check | Before | After |
+|-------|--------|-------|
+| Critical vulnerabilities | 0 | **0** |
+| HIGH vulnerabilities | 16 | 12 (6 accept-risk toolchain packages, plus 6 inheriting from them) |
+| New-vs-baseline findings (rescan script) | 6 | **0** |
+| Production runtime impact | `es-toolkit` (vulnerable `template` function not in the bundle) | None |
+
+**Cybersecurity & Trust Lead sign-off:** Pending — see `docs/security/npm_audit_rescan_triage_2027-01-01.md` §7
