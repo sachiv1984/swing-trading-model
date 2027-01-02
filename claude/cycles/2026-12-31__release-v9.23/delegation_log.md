@@ -1,7 +1,7 @@
 Owner: PMO Lead
 Class: Planning Document (Class 4)
 Status: Active
-Last Updated: 2027-01-01
+Last Updated: 2027-01-02
 
 # Delegation Log — 2026-12-31__release-v9.23
 
@@ -92,3 +92,16 @@ Last Updated: 2027-01-01
 - **Ruling (2027-01-01, in session):** wording like this passes. It says what to look for at the trader's own price and does not claim a market level there. The 2026-12-31 ruling in BLG-AI-53 still fails text that calls the price the breakout level or signal.
 - **Unblock criteria:** the ruling, before the repeat run is judged.
 - **Status:** Unblocked in-session 2027-01-01
+
+## DEL-20270102-01
+
+- **ST Item:** ST-73 — Stop "Improve with AI" describing the planned entry as a breakout level
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2729
+- **Delegated at:** 2027-01-02 (asked in session, after the repeat staging run 53221373258)
+- **What is needed:** whether "Entry is planned at $480.0. This price serves as the trigger for the breakout trade structure." (draft 2) passes AC 3.
+- **Ruling (2027-01-02, in session):** it passes. The price starts the trader's own trade, and "breakout trade" names the setup type; it claims no market signal, unlike "triggering the breakout signal as designed", which still fails.
+- **Unblock criteria:** the ruling, before AC 3 is recorded.
+- **Status:** Unblocked in-session 2027-01-02
