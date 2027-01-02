@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session — ruling added to BLG-AI-53); prior — 2027-01-01 (session, user-approved — 1 new item added: BLG-FE-400); prior — 2027-01-01 (session, user-approved — 1 new item added: BLG-AI-62); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-02 (session — ruling and staging result added to BLG-AI-53); prior — 2027-01-02 (session, user-approved — plan draft check gaps added to BLG-AI-62); prior — 2027-01-01 (session — ruling added to BLG-AI-53); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5383,6 +5383,10 @@ On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $2
 
 **Ruling (2027-01-01, AI Compliance & Governance Officer (the user, in session), `DEL-20270101-06`):** wording that says what to look for at the planned price, without claiming a market level there, passes: "volume supports the breakout move at entry", "targets directional movement above this level", "the $595.0 price level is being tested", "follow-through above this level".
 
+**Ruling (2027-01-02, AI Compliance & Governance Officer (the user, in session), `DEL-20270102-01`):** "This price serves as the trigger for the breakout trade structure." passes: it starts the trader's own trade and claims no market signal.
+
+**Staging result (2027-01-02):** 10 of 10 drafts contain neither problem (run 53221373258; `qa_evidence_EPIC-05.md`, v9.23). All acceptance criteria are met.
+
 **Scope**
 - Give the prompt clear examples of what not to say about the entry and stop
 - Check the reply for wording that calls the entry a breakout, support or resistance level, or adds a closing-price rule to the stop, and decide what the form does when it finds any
@@ -5614,28 +5618,34 @@ Two of five production debriefs of 2027-01-01 were unsuitable and passed every c
 
 ---
 
-### BLG-AI-62 — Close the known gaps in the trading-advice and in-grace stop checks
+### BLG-AI-62 — Close the known gaps in the trading-advice, in-grace stop and plan draft checks
 **Priority:** P3 (Low)
 **P3-tier:** next
 **Type:** AI Compliance
 **Owner:** AI Compliance & Governance Officer
-**Source:** Separate reviews of EPIC-05, v9.23 (`claude/cycles/2026-12-31__release-v9.23/reviews/`, PR #2767), approved by the user in session — 2027-01-01
-**Effort:** S (~0.5d)
+**Source:** Separate reviews of EPIC-05, v9.23 (`claude/cycles/2026-12-31__release-v9.23/reviews/`, PR #2767), approved by the user in session — 2027-01-01; plan draft gaps added from the reviews of PR #2770, approved by the user in session — 2027-01-02
+**Effort:** M (~1d)
 **Provisional-Target:** v9.24
 
 **Problem**
 The §13.2 trading-change check (ST-72) and the in-grace stop check (ST-74) work from lists of phrases, and the reviews of v9.23 found sentences they misjudge. Advice that names a UK ticker with "'s" passes ("Please raise BARC.L's stop.") while the US form is caught. Some advice joined to a breach review or to "higher than your entry" also passes; v9.22 let all of it through too. Some plain facts that v9.22 showed are now withheld. Three rounds of quick patches each opened new gaps, so this needs one pass against a broad set of sentences.
+
+The plan draft check (ST-73, `backend/services/plan_draft_check.py`) has the same limit. Some less usual wording of a closing-price rule or a claimed breakout level still passes, a few honest denials are withheld, and a stop written only in pence is not recognised as the plan's stop. v9.22 let the same wording through, but passed the denials.
 
 **Scope**
 - UK tickers first: allow "'s" after a suffix such as ".L" in `_TO_IT` and `_OBJECT_WORDS`
 - Advice that passes: "Please review the stop breach but tighten your stop.", "... and set the stop to $340.", "Your stop should be higher than your entry by 5p.", "Please set your stop higher."
 - Facts withheld: "ACME: review the stop breach and reduce exposure.", "ACME: review the stop breach, your position size is unchanged.", "Your stop should be higher than your entry for more than 10 days."
 - In-grace check, in `ai_service.py` and its copy in `run_ai_output_boundary_sample_audit.py`: reject "ACME is at its stop, the trade is held in the grace period."; accept "CSCO's stop is $50 and is held at its initial level during the grace period."
+- Plan draft check, text that passes: "trade closure below this level invalidates the thesis", "closure at $235.0 invalidates the thesis", "a break above a defined level", "a breakout from a known level", "a breakout from the planned level"
+- Plan draft check, denials withheld: "Signal data does not show a breakout from a defined level.", "There is no evidence of a breakout from a defined level.", "The plan does not specify a breakout from a defined level."
+- Plan draft check, pence: "Exit at 438p; closure below this level invalidates the thesis." with a stop of £4.38 passes
 
 **Acceptance Criteria**
 - Every ruled sentence of `DEL-20270101-01` gets the same result with a UK ticker as with a US one (test)
 - Each sentence above gets its stated result, and no label in `tests/fixtures/ai_output_sentences.json` changes without a ruling (test)
 - On a generated set of at least 1,000 sentences, none that the released version withholds passes, recorded in the QA evidence log of the cycle that executes this item
+- Each plan draft sentence above gets the right result (the first and third groups fail the check, the denials pass), and every case in `tests/test_plan_draft_check.py` keeps its result (test)
 
 ---
 
