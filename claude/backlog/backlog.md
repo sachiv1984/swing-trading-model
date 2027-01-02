@@ -5,7 +5,7 @@
 **Owner:** Product Owner
 **Status:** Active
 **Class:** Planning Document (Class 4)
-**Last Updated:** 2027-01-01 (session, user-approved — 1 new item added: BLG-FE-400); prior — 2027-01-01 (session, user-approved — 1 new item added: BLG-AI-62); prior — 2027-01-01 (session, user-approved — 2 new items added: BLG-GOV-456, BLG-GOV-457); prior history retained — see prior entries in version control
+**Last Updated:** 2027-01-01 (session — ruling added to BLG-AI-53); prior — 2027-01-01 (session, user-approved — 1 new item added: BLG-FE-400); prior — 2027-01-01 (session, user-approved — 1 new item added: BLG-AI-62); prior history retained — see prior entries in version control
 **Last rebalance:** 2026-10-06 (cycle 2026-10-06__scheduled — DL-083; 0 active roadmap initiatives, CPS=N/A; STEP 8.0 Correctness Fast-Track: BLG-BE-138 (P1) → v9.10 Now horizon; §7.1 Skill-Silo sustained-failure pull-forward: BLG-FE-193 + BLG-FE-198 committed to v9.10; idea intake IW-20261006-01 (44 submissions, full 22-role roster) → 25 backlog items, 2 rejected)
 
 > ⚠️ Standing Notice
@@ -5380,6 +5380,8 @@ On staging on 2026-12-29, a Breakout plan for `AAPL` with entry $250 and stop $2
 - "Entry is planned at $250.0, triggering the breakout signal as designed."
 - "Entry is planned at $480.0, the designated breakout entry price."
 - "Entry is planned at $185.5 to execute the breakout trade at the designated level."
+
+**Ruling (2027-01-01, AI Compliance & Governance Officer (the user, in session), `DEL-20270101-06`):** wording that says what to look for at the planned price, without claiming a market level there, passes: "volume supports the breakout move at entry", "targets directional movement above this level", "the $595.0 price level is being tested", "follow-through above this level".
 
 **Scope**
 - Give the prompt clear examples of what not to say about the entry and stop

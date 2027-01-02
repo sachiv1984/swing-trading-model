@@ -78,3 +78,17 @@ Last Updated: 2027-01-01
 - **Unblock criteria:** the owner confirms that the ruling stands on the corrected figures, before merge.
 - **Confirmation (2027-01-01, in session):** the owner accepts ST-77 on the corrected figures: two of three runs over 20%, recorded as AC 2 not met as written, tracked in BLG-OPS-255.
 - **Status:** Unblocked in-session 2027-01-01
+
+## DEL-20270101-06
+
+- **ST Item:** ST-73 — Stop "Improve with AI" describing the planned entry as a breakout level
+- **EPIC:** EPIC-05
+- **Classification:** delegated_decision
+- **Assigned to:** AI Compliance & Governance Officer (the user)
+- **GitHub Issue:** #2729
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-05-ST-73
+- **Delegated at:** 2027-01-01 (asked in session, after the product review of PR #2770)
+- **What is needed:** whether wording in staging drafts 2, 4 and 5 (run 53218040348) that comes close to treating the planned price as a market level passes AC 3: "volume supports the breakout move at entry", "targets directional movement above this level", "the $595.0 price level is being tested" and "follow-through above this level".
+- **Ruling (2027-01-01, in session):** wording like this passes. It says what to look for at the trader's own price and does not claim a market level there. The 2026-12-31 ruling in BLG-AI-53 still fails text that calls the price the breakout level or signal.
+- **Unblock criteria:** the ruling, before the repeat run is judged.
+- **Status:** Unblocked in-session 2027-01-01
