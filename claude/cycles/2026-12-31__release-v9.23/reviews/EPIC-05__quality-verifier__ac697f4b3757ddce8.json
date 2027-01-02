@@ -1,0 +1,61 @@
+{
+  "agent": "quality-verifier",
+  "agent_version": "7a86fde0bfc2",
+  "agent_id": "ac697f4b3757ddce8",
+  "session_id": "bf987abc-2511-4a0b-b1f1-57adf984aa7b",
+  "subject": "EPIC-05",
+  "head_sha": "b9f0fe01113c92c716f397e0458656d740109e30",
+  "verdict": "Approved with Comments",
+  "findings": [
+    {
+      "id": "F1",
+      "title": "'Trade closure' or 'position closure below this level invalidates the thesis' passes again, though a5b6274e2 caught both; 'closure at $235.0 invalidates' and 'any close beyond this level' also pass, so the repeat staging run could fail AC 3",
+      "where": "backend/services/plan_draft_check.py:_CLOSING_RE",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F2",
+      "title": "Claimed-level variants still pass: 'a break above a defined level', 'from a defined breakout point', 'a breakout from the planned level', 'a breakout of the defined entry level'",
+      "where": "backend/services/plan_draft_check.py:_CLAIMED_LEVEL_RE",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F3",
+      "title": "Denials 'Signal data does not show a breakout from a defined level' and 'There is no evidence of a breakout from a defined level' pass on main and now fail; the contract's exception reads wider than the code",
+      "where": "backend/services/plan_draft_check.py:_UNCONFIRMED_RE; docs/specs/api_contracts/ai_thesis_generation.md:171",
+      "severity": "P3",
+      "blocking": false
+    },
+    {
+      "id": "F4",
+      "title": "ST-73 evidence row still cites contract v2.6.0 and only commit 92e4cdb27, and the pull request description gives the sample counts of a5b6274e2; update both, the row with the repeat staging result",
+      "where": "claude/cycles/2026-12-31__release-v9.23/qa_evidence_EPIC-05.md:16 (origin/main); PR #2770 description",
+      "severity": "P3",
+      "blocking": false
+    }
+  ],
+  "checked": [
+    "Read the code, test, spec and execution_state.json diff against origin/main, the five added review records, the whole of plan_draft_check.py and its call in gemini_service.py",
+    "Read ST-73 in the backlog slice and BLG-AI-53 with the 2026-12-31 ruling; searched the addendum and sprint_backlog.md for ST-73 and found no criteria correction",
+    "Ran tests/test_plan_draft_check.py with a stub database: 280 passed",
+    "Ran the 7 test files that reference generate_full_plan or the staging check script: 361 passed",
+    "Ran the checks from origin/main and a5b6274e2 on the 157 wording samples added against main: main gets 84 of 132 bad ones wrong and 0 of 25 good ones; a5b6274e2 gets 18 bad and 7 good wrong",
+    "Ran old and new checks on all 38 sections printed by staging run 53218040348: only the two draft 10 sections change, from pass to fail; read all 10 drafts, the other nine contain neither fault",
+    "Ran old and new checks on all 1053 strings in tests/fixtures/ai_output_sentences.json: no result changed",
+    "Ran 43 probe sentences through main, a5b6274e2 and this head: found missed variants, two of them caught at a5b6274e2, and two denials that newly fail",
+    "Timed six repetitive inputs of 84,000 to 96,000 characters: at most 0.18 s, close to main",
+    "Loaded scripts/check_staging_ai_output.py with system Python in isolated mode, empty environment and another folder: imports work and the draft 10 sentence fails as it should",
+    "Traced users of plan_draft_check in backend, scripts, workflows and tests: gemini_service.py, check_staging_ai_output.py and its own test file",
+    "Test merge with the fetched origin/main: no conflict",
+    "Read the verify_governance failure log for a5b6274e2: fails only because recorded reviews cover e89fb0c24; no CI run exists for this unpushed head",
+    "Compared the ST-73 evidence rows on origin/main, the contract, the API changelog and the pull request description with the code"
+  ],
+  "model": "claude-opus-5-6",
+  "tokens_in": 289000,
+  "tokens_out": 7201,
+  "started": "2027-01-01T23:29:54.182Z",
+  "finished": "2027-01-02T00:00:02.819Z",
+  "seconds": 1809
+}
