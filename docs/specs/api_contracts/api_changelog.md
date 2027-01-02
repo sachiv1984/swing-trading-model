@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.68.0
-**Last Updated:** 2027-01-01 (ST-72, ST-73 and ST-74, EPIC-05, v9.23 — v9.23.0 entries: AI, plan drafts); prior — 2026-12-30 (ST-77, EPIC-06, v9.22 — v9.22.0 entry: AI); prior — 2026-12-30 (ST-75, EPIC-05, v9.22 — v9.22.0 entry: ops); prior history retained — see prior entries in version control
+**Version:** 1.68.1
+**Last Updated:** 2027-01-01 (ST-73, EPIC-05, v9.23 — plan drafts entry to contract v2.7.0); prior — 2027-01-01 (ST-72, ST-73 and ST-74, EPIC-05, v9.23 — v9.23.0 entries: AI, plan drafts); prior — 2026-12-30 (ST-77, EPIC-06, v9.22 — v9.22.0 entry: AI); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -50,14 +50,14 @@ Rules:
 | Updated endpoints: POST /ai/daily-briefing, POST /ai/chat, POST /ai/journal-summary | The §13.2 trading-change check also withholds plain advice such as "Please tighten your stop." and "Your stop should be higher." The debrief and the monthly narrative use the same check. No schema change (BLG-AI-55). |
 | Updated endpoints: POST /ai/daily-briefing, POST /ai/chat | The `stop_time` note for a stop in grace says it is the initial stop, held during the grace period, with the day. No schema change (BLG-AI-56). |
 
-### ai_thesis_generation.md — v2.6.0 (UPDATED)
+### ai_thesis_generation.md — v2.7.0 (UPDATED)
 
 **EPIC:** EPIC-05
 **ST:** ST-73
 
 | Change | Details |
 |--------|---------|
-| Updated endpoint: POST /trade-plans/generate-plan | More drafted sections that describe the planned entry as a breakout level, or add a closing-price rule to the stop, are withheld. No schema change (BLG-AI-53). |
+| Updated endpoint: POST /trade-plans/generate-plan | More drafted sections that describe the planned entry as a breakout level, or add a closing-price rule to the stop, are withheld; v2.7.0 adds "closure below" the stop and "a breakout from a defined level". No schema change (BLG-AI-53). |
 
 ## v9.22.0 (2026-12-29 — Release v9.22)
 

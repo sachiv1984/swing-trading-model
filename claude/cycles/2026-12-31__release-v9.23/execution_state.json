@@ -99,7 +99,7 @@
           "deviations_filed": true,
           "last_completed_substep": null,
           "sign_off_record": null,
-          "notes": "First-time-right: 2027-01-01 pass A (written after the first edit and before the commit: process slip) — 3 done (near misses: setup-type wording, denials, planned price); 7 done (ruling 2026-12-31 in BLG-AI-53); 10 done (ai_thesis_generation.md v2.6.0); differential run against the old check; others N/A | First-time-right: 2027-01-01 pass B — 9, 10, 13, 18 and 19 done; AC 3 post-merge (BLG-AI-53)"
+          "notes": "First-time-right: 2027-01-01 pass A (written after the first edit and before the commit: process slip) — 3 done (near misses: setup-type wording, denials, planned price); 7 done (ruling 2026-12-31 in BLG-AI-53); 10 done (ai_thesis_generation.md v2.6.0); differential run against the old check; others N/A | First-time-right: 2027-01-01 pass B — 9, 10, 13, 18 and 19 done; AC 3 post-merge (BLG-AI-53) | First-time-right: 2027-01-01 follow-up after staging run 53218040348 (draft 10) - 3 done (bad samples failed first; near misses pass; 414 sentences compared with main, two changed), 10 done (ai_thesis_generation.md v2.7.0), 18 done (real draft text), others N/A"
         },
         "ST-74": {
           "title": "Say an in-grace stop is held by rule, not \"not recalculated since entry\"",
