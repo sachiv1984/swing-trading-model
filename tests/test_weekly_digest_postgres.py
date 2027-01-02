@@ -59,8 +59,11 @@ pytestmark = pytest.mark.skipif(not _db_available(), reason="needs a reachable P
 
 # Only the columns the two queries read; types per data_model.md trade_history.
 TABLES = """
+CREATE TABLE portfolios (id INTEGER PRIMARY KEY, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP);
+INSERT INTO portfolios (id) VALUES (1);
 CREATE TABLE trade_history (
     id SERIAL PRIMARY KEY,
+    portfolio_id INTEGER NOT NULL DEFAULT 1,
     exit_date DATE NOT NULL,
     pnl DECIMAL(10, 2),
     exit_reason VARCHAR(50),

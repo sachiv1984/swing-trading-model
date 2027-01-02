@@ -3223,6 +3223,12 @@ In the 2026-11-20 sample, the deterministic summary shows stops that cannot be r
 - For STX 2026-05-06, SNDK 2026-06-23 and INTC 2026-09-08, the summary shows no stop that contradicts the exit, in tests built from their real figures
 - The cause of each case is recorded in the item before the fix
 
+**Notes**
+- 2027-01-02 (ST-53, EPIC-04, `2026-12-31__release-v9.23`), causes from a read-only production read. `positions.current_stop` is the latest stored stop, not the stop on the exit date.
+  - STX 2026-05-06: the exit was recorded on 2026-06-01. Until then the position was open and its stop kept trailing, to $811.88.
+  - SNDK 2026-06-23: the exit was recorded the same day, so $2,048.82 was the stop in force. The fill, $2,003.01, was 2.24% below it, as in a price gap. The figure is right and stays.
+  - INTC 2026-09-08: the whole trade was entered on 2026-09-22, after it had closed, and exited 12 minutes later. Nothing ever raised the stop, so $60.83 is the starting stop.
+
 ---
 
 ### BLG-QA-275 — Test the post-trade debrief against recorded real trades and model sentences
@@ -4208,6 +4214,11 @@ The split is not available when the entry exchange rate is missing or ≤ 0, and
 **Acceptance Criteria**
 - The cause for each of the 2 trades is recorded in this item
 - A fix item is filed, or the records are corrected with the owner's go-ahead, with the evidence in the executing cycle's QA evidence log
+
+**Notes**
+- 2027-01-02 (ST-56, EPIC-04, `2026-12-31__release-v9.23`), from a read-only production read and the user's answers. No stop was lost in saving, and no exit reason was defaulted (the default is "Manual Exit").
+  - INTC 2026-09-08: the whole trade was entered on 2026-09-22, after it had closed, so the app never tracked a stop and holds only the starting stop, $60.83. The user confirmed a broker trailing stop closed it. The record stays.
+  - MU 2026-09-30: the exit was recorded on 2026-10-07. The nightly job had set the stop to $1,010.73 that morning, after the sale. The user confirmed the sale was their own choice, so "Stop Loss Hit" is the wrong reason; it is corrected to "Manual Exit" by migration, with the user's go-ahead.
 
 ---
 

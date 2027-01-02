@@ -2,7 +2,7 @@
 Pre-Trade Research Router (ST-05 / EPIC-02)
 
 Aggregation endpoint: GET /research/{ticker}
-Spec: docs/specs/api_contracts/research_endpoint.md v1.2
+Spec: docs/specs/api_contracts/research_endpoint.md v1.4
 
 Sub-source failures return null fields (200). Critical failure modes:
   - Yahoo Finance entirely unavailable → 503
@@ -19,8 +19,9 @@ import uuid
 logger = logging.getLogger(__name__)
 from database import get_portfolio
 from services.signal_service import get_signals_for_ticker
-from services.sector_service import get_sector_and_industry
+from services.sector_service import get_sector_industry_source
 from services.screener_batch_service import get_screener_results
+from strategy_parameters import INITIAL_ATR_MULTIPLIER
 from utils.upstream_call import get_timeout
 
 router = APIRouter(prefix="/research", tags=["Research"])
@@ -32,6 +33,9 @@ _TICKER_NOT_FOUND = "ticker_not_found"
 # Gate cleared 2026-06-11: p95=4,601ms > 3,000ms threshold (BLG-OPS-22).
 # TTL: 15 minutes per ticker. Invalidated on screener run (see invalidate_research_cache).
 _RESEARCH_CACHE_TTL_SECONDS = 900
+# A response whose earnings lookup failed is held only briefly (ST-63, BLG-BE-233,
+# v9.23), so the failure is not shown for the full 15 minutes.
+_EARNINGS_UNAVAILABLE_TTL_SECONDS = 60
 _research_cache: dict = {}  # key: (ticker_upper, market) → {"data": ..., "expires_at": float}
 _cache_hits = 0
 _cache_misses = 0
@@ -156,6 +160,19 @@ def _get_regime() -> Optional[dict]:
         return None
 
 
+def _native_atr(signal: dict, entry_price: Optional[float], stop_price: Optional[float]) -> Optional[float]:
+    """The signal's ATR in the ticker's own currency (ST-51, BLG-BE-220, v9.23).
+
+    atr_value is stored in GBP for both markets, so a US ATR is worked out from the
+    native stop, as getSignalAtr() does in the browser (SignalContextPanel.js).
+    """
+    if entry_price is not None and stop_price is not None and entry_price > stop_price:
+        return (entry_price - stop_price) / INITIAL_ATR_MULTIPLIER
+    if signal.get("market") == "UK" and signal.get("atr_value"):
+        return float(signal["atr_value"])
+    return None
+
+
 def _get_signal(ticker: str, portfolio_id: str) -> Optional[dict]:
     try:
         # ST-12 (BLG-BE-94, EPIC-02, v8.8): query the ticker directly rather
@@ -183,7 +200,7 @@ def _get_signal(ticker: str, portfolio_id: str) -> Optional[dict]:
             "signal_date": s.get("signal_date").isoformat() if hasattr(s.get("signal_date"), "isoformat") else s.get("signal_date"),
             "status": s.get("status"),
             "rank": s.get("rank"),
-            "atr": float(s["atr_value"]) if s.get("atr_value") is not None else None,
+            "atr": _native_atr(s, entry_price, stop_price),
             "entry_price": entry_price,
             "stop_price": stop_price,
             "r_target": r_target,
@@ -194,10 +211,10 @@ def _get_signal(ticker: str, portfolio_id: str) -> Optional[dict]:
 
 def _get_sector(ticker: str, market: str) -> dict:
     try:
-        sector, industry = get_sector_and_industry(ticker, market)
-        return {"sector": sector, "industry": industry}
+        sector, industry, data_source = get_sector_industry_source(ticker, market)
+        return {"sector": sector, "industry": industry, "data_source": data_source}
     except Exception:
-        return {"sector": None, "industry": None}
+        return {"sector": None, "industry": None, "data_source": None}
 
 
 def _get_screener(ticker: str) -> Optional[dict]:
@@ -229,9 +246,13 @@ def _get_earnings(ticker: str, market: str) -> Optional[dict]:
             "days_until_earnings": data.get("days_until_earnings"),
             "fiscal_quarter": data.get("fiscal_quarter"),
             "data_source": data.get("data_source"),
+            "data_status": data.get("data_status"),
         }
     except Exception:
-        return None
+        return {
+            "next_earnings_date": None, "days_until_earnings": None, "fiscal_quarter": None,
+            "data_source": None, "data_status": "unavailable",
+        }
 
 
 @router.get("/{ticker}")
@@ -317,7 +338,9 @@ def get_research(ticker: str, market: Optional[str] = None):
                 "news_headlines": news_headlines,
             },
         }
-        _research_cache[cache_key] = {"data": response, "expires_at": time.monotonic() + _RESEARCH_CACHE_TTL_SECONDS}
+        earnings_failed = (earnings or {}).get("data_status") == "unavailable"
+        ttl = _EARNINGS_UNAVAILABLE_TTL_SECONDS if earnings_failed else _RESEARCH_CACHE_TTL_SECONDS
+        _research_cache[cache_key] = {"data": response, "expires_at": time.monotonic() + ttl}
         return response
     except Exception as e:
         return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})

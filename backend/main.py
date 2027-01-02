@@ -163,6 +163,7 @@ from utils.calculations import (
 )
 
 from services.alerts_service import ensure_alerts_tables
+from services.health_service import run_startup_schema_step
 from services.compliance_service import get_position_compliance
 from services.compliance_recheck_service import get_compliance_recheck
 from services.position_service import SPLIT_PENDING_EXIT_ERROR
@@ -404,236 +405,96 @@ def on_shutdown():
     db_pool.close_all()
 
 
+def _ensure_ticker_universe() -> str:
+    ensure_ticker_universe_table()
+    seeded = seed_default_tickers()
+    ensure_company_name_column()
+    return (f"seeded {seeded} default tickers, deactivated {deactivate_invalid_tickers()} invalid, "
+            f"filled {backfill_company_names()} company names, "
+            f"reset created_at for {backfill_legacy_ticker_created_at()} legacy tickers")
+
+
 @app.on_event("startup")
 def on_startup():
-    """Bootstrap tables after the ASGI app is ready (idempotent CREATE IF NOT EXISTS)."""
-    import logging as _logging
+    """Bootstrap tables after the ASGI app is ready (idempotent CREATE IF NOT EXISTS).
+
+    Each step's outcome is logged and shown on GET /health `startup_schema` (ST-67,
+    BLG-BE-249, v9.23). A failed step never stops the next one."""
     api_attribution.set_feature("startup")
-    _log = _logging.getLogger(__name__)
-    try:
-        ensure_alerts_tables()
-        _log.info("ensure_alerts_tables: OK")
-    except Exception as _e:
-        _log.error("ensure_alerts_tables FAILED at startup — alert endpoints will return 500 until fixed: %s", _e)
-    try:
-        ensure_watchlist_table()
-        _log.info("ensure_watchlist_table: OK")
-    except Exception as _e:
-        _log.error("ensure_watchlist_table FAILED at startup: %s", _e)
-    try:
-        ensure_saved_filters_table()
-        _log.info("ensure_saved_filters_table: OK")
-    except Exception as _e:
-        _log.error("ensure_saved_filters_table FAILED at startup: %s", _e)
-    try:
-        ensure_ai_audit_table()
-        _log.info("ensure_ai_audit_table: OK")
-    except Exception as _e:
-        _log.error("ensure_ai_audit_table FAILED at startup: %s", _e)
-    try:
-        ensure_ticker_universe_table()
-        seeded = seed_default_tickers()
-        ensure_company_name_column()
-        deactivated = deactivate_invalid_tickers()
-        _log.info("ensure_ticker_universe_table: OK (seeded %d default tickers, deactivated %d invalid)", seeded, deactivated)
-        filled = backfill_company_names()
-        if filled:
-            _log.info("backfill_company_names: updated %d ticker(s) with missing company names", filled)
-        legacy_fixed = backfill_legacy_ticker_created_at()
-        if legacy_fixed:
-            _log.info("backfill_legacy_ticker_created_at: reset created_at for %d legacy ticker(s) (BLG-BE-59 fallout)", legacy_fixed)
-    except Exception as _e:
-        _log.error("ensure_ticker_universe_table FAILED at startup: %s", _e)
-    try:
-        ensure_screener_results_table()
-        _log.info("ensure_screener_results_table: OK")
-    except Exception as _e:
-        _log.error("ensure_screener_results_table FAILED at startup: %s", _e)
-    try:
-        from database import ensure_lifecycle_columns
-        ensure_lifecycle_columns()
-        _log.info("ensure_lifecycle_columns: OK")
-    except Exception as _e:
-        _log.error("ensure_lifecycle_columns FAILED at startup: %s", _e)
-    try:
-        from database import ensure_plan_vs_reality_columns
-        ensure_plan_vs_reality_columns()
-        _log.info("ensure_plan_vs_reality_columns: OK")
-    except Exception as _e:
-        _log.error("ensure_plan_vs_reality_columns FAILED at startup: %s", _e)
-    try:
-        from database import ensure_setup_type_column
-        ensure_setup_type_column()
-        _log.info("ensure_setup_type_column: OK")
-    except Exception as _e:
-        _log.error("ensure_setup_type_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_triggered_by_price_alert_id_column
-        ensure_triggered_by_price_alert_id_column()
-        _log.info("ensure_triggered_by_price_alert_id_column: OK")
-    except Exception as _e:
-        _log.error("ensure_triggered_by_price_alert_id_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_override_acknowledged_column
-        ensure_override_acknowledged_column()
-        _log.info("ensure_override_acknowledged_column: OK")
-    except Exception as _e:
-        _log.error("ensure_override_acknowledged_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_thesis_feedback_column
-        ensure_thesis_feedback_column()
-        _log.info("ensure_thesis_feedback_column: OK")
-    except Exception as _e:
-        _log.error("ensure_thesis_feedback_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_signals_watchlisted_status
-        ensure_signals_watchlisted_status()
-        _log.info("ensure_signals_watchlisted_status: OK")
-    except Exception as _e:
-        _log.error("ensure_signals_watchlisted_status FAILED at startup: %s", _e)
-    try:
-        from database import ensure_signals_ticker_upper_index
-        ensure_signals_ticker_upper_index()
-        _log.info("ensure_signals_ticker_upper_index: OK")
-    except Exception as _e:
-        _log.error("ensure_signals_ticker_upper_index FAILED at startup: %s", _e)
-    try:
-        from database import ensure_last_reviewed_at_column
-        ensure_last_reviewed_at_column()
-        _log.info("ensure_last_reviewed_at_column: OK")
-    except Exception as _e:
-        _log.error("ensure_last_reviewed_at_column FAILED at startup: %s", _e)
-    try:
-        # ST-09 (BLG-BE-205, v9.17, DS-40): both stop recompute paths write these two
-        # columns when they raise a stop, so add them before the first recompute.
-        from database import ensure_stop_last_moved_columns
-        ensure_stop_last_moved_columns()
-        _log.info("ensure_stop_last_moved_columns: OK")
-    except Exception as _e:
-        _log.error("ensure_stop_last_moved_columns FAILED at startup: %s", _e)
-    try:
-        from database import ensure_signals_allocation_insufficient_status
-        ensure_signals_allocation_insufficient_status()
-        _log.info("ensure_signals_allocation_insufficient_status: OK")
-    except Exception as _e:
-        _log.error("ensure_signals_allocation_insufficient_status FAILED at startup: %s", _e)
-    try:
-        # ST-28 (BLG-SPEC-206, v9.20, DS-47): the exit_reason CHECKs accept
-        # every value in exit_reasons.py (adds Rebalance Exit once).
-        from database import ensure_exit_reason_checks
-        _log.info("ensure_exit_reason_checks: OK (updated: %s)", ensure_exit_reason_checks() or "none")
-    except Exception as _e:
-        _log.error("ensure_exit_reason_checks FAILED at startup: %s", _e)
-    try:
-        from database import ensure_signals_reason_column
-        ensure_signals_reason_column()
-        _log.info("ensure_signals_reason_column: OK")
-    except Exception as _e:
-        _log.error("ensure_signals_reason_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_red_flag_events_table
-        ensure_red_flag_events_table()
-        _log.info("ensure_red_flag_events_table: OK")
-    except Exception as _e:
-        _log.error("ensure_red_flag_events_table FAILED at startup: %s", _e)
-    try:
-        from database import ensure_pre_entry_validation_log_table
-        ensure_pre_entry_validation_log_table()
-        _log.info("ensure_pre_entry_validation_log_table: OK")
-    except Exception as _e:
-        _log.error("ensure_pre_entry_validation_log_table FAILED at startup: %s", _e)
-    try:
-        from database import ensure_gemini_audit_log_table
-        ensure_gemini_audit_log_table()
-        _log.info("ensure_gemini_audit_log_table: OK")
-    except Exception as _e:
-        _log.error("ensure_gemini_audit_log_table FAILED at startup: %s", _e)
-    try:
-        from database import ensure_positions_user_fill_price_column
-        ensure_positions_user_fill_price_column()
-        _log.info("ensure_positions_user_fill_price_column: OK")
-    except Exception as _e:
-        _log.error("ensure_positions_user_fill_price_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_trade_history_fill_price_column
-        ensure_trade_history_fill_price_column()
-        _log.info("ensure_trade_history_fill_price_column: OK")
-    except Exception as _e:
-        _log.error("ensure_trade_history_fill_price_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_planned_entry_price_column
-        ensure_planned_entry_price_column()
-        _log.info("ensure_planned_entry_price_column: OK")
-    except Exception as _e:
-        _log.error("ensure_planned_entry_price_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_trade_plan_pre_entry_columns
-        ensure_trade_plan_pre_entry_columns()
-        _log.info("ensure_trade_plan_pre_entry_columns: OK")
-    except Exception as _e:
-        _log.error("ensure_trade_plan_pre_entry_columns FAILED at startup: %s", _e)
-    try:
-        from database import ensure_strategy_version_at_entry_columns
-        ensure_strategy_version_at_entry_columns()
-        _log.info("ensure_strategy_version_at_entry_columns: OK")
-    except Exception as _e:
-        _log.error("ensure_strategy_version_at_entry_columns FAILED at startup: %s", _e)
-    try:
-        from database import ensure_settings_concentration_columns
-        ensure_settings_concentration_columns()
-        _log.info("ensure_settings_concentration_columns: OK")
-    except Exception as _e:
-        _log.error("ensure_settings_concentration_columns FAILED at startup: %s", _e)
-    try:
-        from database import ensure_si05_digest_log_table
-        ensure_si05_digest_log_table()
-        _log.info("ensure_si05_digest_log_table: OK")
-    except Exception as _e:
-        _log.error("ensure_si05_digest_log_table FAILED at startup: %s", _e)
-    try:
-        from database import ensure_trade_plans_extended_status
-        ensure_trade_plans_extended_status()
-        _log.info("ensure_trade_plans_extended_status: OK")
-    except Exception as _e:
-        _log.error("ensure_trade_plans_extended_status FAILED at startup: %s", _e)
-    try:
-        from database import ensure_trade_cost_columns
-        ensure_trade_cost_columns()
-        _log.info("ensure_trade_cost_columns: OK")
-    except Exception as _e:
-        _log.error("ensure_trade_cost_columns FAILED at startup: %s", _e)
-    try:
-        from database import ensure_signals_exit_rebalance_status
-        ensure_signals_exit_rebalance_status()
-        _log.info("ensure_signals_exit_rebalance_status: OK")
-    except Exception as _e:
-        _log.error("ensure_signals_exit_rebalance_status FAILED at startup: %s", _e)
-    try:
-        from database import ensure_risk_off_exit_column
-        ensure_risk_off_exit_column()
-        _log.info("ensure_risk_off_exit_column: OK")
-    except Exception as _e:
-        _log.error("ensure_risk_off_exit_column FAILED at startup: %s", _e)
-    try:
-        from database import ensure_trade_plans_active_requires_position_constraint
-        ensure_trade_plans_active_requires_position_constraint()
-        _log.info("ensure_trade_plans_active_requires_position_constraint: OK")
-    except Exception as _e:
-        _log.error("ensure_trade_plans_active_requires_position_constraint FAILED at startup: %s", _e)
-    try:
-        # ST-11 (BLG-BE-211, v9.17, DS-41): close `active` plans whose linked
-        # position is already closed. Idempotent; the count is the deploy-time
-        # record BLG-BE-211 asks for (0 on every later startup).
-        from database import backfill_closed_position_trade_plans
-        _closed_plan_ids = backfill_closed_position_trade_plans()
-        _log.info("backfill_closed_position_trade_plans: closed %d trade plan(s)", len(_closed_plan_ids))
-    except Exception as _e:
-        _log.error("backfill_closed_position_trade_plans FAILED at startup: %s", _e)
+    from database import (
+        ensure_lifecycle_columns,
+        ensure_plan_vs_reality_columns,
+        ensure_setup_type_column,
+        ensure_triggered_by_price_alert_id_column,
+        ensure_override_acknowledged_column,
+        ensure_thesis_feedback_column,
+        ensure_signals_watchlisted_status,
+        ensure_signals_ticker_upper_index,
+        ensure_last_reviewed_at_column,
+        ensure_stop_last_moved_columns,
+        ensure_signals_allocation_insufficient_status,
+        ensure_exit_reason_checks,
+        ensure_signals_reason_column,
+        ensure_red_flag_events_table,
+        ensure_pre_entry_validation_log_table,
+        ensure_gemini_audit_log_table,
+        ensure_positions_user_fill_price_column,
+        ensure_trade_history_fill_price_column,
+        ensure_planned_entry_price_column,
+        ensure_trade_plan_pre_entry_columns,
+        ensure_strategy_version_at_entry_columns,
+        ensure_settings_concentration_columns,
+        ensure_si05_digest_log_table,
+        ensure_trade_plans_extended_status,
+        ensure_trade_cost_columns,
+        ensure_signals_exit_rebalance_status,
+        ensure_risk_off_exit_column,
+        ensure_trade_plans_active_requires_position_constraint,
+        backfill_closed_position_trade_plans,
+    )
+    for step in (
+        ensure_alerts_tables,
+        ensure_watchlist_table,
+        ensure_saved_filters_table,
+        ensure_ai_audit_table,
+        _ensure_ticker_universe,
+        ensure_screener_results_table,
+        ensure_lifecycle_columns,
+        ensure_plan_vs_reality_columns,
+        ensure_setup_type_column,
+        ensure_triggered_by_price_alert_id_column,
+        ensure_override_acknowledged_column,
+        ensure_thesis_feedback_column,
+        ensure_signals_watchlisted_status,
+        ensure_signals_ticker_upper_index,
+        ensure_last_reviewed_at_column,
+        ensure_stop_last_moved_columns,  # before the first stop recompute, which writes them (DS-40)
+        ensure_signals_allocation_insufficient_status,
+        ensure_exit_reason_checks,  # adds new exit reasons to the CHECKs (DS-47)
+        ensure_signals_reason_column,
+        ensure_red_flag_events_table,
+        ensure_pre_entry_validation_log_table,
+        ensure_gemini_audit_log_table,
+        ensure_positions_user_fill_price_column,
+        ensure_trade_history_fill_price_column,
+        ensure_planned_entry_price_column,
+        ensure_trade_plan_pre_entry_columns,
+        ensure_strategy_version_at_entry_columns,
+        ensure_settings_concentration_columns,
+        ensure_si05_digest_log_table,
+        ensure_trade_plans_extended_status,
+        ensure_trade_cost_columns,
+        ensure_signals_exit_rebalance_status,
+        ensure_risk_off_exit_column,
+        ensure_trade_plans_active_requires_position_constraint,
+        backfill_closed_position_trade_plans,  # closes `active` plans of closed positions (DS-41)
+    ):
+        run_startup_schema_step(step)
     try:
         from utils.feature_flags import log_flag_states
         log_flag_states()
     except Exception as _e:
-        _log.warning("feature_flags startup log failed: %s", _e)
+        logging.getLogger(__name__).warning("feature_flags startup log failed: %s", _e)
 
 
 @app.get("/")
@@ -2018,6 +1879,7 @@ def get_grace_period_alerts_endpoint(all: bool = False):
     """
     from datetime import datetime, timezone
     from database import get_db
+    from services.trade_r_basis import plan_in_position_units
 
     try:
         portfolio = get_portfolio()
@@ -2033,7 +1895,7 @@ def get_grace_period_alerts_endpoint(all: bool = False):
                     SELECT p.id, p.ticker, p.market, p.position_state, p.state_entered_at,
                            p.entry_date, p.entry_price, p.atr, p.initial_stop,
                            tp.id AS trade_plan_id,
-                           tp.setup_thesis, tp.entry_rationale, tp.planned_stop_price AS stop_level, tp.r_target
+                           tp.setup_thesis, tp.entry_rationale, tp.planned_stop_price, tp.created_at AS plan_created_at, tp.r_target
                     FROM positions p
                     LEFT JOIN trade_plans tp ON tp.position_id = p.id
                     WHERE p.portfolio_id = %s AND p.status = 'open'
@@ -2083,10 +1945,15 @@ def get_grace_period_alerts_endpoint(all: bool = False):
             trade_plan_summary = None
             if row.get("trade_plan_id"):
                 setup_thesis = row.get("setup_thesis") or ""
+                # ST-57 (BLG-BE-230, v9.23): in the same split-adjusted units as the position.
+                plan = plan_in_position_units({
+                    "id": row["trade_plan_id"], "created_at": row.get("plan_created_at"),
+                    "planned_stop_price": row.get("planned_stop_price"),
+                }, row)
                 trade_plan_summary = {
                     "setup_thesis": setup_thesis[:200] if setup_thesis else None,
                     "entry_rationale": row.get("entry_rationale"),
-                    "stop_level": row.get("stop_level"),
+                    "stop_level": plan["planned_stop_price"],
                     "r_target": row.get("r_target"),
                 }
 

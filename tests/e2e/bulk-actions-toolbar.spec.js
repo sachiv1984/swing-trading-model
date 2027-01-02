@@ -225,6 +225,19 @@ test('SC-BAT-09: Trade Plans shows excluded-count note when an active plan is se
   await expect(page.getByText('1 active plan(s) excluded — cannot be archived.')).toBeVisible();
 });
 
+test('SC-BAT-09b: the excluded-count note counts closed plans too (v9.23 ST-59, BLG-BE-214)', async ({ page }) => {
+  await mockTradePlans(page);
+  await page.route(`${API}/trade-plans`, (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ status: 'ok', data: [...MOCK_PLANS, { ...MOCK_PLANS[0], id: 'tp-3', ticker: 'NVDA', status: 'closed' }] }),
+  }));
+  await page.goto('/#/TradePlans');
+  await expect(page.getByText('NVDA').first()).toBeVisible({ timeout: 8000 });
+  await page.getByRole('checkbox').first().click();
+  await expect(page.getByText('1 active and 1 closed plan(s) excluded — cannot be archived.')).toBeVisible();
+});
+
 test('SC-BAT-10: Trade Plans Bulk Delete confirmation fires DELETE /trade-plans/bulk with correct ids', async ({ page }) => {
   let deleteBody = null;
   await mockTradePlans(page, { onBulkDelete: (body) => { deleteBody = body; } });

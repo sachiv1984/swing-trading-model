@@ -184,8 +184,9 @@ class TestIdempotencyKey:
     (datetime(2026, 10, 20, 9, 0), "100"),   # on the day it took effect, or later
     (datetime(2026, 10, 25, 9, 0), "100"),
 ])
-def test_the_planned_entry_is_in_the_entry_prices_units_after_a_split(db, written, planned):
+def test_the_planned_entry_is_in_the_entry_prices_units_after_a_split(db, written, planned, monkeypatch):
     """ST-54: in different units, an on-plan entry would read as -50% or +100%."""
+    monkeypatch.setattr("services.trade_r_basis.get_trade_plan_price_edit_dates", lambda plan_id: {})
     stored = {**POSITION, "entry_price": 200.0, "fill_price": 200.0, "user_fill_price": 200.0, "shares": 5}
     split = {"ratio": 2, "effective_date": "2026-10-20", "confirmed_at": "2026-10-21",
              "shares_before": 5, "shares_after": 10}

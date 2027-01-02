@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.6.0
-**Last Updated:** 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — `GET /analytics/metrics` `summary` gains the US price and currency split: `us_price_effect_gbp`, `us_fx_effect_gbp`, `us_fees_gbp`, `us_split_trade_count`, `us_split_excluded_count`); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-300 — GET /analytics/metrics `summary.win_rate` and `total_pnl` are the period's real figures when `has_enough_data` is false; they were 0.0); prior — 2026-09-10 (ST-20, EPIC-04, v9.3, BLG-SPEC-76 — GET /analytics/tag-performance now cross-references new canonical docs/specs/trade_tagging_taxonomy.md); prior history retained — see prior entries in version control
+**Version:** 2.6.1
+**Last Updated:** 2027-01-02 (ST-60 and ST-61, EPIC-04, v9.23 — the trade reads filter on the portfolio; periods start from the UTC date); prior — 2026-12-11 (ST-18, EPIC-02, v9.19, BLG-FEAT-102 — `GET /analytics/metrics` `summary` gains the US price and currency split: `us_price_effect_gbp`, `us_fx_effect_gbp`, `us_fees_gbp`, `us_split_trade_count`, `us_split_excluded_count`); prior — 2026-11-16 (ST-06, EPIC-02, v9.17, BLG-FE-300 — GET /analytics/metrics `summary.win_rate` and `total_pnl` are the period's real figures when `has_enough_data` is false; they were 0.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -38,6 +38,8 @@ Return comprehensive portfolio analytics for a given time period. Includes execu
 Requires a minimum number of closed trades to produce meaningful output (configurable via `settings.min_trades_for_analytics`, default `10`).
 
 All monetary values are in GBP.
+
+Trades and snapshots are those of the portfolio `GET /trades` reads, and periods start from the UTC date *(v2.6.1)*.
 
 **Method & Path**
 
@@ -1010,6 +1012,7 @@ No parameters.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.6.1 | 2027-01-02 | ST-60 (EPIC-04, v9.23, BLG-BE-242): `/metrics`, `/cohort`, `/r-multiple-distribution` and `/compliance-metrics` read the trades of the portfolio `GET /trades` reads, not every portfolio. ST-61 (BLG-BE-239): periods start from the UTC date. Shapes unchanged. |
 | 2.6.0 | 2026-12-11 | ST-18 (EPIC-02, v9.19, BLG-FEAT-102): `GET /analytics/metrics` `summary` gains `us_price_effect_gbp`, `us_fx_effect_gbp`, `us_fees_gbp` (sums over the period's US trades with the split available; `null` when none) and `us_split_trade_count` / `us_split_excluded_count`, per `metrics_definitions.md` §Price and Currency Effect (US Trades) v1.39.0. Returned in both `has_enough_data` branches. Additive. |
 | 2.5.2 | 2026-11-16 | ST-06 (EPIC-02, v9.17, BLG-FE-300): below the minimum-trades threshold, `summary.win_rate` and `summary.total_pnl` now carry the period's real values instead of 0.0 (`analytics_service.py`); the field notes said they were the real percentage and sum. No field added or removed; OpenAPI unchanged. Product Owner decision, 2026-11-16. Tests: `tests/test_analytics_summary_below_minimum.py`. |
 | 2.5.1 | 2026-09-10 | ST-20 (EPIC-04, v9.3, BLG-SPEC-76): `GET /analytics/tag-performance` now cross-references the new canonical `docs/specs/trade_tagging_taxonomy.md` — no taxonomy documentation previously existed on the reporting side. No schema/behaviour change. |

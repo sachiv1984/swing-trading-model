@@ -14,6 +14,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from database import get_db, get_portfolio, get_positions, get_portfolio_snapshots, get_gate_metrics, get_sector_regime_history
 from services.concentration_service import get_ticker_sector_map as _get_ticker_sector_map
+from services.sector_service import shared_sector_name
 from utils.formatting import decimal_to_float
 from services.position_service import native_entry_price
 from utils.position_lifecycle_states import EXIT_ZONE, PROFITABLE, LOSING, GRACE, UNKNOWN
@@ -419,6 +420,17 @@ def _iso_week_start(d):
     return d - timedelta(days=d.weekday())
 
 
+
+def _exposure_by_sector(row: dict) -> dict:
+    """{sector name: exposure %} of a stored snapshot, under the app's one set of sector
+    names (ST-65, BLG-BE-259, v9.23): older snapshots hold other names for the same ones."""
+    exposure: dict = {}
+    for s in row.get("sectors") or []:
+        name = shared_sector_name(s["sector_name"])
+        exposure[name] = round(exposure.get(name, 0) + s.get("exposure_pct", 0), 1)
+    return exposure
+
+
 def bucket_sector_regime_weekly(daily_rows: list, weeks: int = 12) -> dict:
     """Bucket raw daily sector_regime_history rows into weekly buckets (ST-02,
     EPIC-02, v7.9). Pure function — no DB access — for direct unit testing.
@@ -445,18 +457,13 @@ def bucket_sector_regime_weekly(daily_rows: list, weeks: int = 12) -> dict:
 
     trimmed_week_starts = sorted_week_starts[-weeks:]
 
-    most_recent_row = week_buckets[trimmed_week_starts[-1]]
-    most_recent_sectors = sorted(
-        most_recent_row.get("sectors") or [],
-        key=lambda s: s.get("exposure_pct", 0),
-        reverse=True,
-    )
-    top_sector_names = [s["sector_name"] for s in most_recent_sectors[:_TOP_SECTOR_COUNT]]
+    most_recent = _exposure_by_sector(week_buckets[trimmed_week_starts[-1]])
+    top_sector_names = sorted(most_recent, key=most_recent.get, reverse=True)[:_TOP_SECTOR_COUNT]
 
     weeks_out = []
     for week_start in trimmed_week_starts:
         row = week_buckets[week_start]
-        sector_pct_by_name = {s["sector_name"]: s.get("exposure_pct", 0) for s in (row.get("sectors") or [])}
+        sector_pct_by_name = _exposure_by_sector(row)
 
         week_sectors = [
             {"sector_name": name, "exposure_pct": sector_pct_by_name.get(name, 0)}

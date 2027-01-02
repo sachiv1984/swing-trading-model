@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.68.3
-**Last Updated:** 2027-01-02 (ST-50, EPIC-04, v9.23 — signal_endpoints.md v1.19); prior — 2027-01-02 (ST-49, EPIC-04, v9.23 — alerts_endpoints.md v0.20); prior — 2027-01-01 (ST-73, EPIC-05, v9.23 — plan drafts entry to contract v2.7.0); prior history retained — see prior entries in version control
+**Version:** 1.68.14
+**Last Updated:** 2027-01-02 (ST-65, EPIC-04, v9.23 — ticker_universe_api_contract.md v1.4); prior — 2027-01-02 (ST-67, ST-68, EPIC-04, v9.23 — health_endpoints.md v1.15); prior — 2027-01-02 (ST-70, EPIC-04, v9.23 — ai_endpoints.md v1.57); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,111 @@ Rules:
 ---
 
 ## v9.23.0 (2026-12-31 — Release v9.23)
+
+### ticker_universe_api_contract.md — v1.4 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-65
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /ticker-universe | Blank sector and industry keep the saved value or are looked up; a saved ticker is not checked on Yahoo; `503` when Yahoo does not answer, `422` only when it does not list the ticker; one set of sector names (BLG-BE-259). |
+
+### health_endpoints.md — v1.15 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-67, ST-68
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: GET /health | Gains `startup_schema`, the outcome of each startup schema step (BLG-BE-249). A failed `ai_journal` query is logged (BLG-BE-253). |
+
+### ai_endpoints.md — v1.57 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-70
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /reports/monthly-pnl/narrative | A sampling fault can no longer fail the summary. No schema change (BLG-BE-260). |
+
+### analytics_endpoints.md — v2.6.1 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-60, ST-61
+
+| Change | Details |
+|--------|---------|
+| Trade reads | Filtered on the portfolio, as `GET /trades` |
+| Periods | Start from the UTC date |
+
+### portfolio_endpoints.md — v2.17.1 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-59, ST-62
+
+| Change | Details |
+|--------|---------|
+| `POST /portfolio/position` | A finished plan is not linked; overlapping requests with one key create one position |
+
+### trade_plan_endpoints.md — v0.27 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-59, ST-62
+
+| Change | Details |
+|--------|---------|
+| `PUT /trade-plans/{id}` | `400` for a status change on a closed or abandoned plan |
+| `PUT /trade-plans/bulk-archive` | Closed plans excluded with `closed_status_excluded` |
+| `POST /trade-plans` | Overlapping requests with one key create one plan |
+
+### grace_period_alert_endpoint.md — v1.3.1 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-57
+
+| Change | Details |
+|--------|---------|
+| `stop_level` | In the position's post-split share units |
+
+### position_endpoints.md — v2.32.1 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-58
+
+| Change | Details |
+|--------|---------|
+| `GET /positions/search` | Server split fields are no longer returned |
+| `lifecycle_reason` | Set while a split is pending |
+
+### trade_endpoints.md — v2.15.0 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-53, ST-55
+
+| Change | Details |
+|--------|---------|
+| Trade debrief and plan comparison | Plan prices are put in the trade's share units after a split; the debrief says why a stop is not known |
+
+### pre_entry_validation.md — v1.0.1 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-63
+
+| Change | Details |
+|--------|---------|
+| Earnings rule | Says "Earnings lookup failed; try again" when the lookup failed |
+
+### research_endpoint.md — v1.4 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-51, ST-63, ST-64
+
+| Change | Details |
+|--------|---------|
+| `earnings.data_status` | Tells a failed lookup from "no date"; a failed lookup is cached for 60 seconds |
+| `sector.data_source` | Names the source that gave the value |
+| ATR | In the ticker's own currency |
 
 ### signal_endpoints.md — v1.19 (UPDATED)
 

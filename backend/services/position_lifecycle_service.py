@@ -371,11 +371,13 @@ def get_lifecycle_fields_for_position(position: dict) -> dict:
     # the state is not recomputed (no spurious transition is stored).
     if position.get("split_pending"):
         state_entered_at = position.get("state_entered_at")
+        stored_state = position.get("position_state") or UNKNOWN
         return {
-            "position_state": position.get("position_state") or UNKNOWN,
+            "position_state": stored_state,
             "state_entered_at": state_entered_at.isoformat() if hasattr(state_entered_at, "isoformat") else (str(state_entered_at) if state_entered_at else None),
             "days_in_state": compute_days_in_state(state_entered_at),
-            "lifecycle_reason": None,
+            # ST-58 (BLG-BE-232, v9.23): UNKNOWN always comes with its reason.
+            "lifecycle_reason": REASON_MISSING_DATA if stored_state == UNKNOWN else None,
         }
 
     try:

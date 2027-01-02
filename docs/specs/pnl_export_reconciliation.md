@@ -1,8 +1,8 @@
 **Owner:** Financial Reporting & Records Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Active
-**Version:** 1.1
-**Last Updated:** 2026-09-15 (v9.4 ST-16/BLG-FR-02: added §8 Journal-Derived P&L vs Broker-Statement Import Reconciliation — spec/dependency-mapping only, blocked on BLG-QA-122)
+**Version:** 1.2
+**Last Updated:** 2027-01-02 (ST-52, EPIC-04, v9.23, BLG-BE-219 — §3: partial exits and exits recorded before the position link are not mismatches); prior — 2026-09-15 (v9.4 ST-16/BLG-FR-02: added §8 Journal-Derived P&L vs Broker-Statement Import Reconciliation — spec/dependency-mapping only, blocked on BLG-QA-122); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -22,16 +22,17 @@ This document specifies the reconciliation logic that detects that drift. It doe
 | Input | Source | Key fields used |
 |-------|--------|------------------|
 | Realised trades | `trade_history` (`database.get_trade_history(portfolio_id)`) | `id`, `position_id`, `ticker`, `pnl`, `exit_date` |
+| Positions | `positions` (`database.get_positions(portfolio_id)`) *(v1.2)* | `id`, `status`, `ticker`, `market`, `exit_date` |
 | Trade plans | `trade_plans` (`database.get_trade_plans(portfolio_id)`) | `id`, `position_id`, `ticker`, `status` |
 
-Both tables link via `position_id` (nullable on both sides — see `data_model.md §trade_history`, `§trade_plans`). Reconciliation is scoped to rows where `position_id` is non-null on at least one side of a comparison; a `trade_history` row with no `position_id` was never linked to a plan and is not a mismatch (not every realised trade originates from a trade plan).
+Both tables link via `position_id` (nullable on both sides — see `data_model.md §trade_history`, `§trade_plans`). Reconciliation is scoped to rows where `position_id` is non-null on at least one side of a comparison; a `trade_history` row with no `position_id` is never a mismatch itself. *(v1.2)* It can still account for a closed plan: see §3, rule 1.
 
 ## 3. Reconciliation Rules
 
 Two mismatch types are checked, both keyed on `position_id`:
 
-1. **`closed_plan_no_trade_history`** — a `trade_plans` row has `status = 'closed'` but no `trade_history` row exists for the same `position_id`. This means the plan was marked closed without a corresponding realised-P&L record ever being written — an audit trail gap, since the tax-year export would never include this position even though the plan asserts it is done.
-2. **`trade_history_plan_not_closed`** — a `trade_history` row exists for a `position_id` (i.e. the position was realised and is in the P&L export), and a `trade_plans` row exists for the same `position_id`, but that plan's `status` is not `'closed'` (still `'draft'` or `'active'`). This means the export already reflects the trade as realised, but its plan record has not caught up — a stale-state gap, not a financial discrepancy (no P&L figure is stored on `trade_plans` to compare numerically; see §4).
+1. **`closed_plan_no_trade_history`** — a `trade_plans` row has `status = 'closed'` but no `trade_history` row exists for the same `position_id`. This means the plan was marked closed without a corresponding realised-P&L record ever being written — an audit trail gap, since the tax-year export would never include this position even though the plan asserts it is done. *(v1.2)* **Exits from before the link was stored:** when a `trade_history` row with a NULL `position_id` has the position's ticker (`.L` ignored), market and exit date, the plan is not reported; it is counted in `legacy_exit_match_count`.
+2. **`trade_history_plan_not_closed`** — a `trade_history` row exists for a `position_id` (i.e. the position was realised and is in the P&L export), and a `trade_plans` row exists for the same `position_id`, but that plan's `status` is not `'closed'` (still `'draft'` or `'active'`). *(v1.2)* Checked only when the position itself is `closed`: a partial exit also writes a `trade_history` row, and its plan rightly stays `active`. This means the export already reflects the trade as realised, but its plan record has not caught up — a stale-state gap, not a financial discrepancy (no P&L figure is stored on `trade_plans` to compare numerically; see §4).
 
 A `position_id` with a `trade_history` row and no `trade_plans` row at all is **not** a mismatch — most trades have no linked plan, and that is expected, not an error.
 
@@ -41,12 +42,13 @@ A `position_id` with a `trade_history` row and no `trade_plans` row at all is **
 
 ## 5. Implementation
 
-Pure logic: `backend/services/pnl_reconciliation_service.py::reconcile_pnl_vs_trade_plans(trade_history, trade_plans) -> Dict` — takes already-fetched row lists (no DB coupling), returns:
+Pure logic: `backend/services/pnl_reconciliation_service.py::reconcile_pnl_vs_trade_plans(trade_history, trade_plans, positions) -> Dict` — takes already-fetched row lists (no DB coupling), returns:
 
 ```python
 {
     "trade_history_count": int,
     "trade_plans_closed_count": int,
+    "legacy_exit_match_count": int,  # v1.2, §3 rule 1
     "mismatches": [
         {"type": "closed_plan_no_trade_history", "position_id": str, "trade_plan_id": str, "ticker": str},
         {"type": "trade_history_plan_not_closed", "position_id": str, "trade_history_id": str, "trade_plan_id": str, "ticker": str, "plan_status": str},
@@ -54,7 +56,7 @@ Pure logic: `backend/services/pnl_reconciliation_service.py::reconcile_pnl_vs_tr
 }
 ```
 
-Wrapper: `run_reconciliation(portfolio_id) -> Dict` — fetches from `database.get_trade_history` / `database.get_trade_plans` and calls the pure function.
+Wrapper: `run_reconciliation(portfolio_id) -> Dict` — fetches from `database.get_trade_history`, `database.get_trade_plans` and `database.get_positions` and calls the pure function.
 
 ## 6. Production Run Record
 
@@ -109,5 +111,6 @@ No implementation backlog item is filed by this story — implementation remains
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.2 | 2027-01-02 | ST-52 (EPIC-04, v9.23, BLG-BE-219): §3 rule 2 applies only to a closed position, so a partial exit is not flagged; rule 1 matches an exit with no `position_id` by ticker, market and exit date and counts it in `legacy_exit_match_count`. |
 | 1.1 | 2026-09-15 | ST-16 (EPIC-04, v9.4, BLG-FR-02): Added §8 — journal-derived P&L vs broker-statement import reconciliation calculation and tolerance (`£1.00` or `0.5%`, whichever larger), with an explicit dependency note against `BLG-QA-122`'s blocked status. Spec/dependency-mapping only this cycle — not implementable until the `BLG-QA-122` gate clears (no broker-statement import mechanism exists). |
 | 1.0 | 2026-07-20 | ST-03 (EPIC-03, v7.6, BLG-FEAT-79): Initial version. Specifies the two-way closure-state reconciliation between `trade_history` and `trade_plans`, the explicit non-goal of numeric P&L comparison (no financial columns on `trade_plans`), and the implementation location. |

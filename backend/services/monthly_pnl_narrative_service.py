@@ -55,6 +55,7 @@ from services.reports_service import get_monthly_pnl_report
 from ai_models import CLAUDE_HAIKU_4_5
 # The same verified checks as the post-trade debrief, the nearest §13 precedent.
 from services.debrief_service import numeric_cross_check, scan_prescriptive
+from utils.ai_sampling import sample_ai_output
 from utils.ai_text_marks import without_marks
 from utils.upstream_call import anthropic_retryable_exceptions, bounded_upstream_call, get_timeout
 
@@ -582,8 +583,7 @@ def generate_narrative(year: int, regenerate: bool = False) -> dict:
         narrative_text = build_fallback_text(inputs)
         source = "fallback"
     else:
-        from services.ai_output_sampling_service import maybe_sample_output
-        maybe_sample_output("monthly P&L narrative (POST /reports/monthly-pnl/narrative)", narrative_text, MODEL_VERSION)
+        sample_ai_output("monthly P&L narrative (POST /reports/monthly-pnl/narrative)", narrative_text, MODEL_VERSION)
 
     record = upsert_monthly_pnl_narrative(portfolio_id, year, {
         "input_hash": h,

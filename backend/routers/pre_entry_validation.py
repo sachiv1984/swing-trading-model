@@ -191,6 +191,10 @@ def _check_earnings_proximity(ticker: str, market: str) -> dict:
         days_until = result.get("days_until_earnings")
         earnings_date = result.get("next_earnings_date")
 
+        # ST-63 (BLG-BE-233, v9.23): a failed lookup is not "no date".
+        if result.get("data_status") == "unavailable":
+            return {"rule": "earnings_proximity", "status": "skipped", "detail": "Earnings lookup failed; try again", "severity": "warn"}
+
         if days_until is None or earnings_date is None:
             return {"rule": "earnings_proximity", "status": "skipped", "detail": "Earnings date not available", "severity": "warn"}
 

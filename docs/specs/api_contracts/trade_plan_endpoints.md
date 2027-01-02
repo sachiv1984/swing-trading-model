@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Specification (Class 2)
 **Status:** Active
-**Version:** 0.26
-**Last Updated:** 2026-12-30 (ST-22, EPIC-02, v9.22, BLG-FE-284 — the three planned fields documented); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — provenance fields name only `generate-plan`); prior — 2026-12-22 (ST-29, EPIC-05, v9.20, BLG-FE-277 — PUT: explicit null `pre_entry_validation_snapshot` clears it); prior history retained — see prior entries in version control
+**Version:** 0.27
+**Last Updated:** 2027-01-02 (ST-59, EPIC-04, v9.23, BLG-BE-214 — closed and abandoned plans keep their status); prior — 2026-12-30 (ST-22, EPIC-02, v9.22, BLG-FE-284 — the three planned fields documented); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — provenance fields name only `generate-plan`); prior history retained — see prior entries in version control
 **Cycle:** 2026-04-29__release-v3.1 (ST-01); 2026-05-22__release-v4.0 (ST-12); 2026-07-08__release-v6.8 (ST-05); 2026-07-17__release-v7.5 (ST-03); 2026-07-21__release-v7.7 (ST-07); 2026-08-12__release-v8.7 (ST-01/ST-03); 2026-08-14__release-v8.8 (ST-09); 2026-08-18__release-v8.9 (ST-13); 2026-08-21__release-v9.0 (ST-07); 2026-10-12__release-v9.12 (ST-33)
 
 ---
@@ -193,6 +193,7 @@ Same fields as POST (all optional for PUT), including `pre_entry_override_acknow
 
 Errors use the standard error envelope from **conventions.md**.
 
+- `400` — a `status` other than the stored one supplied for a plan that is `closed` or `abandoned` (ST-59, BLG-BE-214, v9.23). Both are final (`data_model.md` §Trade Plan Lifecycle). Sending the stored status again, as the edit form does, is allowed
 - `400` — `status: 'abandoned'` supplied without `abandonment_reason` (`BLG-FEAT-21`)
 - `400` — `status: 'abandoned'` supplied for a plan linked to an open position (`BLG-FEAT-21`)
 - `400` — `status: 'active'` supplied with no `position_id` on either the existing plan or this same update (ST-03, `BLG-BE-91`, EPIC-02, v8.6). `'active'` means "this plan backs a live position" — set this way only to prevent an orphaned active plan; see `data_model.md` DS-12 for the paired DB-level safeguard, and `data_model.md`'s "Trade Plan to Position Linkage" §"Nullability and backfill posture" for why `position_id` is nullable by design.
@@ -375,7 +376,7 @@ On partial failure, `failed` contains `{id, reason}` objects (e.g. `reason: "not
 
 Abandon (archive) each selected trade plan — reuses the existing single-plan abandonment transition (§8), not a new status. New in v0.7 (ST-03, BLG-FE-117, EPIC-03, v7.5).
 
-Plans with `status = 'active'` are excluded (mirrors §8.1's single-item hide rule) and reported in `failed` with `reason: "active_status_excluded"`. The abandonment reason is a fixed system string (`"Bulk archived via Trade Plans bulk-action toolbar"`) — the bulk confirmation dialog does not collect a per-plan reason (`bulk-actions-toolbar/ux_spec.md` §2.5 defines no reason field for this flow, unlike the single-item Abandon modal's required reason textarea, §8.2).
+Plans with `status = 'active'` are excluded (mirrors §8.1's single-item hide rule) and reported in `failed` with `reason: "active_status_excluded"`. *(ST-59, v9.23)* `closed` plans are excluded the same way, with `reason: "closed_status_excluded"`. The abandonment reason is a fixed system string (`"Bulk archived via Trade Plans bulk-action toolbar"`) — the bulk confirmation dialog does not collect a per-plan reason (`bulk-actions-toolbar/ux_spec.md` §2.5 defines no reason field for this flow, unlike the single-item Abandon modal's required reason textarea, §8.2).
 
 **Idempotency**
 
@@ -508,6 +509,7 @@ score = clamp(round(win_rate × 0.6 + max(average_pnl_pct, 0) × 0.4), 0, 100)
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.27 | 2027-01-02 | ST-59 (EPIC-04, v9.23, BLG-BE-214): `PUT /trade-plans/{id}` returns `400` for a status change on a `closed` or `abandoned` plan; `PUT /trade-plans/bulk-archive` also excludes `closed` plans (`closed_status_excluded`). ST-62 (BLG-BE-244): overlapping `POST /trade-plans` requests with one `idempotency_key` create one plan. |
 | 0.26 | 2026-12-30 | ST-22 (EPIC-02, v9.22, BLG-FE-284): `planned_entry_price`, `planned_stop_price` and `planned_quantity` documented on `POST`/`PUT /trade-plans` and in the response. The API already took and returned them. Documentation only. |
 | 0.25 | 2026-12-29 | ST-71 (EPIC-07, v9.21, BLG-SPEC-211): the two provenance fields name only `generate-plan`; `generate-thesis` was retired in v9.14. Wording only. |
 | 0.24 | 2026-12-22 | ST-29, EPIC-05, v9.20, BLG-FE-277: `PUT /trade-plans/{id}` — an explicit `null` `pre_entry_validation_snapshot` clears the stored snapshot (SQL `NULL`) on a plan not linked to a position; a linked plan's snapshot is replace-only; omitted still leaves it unchanged. The only PUT field where `null` clears. Resolves `trade_plan.md` DEV-v9.16-ST05-01. |

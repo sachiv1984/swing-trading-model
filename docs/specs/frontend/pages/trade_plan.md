@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.47
-**Last Updated:** 2026-12-31 (v9.23 design gate — stored-stop wording by source; checklist locks at entry; regime fill only before entry; index after a load failure); prior — 2026-12-30 (ST-87, EPIC-07, v9.22, BLG-QA-254 — §2: "Plan this" keeps the stored ticker form); prior — 2026-12-30 (ST-81, ST-82, EPIC-06, v9.22, BLG-AI-53, BLG-AI-54 — §5b.2: what the draft check covers); prior history retained — see prior entries in version control
+**Version:** 1.48
+**Last Updated:** 2027-01-02 (ST-59, EPIC-04, v9.23, BLG-BE-214 — closed and abandoned plans are final on the page; a refused abandon says so); prior — 2026-12-31 (v9.23 design gate — stored-stop wording by source; checklist locks at entry; regime fill only before entry; index after a load failure); prior — 2026-12-30 (ST-87, EPIC-07, v9.22, BLG-QA-254 — §2: "Plan this" keeps the stored ticker form); prior history retained — see prior entries in version control
 **Design Source (v1.42 additions):** docs/design/2026-12-29__release-v9.22/pre-entry-checks/decision_record.md, docs/design/2026-12-29__release-v9.22/plan-path/decision_record.md, docs/design/2026-12-29__release-v9.22/ai-notes-and-drafts/decision_record.md
 **Design Source (v1.22 snapshot, Plan this, suggested size):** docs/design/2026-11-06__release-v9.16/plan-linked-pre-entry-checks/decision_record.md, docs/design/2026-11-06__release-v9.16/signal-to-plan-flow/decision_record.md
 **Design Source (v1.16 setup_type copy fix):** docs/design/2026-09-23__release-v9.7/trade-plan-clone-setup-type/decision_record.md
@@ -567,7 +567,10 @@ A **"Print / Export PDF"** action (outline button, `Printer` icon) is shown in t
 
 "Abandon" action button shown in Trade Plan detail view below "Edit":
 - Style: secondary, amber outlined (warning-adjacent — not primary; not red)
-- Hidden when `status = 'active'` (linked open position; backend enforces with 400 guard)
+- Refused by the backend (400) while the plan is linked to an open position
+- Hidden when `status = 'closed'` or `'abandoned'`; the Status select is disabled for both, because they are final (v1.48, ST-59, BLG-BE-214)
+- **Refused or failed (v1.48):** the dialog stays open with the reason kept and shows "The plan was not abandoned. Reload the page and try again." (`role="alert"`)
+- **Update Plan (v1.48)** sends `status` only when the user changed it, so a plan that closed while the form was open still saves its other fields
 
 ### 8.2 Abandonment Modal
 
@@ -756,7 +759,7 @@ A checkbox is added as the first column of the Trade Plan List (§4). The header
 
 Renders above the list only when 1+ rows are selected (no "0 selected" state — toolbar presence is the indicator). Actions: **Bulk Tag**, **Bulk Archive**, **Bulk Delete**.
 
-**Bulk Archive** maps to the existing Abandonment transition (§8) applied to each selected plan — reuses existing single-plan abandonment semantics, not a new status. Any selected plan with `status = 'active'` is excluded from the archive action (mirrors §8.1's single-item hide rule); the toolbar shows `"{N} active plan(s) excluded — cannot be archived."` and archives only the eligible subset.
+**Bulk Archive** maps to the existing Abandonment transition (§8) applied to each selected plan — reuses existing single-plan abandonment semantics, not a new status. Any selected plan with `status = 'active'` or `'closed'` (v1.48, ST-59) is excluded from the archive action; the toolbar shows `"{N} active plan(s) excluded — cannot be archived."`, or `"{N} active and {M} closed plan(s) excluded — cannot be archived."`, and archives only the eligible subset.
 
 ### Bulk Tag
 
@@ -835,6 +838,7 @@ The stored `regime_context_at_entry` value is unchanged; only its display change
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.48 | 2027-01-02 | ST-59 (EPIC-04, v9.23, BLG-BE-214): no Abandon button and a disabled Status select on a closed plan; a refused abandon keeps the dialog open with a message; an update sends `status` only when it changed; the archive note counts closed plans. |
 | 1.47 | 2026-12-31 | v9.23 design gate: stored-stop wording by source; checklist locks at entry; regime fill only before entry; index after a load failure. Design sources: `docs/design/2026-12-31__release-v9.23/trade-plan-records/decision_record.md`, `docs/design/2026-12-31__release-v9.23/performance-page/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 1.46 | 2026-12-30 | ST-87 (EPIC-07, v9.22, BLG-QA-254, `DEL-20261230-05`): §2 states the ticker form "Plan this" passes for a UK share (`.L` kept). It records what the page already does; no behaviour change. Playwright: SC-PT-08, SC-PT-09, SC-PT-09b. |
 | 1.45 | 2026-12-30 | ST-81 and ST-82 (EPIC-06, v9.22): §5b.2 built. The draft check also covers wording that suggests changing stops, sizing or setups (`DEL-20261230-03`), with the same message. Playwright: SC-TP-39 to SC-TP-43. |

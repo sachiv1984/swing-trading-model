@@ -31,6 +31,18 @@ _cache = TTLCache()
 _PAUSED = object()  # the key that marks a pause; no symbol can equal it
 
 
+def find(symbol: str) -> dict:
+    """Search's entry for an exact Yahoo symbol, or {} when it does not list it. Raises
+    when the search itself fails."""
+    response = requests.get(
+        URL, params={"q": symbol, "quotesCount": 5, "newsCount": 0},
+        headers=_HEADERS, timeout=get_timeout("yfinance"),
+    )
+    response.raise_for_status()
+    quotes = response.json().get("quotes") or []
+    return next((q for q in quotes if str(q.get("symbol", "")).upper() == symbol.upper()), {})
+
+
 def classification(symbol: str) -> Classification:
     """(sector, industry) for an exact Yahoo symbol, or (None, None) when the
     search failed, or does not list or classify it."""
@@ -41,13 +53,7 @@ def classification(symbol: str) -> Classification:
     if _cache.get(_PAUSED):
         return None, None
     try:
-        response = requests.get(
-            URL, params={"q": symbol, "quotesCount": 5, "newsCount": 0},
-            headers=_HEADERS, timeout=get_timeout("yfinance"),
-        )
-        response.raise_for_status()
-        quotes = response.json().get("quotes") or []
-        match = next((q for q in quotes if str(q.get("symbol", "")).upper() == key), {})
+        match = find(symbol)
     except Exception as exc:
         logger.warning("Yahoo search failed for %s: %s", symbol, type(exc).__name__)
         _cache.set(_PAUSED, True, PAUSE_SECONDS)

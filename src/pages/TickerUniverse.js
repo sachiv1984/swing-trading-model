@@ -53,6 +53,7 @@ function ActiveBadge({ active }) {
 // Add Ticker Form
 // ---------------------------------------------------------------------------
 
+const ADD_FAILED = "Failed to add ticker — please try again";
 const EMPTY_FORM = { ticker: "", market: "US", sector: "", industry: "" };
 
 function AddTickerForm({ onAdded, onCancel }) {
@@ -68,15 +69,18 @@ function AddTickerForm({ onAdded, onCancel }) {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        // ST-08 (EPIC-02, v8.3, BLG-BE-69): canonical error envelope uses "message", not "detail".
-        throw new Error(body.message || `HTTP ${res.status}`);
+        // ST-65 (BLG-BE-259, v9.23): these statuses carry a message written for the user
+        // (422 not on Yahoo, 503 Yahoo not responding).
+        const shown = [400, 422, 503].includes(res.status) && body.message;
+        throw new Error(shown || ADD_FAILED);
       }
       return res.json();
     },
     onSuccess: (data) => {
       onAdded(data.data);
     },
-    onError: (err) => setError(err.message),
+    // A request that never got an answer fails with the browser's own wording.
+    onError: (err) => setError(err instanceof TypeError ? ADD_FAILED : err.message),
   });
 
   function handleSubmit(e) {
@@ -152,6 +156,7 @@ function AddTickerForm({ onAdded, onCancel }) {
             aria-label="Industry"
           />
         </div>
+        <p className="col-span-2 text-xs text-app-muted">Leave blank to fill in from Yahoo Finance.</p>
       </div>
       <div className="flex gap-2 justify-end">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={mutation.isPending}>
@@ -176,6 +181,7 @@ export default function TickerUniverse() {
   const [marketFilter, setMarketFilter] = useState("all");
   const [activeFilter, setActiveFilter] = useState("all");
   const [pendingAction, setPendingAction] = useState({}); // { [ticker]: true }
+  const [rowErrors, setRowErrors] = useState({}); // { [ticker]: message }
 
   // ST-15 (EPIC-03, BLG-FE-163, v8.8): search/sector/industry filters —
   // docs/specs/frontend/pages/ticker_universe.md §10.
@@ -243,6 +249,8 @@ export default function TickerUniverse() {
     setDebouncedSearch("");
   }
 
+  const setRowError = (ticker, message) => setRowErrors((e) => ({ ...e, [ticker]: message }));
+
   // Deactivate (soft delete) mutation
   const deactivateMutation = useMutation({
     mutationFn: async (ticker) => {
@@ -250,6 +258,7 @@ export default function TickerUniverse() {
       if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ticker-universe"] }),
+    onError: (_, ticker) => setRowError(ticker, `Couldn't deactivate ${displayTicker(ticker)}. Please try again.`),
     onSettled: (_, __, ticker) => setPendingAction((p) => { const n = { ...p }; delete n[ticker]; return n; }),
   });
 
@@ -264,10 +273,12 @@ export default function TickerUniverse() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ticker-universe"] }),
+    onError: (_, { ticker }) => setRowError(ticker, `Couldn't reactivate ${displayTicker(ticker)}. Please try again.`),
     onSettled: (_, __, { ticker }) => setPendingAction((p) => { const n = { ...p }; delete n[ticker]; return n; }),
   });
 
   const handleToggle = useCallback((row) => {
+    setRowError(row.ticker, null);
     setPendingAction((p) => ({ ...p, [row.ticker]: true }));
     if (row.active) {
       deactivateMutation.mutate(row.ticker);
@@ -278,6 +289,7 @@ export default function TickerUniverse() {
 
   const handleDelete = useCallback((row) => {
     if (!window.confirm(`Deactivate ${row.ticker}? You can re-add it later.`)) return;
+    setRowError(row.ticker, null);
     setPendingAction((p) => ({ ...p, [row.ticker]: true }));
     deactivateMutation.mutate(row.ticker);
   }, [deactivateMutation]);
@@ -440,6 +452,11 @@ export default function TickerUniverse() {
                           <Trash2 size={16} />
                         </button>
                       </div>
+                      {rowErrors[row.ticker] && (
+                        <p role="alert" data-testid={`row-error-${row.ticker}`} className="mt-1 text-right text-xs text-app-negative">
+                          {rowErrors[row.ticker]}
+                        </p>
+                      )}
                     </td>
                   </tr>
                 );

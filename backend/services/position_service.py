@@ -16,7 +16,7 @@ from decimal import Decimal
 from services.grace_service import compute_grace_days_remaining
 from services.sector_service import get_sector_and_industry
 from services.split_service import ensure_splits_detected, is_split_pending, split_preview
-from services.trade_r_basis import choose_trade_plan
+from services.trade_r_basis import choose_trade_plan, plan_in_position_units
 from utils.position_lifecycle_states import GRACE, PROFITABLE, LOSING
 
 
@@ -44,7 +44,7 @@ from database import (
     mark_position_reviewed as db_mark_position_reviewed,
     create_position_audit_log_entry,
 )
-from utils.split_adjustments import snap_shares, split_factors, stored_units_for_split, valuation_price
+from utils.split_adjustments import snap_shares, stored_units_for_split, valuation_price
 from utils.exit_idempotency import EXIT_KEY_REUSED_ERROR, ExitAlreadyRecorded, replay_matches
 from strategy_version_registry import get_current_strategy_version
 
@@ -1277,11 +1277,12 @@ def add_position(
             if trade_plan_id
             else get_unlinked_trade_plan_for_entry(portfolio_id, ticker, market)
         )
-        if plan_to_link and not plan_to_link.get("position_id"):
-            update_trade_plan(str(plan_to_link["id"]), portfolio_id, {
-                "position_id": str(new_position["id"]),
-                "status": "active",
-            })
+        # ST-59 (BLG-BE-214, v9.23): a plan already traded or given up is not linked.
+        if plan_to_link and plan_to_link.get("status") in ("active", "closed", "abandoned"):
+            print(f"   ⚠️  Trade plan {plan_to_link['id']} is {plan_to_link['status']}; not linked")
+        elif plan_to_link and not plan_to_link.get("position_id") and update_trade_plan(
+            str(plan_to_link["id"]), portfolio_id, {"position_id": str(new_position["id"]), "status": "active"}
+        ):  # no row back: the plan was closed or abandoned since it was read
             trade_plan_linked = True
             linked_trade_plan_id = str(plan_to_link["id"])
             print(f"   ✓ Linked trade plan {plan_to_link['id']} to new position")
@@ -1616,12 +1617,9 @@ def exit_position(
         if plans:
             plan = choose_trade_plan(plans)
             if plan.get('planned_entry_price'):
-                # entry_price is already divided by each confirmed split's ratio (§9.1).
-                # Divide the plan's price by those that came after the plan was written.
-                written = str(plan.get('created_at') or '')[:10]
-                later_splits = [a for a in position.get('split_adjustments') or []
-                                if str(a['effective_date'])[:10] > written]
-                planned_entry_price = float(plan['planned_entry_price']) / split_factors(later_splits)['price_factor']
+                # entry_price is already divided by each confirmed split's ratio (§9.1),
+                # so the plan's price is put in the same units (ST-55, BLG-BE-262).
+                planned_entry_price = float(plan_in_position_units(plan, position)['planned_entry_price'])
     except Exception:
         pass  # best-effort; null is acceptable for pre-arc4 trades
 
@@ -1921,12 +1919,17 @@ def get_available_tags(portfolio_id: str) -> List[str]:
     return get_all_tags(portfolio_id)
 
 
+_SPLIT_INTERNAL_KEYS = frozenset({"split_pending", "split_adjustments", "split_original", "split_factors"})
+
+
 def filter_by_tags(portfolio_id: str, tags: List[str]) -> List[Dict]:
     """Search positions by tags"""
     if not tags:
         raise ValueError("At least one tag is required")
     
-    return search_positions_by_tags(portfolio_id, tags)
+    # ST-58 (BLG-BE-232, v9.23): without the split read path's internal keys.
+    return [{k: v for k, v in p.items() if k not in _SPLIT_INTERNAL_KEYS}
+            for p in search_positions_by_tags(portfolio_id, tags)]
 
 def get_position(position_id: str) -> Optional[Dict]:
     """Get a single position by ID"""

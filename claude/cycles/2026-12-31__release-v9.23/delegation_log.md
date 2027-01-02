@@ -105,3 +105,45 @@ Last Updated: 2027-01-02
 - **Ruling (2027-01-02, in session):** it passes. The price starts the trader's own trade, and "breakout trade" names the setup type; it claims no market signal, unlike "triggering the breakout signal as designed", which still fails.
 - **Unblock criteria:** the ruling, before AC 3 is recorded.
 - **Status:** Unblocked in-session 2027-01-02
+
+## DEL-20270102-02
+
+- **ST Item:** ST-53, ST-54, ST-56 — Production evidence for the debrief and stop-exit stories
+- **EPIC:** EPIC-04
+- **Classification:** delegated_decision
+- **Assigned to:** Product Owner (the user)
+- **GitHub Issue:** #2708, #2709, #2710
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-04
+- **Delegated at:** 2027-01-02 (asked in session)
+- **What is needed:** go-ahead for eight read-only production queries, each shown first: the 10 sampled trades with their plans and notes, stop exits above their stop, state history and splits, stored debrief sentences, open UK positions and price alerts, sectors, trade counts, and when each exit was entered.
+- **Ruling (2027-01-02, in session):** approved, SELECT only. The state and split query was run again without `position_audit_log`, which production does not have yet: it is created on the first note, tag or review change.
+- **Unblock criteria:** the answer, before the story is built.
+- **Status:** Unblocked in-session 2027-01-02
+
+## DEL-20270102-03
+
+- **ST Item:** ST-54 — Test the post-trade debrief against recorded real trades and model sentences
+- **EPIC:** EPIC-04
+- **Classification:** delegated_decision
+- **Assigned to:** Product Owner (the user)
+- **GitHub Issue:** #2709
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-04
+- **Delegated at:** 2027-01-02 (asked in session)
+- **What is needed:** what the public repository may show of the ten real trades.
+- **Ruling (2027-01-02, in session):** prices only: ticker, dates, entry, exit, stops, plan prices, R target, days, exit reason and P&L %. No P&L in pounds, share counts, IDs or note text; only the marked amounts from notes.
+- **Unblock criteria:** the answer, before the story is built.
+- **Status:** Unblocked in-session 2027-01-02
+
+## DEL-20270102-04
+
+- **ST Item:** ST-56 — Find why two stop exits recorded a stop the trade never traded at
+- **EPIC:** EPIC-04
+- **Classification:** delegated_decision
+- **Assigned to:** Product Owner (the user)
+- **GitHub Issue:** #2710
+- **Branch:** exec/2026-12-31__release-v9.23/EPIC-04
+- **Delegated at:** 2027-01-02 (asked in session)
+- **What is needed:** what closed MU on 2026-09-30 and INTC on 2026-09-08, and whether to correct their exit reasons.
+- **Ruling (2027-01-02, in session):** MU was the user's own choice: correct "Stop Loss Hit" to "Manual Exit", through `backend/migrations/20270102_001_correct_mu_exit_reason.sql` (staging, then production with the user's approval of the run). INTC was closed by a broker trailing stop: leave it.
+- **Unblock criteria:** the answer, before the story is built.
+- **Status:** Unblocked in-session 2027-01-02

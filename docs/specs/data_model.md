@@ -3,8 +3,8 @@
 **Owner:** Data Model & Domain Schema Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 2.95
-**Last Updated:** 2026-12-30 (ST-117, EPIC-08, v9.22, BLG-SPEC-251 — the roadmap gate query deviation is marked resolved; ST-116 — story IDs moved out of four headings; no schema change); prior — 2026-12-30 (ST-75, EPIC-05, v9.22, BLG-OPS-247 — DS-18: the 90-day purge runs daily); prior — 2026-12-30 (ST-55, EPIC-03, v9.22, BLG-SPEC-247: DS-52 confirmed on staging and production; §6 live-defaults note removed); prior history retained — see prior entries in version control
+**Version:** 2.96
+**Last Updated:** 2027-01-02 (ST-62, EPIC-04, v9.23, BLG-BE-244 — `idempotency_keys` rows are written before the work they cover; no schema change); prior — 2026-12-30 (ST-117, EPIC-08, v9.22, BLG-SPEC-251 — the roadmap gate query deviation is marked resolved; ST-116 — story IDs moved out of four headings; no schema change); prior — 2026-12-30 (ST-75, EPIC-05, v9.22, BLG-OPS-247 — DS-18: the 90-day purge runs daily); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 This document describes the complete database schema and data structures used in the **Position Manager Web App**.
@@ -418,7 +418,8 @@ CREATE TABLE signals (
     CONSTRAINT signals_market_check
         CHECK (market IN ('US', 'UK')),
     CONSTRAINT signals_status_check
-        CHECK (status IN ('new', 'entered', 'dismissed', 'expired', 'already_held', 'watchlisted'))
+        CHECK (status IN ('new', 'entered', 'dismissed', 'expired', 'already_held', 'watchlisted',
+                          'allocation_insufficient', 'exit_rebalance'))
 ) TABLESPACE pg_default;
 
 CREATE INDEX IF NOT EXISTS idx_signals_portfolio
@@ -1942,7 +1943,7 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
 
 **Purpose:** only touched when a caller supplies an `idempotency_key` — endpoints that never receive one never call this table's functions, so behaviour is unchanged when the key is absent.
 
-**Populating function:** `backend/database.py::ensure_idempotency_keys_table()` (idempotent DDL) + `get_idempotency_record()` / the write path in `backend/utils/idempotency.py::replay_or_create()`, which callers invoke directly.
+**Populating function:** `backend/database.py::ensure_idempotency_keys_table()` (idempotent DDL) + `claim_idempotency_key()`, which writes the row before the work runs and commits it after (v2.96, ST-62, BLG-BE-244), called by `backend/utils/idempotency.py::replay_or_create()`.
 
 ---
 
@@ -4083,7 +4084,7 @@ Expect 3 columns (`id`, `event_type`, `created_at`; none nullable). Counts are 0
 
 **Story:** ST-21 (EPIC-03, v9.19) — `BLG-BE-228`. Cause record: `docs/ops/intc_duplicate_trade_history_20261215.md`. Contract: `position_endpoints.md` v2.26.0 (`POST /positions/{position_id}/exit` `idempotency_key`, `already_recorded`).
 
-**Rationale:** two exit requests for the INTC position, 1.26 s apart on 2026-09-22, both read it as open and both wrote a trade row. The exit now writes the trade row, the position and cash in one transaction that locks the portfolio and position rows (`database.exit_transaction()`), so a second full exit sees the position closed. That alone would still allow a double-submitted *partial* exit, because the position stays open. The Exit dialog therefore sends one key per open, stored here and unique, so a repeat is recorded once. Two genuine partial exits at the same price and date come from separate opens, with different keys, so no unique rule on the exit's own fields was used (it would reject them). The generic `idempotency_keys` table (§Idempotency Keys Table) was not used: it checks and stores the key in separate transactions around the work, so it cannot stop two overlapping requests.
+**Rationale:** two exit requests for the INTC position, 1.26 s apart on 2026-09-22, both read it as open and both wrote a trade row. The exit now writes the trade row, the position and cash in one transaction that locks the portfolio and position rows (`database.exit_transaction()`), so a second full exit sees the position closed. That alone would still allow a double-submitted *partial* exit, because the position stays open. The Exit dialog therefore sends one key per open, stored here and unique, so a repeat is recorded once. Two genuine partial exits at the same price and date come from separate opens, with different keys, so no unique rule on the exit's own fields was used (it would reject them). The generic `idempotency_keys` table (§Idempotency Keys Table) was not used: at the time it checked and stored the key in separate transactions around the work, so it could not stop two overlapping requests (it can since v2.96).
 
 **Lock order:** an exit locks the portfolio row, then the position row, and re-checks the position's stored `shares`, `total_cost` and `fees_paid` and its confirmed and pending `position_split_adjustments` counts (DS-42). `create_pending_split_adjustment()` and `confirm_split_adjustment()` take the same position row lock first (no portfolio lock), so a split cannot be detected or confirmed between an exit's check and its commit.
 
@@ -4513,6 +4514,6 @@ ORDER BY column_name;
 
 ---
 
-**Document Version:** 2.95
+**Document Version:** 2.96
 **Maintained By:** Data Model & Domain Schema Owner
-**Last Review:** 2026-12-30 (EPIC-08, v9.22 — ST-117 (v2.95))
+**Last Review:** 2027-01-02 (EPIC-04, v9.23 — ST-62 (v2.96))

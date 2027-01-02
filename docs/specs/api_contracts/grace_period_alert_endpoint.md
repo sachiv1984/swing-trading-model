@@ -1,7 +1,7 @@
 # Grace Period Alert Endpoint Contract
 
-**Version:** 1.3.0
-**Last Updated:** 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — optional ?all=true: every in-grace position); prior — 2026-10-08 (ST-14, EPIC-02, v9.11, BLG-BE-147 — selects on grace_days_remaining <= 2, calendar days since entry, not days_in_state); prior — 2026-10-06 (ST-12, EPIC-03, v9.10, BLG-FE-196 — adds grace_days_remaining; days_in_state fallback counts calendar days); prior history retained — see prior entries in version control
+**Version:** 1.3.1
+**Last Updated:** 2027-01-02 (ST-57, EPIC-04, v9.23, BLG-BE-230 — `stop_level` follows confirmed stock splits); prior — 2026-12-22 (ST-30, EPIC-05, v9.20, BLG-BE-215 — optional ?all=true: every in-grace position); prior — 2026-10-08 (ST-14, EPIC-02, v9.11, BLG-BE-147 — selects on grace_days_remaining <= 2, calendar days since entry, not days_in_state); prior history retained — see prior entries in version control
 **Spec Owner:** Engineering
 **Governed by:** docs/specs/api_contracts/conventions.md
 
@@ -69,7 +69,7 @@ None required (single-user local application).
 |-------|------|-------|
 | `setup_thesis` | string \| null | First 200 characters of setup thesis. |
 | `entry_rationale` | string \| null | Entry rationale text. |
-| `stop_level` | number \| null | Current stop price from trade plan. |
+| `stop_level` | number \| null | The trade plan's stop. *(v1.3.1)* After a confirmed stock split it is divided by the split ratio, like the position's own prices. |
 | `r_target` | number \| null | R-target from trade plan. |
 
 ### Errors
@@ -83,4 +83,5 @@ None required (single-user local application).
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.3.1 | 2027-01-02 | ST-57 (EPIC-04, v9.23, BLG-BE-230): `trade_plan_summary.stop_level` is divided by a confirmed split's ratio. |
 | 1.3.0 | 2026-12-22 | ST-30, EPIC-05, v9.20, BLG-BE-215: optional `?all=true` returns every open position in grace (GRACE state or under 10 calendar days held), for the Positions grace view; default unchanged. Earlier versions: see the Last Updated header and version control. |

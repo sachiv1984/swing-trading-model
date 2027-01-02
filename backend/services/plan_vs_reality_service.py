@@ -15,7 +15,7 @@ from database import (
     ensure_planned_entry_price_column,
 )
 from utils.formatting import decimal_to_float
-from services.trade_r_basis import choose_trade_plan, r_achieved_on_plan_basis
+from services.trade_r_basis import choose_trade_plan, in_trade_units, r_achieved_on_plan_basis
 
 
 def _to_float(val) -> Optional[float]:
@@ -71,6 +71,7 @@ def _compute_plan_adherence_flag(
 
 def compute_plan_vs_reality(trade: Dict, position: Optional[Dict], trade_plan: Dict) -> Dict:
     """Produce the plan_vs_reality comparison record."""
+    trade_plan, position = in_trade_units(trade, trade_plan, position)
     entry_price = _to_float(trade.get("entry_price"))
     exit_price = _to_float(trade.get("exit_price"))
     initial_stop = _to_float(position.get("initial_stop")) if position else None

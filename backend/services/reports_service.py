@@ -650,6 +650,26 @@ _SHARE_MATCHING_NOTE = (
 )
 
 
+_TAGS_COL_MM = 21
+
+
+def _tags_cell(tags, width: float):
+    """The Tags cell of the tax-year PDF: plain text when it fits the column, else a
+    paragraph that wraps inside it, breaking a tag longer than a line (ST-69,
+    BLG-BE-254, v9.23). `width` is the column's, in points."""
+    from xml.sax.saxutils import escape
+
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from reportlab.platypus import Paragraph
+
+    text = ", ".join(tags or [])
+    if stringWidth(text, "Helvetica", 7) <= width - 12:  # 6 pt padding each side
+        return text
+    return Paragraph(escape(text), ParagraphStyle(
+        "TaxTags", fontName="Helvetica", fontSize=7, leading=8.4, alignment=1, splitLongWords=1))
+
+
 def build_tax_year_pdf(report_data: dict) -> bytes:
     """
     Render a tax-year P&L report dict as a PDF document (bytes).
@@ -742,7 +762,6 @@ def build_tax_year_pdf(report_data: dict) -> bytes:
         ]
         rows = [headers]
         for t in trades:
-            tags = ", ".join(t.get("tags") or [])
             fx_in = f"{t['entry_fx_rate']:.4f}" if t.get("entry_fx_rate") else "—"
             fx_out = f"{t['exit_fx_rate']:.4f}" if t.get("exit_fx_rate") else "—"
             rows.append(
@@ -762,7 +781,7 @@ def build_tax_year_pdf(report_data: dict) -> bytes:
                     fx_in,
                     fx_out,
                     t["currency"],
-                    tags,
+                    _tags_cell(t.get("tags"), _TAGS_COL_MM * mm),
                 ]
             )
 
@@ -771,11 +790,12 @@ def build_tax_year_pdf(report_data: dict) -> bytes:
             16, 8, 20, 20, 10,   # ticker, mkt, entry_date, exit_date, days
             22, 22, 14,           # entry_price, exit_price, shares
             24, 26, 22, 14,       # cost, proceeds, pnl, pnl%
-            14, 14, 10, 21,       # fx_in, fx_out, ccy, tags
+            14, 14, 10, _TAGS_COL_MM,  # fx_in, fx_out, ccy, tags
         ]
         col_widths = [w * mm for w in col_widths]
 
-        trade_table = Table(rows, colWidths=col_widths, repeatRows=1)
+        # splitInRow: a row with very many tags may be taller than a page.
+        trade_table = Table(rows, colWidths=col_widths, repeatRows=1, splitInRow=1)
         pnl_col_idx = 10  # "P&L GBP" column (0-indexed)
         cell_style = [
             ("BACKGROUND", (0, 0), (-1, 0), _DARK),

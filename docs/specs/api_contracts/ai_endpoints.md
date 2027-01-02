@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical (Class 1)
 **Status:** Canonical
-**Version:** 1.56
-**Last Updated:** 2027-01-01 (ST-74, EPIC-05, v9.23, BLG-AI-56 — a stop in grace is said to be held by rule, not "not recalculated since entry"); prior — 2027-01-01 (ST-72, EPIC-05, v9.23, BLG-AI-55 — §13.2 trading-change check catches plain advice after an opening, a recommendation or "should be"); prior — 2026-12-30 (ST-79, EPIC-06, v9.22, BLG-AI-51 — chat states stop breaches and the gap to the stop; `stop_breach` note); prior history retained — see prior entries in version control
+**Version:** 1.57
+**Last Updated:** 2027-01-02 (ST-70, EPIC-04, v9.23, BLG-BE-260 — the monthly P&L summary uses the fail-safe sampling wrapper); prior — 2027-01-01 (ST-74, EPIC-05, v9.23, BLG-AI-56 — a stop in grace is said to be held by rule, not "not recalculated since entry"); prior — 2027-01-01 (ST-72, EPIC-05, v9.23, BLG-AI-55 — §13.2 trading-change check catches plain advice after an opening, a recommendation or "should be"); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ---
@@ -983,7 +983,7 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 
 **Purpose:** lets `scripts/run_ai_output_boundary_sample_audit.py` draw a genuine, non-illustrative sample of real AI-generated output text for §13.2 boundary-language auditing (`claude/strategy/strategy_rules.md`), rather than the hand-authored illustrative examples used for the Q3 2026 audit (`BLG-GOV-178`, `docs/ops/ai_output_boundary_sample_audit_20260910.md`).
 
-**Mechanism:** `backend/services/ai_output_sampling_service.py::maybe_sample_output(feature, output_text, model_version)` is reached immediately after every successful generation call across all 6 AI endpoints. Five go through the fail-safe wrapper `backend/utils/ai_sampling.py::sample_ai_output()` (v9.11); the monthly P&L narrative does not (see Failure isolation):
+**Mechanism:** `backend/services/ai_output_sampling_service.py::maybe_sample_output(feature, output_text, model_version)` is reached immediately after every successful generation call across all 6 AI endpoints, each through the fail-safe wrapper `backend/utils/ai_sampling.py::sample_ai_output()` (v9.11; the monthly P&L narrative from v9.23):
 
 | Feature | Call site |
 |---------|-----------|
@@ -992,9 +992,9 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 | `POST /ai/chat` | `ai_service.py::ai_chat()` |
 | `POST /trades/{id}/debrief` (`focus_area_text` only — `summary_text` is template-built, not AI-generated) | `debrief_service.py::generate_trade_debrief()` |
 | `POST /trade-plans/generate-plan` (`setup_thesis`/`entry_rationale`/`early_exit_conditions`) | `gemini_service.py::generate_full_plan()` |
-| `POST /reports/monthly-pnl/narrative` (calls `maybe_sample_output()` directly) | `monthly_pnl_narrative_service.py` |
+| `POST /reports/monthly-pnl/narrative` | `monthly_pnl_narrative_service.py` |
 
-**Failure isolation (ST-03, BLG-BE-151, v9.11):** sampling must never change an AI endpoint's response. **Exception:** `POST /reports/monthly-pnl/narrative` imports and calls `maybe_sample_output()` itself, before the summary is stored, so a failed import would fail that request. The other five call sites do not import the sampling service themselves; `sample_ai_output()` imports it inside its own guard, and any failure (at import or inside the hook) is logged at WARNING with `exc_info` and returns `False`. Before v9.11 the import sat inside each endpoint's own `try`, so the PR #1921 import defect replaced good generated responses with the endpoint's generic fallback message, with nothing logged. `POST /ai/daily-briefing` and `POST /ai/chat` now also log the underlying exception (ERROR, `exc_info`) whenever they return their fallback message. Asserted for those five endpoints by `tests/test_ai_sampling_failsafe.py`.
+**Failure isolation (ST-03, BLG-BE-151, v9.11):** sampling must never change an AI endpoint's response. The call sites do not import the sampling service themselves; `sample_ai_output()` imports it inside its own guard, and any failure (at import or inside the hook) is logged at WARNING with `exc_info` and returns `False`. Before v9.11 the import sat inside each endpoint's own `try`, so the PR #1921 import defect replaced good generated responses with the endpoint's generic fallback message, with nothing logged. `POST /ai/daily-briefing` and `POST /ai/chat` now also log the underlying exception (ERROR, `exc_info`) whenever they return their fallback message. Asserted for all six endpoints by `tests/test_ai_sampling_failsafe.py`.
 
 **Gating (AC 1–2):** default **off** — sampling only happens when `AI_OUTPUT_SAMPLING_ENABLED` is explicitly truthy. Even when enabled, only a bounded fraction (`AI_OUTPUT_SAMPLING_RATE`, default `0.1` = 10%, clamped to `[0, 1]`) of calls are actually written — this is not full-content logging of every response.
 
@@ -1023,6 +1023,7 @@ Not a new endpoint — this is internal instrumentation, not part of this contra
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.57 | 2027-01-02 | ST-70 (EPIC-04, v9.23, BLG-BE-260): §AI Output Boundary-Language Sampling Hook: the monthly P&L summary goes through `sample_ai_output()` like the other five, so a sampling fault cannot fail it. No shape change. |
 | 1.56 | 2027-01-01 | ST-74 (EPIC-05, v9.23, BLG-AI-56; ruling `DEL-20270101-02`): a stop with no recalculation time in grace reads "initial stop, held during the grace period (Day 3 of 10)" in the briefing and chat context and in the `stop_time` note, and an answer that says so gets no note. After grace the wording is unchanged. Briefing and chat prompts v1.6 → v1.7. No schema change. |
 | 1.55 | 2027-01-01 | ST-72 (EPIC-05, v9.23, BLG-AI-55; ruling `DEL-20270101-01`): the §13.2 trading-change check also fails plain advice after "Please", an introductory phrase or a ticker label, a recommended wider, tighter or smaller stop or size, and "your stop should be higher". Negated changes, the app's own actions and comparisons of fact still pass; "higher than your entry" fails when an instruction or purpose follows ("so raise your stop"), and every "should be lower" fails, as before v1.55. Applies to every AI text the check covers. No schema or prompt change. |
 | 1.54 | 2026-12-30 | ST-79 (EPIC-06, v9.22, BLG-AI-51; wording ruled in `DEL-20261230-02`): the chat's position lines gain the briefing's stop-breach flag, from one shared function, and the computed gap between price and stop. New note kind `stop_breach` in `response_notes` when an answer about a breached position does not say so. The flag is left out of both while a split is unconfirmed. `CHAT_PROMPT_VERSION` v1.5 → v1.6; `BRIEFING_PROMPT_VERSION` v1.5 → v1.6 (the in-grace flag now says the stop is not enforced). `openapi.yaml` gains the kind. |

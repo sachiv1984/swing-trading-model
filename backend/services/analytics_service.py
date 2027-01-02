@@ -20,14 +20,15 @@ Key field mappings (snake_case → camelCase after frontend conversion):
 
 from utils.fx_split import us_split_totals
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional
 import math
 import statistics
 
 
 def _period_to_since_date(period: str) -> Optional[date]:
-    today = date.today()
+    # UTC, as the weekly digest and the Performance page (ST-61, BLG-BE-239, v9.23).
+    today = datetime.now(timezone.utc).date()
     period_map = {
         "all_time":     None,
         "last_7_days":  today - timedelta(days=7),

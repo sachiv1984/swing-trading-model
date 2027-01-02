@@ -32,6 +32,7 @@ import ErrorSummary, { FieldError, fieldErrorProps } from "../components/ui/Erro
 // ST-05 (BLG-FE-342, v9.20; trade_plan.md §Validation and Error Summary).
 const TICKER_FIELD_ID = "trade-plan-ticker";
 const ABANDON_REASON_ID = "trade-plan-abandon-reason";
+const ABANDON_FAILED = "The plan was not abandoned. Reload the page and try again.";
 const SAVE_FAILED = "The plan was not saved. Try again in a moment.";
 // apiFetch resolves on any HTTP status; a refusal must not read as a save.
 const jsonOrThrow = (r) => {
@@ -762,6 +763,8 @@ export default function TradePlan() {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
       queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
       if (res?.data?.id === id) setUpdatedPlan(res.data);
+      // The plan may have closed while this form was open.
+      if (res?.data?.status) setForm((prev) => ({ ...prev, status: res.data.status }));
       hasUnsavedAiChanges.current = false;
       setSaveError(null);
       setSaved(true);
@@ -778,7 +781,7 @@ export default function TradePlan() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "abandoned", abandonment_reason: reason }),
-      }).then((r) => r.json()),
+      }).then(jsonOrThrow),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["tradePlans"] });
       queryClient.invalidateQueries({ queryKey: ["gracePeriodAlerts"] }); // ST-30: plan line in the grace view
@@ -863,6 +866,9 @@ export default function TradePlan() {
     if (targetId && !preEntrySnapshot && hasPlannedShares(form.planned_quantity)) {
       delete payload.pre_entry_validation_snapshot;
     }
+    // ST-59: a status the user did not change is not sent, so a plan that closed while
+    // this form was open still saves its other fields.
+    if (targetId && payload.status === savedPlan?.status) delete payload.status;
     if (targetId) {
       updateMutation.mutate({ id: targetId, data: payload });
     } else {
@@ -873,6 +879,8 @@ export default function TradePlan() {
   const isPending = createMutation.isPending || updateMutation.isPending;
   // Derive abandonment state from the fetched plan OR form state (onSuccess removed in RQ v5)
   const isAbandoned = existingPlan?.status === "abandoned" || form.status === "abandoned";
+  // closed and abandoned are final (ST-59, BLG-BE-214, v9.23): no status control changes them.
+  const isStatusFinal = isAbandoned || savedPlan?.status === "closed";
   const abandonReasonValid = abandonReason.trim().length >= 10;
   const tickerError = saveAttempted && !(form.ticker || "").trim() ? "Enter a ticker to save the plan." : null;
   const planErrors = tickerError ? [{ fieldId: TICKER_FIELD_ID, message: tickerError }] : [];
@@ -923,12 +931,12 @@ export default function TradePlan() {
                 Start Trade from Plan
               </Button>
             )}
-            {editId && !isAbandoned && (
+            {editId && !isStatusFinal && (
               <Button
                 ref={abandonTriggerRef}
                 variant="outline"
                 size="sm"
-                onClick={() => setShowAbandonModal(true)}
+                onClick={() => { abandonMutation.reset(); setShowAbandonModal(true); }}
                 className="border-amber-500/50 text-app-warning hover:bg-amber-500/10 hover:text-amber-800 dark:hover:text-amber-300"
               >
                 <AlertTriangle className="w-4 h-4 mr-1" />
@@ -1049,7 +1057,7 @@ export default function TradePlan() {
               className="w-full px-3 py-2 text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-app-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
               value={form.status}
               onChange={set("status")}
-              disabled={isAbandoned}
+              disabled={isStatusFinal}
             >
               {STATUSES.map((s) => (
                 <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>
@@ -1577,6 +1585,9 @@ export default function TradePlan() {
               onBlur={() => setAbandonReasonTouched(true)}
             />
             <FieldError fieldId={ABANDON_REASON_ID} message={abandonReasonError} className="mt-0" />
+            {abandonMutation.isError && (
+              <p role="alert" data-testid="abandon-error" className="text-sm text-app-negative">{ABANDON_FAILED}</p>
+            )}
           </div>
           <div className="flex gap-3 justify-end">
             <Button

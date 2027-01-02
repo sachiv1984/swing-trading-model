@@ -497,6 +497,7 @@ class TestTickerUniverseEndpoints(unittest.TestCase):
         body = _ok(CLIENT.get("/ticker-universe"))
         assert isinstance(body["data"], list)
 
+    @patch("routers.ticker_universe.get_saved_ticker", new=lambda *_: None)
     @patch("routers.ticker_universe._validate_ticker_yfinance", return_value=None)
     @patch("routers.ticker_universe.add_ticker",
            return_value={"ticker": "TSLA", "market": "US", "active": True})

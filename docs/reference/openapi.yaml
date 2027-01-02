@@ -2,7 +2,11 @@ openapi: 3.0.3
 
 info:
   title: Momentum Trading Assistant API
-  version: 3.77.0
+  version: 3.79.0
+  # v3.79.0 (2027-01-02, EPIC-04, v9.23): GET /health gains startup_schema (ST-67); POST /ticker-universe documents 422
+  # and gains 503, Yahoo Finance did not answer (ST-65). No new path.
+  # v3.78.0 (2027-01-02, EPIC-04, v9.23): GET /research/{ticker} gains earnings.data_status and sector.data_source (ST-63,
+  # ST-64); PUT /trade-plans/{id} documents 400 for a status change on a closed or abandoned plan (ST-59). No new path.
   # v3.77.0 (2026-12-30, ST-81, EPIC-06, v9.22, BLG-AI-53): POST /trade-plans/generate-plan gains withheld_fields; a withheld
   # section is null. No new path.
   # v3.76.0 (2026-12-30, ST-79, EPIC-06, v9.22, BLG-AI-51): AiAppNotes kind gains stop_breach (POST /ai/chat). No new path.
@@ -5664,6 +5668,8 @@ paths:
       description: |
         Adds a ticker. Re-activates soft-deleted tickers on conflict.
         Returns 400 if market is not UK or US, or ticker is blank.
+        v9.23 ST-65 (BLG-BE-259): a blank sector or industry keeps the saved value, or is looked up on
+        Yahoo Finance when none is saved. Only a ticker not yet saved is checked on Yahoo Finance.
       requestBody:
         required: true
         content:
@@ -5697,6 +5703,10 @@ paths:
                       created_at: { type: string, format: date-time }
         "400":
           description: Invalid ticker or market
+        "422":
+          description: Yahoo Finance does not list the ticker
+        "503":
+          description: Yahoo Finance did not answer, so the ticker was not checked or added
   /ticker-universe/{ticker}:
     delete:
       tags:
@@ -6062,6 +6072,13 @@ paths:
       responses:
         "200":
           description: Updated trade plan
+        "400":
+          description: >-
+            Invalid update, including a status change on a plan that is closed or abandoned (both are
+            final; re-sending the stored status is allowed), abandoning without abandonment_reason or while
+            the position is open, and status active with no position_id
+        "404":
+          description: Not found
     delete:
       summary: Delete trade plan
       description: |
@@ -6232,8 +6249,8 @@ paths:
       summary: Bulk-archive (abandon) trade plans
       description: |
         Abandons each selected trade plan, reusing the existing single-plan abandonment
-        transition (§8). Plans with status='active' are excluded and reported in `failed`
-        with reason 'active_status_excluded'.
+        transition (§8). Plans with status='active' or 'closed' are excluded and reported in
+        `failed` with reason 'active_status_excluded' or 'closed_status_excluded'.
         Canonical contract: docs/specs/api_contracts/trade_plan_endpoints.md v0.7 §PUT /trade-plans/bulk-archive
       requestBody:
         required: true
@@ -6411,11 +6428,28 @@ paths:
                     properties:
                       ticker: { type: string }
                       market: { type: string }
-                      signal: { type: object, nullable: true }
+                      signal:
+                        type: object
+                        nullable: true
+                        properties:
+                          atr: { type: number, nullable: true, description: "14-day ATR in the ticker's own currency" }
                       regime: { type: object, nullable: true }
-                      sector: { type: object }
+                      sector:
+                        type: object
+                        properties:
+                          sector: { type: string, nullable: true }
+                          industry: { type: string, nullable: true }
+                          data_source: { type: string, nullable: true, enum: [yahoo_finance, yahoo_search, null] }
                       screener: { type: object, nullable: true }
-                      earnings: { type: object, nullable: true }
+                      earnings:
+                        type: object
+                        nullable: true
+                        properties:
+                          next_earnings_date: { type: string, format: date, nullable: true }
+                          days_until_earnings: { type: integer, nullable: true }
+                          fiscal_quarter: { type: string, nullable: true }
+                          data_source: { type: string, nullable: true, enum: [alpha_vantage, yahoo_finance, null] }
+                          data_status: { type: string, enum: [ok, unavailable], description: "unavailable: the lookup failed, so the date is unknown" }
         "404":
           description: Ticker not found — Yahoo Finance returned no result for the given ticker symbol
           content:
@@ -8251,6 +8285,28 @@ components:
             v9.20 ST-27 (BLG-BE-185): failed red_flag_events writes (Trade Plan
             pre_entry_override and checklist_skipped, Trade Entry pre_entry_override)
             since process start. In memory; resets on restart. Each is also logged at WARNING.
+        startup_schema:
+          type: object
+          description: >-
+            v9.23 ST-67 (BLG-BE-249): outcome of each schema step this process ran at startup.
+            Does not change the overall status.
+          required: [status, steps]
+          properties:
+            status:
+              type: string
+              enum: [ok, failed, not_run]
+            steps:
+              type: object
+              additionalProperties:
+                type: object
+                required: [status, error]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok, failed]
+                  error:
+                    type: string
+                    nullable: true
 
     DatabaseSizeResponse:
       type: object

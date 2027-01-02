@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.0.0
-**Last Updated:** 2026-05-22
+**Version:** 1.0.1
+**Last Updated:** 2027-01-02 (ST-63, EPIC-04, v9.23, BLG-BE-233 — a failed earnings lookup has its own `detail`); prior — 2026-05-22; prior history retained — see prior entries in version control
 **Shipped:** v3.8 — ST-02, EPIC-01, cycle 2026-05-19__release-v3.8
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -156,7 +156,7 @@ Five rules are always evaluated and always returned, in this order:
 
 **sector_concentration** — checks projected sector allocation post-entry against the 30% advisory limit (strategy_rules.md §4.2.2). Status `warn` if projected allocation ≥ 30%. Status `skipped` if sector data or live price unavailable.
 
-**earnings_proximity** — US tickers only. Checks whether earnings are within 5 days (strategy_rules.md §4.2.3). Status `warn` if within window. Status `skipped` for UK tickers or when earnings data unavailable.
+**earnings_proximity** — US tickers only. Checks whether earnings are within 5 days (strategy_rules.md §4.2.3). Status `warn` if within window. Status `skipped` for UK tickers or when the earnings date is not known. *(v1.0.1)* The `detail` tells the two apart: "Earnings lookup failed; try again" when the lookup failed, "Earnings date not available" when no date is set.
 
 **sizing_validity** — checks stop distance validity (entry_price > stop_price > 0). Status `fail` if stop distance ≤ 0 or if either price ≤ 0. Status `skipped` if `entry_price` or `stop_price` not supplied.
 
@@ -169,7 +169,7 @@ A `skipped` status means the data required for the check was unavailable or the 
 | `regime_gate` | Regime service unavailable |
 | `cash_constraint` | Live price unavailable or portfolio not found |
 | `sector_concentration` | Sector data or live price unavailable, or portfolio value is zero |
-| `earnings_proximity` | UK ticker; or earnings data service unavailable |
+| `earnings_proximity` | UK ticker; no earnings date set; or the earnings lookup failed |
 | `sizing_validity` | `entry_price` or `stop_price` not supplied |
 
 ### Override Acknowledgement

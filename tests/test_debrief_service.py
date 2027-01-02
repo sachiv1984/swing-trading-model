@@ -517,7 +517,7 @@ class TestPromptIncludesTrailingStopContext:
         # derived R reaches the persisted debrief's compliance outcome.
         mock_get_position.assert_called_once_with("pos-ex1")
         assert mock_audit.call_args.kwargs["compliance_check_result"] == "pass"
-        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.4"
+        assert mock_audit.call_args.kwargs["prompt_version"] == "v1.5"
 
 
 # ─── ST-22 (BLG-BE-226, v9.19) — R achieved and the R target on one basis ──
@@ -931,8 +931,8 @@ class TestPromptLabelsEveryFigure:
     def test_prompt_version_bumped_and_number_check_unchanged(self):
         from services import debrief_service
         c = _capture_prompt(_DELL_TRADE, [dict(_DELL_PLAN)], _DELL_POSITION)
-        assert debrief_service.PROMPT_VERSION == "v1.4"
-        assert c["audit"].call_args.kwargs["prompt_version"] == "v1.4"
+        assert debrief_service.PROMPT_VERSION == "v1.5"
+        assert c["audit"].call_args.kwargs["prompt_version"] == "v1.5"
         # Condition 2 unchanged: a figure the prompt does not give still fails,
         # and the note's "$24" still passes only as the note marks it.
         source = {"exit_price": 540.5, "pnl": 0.29, "stop_at_exit": 548.5}

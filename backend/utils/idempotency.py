@@ -11,7 +11,10 @@ absent.
 Pattern documented in
 docs/specs/api_contracts/backend_engineering_patterns.md §12.
 """
+import logging
 from typing import Any, Callable, Dict, Optional
+
+logger = logging.getLogger(__name__)
 
 
 def replay_or_create(
@@ -29,21 +32,25 @@ def replay_or_create(
     response body verbatim instead of re-running `create_fn()` (dedup — no
     duplicate resource is created on a retried request). Otherwise runs
     `create_fn()`, stores the result keyed by idempotency_key, and returns it.
+    The key is claimed before `create_fn()` runs (ST-62, BLG-BE-244, v9.23), so an
+    overlapping request with the same key waits and gets the same response.
     """
     if not idempotency_key:
         return create_fn()
 
-    from database import (
-        ensure_idempotency_keys_table,
-        get_idempotency_record,
-        create_idempotency_record,
-    )
+    from database import claim_idempotency_key, ensure_idempotency_keys_table
 
     ensure_idempotency_keys_table()
-    existing = get_idempotency_record(portfolio_id, endpoint, idempotency_key)
-    if existing is not None:
-        return existing
-
-    result = create_fn()
-    create_idempotency_record(portfolio_id, endpoint, idempotency_key, result)
+    result = None
+    try:
+        with claim_idempotency_key(portfolio_id, endpoint, idempotency_key) as claim:
+            if claim.response is not None:
+                return claim.response
+            result = create_fn()
+            claim.store(result)
+    except Exception:
+        if result is None:
+            raise
+        # The resource exists; only its key was not stored. Failing now would invite a retry.
+        logger.exception("Idempotency key not stored for %s", endpoint)
     return result

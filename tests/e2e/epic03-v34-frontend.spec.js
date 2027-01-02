@@ -350,6 +350,72 @@ test.describe('ST-10 — Trade plan status badges and abandonment UI', () => {
     await expect(page.getByRole('button', { name: /abandon plan/i })).toBeVisible({ timeout: 8000 });
   });
 
+  // v9.23 ST-59 (BLG-BE-214): closed is final, and a refused change says so.
+  async function openPlan(page, plan, onPut) {
+    await stubCommon(page);
+    await page.route(`${API}/trade-plans/by-position/**`, (r) =>
+      r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) })
+    );
+    await page.route(`${API}/trade-plans/plan-1`, (r) => (r.request().method() === 'PUT'
+      ? onPut(r)
+      : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: plan }) })));
+    await page.goto('/#/TradePlan?edit=plan-1&ticker=AAPL&market=US');
+  }
+
+  test('SC-E03-13b: a closed plan has no Abandon Plan button and its Status is locked', async ({ page }) => {
+    await openPlan(page, { ...PLANS[0], status: 'closed' });
+    const status = page.getByLabel('Status', { exact: true });
+    await expect(status).toHaveValue('closed', { timeout: 8000 });
+    await expect(status).toBeDisabled();
+    await expect(page.getByRole('button', { name: /abandon plan/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Update Plan' })).toBeVisible();
+  });
+
+  test('SC-E03-13c: a refused abandon keeps the dialog open and says so', async ({ page }) => {
+    await openPlan(page, PLANS[0], (r) => r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'This plan is closed; its status cannot change' }) }));
+    await page.getByRole('button', { name: /abandon plan/i }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('textbox').fill('Setup no longer valid');
+    await dialog.getByRole('button', { name: 'Abandon Plan' }).click();
+    await expect(dialog.getByRole('alert')).toHaveText('The plan was not abandoned. Reload the page and try again.');
+    await expect(dialog.getByRole('textbox')).toHaveValue('Setup no longer valid');
+  });
+
+  test('SC-E03-13d: an update sends the status only when the user changed it', async ({ page }) => {
+    const sent = [];
+    await openPlan(page, PLANS[0], (r) => {
+      sent.push(r.request().postDataJSON());
+      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { ...PLANS[0], ...sent.at(-1) } }) });
+    });
+    const update = page.getByRole('button', { name: 'Update Plan' });
+    await expect(page.getByLabel('Status', { exact: true })).toHaveValue('draft', { timeout: 8000 });
+    await update.click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).not.toHaveProperty('status');
+    await page.getByLabel('Status', { exact: true }).selectOption('closed');
+    await update.click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1].status).toBe('closed');
+  });
+
+  test('SC-E03-13e: a plan that closed while its form was open can be saved more than once', async ({ page }) => {
+    const sent = [];
+    await openPlan(page, { ...PLANS[0], status: 'active' }, (r) => {
+      sent.push(r.request().postDataJSON());
+      const refused = sent.at(-1).status && sent.at(-1).status !== 'closed';
+      return r.fulfill({ status: refused ? 400 : 200, contentType: 'application/json', body: JSON.stringify({ data: { ...PLANS[0], status: 'closed' } }) });
+    });
+    const status = page.getByLabel('Status', { exact: true });
+    await expect(status).toHaveValue('active', { timeout: 8000 });
+    await page.getByRole('button', { name: 'Update Plan' }).click();
+    await expect(status).toHaveValue('closed');
+    await expect(status).toBeDisabled();
+    await page.getByRole('button', { name: 'Update Plan' }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    await expect(page.getByTestId('trade-plan-save-error')).toHaveCount(0);
+    expect(sent[1]).not.toHaveProperty('status');
+  });
+
   test('SC-E03-14: Abandon modal appears with reason field; an empty reason is refused with a message (ST-05, v9.20)', async ({ page }) => {
     await stubCommon(page);
     await page.route(`${API}/trade-plans/plan-1`, (r) =>

@@ -24,7 +24,7 @@ def _row(ticker, days_since_entry, state_entered_at):
         "state_entered_at": state_entered_at,
         "entry_date": date.today() - timedelta(days=days_since_entry),
         "entry_price": 100.0, "atr": 2.0, "initial_stop": 90.0,
-        "trade_plan_id": None, "setup_thesis": None, "entry_rationale": None, "stop_level": None, "r_target": None,
+        "trade_plan_id": None, "setup_thesis": None, "entry_rationale": None, "planned_stop_price": None, "plan_created_at": None, "r_target": None,
     }
 
 

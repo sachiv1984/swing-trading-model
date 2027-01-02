@@ -18,7 +18,9 @@ import os
 import sys
 import uuid
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -52,6 +54,11 @@ pytestmark = pytest.mark.skipif(not _db_available(), reason="needs a reachable P
 # Column types per data_model.md (positions.fx_rate DECIMAL(10,6);
 # trade_history.entry_fx_rate NUMERIC(10,4), money NUMERIC(12,2)).
 TABLES = """
+CREATE TABLE portfolios (id UUID PRIMARY KEY);
+CREATE TABLE portfolio_history (
+    portfolio_id UUID, snapshot_date DATE, total_value NUMERIC(12,2), cash_balance NUMERIC(12,2),
+    positions_value NUMERIC(12,2), total_pnl NUMERIC(12,2), position_count INTEGER
+);
 CREATE TABLE positions (
     id UUID PRIMARY KEY,
     initial_stop DECIMAL(10,4),
@@ -73,7 +80,7 @@ CREATE TABLE trade_history (
 );
 """
 
-PORTFOLIO = str(uuid.uuid4())
+PORTFOLIO, OTHER_PORTFOLIO, OTHER_TRADE = (str(uuid.uuid4()) for _ in range(3))
 POS = str(uuid.uuid4())
 LINKED, UNLINKED, NO_RATE = (str(uuid.uuid4()) for _ in range(3))
 RATE = 1.267893
@@ -89,6 +96,8 @@ def scratch():
         cur.execute(f"CREATE SCHEMA {name}")
         cur.execute(f"SET search_path TO {name}")
         cur.execute(TABLES)
+        cur.execute("INSERT INTO portfolios (id) VALUES (%s)", (PORTFOLIO,))
+        cur.execute("INSERT INTO portfolios (id) VALUES (%s)", (OTHER_PORTFOLIO,))
         cur.execute("INSERT INTO positions (id, fx_rate) VALUES (%s, %s)", (POS, RATE))
         row = ("US", "2026-11-01", "2026-11-20", 400, 125, 125, COST, COST, COST, 0, 0, 0, 0, 19, "Manual Exit", [])
         sql = ("INSERT INTO trade_history (id, portfolio_id, position_id, ticker, market, entry_date, exit_date, shares, "
@@ -98,6 +107,10 @@ def scratch():
         cur.execute(sql, (LINKED, PORTFOLIO, POS, *row, RATE, RATE))
         cur.execute(sql, (UNLINKED, PORTFOLIO, None, *row, RATE, RATE))
         cur.execute(sql, (NO_RATE, PORTFOLIO, None, *row, None, RATE))
+        # ST-60 (BLG-BE-242, v9.23): another portfolio's trade and snapshot.
+        cur.execute(sql, (OTHER_TRADE, OTHER_PORTFOLIO, None, *row, RATE, RATE))
+        for owner, value in ((PORTFOLIO, 1000), (OTHER_PORTFOLIO, 9000)):
+            cur.execute("INSERT INTO portfolio_history VALUES (%s, '2026-10-30', %s, 0, 0, 0, 0)", (owner, value))
     conn = _connect()
     with conn.cursor() as cur:
         cur.execute(f"SET search_path TO {name}")
@@ -141,3 +154,24 @@ def test_trades_read_carries_the_positions_rate(scratch):
 
     database.get_db = _db
     _check(database.get_trade_history_with_stops(PORTFOLIO))
+
+
+def test_the_analytics_reads_leave_out_another_portfolio(scratch):
+    """ST-60 (BLG-BE-242, v9.23): the trades behind GET /analytics/* are those of GET /trades."""
+    database, conn = scratch
+
+    @contextmanager
+    def _db():
+        yield conn
+
+    with patch.object(database, "get_db", _db):
+        listed = {str(t["id"]) for t in database.get_trade_history(PORTFOLIO)}
+        assert listed == {LINKED, UNLINKED, NO_RATE}
+        assert {str(r["id"]) for r in database.get_trade_history_for_analytics_metrics()} == listed
+        for since in (None, date(2026, 1, 1)):
+            assert {t["id"] for t in database.get_trades_for_charts(since)} == listed
+            with conn.cursor() as cur:
+                assert {t["id"] for t in database._build_trades_for_charts_no_join(cur, since)} == listed
+        assert database.get_compliance_core_counts()["total_trades"] == 3
+        assert [float(r["portfolio_value_at_entry"]) for r in database.get_position_size_entry_ratios()] == [1000] * 3
+        assert [float(r["total_value"]) for r in database.get_portfolio_history_for_analytics()] == [1000]

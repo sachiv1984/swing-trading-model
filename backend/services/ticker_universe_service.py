@@ -7,9 +7,15 @@ Supports UK (.L suffix) and US tickers.
 import csv
 import logging
 import os
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from typing import Dict, List, Optional
 from database import get_db
 from db_rls import enable_rls
+from services.sector_service import get_sector_and_industry, shared_sector_name
+from utils import yahoo_search
+from utils.pricing import market_symbol
+
+LOOKUP_TIMEOUT_SECONDS = 5.0
 
 _log = logging.getLogger(__name__)
 
@@ -131,14 +137,14 @@ DEFAULT_TICKERS = [
     {"ticker": "AAPL", "market": "US", "sector": "Technology", "industry": "Consumer Electronics"},
     {"ticker": "MSFT", "market": "US", "sector": "Technology", "industry": "Software"},
     {"ticker": "NVDA", "market": "US", "sector": "Technology", "industry": "Semiconductors"},
-    {"ticker": "AMZN", "market": "US", "sector": "Consumer Discretionary", "industry": "Internet Retail"},
+    {"ticker": "AMZN", "market": "US", "sector": "Consumer Cyclical", "industry": "Internet Retail"},
     {"ticker": "GOOGL", "market": "US", "sector": "Communication Services", "industry": "Internet Content"},
     # UK tickers
-    {"ticker": "HSBA.L", "market": "UK", "sector": "Financials", "industry": "Banks"},
+    {"ticker": "HSBA.L", "market": "UK", "sector": "Financial Services", "industry": "Banks"},
     {"ticker": "BP.L", "market": "UK", "sector": "Energy", "industry": "Oil & Gas"},
     {"ticker": "SHEL.L", "market": "UK", "sector": "Energy", "industry": "Oil & Gas"},
     {"ticker": "AZN.L", "market": "UK", "sector": "Healthcare", "industry": "Pharmaceuticals"},
-    {"ticker": "ULVR.L", "market": "UK", "sector": "Consumer Staples", "industry": "Household Products"},
+    {"ticker": "ULVR.L", "market": "UK", "sector": "Consumer Defensive", "industry": "Household Products"},
 ]
 
 
@@ -213,13 +219,55 @@ def get_all_tickers(market: Optional[str] = None, active_only: bool = True) -> L
             return [dict(r) for r in cur.fetchall()]
 
 
+def get_saved_ticker(ticker: str, market: str) -> Optional[dict]:
+    """The stored row for a ticker, active or not, or None. A UK row saved without `.L`
+    (possible before v9.23) is matched by the ticker as it was saved."""
+    typed = ticker.strip().upper()
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT ticker, sector, industry FROM ticker_universe "
+                "WHERE (ticker = %s AND market = %s) OR ticker = %s ORDER BY ticker = %s DESC LIMIT 1",
+                (typed, market, market_symbol(typed, market), typed),
+            )
+            row = cur.fetchone()
+            return dict(row) if row else None
+
+
+def _look_up(ticker: str, market: str) -> tuple:
+    """(sector, industry, company name) from Yahoo Finance; None for each one not found.
+    Company info gets at most LOOKUP_TIMEOUT_SECONDS, so a stalled request does not hold
+    the page; search then gives the classification, and the next startup the name."""
+    executor = ThreadPoolExecutor(max_workers=1)
+    try:
+        return executor.submit(
+            lambda: (*get_sector_and_industry(ticker, market), _yfinance_company_name(ticker))
+        ).result(timeout=LOOKUP_TIMEOUT_SECONDS)
+    except FutureTimeout:
+        return (*yahoo_search.classification(ticker), None)
+    finally:
+        executor.shutdown(wait=False)
+
+
 def add_ticker(ticker: str, market: str, sector: Optional[str] = None, industry: Optional[str] = None) -> dict:
+    """Add a ticker, or switch a saved one back on. A typed sector or industry is saved; a
+    blank one keeps the saved value, or is looked up on Yahoo Finance when there is none
+    (ST-65, BLG-BE-259, v9.23). When nothing is found the ticker is added without it."""
     if not ticker or not ticker.strip():
         raise ValueError("ticker must not be empty")
     if market not in VALID_MARKETS:
         raise ValueError(f"market must be one of: {', '.join(sorted(VALID_MARKETS))}")
-    ticker = ticker.strip().upper()
-    company_name = _load_company_names().get(ticker) or _yfinance_company_name(ticker)
+    saved = get_saved_ticker(ticker, market)
+    # A new London listing is stored with `.L`.
+    ticker = saved["ticker"] if saved else market_symbol(ticker.strip().upper(), market)
+    sector = shared_sector_name(sector) or (saved and saved["sector"])
+    industry = (industry or "").strip() or (saved and saved["industry"])
+    company_name = _load_company_names().get(ticker)
+    if not sector or not industry or not (saved or company_name):
+        found_sector, found_industry, found_name = _look_up(ticker, market)
+        sector = sector or shared_sector_name(found_sector)
+        industry = industry or found_industry
+        company_name = company_name or found_name
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -228,7 +276,8 @@ def add_ticker(ticker: str, market: str, sector: Optional[str] = None, industry:
                 VALUES (%s, %s, TRUE, %s, %s, %s)
                 ON CONFLICT (ticker) DO UPDATE
                     SET active = TRUE, market = EXCLUDED.market,
-                        sector = EXCLUDED.sector, industry = EXCLUDED.industry,
+                        sector = COALESCE(EXCLUDED.sector, ticker_universe.sector),
+                        industry = COALESCE(EXCLUDED.industry, ticker_universe.industry),
                         company_name = COALESCE(EXCLUDED.company_name, ticker_universe.company_name)
                 RETURNING ticker, market, active, sector, industry, company_name, created_at
                 """,

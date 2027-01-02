@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.17.0
-**Last Updated:** 2026-12-29 (ST-46, EPIC-03, v9.22, BLG-BE-199 — `POST /portfolio/size` returns `INVALID_FX_RATE` for a US rate of zero or less); prior — 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /portfolio` live prices can be up to 30 seconds old); prior — 2026-12-29 (ST-75, EPIC-07, v9.21, BLG-SPEC-219 — `pnl_pct` is the native price change; wording only); prior history retained — see prior entries in version control
+**Version:** 2.17.1
+**Last Updated:** 2027-01-02 (ST-59 and ST-62, EPIC-04, v9.23 — a finished plan is not linked by an explicit `trade_plan_id`; overlapping requests with one key create one position); prior — 2026-12-29 (ST-46, EPIC-03, v9.22, BLG-BE-199 — `POST /portfolio/size` returns `INVALID_FX_RATE` for a US rate of zero or less); prior — 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /portfolio` live prices can be up to 30 seconds old); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -241,7 +241,7 @@ Response uses the standard success envelope from **conventions.md**.
 | Field | Type | Description |
 |-------|------|-------------|
 | `fx_rate_used` | number | ST-03 (EPIC-01, v8.0): the effective GBP/USD rate applied to this entry (user-provided `fx_rate` if supplied, else the live rate at entry time). `1.0` for UK tickers. Same value persisted to `positions.fx_rate`. Per `strategy_rules.md §4.1.5`'s auditability requirement — previously computed and persisted but not returned in this response. |
-| `trade_plan_linked` | boolean | ST-03 (BLG-BE-91, EPIC-02, v8.6): `true` if this position was linked to a trade plan at creation — either the explicit `trade_plan_id` supplied in the request, or the best-effort ticker/market auto-match (`BLG-BE-46`). `false` if no trade plan was linked (position created with no pre-trade plan behind it). Surfaces the previously-silent linkage outcome so the entry flow is not left to infer it; does not block position creation either way. |
+| `trade_plan_linked` | boolean | ST-03 (BLG-BE-91, EPIC-02, v8.6): `true` if this position was linked to a trade plan at creation — either the explicit `trade_plan_id` supplied in the request, or the best-effort ticker/market auto-match (`BLG-BE-46`). `false` if no trade plan was linked (position created with no pre-trade plan behind it, or *(ST-59, v9.23)* the `trade_plan_id` names a plan that is already `active`, `closed` or `abandoned`). Surfaces the previously-silent linkage outcome so the entry flow is not left to infer it; does not block position creation either way. |
 | `trade_plan_id` | string \| null | ST-03 (BLG-BE-91, EPIC-02, v8.6): UUID of the trade plan that was linked, or `null` when `trade_plan_linked` is `false`. |
 
 ### Validation rules & constraints
@@ -1162,3 +1162,4 @@ No parameters required.
 | Code | Condition |
 |------|-----------|
 | 500 | Database error (returns `{"status": "error", "error": "..."}`) |
+| 2.17.1 | 2027-01-02 | ST-59 (EPIC-04, v9.23, BLG-BE-214): `POST /portfolio/position` does not link an explicit `trade_plan_id` whose plan is `active`, `closed` or `abandoned` (`trade_plan_linked: false`). ST-62 (BLG-BE-244): overlapping requests with one `idempotency_key` create one position. |

@@ -71,7 +71,8 @@ router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
 def _period_to_since_date(period: str):
     """Convert period string to earliest exit_date cutoff. None = all_time."""
-    today = date.today()
+    # UTC, as the weekly digest and the Performance page (ST-61, BLG-BE-239, v9.23).
+    today = datetime.now(timezone.utc).date()
     period_map = {
         "all_time":     None,
         "last_7_days":  today - timedelta(days=7),

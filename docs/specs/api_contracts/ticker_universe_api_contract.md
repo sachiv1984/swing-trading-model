@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2 Canonical Specification
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-09-29 (ST-20, EPIC-05, v9.8, BLG-API-04 — added Idempotency subsections to POST /ticker-universe and DELETE /ticker-universe/{ticker}); prior — 2026-05-24
+**Version:** 1.4
+**Last Updated:** 2027-01-02 (ST-65, EPIC-04, v9.23, BLG-BE-259 — blank sector and industry are filled in; `503` when Yahoo does not answer; one set of sector names); prior — 2026-09-29 (ST-20, EPIC-05, v9.8, BLG-API-04 — added Idempotency subsections to POST /ticker-universe and DELETE /ticker-universe/{ticker}); prior — 2026-05-24; prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Implementation:** `backend/routers/ticker_universe.py`, `backend/services/ticker_universe_service.py`
 
@@ -77,10 +77,14 @@ Adds a ticker to the screener universe. Re-activates soft-deleted tickers on con
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `ticker` | string | YES | Exchange ticker symbol (e.g. `AAPL`, `HSBA.L`). Normalised to uppercase |
+| `ticker` | string | YES | Exchange ticker symbol (e.g. `AAPL`, `HSBA.L`). Normalised to uppercase. *(v1.4)* A UK ticker sent without `.L` is stored with it |
 | `market` | enum(`"UK"`, `"US"`) | YES | Market classification |
-| `sector` | string | NO | Sector classification |
-| `industry` | string | NO | Industry sub-classification |
+| `sector` | string | NO | Sector classification. Blank: see Blank fields. Stored under the app's name for it (Sector Names) |
+| `industry` | string | NO | Industry sub-classification. Blank: see Blank fields |
+
+**Blank fields** *(v1.4, ST-65, BLG-BE-259)*: a blank or missing `sector` or `industry` keeps the saved value. When none is saved it is looked up on Yahoo Finance. When nothing is found the ticker is added with the field `null`. A sent value always replaces the saved one.
+
+**Yahoo check** *(v1.4)*: only a ticker not yet saved is checked. Company info is asked first, for at most 5 seconds, then Yahoo's search, which works while company info is refused. A saved ticker, switched off or not, is not checked. The sector, industry and company name lookups share one 5-second limit; when it passes, search gives the sector and industry. A UK row saved without `.L` keeps its ticker when it is switched back on.
 
 ### Response (HTTP 201)
 
@@ -104,7 +108,8 @@ Adds a ticker to the screener universe. Re-activates soft-deleted tickers on con
 | HTTP status | Description |
 |------------|-------------|
 | 400 | Invalid `market` (must be `UK` or `US`) or blank `ticker` |
-| 422 | Ticker not found or not tradeable via Yahoo Finance live lookup; or lookup timed out (>5s) |
+| 422 | Yahoo Finance answered and does not list the ticker: "{TICKER} wasn't found on Yahoo Finance. Check the symbol and market." |
+| 503 | *(v1.4)* Yahoo Finance refused, timed out or could not be reached, so the ticker was not checked or added: "Yahoo Finance isn't responding, so {TICKER} couldn't be checked. Try again in a few minutes." |
 
 ---
 
@@ -140,6 +145,12 @@ Soft-deletes a ticker from the screener universe (sets `active=FALSE`). The tick
 
 ---
 
+## Sector Names
+
+*(v1.4, ST-65, BLG-BE-259)* The app uses Yahoo Finance's sector names: Basic Materials, Communication Services, Consumer Cyclical, Consumer Defensive, Energy, Financial Services, Healthcare, Industrials, Real Estate, Technology, Utilities. Other common names for these are stored as Yahoo's (`sector_service.py::shared_sector_name()`): Consumer Discretionary, Consumer Staples, Financials, Health Care, Information Technology and Materials, and the industries Aerospace & Defense (Industrials) and Cloud Computing Services (Technology), which older rows held as sectors. `GET /portfolio/sector-regime-trend` reads older snapshots under the same names. Any other typed name is kept as it is.
+
+---
+
 ## Known Deviations
 
 ### DEV-EPIC04-ST09-01 — createPageUrl map missing TickerUniverse entry at merge time (Resolved)
@@ -151,6 +162,14 @@ Soft-deletes a ticker from the screener universe (sets `active=FALSE`). The tick
 - **Target resolution release:** v3.8 (resolved in same release)
 - **Owner:** Head of UX & Design
 - **Backlog reference:** No separate item — fix was in pipeline and merged before delivery verification
+
+---
+
+## Changelog
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.4 | 2027-01-02 | ST-65 (EPIC-04, v9.23, BLG-BE-259): `POST /ticker-universe` fills in a blank sector and industry and never clears a saved one; a saved ticker is not checked on Yahoo; `503` when Yahoo does not answer, separate from `422`; one set of sector names. |
 
 ---
 

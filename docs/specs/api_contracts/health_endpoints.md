@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.14
-**Last Updated:** 2026-12-29 (ST-40, EPIC-03, v9.22, BLG-BE-258 — `POST /test/endpoints` skips checks that change data on the live app); prior — 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /health` reports `ai_journal` figures again); prior — 2026-12-23 (ST-13, EPIC-02, v9.21, BLG-OPS-239 — `GET /health/scheduler` reports stored runs, which survive a restart, and gains `status_source`); prior history retained — see prior entries in version control
+**Version:** 1.15
+**Last Updated:** 2027-01-02 (ST-67 and ST-68, EPIC-04, v9.23 — `GET /health` gains `startup_schema`; a failed AI journal query is logged); prior — 2026-12-29 (ST-40, EPIC-03, v9.22, BLG-BE-258 — `POST /test/endpoints` skips checks that change data on the live app); prior — 2026-12-29 (ST-38, EPIC-03, v9.22, BLG-BE-257 — `GET /health` reports `ai_journal` figures again); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -82,7 +82,13 @@ No parameters.
     "error_rate": 0.0,
     "p95_latency_ms": 1820
   },
-  "red_flag_write_failures": 0
+  "red_flag_write_failures": 0,
+  "startup_schema": {
+    "status": "ok",
+    "steps": {
+      "ensure_alerts_tables": { "status": "ok", "error": null }
+    }
+  }
 }
 ```
 
@@ -93,8 +99,9 @@ No parameters.
 - `last_market_status_check`: ISO 8601 timestamp of the most recent market status check, or `null` if none has run since startup.
 - `last_alert_evaluation`: ISO 8601 timestamp of the most recent alert evaluation run, or `null` if none has run since startup.
 - `external_apis`: object keyed by external API name (currently `alpaca`, `yahoo_finance`). Each value is `{ last_successful_call: ISO-8601|null, error_rate: float (0–1, over a rolling window of the last 100 calls), p95_latency_ms: int|null }`. An API with no recorded calls since process start reports `last_successful_call: null`, `error_rate: 0.0`, `p95_latency_ms: null`. (ST-08, BLG-OPS-related)
-- `ai_journal`: `{ usage_rate: float (AI summaries produced per day, 7-day window), error_rate: float (0–1, 24h window), p95_latency_ms: int|null }`. If no AI journal activity has occurred in the last 7 days (usage) or 24 hours (errors), or the underlying query fails, returns `{ "status": "unavailable" }` instead of the three metric fields. (ST-09) Before v1.13 the section was `unavailable` even with activity, because the query result was read wrongly.
+- `ai_journal`: `{ usage_rate: float (AI summaries produced per day, 7-day window), error_rate: float (0–1, 24h window), p95_latency_ms: int|null }`. If no AI journal activity has occurred in the last 7 days (usage) or 24 hours (errors), or the underlying query fails, returns `{ "status": "unavailable" }` instead of the three metric fields. (ST-09) A failed query is logged at WARNING *(v1.15)*. Before v1.13 the section was `unavailable` even with activity, because the query result was read wrongly.
 - `red_flag_write_failures`: integer, the number of `red_flag_events` writes that failed since process start (in memory; resets on restart or deploy, as `last_alert_evaluation` does). Counts the three non-blocking writers: the Trade Plan `pre_entry_override` and `checklist_skipped` events (`POST`/`PUT /trade-plans`) and the Trade Entry `pre_entry_override` event (`POST /portfolio/position`). Each failure is also logged at WARNING (logger `red_flag_events`) with the event type and ticker; the plan or position is saved regardless. Does not change `status`. *(v1.11, ST-27/BLG-BE-185)*
+- `startup_schema`: the schema steps this process ran when it started, in order. `steps` maps each step name to `{ status: "ok"|"failed", error: string|null }`; the top `status` is `failed` if any step failed, `not_run` (with empty `steps`) if none has run. A lock timeout is retried once. `error` is the error type, plus the first line of the database's message when a statement failed; a connection error shows its type only, because this endpoint needs no key. Does not change the overall `status`. *(v1.15, ST-67/BLG-BE-249)*
 
 ### Status values
 
@@ -575,6 +582,7 @@ None — all known deviations resolved as of v1.1 (BLG-SPEC-D14, 2026-03-25).
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.15 | 2027-01-02 | ST-67 (EPIC-04, v9.23, BLG-BE-249): `GET /health` gains `startup_schema`, the outcome of each startup schema step. Additive. ST-68 (BLG-BE-253): a failed `ai_journal` query is logged. |
 | 1.14 | 2026-12-29 | ST-40 (BLG-BE-258, EPIC-03, v9.22): `POST /test/endpoints` does not run checks that change data on the live app: `summary.skipped`, result status `skipped` and `skip_reason`. Each check has expected status codes; `success_rate` leaves out skipped checks and can be `null`. |
 | 1.13 | 2026-12-29 | ST-38 (BLG-BE-257, EPIC-03, v9.22): `GET /health` `ai_journal` returns its three metric fields when there is AI journal activity; a fault made it always `unavailable`. No field changed. |
 | 1.12 | 2026-12-23 | ST-13 (BLG-OPS-239, EPIC-02, v9.21): `GET /health/scheduler` reports each job's stored last run (`nightly_job_runs`, DS-48), so it survives a restart. New `status_source`. `last_status` `degraded` documented (already returned). Authority: Infrastructure & Operations Owner; Head of Engineering. |

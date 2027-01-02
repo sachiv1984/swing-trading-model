@@ -15,8 +15,10 @@
  *   SC-TU-10: (v9.18 ST-08, BLG-FE-323) /settings/ticker-universe is a Settings detail page: parent link
  *             "Settings", Settings highlighted in the sidebar, no Ticker Universe sidebar entry;
  *             /TickerUniverse redirects there (replace), keeping its query string
+ *   SC-TU-11: (v9.23 ST-65, BLG-BE-259) a failed Reactivate or Deactivate shows a message under the row's
+ *             buttons, cleared by the next try; the add form shows the server's reason, and its blank-field hint
  *
- * Spec ref: docs/specs/frontend/pages/ticker_universe.md §10
+ * Spec ref: docs/specs/frontend/pages/ticker_universe.md §6, §8, §10
  * Infrastructure:
  * - Playwright page.route() network interception — no live backend required.
  * - ROUTING NOTE: App uses HashRouter — navigate via page.goto('/#/settings/ticker-universe') (v9.18 ST-08).
@@ -478,3 +480,51 @@ test.describe('SC-TU-COMP-01 — Company name column renders', () => {
     await expect(companyCell).toHaveText('British American Tobacco');
   });
 });
+
+// ---------------------------------------------------------------------------
+// SC-TU-11 — Failed actions show why (v9.23 ST-65, BLG-BE-259)
+// ---------------------------------------------------------------------------
+
+test.describe('SC-TU-11 — Failed actions show why', () => {
+  const envelope = (message) => ({ contentType: 'application/json', body: JSON.stringify({ status: 'error', message }) });
+
+  test.beforeEach(async ({ page }) => { await setup(page); });
+
+  test('SC-TU-11a: a failed Reactivate shows an error under the row, cleared by the next try', async ({ page }) => {
+    let fail = true;
+    await page.route(`${API}/ticker-universe`, (route) => (fail
+      ? route.fulfill({ status: 500, ...envelope('Internal server error') })
+      : route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ status: 'ok', data: TICKER_LIST[3] }) })));
+    await page.getByTestId('toggle-TSLA').click();
+    const error = page.getByTestId('ticker-row-TSLA').getByRole('alert');
+    await expect(error).toHaveText("Couldn't reactivate TSLA. Please try again.");
+    await expect(page.getByTestId('ticker-row-TSLA')).toContainText('Inactive');
+
+    fail = false;
+    await page.getByTestId('toggle-TSLA').click();
+    await expect(error).toHaveCount(0);
+  });
+
+  test('SC-TU-11b: a failed Deactivate shows an error under the row', async ({ page }) => {
+    await page.route(new RegExp(`${API}/ticker-universe/BATS`), (route) => route.fulfill({ status: 500, ...envelope('x') }));
+    await page.getByTestId('toggle-BATS.L').click();
+    await expect(page.getByTestId('ticker-row-BATS.L').getByRole('alert')).toHaveText("Couldn't deactivate BATS. Please try again.");
+  });
+
+  for (const [status, sent, shown] of [
+    [422, "ZZZZ wasn't found on Yahoo Finance. Check the symbol and market."],
+    [503, "Yahoo Finance isn't responding, so ZZZZ couldn't be checked. Try again in a few minutes."],
+    [500, 'Internal server error', 'Failed to add ticker — please try again'],
+  ]) {
+    test(`SC-TU-11c: the add form shows the reason for a ${status}`, async ({ page }) => {
+      await page.route(`${API}/ticker-universe`, (route) => route.fulfill({ status, ...envelope(sent) }));
+      await page.getByTestId('add-ticker-btn').click();
+      const form = page.getByTestId('add-ticker-form');
+      await expect(form).toContainText('Leave blank to fill in from Yahoo Finance.');
+      await form.getByLabel('Ticker symbol').fill('ZZZZ');
+      await form.getByRole('button', { name: 'Add Ticker' }).click();
+      await expect(form).toContainText(shown || sent);
+    });
+  }
+});
+

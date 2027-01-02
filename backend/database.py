@@ -2083,7 +2083,13 @@ def update_trade_plan(trade_plan_id: str, portfolio_id: str, data: dict, audit_s
             values.append(v)
     set_clauses.append("updated_at = NOW()")
     values.extend([trade_plan_id, portfolio_id])
-    sql = f"UPDATE trade_plans SET {', '.join(set_clauses)} WHERE id=%s AND portfolio_id=%s RETURNING *"
+    # ST-59 (BLG-BE-214, v9.23): closed and abandoned are final. The condition is in the
+    # write, so a status change that loses a race to either one changes nothing.
+    still_open = ""
+    if "status" in fields:
+        still_open = " AND (status NOT IN ('closed', 'abandoned') OR status = %s)"
+        values.append(fields["status"])
+    sql = f"UPDATE trade_plans SET {', '.join(set_clauses)} WHERE id=%s AND portfolio_id=%s{still_open} RETURNING *"
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(sql, values)
@@ -2141,6 +2147,29 @@ def get_trade_plans_by_position(position_id: str, portfolio_id: str) -> list:
             return [dict(r) for r in cur.fetchall()]
 
 
+def get_trade_plan_price_edit_dates(trade_plan_id: str) -> Dict:
+    """{field: time of its last logged edit} for a plan's entry and stop prices
+    (ST-55, BLG-BE-262, v9.23). Edits are logged once the plan is linked to a position,
+    which is when a split can follow. Empty when there are none or the log cannot be
+    read: the plan's creation date is used then."""
+    try:
+        ensure_trade_plan_audit_log_table()
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT field, MAX(changed_at) AS changed_at FROM trade_plan_audit_log
+                    WHERE trade_plan_id = %s AND field IN ('planned_entry_price', 'planned_stop_price')
+                    GROUP BY field
+                    """,
+                    (trade_plan_id,),
+                )
+                return {r["field"]: r["changed_at"] for r in cur.fetchall()}
+    except Exception:
+        logger.warning("Trade plan edit log could not be read", exc_info=True)
+        return {}
+
+
 _TRADE_PLAN_BULK_MAX_IDS = 100
 
 
@@ -2185,8 +2214,8 @@ def bulk_tag_trade_plans(portfolio_id: str, ids: list, tags: list) -> dict:
 
 def bulk_archive_trade_plans(portfolio_id: str, ids: list, abandonment_reason: str) -> dict:
     """
-    Archive (abandon) each selected trade plan. Plans with status='active' are
-    excluded (mirrors the single-item Abandon button's hide rule, trade_plan.md
+    Archive (abandon) each selected trade plan. Plans with status='active' or
+    'closed' (reason 'closed_status_excluded') are excluded (mirrors the single-item Abandon button's hide rule, trade_plan.md
     §8.1) and reported in `failed` with reason 'active_status_excluded'.
     Returns {succeeded: [ids], failed: [{id, reason}]}.
     """
@@ -2207,8 +2236,9 @@ def bulk_archive_trade_plans(portfolio_id: str, ids: list, abandonment_reason: s
                 if not row:
                     failed.append({"id": plan_id, "reason": "not_found"})
                     continue
-                if row["status"] == "active":
-                    failed.append({"id": plan_id, "reason": "active_status_excluded"})
+                # ST-59 (BLG-BE-214, v9.23): a closed plan is final too.
+                if row["status"] in ("active", "closed"):
+                    failed.append({"id": plan_id, "reason": f"{row['status']}_status_excluded"})
                     continue
                 cur.execute(
                     """UPDATE trade_plans
@@ -2555,41 +2585,41 @@ def ensure_signals_ticker_upper_index():
         conn.commit()
 
 
-def ensure_signals_watchlisted_status():
-    """Extend signals_status_check constraint to include 'watchlisted' (idempotent).
+# Every signals.status value (ST-66, BLG-BE-221, v9.23). The three functions below used
+# to re-create the CHECK with their own shorter lists, so the older two failed at every
+# startup once a row had a newer status.
+SIGNAL_STATUSES = (
+    "new", "entered", "dismissed", "expired", "already_held", "watchlisted",
+    "allocation_insufficient", "exit_rebalance",
+)
 
-    ST-01 (EPIC-01, v3.7) — BLG-FE-33. Drops the existing CHECK constraint and
-    recreates it with 'watchlisted' added. Safe to run multiple times.
-    """
+
+def _ensure_signals_status_check() -> None:
+    """Make signals_status_check allow SIGNAL_STATUSES. Does nothing, and takes no
+    lock, when it already does."""
     with get_db() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "ALTER TABLE signals DROP CONSTRAINT IF EXISTS signals_status_check"
+                "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint "
+                "WHERE conrelid = to_regclass('signals') AND conname = 'signals_status_check'"
             )
-            cur.execute(
-                "ALTER TABLE signals ADD CONSTRAINT signals_status_check "
-                "CHECK (status IN ('new', 'entered', 'dismissed', 'expired', 'already_held', 'watchlisted'))"
-            )
+            row = cur.fetchone()
+            if row and all(f"'{s}'" in row["def"] for s in SIGNAL_STATUSES):
+                return
+            cur.execute("ALTER TABLE signals DROP CONSTRAINT IF EXISTS signals_status_check")
+            values = ", ".join(f"'{s}'" for s in SIGNAL_STATUSES)
+            cur.execute(f"ALTER TABLE signals ADD CONSTRAINT signals_status_check CHECK (status IN ({values}))")
         conn.commit()
+
+
+def ensure_signals_watchlisted_status():
+    """'watchlisted' (ST-01, EPIC-01, v3.7)."""
+    _ensure_signals_status_check()
 
 
 def ensure_signals_allocation_insufficient_status():
-    """Extend signals_status_check to include 'allocation_insufficient' (idempotent).
-
-    ST-06 (EPIC-03, v5.0) — BLG-FEAT-43. Drops the existing CHECK constraint and
-    recreates it with 'allocation_insufficient' added. Safe to run multiple times.
-    """
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "ALTER TABLE signals DROP CONSTRAINT IF EXISTS signals_status_check"
-            )
-            cur.execute(
-                "ALTER TABLE signals ADD CONSTRAINT signals_status_check "
-                "CHECK (status IN ('new', 'entered', 'dismissed', 'expired', "
-                "'already_held', 'watchlisted', 'allocation_insufficient'))"
-            )
-        conn.commit()
+    """'allocation_insufficient' (ST-06, EPIC-03, v5.0, BLG-FEAT-43)."""
+    _ensure_signals_status_check()
 
 
 def ensure_exit_reason_checks():
@@ -5888,22 +5918,8 @@ def get_gate_metrics(portfolio_id: str) -> Dict:
 # ============================================================================
 
 def ensure_signals_exit_rebalance_status():
-    """Extend signals_status_check constraint to include 'exit_rebalance' (idempotent).
-
-    ST-03 (EPIC-01, v6.2) — BLG-FEAT-47. Month-end rebalance exit signals need
-    a dedicated status value distinct from momentum signal statuses.
-    """
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "ALTER TABLE signals DROP CONSTRAINT IF EXISTS signals_status_check"
-            )
-            cur.execute(
-                "ALTER TABLE signals ADD CONSTRAINT signals_status_check "
-                "CHECK (status IN ('new', 'entered', 'dismissed', 'expired', "
-                "'already_held', 'watchlisted', 'allocation_insufficient', 'exit_rebalance'))"
-            )
-        conn.commit()
+    """'exit_rebalance', for month-end rebalance exit signals (ST-03, EPIC-01, v6.2, BLG-FEAT-47)."""
+    _ensure_signals_status_check()
 
 
 def create_rebalance_exit_signal(portfolio_id: str, ticker: str, market: str,
@@ -6443,42 +6459,50 @@ def ensure_idempotency_keys_table() -> None:
         conn.commit()
 
 
-def get_idempotency_record(portfolio_id: str, endpoint: str, idempotency_key: str) -> Optional[Dict]:
-    """Pure read — returns the cached response body dict, or None if no record exists."""
+class IdempotencyClaim:
+    """What claim_idempotency_key() found: `response` is the stored response of an
+    earlier request with the key, or None when this request now owns the key."""
+
+    def __init__(self, cur, row_id, response):
+        self._cur, self._row_id, self.response = cur, row_id, response
+
+    def store(self, response_body: Dict) -> None:
+        import json
+        self._cur.execute(
+            "UPDATE idempotency_keys SET response_body = %s::jsonb WHERE id = %s",
+            (json.dumps(response_body, default=str), self._row_id),
+        )
+
+
+@contextmanager
+def claim_idempotency_key(portfolio_id: str, endpoint: str, idempotency_key: str):
+    """Own (portfolio_id, endpoint, idempotency_key) for the length of the block
+    (ST-62, BLG-BE-244, v9.23).
+
+    The key's row is inserted first and committed only when the block ends, so the
+    unique constraint makes an overlapping request with the same key wait at its own
+    insert. It then finds the stored response. When the block raises, the row is rolled
+    back and the waiting request runs instead. The block's other work uses its own
+    connections, as before."""
     with get_db() as conn:
         with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO idempotency_keys (portfolio_id, endpoint, idempotency_key, response_body)
+                   VALUES (%s, %s, %s, '{}'::jsonb)
+                   ON CONFLICT (portfolio_id, endpoint, idempotency_key) DO NOTHING
+                   RETURNING id""",
+                (portfolio_id, endpoint, idempotency_key),
+            )
+            row = cur.fetchone()
+            if row is not None:
+                yield IdempotencyClaim(cur, row["id"], None)
+                return
             cur.execute(
                 """SELECT response_body FROM idempotency_keys
                    WHERE portfolio_id = %s AND endpoint = %s AND idempotency_key = %s""",
                 (portfolio_id, endpoint, idempotency_key),
             )
-            row = cur.fetchone()
-            if row is None:
-                return None
-            body = row["response_body"]
-            if isinstance(body, str):
-                import json
-                return json.loads(body)
-            return body
-
-
-def create_idempotency_record(portfolio_id: str, endpoint: str, idempotency_key: str, response_body: Dict) -> None:
-    """Store a response body keyed by (portfolio_id, endpoint, idempotency_key).
-
-    Concurrent duplicate inserts are safely absorbed via ON CONFLICT DO
-    NOTHING — the loser of a race simply doesn't overwrite the winner's
-    already-cached response.
-    """
-    import json
-    with get_db() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                """INSERT INTO idempotency_keys (portfolio_id, endpoint, idempotency_key, response_body)
-                   VALUES (%s, %s, %s, %s::jsonb)
-                   ON CONFLICT (portfolio_id, endpoint, idempotency_key) DO NOTHING""",
-                (portfolio_id, endpoint, idempotency_key, json.dumps(response_body, default=str)),
-            )
-        conn.commit()
+            yield IdempotencyClaim(cur, None, cur.fetchone()["response_body"])
 
 
 # ---------------------------------------------------------------------------
@@ -6887,6 +6911,11 @@ def _fetch_weekly_digest_data(conn) -> Dict:
 # router code's connection-reuse behaviour.
 # ---------------------------------------------------------------------------
 
+# The portfolio get_portfolio() returns. The analytics reads filter on it, as GET /trades
+# does (ST-60, BLG-BE-242, v9.23).
+_MAIN_PORTFOLIO = "(SELECT id FROM portfolios LIMIT 1)"
+
+
 def _build_trades_for_charts_with_join(cursor, since_date) -> list:
     """
     Attempt to build trades_for_charts with stop_price via positions JOIN.
@@ -6898,7 +6927,7 @@ def _build_trades_for_charts_with_join(cursor, since_date) -> list:
     """
     try:
         if since_date:
-            cursor.execute("""
+            cursor.execute(f"""
                 SELECT
                     th.id,
                     th.ticker,
@@ -6920,11 +6949,11 @@ def _build_trades_for_charts_with_join(cursor, since_date) -> list:
                     th.tags
                 FROM trade_history th
                 LEFT JOIN positions p ON th.position_id = p.id
-                WHERE th.exit_date >= %s
+                WHERE th.portfolio_id = {_MAIN_PORTFOLIO} AND th.exit_date >= %s
                 ORDER BY th.exit_date ASC
             """, (since_date,))
         else:
-            cursor.execute("""
+            cursor.execute(f"""
                 SELECT
                     th.id,
                     th.ticker,
@@ -6946,6 +6975,7 @@ def _build_trades_for_charts_with_join(cursor, since_date) -> list:
                     th.tags
                 FROM trade_history th
                 LEFT JOIN positions p ON th.position_id = p.id
+                WHERE th.portfolio_id = {_MAIN_PORTFOLIO}
                 ORDER BY th.exit_date ASC
             """)
 
@@ -6990,22 +7020,23 @@ def _build_trades_for_charts_no_join(cursor, since_date) -> list:
     Used when position_id migration has not yet run.
     """
     if since_date:
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT
                 id, ticker, market, entry_date, exit_date,
                 entry_price, exit_price, shares, pnl, pnl_pct AS pnl_percent,
                 exit_reason, holding_days, tags
             FROM trade_history
-            WHERE exit_date >= %s
+            WHERE portfolio_id = {_MAIN_PORTFOLIO} AND exit_date >= %s
             ORDER BY exit_date ASC
         """, (since_date,))
     else:
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT
                 id, ticker, market, entry_date, exit_date,
                 entry_price, exit_price, shares, pnl, pnl_pct AS pnl_percent,
                 exit_reason, holding_days, tags
             FROM trade_history
+            WHERE portfolio_id = {_MAIN_PORTFOLIO}
             ORDER BY exit_date ASC
         """)
 
@@ -7069,7 +7100,7 @@ def get_trade_history_for_analytics_metrics(conn=None) -> list:
     """
     def _fetch(c):
         with c.cursor() as cur:
-            cur.execute("""
+            cur.execute(f"""
                 SELECT
                     th.id, th.ticker, th.market, th.entry_date, th.exit_date, th.shares,
                     th.entry_price, th.exit_price, th.pnl, th.pnl_pct, th.exit_reason,
@@ -7078,6 +7109,7 @@ def get_trade_history_for_analytics_metrics(conn=None) -> list:
                     p.fx_rate AS position_fx_rate
                 FROM trade_history th
                 LEFT JOIN positions p ON th.position_id = p.id
+                WHERE th.portfolio_id = {_MAIN_PORTFOLIO}
                 ORDER BY th.exit_date ASC
             """)
             return cur.fetchall()
@@ -7094,11 +7126,12 @@ def get_portfolio_history_for_analytics(conn=None) -> list:
     def _fetch(c):
         try:
             with c.cursor() as cur:
-                cur.execute("""
+                cur.execute(f"""
                     SELECT
                         snapshot_date, total_value, cash_balance,
                         positions_value, total_pnl, position_count
                     FROM portfolio_history
+                    WHERE portfolio_id = {_MAIN_PORTFOLIO}
                     ORDER BY snapshot_date ASC
                 """)
                 return cur.fetchall()
@@ -7120,7 +7153,7 @@ def get_compliance_core_counts(conn=None) -> dict:
     """total_trades / trades_with_notes / stop_exits for GET /analytics/compliance-metrics."""
     def _fetch(c):
         with c.cursor() as cur:
-            cur.execute("""
+            cur.execute(f"""
                 SELECT
                     COUNT(*)                                                   AS total_trades,
                     COUNT(CASE
@@ -7131,6 +7164,7 @@ def get_compliance_core_counts(conn=None) -> dict:
                         WHEN exit_reason IN ('Stop Loss Hit', 'Trailing Stop')
                         THEN 1 END)                                            AS stop_exits
                 FROM trade_history
+                WHERE portfolio_id = {_MAIN_PORTFOLIO}
             """)
             return cur.fetchone()
     if conn is not None:
@@ -7145,17 +7179,18 @@ def get_position_size_entry_ratios(conn=None) -> list:
     Ratio math stays in the router — this only does the DB round-trip."""
     def _fetch(c):
         with c.cursor() as cur:
-            cur.execute("""
+            cur.execute(f"""
                 SELECT
                     th.total_cost,
                     (
                         SELECT ph.total_value
                         FROM portfolio_history ph
-                        WHERE ph.snapshot_date <= th.entry_date
+                        WHERE ph.portfolio_id = th.portfolio_id AND ph.snapshot_date <= th.entry_date
                         ORDER BY ph.snapshot_date DESC
                         LIMIT 1
                     ) AS portfolio_value_at_entry
                 FROM trade_history th
+                WHERE th.portfolio_id = {_MAIN_PORTFOLIO}
             """)
             return cur.fetchall()
     if conn is not None:

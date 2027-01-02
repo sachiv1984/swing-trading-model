@@ -618,6 +618,13 @@ def update_plan(plan_id: str, body: TradePlanUpdate):
         if "trade_tags" in data:
             data["trade_tags"] = _validate_trade_tags(data["trade_tags"])
 
+        # ST-59 (BLG-BE-214, v9.23): closed and abandoned are final
+        # (data_model.md Trade Plan Lifecycle). Re-sending the same status is allowed.
+        if data.get("status"):
+            stored = get_trade_plan_by_id(plan_id, portfolio_id)
+            if stored and stored.get("status") in ("closed", "abandoned") and data["status"] != stored["status"]:
+                raise HTTPException(status_code=400, detail=f"This plan is {stored['status']}; its status cannot change")
+
         if data.get("status") == "abandoned":
             if not data.get("abandonment_reason"):
                 raise HTTPException(status_code=400, detail="abandonment_reason is required when status is 'abandoned'")

@@ -149,11 +149,13 @@ class TestAiJournalHealth:
             result = get_ai_journal_health()
         assert result["error_rate"] == 0.0
 
-    def test_exception_returns_unavailable(self):
+    def test_exception_returns_unavailable_and_is_logged(self, caplog):
         from services.health_service import get_ai_journal_health
         with patch('database.get_db', side_effect=Exception("DB down")):
             result = get_ai_journal_health()
         assert result == {"status": "unavailable"}
+        # ST-68 (BLG-BE-253, v9.23)
+        assert any(r.exc_info and "DB down" in str(r.exc_info[1]) for r in caplog.records)
 
     def test_empty_audit_table_graceful(self):
         from services.health_service import get_ai_journal_health

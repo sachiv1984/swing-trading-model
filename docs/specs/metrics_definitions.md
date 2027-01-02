@@ -2,8 +2,8 @@
 **Owner:** Metrics Definitions & Analytics Canonical Owner
 **Class:** Class 1
 **Status:** Canonical
-**Version:** 1.50.1
-**Last Updated:** 2026-12-29 (ST-72, EPIC-07, v9.21, BLG-SPEC-212 — §Win Rate names the endpoint that returns a proportion); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §Thesis Adoption Rate retired: no live denominator); prior — 2026-12-29 (ST-73, EPIC-07, v9.21, BLG-SPEC-213 — Appendix F: hour-scale effort converts at 8 hours a day, minimum 0.15); prior history retained — see prior entries in version control
+**Version:** 1.51.0
+**Last Updated:** 2027-01-02 (ST-53 and ST-55, EPIC-04, v9.23 — debrief R in post-split units; when the stop at exit is not known); prior — 2026-12-29 (ST-72, EPIC-07, v9.21, BLG-SPEC-212 — §Win Rate names the endpoint that returns a proportion); prior — 2026-12-29 (ST-71, EPIC-07, v9.21, BLG-SPEC-211 — §Thesis Adoption Rate retired: no live denominator); prior history retained — see prior entries in version control
 **Review Cycle:** Monthly
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
@@ -36,7 +36,7 @@ All errors use:
 All monetary values returned by analytics endpoints are **GBP**.
 
 ### Period Filtering
-`period` filters trades by `exit_date` and portfolio snapshots by `snapshot_date`.
+`period` filters trades by `exit_date` and portfolio snapshots by `snapshot_date`. *(v1.51.0, ST-61, BLG-BE-239)* "Today" is the UTC date, whatever the server's time zone, the same as the weekly digest.
 
 ### Minimum Trades Threshold
 If `total_trades < min_required`, the API returns HTTP 200 with `summary.has_enough_data: false` and empty `{}` metric objects. `summary.total_trades`, `win_rate` and `total_pnl` are still the period's real figures (a count, a percentage and a sum need no sample; BLG-FE-300, v9.17). Full list of empty fields: `analytics_endpoints.md` §summary.
@@ -430,7 +430,7 @@ stop = trade_plans.planned_stop_price   when the linked plan is not abandoned,
                                          0 < planned_stop_price < entry_price
      = positions.initial_stop            otherwise (canonical basis)
 ```
-Rounded to 2 dp. R vs target = R_debrief − `r_target`, rounded to 2 dp. When `entry_price − stop` is missing, zero or negative, R is not computed.
+Rounded to 2 dp. R vs target = R_debrief − `r_target`, rounded to 2 dp. *(v1.51.0)* **Stock splits:** every price is in the units of the trade's own entry and exit. Those are the units of every split confirmed by the time the exit was entered. The plan's entry and stop, written in the units of the day of their last logged edit (else the plan's creation), are converted to them and rounded to 4 dp, so R is the same as for a trade with no split. When `entry_price − stop` is missing, zero or negative, R is not computed.
 
 ### Why the two stops differ
 `positions.initial_stop` is the strategy's initial stop, 5 × ATR below entry (`INITIAL_ATR_MULTIPLIER`, strategy_rules.md §5), set when the position is entered. `trade_plans.planned_stop_price` is the stop the user planned. On every plan-linked production trade read on 2026-12-15 (5 trades) the plan stop was well above the 5×ATR stop.
@@ -454,7 +454,7 @@ Boundary cases: no plan, an abandoned plan, a plan with no stop, a stop of 0 or 
 **Added:** v1.42.0 — ST-17 (EPIC-03, v9.20, `BLG-BE-246`). Ruling: Metrics Definitions & Analytics Owner (the user in session, 2026-12-21, `ESC-EXEC-20261221-01`). Design source: `docs/design/2026-12-17__release-v9.20/trade-figures/decision_record.md` §3.
 
 ### Definition
-Whether the post-trade debrief (`POST /trades/{trade_id}/debrief`) may say a recorded stop was hit. The stop at exit is `positions.current_stop`, the last stop stored on the position, which may not be the level the trade actually left at (for example a stop that was never trailed in the record).
+Whether the post-trade debrief (`POST /trades/{trade_id}/debrief`) may say a recorded stop was hit. The stop at exit is `positions.current_stop`, the last stop stored on the position, which may not be the level the trade actually left at (for example a stop that was never trailed in the record). *(v1.51.0, ST-53, BLG-BE-227)* When the exit was recorded after its date, or the stop moved after the exit, the debrief treats that stop as not known unless this tolerance, below the stop as well as above it, is met (rules: `trade_endpoints.md`, `summary_text`).
 
 ### Rule
 ```text
@@ -1881,6 +1881,7 @@ Validation is performed by `POST /validate/calculations` comparing computed metr
 ## Appendix D — Change Log
 | Date | Version | Change | Author |
 |---|---|---|---|
+| 2027-01-02 | 1.51.0 | ST-53 and ST-55 (EPIC-04, v9.23, `BLG-BE-227`, `BLG-BE-262`): §Debrief R Achieved Against the Plan Target — a plan's prices are converted for confirmed stock splits, in the debrief and the Plan vs Reality panel. §Debrief Stop-Hit Tolerance — when the recorded stop is treated as not known. R for a trade with no split is unchanged. ST-61 (`BLG-BE-239`): §Period Filtering — periods start from the UTC date. | Sprint Execution Engine (ST-53, ST-55) |
 | 2026-12-29 | 1.50.1 | ST-72 (EPIC-07, v9.21, `BLG-SPEC-212`): §Win Rate names the one endpoint that returns a 0.0–1.0 proportion. No formula change. | Metrics Definitions & Analytics Canonical Owner (agent-mediated) |
 | 2026-12-29 | 1.50.0 | ST-71 (EPIC-07, v9.21, `BLG-SPEC-211`): §Thesis Adoption Rate retired; its definition stays as history. Its endpoint was removed in v9.14 and the replacement records no plan id. | Metrics Definitions & Analytics Canonical Owner (the user, in session; `DEL-20261229-01`) |
 | 2026-12-29 | 1.49.0 | ST-73 (EPIC-07, v9.21, `BLG-SPEC-213`): Appendix F effort normalisation — an hour- or minute-scale estimate is converted at 8 hours a day with a 0.15 minimum (was a flat 0.15), and `m` is read as minutes. The five backfilled readings are unchanged. | Metrics Definitions & Analytics Canonical Owner |

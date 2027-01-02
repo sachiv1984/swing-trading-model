@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 1.3
-**Last Updated:** 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `earnings.data_source` values); prior — 2026-05-16
+**Version:** 1.4
+**Last Updated:** 2027-01-02 (ST-51, ST-63 and ST-64, EPIC-04, v9.23 — `signal.atr` in the ticker's own currency; `earnings.data_status`; `sector.data_source`); prior — 2026-12-23 (ST-12, EPIC-02, v9.21, BLG-OPS-238 — `earnings.data_source` values); prior — 2026-05-16; prior history retained — see prior entries in version control
 **Story:** ST-08 (EPIC-03, v3.3) — BLG-SPEC-25
 **Cross-reference:** `docs/specs/data_provenance/research_view_provenance.md`
 **Regression test anchor:** `docs/qa/acceptance_protocols/research_view_regression_protocol.md`
@@ -65,7 +65,7 @@ else → market = "US"
       "rank": 1,
       "atr": 4.20,
       "entry_price": 178.50,
-      "stop_price": 172.00,
+      "stop_price": 157.50,
       "r_target": 2.5
     },
     "regime": {
@@ -75,7 +75,8 @@ else → market = "US"
     },
     "sector": {
       "sector": "Technology",
-      "industry": "Consumer Electronics"
+      "industry": "Consumer Electronics",
+      "data_source": "yahoo_finance"
     },
     "screener": {
       "in_latest_results": true,
@@ -87,7 +88,8 @@ else → market = "US"
       "next_earnings_date": "2026-07-25",
       "days_until_earnings": 76,
       "fiscal_quarter": "Q3 2026",
-      "data_source": "alpha_vantage"
+      "data_source": "alpha_vantage",
+      "data_status": "ok"
     },
     "news_headlines": [
       {
@@ -115,7 +117,7 @@ else → market = "US"
 | `data.regime` | object | Yes | SPY/FTSE 200-day MA check | Market regime classification. Null if market data unavailable. |
 | `data.sector` | object | No | Yahoo Finance sector info | Always returned; fields may be null. |
 | `data.screener` | object | Yes | Internal screener results cache | Null if ticker not in latest screener run. |
-| `data.earnings` | object | Yes | yfinance | Null if no upcoming earnings found. |
+| `data.earnings` | object | Yes | Alpha Vantage (US), Yahoo Finance | Its date fields are null when no date is set; `data_status` tells that from a failed lookup. |
 | `data.news_headlines` | array | No | News service | Empty array if no headlines. Never null. |
 
 ### `signal` Object Fields
@@ -127,7 +129,7 @@ else → market = "US"
 | `signal_date` | string (date) | No | ISO date the signal was generated |
 | `status` | string | No | `"active"`, `"watch"`, `"entered"`, `"dismissed"`, `"expired"`, `"already_held"` |
 | `rank` | integer | Yes | Screener rank (1 = highest) |
-| `atr` | number | Yes | ATR value at signal date |
+| `atr` | number | Yes | 14-day ATR at signal date, in the ticker's own currency *(v1.4)*: `(entry_price − stop_price) ÷ 5`. With no usable stop, the stored ATR (pounds) for UK and null for US |
 | `entry_price` | number | Yes | Suggested entry price |
 | `stop_price` | number | Yes | Suggested initial stop price |
 | `r_target` | number | Yes | Target R-multiple for the trade |
@@ -146,6 +148,7 @@ else → market = "US"
 |-------|------|----------|-------------|
 | `sector` | string | Yes | Yahoo Finance sector (e.g. `"Technology"`) |
 | `industry` | string | Yes | Yahoo Finance industry (e.g. `"Consumer Electronics"`) |
+| `data_source` | string | Yes | *(v1.4)* `"yahoo_finance"` (company info) or `"yahoo_search"` (used when company info cannot be read). Null when neither classifies the ticker |
 
 ### `screener` Object Fields
 
@@ -164,6 +167,7 @@ else → market = "US"
 | `days_until_earnings` | integer | Yes | Calendar days from today |
 | `fiscal_quarter` | string | Yes | e.g. `"Q3 2026"` |
 | `data_source` | string | Yes | *(v1.3)* Passed through from `GET /earnings/{ticker}`: `"alpha_vantage"` or `"yahoo_finance"` |
+| `data_status` | string | No | *(v1.4)* `"ok"` (the lookup worked; `next_earnings_date` is null when no date is set) or `"unavailable"` (the lookup failed, so the date is unknown) |
 
 ### `news_headlines` Array Items
 
@@ -182,7 +186,7 @@ Sub-source failures return null fields in a 200 response. Each field group is in
 - If the signal DB query fails: `signal` returns `null`
 - If the regime check times out: `regime` returns `null`
 - If the screener cache is empty: `screener` returns `null`
-- If yfinance earnings lookup fails: `earnings` returns `null`
+- If the earnings lookup fails: `earnings.data_status` is `unavailable` and its other fields are null *(v1.4)*. That response is cached for 60 seconds instead of 15 minutes
 - If the news service fails: `news_headlines` returns `[]`
 
 Yahoo Finance (price) is treated as a **critical source**: total unavailability returns 503; unknown ticker returns 404.
@@ -222,6 +226,7 @@ Yahoo Finance (price) is treated as a **critical source**: total unavailability 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.4 | 2027-01-02 | EPIC-04, v9.23. ST-51 (BLG-BE-220): `signal.atr` is in the ticker's own currency; a US signal's ATR was sent in pounds. ST-63 (BLG-BE-233): `earnings.data_status` added, and a response with a failed earnings lookup is cached for 60 seconds. ST-64 (BLG-SPEC-250): `sector.data_source` added. |
 | 1.3 | 2026-12-23 | ST-12, EPIC-02, v9.21, BLG-OPS-238: `earnings.data_source` is `"alpha_vantage"` or `"yahoo_finance"`. It was documented as `"yfinance"`, which the endpoint never returned. |
 | 1.2 | 2026-05-16 | ST-07 (EPIC-03, v3.6): §Error Responses updated — 404 (ticker not found) and 503 (YF unavailable) added; DEV-v33-02 marked resolved; §Best-Effort Sourcing clarified. Closes BLG-SPEC-27. |
 | 1.1 | 2026-05-15 | ST-10 (EPIC-03, v3.5) — Added regression test anchor cross-reference to `research_view_regression_protocol.md`. |

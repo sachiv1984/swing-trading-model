@@ -150,7 +150,6 @@ class TestTradePlanTransitions(_RouterTest):
         update.assert_not_called()
 
     @covers(PLAN, ("abandoned", "[*]"), ("closed", "[*]"))
-    @pytest.mark.xfail(strict=True, reason="BLG-BE-214: PUT /trade-plans/{id} lets a closed or abandoned plan change status")
     @pytest.mark.parametrize("terminal", ["abandoned", "closed"])
     @pytest.mark.parametrize("target", ["draft", "entry_conditions_set"])
     def test_terminal_plan_status_cannot_change(self, terminal, target):
@@ -159,6 +158,15 @@ class TestTradePlanTransitions(_RouterTest):
         resp, update = self._put(existing, {"status": target})
         assert resp.status_code == 400
         update.assert_not_called()
+
+
+    @pytest.mark.parametrize("terminal", ["abandoned", "closed"])
+    def test_terminal_plan_can_still_be_edited(self, terminal):
+        """The edit form re-sends the stored status with every save."""
+        existing = {"id": "00000000-0000-4000-8000-000000000005", "status": terminal, "position_id": None}
+        resp, update = self._put(existing, {"status": terminal, "abandonment_reason": "x", "setup_thesis": "new"})
+        assert resp.status_code == 200, resp.text
+        update.assert_called_once()
 
 
 # add_position() auto-link: the only code path that sets 'active'.
@@ -190,9 +198,9 @@ class TestTradePlanActivation:
         update.assert_called_once_with(
             "00000000-0000-4000-8000-000000000005", "portfolio-1", {"position_id": "new-position-id", "status": "active"})
 
-    @pytest.mark.xfail(strict=True, reason="BLG-BE-214: add_position links an explicit trade_plan_id without checking it is not abandoned")
-    def test_an_abandoned_plan_is_not_activated_by_an_explicit_trade_plan_id(self):
-        plan = {"id": "00000000-0000-4000-8000-000000000005", "ticker": "AAPL", "market": "US", "status": "abandoned", "position_id": None}
+    @pytest.mark.parametrize("status", ["active", "closed", "abandoned"])
+    def test_a_finished_plan_is_not_activated_by_an_explicit_trade_plan_id(self, status):
+        plan = {"id": "00000000-0000-4000-8000-000000000005", "ticker": "AAPL", "market": "US", "status": status, "position_id": None}
         _, update = _add_position("get_trade_plan_by_id", plan, trade_plan_id="00000000-0000-4000-8000-000000000005")
         update.assert_not_called()
 

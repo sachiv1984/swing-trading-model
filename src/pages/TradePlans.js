@@ -111,9 +111,10 @@ export default function TradePlans() {
     );
   };
 
-  const selectedActiveCount = sorted.filter(
-    (p) => selectedIds.has(p.id) && p.status === "active"
-  ).length;
+  const selectedCount = (status) => sorted.filter((p) => selectedIds.has(p.id) && p.status === status).length;
+  const excludedFromArchive = [["active", selectedCount("active")], ["closed", selectedCount("closed")]]
+    .filter(([, count]) => count > 0)
+    .map(([status, count]) => `${count} ${status}`);
 
   const handleBulkResult = async (result) => {
     if (result.failed.length === 0) {
@@ -159,8 +160,8 @@ export default function TradePlans() {
         onClear={() => setSelectedIds(new Set())}
         itemLabel="plans"
         excludedNote={
-          selectedActiveCount > 0
-            ? `${selectedActiveCount} active plan(s) excluded — cannot be archived.`
+          excludedFromArchive.length > 0
+            ? `${excludedFromArchive.join(" and ")} plan(s) excluded — cannot be archived.`
             : null
         }
         tagAction={{

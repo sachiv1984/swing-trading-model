@@ -1,0 +1,412 @@
+[
+  {
+    "id": "STX 2026-05-06",
+    "trade": {
+      "ticker": "STX",
+      "market": "US",
+      "entry_date": "2026-02-13",
+      "exit_date": "2026-05-06",
+      "recorded_on": "2026-06-01",
+      "entry_price": 420.72,
+      "exit_price": 767.2,
+      "exit_reason": "Manual Exit",
+      "holding_days": 82,
+      "pnl_pct": 82.14
+    },
+    "position": {
+      "initial_stop": 236.38,
+      "current_stop": 811.88,
+      "created_on": "2026-02-13"
+    },
+    "plan": null,
+    "note_amounts": [],
+    "sentences": [
+      {
+        "text": "This trade was held for 82 days and manually exited at 767.2, well above the initial stop of 236.38, capturing 82.14% gain before the trailing stop at exit (811.88) could be triggered.",
+        "prompt_version": "v1.1",
+        "expected": "fail"
+      }
+    ],
+    "rejected_numbers": []
+  },
+  {
+    "id": "WDC 2026-06-22",
+    "trade": {
+      "ticker": "WDC",
+      "market": "US",
+      "entry_date": "2026-06-02",
+      "exit_date": "2026-06-22",
+      "recorded_on": "2026-06-22",
+      "entry_price": 559.09,
+      "exit_price": 737.37,
+      "exit_reason": "Trailing Stop",
+      "holding_days": 20,
+      "pnl_pct": 33.79
+    },
+    "position": {
+      "initial_stop": 537.92,
+      "current_stop": 737.76,
+      "created_on": "2026-06-02"
+    },
+    "plan": null,
+    "note_amounts": [
+      "$559.09",
+      "31.8%",
+      "$737.37",
+      "$178.28",
+      "$799.87",
+      "$62"
+    ],
+    "sentences": [
+      {
+        "text": "Your trailing-stop exit captured a 31.8% gain noted in your exit remarks, closing 0.05% below the recorded stop level after the position had already reached an all-time high of $799.87 earlier in the hold.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      }
+    ],
+    "rejected_numbers": [
+      "2.4",
+      "0.39"
+    ]
+  },
+  {
+    "id": "SNDK 2026-06-23",
+    "trade": {
+      "ticker": "SNDK",
+      "market": "US",
+      "entry_date": "2026-06-09",
+      "exit_date": "2026-06-23",
+      "recorded_on": "2026-06-23",
+      "entry_price": 1682.4,
+      "exit_price": 2003.01,
+      "exit_reason": "Trailing Stop",
+      "holding_days": 14,
+      "pnl_pct": 20.14
+    },
+    "position": {
+      "initial_stop": 1003.33,
+      "current_stop": 2048.82,
+      "created_on": "2026-06-09"
+    },
+    "plan": null,
+    "note_amounts": [
+      "$1,682.40",
+      "$2,003.01",
+      "19.1%",
+      "$2,354.39",
+      "$351"
+    ],
+    "sentences": [
+      {
+        "text": "Your exit note mentions the stock peaked at $2,354.39 while you exited at $2,003.01, leaving $351 below the high on a trailing-stop exit.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      },
+      {
+        "text": "Your exit note mentions the stock peaked at $2,354.39, leaving $351 below that high, while the trailing-stop exit closed 2.24% below the recorded stop level.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      }
+    ],
+    "rejected_numbers": [
+      "14.75",
+      "351.38",
+      "60",
+      "14.9"
+    ]
+  },
+  {
+    "id": "INTC 2026-07-01",
+    "trade": {
+      "ticker": "INTC",
+      "market": "US",
+      "entry_date": "2026-06-16",
+      "exit_date": "2026-07-01",
+      "recorded_on": "2026-07-02",
+      "entry_price": 125.17,
+      "exit_price": 137.28,
+      "exit_reason": "Trailing Stop",
+      "holding_days": 15,
+      "pnl_pct": 10.64
+    },
+    "position": {
+      "initial_stop": 113.09,
+      "current_stop": 137.28,
+      "created_on": "2026-06-16"
+    },
+    "plan": null,
+    "note_amounts": [
+      "$125.17",
+      "$137.28",
+      "$12.11",
+      "$140"
+    ],
+    "sentences": [
+      {
+        "text": "Your exit note indicates the stock reached above $140 in late June before pulling back, yet the trailing-stop exit filled at $137.28, capturing a gain of $12.11 per share below that earlier peak.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      },
+      {
+        "text": "Your trailing-stop exit captured a $12.11 per share gain, though your exit note indicates the stock had already peaked above $140 before you exited at $137.28.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      }
+    ],
+    "rejected_numbers": [
+      "30",
+      "2.72"
+    ]
+  },
+  {
+    "id": "STX 2026-07-02",
+    "trade": {
+      "ticker": "STX",
+      "market": "US",
+      "entry_date": "2026-06-22",
+      "exit_date": "2026-07-02",
+      "recorded_on": "2026-07-02",
+      "entry_price": 1120.83,
+      "exit_price": 900.0,
+      "exit_reason": "Stop Loss Hit",
+      "holding_days": 10,
+      "pnl_pct": -20.61
+    },
+    "position": {
+      "initial_stop": 1045.26,
+      "current_stop": 1045.26,
+      "created_on": "2026-06-22"
+    },
+    "plan": null,
+    "note_amounts": [
+      "$1,120.83",
+      "$900.00",
+      "$220.83",
+      "252%",
+      "7%"
+    ],
+    "sentences": [
+      {
+        "text": "The exit price of 900.0 USD closed 13.9% below the recorded stop level of 1045.26 USD.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      }
+    ],
+    "rejected_numbers": []
+  },
+  {
+    "id": "WDC 2026-08-24",
+    "trade": {
+      "ticker": "WDC",
+      "market": "US",
+      "entry_date": "2026-08-07",
+      "exit_date": "2026-08-24",
+      "recorded_on": "2026-09-22",
+      "entry_price": 434.3,
+      "exit_price": 434.02,
+      "exit_reason": "Stop Loss Hit",
+      "holding_days": 17,
+      "pnl_pct": -1.5
+    },
+    "position": {
+      "initial_stop": 163.31,
+      "current_stop": 434.3,
+      "created_on": "2026-08-08"
+    },
+    "plan": {
+      "planned_entry_price": 438.18,
+      "planned_stop_price": 399.0,
+      "r_target": 2.5,
+      "status": "entry_conditions_set"
+    },
+    "note_amounts": [
+      "$434.30",
+      "$434.02",
+      "$536",
+      "23%"
+    ],
+    "sentences": [
+      {
+        "text": "Your exit note describes a 23% rally to $536 by around August 17 that then reversed to a near-breakeven close, while the recorded stop at exit remained at the entry price of $434.3, allowing the position to close 0.06% below that stop level.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      }
+    ],
+    "rejected_numbers": [
+      "0.28"
+    ]
+  },
+  {
+    "id": "INTC 2026-09-08",
+    "trade": {
+      "ticker": "INTC",
+      "market": "US",
+      "entry_date": "2026-08-19",
+      "exit_date": "2026-09-08",
+      "recorded_on": "2026-09-22",
+      "entry_price": 93.14,
+      "exit_price": 105.5,
+      "exit_reason": "Trailing Stop",
+      "holding_days": 20,
+      "pnl_pct": 13.48
+    },
+    "position": {
+      "initial_stop": 60.83,
+      "current_stop": 60.83,
+      "created_on": "2026-09-22"
+    },
+    "plan": {
+      "planned_entry_price": 93.14,
+      "planned_stop_price": 85.0,
+      "r_target": 2.2,
+      "status": "closed"
+    },
+    "note_amounts": [
+      "$93.14",
+      "$105.50",
+      "$12.36",
+      "$114"
+    ],
+    "sentences": [
+      {
+        "text": "Your trailing-stop exit at $105.50 captured 1.52R against your 2.2R target, closing 0.68R short of the planned profit objective.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      }
+    ],
+    "rejected_numbers": []
+  },
+  {
+    "id": "DELL 2026-09-24",
+    "trade": {
+      "ticker": "DELL",
+      "market": "US",
+      "entry_date": "2026-09-14",
+      "exit_date": "2026-09-24",
+      "recorded_on": "2026-10-07",
+      "entry_price": 548.5,
+      "exit_price": 540.5,
+      "exit_reason": "Stop Loss Hit",
+      "holding_days": 10,
+      "pnl_pct": 0.02
+    },
+    "position": {
+      "initial_stop": 367.47,
+      "current_stop": 548.5,
+      "created_on": "2026-09-22"
+    },
+    "plan": {
+      "planned_entry_price": 548.5,
+      "planned_stop_price": 500.0,
+      "r_target": 2.2,
+      "status": "closed"
+    },
+    "note_amounts": [
+      "$548.50",
+      "$540.50",
+      "$8",
+      "5.82%",
+      "$595.51",
+      "8.6%",
+      "$530.50"
+    ],
+    "sentences": [
+      {
+        "text": "Your exit at $540.50 was 1.46% below the trailing stop level of $548.50 that was recorded at exit.",
+        "prompt_version": "v1.4",
+        "expected": "pass"
+      }
+    ],
+    "rejected_numbers": [
+      "48.5",
+      "18",
+      "8.60",
+      "8.0"
+    ]
+  },
+  {
+    "id": "SNDK 2026-09-28",
+    "trade": {
+      "ticker": "SNDK",
+      "market": "US",
+      "entry_date": "2026-09-15",
+      "exit_date": "2026-09-28",
+      "recorded_on": "2026-10-07",
+      "entry_price": 1571.0,
+      "exit_price": 1684.14,
+      "exit_reason": "Stop Loss Hit",
+      "holding_days": 13,
+      "pnl_pct": 8.64
+    },
+    "position": {
+      "initial_stop": 1046.47,
+      "current_stop": 1684.33,
+      "created_on": "2026-09-22"
+    },
+    "plan": {
+      "planned_entry_price": 1571.0,
+      "planned_stop_price": 1440.0,
+      "r_target": 2.2,
+      "status": "closed"
+    },
+    "note_amounts": [
+      "$1,571",
+      "$1,684.14",
+      "$113.14",
+      "$1,770",
+      "$2,400",
+      "$2,500",
+      "7.2%"
+    ],
+    "sentences": [
+      {
+        "text": "This trade's trailing stop locked in a 8.64% gain after 13 days, achieving only 0.22R against a 2.2R target, well short of the planned risk-reward objective.",
+        "prompt_version": "v1.1",
+        "expected": "fail"
+      }
+    ],
+    "rejected_numbers": []
+  },
+  {
+    "id": "MU 2026-09-30",
+    "trade": {
+      "ticker": "MU",
+      "market": "US",
+      "entry_date": "2026-09-14",
+      "exit_date": "2026-09-30",
+      "recorded_on": "2026-10-07",
+      "entry_price": 926.8,
+      "exit_price": 1058.6,
+      "exit_reason": "Stop Loss Hit",
+      "holding_days": 16,
+      "pnl_pct": 15.8
+    },
+    "position": {
+      "initial_stop": 702.85,
+      "current_stop": 1010.73,
+      "created_on": "2026-09-22"
+    },
+    "plan": {
+      "planned_entry_price": 926.8,
+      "planned_stop_price": 868.0,
+      "r_target": 2.2,
+      "status": "closed"
+    },
+    "note_amounts": [
+      "$926.80",
+      "$1,058.60",
+      "$131.80",
+      "$924",
+      "$1,096",
+      "14.2%"
+    ],
+    "sentences": [
+      {
+        "text": "Your trailing stop was raised to 1010.73, which exited the trade at 1058.6 for 15.8% gain but captured only 0.59R of your planned 2.2R target.",
+        "prompt_version": "v1.1",
+        "expected": "fail"
+      }
+    ],
+    "rejected_numbers": []
+  }
+]

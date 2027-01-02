@@ -94,7 +94,7 @@ def test_ensure_step_builds_its_check_from_the_module():
         assert name in body
     assert "SET LOCAL lock_timeout" in body  # fails fast, never queues a lock
     main = (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
-    assert "ensure_exit_reason_checks()" in main
+    assert "        ensure_exit_reason_checks,  #" in main  # a step of on_startup()
 
 
 class TestExitEndpointValidation:

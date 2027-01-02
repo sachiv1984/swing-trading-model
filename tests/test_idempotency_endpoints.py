@@ -15,7 +15,9 @@ are mocked; only the idempotency dedup wiring is under test.
 """
 
 import sys
+from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
@@ -44,18 +46,16 @@ class _FakeIdempotencyStore:
     def ensure(self):
         pass
 
-    def get(self, portfolio_id, endpoint, key):
-        return self._data.get((portfolio_id, endpoint, key))
-
-    def create(self, portfolio_id, endpoint, key, body):
-        self._data.setdefault((portfolio_id, endpoint, key), body)
+    @contextmanager
+    def claim(self, portfolio_id, endpoint, key):
+        k = (portfolio_id, endpoint, key)
+        yield SimpleNamespace(response=self._data.get(k), store=lambda body: self._data.update({k: body}))
 
 
 def _patch_idempotency_store(store: _FakeIdempotencyStore):
     return (
         patch("database.ensure_idempotency_keys_table", side_effect=store.ensure),
-        patch("database.get_idempotency_record", side_effect=store.get),
-        patch("database.create_idempotency_record", side_effect=store.create),
+        patch("database.claim_idempotency_key", side_effect=store.claim),
     )
 
 

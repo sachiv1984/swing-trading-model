@@ -203,3 +203,16 @@ class TestSectorRegimeHistoryDatabaseFunctions(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_older_snapshots_with_another_name_for_a_sector_stay_in_its_line():
+    """ST-65 (BLG-BE-259, v9.23): the daily snapshots keep the name of their day."""
+    from datetime import date, timedelta
+    rows = [{"snapshot_date": date(2026, 9, 7) + timedelta(weeks=i), "regime_us": True, "regime_uk": True,
+             "sectors": [{"sector_name": "Aerospace & Defense", "exposure_pct": 30.0},
+                         {"sector_name": "Industrials", "exposure_pct": 10.0}]} for i in range(7)]
+    rows.append({**rows[0], "snapshot_date": date(2026, 10, 26),
+                 "sectors": [{"sector_name": "Industrials", "exposure_pct": 45.0}]})
+    weeks = bucket_sector_regime_weekly(rows)["weeks"]
+    assert [w["sectors"] for w in weeks] == (
+        [[{"sector_name": "Industrials", "exposure_pct": 40.0}]] * 7 + [[{"sector_name": "Industrials", "exposure_pct": 45.0}]])

@@ -28,11 +28,11 @@ def _row(ticker, days_since_entry, state="GRACE", plan=False):
         "state_entered_at": NOW,
         "entry_date": date.today() - timedelta(days=days_since_entry),
         "entry_price": 100.0, "atr": 2.0, "initial_stop": 90.0,
-        "trade_plan_id": None, "setup_thesis": None, "entry_rationale": None, "stop_level": None, "r_target": None,
+        "trade_plan_id": None, "setup_thesis": None, "entry_rationale": None, "planned_stop_price": None, "plan_created_at": None, "r_target": None,
     }
     if plan:
         row.update(trade_plan_id="plan-" + ticker, setup_thesis="Breakout above the 50-day high",
-                   entry_rationale="Volume confirmed", stop_level=92.5, r_target=2.0)
+                   entry_rationale="Volume confirmed", planned_stop_price=92.5, r_target=2.0)
     return row
 
 

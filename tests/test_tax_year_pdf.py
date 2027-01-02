@@ -10,9 +10,12 @@ import zlib
 from pathlib import Path
 
 import pytest
+from reportlab.lib.units import mm
+from reportlab.pdfbase.pdfmetrics import stringWidth
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "backend"))
 
+import services.reports_service as reports_service  # noqa: E402
 from services.reports_service import build_tax_year_pdf  # noqa: E402
 
 
@@ -67,3 +70,35 @@ def test_empty_and_long_reports(count, pages):
         assert "T119" in text
     else:
         assert "No trades recorded in this tax year." in text
+
+
+@pytest.mark.parametrize("tags", [
+    ["breakout", "earnings-drift", "high-conviction"],
+    ["a-single-tag-longer-than-the-whole-column"],
+    ["R&D", "<early>", "momentum"],
+])
+def test_long_tags_wrap_inside_their_column(tags):
+    """ST-69 (BLG-BE-254, v9.23)."""
+    width = reports_service._TAGS_COL_MM * mm
+    cell = reports_service._tags_cell(tags, width)
+    cell.wrap(width - 12, 1000)
+    lines = [" ".join(line[1]) if isinstance(line, tuple) else "".join(w.text for w in line.words)
+             for line in cell.blPara.lines]
+    assert len(lines) > 1
+    assert all(stringWidth(line, "Helvetica", 7) <= width - 12 for line in lines), lines
+    assert "".join(lines).replace(" ", "") == ",".join(tags)
+    pages, _, text, _ = _pages(build_tax_year_pdf(_report([_trade("NVDA", 1.0, tags=tags)])))
+    assert pages == 1 and "NVDA" in text
+
+
+def test_a_trade_with_very_many_tags_does_not_stop_the_report():
+    """A row taller than the page is split over two."""
+    tags = [f"breakout-{i:03d}" for i in range(90)]
+    pages, _, text, _ = _pages(build_tax_year_pdf(_report([_trade("NVDA", 1.0, tags=tags), _trade("GSK.L", 1.0)])))
+    assert pages > 1
+    assert "breakout-000" in text and "breakout-089" in text and "GSK.L" in text
+
+
+@pytest.mark.parametrize("tags, shown", [(None, ""), ([], ""), (["momentum"], "momentum")])
+def test_a_row_with_one_tag_or_none_is_unchanged(tags, shown):
+    assert reports_service._tags_cell(tags, reports_service._TAGS_COL_MM * mm) == shown

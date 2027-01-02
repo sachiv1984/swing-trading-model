@@ -54,7 +54,7 @@ from utils.formatting import decimal_to_float
 from utils.ai_sampling import sample_ai_output
 from ai_models import CLAUDE_HAIKU_4_5
 from strategy_parameters import GRACE_PERIOD_DAYS
-from services.trade_r_basis import choose_trade_plan, r_achieved_on_plan_basis
+from services.trade_r_basis import choose_trade_plan, in_trade_units, r_achieved_on_plan_basis
 from utils.upstream_call import anthropic_retryable_exceptions, bounded_upstream_call, get_timeout
 
 MODEL_VERSION = CLAUDE_HAIKU_4_5  # pinned snapshot (ST-09, v9.11); was the floating alias
@@ -76,7 +76,9 @@ MODEL_VERSION = CLAUDE_HAIKU_4_5  # pinned snapshot (ST-09, v9.11); was the floa
 # differences, no stop history, and the computed gap below the stop. The
 # output check also reads number words, and fails a sentence that blames the
 # stop for a loss or suggests a stop, sizing or setup change (§13.2).
-PROMPT_VERSION = "v1.4"
+# v1.5 (ST-53, BLG-BE-227, v9.23): a stop that is not the one in force at the
+# exit is not sent, and the model is told to say nothing about it.
+PROMPT_VERSION = "v1.5"
 # ST-17 (BLG-BE-246, v9.20): a recorded stop counts as the level a stop exit
 # closed at only when exit_price <= stop_at_exit x (1 + T). T is set by the
 # Metrics Definitions & Analytics Owner (ruling ESC-EXEC-20261221-01, 2026-12-21;
@@ -469,6 +471,7 @@ Rules (non-negotiable):
 - Never work out a new difference, sum or percentage from the figures. Use only figures given to you.
 - A currency move written in a note is a price move per share, not the trade's result: call it a price move, never the trade's gain or loss.
 - Besides the planned and initial stop levels, only the stop at exit is known. Never say how the stop moved, or that it stayed unchanged, during the hold.
+- When the stop at exit is not recorded, say nothing about where the stop was at the exit.
 - When the data gives a % below the recorded stop, the position was sold that far below it: state the figure as given. Never say or imply that the stop allowed, permitted or caused the loss.
 - When the data says an exit that was not a stop exit was at or below the recorded stop, the price had already reached that stop: never say the exit came before the stop could be triggered, or was above it.
 - One sentence only. No preamble, no markdown, no labels.
@@ -512,6 +515,42 @@ def _is_stop_exit(exit_reason) -> bool:
     return "stop" in (exit_reason or "").lower()
 
 
+def _stop_unknown_reason(trade: dict, position: dict) -> Optional[str]:
+    """Why the recorded stop cannot be taken as the stop in force at this exit, or
+    None when it can (ST-53, BLG-BE-227, v9.23).
+
+    `positions.current_stop` is the latest stored stop. Two things move it on: an exit
+    entered after its date (the nightly job kept trailing the stop until then), and a
+    partial exit of a position held on. In either case the stop is still taken as
+    known when it did not change after the exit: it last moved before that day, or it
+    was never raised on a position recorded by then. So is a stop a stop exit filled
+    within STOP_HIT_TOLERANCE of."""
+    stop = _num(position.get("current_stop"))
+    sold = str(trade.get("exit_date") or "")[:10]
+    if stop is None or not sold:
+        return None
+    exit_price = _num(trade.get("exit_price"))
+    if (_is_stop_exit(trade.get("exit_reason")) and exit_price is not None
+            and round(abs(exit_price - stop) - stop * STOP_HIT_TOLERANCE, 6) <= 0):
+        return None
+    moved = str(position.get("stop_last_moved_date") or "")[:10]
+    recorded = str(trade.get("created_at") or "")[:10]
+    if moved > sold:
+        return "it moved after the exit"
+    # The nightly job raises the stop after the close, so a move on the day of the exit
+    # may have come after it. Not when the exit was entered that day and closed the
+    # position: a closed position's stop no longer moves.
+    if moved == sold and (recorded > sold or str(position.get("exit_date") or "")[:10] != sold):
+        return "it moved on the day of the exit"
+    if recorded <= sold or moved:
+        return None
+    initial = _num(position.get("initial_stop"))
+    never_raised = initial is not None and abs(stop - initial) < 0.005
+    if never_raised and str(position.get("created_at") or "9999")[:10] <= sold:
+        return None
+    return "the exit was recorded on a later day"
+
+
 def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[dict]) -> dict:
     """ST-01 (BLG-BE-152, v9.11): figures derived in code from the recorded
     trade, its linked plan and its position row. Each one is rounded once,
@@ -528,16 +567,17 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
     `entry - stop` is missing, zero or negative, R is not computed (binding
     condition 2).
 
-    `stop_at_exit` is `positions.current_stop`, the stop recorded when the
-    position closed. For a partial exit of a still-open position it is the
-    latest stored stop, which may have moved after the exit.
+    `stop_at_exit` is `positions.current_stop`, or None with
+    `stop_unknown_reason` set when that is not the stop in force at the exit
+    (`_stop_unknown_reason`).
     """
     entry = _num(trade.get("entry_price"))
     exit_price = _num(trade.get("exit_price"))
     position = position or {}
     plan = plan or {}
     initial_stop = _num(position.get("initial_stop"))
-    stop_at_exit = _num(position.get("current_stop"))
+    stop_unknown_reason = _stop_unknown_reason(trade, position)
+    stop_at_exit = None if stop_unknown_reason else _num(position.get("current_stop"))
     r_target = _num(plan.get("r_target"))
     planned_entry = _num(plan.get("planned_entry_price"))
 
@@ -594,6 +634,7 @@ def derive_trade_figures(trade: dict, plan: Optional[dict], position: Optional[d
     return {
         "initial_stop": initial_stop,
         "stop_at_exit": stop_at_exit,
+        "stop_unknown_reason": stop_unknown_reason,
         "r_achieved": r_achieved,
         "r_target": r_target,
         "r_vs_target": r_vs_target,
@@ -680,6 +721,8 @@ def _build_summary_text(trade: dict, plan: Optional[dict], figures: Optional[dic
             how = f"(exit reason: {exit_reason})"
         held = f" after {holding_days} day{'s' if holding_days != 1 else ''}" if holding_days is not None else ""
         sentences.append(f"{entered} and {exited} {how}{held}.")
+        if figures.get("stop_unknown_reason"):
+            sentences.append(f"The stop in force at the exit is not known: {figures['stop_unknown_reason']}.")
     else:
         sentences.append(f"Exit reason: {exit_reason}.")
 
@@ -814,6 +857,8 @@ def generate_trade_debrief(trade_id: str) -> dict:
             position = decimal_to_float(dict(pos)) if pos else None
         except Exception:
             position = None
+    # ST-55 (BLG-BE-262, v9.23): plan prices and stops in the trade's own units.
+    plan, position = in_trade_units(trade, plan, position)
     figures = derive_trade_figures(trade, plan, position)
 
     summary_text = _build_summary_text(trade, plan, figures)

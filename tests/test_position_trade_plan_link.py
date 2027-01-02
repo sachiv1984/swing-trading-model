@@ -73,7 +73,7 @@ class TestAddPositionTradePlanAutoLink:
         self._install_common_mocks()
         unlinked_plan = {"id": "00000000-0000-4000-8000-000000000005", "ticker": "AAPL", "market": "US", "status": "draft"}
         mock_lookup = self._patch("get_unlinked_trade_plan_for_entry", return_value=unlinked_plan)
-        mock_update = self._patch("update_trade_plan", return_value=None)
+        mock_update = self._patch("update_trade_plan", return_value=unlinked_plan)
 
         result = position_service.add_position(
             ticker="AAPL", market="US", entry_date="2026-07-09",
@@ -165,7 +165,7 @@ class TestAddPositionExplicitTradePlanLink:
         exact_plan = {"id": "plan-exact", "ticker": "AAPL", "market": "US", "status": "research_complete", "position_id": None}
         mock_get_by_id = self._patch("get_trade_plan_by_id", return_value=exact_plan)
         mock_fuzzy_lookup = self._patch("get_unlinked_trade_plan_for_entry")
-        mock_update = self._patch("update_trade_plan", return_value=None)
+        mock_update = self._patch("update_trade_plan", return_value=exact_plan)
 
         result = position_service.add_position(
             ticker="AAPL", market="US", entry_date="2026-07-16",

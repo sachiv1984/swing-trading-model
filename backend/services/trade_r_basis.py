@@ -15,7 +15,11 @@ Prices are the trade's native currency throughout (trade_history entry/exit,
 positions.initial_stop, trade_plans.planned_stop_price).
 """
 
+from datetime import datetime, timezone
 from typing import Optional, Tuple
+
+from database import get_trade_plan_price_edit_dates
+from utils.split_adjustments import split_factors
 
 
 def _num(v) -> Optional[float]:
@@ -36,6 +40,68 @@ def choose_trade_plan(plans) -> Optional[dict]:
     kept = [p for p in plans if p.get("status") != "abandoned"]
     candidates = traded or kept or plans
     return candidates[0] if candidates else None
+
+
+def _day(value) -> str:
+    return str(value or "")[:10]
+
+
+def _instant(value) -> Optional[datetime]:
+    """A stored timestamp (or its ISO string) as naive UTC, or None."""
+    try:
+        at = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
+
+
+def _factor(splits) -> float:
+    return split_factors(splits)["price_factor"]
+
+
+_PLAN_PRICES = ("planned_entry_price", "planned_stop_price")
+
+
+def plan_in_position_units(plan: Optional[dict], position: Optional[dict], splits=None) -> Optional[dict]:
+    """The plan with its prices in the position's split-adjusted units
+    (strategy_rules.md §9.1; ST-55, BLG-BE-262, v9.23), or in the units of `splits`, a
+    subset of the position's confirmed splits. A price is in the units of every split
+    that had taken effect by the day it was written: its last logged edit, else the
+    plan's creation. Rounded to 4 dp, as a confirmed split stores the live stop. A copy
+    when the position has split; the same object when not."""
+    confirmed = (position or {}).get("split_adjustments")
+    if not plan or not confirmed:
+        return plan
+    wanted = confirmed if splits is None else splits
+    edited = get_trade_plan_price_edit_dates(str(plan.get("id")))
+    out = dict(plan)
+    for field in _PLAN_PRICES:
+        price = _num(plan.get(field))
+        if price is not None:
+            written = _day(edited.get(field) or plan.get("created_at"))
+            held = [a for a in confirmed if _day(a["effective_date"]) <= written]
+            out[field] = round(price * _factor(held) / _factor(wanted), 4)
+    return out
+
+
+def in_trade_units(trade: dict, plan: Optional[dict], position: Optional[dict]) -> Tuple[Optional[dict], Optional[dict]]:
+    """(plan, position) with prices in the units the trade's own entry and exit were
+    recorded in (ST-55): those of every split confirmed by the time the exit was
+    entered. A later split (after a partial exit) is not in the trade's prices, so the
+    position's stops are multiplied back. Unchanged when the position has no confirmed
+    split."""
+    confirmed = (position or {}).get("split_adjustments")
+    if not confirmed:
+        return plan, position
+    recorded = _instant(trade.get("created_at"))
+    if recorded is not None:
+        in_trade = [a for a in confirmed if (_instant(a["confirmed_at"]) or recorded) <= recorded]
+    else:
+        in_trade = [a for a in confirmed if _day(a["effective_date"]) <= (_day(trade.get("exit_date")) or "9999")]
+    back = _factor(confirmed) / _factor(in_trade)
+    stops = {f: round(_num(position.get(f)) * back, 4) for f in ("initial_stop", "current_stop")
+             if _num(position.get(f)) is not None}
+    return plan_in_position_units(plan, position, in_trade), {**position, **stops}
 
 
 def r_achieved_on_plan_basis(entry_price, exit_price, plan: Optional[dict],

@@ -148,6 +148,28 @@ class TestEachAiEndpointUnchangedBySamplingFailure:
         assert ok == imp == hook
         assert persisted[0] == persisted[1] == persisted[2]
 
+    def test_monthly_pnl_summary(self):
+        """ST-70 (BLG-BE-260, v9.23)."""
+        from services import monthly_pnl_narrative_service as svc
+        stored = []
+
+        def fake_upsert(portfolio_id, year, data):
+            stored.append(dict(data))
+            return dict(data, generated_at=None)
+
+        with patch.object(svc, "ANTHROPIC_API_KEY", "k"), \
+             patch.object(svc, "_load", return_value=("pf", {"tax_year_in_progress": False}, "h")), \
+             patch.object(svc, "_stored_narrative", return_value=None), \
+             patch.object(svc, "count_claude_audit_entries_today", return_value=0), \
+             patch.object(svc, "check_output", return_value=[]), \
+             patch.object(svc, "_audit"), \
+             patch.object(svc, "upsert_monthly_pnl_narrative", side_effect=fake_upsert), \
+             patch.object(svc, "_call_claude", return_value=("Your 2025/26 P&L was £100.", MagicMock())):
+            ok, imp, hook = _run_three_ways(lambda: svc.generate_narrative(2025))
+        assert ok["narrative"] == "Your 2025/26 P&L was £100." and ok["source"] == "ai"
+        assert ok == imp == hook
+        assert stored[0] == stored[1] == stored[2]
+
 
 class TestFallbackPathsLogWithExcInfo:
     def test_daily_briefing_logs_exception_on_fallback(self, caplog):

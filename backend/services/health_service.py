@@ -193,7 +193,52 @@ def get_ai_journal_health() -> Dict:
             "p95_latency_ms": p95,
         }
     except Exception:
+        # ST-68 (BLG-BE-253, v9.23): a failed query looks like "no activity" on GET /health.
+        logging.getLogger(__name__).warning("GET /health: the ai_journal query failed", exc_info=True)
         return {"status": "unavailable"}
+
+
+# Outcome of each startup schema step, in the order they ran (ST-67, BLG-BE-249, v9.23).
+# In memory: every process runs the steps again when it starts.
+_schema_steps: Dict[str, Dict] = {}
+
+_LOCK_NOT_AVAILABLE = "55P03"  # Postgres: lock_timeout reached
+
+
+def run_startup_schema_step(step) -> None:
+    """Run one startup schema step, log its outcome and keep it for GET /health. Never
+    raises. A lock timeout is retried once: the lock is usually the previous instance's,
+    mid-deploy."""
+    log = logging.getLogger("startup_schema")
+    name = step.__name__.lstrip("_")
+    try:
+        try:
+            result = step()
+        except Exception as exc:
+            if getattr(exc, "pgcode", None) != _LOCK_NOT_AVAILABLE:
+                raise
+            log.warning("%s: lock timeout, trying once more", name)
+            result = step()
+    except Exception as exc:
+        log.error("%s FAILED at startup: %s", name, exc)
+        error = type(exc).__name__
+        # GET /health needs no key. A SQL error names tables and columns; a connection
+        # error can name the database host, so it is shown by type only.
+        if getattr(exc, "pgcode", None):
+            error += f": {str(exc).splitlines()[0]}"[:200]
+        _schema_steps[name] = {"status": "failed", "error": error}
+    else:
+        log.info("%s: OK%s", name, f" ({result})" if result else "")
+        _schema_steps[name] = {"status": "ok", "error": None}
+
+
+def get_startup_schema_health() -> Dict:
+    """The startup_schema section of GET /health."""
+    steps = dict(_schema_steps)
+    if not steps:
+        return {"status": "not_run", "steps": {}}
+    failed = any(s["status"] == "failed" for s in steps.values())
+    return {"status": "failed" if failed else "ok", "steps": steps}
 
 
 def record_market_status_check() -> None:
@@ -246,6 +291,7 @@ def get_operational_health() -> Dict:
         "external_apis": get_external_api_health(),
         "ai_journal": get_ai_journal_health(),
         "red_flag_write_failures": _health_state["red_flag_write_failures"],
+        "startup_schema": get_startup_schema_health(),
     }
 
 

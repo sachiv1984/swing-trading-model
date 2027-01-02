@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 2.32.0
-**Last Updated:** 2026-12-30 (ST-06, EPIC-01, v9.22, BLG-SPEC-232 — `GET /positions` gains `stop_distance_pct`); prior — 2026-12-29 (ST-39, EPIC-03, v9.22, BLG-BE-255 — the nightly stop job stores P&L with each price); prior — 2026-12-29 (ST-41, EPIC-03, v9.22, BLG-BE-261 — `GET /positions` ranking fields come from the latest run that measured the market); prior history retained — see prior entries in version control
+**Version:** 2.32.1
+**Last Updated:** 2027-01-02 (ST-58, EPIC-04, v9.23, BLG-BE-232 — tag search no longer returns the server's split fields; `lifecycle_reason` is set while a split is pending); prior — 2026-12-30 (ST-06, EPIC-01, v9.22, BLG-SPEC-232 — `GET /positions` gains `stop_distance_pct`); prior — 2026-12-29 (ST-39, EPIC-03, v9.22, BLG-BE-255 — the nightly stop job stores P&L with each price); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -28,6 +28,7 @@ Global response envelopes, error shape, defaults, and multi-currency/stop rules 
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.32.1 | 2027-01-02 | ST-58 (EPIC-04, v9.23, BLG-BE-232): `GET /positions/search` no longer returns the server's own split fields; `lifecycle_reason` is set while a split is pending. |
 | 2.32.0 | 2026-12-30 | ST-06 (EPIC-01, v9.22, BLG-SPEC-232): `GET /positions` gains `stop_distance_pct`, the distance to the trailing stop as a percentage, from the calculation `GET /portfolio` uses. Additive. |
 | 2.31.5 | 2026-12-29 | ST-39 (BLG-BE-255, EPIC-03, v9.22): `POST /positions/nightly-stop-update` stores `pnl` and `pnl_pct` with every price it stores, during grace too. Response unchanged. |
 | 2.31.4 | 2026-12-29 | ST-41 (BLG-BE-261, EPIC-03, v9.22): `GET /positions` `in_top_ranking`, `momentum_rank` and `ranking_run_date` use the latest momentum run that measured the regime of the row's market. No field change. |
@@ -222,7 +223,7 @@ This endpoint does **not** use the standard `{ status, data }` response envelope
 | `position_state` | `string`. One of `"GRACE"`, `"PROFITABLE"`, `"LOSING"`, `"EXIT ZONE"`, `"UNKNOWN"`. Server-computed lifecycle state, distinct from `display_status` — recalculated and persisted (with transition history) on each `GET /positions` call. `"UNKNOWN"` when required inputs (entry price, current price, entry date) are unavailable. After grace, `"LOSING"` when the native current price is at or below entry and `"PROFITABLE"` above it (`strategy_rules.md` §9; `"EXIT ZONE"` is a `"PROFITABLE"` position at or beyond entry + 2R). The entry compared is the native entry: `fill_price` for US positions, else `entry_price × fx_rate`, else `entry_price ×` the live rate (`live_fx_rate`) when `fx_rate` is NULL too, the same native entry `display_status` uses, so the two agree (v9.16 ST-17, BLG-BE-176). `"UNKNOWN"` (`missing_data`) only when `entry_price` itself is missing. Before v2.14.0 the implementation compared the GBP `entry_price` with the native price for US positions (ST-13, BLG-BE-149). (v7.10 ST-14 BLG-SPEC-103; v9.10 ST-11 BLG-SPEC-185; v9.12 ST-13 BLG-BE-149; v9.16 ST-17 BLG-BE-176) |
 | `state_entered_at` | ISO-8601 timestamp \| `null`. Timestamp of the most recent transition into the current `position_state`. `null` only in the `position_state = "UNKNOWN"` fallback case. (v7.10 ST-14 BLG-SPEC-103) |
 | `days_in_state` | `integer`. Whole days elapsed since `state_entered_at`. `0` on the day of transition or when `state_entered_at` is `null`. (v7.10 ST-14 BLG-SPEC-103) |
-| `lifecycle_reason` | `string` \| `null`. Why the position is `"UNKNOWN"`: `"missing_data"` (no entry price, current price or entry date). `null` for every other state. (`"flat_after_grace"` was removed by v9.10 ST-11: §9 has no post-grace neutral zone.) While `grace_period` is true, `position_state` is `"GRACE"` whatever the price, using the same calendar-day rule as `grace_period`. (v9.10 ST-12 BLG-FE-196) |
+| `lifecycle_reason` | `string` \| `null`. Why the position is `"UNKNOWN"`: `"missing_data"` (no entry price, current price or entry date), also while a stock split waits for confirmation. `null` for every other state. (`"flat_after_grace"` was removed by v9.10 ST-11: §9 has no post-grace neutral zone.) While `grace_period` is true, `position_state` is `"GRACE"` whatever the price, using the same calendar-day rule as `grace_period`. (v9.10 ST-12 BLG-FE-196) |
 | `atr_calculated_at` | ISO-8601 timestamp \| `null`. When `atr_value` was last freshly recomputed (not merely read from cache) — written by the on-load recompute path (`GET /positions/analyze`) and `POST /positions/nightly-stop-update`. `null` if never recomputed since this field was added. See `strategy_rules.md` §7.1. (v9.9 ST-01 BLG-BE-135) |
 | `stop_calculated_at` | ISO-8601 timestamp \| `null`. When `current_trailing_stop`/`stop_price` was last recalculated against ATR (not the grace-period carry-over, which leaves this unchanged). `null` if never recomputed since this field was added. (v9.9 ST-01 BLG-BE-135) |
 | `active_atr_multiplier` | `number` \| `null`. The ATR multiplier used to produce the current stop — `2` while profitable (tight trail), `5` while at a loss (wide stop), per `strategy_rules.md` §7.2. `null` during the grace period (no real recompute has run) or if never recomputed since this field was added. (v9.9 ST-01 BLG-BE-135) |
@@ -848,7 +849,7 @@ Response uses the standard success envelope from **conventions.md**.
 
 #### `data` schema
 
-Array of matching position objects. Each position object follows the same shape as positions returned by `GET /positions`.
+Array of matching position objects. Each position object follows the same shape as positions returned by `GET /positions`. The server's own stock-split fields (`split_original`, `split_factors`, `split_adjustments`, `split_pending`) are not returned *(ST-58, v9.23)*.
 
 ```json
 {
