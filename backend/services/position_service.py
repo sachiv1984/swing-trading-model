@@ -56,6 +56,7 @@ from utils.pricing import (
     get_fx_rate_info,
     check_market_regime,
     calculate_atr,
+    market_symbol,
     market_regime_status,
     REGIME_RISK_OFF,
     REGIME_UNKNOWN,
@@ -610,7 +611,7 @@ def analyze_positions() -> Dict:
             atr_value = pos.get('atr')
             if not atr_value or atr_value == 0:
                 print(f"   ⚠️  No ATR in database, calculating...")
-                atr_value = calculate_atr(pos['ticker'])
+                atr_value = calculate_atr(market_symbol(pos['ticker'], pos.get('market')))
 
                 if atr_value and atr_value > 0:
                     update_position(str(pos['id']), {
@@ -836,7 +837,7 @@ def run_nightly_trailing_stop_update() -> Dict:
         entry_price = native_entry_price(pos, live_fx_rate)
 
         # Recalculate ATR at _ATR_PERIOD to ensure freshness
-        atr_value = calculate_atr(pos['ticker'], period=_ATR_PERIOD)
+        atr_value = calculate_atr(market_symbol(pos['ticker'], pos.get('market')), period=_ATR_PERIOD)
         atr_fresh = bool(atr_value)
         if not atr_value or atr_value == 0:
             atr_value = pos.get('atr', 0)
@@ -848,9 +849,6 @@ def run_nightly_trailing_stop_update() -> Dict:
                 update_position(position_id, {'stop_frozen_reason': 'atr_unavailable'})
             results.append({"ticker": pos['ticker'], "status": "skipped", "reason": "ATR unavailable"})
             continue
-
-        if pos['market'] == 'UK' and atr_value > 100:
-            atr_value = atr_value / 100
 
         current_stop_native = _stored_stop(pos)
         holding_days = calculate_holding_days(str(pos['entry_date']))

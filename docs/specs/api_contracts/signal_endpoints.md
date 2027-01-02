@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 1.18
-**Last Updated:** 2026-12-29 (ST-41, EPIC-03, v9.22, BLG-BE-261 — `POST /signals/rebalance-exit` evaluates each market on a run that measured its regime); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — `market_regime` flags can be null on `POST /signals/generate`); prior — 2026-12-24 (ST-45, EPIC-05, v9.21, BLG-BE-187 — `POST /signals/rebalance-exit` finds the month-end from each market's exchange calendar); prior history retained — see prior entries in version control
+**Version:** 1.19
+**Last Updated:** 2027-01-02 (ST-50, EPIC-04, v9.23, BLG-BE-218 — UK signal prices and ATRs are converted from the listing's own quote currency); prior — 2026-12-29 (ST-41, EPIC-03, v9.22, BLG-BE-261 — `POST /signals/rebalance-exit` evaluates each market on a run that measured its regime); prior — 2026-12-29 (ST-70, EPIC-07, v9.21, BLG-SPEC-210 — `market_regime` flags can be null on `POST /signals/generate`); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 ## Overview
@@ -111,7 +111,7 @@ Response uses the standard success envelope from **conventions.md**.
 | `suggested_shares` | Always an integer (whole shares). Fractional share sizing is not supported in signal generation. Actual position entry via `POST /portfolio/position` supports fractional shares. For a new signal it is the largest whole number of shares whose `total_cost` (fees included) is within `allocation_gbp`: `floor(allocation_gbp / price_gbp)`, less one share at a time until the fees fit. Because the weights sum to 1.0, the batch's summed `total_cost` never exceeds the available cash (v1.12, BLG-BE-178). |
 | `current_price` | Native currency price at signal generation time. Point-in-time — will diverge from live price as time passes. Do not use as a live price |
 | `price_gbp` | GBP equivalent at signal generation time. Point-in-time |
-| `atr_value` | ATR at generation time, **in GBP for both markets**: UK is the native ATR in pounds (pence ÷ 100), the same currency as `current_price`; US is the native USD ATR ÷ the live FX rate at generation time (`signal_service.py`), so it is **not** in the same currency as a US `current_price` or `initial_stop`. The native US ATR is `(current_price − initial_stop) / 5`. Stored for auditability; not updated after generation. *(Currency documented v1.13, BLG-FE-296; behaviour unchanged.)* |
+| `atr_value` | ATR at generation time, **in GBP for both markets**: UK is the native ATR in pounds (converted from the listing's own quote currency: pence ÷ 100, pounds unchanged; a UK ticker whose quote has no currency gets no signal), the same currency as `current_price`; US is the native USD ATR ÷ the live FX rate at generation time (`signal_service.py`), so it is **not** in the same currency as a US `current_price` or `initial_stop`. The native US ATR is `(current_price − initial_stop) / 5`. Stored for auditability; not updated after generation. *(Currency documented v1.13, BLG-FE-296; behaviour unchanged.)* |
 | `initial_stop` | Suggested stop in native currency: `current_price − (atr_multiplier_initial × ATR)`. Uses `atr_multiplier_initial` at generation time |
 | `volatility` | Volatility measure computed at generation time. Stored for auditability; not used for position sizing |
 | `allocation_gbp` | GBP share of available cash assigned to the signal by inverse-volatility weighting (`available_cash × inv_vol_weight`, from `sizing_service.size_batch_inv_vol()`). Excludes fees; see `total_cost`. (v6.2 ST-04 BLG-FEAT-48: changed from fixed risk-based `size_position()` to inverse-volatility batch sizing. Manual sizing via `POST /portfolio/size` remains unchanged.) |
@@ -379,6 +379,7 @@ Errors use the standard error envelope from **conventions.md**.
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.19 | 2027-01-02 | ST-50 (v9.23, EPIC-04, BLG-BE-218): a UK signal's `current_price`, `atr_value` and `initial_stop` are converted from the listing's own quote currency. Before, every UK price was divided by 100, so a listing quoted in pounds gave figures 100 times too small. A UK ticker whose quote has no currency gets no signal. No shape change. |
 | 1.18 | 2026-12-29 | ST-41 (EPIC-03, v9.22, BLG-BE-261): `POST /signals/rebalance-exit` uses, for each market, the latest run in the window that measured its regime, and records each market's evaluation separately. A failed SPY or FTSE download gives a 503 naming the market and no exits for it, and later runs try again; the other market is still evaluated. If no position is held in the unmeasured market and the other one was measured, nothing was missed and the response is 200. A measured risk-off market is unchanged. |
 | 1.17 | 2026-12-29 | ST-70 (EPIC-07, v9.21, BLG-SPEC-210): `POST /signals/generate` — the `market_regime` flags can be `null`; an unknown market gets no entry signals. No behaviour change. |
 | 1.16 | 2026-12-24 | ST-45 (EPIC-05, v9.21, BLG-BE-187): `POST /signals/rebalance-exit` uses the NYSE and London Stock Exchange calendars, holidays included, to find each market's last trading day of the month; it skipped weekends only. No schema change |

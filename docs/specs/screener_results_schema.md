@@ -1,8 +1,8 @@
 **Owner:** Head of Specs Team
 **Class:** Class 2 Canonical Specification
 **Status:** Active
-**Version:** 1.0
-**Last Updated:** 2026-04-23
+**Version:** 1.1
+**Last Updated:** 2027-01-02 (ST-50, EPIC-04, v9.23, BLG-BE-218 — UK prices convert from the quote's own currency, `GBX` included); prior — 2026-04-23; prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Strategy Parameter Source:** claude/strategy/strategy_rules.md §11
 
@@ -121,8 +121,8 @@ The screener evaluates tickers in this order. Tickers failing a gate are exclude
 | Field | US tickers | UK tickers |
 |-------|-----------|-----------|
 | OHLCV data source | Alpaca Markets API (DS-05) | Yahoo Finance |
-| Price currency | USD | GBP (Yahoo returns pence; convert ÷ 100) |
-| ATR currency | USD | GBP (pence → GBP conversion applied) |
+| Price currency | USD | GBP (converted from the quote's own currency: `GBp`/`GBX` pence ÷ 100, `GBP` pounds unchanged) |
+| ATR currency | USD | GBP (same conversion as the price) |
 | News source | Alpaca News API (DS-06) | Not available (news_headline_count=0) |
 | Regime index | SPY | ^FTSE |
 

@@ -117,6 +117,7 @@ test('SC-CPA-02: clicking "Add price alert" opens create form with all fields', 
   await expect(page.getByRole('button', { name: 'above', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'below', exact: true })).toBeVisible();
   await expect(page.getByPlaceholder('0.00')).toBeVisible();
+  await expect(page.getByTestId('price-alert-unit-hint')).toContainText('London shares in pounds');
 });
 
 // ---------------------------------------------------------------------------

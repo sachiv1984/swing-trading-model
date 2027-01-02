@@ -31,11 +31,13 @@ import services.signal_service as signal_service  # noqa: E402
 RUN_DAY = datetime(2026, 6, 30, 16, 0)
 
 
-def _frame(start, step, n=600):
+def _frame(start, step, n=600, currency="GBp"):
     """Daily closes rising (step > 0) or falling (step < 0) in a straight line."""
     idx = pd.bdate_range(end="2026-06-30", periods=n)
     close = pd.Series(start + step * np.arange(n), index=idx, dtype=float)
-    return pd.DataFrame({"close": close, "high": close * 1.01, "low": close * 0.99, "volume": 1_000_000})
+    frame = pd.DataFrame({"close": close, "high": close * 1.01, "low": close * 0.99, "volume": 1_000_000})
+    frame.attrs["currency"] = currency  # as download_ticker_data() sets it
+    return frame
 
 
 _SAME = object()

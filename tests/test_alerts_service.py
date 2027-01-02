@@ -67,7 +67,6 @@ _config_stub.ATR_PERIOD = 14
 _config_stub.VOLATILITY_WINDOW = 60
 _config_stub.MIN_POSITION_PCT = 0.05
 _config_stub.MAX_POSITION_PCT = 0.20
-_config_stub.PENCE_TO_POUNDS_THRESHOLD = 1000
 _config_stub.PRICE_FETCH_DELAY_SECONDS = 0.3
 _config_stub.FX_RATE_FETCH_DELAY_SECONDS = 0.2
 _config_stub.MARKET_REGIME_FETCH_DELAY_SECONDS = 0.3

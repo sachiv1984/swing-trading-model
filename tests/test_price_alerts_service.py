@@ -206,7 +206,7 @@ class TestCreatePriceAlertDeduplication(unittest.TestCase):
             result = create_price_alert("portfolio-1", {"ticker": "AAPL", "condition": "above", "threshold_price": 150.0})
 
             self.assertEqual(result["id"], "pa-new")
-            dedup_call = cur.execute.call_args_list[0]
+            dedup_call = next(c for c in cur.execute.call_args_list if "FROM price_alerts" in c.args[0])
             self.assertIn("active = TRUE", dedup_call.args[0])
 
 

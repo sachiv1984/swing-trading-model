@@ -3,8 +3,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Canonical Specification (Class 1)
 **Status:** Canonical
-**Version:** 0.19
-**Last Updated:** 2026-12-29 (ST-45, EPIC-03, v9.22, BLG-BE-197 — the regime alert compares each market with its own last measured reading); prior — 2026-12-22 (ST-26, EPIC-05, v9.20, BLG-BE-184 — the Daily Portfolio Summary carries five numeric figures: open positions, unrealised P&L, change since the last earlier snapshot, near-stop and grace-ending counts); prior — 2026-12-22 (ST-25, EPIC-05, v9.20, BLG-BE-183 — the grace warning numbers the entry day as Day 1, as Positions: new message, `grace_day` in `context` and `values_compared`); prior history retained — see prior entries in version control
+**Version:** 0.20
+**Last Updated:** 2027-01-02 (ST-49, EPIC-04, v9.23, BLG-BE-217 — price alerts on a London ticker sent without `.L` are priced from London, and the threshold's units are stated); prior — 2026-12-29 (ST-45, EPIC-03, v9.22, BLG-BE-197 — the regime alert compares each market with its own last measured reading); prior — 2026-12-22 (ST-26, EPIC-05, v9.20, BLG-BE-184 — the Daily Portfolio Summary carries five numeric figures: open positions, unrealised P&L, change since the last earlier snapshot, near-stop and grace-ending counts); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **ADR Reference:** `docs/adr/ADR-003-notification-delivery-architecture.md` — FastAPI BackgroundTasks delivery architecture
 **Design Gate:** `claude/cycles/2026-03-18__release-v2.1/` — EPIC-02
@@ -418,9 +418,9 @@ Create a custom price alert.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `ticker` | string | Yes | 1–10 alphanumeric characters (uppercased server-side); same validation as the Watchlist "Add Ticker" field |
+| `ticker` | string | Yes | 1–10 alphanumeric characters (uppercased server-side); same validation as the Watchlist "Add Ticker" field. *(v0.20)* A ticker sent without `.L` that the app knows only as a London listing (ticker list or positions) is stored and returned with `.L`. A name listed in both markets is taken as the US one; send `.L` for the London one. The US-listed shares of a London company (for example BP's, in New York) cannot be chosen unless they are in the ticker list |
 | `condition` | string | Yes | Must be `above` or `below` |
-| `threshold_price` | float | Yes | Must be `> 0`; rounded to 4 dp before storage and comparison (v0.14) |
+| `threshold_price` | float | Yes | In the listing's main currency: **pounds** for a London ticker (never pence), dollars for a US one *(units stated v0.20)*. Must be `> 0`; rounded to 4 dp before storage and comparison (v0.14) |
 
 #### Validation rules
 
@@ -504,7 +504,7 @@ Uses the standard DELETE envelope from **conventions.md §12**:
 
 ### Evaluation & Notification Feed Integration
 
-- `POST /alerts/evaluate` evaluates all `active = true` price alerts as an additional step (reuses the existing scheduled trigger — no second cron). For each: fetch current price via `utils.pricing.get_current_price(ticker)`, compare against `threshold_price` per `condition`; on trigger, write a `notifications` row (`alert_type: 'custom_price_alert'`), set `active = false`, `triggered_at = now()`.
+- `POST /alerts/evaluate` evaluates all `active = true` price alerts as an additional step (reuses the existing scheduled trigger — no second cron). For each: fetch current price via `utils.pricing.get_current_price(ticker, market)`, where `market` is `UK` for a stored ticker without `.L` that the app knows only as a London listing *(v0.20)*, compare against `threshold_price` per `condition`; on trigger, write a `notifications` row (`alert_type: 'custom_price_alert'`), set `active = false`, `triggered_at = now()`.
 - Triggered custom price alerts appear in `GET /notifications` using the existing feed row shape — no new feed-row variant. Title format: `"Price Alert — {TICKER} {above/below} {threshold}"`.
 - `GET /health/scheduler` surfaces evaluation status under the `custom_price_alerts` job key (`trigger_endpoints.custom_price_alerts = "co-invoked by POST /alerts/evaluate"`).
 - §13 pre-check: **PASS** (readiness pass AC-05) — notification-only, no order placement or position mutation, advisory only.
@@ -1034,6 +1034,7 @@ Delivery tracking columns on `notifications` (`delivered`, `delivery_attempted_a
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.20 | 2027-01-02 | ST-49 (v9.23, EPIC-04, BLG-BE-217): a price alert ticker sent without `.L` that the app knows only as a London listing is stored with `.L` and priced from London; before, it was priced as a US ticker. An alert already stored without `.L` is priced from London too, its notification names the `.L` ticker, and saving it again returns it instead of adding a second. `threshold_price` units stated: pounds for London, dollars for US. No request or response shape change, so no `openapi.yaml` change. |
 | 0.19 | 2026-12-29 | ST-45 (v9.22, EPIC-03, BLG-BE-197): `POST /alerts/evaluate` raises `market_regime_change` when either measured market turns risk-off, compared with its own last reading. Before, nothing was raised while one market was unknown, or for the second market to turn. The message names the market that turned. No field changed. |
 | 0.18 | 2026-12-22 | ST-26 (v9.20, EPIC-05, BLG-BE-184): the `daily_portfolio_summary` notification and evaluation carry five numeric figures (open positions, unrealised P&L GBP, change since the latest earlier snapshot within 7 days, near-stop count at the rule threshold, grace-ending count), plus a stale-price count when above 0; new message per `notifications.md` v0.19. Product Owner decision 2026-12-17 on the day's change. Opportunistic in-file fix: `GET /notifications` `context` no longer says no context is written for other types (stop, grace and summary rows have carried it since before v0.7). No new endpoint. |
 | 0.17 | 2026-12-22 | ST-25 (v9.20, EPIC-05, BLG-BE-183): the `grace_period_warning` message numbers the entry day as Day 1, as Positions and the grace view ("{TICKER}: grace period ends tomorrow (day 9 of 10)." / "… ends today (day 10 of 10)."). `context` and `values_compared` gain `grace_day` (`holding_days + 1`). Firing rule unchanged. Design source: `docs/design/2026-12-17__release-v9.20/notification-content/decision_record.md` §2. No new endpoint. |

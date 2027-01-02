@@ -179,6 +179,9 @@ function CreateForm({ onSave, onCancel }) {
           )}
         />
         {thresholdError && <p className="text-xs text-app-negative">{thresholdError}</p>}
+        <p data-testid="price-alert-unit-hint" className="text-xs text-app-muted">
+          US shares in dollars, London shares in pounds (4.30, not 430p). A ticker we only know from London is saved with .L.
+        </p>
       </div>
 
       {saveError && <p className="text-xs text-app-negative">{saveError}</p>}

@@ -22,6 +22,7 @@ from typing import Optional, List, Dict
 
 from services.alpaca_service import get_ohlcv_bars
 from services.health_service import record_external_api_call
+from utils.pricing import PENCE_CURRENCIES
 from utils.upstream_call import get_timeout
 
 logger = logging.getLogger(__name__)
@@ -191,8 +192,7 @@ def _yahoo_fetch_ohlcv(ticker: str, days: int) -> Optional[List[OHLCVRecord]]:
         volumes = quote.get("volume", [])
 
         currency = r.get("meta", {}).get("currency", "")
-        pence = currency == "GBp"
-        scale = 100.0 if pence else 1.0
+        scale = 100.0 if currency in PENCE_CURRENCIES else 1.0
 
         records = []
         for i, ts in enumerate(timestamps):
@@ -264,7 +264,7 @@ def _yahoo_fetch_ohlcv_simple(ticker: str, days: int) -> Optional[List[OHLCVReco
         timestamps = r.get("timestamp", [])
         quote = r["indicators"]["quote"][0]
         currency = r.get("meta", {}).get("currency", "")
-        scale = 100.0 if currency == "GBp" else 1.0
+        scale = 100.0 if currency in PENCE_CURRENCIES else 1.0
 
         records = []
         for i, ts in enumerate(timestamps):

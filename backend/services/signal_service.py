@@ -34,7 +34,7 @@ from database import (
 from services.ticker_universe_service import get_all_tickers
 
 from config import MA_PERIOD, MOMENTUM_LOOKBACK_DAYS, TOP_N_SIGNALS
-from utils.pricing import get_live_fx_rate
+from utils.pricing import get_live_fx_rate, to_major_currency_units
 from utils.formatting import decimal_to_float
 from .sizing_service import size_position, size_batch_inv_vol
 
@@ -234,6 +234,9 @@ def generate_momentum_signals(
     # Generate signals
     print("\nGenerating signals...\n")
     signals = []
+    # Ranked tickers whose price units are unknown. They stay in the recorded ranking, so
+    # the month-end job does not read a held one as having dropped out.
+    ranked_without_signal = []
     
     for ticker in prices.columns:
         # Check trend and rank
@@ -260,9 +263,15 @@ def generate_momentum_signals(
         
         # Convert to GBP
         if is_uk:
-            # UK prices in pence, convert to pounds
-            price_gbp = native_price / 100
-            atr_gbp = native_atr / 100
+            # London listings are quoted in pence or in pounds; the bars say which
+            # (ST-50, BLG-BE-218, v9.23). Without it the units are unknown.
+            quote_currency = full_data_dict[ticker].attrs.get('currency')
+            if not quote_currency:
+                print(f"⚠️  {ticker}: no quote currency, no signal")
+                ranked_without_signal.append(ticker)
+                continue
+            price_gbp = to_major_currency_units(native_price, quote_currency)
+            atr_gbp = to_major_currency_units(native_atr, quote_currency)
             price_display = price_gbp
             currency = "GBP"
             market = "UK"
@@ -350,7 +359,7 @@ def generate_momentum_signals(
     if not signals:
         print("⚠️  No qualifying signals found\n")
         if is_strategy_ranking:
-            _record_run_completed(portfolio_id, signal_date_str, [], markets_measured)
+            _record_run_completed(portfolio_id, signal_date_str, ranked_without_signal, markets_measured)
         return {
             "signals_generated": 0,
             "new_signals": 0,
@@ -395,7 +404,8 @@ def generate_momentum_signals(
     
     print(f"✓ Saved {len(signals_sorted)} signals\n")
     if is_strategy_ranking:
-        _record_run_completed(portfolio_id, signal_date_str, [s['ticker'] for s in signals_sorted], markets_measured)
+        _record_run_completed(
+            portfolio_id, signal_date_str, [s['ticker'] for s in signals_sorted] + ranked_without_signal, markets_measured)
     print("="*70 + "\n")
     
     return {

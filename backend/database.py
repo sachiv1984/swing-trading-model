@@ -1117,6 +1117,8 @@ def download_ticker_data(ticker: str, start_date: str, end_date: str = None):
             
             df['date'] = pd.to_datetime(df['date'])
             df = df.set_index('date')
+            # The quote's own currency ("GBp" pence, "GBP" pounds): ST-50, BLG-BE-218.
+            df.attrs['currency'] = (result.get('meta') or {}).get('currency')
             
             return df
             

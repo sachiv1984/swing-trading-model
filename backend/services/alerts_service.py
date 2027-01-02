@@ -508,6 +508,35 @@ def _round_threshold(value) -> Decimal:
     return d.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
 
 
+def _uk_only_tickers(cur, portfolio_id: str, tickers: List[str]) -> set:
+    """The tickers without `.L` that the app knows only as London listings (ST-49,
+    BLG-BE-217, v9.23). price_alerts has no market column, so the market comes from
+    the ticker list and the portfolio's positions. A name listed in both markets
+    (TSCO) is US, as typed: the UK one is asked for with `.L`. A failed lookup
+    returns an empty set; the alerts are then priced as before."""
+    bare = [t for t in tickers if not t.endswith(".L")]
+    if not bare:
+        return set()
+    names = bare + [f"{t}.L" for t in bare]
+    cur.execute("SAVEPOINT alert_market")
+    try:
+        cur.execute("""
+            SELECT ticker, market FROM ticker_universe WHERE ticker = ANY(%s)
+            UNION
+            SELECT ticker, market FROM positions WHERE portfolio_id = %s AND ticker = ANY(%s)
+        """, (names, portfolio_id, names))
+        rows = cur.fetchall()
+    except psycopg2.Error as exc:
+        cur.execute("ROLLBACK TO SAVEPOINT alert_market")
+        logger.warning("Could not look up the market of price alert tickers: %s", exc)
+        return set()
+    cur.execute("RELEASE SAVEPOINT alert_market")
+    markets: Dict[str, set] = {}
+    for row in rows:
+        markets.setdefault(row["ticker"].removesuffix(".L"), set()).add(row.get("market"))
+    return {t for t in bare if markets.get(t) == {"UK"}}
+
+
 def create_price_alert(portfolio_id: str, data: Dict) -> Dict:
     """
     Create a price alert. Raises ValueError (-> 400) on invalid input or when the
@@ -535,15 +564,22 @@ def create_price_alert(portfolio_id: str, data: Dict) -> Dict:
 
     with get_db() as conn:
         with conn.cursor() as cur:
+            # ST-49 (BLG-BE-217): a UK-only ticker is stored with `.L`, so the alert
+            # is priced in pounds from London and shown with a pound sign.
+            typed = ticker
+            if len(ticker) <= 8 and ticker in _uk_only_tickers(cur, portfolio_id, [ticker]):
+                ticker = f"{ticker}.L"
+
             # De-duplication guard (ST-09, BLG-OPS-174, EPIC-02, v9.9): a double-submit
             # of the same (ticker, condition, threshold_price) while an identical
             # active alert already exists returns that existing alert instead of
             # creating a second, functionally-duplicate one.
             cur.execute(
                 """SELECT * FROM price_alerts
-                   WHERE portfolio_id = %s AND ticker = %s AND condition = %s
+                   WHERE portfolio_id = %s AND ticker = ANY(%s) AND condition = %s
                      AND threshold_price = %s AND active = TRUE""",
-                (portfolio_id, ticker, condition, threshold_price),
+                # `typed` too: an older alert may be stored without `.L`.
+                (portfolio_id, [ticker, typed], condition, threshold_price),
             )
             existing = cur.fetchone()
             if existing:
@@ -620,6 +656,7 @@ def _evaluate_price_alerts(cur, portfolio_id: str, enqueue_delivery) -> Dict:
         WHERE portfolio_id = %s AND active = TRUE
     """, (portfolio_id,))
     rows = cur.fetchall()
+    uk_only = _uk_only_tickers(cur, portfolio_id, [pa["ticker"] for pa in rows])
 
     triggered_count = 0
     error_count = 0
@@ -628,6 +665,8 @@ def _evaluate_price_alerts(cur, portfolio_id: str, enqueue_delivery) -> Dict:
 
     for pa in rows:
         ticker = pa["ticker"]
+        if ticker in uk_only:
+            ticker = f"{ticker}.L"  # the notification and its link name the London share
         try:
             current_price = get_current_price(ticker)
         except Exception as e:

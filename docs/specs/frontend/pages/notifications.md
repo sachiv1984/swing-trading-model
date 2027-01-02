@@ -1,8 +1,8 @@
 **Owner:** Frontend Specifications & UX Documentation Owner
 **Class:** Supporting Document (Class 2)
 **Status:** Active
-**Version:** 0.20
-**Last Updated:** 2026-12-31 (v9.23 design gate — Telegram-not-set-up notice; "Telegram requested" column; re-delivery limits; "Weekly review" link text); prior — 2026-12-17 (v9.20 design gate — ST-25/BLG-BE-183 grace warning numbers the entry day as Day 1; ST-26/BLG-BE-184 Daily Portfolio Summary gains five figures); prior — 2026-12-14 (ST-32, EPIC-05, v9.19, BLG-BE-231 — §Split to Confirm Row built; the message date reads 'd MMM yyyy' (Head of UX & Design ruling 2026-12-14)); prior history retained — see prior entries in version control
+**Version:** 0.21
+**Last Updated:** 2027-01-02 (ST-49, EPIC-04, v9.23, BLG-BE-217 — the price alert form states the threshold's units); prior — 2026-12-31 (v9.23 design gate — Telegram-not-set-up notice; "Telegram requested" column; re-delivery limits; "Weekly review" link text); prior — 2026-12-17 (v9.20 design gate — ST-25/BLG-BE-183 grace warning numbers the entry day as Day 1; ST-26/BLG-BE-184 Daily Portfolio Summary gains five figures); prior history retained — see prior entries in version control
 **Design Source (v0.9 reflection reminder):** docs/design/2026-09-21__release-v9.6/reflection-reminder/decision_record.md
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 **Design Source:** docs/design/2026-03-18__release-v2.1/notification-feed/ux_spec.md | docs/design/2026-03-18__release-v2.1/notification-preferences/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-threshold-customisation/ux_spec.md | docs/design/2026-03-21__release-v2.2/alert-history-table/ux_spec.md | docs/design/2026-03-24__release-v2.3/alert-nav-badge/ux_spec.md | docs/design/2026-07-17__release-v7.5/custom-price-alerts/ux_spec.md | docs/design/2026-07-21__release-v7.7/nav-notification-digest-consolidation/ux_spec.md | docs/design/2026-07-24__release-v7.8/notification-accessibility-audit/decision_record.md
@@ -314,6 +314,8 @@ Inline expand triggered by "Add price alert":
 | Condition | Radio: Above / Below | Yes | — |
 | Threshold price | Numeric | Yes | Positive decimal, > 0 |
 
+Under the threshold field, muted text (`data-testid="price-alert-unit-hint"`, v0.21): "US shares in dollars, London shares in pounds (4.30, not 430p). A ticker we only know from London is saved with .L."
+
 Submits `POST /price-alerts`. On success: form collapses, new row appears at top. On error: inline `"Failed to create price alert. Please try again."` On per-portfolio cap exceeded (`400`): inline `"You've reached the maximum number of active price alerts."`
 
 ### Delete
@@ -560,6 +562,7 @@ Day numbers come from `grace_day` and `GRACE_PERIOD_DAYS`. Worked examples acros
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.21 | 2027-01-02 | ST-49 (EPIC-04, v9.23, BLG-BE-217): a help line under the price alert threshold states its units and that a London-only ticker is saved with `.L`. |
 | 0.20 | 2026-12-31 | v9.23 design gate: Telegram-not-set-up notice; "Telegram requested" column; re-delivery limits; "Weekly review" link text. Design sources: `docs/design/2026-12-31__release-v9.23/notifications/decision_record.md`, `docs/design/2026-12-31__release-v9.23/review-figures/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.19 | 2026-12-17 | v9.20 design gate — ST-25 (BLG-BE-183): §Grace Period Warning Message, preference and rule rows say "last 2 days", Alert History reads Day {holding_days + 1}. ST-26 (BLG-BE-184): §Daily Portfolio Summary Message and its Alert History keys. Design source: `docs/design/2026-12-17__release-v9.20/notification-content/decision_record.md`. Approved by Head of UX & Design + Product Owner. |
 | 0.18 | 2026-12-14 | ST-32 (EPIC-05, v9.19, BLG-BE-231): §Split to Confirm Row built (`alerts_endpoints.md` v0.16, DS-45). The message date reads `d MMM yyyy`, as Positions (Head of UX & Design ruling 2026-12-14, the user in session). Feed icon: the `Split` glyph in the existing icon slot. |

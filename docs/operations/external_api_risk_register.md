@@ -48,7 +48,7 @@
 | **Endpoints in use** | `yfinance.Ticker.history()` for historical OHLCV; `yfinance.download()` for batch |
 | **Rate limits** | Unofficial — approximately 2,000 requests/hour before throttling; no formal SLA |
 | **Current reliability** | Unreliable: Yahoo Finance periodically changes its API endpoints (breaking `yfinance`), especially after Yahoo product updates. The `yfinance` library typically releases a patch within days |
-| **Known failure modes** | (1) `yfinance` library breaks after Yahoo API changes — fix: upgrade `yfinance` version; (2) Rate limiting (429) for large batch downloads — fix: add delays; (3) Missing/incorrect data for UK tickers in pence (GBp) — handled via `PENCE_TO_POUNDS_THRESHOLD` conversion |
+| **Known failure modes** | (1) `yfinance` library breaks after Yahoo API changes — fix: upgrade `yfinance` version; (2) Rate limiting (429) for large batch downloads — fix: add delays; (3) Missing/incorrect data for UK tickers in pence (GBp) — converted from the quote's own currency (`utils/pricing.py::to_major_currency_units`) |
 | **Fallback behaviour** | On `yfinance` failure: screener returns empty results; analytics show stale data until data is re-fetched |
 | **Risk level** | High — no formal SLA, unofficial API, historically breaks 2–3 times per year |
 | **Mitigation** | Pin `yfinance` version in `requirements.txt`; monitor for library updates when data fetch errors spike |

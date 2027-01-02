@@ -142,7 +142,7 @@ def get_split_history(ticker: str, market: Optional[str], since: date) -> Option
 
 
 # Yahoo quote currencies given in pence (ST-15, BLG-OPS-217, v9.17).
-_PENCE_CURRENCIES = frozenset({"GBp", "GBX"})
+PENCE_CURRENCIES = frozenset({"GBp", "GBX"})
 
 
 def to_major_currency_units(price: float, currency: Optional[str]) -> float:
@@ -154,7 +154,7 @@ def to_major_currency_units(price: float, currency: Optional[str]) -> float:
     "UK and above 1000 means pence", which read VOD at 116p as GBP 116 and
     would read a pounds-quoted price above 1000 as pence.
     """
-    if currency in _PENCE_CURRENCIES:
+    if currency in PENCE_CURRENCIES:
         return price / 100
     return price
 
@@ -660,20 +660,14 @@ def check_market_regime() -> Dict[str, any]:
 
 
 def _compute_atr_from_bars(highs, lows, closes, period, ticker):
-    """Shared ATR computation from OHLC arrays."""
+    """Shared ATR computation from OHLC arrays, in the bars' own units."""
     if len(highs) >= period and len(lows) >= period and len(closes) >= period:
         true_ranges = []
         for i in range(1, len(closes)):
             tr = max(highs[i] - lows[i], abs(highs[i] - closes[i-1]), abs(lows[i] - closes[i-1]))
             true_ranges.append(tr)
         if len(true_ranges) >= period:
-            atr = sum(true_ranges[-period:]) / period
-            if ticker.endswith('.L'):
-                atr = atr / 100
-                print(f"   📊 ATR for {ticker}: {atr:.2f} (converted from pence)")
-            else:
-                print(f"   📊 ATR for {ticker}: {atr:.2f}")
-            return atr
+            return sum(true_ranges[-period:]) / period
     return None
 
 
@@ -726,6 +720,11 @@ def calculate_atr(ticker: str, period: int = 14) -> Optional[float]:
 
     Routing (DS-05): US tickers use Alpaca first, Yahoo Finance fallback.
     UK tickers use Yahoo Finance. ATR returned in native currency (GBP for UK).
+
+    A London ATR is converted from the bars' own currency (ST-49/ST-50,
+    BLG-BE-217/218, v9.23): most listings are quoted in pence, some in pounds.
+    With no currency in the response the units are unknown, so no ATR is
+    returned and the caller keeps its stored value.
     """
     if _is_us_ticker(ticker):
         atr = _alpaca_calculate_atr(ticker, period)
@@ -755,7 +754,14 @@ def calculate_atr(ticker: str, period: int = 14) -> Optional[float]:
                 lows = [l for l in quote.get("low", []) if l is not None]
                 closes = [c for c in quote.get("close", []) if c is not None]
                 atr = _compute_atr_from_bars(highs, lows, closes, period, ticker)
+                if atr is not None and not _is_us_ticker(ticker):
+                    currency = (result.get("meta") or {}).get("currency")
+                    if not currency:
+                        logger.warning("No quote currency for %s: ATR not used", ticker)
+                        return None
+                    atr = to_major_currency_units(atr, currency)
                 if atr is not None:
+                    print(f"   📊 ATR for {ticker}: {atr:.4f}")
                     return atr
 
         print(f"   ⚠️  Could not calculate ATR for {ticker}")

@@ -91,9 +91,6 @@ MAX_POSITION_PCT = 0.20  # 20% of portfolio
 # Default FX Rate Fallback
 DEFAULT_FX_RATE = 1.27  # GBP/USD fallback if API fails
 
-# Price Conversion
-PENCE_TO_POUNDS_THRESHOLD = 1000  # UK prices above this are in pence
-
 # Alert delivery (Telegram Bot API) — ST-04
 # Set these env vars on Render: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 # TELEGRAM_BOT_TOKEN: token from @BotFather

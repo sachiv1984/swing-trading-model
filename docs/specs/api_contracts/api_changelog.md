@@ -1,8 +1,8 @@
 **Owner:** API Contracts & Documentation Owner
 **Class:** Class 2
 **Status:** Canonical
-**Version:** 1.68.1
-**Last Updated:** 2027-01-01 (ST-73, EPIC-05, v9.23 — plan drafts entry to contract v2.7.0); prior — 2027-01-01 (ST-72, ST-73 and ST-74, EPIC-05, v9.23 — v9.23.0 entries: AI, plan drafts); prior — 2026-12-30 (ST-77, EPIC-06, v9.22 — v9.22.0 entry: AI); prior history retained — see prior entries in version control
+**Version:** 1.68.3
+**Last Updated:** 2027-01-02 (ST-50, EPIC-04, v9.23 — signal_endpoints.md v1.19); prior — 2027-01-02 (ST-49, EPIC-04, v9.23 — alerts_endpoints.md v0.20); prior — 2027-01-01 (ST-73, EPIC-05, v9.23 — plan drafts entry to contract v2.7.0); prior history retained — see prior entries in version control
 **Lifecycle Guide:** claude/charter/document_lifecycle_guide.md
 
 # API Changelog
@@ -39,6 +39,24 @@ Rules:
 ---
 
 ## v9.23.0 (2026-12-31 — Release v9.23)
+
+### signal_endpoints.md — v1.19 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-50
+
+| Change | Details |
+|--------|---------|
+| UK signals | `current_price`, `atr_value` and `initial_stop` are converted from the listing's own quote currency. A UK ticker whose quote has no currency gets no signal (BLG-BE-218). |
+
+### alerts_endpoints.md — v0.20 (UPDATED)
+
+**EPIC:** EPIC-04
+**ST:** ST-49
+
+| Change | Details |
+|--------|---------|
+| Updated endpoint: POST /price-alerts | A ticker sent without `.L` that the app knows only from London is stored with `.L` and priced from London. `threshold_price` units stated: pounds for London, dollars for US (BLG-BE-217). |
 
 ### ai_endpoints.md — v1.56 (UPDATED)
 
